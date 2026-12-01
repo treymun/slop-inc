@@ -54,10 +54,8 @@ func _run_captures() -> void:
 	var gs: Node = await _swap("res://src/scenes/GameSession.tscn")
 	await _snap("03_origin_selection.png")
 
-	# 4. Initial Hotspot (Patient Zero in France)
+	# 4. Patient Zero (Day 0 — LITERALLY 1 INFECTED in France!)
 	gs._launch_campaign_with_origin("fra")
-	for _i in range(72):
-		gs.engine.step_tick()
 	gs.map_view.focus_region("fra", 2.9)
 	gs.map_view.refresh_gpu_state()
 	gs._refresh_hud()
@@ -72,25 +70,40 @@ func _run_captures() -> void:
 	await _snap("05_evolution_symptoms_early.png")
 
 	# 5B. PROGRESSIVE TRANSMISSION — Evolve Air 1/2 + Water 1/2 -> Extreme Bioaerosol UNLOCKS!
-	gs.engine.state.mp = 220
-	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1"]:
+	gs.engine.state.mp = 260
+	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_bac_shell_1", "ab_drug_1"]:
 		gs.engine.evolve(nid)
 	gs.evolution_screen._select_tab("transmission")
 	for _f in range(6):
 		await get_tree().process_frame
 	await _snap("05b_evolution_transmission.png")
 
-	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Evolving Coughing -> Pneumonia -> Pulmonary Oedema -> Necrosis unfurls inward toward Total Organ Failure!
-	for nid in ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_rash", "sy_sweating", "sy_insomnia", "sy_paranoia"]:
+	# 4B. MID-SPREAD VASCULAR TENDRILS IN EUROPE (Day ~115 — organic multi-city red webs creeping across borders!)
+	gs.evolution_screen.close()
+	for nid in ["tr_bioaerosol", "ab_drug_2", "ab_cold_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
 		gs.engine.evolve(nid)
-	gs.evolution_screen._select_tab("symptoms")
+	for _t in range(700):
+		gs.engine.step_tick()
+		if gs.engine.state.tick % 45 == 0:
+			gs.engine.collect_all_bubbles()
+	gs.map_view.selected_region_id = ""
+	gs.map_view.focus_region("deu", 2.65)
+	gs.map_view.refresh_gpu_state()
+	gs._refresh_hud()
+	for _f in range(14):
+		await get_tree().process_frame
+	await _snap("04b_europe_vascular_spread.png")
+
+	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Unfurl inward toward Total Organ Failure!
+	gs.engine.state.mp = 260
+	for nid in ["sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_sweating", "sy_insomnia", "sy_paranoia", "ab_hardening_1", "ab_hardening_2"]:
+		gs.engine.evolve(nid)
+	gs.evolution_screen.open(gs.engine, "symptoms")
 	for _f in range(6):
 		await get_tree().process_frame
 	await _snap("06_evolution_symptoms_unfurling.png")
 
 	# 5D. DISEASE OVERVIEW TAB (3D Specimen + Traits Summary)
-	gs.engine.evolve("ab_bac_shell_1")
-	gs.engine.evolve("ab_drug_1")
 	gs.evolution_screen._select_tab("disease")
 	for _f in range(6):
 		await get_tree().process_frame
@@ -103,8 +116,8 @@ func _run_captures() -> void:
 	await _snap("06b_evolution_abilities.png")
 	gs.evolution_screen.close()
 
-	# 6. Midgame Global Pandemic Wave with Red Planes, Blue Cure Planes & Organic Spread!
-	for _t in range(420):
+	# 6. Global Pandemic Climax — Vibrant Blood-Crimson Continents + Charred Obsidian Dead Cores + Red/Blue Planes!
+	for _t in range(340):
 		gs.engine.step_tick()
 		if gs.engine.state.tick % 45 == 0:
 			gs.engine.collect_all_bubbles()
@@ -134,12 +147,12 @@ func _run_captures() -> void:
 	await _snap("08_world_statistics.png")
 	gs.stats_overlay.close()
 
-	# 8. Cure 100% Deployment with Blue Cure Distribution Planes!
+	# 8. Cure 100% Deployment with Bioluminescent Blue Cure Wavefronts & Blue Planes!
 	gs.engine.state.research_discovered = true
 	gs.engine.state.research_mobilized = true
 	gs.engine.state.research_progress = 100.0
 	gs.engine.state.research_deployed = true
-	for _t in range(38):
+	for _t in range(90):
 		gs.engine.step_tick()
 	gs.map_view.reset_camera()
 	gs.map_view.selected_region_id = ""
@@ -159,5 +172,5 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("11_campaign_result_playback.png")
 
-	print("ALL V2.1 SCREENSHOTS CAPTURED!")
+	print("ALL V3.0 SCREENSHOTS CAPTURED!")
 	get_tree().quit(0)

@@ -17,6 +17,7 @@ func _init() -> void:
 	}
 	var eng_a := SimEngine.new(sdata)
 	eng_a.start_new_campaign(cfg)
+	assert(int(round(eng_a.state.global_active)) == 1, "Patient Zero must start at literally 1 infected! Got: " + str(eng_a.state.global_active))
 
 	var eng_b := SimEngine.new(sdata)
 	eng_b.start_new_campaign(cfg)
@@ -24,16 +25,19 @@ func _init() -> void:
 	assert(not eng_a.is_node_revealed("tr_air_2"), "Tier 2 Air 2 must be hidden until Air 1 is evolved!")
 	assert(not eng_a.is_node_revealed("sy_organ_failure"), "Total Organ Failure must be hidden at Day 0!")
 	assert(eng_a.is_node_revealed("sy_coughing"), "Root symptom Coughing must be visible at Day 0!")
-	for t in range(180):
+	var curve_pts: Array[String] = ["D0:%d" % int(round(eng_a.state.global_active))]
+	for t in range(1, 361):
 		eng_a.step_tick()
 		eng_b.step_tick()
+		if t in [18, 42, 90, 180, 270, 360]:
+			curve_pts.append("D%d:%d" % [eng_a.state.get_day(), int(round(eng_a.state.global_active))])
 		if t == 60:
 			eng_a.collect_all_bubbles()
 			eng_b.collect_all_bubbles()
 			eng_a.evolve("tr_air_1")
 			eng_b.evolve("tr_air_1")
 			assert(eng_a.is_node_revealed("tr_air_2"), "Air 2 must reveal right after evolving Air 1!")
-		if t == 100:
+		if t == 120:
 			# Save and reload eng_b from JSON dict!
 			var saved_json: String = JSON.stringify(eng_b.state.to_dict())
 			var restored := SimState.from_dict(JSON.parse_string(saved_json))
@@ -44,6 +48,7 @@ func _init() -> void:
 	assert(is_equal_approx(eng_a.state.global_active, eng_b.state.global_active))
 	assert(is_equal_approx(eng_a.state.research_progress, eng_b.state.research_progress))
 	assert(eng_a.state.regions_reached == eng_b.state.regions_reached)
+	print("Early Egypt Curve (Air 1 at D10): ", " -> ".join(curve_pts))
 	print("Determinism & Save/Resume test PASSED! Day:", eng_a.state.get_day(), "Reached:", eng_a.state.regions_reached, "Active:", int(eng_a.state.global_active))
 
 	# 2. Verify all 3 archetypes run cleanly

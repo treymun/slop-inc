@@ -14,8 +14,8 @@ This document enables another AI developer (e.g., Claude Opus or a future agent 
   - `SimState.gd`: Full serializable campaign state (`to_dict()` / `from_dict()`).
   - `SimEngine.gd`: Fixed-tick stepping (`step_tick()`), `is_node_revealed()` (progressive path reveal), `evolve()`, `devolve()`, `use_active_ability()`, `collect_bubble()`, `collect_all_bubbles()`.
 - **Map & Shaders**:
-  - `src/map/WorldMapView.gd`: GPU shader binding (`state_tex` `256×4` RGBAF for 182 countries), O(1) picking (`world_hit_id.png`), camera pan/zoom, `_draw()` overlay layer (`_map_rect.show_behind_parent = true`) with white/red/cyan planes & ships, bubbles, collision-checked labels, and hover Infected telemetry.
-  - `assets/shaders/world_map.gdshader`: Domain-warped radial biological fronts per country, pinpoint red case dots, blackened ash dead zones, surgical blue Cure sweeps, High Contrast, Reduced Motion.
+  - `src/map/WorldMapView.gd`: GPU shader binding (`state_tex` `256×8` RGBAF packing 6 staggered interior urban hubs + mainland district radius per country), O(1) picking (`world_hit_id.png`), camera pan/zoom, `_draw()` overlay layer (`_map_rect.show_behind_parent = true`) with white/red/cyan planes & ships, border-crossing sparks, port lockdown badges, bubbles, collision-checked labels, and hover Infected telemetry.
+  - `assets/shaders/world_map.gdshader`: Multi-seed `smin` metaballs, 2-stage domain-warped ridged arterial capillaries + Worley/Voronoi cellular webs, dual-scale pinpoint red case dots, charred obsidian dead cores with ember fractures, bioluminescent cyan Cure wavefronts, High Contrast, Reduced Motion.
 - **UI & Scenes**:
   - `src/ui/ThemeFactory.gd`: Centralized matte brushed-steel tactical theme, colors, fonts.
   - `src/ui/EvolutionScreen.gd`: Plague Inc-style 4-tab (`DISEASE`, `TRANSMISSION`, `SYMPTOMS`, `ABILITIES`) progressive hex web revealing only unlocked paths + custom 26-icon suite + live Infectivity/Severity/Lethality preview bars.

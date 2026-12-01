@@ -719,9 +719,9 @@ func _process(delta: float) -> void:
 	var spd: float = float(mults[clampi(speed_index, 0, mults.size() - 1)])
 	if spd <= 0.0: return
 
-	var tps: float = float(sim_data.balance.get("base_ticks_per_second", 1.9)) * spd
+	var tps: float = float(sim_data.balance.get("base_ticks_per_second", 4.2)) * spd
 	_tick_accum += delta * tps
-	var max_steps: int = 8
+	var max_steps: int = 12
 	var stepped: bool = false
 	while _tick_accum >= 1.0 and max_steps > 0 and engine.state.status == "ongoing":
 		_tick_accum -= 1.0
@@ -746,7 +746,9 @@ func _handle_sim_events(events: Array) -> void:
 		var etype: String = str(ev.get("type", ""))
 		match etype:
 			"arrival":
-				map_view.trigger_arrival_fx(str(ev["to_id"]), str(ev["mode"]))
+				var euv_arr: Array = ev.get("entry_uv", [])
+				var euv: Vector2 = Vector2(float(euv_arr[0]), float(euv_arr[1])) if euv_arr.size() >= 2 else Vector2(-1.0, -1.0)
+				map_view.trigger_arrival_fx(str(ev["to_id"]), str(ev["mode"]), str(ev.get("from_id", "")), euv)
 				if bool(ev.get("first_time", false)): AudioManager.play_sfx("arrival_ping")
 			"mutated":
 				AudioManager.play_sfx("mutation_shift")

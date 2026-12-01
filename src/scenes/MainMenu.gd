@@ -42,10 +42,10 @@ func _build_ui() -> void:
 		"starting_region_id": "egy",
 		"seed": 9901,
 	})
-	_demo_engine.state.mp = 80
-	for nid in ["tr_air_1", "tr_water_1", "tr_bird_1", "sy_coughing", "sy_rash"]:
+	_demo_engine.state.mp = 140
+	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
 		_demo_engine.evolve(nid)
-	for _i in range(210):
+	for _i in range(620):
 		_demo_engine.step_tick()
 	_demo_engine.state.collectibles.clear()
 	_bg_map.bind_state(_demo_engine.state)
@@ -196,7 +196,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.07, 0.09, 0.12, 0.86), ThemeFactory.COL_BORDER, 2, 1, 14, 8))
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "VICTORIES: %d   •   BEST SCORE: %d   •   MODIFIERS: %d/12   •   v2.1" % [
+	st_lbl.text = "VICTORIES: %d   •   BEST SCORE: %d   •   MODIFIERS: %d/12   •   v3.0" % [
 		int(c.get("victories", 0)),
 		int(c.get("best_score", 0)),
 		(c.get("unlocked_modifiers", []) as Array).size(),

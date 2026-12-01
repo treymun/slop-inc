@@ -854,8 +854,8 @@
       "prereqs": [],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Immediately releases fungal spores to infect 6 new uninfected countries worldwide!",
-      "effects": { "instant_spore_targets": 6, "spore_volley_power": 2, "dispersal": 2.5 }
+      "desc": "[Fungus] Immediately releases fungal spores to infect 4 new uninfected countries worldwide!",
+      "effects": { "instant_spore_targets": 4, "spore_volley_power": 2, "dispersal": 2.5 }
     },
     {
       "id": "ab_fun_spore_2",
@@ -867,8 +867,8 @@
       "prereqs": ["ab_fun_spore_1"],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Launches 10 spores prioritizing isolated islands (Greenland, Iceland, Madagascar, New Zealand, Japan)!",
-      "effects": { "instant_spore_targets": 10, "spore_prefer_islands": 1, "spore_volley_power": 2, "salience": -1.0 }
+      "desc": "[Fungus] Launches 7 spores prioritizing isolated islands (Greenland, Iceland, Madagascar, New Zealand, Japan)!",
+      "effects": { "instant_spore_targets": 7, "spore_prefer_islands": 1, "spore_volley_power": 2, "salience": -1.0 }
     },
     {
       "id": "ab_fun_eruption",
@@ -880,8 +880,8 @@
       "prereqs": ["ab_fun_spore_2"],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Massive atmospheric spore wave simultaneously infects up to 24 uninfected countries across Earth!",
-      "effects": { "instant_spore_targets": 24, "mp_bonus_mult": 0.22, "dispersal": 7.0 }
+      "desc": "[Fungus] Massive atmospheric spore wave simultaneously infects up to 14 uninfected countries across Earth!",
+      "effects": { "instant_spore_targets": 14, "mp_bonus_mult": 0.22, "dispersal": 7.0 }
     },
     {
       "id": "ab_fun_hardening",

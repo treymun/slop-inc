@@ -6,6 +6,8 @@ extends RefCounted
 
 static func format_commas(val: float) -> String:
 	var n: int = maxi(0, int(round(val)))
+	if val >= 0.5 and n == 0:
+		n = 1
 	var s: String = str(n)
 	var out: String = ""
 	var count: int = 0

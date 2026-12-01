@@ -48,7 +48,7 @@ func _test_corridor_availability() -> void:
 	for nid in ["tr_air_1", "tr_water_1", "sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis"]:
 		e.evolve(nid)
 	var closed_seen: bool = false
-	for _t in range(400):
+	for _t in range(1200):
 		e.step_tick()
 		if not bool(e.state.regions["egy"]["air_open"]):
 			closed_seen = true
@@ -126,12 +126,12 @@ func _test_defeat_conditions() -> void:
 		"starting_region_id": "deu",
 		"seed": 333111,
 	})
-	e1.state.mp = 40
+	e1.state.mp = 60
 	e1.evolve("sy_coughing")
 	e1.evolve("sy_pneumonia")
 	e1.evolve("sy_pulm_fibrosis")
 	e1.evolve("sy_pulm_oedema")
-	while e1.state.status == "ongoing" and e1.state.get_day() < 1500:
+	while e1.state.status == "ongoing" and e1.state.get_day() < 2200:
 		e1.step_tick()
 	assert(e1.state.status == "defeat_countermeasure" or e1.state.status == "defeat_burnout", "Expected valid defeat, got: " + e1.state.status)
 	print("[PASS] Test 2: Valid Defeat campaign verified -> ", e1.state.status, " on Day ", e1.state.get_day(), " (Research ", snappedf(e1.state.research_progress, 0.1), "%)")

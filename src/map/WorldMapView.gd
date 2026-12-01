@@ -47,6 +47,7 @@ var _hit_h: int = 0
 # Ephemeral visual FX + ambient live planes & ships
 var _region_flash: Dictionary = {}
 var _shockwaves: Array = []
+var _border_sparks: Array = [] # {from_uv: Vector2, to_uv: Vector2, age: float, duration: float}
 var _pop_particles: Array = [] # {pos: Vector2, vel: Vector2, col: Color, age: float, dur: float}
 var _float_texts: Array = []
 var _ambient_traffic: Array = [] # {from_uv, to_uv, mode, phase, speed, from_id, to_id}
@@ -75,7 +76,7 @@ func _setup_gpu_map() -> void:
 	_shader_mat.set_shader_parameter("region_id_tex", load("res://assets/map/world_region_id.png"))
 	_shader_mat.set_shader_parameter("border_mask_tex", load("res://assets/map/world_border_mask.png"))
 
-	_state_img = Image.create(256, 4, false, Image.FORMAT_RGBAF)
+	_state_img = Image.create(256, 8, false, Image.FORMAT_RGBAF)
 	_state_img.fill(Color(0, 0, 0, 0))
 	_state_tex = ImageTexture.create_from_image(_state_img)
 	_shader_mat.set_shader_parameter("state_tex", _state_tex)
@@ -164,22 +165,31 @@ func reset_camera() -> void:
 	target_zoom = 1.05
 
 
-func trigger_arrival_fx(to_id: String, mode: String) -> void:
+func trigger_arrival_fx(to_id: String, mode: String, from_id: String = "", entry_uv: Vector2 = Vector2(-1.0, -1.0)) -> void:
 	if not sim_data.region_by_id.has(to_id):
 		return
 	_region_flash[to_id] = 1.0
 	var c: Array = sim_data.region_by_id[to_id]["uv_center"]
+	var dst_uv: Vector2 = entry_uv if entry_uv.x >= 0.0 else Vector2(float(c[0]), float(c[1]))
 	var col: Color = ThemeFactory.COL_CRIMSON
 	if mode == "spore":
 		col = ThemeFactory.COL_EMERALD
 	elif mode == "sea":
 		col = Color(1.0, 0.36, 0.16)
 	_shockwaves.append({
-		"uv": Vector2(float(c[0]), float(c[1])),
+		"uv": dst_uv,
 		"color": col,
 		"age": 0.0,
-		"duration": 1.45,
+		"duration": 1.60,
 	})
+	if mode == "land" and from_id != "" and sim_data.region_by_id.has(from_id):
+		var fc: Array = sim_data.region_by_id[from_id]["uv_center"]
+		_border_sparks.append({
+			"from_uv": Vector2(float(fc[0]), float(fc[1])),
+			"to_uv": dst_uv,
+			"age": 0.0,
+			"duration": 1.35,
+		})
 
 
 func spawn_float_text(uv: Vector2, text: String, color: Color) -> void:
@@ -235,6 +245,12 @@ func _process(delta: float) -> void:
 		sw["age"] = float(sw["age"]) + delta
 		if float(sw["age"]) < float(sw["duration"]): next_waves.append(sw)
 	_shockwaves = next_waves
+
+	var next_sparks: Array = []
+	for bs in _border_sparks:
+		bs["age"] = float(bs["age"]) + delta
+		if float(bs["age"]) < float(bs["duration"]): next_sparks.append(bs)
+	_border_sparks = next_sparks
 
 	var next_parts: Array = []
 	for pt in _pop_particles:
@@ -413,52 +429,121 @@ func refresh_gpu_state() -> void:
 		var r_def: Dictionary = sim_data.region_by_index[idx]
 		var rid: String = str(r_def["id"])
 		var active_r: float = 0.0
+		var active_abs: float = 0.0
 		var dead_r: float = 0.0
 		var rec_r: float = 0.0
 		var peak_r: float = 0.0
 		var resp: float = 0.0
+		var pop: float = maxf(1.0, float(r_def["synthetic_pop"]))
+		var entry_di: int = 0
 
 		if use_snap and idx < snap_regs.size():
 			var row: Array = snap_regs[idx]
 			active_r = float(row[0])
+			active_abs = active_r * pop
 			dead_r = float(row[1])
 			rec_r = float(row[2])
 			resp = float(row[3])
 			peak_r = maxf(active_r + dead_r + rec_r, 0.0)
 		elif sim_state != null and sim_state.regions.has(rid):
 			var rs: Dictionary = sim_state.regions[rid]
-			var pop: float = maxf(1.0, float(rs["pop"]))
-			active_r = float(rs["active"]) / pop
+			pop = maxf(1.0, float(rs["pop"]))
+			active_abs = float(rs["active"])
+			active_r = active_abs / pop
 			dead_r = float(rs["collapsed"]) / pop
 			rec_r = float(rs["recovered"]) / pop
 			peak_r = float(rs["peak_reach"])
 			resp = float(rs["response_level"])
+			entry_di = int(rs.get("entry_district", 0))
 
 		var affected_r: float = clampf(active_r + dead_r, 0.0, 1.0)
-		# Organic creeping radial spread radius (starts tight around Patient Zero -> consumes whole nation!)
-		var spread_norm: float = 0.0
-		if affected_r > 0.0000001:
-			spread_norm = clampf(0.06 + pow(affected_r, 0.42) * 1.28, 0.06, 1.35)
+		var has_cases: bool = (active_abs >= 0.5 or dead_r > 0.0001)
+		var log_act: float = 0.0
+		if active_abs >= 0.5:
+			log_act = clampf(log(1.0 + active_abs) / log(1.0 + pop), 0.04, 1.0)
+		elif dead_r > 0.0001:
+			log_act = 0.08
+
+		# Multi-cluster staggered urban outbreak radii (starts razor-tight at Patient Zero = 1 -> blooms into 6 fusing hubs!)
+		var r0: float = 0.0
+		var r1: float = 0.0
+		var r2: float = 0.0
+		var r3: float = 0.0
+		var r4: float = 0.0
+		var r5: float = 0.0
+		if has_cases:
+			if active_abs < 450.0 and dead_r < 0.0001:
+				r0 = clampf(0.045 + (active_abs / 450.0) * 0.075, 0.045, 0.12)
+			else:
+				r0 = clampf(0.11 + pow(affected_r, 0.37) * 1.48, 0.11, 1.62)
+			if affected_r >= 0.00035:
+				r1 = clampf(pow((affected_r - 0.00035) / 0.99965, 0.41) * 1.26, 0.0, 1.26)
+			if affected_r >= 0.0022:
+				r2 = clampf(pow((affected_r - 0.0022) / 0.9978, 0.43) * 1.18, 0.0, 1.18)
+			if affected_r >= 0.012:
+				r3 = clampf(pow((affected_r - 0.012) / 0.988, 0.45) * 1.10, 0.0, 1.10)
+			if affected_r >= 0.048:
+				r4 = clampf(pow((affected_r - 0.048) / 0.952, 0.47) * 1.04, 0.0, 1.04)
+			if affected_r >= 0.13:
+				r5 = clampf(pow((affected_r - 0.13) / 0.87, 0.49) * 1.00, 0.0, 1.00)
+
+		# High-contrast necrotic dead front (proportional to dead% so living red & cured blue stay bright beside charred cores!)
 		var dead_front: float = 0.0
-		if dead_r > 0.0005:
-			dead_front = clampf(0.12 + pow(dead_r, 0.38) * 1.18, 0.12, 1.32)
+		if dead_r > 0.002:
+			dead_front = clampf(0.03 + pow(dead_r, 0.78) * 1.28, 0.03, 1.55)
+
+		# Bioluminescent surgical cyan Cure wavefront
+		var cure_front: float = 0.0
+		if rec_r > 0.002:
+			cure_front = clampf(0.06 + pow(rec_r, 0.44) * 1.52, 0.06, 1.62)
+
 		var dot_density: float = 0.0
-		if active_r > 0.0000001:
-			dot_density = clampf(log(1.0 + active_r * 350.0) / log(351.0), 0.12, 1.0)
+		if active_abs >= 0.5:
+			dot_density = clampf(log(1.0 + active_r * 520.0) / log(521.0) * 0.82 + clampf(log(1.0 + active_abs) / 15.0, 0.0, 0.26), 0.14, 1.0)
 
 		var sel_hov: float = 0.0
 		if rid == selected_region_id: sel_hov = 1.0
 		elif rid == hovered_region_id: sel_hov = 0.5
 		var flash: float = float(_region_flash.get(rid, 0.0))
 
-		var epi: Array = r_def["uv_center"]
-		var uv_rad: float = float(r_def.get("uv_radius", 0.03))
+		# Order up to 6 real interior urban outbreak seeds starting from the country's actual entry district!
+		var dists: Array = r_def.get("districts", [])
+		var fallback_c: Array = r_def["uv_center"]
+		var seeds: Array[Vector2] = []
+		if dists.is_empty():
+			for _k in range(6):
+				seeds.append(Vector2(float(fallback_c[0]), float(fallback_c[1])))
+		else:
+			var clamped_e: int = clampi(entry_di, 0, dists.size() - 1)
+			seeds.append(Vector2(float(dists[clamped_e][0]), float(dists[clamped_e][1])))
+			for di in range(dists.size()):
+				if di == clamped_e: continue
+				seeds.append(Vector2(float(dists[di][0]), float(dists[di][1])))
+				if seeds.size() >= 6: break
+			while seeds.size() < 6:
+				seeds.append(seeds[seeds.size() - 1])
+
+		# Compute TRUE mainland radius from interior districts (immune to overseas territories like French Guiana!)
+		var main_rad: float = 0.018
+		for k in range(1, seeds.size()):
+			var du: float = absf(seeds[k].x - seeds[0].x)
+			if du > 0.5: du = 1.0 - du
+			var dv: float = seeds[k].y - seeds[0].y
+			var dd: float = sqrt(du * du * 3.6864 + dv * dv)
+			if dd > main_rad and dd < 0.36:
+				main_rad = dd
+		var uv_rad: float = clampf(main_rad * 1.12, 0.014, 0.24)
 		var is_orig: float = 1.0 if (sim_state != null and rid == sim_state.starting_region_id) else 0.0
+		var alive_share: float = active_r / maxf(0.000001, active_r + dead_r) if has_cases else 0.0
 
 		_state_img.set_pixel(idx, 0, Color(active_r, dead_r, rec_r, peak_r))
-		_state_img.set_pixel(idx, 1, Color(resp, sel_hov, flash, spread_norm))
-		_state_img.set_pixel(idx, 2, Color(float(epi[0]), float(epi[1]), uv_rad, dead_front))
-		_state_img.set_pixel(idx, 3, Color(dot_density, rec_r, 0.0, is_orig))
+		_state_img.set_pixel(idx, 1, Color(resp, sel_hov, flash, r0))
+		_state_img.set_pixel(idx, 2, Color(seeds[0].x, seeds[0].y, uv_rad, dead_front))
+		_state_img.set_pixel(idx, 3, Color(dot_density, cure_front, log_act, is_orig))
+		_state_img.set_pixel(idx, 4, Color(seeds[1].x, seeds[1].y, r1, seeds[2].x))
+		_state_img.set_pixel(idx, 5, Color(seeds[2].y, r2, seeds[3].x, seeds[3].y))
+		_state_img.set_pixel(idx, 6, Color(r3, seeds[4].x, seeds[4].y, r4))
+		_state_img.set_pixel(idx, 7, Color(seeds[5].x, seeds[5].y, r5, alive_share))
 
 	_state_tex.update(_state_img)
 
@@ -474,9 +559,11 @@ func _draw() -> void:
 	if not use_snap and not origin_selection_mode and sim_state != null:
 		_draw_ambient_traffic()
 
-	# 2. High-detail pinpoint outbreak epicenters & pulsing origin beacon
+	# 2. High-detail pinpoint outbreak epicenters, hub lockdown markers & border-crossing arcs
 	if sim_state != null and not use_snap and map_mode == 0:
+		_draw_hub_status_markers()
 		_draw_outbreak_epicenters(t)
+		_draw_border_sparks()
 
 	# 3. Vivid Crimson Infected Airplanes, Red Cargo Ships, Emerald Spores & Cyan Cure Planes!
 	if sim_state != null and not use_snap:
@@ -554,29 +641,76 @@ func _draw_ambient_traffic() -> void:
 			_draw_ship_icon(pos, dir, Color(0.68, 0.84, 0.94, 0.48), 4.6)
 
 
+func _draw_hub_status_markers() -> void:
+	# Subtle airport / seaport closure indicators (crisp crimson lockdown badges when major ports shut!)
+	for r_def in sim_data.regions:
+		var tier: int = int(r_def["label_tier"])
+		if tier > 1 and zoom < 1.85:
+			continue
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = sim_state.regions.get(rid, {})
+		if rs.is_empty(): continue
+		var air_shut: bool = bool(r_def["has_air_hub"]) and not bool(rs["air_open"])
+		var sea_shut: bool = bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"])
+		if not air_shut and not sea_shut:
+			continue
+		var c: Array = r_def["uv_center"]
+		var pos: Vector2 = uv_to_screen(Vector2(float(c[0]), float(c[1]))) + Vector2(0.0, 12.0)
+		if pos.x < 10 or pos.x > size.x - 10 or pos.y < 52 or pos.y > size.y - 100:
+			continue
+		var r: float = 3.8 if tier == 1 else 3.0
+		draw_circle(pos, r + 1.2, Color(0.06, 0.08, 0.11, 0.85))
+		draw_circle(pos, r, Color(0.92, 0.18, 0.18, 0.88))
+		draw_line(pos + Vector2(-r * 0.55, -r * 0.55), pos + Vector2(r * 0.55, r * 0.55), Color.WHITE, 1.1, true)
+		draw_line(pos + Vector2(r * 0.55, -r * 0.55), pos + Vector2(-r * 0.55, r * 0.55), Color.WHITE, 1.1, true)
+
+
+func _draw_border_sparks() -> void:
+	for bs in _border_sparks:
+		var p: float = clampf(float(bs["age"]) / float(bs["duration"]), 0.0, 1.0)
+		var a: float = 1.0 - p
+		var p0: Vector2 = uv_to_screen(bs["from_uv"])
+		var p2: Vector2 = uv_to_screen(bs["to_uv"])
+		if p0.distance_to(p2) > size.x * 0.45:
+			continue
+		var mid: Vector2 = (p0 + p2) * 0.5 + Vector2(0.0, -clampf(p0.distance_to(p2) * 0.14, 4.0, 26.0))
+		var pts := PackedVector2Array()
+		for s in range(9):
+			var u: float = float(s) / 8.0
+			pts.append(p0.lerp(mid, u).lerp(mid.lerp(p2, u), u))
+		draw_polyline(pts, Color(1.0, 0.24, 0.14, a * 0.72), 2.2, true)
+		var head: Vector2 = p0.lerp(mid, p).lerp(mid.lerp(p2, p), p)
+		draw_circle(head, 4.2 * a + 1.5, Color(1.0, 0.45, 0.20, a * 0.95))
+
+
 func _draw_outbreak_epicenters(t: float) -> void:
 	for r_def in sim_data.regions:
 		var rid: String = str(r_def["id"])
 		var rs: Dictionary = sim_state.regions.get(rid, {})
 		if rs.is_empty(): continue
 		var active: float = float(rs["active"])
-		if active <= 1.0: continue
+		if active < 0.5: continue
+		var dists: Array = r_def.get("districts", [])
+		var e_di: int = int(rs.get("entry_district", 0))
 		var c: Array = r_def["uv_center"]
+		if not dists.is_empty() and e_di >= 0 and e_di < dists.size():
+			c = [dists[e_di][0], dists[e_di][1]]
 		var pos: Vector2 = uv_to_screen(Vector2(float(c[0]), float(c[1])))
 		if pos.x < -30 or pos.x > size.x + 30 or pos.y < -30 or pos.y > size.y + 30:
 			continue
 		var is_orig: bool = (rid == sim_state.starting_region_id)
 		var active_r: float = active / maxf(1.0, float(rs["pop"]))
 
-		# Crisp red bio-epicenter beacon on early hotspots (fades cleanly when Cure dominates!)
+		# Crisp red bio-epicenter beacon right on Patient Zero (=1!) & early border hotspots (fades when Cure dominates!)
 		var rec_r: float = float(rs["recovered"]) / maxf(1.0, float(rs["pop"]))
-		if is_orig and sim_state.regions_reached <= 12 and rec_r < 0.25:
-			var rp: float = fmod(t * 0.60, 1.0)
-			draw_arc(pos, lerpf(6.0, 28.0, rp), 0.0, TAU, 28, Color(1.0, 0.16, 0.16, (1.0 - rp) * 0.85), 2.0, true)
-			draw_circle(pos, 4.5, Color(1.0, 0.24, 0.18, 0.95))
-		elif active_r < 0.08 and rec_r < 0.15:
-			draw_circle(pos, 5.0, Color(1.0, 0.14, 0.14, 0.28))
-			draw_circle(pos, 2.5, Color(1.0, 0.25, 0.20, 0.90))
+		if is_orig and sim_state.regions_reached <= 14 and rec_r < 0.25:
+			var rp: float = fmod(t * 0.62, 1.0)
+			draw_arc(pos, lerpf(5.0, 26.0, rp), 0.0, TAU, 28, Color(1.0, 0.18, 0.16, (1.0 - rp) * 0.88), 2.0, true)
+			draw_circle(pos, 6.5, Color(1.0, 0.15, 0.14, 0.30))
+			draw_circle(pos, 3.6, Color(1.0, 0.30, 0.20, 0.98))
+		elif active_r < 0.06 and rec_r < 0.15:
+			draw_circle(pos, 5.2, Color(1.0, 0.14, 0.14, 0.30))
+			draw_circle(pos, 2.6, Color(1.0, 0.28, 0.20, 0.92))
 
 
 func _draw_infected_transits(t: float) -> void:
@@ -809,12 +943,12 @@ func _draw_hover_tooltip() -> void:
 	var box := Rect2(bx, by, w, h)
 
 	draw_rect(box, Color(0.075, 0.098, 0.128, 0.94), true)
-	var accent: Color = ThemeFactory.COL_CRIMSON if inf > 1.0 else Color(0.45, 0.56, 0.66)
+	var accent: Color = ThemeFactory.COL_CRIMSON if inf >= 0.5 else Color(0.45, 0.56, 0.66)
 	draw_rect(Rect2(bx, by, 4.0, h), accent, true)
 	draw_rect(box, Color(0.28, 0.36, 0.44, 0.85), false, 1.0)
 
 	var fd: Font = ThemeFactory.font_display_bold()
 	var fm: Font = ThemeFactory.font_mono()
 	draw_string(fd, Vector2(bx + 12.0, by + 20.0), title, HORIZONTAL_ALIGNMENT_LEFT, w - 18.0, 16, Color.WHITE)
-	draw_string(fm, Vector2(bx + 12.0, by + 39.0), line1, HORIZONTAL_ALIGNMENT_LEFT, w - 18.0, 12, Color(1.0, 0.34, 0.32) if inf > 1.0 else ThemeFactory.COL_TEXT_MUTED)
+	draw_string(fm, Vector2(bx + 12.0, by + 39.0), line1, HORIZONTAL_ALIGNMENT_LEFT, w - 18.0, 12, Color(1.0, 0.34, 0.32) if inf >= 0.5 else ThemeFactory.COL_TEXT_MUTED)
 	draw_string(fm, Vector2(bx + 12.0, by + 56.0), line2, HORIZONTAL_ALIGNMENT_LEFT, w - 18.0, 11, ThemeFactory.COL_TEXT_MUTED)

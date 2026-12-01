@@ -42,12 +42,13 @@ C:\CladeZero\
    - `world_region_id.png` (4096×2048): Exact pixel-to-region index (`R = idx + 1`, `0 = ocean`).
    - `world_hit_id.png` (2048×1024): 8-pixel ocean-dilated hit map for effortless clicking on small islands (Greenland, Iceland, Madagascar, Sri Lanka, Taiwan, Caribbean, New Zealand).
    - `world_border_mask.png` (4096×2048): `R=coast`, `G=border`, `B=hillshade`, `A=land`.
-2. Each simulation update packs all 182 countries into a `256×4 RGBAF ImageTexture` (`state_tex`):
-   - Row 0: `(active_ratio, collapsed_ratio, recovered_ratio, peak_reach)`
-   - Row 1: `(response_level, select_hover, arrival_flash, log_intensity)`
-   - Row 2: `(epicenter_uv.x, epicenter_uv.y, country_span_uv, country_seed)`
-   - Row 3: Reserved for per-country expansion telemetry.
-3. `WorldMapView` renders `_map_rect` behind parent (`show_behind_parent = true`) and draws ambient white & infected red airplanes/ships, cyan-blue Cure research & distribution planes, quadratic Bezier arrival arcs, arrival shockwaves, clickable Mutagen bubbles, floating `+MP` text, zoom-LOD collision-checked country labels, and instant hover country Infected telemetry cards directly on top.
+2. Each simulation update packs all 182 countries into a `256×8 RGBAF ImageTexture` (`state_tex`):
+   - Row 0: `(active_ratio, dead_ratio, recovered_ratio, peak_reach)`
+   - Row 1: `(response_level, select_hover, arrival_flash, primary_seed_radius)`
+   - Row 2: `(entry_seed0.u, entry_seed0.v, mainland_district_radius, dead_front)`
+   - Row 3: `(dot_density, cure_front, log_active, is_origin)`
+   - Rows 4–7: Staggered interior urban outbreak hubs `seed1..seed5` (`u, v, radius`) + `alive_share`, enabling smooth-minimum multi-cluster merging, ridged arterial capillaries, and Worley/Voronoi cellular webs directly inside each country's polygon.
+3. `WorldMapView` renders `_map_rect` behind parent (`show_behind_parent = true`) and draws ambient white & infected red airplanes/ships, cyan-blue Cure research & distribution planes, border-crossing contagion sparks, airport/seaport lockdown badges, arrival shockwaves, clickable Mutagen bubbles, floating `+MP` text, zoom-LOD collision-checked country labels, and instant hover country Infected telemetry cards directly on top.
 
 ## 4. Save/Resume Format (`SaveManager.gd`)
 - Versioned JSON (`save_version: 1`) stored in `user://saves/autosave.json`.
