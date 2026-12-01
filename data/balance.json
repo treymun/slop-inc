@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "ticks_per_day": 6,
+  "base_ticks_per_second": 1.9,
+  "speed_multipliers": [0.0, 1.0, 2.2, 4.5, 9.0],
+  "start_year": 2028,
+  "start_month": 3,
+  "start_day": 14,
+  "snapshot_interval_ticks": 24,
+  "victory_affected_threshold": 0.96,
+  "victory_collapse_threshold": 0.82,
+  "collectible_lifetime_ticks": 120,
+  "collectible_max_active": 10,
+  "difficulties": {
+    "casual": {
+      "id": "casual",
+      "name": "Observer",
+      "subtitle": "Forgiving pacing for learning the evolutionary web",
+      "description": "Generous opening Mutagen supply, delayed global alert thresholds, slower corridor lockdowns, and relaxed countermeasure synthesis.",
+      "starting_mp_bonus": 6,
+      "detection_salience_threshold": 18.0,
+      "research_rate_mult": 0.62,
+      "lockdown_threshold": 0.80,
+      "local_recovery_mult": 0.55,
+      "refund_bonus": 0.10,
+      "score_mult": 0.80
+    },
+    "standard": {
+      "id": "standard",
+      "name": "Standard",
+      "subtitle": "The classic Clade Zero strategic campaign",
+      "description": "Balanced global surveillance, reactive maritime and air lockdowns, escalating international research funding, and full tactical trade-offs.",
+      "starting_mp_bonus": 2,
+      "detection_salience_threshold": 10.5,
+      "research_rate_mult": 1.00,
+      "lockdown_threshold": 0.64,
+      "local_recovery_mult": 1.00,
+      "refund_bonus": 0.0,
+      "score_mult": 1.00
+    },
+    "tactical": {
+      "id": "tactical",
+      "name": "Tactical",
+      "subtitle": "Coordinated screening and assertive countermeasure labs",
+      "description": "Earlier detection triggers, proactive island port screening during global alerts, tighter refund efficiency, and accelerated research surges.",
+      "starting_mp_bonus": 0,
+      "detection_salience_threshold": 7.5,
+      "research_rate_mult": 1.38,
+      "lockdown_threshold": 0.50,
+      "local_recovery_mult": 1.30,
+      "refund_bonus": -0.10,
+      "score_mult": 1.35
+    },
+    "apex": {
+      "id": "apex",
+      "name": "Apex Protocol",
+      "subtitle": "Maximum global pressure for veteran strategists",
+      "description": "Immediate surveillance response, coordinated multi-region containment, hardened island corridors, and relentless countermeasure synthesis.",
+      "starting_mp_bonus": 0,
+      "detection_salience_threshold": 5.5,
+      "research_rate_mult": 1.65,
+      "lockdown_threshold": 0.40,
+      "local_recovery_mult": 1.50,
+      "refund_bonus": -0.15,
+      "score_mult": 1.75
+    }
+  }
+}

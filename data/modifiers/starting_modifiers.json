@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "modifiers": [
+    {
+      "id": "cat_metabolic",
+      "slot": "catalyst",
+      "name": "Metabolic Primer",
+      "desc": "Begin campaign with +6 Mutagen Points for rapid early branching.",
+      "unlock_condition": "default",
+      "unlock_label": "Available from start",
+      "effects": { "starting_mp": 6 }
+    },
+    {
+      "id": "cat_harvest",
+      "slot": "catalyst",
+      "name": "Catalytic Harvest",
+      "desc": "Collectible Surge Nodes and Outbreak Blooms yield +25% Mutagen Points.",
+      "unlock_condition": "complete_any_1",
+      "unlock_label": "Complete 1 campaign (win or lose)",
+      "effects": { "mp_bonus_mult": 0.25 }
+    },
+    {
+      "id": "cat_recycler",
+      "slot": "catalyst",
+      "name": "Sequence Recycler",
+      "desc": "Devolving traits returns +20% extra refund (or cuts Virus suppression fee by 2 MP).",
+      "unlock_condition": "win_bacteria",
+      "unlock_label": "Achieve Victory with Bacteria",
+      "effects": { "refund_bonus": 0.20 }
+    },
+    {
+      "id": "cat_flux",
+      "slot": "catalyst",
+      "name": "Darwinian Flux",
+      "desc": "Increases spontaneous mutation rate by +45% and grants +2 MP per mutation.",
+      "unlock_condition": "win_virus",
+      "unlock_label": "Achieve Victory with Virus",
+      "effects": { "mutation_rate_mult": 0.45, "mutation_mp_bonus": 2.0 }
+    },
+
+    {
+      "id": "vec_maritime",
+      "slot": "vector",
+      "name": "Pelagic Anchor",
+      "desc": "Boosts fictional sea corridor affinity by +40% for earlier island infiltration.",
+      "unlock_condition": "default",
+      "unlock_label": "Available from start",
+      "effects": { "sea_affinity": 0.40 }
+    },
+    {
+      "id": "vec_aerostream",
+      "slot": "vector",
+      "name": "Jetstream Carrier",
+      "desc": "Boosts fictional air corridor affinity by +40% across transcontinental hubs.",
+      "unlock_condition": "reach_30_regions",
+      "unlock_label": "Reach 30+ countries in a single campaign",
+      "effects": { "air_affinity": 0.40 }
+    },
+    {
+      "id": "vec_frontier",
+      "slot": "vector",
+      "name": "Frontier Runner",
+      "desc": "Overland border jumps gain +45% speed and +12% screening bypass.",
+      "unlock_condition": "win_any_1",
+      "unlock_label": "Achieve Victory with any archetype",
+      "effects": { "land_affinity": 0.45, "corridor_bypass": 0.12 }
+    },
+    {
+      "id": "vec_mycelial",
+      "slot": "vector",
+      "name": "Deep Root Network",
+      "desc": "Reduces active ability cooldowns by 25% and lowers baseline Salience by 2.",
+      "unlock_condition": "win_fungus",
+      "unlock_label": "Achieve Victory with Fungus",
+      "effects": { "ability_cooldown_mult": 0.75, "salience": -2.0 }
+    },
+
+    {
+      "id": "adp_cryophile",
+      "slot": "adaptation",
+      "name": "Cryophile Core",
+      "desc": "Substantial baseline Polar adaptation (+0.32) for cold-climate mastery.",
+      "unlock_condition": "default",
+      "unlock_label": "Available from start",
+      "effects": { "polar_adapt": 0.32 }
+    },
+    {
+      "id": "adp_xerophile",
+      "slot": "adaptation",
+      "name": "Xerophile Core",
+      "desc": "Substantial baseline Arid adaptation (+0.32) for desert and dry-belt expansion.",
+      "unlock_condition": "complete_any_1",
+      "unlock_label": "Complete 1 campaign",
+      "effects": { "arid_adapt": 0.32 }
+    },
+    {
+      "id": "adp_stealth",
+      "slot": "adaptation",
+      "name": "Ghost Envelope",
+      "desc": "Reduces global Salience by 3.0 and delays detection threshold by 20%.",
+      "unlock_condition": "win_tactical",
+      "unlock_label": "Achieve Victory on Tactical or Apex difficulty",
+      "effects": { "salience": -3.0, "detection_mult": 1.20 }
+    },
+    {
+      "id": "adp_shield",
+      "slot": "adaptation",
+      "name": "Hardened Genome",
+      "desc": "Reduces global countermeasure synthesis rate by 15% from Day 1.",
+      "unlock_condition": "win_all_3",
+      "unlock_label": "Achieve Victory with all 3 archetypes",
+      "effects": { "research_dampen": 0.15, "resilience": 6.0 }
+    }
+  ]
+}

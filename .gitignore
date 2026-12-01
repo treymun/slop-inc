@@ -1,0 +1,8 @@
+.godot/
+*.import
+builds/
+screenshots/tmp_*
+tools/*.geojson
+tools/__pycache__/
+*.tmp
+*.log

@@ -1,0 +1,1281 @@
+class_name SimEngine
+extends RefCounted
+
+## Deterministic fixed-tick fictional outbreak simulation engine for Clade Zero.
+## Completely decoupled from rendering, scene tree, and frame rate.
+
+var data: SimData
+var state: SimState
+var rng: SimRng
+
+# Ephemeral events emitted on the most recent tick/action (consumed by UI/Map/Audio)
+var last_events: Array = []
+
+
+func _init(sim_data: SimData = null) -> void:
+	data = sim_data if sim_data != null else SimData.get_shared()
+	rng = SimRng.new(1)
+	state = SimState.new()
+
+
+func start_new_campaign(config: Dictionary) -> void:
+	last_events.clear()
+	state = SimState.new()
+	state.campaign_id = str(config.get("campaign_id", "cmp_%d" % int(config.get("seed", 1337))))
+	state.strain_name = str(config.get("strain_name", "Clade-01")).strip_edges()
+	if state.strain_name == "":
+		state.strain_name = "Clade-01"
+	state.archetype_id = str(config.get("archetype_id", "bacteria"))
+	state.difficulty_id = str(config.get("difficulty_id", "standard"))
+	state.starting_region_id = str(config.get("starting_region_id", "egypt"))
+	state.initial_seed = int(config.get("seed", 20280314))
+	state.is_tutorial = bool(config.get("is_tutorial", false))
+	state.modifier_ids.clear()
+	for mid in config.get("modifier_ids", []):
+		if data.modifier_by_id.has(str(mid)):
+			state.modifier_ids.append(str(mid))
+
+	rng = SimRng.new(state.initial_seed)
+	state.rng_state = rng.get_state()
+
+	var arch: Dictionary = data.archetype_by_id.get(state.archetype_id, data.archetypes[0])
+	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
+	var base: Dictionary = arch.get("base_stats", {})
+
+	recompute_stats()
+	var start_mp: int = int(base.get("starting_mp", 12)) + int(diff.get("starting_mp_bonus", 0)) + int(state.stats.get("mod_starting_mp", 0))
+	state.mp = max(6, start_mp)
+	state.total_mp_earned = state.mp
+	state.total_mp_spent = 0
+
+	# Initialize all regions cleanly with deterministic order
+	state.regions.clear()
+	state.total_pop = 0.0
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var pop: float = float(r_def["synthetic_pop"])
+		state.total_pop += pop
+		var d_count: int = (r_def["districts"] as Array).size()
+		var d_heat: Array = []
+		d_heat.resize(d_count)
+		for i in range(d_count):
+			d_heat[i] = 0.0
+		state.regions[rid] = {
+			"id": rid,
+			"pop": pop,
+			"unexposed": pop,
+			"active": 0.0,
+			"collapsed": 0.0,
+			"recovered": 0.0,
+			"confirmed_reports": 0.0,
+			"peak_active": 0.0,
+			"peak_reach": 0.0,
+			"first_exposed_tick": -1,
+			"response_level": 0.0,
+			"air_open": bool(r_def["has_air_hub"]),
+			"sea_open": bool(r_def["has_sea_hub"]),
+			"land_open": not bool(r_def["is_island"]),
+			"research_output": 0.0,
+			"collapsed_announced": false,
+			"recovered_announced": false,
+			"surge_awarded_tier": 0,
+			"district_heat": d_heat,
+			"history_active": [],
+		}
+
+	# Seed initial hotspot in starting region
+	if not state.regions.has(state.starting_region_id):
+		state.starting_region_id = str(data.regions[0]["id"])
+	_expose_region(state.starting_region_id, 240.0, true)
+	var start_name: String = str(data.region_by_id[state.starting_region_id]["name"])
+	_add_news("milestone", "INITIAL HOTSPOT", _fmt_template("first_hotspot", {"region": start_name}), state.starting_region_id)
+
+	# Spawn one immediate early Surge Node nearby so player experiences collectible loop right away
+	_spawn_collectible("surge", state.starting_region_id, 3)
+
+	_aggregate_globals()
+	_record_snapshot()
+	state.rng_state = rng.get_state()
+
+
+func load_state(saved: SimState) -> void:
+	state = saved
+	rng = SimRng.new(state.initial_seed)
+	rng.set_state(state.rng_state)
+	recompute_stats()
+	last_events.clear()
+
+
+func recompute_stats() -> void:
+	var arch: Dictionary = data.archetype_by_id.get(state.archetype_id, data.archetypes[0])
+	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
+	var b: Dictionary = arch.get("base_stats", {})
+
+	var s: Dictionary = {
+		"dispersal": float(b.get("dispersal", 10.0)),
+		"salience": float(b.get("salience", 3.0)),
+		"virulence": float(b.get("virulence", 1.0)),
+		"resilience": float(b.get("resilience", 8.0)),
+		"plasticity": float(b.get("plasticity", 5.0)),
+		"air_affinity": float(b.get("air_affinity", 1.0)),
+		"sea_affinity": float(b.get("sea_affinity", 1.0)),
+		"land_affinity": float(b.get("land_affinity", 1.0)),
+		"polar_adapt": float(b.get("polar_adapt", 0.3)),
+		"arid_adapt": float(b.get("arid_adapt", 0.3)),
+		"tropical_adapt": float(b.get("tropical_adapt", 0.4)),
+		"urban_bonus": 0.0,
+		"rural_bonus": 0.0,
+		"infra_pierce": 0.15,
+		"corridor_bypass": 0.0,
+		"research_dampen": 0.0,
+		"recovery_dampen": 0.0,
+		"burnout_shield": 0.0,
+		"mp_bonus_mult": 0.0,
+		"mutation_mp_bonus": 0.0,
+		"mutation_research_rollback": 0.0,
+		"mutation_rate_mult": float(b.get("mutation_rate_mult", 1.0)),
+		"devolve_refund_ratio": float(b.get("devolve_refund_ratio", 0.65)) + float(diff.get("refund_bonus", 0.0)),
+		"devolve_flat_cost": int(b.get("devolve_flat_cost", 0)),
+		"cost_escalation": float(b.get("cost_escalation", 0.2)),
+		"spore_volley_power": 2,
+		"spore_prefer_islands": 0,
+		"resonance_amp": 0.0,
+		"ability_cooldown_mult": 1.0,
+		"detection_mult": 1.0,
+		"mod_starting_mp": 0,
+	}
+
+	# Apply starting modifiers
+	for mid in state.modifier_ids:
+		var mod: Dictionary = data.modifier_by_id.get(mid, {})
+		var eff: Dictionary = mod.get("effects", {})
+		for k in eff.keys():
+			if k == "starting_mp":
+				s["mod_starting_mp"] += int(eff[k])
+			elif k == "refund_bonus":
+				if state.archetype_id == "virus":
+					s["devolve_flat_cost"] = max(1, int(s["devolve_flat_cost"]) - 2)
+				else:
+					s["devolve_refund_ratio"] = min(0.95, float(s["devolve_refund_ratio"]) + float(eff[k]))
+			elif k == "ability_cooldown_mult":
+				s["ability_cooldown_mult"] *= float(eff[k])
+			elif k == "detection_mult":
+				s["detection_mult"] *= float(eff[k])
+			elif s.has(k):
+				s[k] = float(s[k]) + float(eff[k])
+
+	# Apply owned upgrades & count categories for Bacteria Adaptive Resonance
+	var cat_counts: Dictionary = {"transmission": 0, "symptoms": 0, "abilities": 0}
+	for nid in state.owned_upgrades.keys():
+		var node: Dictionary = data.upgrade_by_id.get(nid, {})
+		if node.is_empty():
+			continue
+		var cat: String = str(node.get("category", "abilities"))
+		if cat_counts.has(cat):
+			cat_counts[cat] += 1
+		var eff: Dictionary = node.get("effects", {})
+		for k in eff.keys():
+			if k in ["instant_research_rollback", "instant_spore_targets"]:
+				continue
+			if s.has(k):
+				s[k] = float(s[k]) + float(eff[k])
+
+	# Bacteria unique mechanic: Adaptive Resonance Matrix
+	state.resonance_tiers = 0
+	if state.archetype_id == "bacteria":
+		var base_tiers: int = mini(int(cat_counts["transmission"]), mini(int(cat_counts["symptoms"]), int(cat_counts["abilities"])))
+		state.resonance_tiers = base_tiers
+		var amp: float = 1.0 + float(s["resonance_amp"])
+		if base_tiers > 0:
+			s["dispersal"] += float(base_tiers) * 2.2 * amp
+			s["resilience"] += float(base_tiers) * 2.5 * amp
+			s["salience"] = max(0.5, float(s["salience"]) - float(base_tiers) * 1.1 * amp)
+
+	# Bacteria temporary active Resonance Surge
+	if state.resonance_surge_ticks > 0:
+		s["salience"] = max(0.5, float(s["salience"]) * 0.45)
+		s["corridor_bypass"] += 0.25
+		s["dispersal"] += 4.5
+
+	# Clamp reasonable gameplay bounds
+	s["salience"] = clampf(float(s["salience"]), 0.4, 100.0)
+	s["dispersal"] = clampf(float(s["dispersal"]), 2.0, 120.0)
+	s["virulence"] = clampf(float(s["virulence"]), 0.0, 120.0)
+	s["resilience"] = clampf(float(s["resilience"]), 1.0, 100.0)
+	s["plasticity"] = clampf(float(s["plasticity"]), 0.0, 100.0)
+	s["research_dampen"] = clampf(float(s["research_dampen"]), 0.0, 0.58)
+	s["recovery_dampen"] = clampf(float(s["recovery_dampen"]), 0.0, 0.72)
+	s["polar_adapt"] = clampf(float(s["polar_adapt"]), 0.1, 1.35)
+	s["arid_adapt"] = clampf(float(s["arid_adapt"]), 0.1, 1.35)
+	s["tropical_adapt"] = clampf(float(s["tropical_adapt"]), 0.1, 1.35)
+	s["infra_pierce"] = clampf(float(s["infra_pierce"]), 0.05, 1.15)
+	s["devolve_refund_ratio"] = clampf(float(s["devolve_refund_ratio"]), 0.0, 0.95)
+	state.stats = s
+
+
+func get_node_cost(node_id: String) -> int:
+	var node: Dictionary = data.upgrade_by_id.get(node_id, {})
+	if node.is_empty():
+		return 999
+	var base_cost: int = int(node.get("cost", 10))
+	var cat: String = str(node.get("category", "abilities"))
+	var owned_in_cat: int = 0
+	for oid in state.owned_upgrades.keys():
+		var onode: Dictionary = data.upgrade_by_id.get(oid, {})
+		if str(onode.get("category", "")) == cat:
+			owned_in_cat += 1
+	var esc: float = float(state.stats.get("cost_escalation", 0.2))
+	return int(round(float(base_cost) + float(owned_in_cat) * esc * 4.0))
+
+
+func get_devolve_delta(node_id: String) -> int:
+	## Positive return = MP refunded. Negative return = MP cost to suppress (Virus!).
+	if not state.owned_upgrades.has(node_id):
+		return 0
+	if state.archetype_id == "virus":
+		return -int(state.stats.get("devolve_flat_cost", 3))
+	var rec: Dictionary = state.owned_upgrades[node_id]
+	var paid: int = int(rec.get("cost_paid", 6))
+	if paid <= 0:
+		paid = int(data.upgrade_by_id.get(node_id, {}).get("cost", 6))
+	return max(1, int(floor(float(paid) * float(state.stats.get("devolve_refund_ratio", 0.65)))))
+
+
+func can_evolve(node_id: String) -> Dictionary:
+	var node: Dictionary = data.upgrade_by_id.get(node_id, {})
+	if node.is_empty():
+		return {"ok": false, "reason": "Unknown trait"}
+	var only: String = str(node.get("archetype_only", ""))
+	if only != "" and only != state.archetype_id:
+		return {"ok": false, "reason": "Restricted to another archetype"}
+	if state.owned_upgrades.has(node_id):
+		return {"ok": false, "reason": "Already evolved"}
+	if state.status != "ongoing":
+		return {"ok": false, "reason": "Campaign concluded"}
+	var prereqs: Array = node.get("prereqs", [])
+	if not prereqs.is_empty():
+		var has_any: bool = false
+		for p in prereqs:
+			if state.owned_upgrades.has(str(p)):
+				has_any = true
+				break
+		if not has_any:
+			return {"ok": false, "reason": "Requires prerequisite trait"}
+	var cost: int = get_node_cost(node_id)
+	if state.mp < cost:
+		return {"ok": false, "reason": "Need %d MP" % cost, "cost": cost}
+	return {"ok": true, "cost": cost}
+
+
+func can_devolve(node_id: String) -> Dictionary:
+	if not state.owned_upgrades.has(node_id):
+		return {"ok": false, "reason": "Not acquired"}
+	if state.status != "ongoing":
+		return {"ok": false, "reason": "Campaign concluded"}
+	var node: Dictionary = data.upgrade_by_id.get(node_id, {})
+	# One-shot instant-effect abilities cannot be refunded cleanly
+	var eff: Dictionary = node.get("effects", {})
+	if eff.has("instant_research_rollback") or eff.has("instant_spore_targets"):
+		return {"ok": false, "reason": "Permanent structural event"}
+	var delta: int = get_devolve_delta(node_id)
+	if delta < 0 and state.mp < abs(delta):
+		return {"ok": false, "reason": "Requires %d MP to suppress" % abs(delta), "delta": delta}
+	return {"ok": true, "delta": delta}
+
+
+func preview_node_stats(node_id: String, removing: bool = false) -> Dictionary:
+	## Computes before/after core 5 attributes cleanly without mutating live state.
+	var before: Dictionary = {
+		"dispersal": float(state.stats.get("dispersal", 0.0)),
+		"salience": float(state.stats.get("salience", 0.0)),
+		"virulence": float(state.stats.get("virulence", 0.0)),
+		"resilience": float(state.stats.get("resilience", 0.0)),
+		"plasticity": float(state.stats.get("plasticity", 0.0)),
+	}
+	var backup_owned: Dictionary = state.owned_upgrades.duplicate(true)
+	var backup_stats: Dictionary = state.stats.duplicate(true)
+	var backup_res: int = state.resonance_tiers
+	if removing:
+		state.owned_upgrades.erase(node_id)
+	else:
+		state.owned_upgrades[node_id] = {"origin": "preview", "tick": state.tick, "cost_paid": 0}
+	recompute_stats()
+	var after: Dictionary = {
+		"dispersal": float(state.stats.get("dispersal", 0.0)),
+		"salience": float(state.stats.get("salience", 0.0)),
+		"virulence": float(state.stats.get("virulence", 0.0)),
+		"resilience": float(state.stats.get("resilience", 0.0)),
+		"plasticity": float(state.stats.get("plasticity", 0.0)),
+	}
+	state.owned_upgrades = backup_owned
+	state.stats = backup_stats
+	state.resonance_tiers = backup_res
+	return {"before": before, "after": after}
+
+
+func evolve(node_id: String) -> bool:
+	var chk: Dictionary = can_evolve(node_id)
+	if not bool(chk.get("ok", false)):
+		return false
+	var cost: int = int(chk["cost"])
+	state.mp -= cost
+	state.total_mp_spent += cost
+	state.owned_upgrades[node_id] = {"origin": "purchased", "tick": state.tick, "cost_paid": cost}
+	state.action_log.append({"tick": state.tick, "action": "evolve", "node_id": node_id, "cost": cost})
+	recompute_stats()
+	var node: Dictionary = data.upgrade_by_id[node_id]
+	var eff: Dictionary = node.get("effects", {})
+
+	# Apply instant effects
+	if eff.has("instant_research_rollback"):
+		var rb: float = float(eff["instant_research_rollback"])
+		if not state.research_deployed and state.research_progress > 0.0:
+			state.research_progress = maxf(0.0, state.research_progress - rb)
+			state.research_disruptions += 1
+			_add_news("research", "SEQUENCE SCRAMBLED", "%s re-encoded its genome — Countermeasure rolled back by %d%%!" % [state.strain_name, int(rb)], "")
+			_emit({"type": "research_rollback", "amount": rb})
+
+	if eff.has("instant_spore_targets"):
+		var cnt: int = int(eff["instant_spore_targets"])
+		var launched: int = _launch_spore_volley(cnt, bool(state.stats.get("spore_prefer_islands", 0) > 0))
+		if launched > 0:
+			_add_news("ability", "MYCELIAL VOLLEY", _fmt_template("spore_volley", {"count": str(launched)}), "")
+
+	_emit({"type": "evolved", "node_id": node_id, "cost": cost, "name": node["name"]})
+	state.rng_state = rng.get_state()
+	return true
+
+
+func devolve(node_id: String) -> bool:
+	var chk: Dictionary = can_devolve(node_id)
+	if not bool(chk.get("ok", false)):
+		return false
+	var delta: int = int(chk["delta"])
+	state.mp += delta
+	if delta < 0:
+		state.total_mp_spent += abs(delta)
+	state.owned_upgrades.erase(node_id)
+	state.action_log.append({"tick": state.tick, "action": "devolve", "node_id": node_id, "delta": delta})
+	recompute_stats()
+	_emit({"type": "devolved", "node_id": node_id, "delta": delta})
+	return true
+
+
+func can_use_active_ability() -> Dictionary:
+	var arch: Dictionary = data.archetype_by_id.get(state.archetype_id, {})
+	var cost: int = int(arch.get("active_ability_cost", 10))
+	if state.status != "ongoing":
+		return {"ok": false, "reason": "Campaign ended", "cost": cost}
+	if state.ability_cooldown_ticks > 0:
+		return {"ok": false, "reason": "Recharging (%d d)" % int(ceil(float(state.ability_cooldown_ticks) / 6.0)), "cost": cost}
+	if state.mp < cost:
+		return {"ok": false, "reason": "Need %d MP" % cost, "cost": cost}
+	if state.archetype_id == "fungus":
+		var unreached: Array = _get_unreached_regions()
+		if unreached.is_empty():
+			return {"ok": false, "reason": "All regions already reached", "cost": cost}
+	return {"ok": true, "cost": cost}
+
+
+func use_active_ability() -> bool:
+	var chk: Dictionary = can_use_active_ability()
+	if not bool(chk.get("ok", false)):
+		return false
+	var arch: Dictionary = data.archetype_by_id[state.archetype_id]
+	var cost: int = int(chk["cost"])
+	var cd_days: float = float(arch.get("active_ability_cooldown_days", 30)) * float(state.stats.get("ability_cooldown_mult", 1.0))
+	state.mp -= cost
+	state.total_mp_spent += cost
+	state.ability_cooldown_ticks = max(24, int(round(cd_days * 6.0)))
+	state.action_log.append({"tick": state.tick, "action": "ability", "id": arch["active_ability_id"]})
+
+	if state.archetype_id == "bacteria":
+		state.resonance_surge_ticks = 25 * 6
+		recompute_stats()
+		_add_news("ability", "RESONANCE SURGE", _fmt_template("resonance_surge", {}), "")
+		_emit({"type": "ability_used", "id": "resonance_pulse"})
+	elif state.archetype_id == "virus":
+		var bonus_mp: int = clampi(8 + int(state.drift_meter / 16.0) + mini(state.mutation_count, 5), 8, 15)
+		state.mp += bonus_mp
+		state.total_mp_earned += bonus_mp
+		state.drift_meter *= 0.25
+		if not state.research_deployed and state.research_progress > 0.0:
+			state.research_progress = maxf(0.0, state.research_progress - 4.5)
+			state.research_disruptions += 1
+		_add_news("ability", "DRIFT HARVEST", _fmt_template("drift_harvest", {"mp": str(bonus_mp)}), "")
+		_emit({"type": "ability_used", "id": "stabilize_drift", "mp_gained": bonus_mp})
+	elif state.archetype_id == "fungus":
+		var power: int = int(state.stats.get("spore_volley_power", 2))
+		var launched: int = _launch_spore_volley(power, bool(state.stats.get("spore_prefer_islands", 0) > 0))
+		_add_news("ability", "SPORE VOLLEY", _fmt_template("spore_volley", {"count": str(launched)}), "")
+		_emit({"type": "ability_used", "id": "spore_volley", "count": launched})
+
+	state.rng_state = rng.get_state()
+	return true
+
+
+func collect_bubble(collectible_id: int) -> Dictionary:
+	for i in range(state.collectibles.size()):
+		var c: Dictionary = state.collectibles[i]
+		if int(c["id"]) == collectible_id:
+			state.collectibles.remove_at(i)
+			return _grant_collectible_reward(c)
+	return {}
+
+
+func collect_all_bubbles() -> Dictionary:
+	## Grouped collection for fast-forward accessibility & low-friction play.
+	if state.collectibles.is_empty():
+		return {"count": 0, "mp": 0, "disrupted": 0.0}
+	var total_mp: int = 0
+	var total_disrupt: float = 0.0
+	var count: int = state.collectibles.size()
+	var copy: Array = state.collectibles.duplicate()
+	state.collectibles.clear()
+	for c in copy:
+		var res: Dictionary = _grant_collectible_reward(c, false)
+		total_mp += int(res.get("mp", 0))
+		total_disrupt += float(res.get("disrupted", 0.0))
+	state.action_log.append({"tick": state.tick, "action": "collect_all", "count": count, "mp": total_mp})
+	_emit({"type": "collected_group", "count": count, "mp": total_mp, "disrupted": total_disrupt})
+	return {"count": count, "mp": total_mp, "disrupted": total_disrupt}
+
+
+func _grant_collectible_reward(c: Dictionary, log_single: bool = true) -> Dictionary:
+	var val: int = int(c.get("value", 2))
+	var mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0))
+	var gained_mp: int = max(1, int(round(float(val) * mult)))
+	state.mp += gained_mp
+	state.total_mp_earned += gained_mp
+	var disrupted: float = 0.0
+	if str(c.get("kind", "")) == "disruptor":
+		if not state.research_deployed and state.research_progress > 0.0:
+			disrupted = 1.8
+			state.research_progress = maxf(0.0, state.research_progress - disrupted)
+			state.research_disruptions += 1
+	if log_single:
+		state.action_log.append({"tick": state.tick, "action": "collect", "id": int(c["id"]), "mp": gained_mp})
+		_emit({"type": "collected", "id": int(c["id"]), "kind": c["kind"], "mp": gained_mp, "disrupted": disrupted, "uv_x": c["uv_x"], "uv_y": c["uv_y"]})
+	return {"mp": gained_mp, "disrupted": disrupted}
+
+
+func step_tick() -> Array:
+	last_events.clear()
+	if state.status != "ongoing":
+		return last_events
+
+	state.tick += 1
+
+	# 1. Timers & Archetype Drift
+	if state.ability_cooldown_ticks > 0:
+		state.ability_cooldown_ticks -= 1
+	if state.resonance_surge_ticks > 0:
+		state.resonance_surge_ticks -= 1
+		if state.resonance_surge_ticks == 0:
+			recompute_stats()
+
+	_step_spontaneous_drift()
+
+	# 2. Advance in-transit fictional arrivals
+	_step_arrivals()
+
+	# 3. Regional internal dynamics (strictly deterministic region order)
+	_step_regions()
+
+	# 4. Cross-region corridor launches
+	_step_corridor_launches()
+
+	# 5. Global aggregation, awareness, and countermeasure research
+	_aggregate_globals()
+	_step_research()
+
+	# 6. Collectibles expiry & periodic surge generation
+	_step_collectibles()
+
+	# 7. World milestones, ambient headlines, snapshots
+	_step_milestones_and_news()
+	var snap_iv: int = int(data.balance.get("snapshot_interval_ticks", 18))
+	if state.tick % snap_iv == 0:
+		_record_snapshot()
+
+	# 8. Victory / Defeat evaluation
+	_evaluate_outcome()
+
+	state.rng_state = rng.get_state()
+	return last_events
+
+
+func _step_spontaneous_drift() -> void:
+	var plast: float = float(state.stats.get("plasticity", 0.0))
+	var mult: float = float(state.stats.get("mutation_rate_mult", 1.0))
+	if plast <= 0.0 or mult <= 0.0:
+		return
+	# Gain drift proportionally to plasticity & global active presence
+	var active_boost: float = 0.55 + 0.9 * clampf(float(state.regions_active) / 25.0, 0.0, 1.0)
+	state.drift_meter += (plast * mult * 0.042) * active_boost
+	if state.drift_meter >= 100.0:
+		state.drift_meter -= 100.0
+		_trigger_spontaneous_mutation()
+
+
+func _trigger_spontaneous_mutation() -> void:
+	# Candidate nodes: unowned symptoms (preferred 75%) or unowned transmission (25%) whose prereqs are met
+	var candidates: Array = []
+	for node in data.upgrade_nodes:
+		var nid: String = str(node["id"])
+		var cat: String = str(node["category"])
+		if cat == "abilities":
+			continue
+		if state.owned_upgrades.has(nid):
+			continue
+		var only: String = str(node.get("archetype_only", ""))
+		if only != "" and only != state.archetype_id:
+			continue
+		var prereqs: Array = node.get("prereqs", [])
+		var ok: bool = prereqs.is_empty()
+		for p in prereqs:
+			if state.owned_upgrades.has(str(p)):
+				ok = true
+				break
+		if ok:
+			candidates.append(node)
+			# Bias Virus slightly toward symptoms for dramatic volatility
+			if cat == "symptoms":
+				candidates.append(node)
+
+	if candidates.is_empty():
+		return
+	var chosen: Dictionary = rng.pick(candidates)
+	var cid: String = str(chosen["id"])
+	state.owned_upgrades[cid] = {"origin": "mutated", "tick": state.tick, "cost_paid": 0}
+	state.mutation_count += 1
+	recompute_stats()
+
+	var bonus_mp: int = int(round(float(state.stats.get("mutation_mp_bonus", 0.0))))
+	if bonus_mp > 0:
+		state.mp += bonus_mp
+		state.total_mp_earned += bonus_mp
+	var rb: float = float(state.stats.get("mutation_research_rollback", 0.0))
+	if rb > 0.0 and not state.research_deployed and state.research_progress > 0.0:
+		state.research_progress = maxf(0.0, state.research_progress - rb)
+
+	_add_news("mutation", "SPONTANEOUS MUTATION", _fmt_template("mutation", {"node": chosen["name"]}), "")
+	_emit({"type": "mutated", "node_id": cid, "name": chosen["name"], "bonus_mp": bonus_mp})
+
+
+func _step_arrivals() -> void:
+	var remaining: Array = []
+	for arr in state.arrivals:
+		if state.tick >= int(arr["arrive_tick"]):
+			var to_id: String = str(arr["to_id"])
+			var rs: Dictionary = state.regions[to_id]
+			var first_time: bool = int(rs["first_exposed_tick"]) < 0
+			_expose_region(to_id, 180.0 if str(arr["mode"]) == "spore" else 95.0, false)
+			_emit({
+				"type": "arrival",
+				"from_id": arr["from_id"],
+				"to_id": to_id,
+				"mode": arr["mode"],
+				"first_time": first_time,
+			})
+			if first_time:
+				var r_name: String = str(data.region_by_id[to_id]["name"])
+				if not state.milestones_triggered.has("first_international"):
+					state.milestones_triggered["first_international"] = true
+					_add_news("milestone", "INTERNATIONAL ARRIVAL", _fmt_template("first_international", {"region": r_name}), to_id)
+				# Always spawn a crimson Outbreak Bloom collectible on first regional arrival!
+				var bloom_val: int = 2 if state.regions_reached > 25 else 3
+				_spawn_collectible("bloom", to_id, bloom_val)
+		else:
+			remaining.append(arr)
+	state.arrivals = remaining
+
+
+func _expose_region(rid: String, amount: float, is_origin: bool) -> void:
+	var rs: Dictionary = state.regions[rid]
+	var take: float = minf(float(rs["unexposed"]), amount)
+	if take <= 0.0:
+		return
+	rs["unexposed"] = float(rs["unexposed"]) - take
+	rs["active"] = float(rs["active"]) + take
+	if int(rs["first_exposed_tick"]) < 0:
+		rs["first_exposed_tick"] = state.tick
+		var dh: Array = rs["district_heat"]
+		if not dh.is_empty():
+			dh[0] = maxf(float(dh[0]), 0.18 if is_origin else 0.12)
+
+
+func _step_regions() -> void:
+	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
+	var disp: float = float(state.stats["dispersal"])
+	var sal: float = float(state.stats["salience"])
+	var vir: float = float(state.stats["virulence"])
+	var res: float = float(state.stats["resilience"])
+	var infra_pierce: float = float(state.stats["infra_pierce"])
+	var urban_b: float = float(state.stats["urban_bonus"])
+	var rural_b: float = float(state.stats["rural_bonus"])
+	var rec_dampen: float = float(state.stats["recovery_dampen"])
+	var burnout_shield: float = float(state.stats["burnout_shield"])
+	var lock_thresh: float = float(diff.get("lockdown_threshold", 0.62))
+	var local_rec_mult: float = float(diff.get("local_recovery_mult", 1.0))
+
+	var record_hist: bool = (state.tick % 24 == 0)
+
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = state.regions[rid]
+		var pop: float = float(rs["pop"])
+		var active: float = float(rs["active"])
+		var unexposed: float = float(rs["unexposed"])
+		var collapsed: float = float(rs["collapsed"])
+		var recovered: float = float(rs["recovered"])
+
+		if active <= 0.001:
+			# Still record history if needed
+			if record_hist:
+				_append_region_hist(rs, 0.0)
+			continue
+
+		# Climate suitability factor
+		var climate: String = str(r_def["climate"])
+		var clim_fit: float = 1.0
+		if climate == "polar":
+			clim_fit = clampf(0.28 + float(state.stats["polar_adapt"]) * 0.85, 0.22, 1.35)
+		elif climate == "arid":
+			clim_fit = clampf(0.32 + float(state.stats["arid_adapt"]) * 0.82, 0.25, 1.35)
+		elif climate == "tropical":
+			clim_fit = clampf(0.45 + float(state.stats["tropical_adapt"]) * 0.72, 0.35, 1.35)
+		elif climate == "maritime":
+			clim_fit = clampf(0.55 + float(state.stats["sea_affinity"]) * 0.35, 0.45, 1.35)
+
+		# Infrastructure & density factor
+		var infra: float = float(r_def["infrastructure"])
+		var dens: float = float(r_def["density"])
+		var infra_resist: float = maxf(0.28, 1.0 - maxf(0.0, infra - infra_pierce) * 0.68)
+		var env_bonus: float = 1.0 + dens * urban_b + (1.0 - dens) * rural_b
+		var response_damp: float = 1.0 - float(rs["response_level"]) * (0.34 - minf(res, 60.0) * 0.003)
+
+		# 1. Active local growth (logistic synthetic curve with minimum floor so early hotspot feels snappy)
+		var unexp_ratio: float = unexposed / pop
+		var active_ratio: float = active / pop
+		var growth_rate: float = (0.011 + disp * 0.00165) * clim_fit * infra_resist * env_bonus * maxf(0.35, response_damp)
+		if state.research_deployed:
+			growth_rate *= 0.22
+
+		# Necrotic halo lets collapsed hosts contribute slight transmission
+		var effective_spreaders: float = active + collapsed * burnout_shield * 0.35
+		var newly_exposed: float = effective_spreaders * growth_rate * unexp_ratio
+		# Ensure early hotspot visibly grows instead of stalling at tiny integers
+		if unexposed > 0.0 and active < pop * 0.003:
+			newly_exposed = maxf(newly_exposed, (18.0 + disp * 4.5) * clim_fit * infra_resist)
+		newly_exposed = minf(unexposed, newly_exposed)
+
+		# 2. Virulence -> Collapsed transition
+		var collapse_rate: float = 0.0
+		if vir > 1.2:
+			collapse_rate = pow(maxf(0.0, vir - 1.0) / 100.0, 1.35) * 0.048 * (0.75 + 0.45 * active_ratio)
+		var newly_collapsed: float = minf(active, active * collapse_rate)
+
+		# 3. Local Recovery & Deployed Countermeasure Decline
+		var recovery_rate: float = 0.0
+		if state.research_deployed:
+			# Dramatic Decline & Recovery wave once Countermeasure is deployed!
+			recovery_rate = (0.048 + 0.042 * infra) * (1.0 - rec_dampen * 0.30)
+		else:
+			# Gentle background containment before Countermeasure finishes (never blocks valid victory!)
+			var resp: float = float(rs["response_level"])
+			if resp > 0.35 and vir < 18.0:
+				recovery_rate = (resp - 0.32) * 0.00055 * infra * local_rec_mult * (1.0 - rec_dampen)
+		var newly_recovered: float = minf(active - newly_collapsed, active * recovery_rate)
+
+		unexposed -= newly_exposed
+		active = active + newly_exposed - newly_collapsed - newly_recovered
+		collapsed += newly_collapsed
+		recovered += newly_recovered
+
+		# Snap tiny trailing active counts to zero during recovery/burnout
+		if active < 25.0 and (state.research_deployed or (unexposed < pop * 0.01 and vir > 12.0)):
+			recovered += active
+			active = 0.0
+
+		rs["unexposed"] = maxf(0.0, unexposed)
+		rs["active"] = maxf(0.0, active)
+		rs["collapsed"] = maxf(0.0, collapsed)
+		rs["recovered"] = maxf(0.0, recovered)
+
+		var new_active_ratio: float = float(rs["active"]) / pop
+		var reach_ratio: float = (float(rs["active"]) + float(rs["collapsed"]) + float(rs["recovered"])) / pop
+		rs["peak_active"] = maxf(float(rs["peak_active"]), new_active_ratio)
+		rs["peak_reach"] = maxf(float(rs["peak_reach"]), reach_ratio)
+
+		# Confirmed reports track visible active + collapsed modulated by Salience
+		var detect_frac: float = clampf(0.08 + sal * 0.018 + (0.35 if state.research_discovered else 0.0), 0.08, 1.0)
+		rs["confirmed_reports"] = maxf(float(rs["confirmed_reports"]), (float(rs["active"]) + float(rs["collapsed"])) * detect_frac)
+
+		# Update district-level heat strictly radiating from District 0 outward inside real polygon
+		var dh: Array = rs["district_heat"]
+		var d_len: int = dh.size()
+		var target_clusters: float = clampf(log(1.0 + reach_ratio * 240.0) / log(241.0), 0.0, 1.0) * float(d_len)
+		for di in range(d_len):
+			var dist_target: float = 0.0
+			if float(di) < target_clusters:
+				var local_share: float = clampf(target_clusters - float(di), 0.0, 1.0)
+				var live_scale: float = clampf(log(1.0 + new_active_ratio * 85.0) / log(86.0), 0.0, 1.0)
+				dist_target = local_share * maxf(live_scale, 0.14 if new_active_ratio > 0.000001 else 0.0)
+			dh[di] = lerpf(float(dh[di]), dist_target, 0.15)
+
+		# Regional Surge Node milestones (20% and 65% reached)
+		var tier: int = int(rs["surge_awarded_tier"])
+		if tier == 0 and reach_ratio >= 0.22:
+			rs["surge_awarded_tier"] = 1
+			if rng.chance(0.55):
+				_spawn_collectible("surge", rid, 2)
+		elif tier == 1 and reach_ratio >= 0.68:
+			rs["surge_awarded_tier"] = 2
+			if rng.chance(0.45):
+				_spawn_collectible("surge", rid, 2)
+
+		# Local Bio-Response escalation & dynamic corridor availability
+		var local_alarm: float = (new_active_ratio * 2.2 + (float(rs["collapsed"]) / pop) * 3.8) * (0.45 + sal * 0.032)
+		if state.research_discovered:
+			local_alarm += 0.14 * float(r_def["response_capacity"])
+		var target_resp: float = clampf(local_alarm * float(r_def["response_capacity"]), 0.0, 1.0)
+		if state.research_deployed:
+			target_resp = maxf(target_resp, 0.85)
+		rs["response_level"] = lerpf(float(rs["response_level"]), target_resp, 0.04)
+
+		# Dynamic corridor closure & reopening (meaningful fictional connection state!)
+		var resp_now: float = float(rs["response_level"])
+		var collapsed_ratio: float = float(rs["collapsed"]) / pop
+		var newly_closed_modes: Array[String] = []
+		var newly_open_modes: Array[String] = []
+		if bool(r_def["has_air_hub"]):
+			if bool(rs["air_open"]) and (resp_now >= lock_thresh or collapsed_ratio >= 0.45):
+				rs["air_open"] = false
+				newly_closed_modes.append("air")
+			elif not bool(rs["air_open"]) and resp_now < lock_thresh * 0.55 and collapsed_ratio < 0.30 and new_active_ratio < 0.08:
+				rs["air_open"] = true
+				newly_open_modes.append("air")
+
+		if bool(r_def["has_sea_hub"]):
+			var sea_thresh: float = lock_thresh + 0.12
+			if bool(rs["sea_open"]) and (resp_now >= sea_thresh or collapsed_ratio >= 0.58):
+				rs["sea_open"] = false
+				newly_closed_modes.append("maritime")
+			elif not bool(rs["sea_open"]) and resp_now < sea_thresh * 0.55 and collapsed_ratio < 0.35 and new_active_ratio < 0.08:
+				rs["sea_open"] = true
+				newly_open_modes.append("maritime")
+
+		if not bool(r_def["is_island"]):
+			var land_thresh: float = lock_thresh + 0.18
+			if bool(rs["land_open"]) and (resp_now >= land_thresh or collapsed_ratio >= 0.65):
+				rs["land_open"] = false
+				newly_closed_modes.append("land")
+			elif not bool(rs["land_open"]) and resp_now < land_thresh * 0.55 and collapsed_ratio < 0.35 and new_active_ratio < 0.08:
+				rs["land_open"] = true
+				newly_open_modes.append("land")
+
+		if not newly_closed_modes.is_empty():
+			# Throttle corridor news to avoid repetitive spam while always logging major hubs & islands
+			if bool(r_def["is_island"]) or int(r_def["label_tier"]) == 1 or state.tick % 4 == 0:
+				var modes_str: String = "/".join(newly_closed_modes)
+				_add_news("response", "LOCKDOWN", _fmt_template("corridor_closed", {"region": r_def["name"], "mode": modes_str}), rid)
+		if not newly_open_modes.is_empty():
+			var modes_o: String = "/".join(newly_open_modes)
+			_add_news("response", "REOPENED", _fmt_template("corridor_reopened", {"region": r_def["name"], "mode": modes_o}), rid)
+
+		# Regional Collapse / Recovery announcements
+		if not bool(rs["collapsed_announced"]) and collapsed_ratio >= 0.72:
+			rs["collapsed_announced"] = true
+			_add_news("collapse", "REGIONAL COLLAPSE", _fmt_template("region_collapsed", {"region": r_def["name"]}), rid)
+		if not bool(rs["recovered_announced"]) and float(rs["active"]) <= 0.01 and float(rs["recovered"]) / pop >= 0.15:
+			rs["recovered_announced"] = true
+			_add_news("recovery", "REGIONAL RECOVERY", _fmt_template("region_recovered", {"region": r_def["name"]}), rid)
+
+		if record_hist:
+			_append_region_hist(rs, new_active_ratio)
+
+
+func _append_region_hist(rs: Dictionary, val: float) -> void:
+	var h: Array = rs["history_active"]
+	h.append(snappedf(val, 0.0001))
+	if h.size() > 60:
+		h.remove_at(0)
+
+
+func _step_corridor_launches() -> void:
+	# Check corridor launches every 3 ticks for smooth deterministic cadence
+	if state.tick % 3 != 0 or state.research_deployed:
+		return
+
+	var disp: float = float(state.stats["dispersal"])
+	var air_aff: float = float(state.stats["air_affinity"])
+	var sea_aff: float = float(state.stats["sea_affinity"])
+	var land_aff: float = float(state.stats["land_affinity"])
+	var bypass: float = float(state.stats["corridor_bypass"])
+
+	# Track regions already receiving an in-transit arrival to avoid spam
+	var pending_targets: Dictionary = {}
+	for arr in state.arrivals:
+		pending_targets[str(arr["to_id"])] = true
+
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = state.regions[rid]
+		var active_ratio: float = float(rs["active"]) / float(rs["pop"])
+		if active_ratio < 0.0035:
+			continue
+
+		var emit_strength: float = clampf(pow(active_ratio, 0.52), 0.05, 1.0) * (0.45 + disp * 0.028)
+
+		# Land border jumps
+		var land_links: Array = r_def["land_links"]
+		if not land_links.is_empty():
+			var land_mult: float = 1.0 if bool(rs["land_open"]) else bypass * 0.45
+			if land_mult > 0.01 and rng.chance(emit_strength * 0.038 * land_aff * land_mult):
+				var target_id: String = str(rng.pick(land_links))
+				var trs: Dictionary = state.regions[target_id]
+				var target_open: bool = bool(trs["land_open"]) or rng.chance(bypass)
+				if target_open and int(trs["first_exposed_tick"]) < 0 and not pending_targets.has(target_id):
+					_queue_arrival(rid, target_id, "land", 6)
+					pending_targets[target_id] = true
+
+		# Sea maritime corridors
+		var sea_links: Array = r_def["sea_links"]
+		if not sea_links.is_empty():
+			var sea_mult: float = 1.0 if bool(rs["sea_open"]) else bypass * 0.32
+			if sea_mult > 0.01 and rng.chance(emit_strength * 0.022 * sea_aff * sea_mult):
+				var target_id: String = str(rng.pick(sea_links))
+				var trs: Dictionary = state.regions[target_id]
+				var target_open: bool = bool(trs["sea_open"]) or rng.chance(bypass * 0.8)
+				if target_open and not pending_targets.has(target_id):
+					var is_new: bool = int(trs["first_exposed_tick"]) < 0
+					if is_new or (rng.chance(0.06) and float(trs["unexposed"]) > float(trs["pop"]) * 0.25):
+						_queue_arrival(rid, target_id, "sea", 14)
+						pending_targets[target_id] = true
+
+		# Air long-haul corridors
+		var air_links: Array = r_def["air_links"]
+		if not air_links.is_empty():
+			var air_mult: float = 1.0 if bool(rs["air_open"]) else bypass * 0.28
+			if air_mult > 0.01 and rng.chance(emit_strength * 0.024 * air_aff * air_mult):
+				var target_id: String = str(rng.pick(air_links))
+				var trs: Dictionary = state.regions[target_id]
+				var target_open: bool = bool(trs["air_open"]) or rng.chance(bypass * 0.75)
+				if target_open and not pending_targets.has(target_id):
+					var is_new: bool = int(trs["first_exposed_tick"]) < 0
+					if is_new or (rng.chance(0.05) and float(trs["unexposed"]) > float(trs["pop"]) * 0.25):
+						_queue_arrival(rid, target_id, "air", 9)
+						pending_targets[target_id] = true
+
+
+func _queue_arrival(from_id: String, to_id: String, mode: String, duration_ticks: int) -> void:
+	var aid: int = state.next_arrival_id
+	state.next_arrival_id += 1
+	state.arrivals.append({
+		"id": aid,
+		"from_id": from_id,
+		"to_id": to_id,
+		"mode": mode,
+		"depart_tick": state.tick,
+		"arrive_tick": state.tick + duration_ticks,
+	})
+	_emit({"type": "departure", "from_id": from_id, "to_id": to_id, "mode": mode})
+
+
+func _launch_spore_volley(count: int, prefer_islands: bool) -> int:
+	var unreached: Array = _get_unreached_regions()
+	if unreached.is_empty():
+		return 0
+	var sources: Array = []
+	for rid in state.regions.keys():
+		if float(state.regions[rid]["active"]) > 10.0:
+			sources.append(rid)
+	if sources.is_empty():
+		sources.append(state.starting_region_id)
+
+	var islands: Array = []
+	var mainland: Array = []
+	for rid in unreached:
+		if bool(data.region_by_id[rid]["is_island"]):
+			islands.append(rid)
+		else:
+			mainland.append(rid)
+
+	var launched: int = 0
+	for _i in range(count):
+		var target: String = ""
+		if prefer_islands and not islands.is_empty():
+			var idx: int = rng.range_int(0, islands.size() - 1)
+			target = str(islands[idx])
+			islands.remove_at(idx)
+		elif not islands.is_empty() and not mainland.is_empty():
+			if rng.chance(0.45):
+				var idx: int = rng.range_int(0, islands.size() - 1)
+				target = str(islands[idx])
+				islands.remove_at(idx)
+			else:
+				var idx2: int = rng.range_int(0, mainland.size() - 1)
+				target = str(mainland[idx2])
+				mainland.remove_at(idx2)
+		elif not islands.is_empty():
+			var idx3: int = rng.range_int(0, islands.size() - 1)
+			target = str(islands[idx3])
+			islands.remove_at(idx3)
+		elif not mainland.is_empty():
+			var idx4: int = rng.range_int(0, mainland.size() - 1)
+			target = str(mainland[idx4])
+			mainland.remove_at(idx4)
+		else:
+			break
+		var src: String = str(rng.pick(sources))
+		_queue_arrival(src, target, "spore", 11)
+		launched += 1
+	return launched
+
+
+func _get_unreached_regions() -> Array:
+	var pending: Dictionary = {}
+	for arr in state.arrivals:
+		pending[str(arr["to_id"])] = true
+	var out: Array = []
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		if int(state.regions[rid]["first_exposed_tick"]) < 0 and not pending.has(rid):
+			out.append(rid)
+	return out
+
+
+func _aggregate_globals() -> void:
+	var unexp: float = 0.0
+	var act: float = 0.0
+	var col: float = 0.0
+	var rec: float = 0.0
+	var reached: int = 0
+	var act_regions: int = 0
+	var col_regions: int = 0
+	for r_def in data.regions:
+		var rs: Dictionary = state.regions[r_def["id"]]
+		unexp += float(rs["unexposed"])
+		act += float(rs["active"])
+		col += float(rs["collapsed"])
+		rec += float(rs["recovered"])
+		if int(rs["first_exposed_tick"]) >= 0:
+			reached += 1
+		if float(rs["active"]) > 1.0:
+			act_regions += 1
+		if float(rs["collapsed"]) / float(rs["pop"]) >= 0.72:
+			col_regions += 1
+
+	state.global_unexposed = unexp
+	state.global_active = act
+	state.global_collapsed = col
+	state.global_recovered = rec
+	state.regions_reached = reached
+	state.regions_active = act_regions
+	state.regions_collapsed = col_regions
+	state.peak_global_active = maxf(state.peak_global_active, act)
+
+	# Determine visual progression stage cleanly from actual game state
+	if state.research_deployed or (state.global_recovered / maxf(1.0, state.total_pop) > 0.14 and state.global_active < state.peak_global_active * 0.65):
+		state.global_stage = "decline_recovery"
+	elif reached >= 12 or (act + col) / maxf(1.0, state.total_pop) >= 0.18:
+		state.global_stage = "global_wave"
+	elif reached >= 2 or not state.arrivals.is_empty():
+		state.global_stage = "international_arrival"
+	elif act > 150000.0:
+		state.global_stage = "local_growth"
+	else:
+		state.global_stage = "initial_hotspot"
+
+
+func _step_research() -> void:
+	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
+	var sal: float = float(state.stats["salience"])
+	var vir: float = float(state.stats["virulence"])
+	var dampen: float = float(state.stats["research_dampen"])
+	var det_thresh: float = float(diff.get("detection_salience_threshold", 12.0)) * float(state.stats.get("detection_mult", 1.0))
+
+	var affected_ratio: float = (state.global_active + state.global_collapsed) / maxf(1.0, state.total_pop)
+	var collapse_ratio: float = state.global_collapsed / maxf(1.0, state.total_pop)
+
+	# Detection trigger: Salience pressure + scale of outbreak
+	if not state.research_discovered:
+		var notice_score: float = sal * (0.45 + affected_ratio * 2.8 + float(state.regions_reached) * 0.04) + collapse_ratio * 85.0
+		if notice_score >= det_thresh or affected_ratio >= 0.42 or state.regions_reached >= 22:
+			state.research_discovered = true
+			_add_news("alert", "STRAIN CLASSIFIED", _fmt_template("detected", {}), "")
+			_emit({"type": "discovered"})
+
+	if not state.research_discovered:
+		state.research_rate_per_day = 0.0
+		return
+
+	# Compute fictional per-region research contribution (active labs slow down as regions collapse!)
+	var contrib_list: Array = []
+	var total_power: float = 0.0
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = state.regions[rid]
+		var pop: float = float(rs["pop"])
+		var alive_frac: float = clampf(1.0 - (float(rs["collapsed"]) / pop), 0.0, 1.0)
+		if alive_frac <= 0.08:
+			rs["research_output"] = 0.0
+			continue
+		var cap: float = float(r_def["response_capacity"]) * float(r_def["infrastructure"])
+		# Nations invest heavily once global alarm or local cases rise
+		var urgency: float = 0.25 + float(rs["response_level"]) * 0.95 + collapse_ratio * 1.4
+		var output: float = cap * alive_frac * alive_frac * urgency
+		rs["research_output"] = output
+		total_power += output
+		contrib_list.append({"region_id": rid, "name": r_def["name"], "output": output})
+
+	contrib_list.sort_custom(func(a, b): return float(a["output"]) > float(b["output"]))
+	state.research_top_contributors.clear()
+	for i in range(mini(5, contrib_list.size())):
+		var item: Dictionary = contrib_list[i]
+		var share: float = float(item["output"]) / maxf(0.001, total_power)
+		state.research_top_contributors.append({
+			"region_id": item["region_id"],
+			"name": item["name"],
+			"share": snappedf(share, 0.001),
+		})
+
+	if not state.research_mobilized and (sal >= det_thresh * 0.85 or collapse_ratio >= 0.015 or affected_ratio >= 0.16 or state.regions_reached >= 12):
+		state.research_mobilized = true
+		var leader_name: String = str(state.research_top_contributors[0]["name"]) if not state.research_top_contributors.is_empty() else "Geneva"
+		_add_news("research", "COUNTERMEASURE MOBILIZED", _fmt_template("research_started", {"leader": leader_name}), "")
+		_emit({"type": "research_started"})
+
+	if not state.research_mobilized or state.research_deployed:
+		state.research_rate_per_day = 0.0
+		return
+
+	# Escalating research rate per tick (balanced for ~20-30 min thrilling race!)
+	var urgency_mult: float = 0.68 + (sal * 0.032) + (vir * 0.025) + (collapse_ratio * 1.65) + (affected_ratio * 0.60)
+	var diff_mult: float = float(diff.get("research_rate_mult", 1.0))
+	var capacity_ratio: float = clampf(total_power / 19.0, 0.08, 2.25)
+	var per_day: float = 0.88 * urgency_mult * capacity_ratio * diff_mult * (1.0 - dampen)
+	state.research_rate_per_day = per_day
+	state.research_progress = clampf(state.research_progress + per_day / 6.0, 0.0, 100.0)
+
+	# Research milestones & periodic blue Disruptor bubbles
+	var leader: String = str(state.research_top_contributors[0]["name"]) if not state.research_top_contributors.is_empty() else "Lead Consortium"
+	for m_val in [25, 50, 75, 90, 100]:
+		if state.research_progress >= float(m_val) and not state.research_milestones_hit.has(m_val):
+			state.research_milestones_hit.append(m_val)
+			var key: String = "research_%d" % m_val
+			_add_news("research", "COUNTERMEASURE %d%%" % m_val, _fmt_template(key, {"leader": leader}), "")
+			_emit({"type": "research_milestone", "percent": m_val})
+			if m_val == 100:
+				state.research_deployed = true
+				_emit({"type": "countermeasure_deployed"})
+
+	# Spawn blue Research Disruptor bubble periodically in top research contributors
+	if state.tick % 48 == 0 and not state.research_top_contributors.is_empty() and rng.chance(0.55):
+		var pick_idx: int = rng.range_int(0, mini(2, state.research_top_contributors.size() - 1))
+		var target_rid: String = str(state.research_top_contributors[pick_idx]["region_id"])
+		_spawn_collectible("disruptor", target_rid, 2)
+
+
+func _step_collectibles() -> void:
+	# Expire old bubbles
+	var kept: Array = []
+	for c in state.collectibles:
+		if state.tick < int(c["expire_tick"]):
+			kept.append(c)
+	state.collectibles = kept
+
+	# Regular Surge Node pacing so player always has active map engagement
+	var max_c: int = int(data.balance.get("collectible_max_active", 10))
+	if state.collectibles.size() >= max_c:
+		return
+
+	if state.tick % 32 == 0 and state.regions_active > 0:
+		var active_ids: Array = []
+		for r_def in data.regions:
+			var rid: String = str(r_def["id"])
+			if float(state.regions[rid]["active"]) > 100.0:
+				active_ids.append(rid)
+		if not active_ids.is_empty() and rng.chance(0.62):
+			var chosen_rid: String = str(rng.pick(active_ids))
+			var val: int = rng.range_int(2, 4)
+			_spawn_collectible("surge", chosen_rid, val)
+
+
+func _spawn_collectible(kind: String, region_id: String, value: int) -> void:
+	var max_c: int = int(data.balance.get("collectible_max_active", 10))
+	if state.collectibles.size() >= max_c:
+		return
+	var r_def: Dictionary = data.region_by_id.get(region_id, {})
+	if r_def.is_empty():
+		return
+	var districts: Array = r_def.get("districts", [])
+	var uv: Array = r_def["uv_center"]
+	if not districts.is_empty():
+		var d_idx: int = rng.range_int(0, mini(3, districts.size() - 1))
+		uv = [districts[d_idx][0], districts[d_idx][1]]
+	var cid: int = state.next_collectible_id
+	state.next_collectible_id += 1
+	var life: int = int(data.balance.get("collectible_lifetime_ticks", 120))
+	var item: Dictionary = {
+		"id": cid,
+		"kind": kind,
+		"region_id": region_id,
+		"value": value,
+		"uv_x": float(uv[0]),
+		"uv_y": float(uv[1]),
+		"spawn_tick": state.tick,
+		"expire_tick": state.tick + life,
+	}
+	state.collectibles.append(item)
+	_emit({"type": "collectible_spawned", "item": item})
+
+
+func _step_milestones_and_news() -> void:
+	var checks: Array = [
+		[10, "reach_10", "CONTINENTAL EXPANSION"],
+		[25, "reach_25", "GLOBAL WAVE"],
+		[45, "reach_45", "PLANETARY SATURATION"],
+		[data.regions.size(), "reach_all", "TOTAL COVERAGE"],
+	]
+	for chk in checks:
+		var req: int = int(chk[0])
+		var key: String = str(chk[1])
+		var title: String = str(chk[2])
+		if state.regions_reached >= req and not state.milestones_triggered.has(key):
+			state.milestones_triggered[key] = true
+			_add_news("milestone", title, _fmt_template(key, {}), "")
+			# Milestone MP reward!
+			var reward: int = 4 if req < 45 else 6
+			state.mp += reward
+			state.total_mp_earned += reward
+			_emit({"type": "milestone_reward", "title": title, "mp": reward})
+
+	# Periodic atmospheric/ambient news headline (avoiding immediate repeats)
+	if state.tick >= state.next_ambient_news_tick:
+		state.next_ambient_news_tick = state.tick + rng.range_int(66, 108)
+		var pool: Array = data.news_templates.get("ambient", [])
+		var hum: Array = data.news_templates.get("humorous", [])
+		if not hum.is_empty() and rng.chance(0.18):
+			var txt: String = str(rng.pick(hum))
+			_add_news("ambient", "WORLD WIRE", txt, "")
+		elif not pool.is_empty():
+			var idx: int = rng.range_int(0, pool.size() - 1)
+			if idx == state.last_news_index:
+				idx = (idx + 1) % pool.size()
+			state.last_news_index = idx
+			_add_news("ambient", "WORLD WIRE", str(pool[idx]), "")
+
+
+func _record_snapshot() -> void:
+	var r_compact: Array = []
+	for r_def in data.regions:
+		var rs: Dictionary = state.regions[r_def["id"]]
+		var pop: float = float(rs["pop"])
+		r_compact.append([
+			snappedf(float(rs["active"]) / pop, 0.001),
+			snappedf(float(rs["collapsed"]) / pop, 0.001),
+			snappedf(float(rs["recovered"]) / pop, 0.001),
+			snappedf(float(rs["response_level"]), 0.01),
+		])
+	state.snapshots.append({
+		"tick": state.tick,
+		"day": state.get_day(),
+		"active_pct": snappedf(state.global_active / maxf(1.0, state.total_pop), 0.0005),
+		"collapsed_pct": snappedf(state.global_collapsed / maxf(1.0, state.total_pop), 0.0005),
+		"recovered_pct": snappedf(state.global_recovered / maxf(1.0, state.total_pop), 0.0005),
+		"research_pct": snappedf(state.research_progress / 100.0, 0.001),
+		"regions_reached": state.regions_reached,
+		"regions": r_compact,
+	})
+	# Cap snapshots cleanly while preserving full campaign arc
+	if state.snapshots.size() > 260:
+		var thinned: Array = []
+		for i in range(0, state.snapshots.size(), 2):
+			thinned.append(state.snapshots[i])
+		if thinned.back() != state.snapshots.back():
+			thinned.append(state.snapshots.back())
+		state.snapshots = thinned
+
+
+func _evaluate_outcome() -> void:
+	var affected_ratio: float = (state.global_active + state.global_collapsed) / maxf(1.0, state.total_pop)
+	var collapse_ratio: float = state.global_collapsed / maxf(1.0, state.total_pop)
+	var v_aff: float = float(data.balance.get("victory_affected_threshold", 0.985))
+	var v_col: float = float(data.balance.get("victory_collapse_threshold", 0.88))
+
+	if collapse_ratio >= v_col and affected_ratio >= v_aff:
+		_conclude("victory", "%s achieved total planetary dominance before countermeasures could neutralize the clade." % state.strain_name)
+		return
+
+	# Defeat if all active clusters are cleared
+	if state.global_active <= 1.0 and state.arrivals.is_empty():
+		if state.research_deployed:
+			_conclude("defeat_countermeasure", "Global Countermeasure synthesis reached 100%% and neutralized every active cluster of %s." % state.strain_name)
+		else:
+			_conclude("defeat_burnout", "%s exhausted its active clusters before reaching global dominance. Reduce early Virulence or strengthen Dispersal." % state.strain_name)
+		return
+
+	# Safety timeout at 2200 days (extremely long stalemate)
+	if state.get_day() >= 2200:
+		_conclude("defeat_countermeasure", "Campaign reached maximum duration without achieving global climax.")
+
+
+func _conclude(outcome: String, reason: String) -> void:
+	state.status = outcome
+	state.end_tick = state.tick
+	state.end_reason = reason
+	_record_snapshot()
+
+	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
+	var mult: float = float(diff.get("score_mult", 1.0))
+	var days: int = max(1, state.get_day())
+	var collapse_ratio: float = state.global_collapsed / maxf(1.0, state.total_pop)
+	if outcome == "victory":
+		var speed_bonus: float = maxf(0.0, (950.0 - float(days)) * 38.0)
+		var research_bonus: float = maxf(0.0, (100.0 - state.research_progress) * 260.0)
+		state.final_score = int(round((22000.0 + speed_bonus + research_bonus) * mult))
+		if state.final_score >= 52000:
+			state.final_rating = 5
+		elif state.final_score >= 42000:
+			state.final_rating = 4
+		elif state.final_score >= 32000:
+			state.final_rating = 3
+		elif state.final_score >= 22000:
+			state.final_rating = 2
+		else:
+			state.final_rating = 1
+	else:
+		state.final_score = int(round((collapse_ratio * 12000.0 + float(state.regions_reached) * 140.0) * mult))
+		state.final_rating = 1 if state.regions_reached >= 20 else 0
+
+	_add_news("outcome", "CAMPAIGN CONCLUDED", reason, "")
+	_emit({"type": "campaign_ended", "status": outcome, "reason": reason, "score": state.final_score, "rating": state.final_rating})
+
+
+func _fmt_template(key: String, vars: Dictionary) -> String:
+	var tmpl: String = str(data.news_templates.get("milestones", {}).get(key, key))
+	tmpl = tmpl.replace("{strain}", state.strain_name)
+	for k in vars.keys():
+		tmpl = tmpl.replace("{" + str(k) + "}", str(vars[k]))
+	return tmpl
+
+
+func _add_news(kind: String, title: String, text: String, region_id: String) -> void:
+	var entry: Dictionary = {
+		"tick": state.tick,
+		"day": state.get_day(),
+		"kind": kind,
+		"title": title,
+		"text": text,
+		"region_id": region_id,
+	}
+	state.event_log.append(entry)
+	if state.event_log.size() > 140:
+		state.event_log.remove_at(0)
+	_emit({"type": "news", "entry": entry})
+
+
+func _emit(ev: Dictionary) -> void:
+	last_events.append(ev)
