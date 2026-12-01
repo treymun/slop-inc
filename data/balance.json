@@ -14,8 +14,8 @@
   "difficulties": {
     "casual": {
       "id": "casual",
-      "name": "Observer",
-      "subtitle": "Forgiving pacing for learning the evolutionary web",
+      "name": "Casual",
+      "subtitle": "Relaxed pacing — ideal for learning the evolutionary web",
       "description": "Generous opening Mutagen supply, delayed global alert thresholds, slower corridor lockdowns, and relaxed countermeasure synthesis.",
       "starting_mp_bonus": 6,
       "detection_salience_threshold": 18.0,
@@ -27,8 +27,8 @@
     },
     "standard": {
       "id": "standard",
-      "name": "Standard",
-      "subtitle": "The classic Clade Zero strategic campaign",
+      "name": "Normal",
+      "subtitle": "The classic Clade Zero global strategy campaign",
       "description": "Balanced global surveillance, reactive maritime and air lockdowns, escalating international research funding, and full tactical trade-offs.",
       "starting_mp_bonus": 2,
       "detection_salience_threshold": 10.5,
@@ -40,8 +40,8 @@
     },
     "tactical": {
       "id": "tactical",
-      "name": "Tactical",
-      "subtitle": "Coordinated screening and assertive countermeasure labs",
+      "name": "Brutal",
+      "subtitle": "Coordinated border lockdowns and aggressive Cure labs",
       "description": "Earlier detection triggers, proactive island port screening during global alerts, tighter refund efficiency, and accelerated research surges.",
       "starting_mp_bonus": 0,
       "detection_salience_threshold": 7.5,
@@ -53,7 +53,7 @@
     },
     "apex": {
       "id": "apex",
-      "name": "Apex Protocol",
+      "name": "Mega-Brutal",
       "subtitle": "Maximum global pressure for veteran strategists",
       "description": "Immediate surveillance response, coordinated multi-region containment, hardened island corridors, and relentless countermeasure synthesis.",
       "starting_mp_bonus": 0,

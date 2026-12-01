@@ -1,6 +1,6 @@
 extends Node
 
-## Automated live-rendered visual QA capture harness for Clade Zero v2 (182 real-world countries).
+## Automated live-rendered visual QA capture harness for Clade Zero v2.1 (Plague Inc-style Progressive Hex Trees).
 
 var _cur_scene: Node = null
 
@@ -54,7 +54,7 @@ func _run_captures() -> void:
 	var gs: Node = await _swap("res://src/scenes/GameSession.tscn")
 	await _snap("03_origin_selection.png")
 
-	# 4. Initial Hotspot (Patient Zero in France — watch zoomed-in organic epicenter!)
+	# 4. Initial Hotspot (Patient Zero in France)
 	gs._launch_campaign_with_origin("fra")
 	for _i in range(72):
 		gs.engine.step_tick()
@@ -65,31 +65,50 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("04_initial_hotspot.png")
 
-	# 5. Hexagonal Evolution Web (Transmission + Symptoms)
-	gs.engine.state.mp = 55
-	gs.engine.evolve("tr_aerosol_1")
-	gs.engine.evolve("tr_pelagic_1")
-	gs.evolution_screen.open(gs.engine, "transmission")
-	for _f in range(5):
+	# 5A. PROGRESSIVE SYMPTOMS AT START — ONLY THE 6 OUTER RING SYMPTOMS ARE VISIBLE!
+	gs.evolution_screen.open(gs.engine, "symptoms")
+	for _f in range(6):
 		await get_tree().process_frame
-	await _snap("05_evolution_transmission.png")
+	await _snap("05_evolution_symptoms_early.png")
 
-	gs.evolution_screen._select_category("symptoms")
-	for _f in range(5):
+	# 5B. PROGRESSIVE TRANSMISSION — Evolve Air 1/2 + Water 1/2 -> Extreme Bioaerosol UNLOCKS!
+	gs.engine.state.mp = 220
+	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1"]:
+		gs.engine.evolve(nid)
+	gs.evolution_screen._select_tab("transmission")
+	for _f in range(6):
 		await get_tree().process_frame
-	await _snap("06_evolution_symptoms.png")
+	await _snap("05b_evolution_transmission.png")
+
+	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Evolving Coughing -> Pneumonia -> Pulmonary Oedema -> Necrosis unfurls inward toward Total Organ Failure!
+	for nid in ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_rash", "sy_sweating", "sy_insomnia", "sy_paranoia"]:
+		gs.engine.evolve(nid)
+	gs.evolution_screen._select_tab("symptoms")
+	for _f in range(6):
+		await get_tree().process_frame
+	await _snap("06_evolution_symptoms_unfurling.png")
+
+	# 5D. DISEASE OVERVIEW TAB (3D Specimen + Traits Summary)
+	gs.engine.evolve("ab_bac_shell_1")
+	gs.engine.evolve("ab_drug_1")
+	gs.evolution_screen._select_tab("disease")
+	for _f in range(6):
+		await get_tree().process_frame
+	await _snap("05c_evolution_disease_overview.png")
+
+	# 5E. ABILITIES TAB (Progressive reveal)
+	gs.evolution_screen._select_tab("abilities")
+	for _f in range(6):
+		await get_tree().process_frame
+	await _snap("06b_evolution_abilities.png")
 	gs.evolution_screen.close()
 
-	# 6. Midgame Global Pandemic Wave with Live Red Airplanes/Ships & Organic Spread!
-	gs.engine.state.mp = 150
-	for nid in ["tr_aerosol_2", "tr_pelagic_2", "tr_fauna_1", "tr_urban_1", "ab_drug_1", "sy_dermal_flush", "sy_respiratory_tick", "sy_pulmonary_mist", "sy_vascular_strain"]:
-		gs.engine.evolve(nid)
-	for _t in range(440):
+	# 6. Midgame Global Pandemic Wave with Red Planes, Blue Cure Planes & Organic Spread!
+	for _t in range(420):
 		gs.engine.step_tick()
 		if gs.engine.state.tick % 45 == 0:
 			gs.engine.collect_all_bubbles()
 
-	# World-zoom view (WORLD bottom bar showing huge exact Infected number!)
 	gs.map_view.reset_camera()
 	gs.map_view.selected_region_id = ""
 	gs.map_view.refresh_gpu_state()
@@ -98,7 +117,6 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("07_global_wave_world.png")
 
-	# Zoomed Europe + Country Inspector showing real split nations (France, Germany, Spain, Italy, Poland, UK...)
 	gs.map_view.selected_region_id = "fra"
 	gs.map_view.focus_region("deu", 2.8)
 	gs.map_view.refresh_gpu_state()
@@ -108,7 +126,7 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("07b_europe_organic_spread.png")
 
-	# 7. World Statistics (182 Countries Matrix)
+	# 7. World Statistics (182 Nations Matrix)
 	gs.country_inspector.visible = false
 	gs.stats_overlay.open(gs.engine.state)
 	for _f in range(6):
@@ -116,12 +134,12 @@ func _run_captures() -> void:
 	await _snap("08_world_statistics.png")
 	gs.stats_overlay.close()
 
-	# 8. Decline & Recovery Stage (Cure 100% sweeping blue over red!)
+	# 8. Cure 100% Deployment with Blue Cure Distribution Planes!
 	gs.engine.state.research_discovered = true
 	gs.engine.state.research_mobilized = true
 	gs.engine.state.research_progress = 100.0
 	gs.engine.state.research_deployed = true
-	for _t in range(42):
+	for _t in range(38):
 		gs.engine.step_tick()
 	gs.map_view.reset_camera()
 	gs.map_view.selected_region_id = ""
@@ -141,5 +159,5 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("11_campaign_result_playback.png")
 
-	print("ALL V2 SCREENSHOTS CAPTURED!")
+	print("ALL V2.1 SCREENSHOTS CAPTURED!")
 	get_tree().quit(0)

@@ -241,6 +241,31 @@ func get_devolve_delta(node_id: String) -> int:
 	return max(1, int(floor(float(paid) * float(state.stats.get("devolve_refund_ratio", 0.65)))))
 
 
+func is_node_revealed(node_id: String) -> bool:
+	## Progressive fog-of-evolution rule (Plague Inc style):
+	## Root nodes and owned nodes are visible; deeper nodes reveal only once their path prereq(s) are evolved!
+	var node: Dictionary = data.upgrade_by_id.get(node_id, {})
+	if node.is_empty():
+		return false
+	var only: String = str(node.get("archetype_only", ""))
+	if only != "" and only != state.archetype_id:
+		return false
+	if state.owned_upgrades.has(node_id):
+		return true
+	var prereqs: Array = node.get("prereqs", [])
+	if prereqs.is_empty():
+		return true
+	if bool(node.get("require_all_prereqs", false)):
+		for p in prereqs:
+			if not state.owned_upgrades.has(str(p)):
+				return false
+		return true
+	for p in prereqs:
+		if state.owned_upgrades.has(str(p)):
+			return true
+	return false
+
+
 func can_evolve(node_id: String) -> Dictionary:
 	var node: Dictionary = data.upgrade_by_id.get(node_id, {})
 	if node.is_empty():
@@ -252,18 +277,11 @@ func can_evolve(node_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Already evolved"}
 	if state.status != "ongoing":
 		return {"ok": false, "reason": "Campaign concluded"}
-	var prereqs: Array = node.get("prereqs", [])
-	if not prereqs.is_empty():
-		var has_any: bool = false
-		for p in prereqs:
-			if state.owned_upgrades.has(str(p)):
-				has_any = true
-				break
-		if not has_any:
-			return {"ok": false, "reason": "Requires prerequisite trait"}
+	if not is_node_revealed(node_id):
+		return {"ok": false, "reason": "Requires prerequisite trait"}
 	var cost: int = get_node_cost(node_id)
 	if state.mp < cost:
-		return {"ok": false, "reason": "Need %d MP" % cost, "cost": cost}
+		return {"ok": false, "reason": "Need %d Mutagen" % cost, "cost": cost}
 	return {"ok": true, "cost": cost}
 
 
@@ -528,20 +546,12 @@ func _trigger_spontaneous_mutation() -> void:
 			continue
 		if state.owned_upgrades.has(nid):
 			continue
-		var only: String = str(node.get("archetype_only", ""))
-		if only != "" and only != state.archetype_id:
+		if not is_node_revealed(nid):
 			continue
-		var prereqs: Array = node.get("prereqs", [])
-		var ok: bool = prereqs.is_empty()
-		for p in prereqs:
-			if state.owned_upgrades.has(str(p)):
-				ok = true
-				break
-		if ok:
+		candidates.append(node)
+		# Bias Virus slightly toward symptoms for dramatic volatility
+		if cat == "symptoms":
 			candidates.append(node)
-			# Bias Virus slightly toward symptoms for dramatic volatility
-			if cat == "symptoms":
-				candidates.append(node)
 
 	if candidates.is_empty():
 		return

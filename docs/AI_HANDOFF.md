@@ -10,24 +10,24 @@ This document enables another AI developer (e.g., Claude Opus or a future agent 
   - `AudioManager` (`src/audio/AudioManager.gd`): Music & 8-voice SFX pool (auto-silences cleanly in `--headless`).
 - **Simulation Core** (`src/sim/` — zero scene dependencies):
   - `SimRng.gd`: 31-bit deterministic PRNG (JSON double-safe).
-  - `SimData.gd`: Shared JSON loader (`SimData.get_shared()`).
+  - `SimData.gd`: Shared JSON loader (`SimData.get_shared()` — 182 countries, 68 progressive upgrades, 3 archetypes, 12 modifiers).
   - `SimState.gd`: Full serializable campaign state (`to_dict()` / `from_dict()`).
-  - `SimEngine.gd`: Fixed-tick stepping (`step_tick()`), `evolve()`, `devolve()`, `use_active_ability()`, `collect_bubble()`, `collect_all_bubbles()`.
+  - `SimEngine.gd`: Fixed-tick stepping (`step_tick()`), `is_node_revealed()` (progressive path reveal), `evolve()`, `devolve()`, `use_active_ability()`, `collect_bubble()`, `collect_all_bubbles()`.
 - **Map & Shaders**:
-  - `src/map/WorldMapView.gd`: GPU shader binding (`state_tex` 64×2 RGBAF), O(1) picking (`world_hit_id.png`), camera pan/zoom, `_draw()` overlay layer (`_map_rect.show_behind_parent = true`).
-  - `assets/shaders/world_map.gdshader`: Polygon-constrained Active/Reach/Response rendering, borders, High Contrast, Reduced Motion.
+  - `src/map/WorldMapView.gd`: GPU shader binding (`state_tex` `256×4` RGBAF for 182 countries), O(1) picking (`world_hit_id.png`), camera pan/zoom, `_draw()` overlay layer (`_map_rect.show_behind_parent = true`) with white/red/cyan planes & ships, bubbles, collision-checked labels, and hover Infected telemetry.
+  - `assets/shaders/world_map.gdshader`: Domain-warped radial biological fronts per country, pinpoint red case dots, blackened ash dead zones, surgical blue Cure sweeps, High Contrast, Reduced Motion.
 - **UI & Scenes**:
-  - `src/ui/ThemeFactory.gd`: Centralized dark-field theme, colors, fonts.
-  - `src/ui/EvolutionScreen.gd`: Branching node graph + custom icons + before/after stat delta preview.
+  - `src/ui/ThemeFactory.gd`: Centralized matte brushed-steel tactical theme, colors, fonts.
+  - `src/ui/EvolutionScreen.gd`: Plague Inc-style 4-tab (`DISEASE`, `TRANSMISSION`, `SYMPTOMS`, `ABILITIES`) progressive hex web revealing only unlocked paths + custom 26-icon suite + live Infectivity/Severity/Lethality preview bars.
   - `src/ui/CountryInspector.gd`, `src/ui/WorldStatsOverlay.gd`, `src/ui/TimelineChart.gd`.
   - `src/scenes/MainMenu.gd`, `CampaignSetup.gd`, `GameSession.gd`, `CampaignResultScreen.gd`.
 
 ## 2. How to Verify Changes Quickly
 1. **Fast Headless Smoke Test (~2s)**:
    `godot --headless --path C:\CladeZero --script res://tests/test_sim_smoke.gd`
-2. **Full QA + 240-Campaign Balance Sweep (~88s)**:
+2. **Full QA + 240-Campaign Balance Sweep (~180s across 182 countries)**:
    `godot --headless --path C:\CladeZero --script res://tests/run_balance_and_qa.gd`
-3. **Live Visual Regression Screenshots (~6s, captures all 11 screens)**:
+3. **Live Visual Regression Screenshots (~6s, captures all 14 screens)**:
    `godot --path C:\CladeZero --resolution 1600x900 res://tools/CaptureScreenshots.tscn`
 4. **Windows Release Export**:
    `godot --headless --path C:\CladeZero --export-release "Windows Desktop" C:\CladeZero\builds\win64\CladeZero.exe`

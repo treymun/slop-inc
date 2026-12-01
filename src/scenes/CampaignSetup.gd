@@ -289,11 +289,14 @@ func _select_archetype(aid: String) -> void:
 		var btn: Button = info["btn"]
 		var acc: Color = info["acc"]
 		if k == aid:
-			card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(acc.r * 0.12, acc.g * 0.12, acc.b * 0.12, 0.95), acc, 7, 2, 16, 14))
+			var sb := ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 16, 14)
+			sb.border_width_top = 4
+			sb.border_color = acc
+			card.add_theme_stylebox_override("panel", sb)
 			ThemeFactory.style_accent_button(btn, acc, 15)
 			btn.text = "✓ SELECTED"
 		else:
-			card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 7, 1, 16, 14))
+			card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 2, 1, 16, 14))
 			ThemeFactory.style_ghost_button(btn, 14)
 			btn.text = "SELECT " + str(sim_data.archetype_by_id[k]["name"]).to_upper()
 

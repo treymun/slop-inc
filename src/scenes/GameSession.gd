@@ -407,8 +407,8 @@ func _build_bottom_hud() -> void:
 	cr1.add_child(_lbl_cure_pct)
 
 	_btn_cure_panel = Button.new()
-	_btn_cure_panel.text = "WORLD"
-	ThemeFactory.style_accent_button(_btn_cure_panel, ThemeFactory.COL_CYAN, 13)
+	_btn_cure_panel.text = "WORLD [W]"
+	ThemeFactory.style_accent_button(_btn_cure_panel, ThemeFactory.COL_CYAN, 12)
 	_btn_cure_panel.pressed.connect(func():
 		if not _in_origin_pick: stats_overlay.open(engine.state)
 	)
@@ -916,7 +916,7 @@ func _update_evolve_btn_label() -> void:
 	for n in sim_data.upgrade_nodes:
 		if bool(engine.can_evolve(str(n["id"]))["ok"]): avail_count += 1
 	var rdy: String = "  •  %d NEW" % avail_count if avail_count > 0 else ""
-	_btn_evolve.text = "DISEASE [E]\n%d MUTAGEN%s" % [int(round(_display_mp)), rdy]
+	_btn_evolve.text = "DISEASE [Q]\n%d MUTAGEN%s" % [int(round(_display_mp)), rdy]
 
 
 func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
@@ -995,9 +995,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if evolution_screen.visible: evolution_screen.close()
 			elif stats_overlay.visible: stats_overlay.close()
 			else: _toggle_pause_modal()
-		elif k == KEY_E and not _pause_modal.visible and not stats_overlay.visible:
+		elif (k == KEY_Q or k == KEY_E) and not _pause_modal.visible and not stats_overlay.visible:
 			if evolution_screen.visible: evolution_screen.close()
 			else: evolution_screen.open(engine)
+		elif k == KEY_W and not _pause_modal.visible and not evolution_screen.visible:
+			if stats_overlay.visible: stats_overlay.close()
+			else: stats_overlay.open(engine.state)
 		elif k == KEY_SPACE and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible:
 			_set_speed(0 if speed_index > 0 else 1)
 		elif k == KEY_1: _set_speed(1)

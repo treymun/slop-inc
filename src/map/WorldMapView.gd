@@ -478,9 +478,10 @@ func _draw() -> void:
 	if sim_state != null and not use_snap and map_mode == 0:
 		_draw_outbreak_epicenters(t)
 
-	# 3. Vivid Crimson Infected Airplanes, Red Cargo Ships & Emerald Spores in transit!
+	# 3. Vivid Crimson Infected Airplanes, Red Cargo Ships, Emerald Spores & Cyan Cure Planes!
 	if sim_state != null and not use_snap:
 		_draw_infected_transits(t)
+		_draw_cure_planes(t)
 
 	# 4. Arrival Shockwaves
 	for sw in _shockwaves:
@@ -633,6 +634,38 @@ func _draw_infected_transits(t: float) -> void:
 			draw_circle(head, 4.5 + sin(t * 9.0) * 0.9, Color(0.6, 1.0, 0.78, 0.98))
 		else:
 			draw_circle(head, 3.8, Color(1.0, 0.22, 0.22, 1.0))
+
+
+func _draw_cure_planes(t: float) -> void:
+	if not sim_state.research_mobilized or sim_state.research_top_contributors.is_empty():
+		return
+	var lead_id: String = str(sim_state.research_top_contributors[0]["region_id"])
+	if not sim_data.region_by_id.has(lead_id): return
+	var p_lead: Vector2 = uv_to_screen(Vector2(float(sim_data.region_by_id[lead_id]["uv_center"][0]), float(sim_data.region_by_id[lead_id]["uv_center"][1])))
+	var count: int = 8 if sim_state.research_deployed else mini(3, sim_state.research_top_contributors.size())
+	var targets: Array = ["usa", "gbr", "deu", "jpn", "chn", "bra", "aus", "zaf", "ind", "fra"]
+	for i in range(count):
+		var tid: String = str(sim_state.research_top_contributors[i]["region_id"]) if (not sim_state.research_deployed and i < sim_state.research_top_contributors.size()) else targets[i % targets.size()]
+		if tid == lead_id or not sim_data.region_by_id.has(tid): continue
+		var p_dst: Vector2 = uv_to_screen(Vector2(float(sim_data.region_by_id[tid]["uv_center"][0]), float(sim_data.region_by_id[tid]["uv_center"][1])))
+		var dist: float = p_lead.distance_to(p_dst)
+		if dist < 24.0: continue
+		var mid: Vector2 = (p_lead + p_dst) * 0.5 + Vector2(0.0, -clampf(dist * 0.22, 16.0, 95.0))
+		var u: float = fposmod(t * (0.20 if sim_state.research_deployed else 0.11) + float(i) * 0.23, 1.0)
+		var pos: Vector2 = p_lead.lerp(mid, u).lerp(mid.lerp(p_dst, u), u)
+		var prev_u: float = maxf(0.0, u - 0.03)
+		var prev_p: Vector2 = p_lead.lerp(mid, prev_u).lerp(mid.lerp(p_dst, prev_u), prev_u)
+		var dir: Vector2 = (pos - prev_p).normalized()
+		if dir == Vector2.ZERO: dir = Vector2.RIGHT
+
+		# Crisp dashed surgical-blue Cure flight arc + glowing blue plane!
+		if sim_state.research_deployed:
+			for s in range(0, 14, 2):
+				var a1: float = float(s) / 14.0
+				var a2: float = float(s + 1) / 14.0
+				draw_line(p_lead.lerp(mid, a1).lerp(mid.lerp(p_dst, a1), a1), p_lead.lerp(mid, a2).lerp(mid.lerp(p_dst, a2), a2), Color(0.22, 0.82, 1.0, 0.42), 1.4, true)
+		draw_circle(pos, 8.5, Color(0.18, 0.78, 1.0, 0.28))
+		_draw_airplane_icon(pos, dir, Color(0.35, 0.90, 1.0, 0.98), 7.4)
 
 
 func _draw_airplane_icon(pos: Vector2, dir: Vector2, col: Color, sz: float) -> void:

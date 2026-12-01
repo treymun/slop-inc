@@ -141,7 +141,7 @@ func _build_ui() -> void:
 	pbh.add_theme_font_size_override("font_size", 17)
 	pbh.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
 	pbh_row.add_child(pbh)
-	for pm in [[0, "ACTIVE"], [1, "REACH"], [2, "RESPONSE"]]:
+	for pm in [[0, "INFECTION"], [1, "REACH"], [2, "CURE"]]:
 		var mb := Button.new()
 		mb.text = str(pm[1])
 		ThemeFactory.style_ghost_button(mb, 11)
@@ -195,8 +195,9 @@ func _build_ui() -> void:
 	var stv := VBoxContainer.new()
 	stv.add_theme_constant_override("separation", 4)
 	var tot: float = maxf(1.0, sim_state.total_pop)
+	var diff_name: String = str(sim_data.get_difficulty(sim_state.difficulty_id).get("name", sim_state.difficulty_id)).to_upper()
 	var stat_lines := [
-		"Disease: %s (%s / %s)" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), sim_state.difficulty_id.to_upper()],
+		"Disease: %s (%s / %s)" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), diff_name],
 		"Duration: %d Days   •   Countries Infected: %d / %d" % [sim_state.get_day(), sim_state.regions_reached, sim_data.regions.size()],
 		"Total Dead: %s (%s)   •   Cured: %s" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot), FormatUtil.format_exact_short(sim_state.global_recovered)],
 		"Final Cure Progress: %.1f%%   •   Cure Disruptions: %d" % [sim_state.research_progress, sim_state.research_disruptions],
@@ -277,9 +278,10 @@ func _set_frame(idx: int) -> void:
 	_playback_map.set_playback_snapshot(snap)
 	_chart.set_data(sim_state.snapshots, _frame_idx)
 	_scrub.set_value_no_signal(_frame_idx)
-	_lbl_frame.text = "DAY %d • %d REG • RX %d%%" % [
+	_lbl_frame.text = "DAY %d • %d/%d • CURE %d%%" % [
 		int(snap.get("day", 0)),
 		int(snap.get("regions_reached", 0)),
+		sim_data.regions.size(),
 		int(round(float(snap.get("research_pct", 0.0)) * 100.0)),
 	]
 

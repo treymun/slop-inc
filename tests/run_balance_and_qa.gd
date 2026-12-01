@@ -45,7 +45,7 @@ func _test_corridor_availability() -> void:
 	assert(bool(e.state.regions["egy"]["sea_open"]), "Egypt sea should start open")
 
 	e.state.mp = 150
-	for nid in ["tr_aerosol_1", "tr_pelagic_1", "sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux"]:
+	for nid in ["tr_air_1", "tr_water_1", "sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis"]:
 		e.evolve(nid)
 	var closed_seen: bool = false
 	for _t in range(400):
@@ -127,10 +127,10 @@ func _test_defeat_conditions() -> void:
 		"seed": 333111,
 	})
 	e1.state.mp = 40
-	e1.evolve("sy_dermal_flush")
-	e1.evolve("sy_respiratory_tick")
-	e1.evolve("sy_vascular_strain")
-	e1.evolve("sy_hemorrhagic_flux")
+	e1.evolve("sy_coughing")
+	e1.evolve("sy_pneumonia")
+	e1.evolve("sy_pulm_fibrosis")
+	e1.evolve("sy_pulm_oedema")
 	while e1.state.status == "ongoing" and e1.state.get_day() < 1500:
 		e1.step_tick()
 	assert(e1.state.status == "defeat_countermeasure" or e1.state.status == "defeat_burnout", "Expected valid defeat, got: " + e1.state.status)
@@ -280,10 +280,11 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 	var reached_r: float = float(reached) / maxf(1.0, float(tot_n))
 	var aff_r: float = (st.global_active + st.global_collapsed) / maxf(1.0, st.total_pop)
 
-	# Emergency research counterplay when countermeasure rises
+	# Emergency research counterplay when Cure rises
 	if st.research_progress >= 55.0:
 		if e.can_evolve("ab_reshuffle_1")["ok"]: e.evolve("ab_reshuffle_1")
 		elif e.can_evolve("ab_reshuffle_2")["ok"]: e.evolve("ab_reshuffle_2")
+		elif e.can_evolve("ab_reshuffle_3")["ok"]: e.evolve("ab_reshuffle_3")
 	if st.research_progress >= 30.0:
 		if e.can_evolve("ab_hardening_1")["ok"]: e.evolve("ab_hardening_1")
 		elif e.can_evolve("ab_hardening_2")["ok"]: e.evolve("ab_hardening_2")
@@ -292,42 +293,42 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 	match strat:
 		"bacteria_stealth":
 			if reached_r < 0.86 or aff_r < 0.72:
-				queue = ["tr_pelagic_1", "tr_aerosol_1", "ab_bac_shell_1", "ab_drug_1", "tr_pelagic_2", "tr_aerosol_2", "ab_cryo_1", "tr_strata_mist", "ab_drug_2", "tr_fauna_1", "tr_cryo_drift", "ab_bac_shell_2"]
+				queue = ["tr_water_1", "tr_air_1", "ab_bac_shell_1", "ab_drug_1", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_cold_2", "ab_bac_shell_2"]
 			else:
-				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_pulmonary_mist", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "sy_coma_stasis", "sy_apex_climax"]
+				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_rash", "sy_sweating", "sy_fever", "sy_immune_supp", "sy_coma", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]
 		"bacteria_resonance":
 			if e.can_use_active_ability()["ok"] and reached >= 15:
 				e.use_active_ability()
-			queue = ["tr_aerosol_1", "sy_dermal_flush", "ab_bac_shell_1", "tr_pelagic_1", "sy_respiratory_tick", "ab_drug_1", "tr_pelagic_2", "sy_circadian_lag", "ab_hardening_1", "tr_aerosol_2", "sy_cognitive_static", "ab_bac_shell_2", "tr_strata_mist", "ab_drug_2", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_synaptic_drift", "sy_organ_cascade", "sy_coma_stasis"]
+			queue = ["tr_air_1", "sy_coughing", "ab_bac_shell_1", "tr_water_1", "sy_rash", "ab_drug_1", "tr_water_2", "sy_insomnia", "ab_hardening_1", "tr_air_2", "sy_paranoia", "ab_bac_shell_2", "tr_bioaerosol", "ab_drug_2", "sy_pneumonia", "sy_pulm_oedema", "sy_seizures", "sy_insanity", "sy_coma", "sy_organ_failure", "ab_bac_shell_3"]
 		"virus_chaos":
 			if e.can_use_active_ability()["ok"] and st.drift_meter >= 55.0:
 				e.use_active_ability()
 			if reached_r < 0.80:
-				queue = ["ab_vir_flux_1", "tr_pelagic_1", "tr_aerosol_1", "ab_drug_1", "ab_vir_flux_2", "tr_pelagic_2", "tr_aerosol_2", "ab_cryo_1", "tr_strata_mist", "ab_drug_2", "tr_fauna_1"]
+				queue = ["ab_vir_flux_1", "tr_water_1", "tr_air_1", "ab_drug_1", "ab_vir_flux_2", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_vir_flux_3"]
 			else:
-				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "ab_hardening_1", "ab_reshuffle_1"]
+				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock", "ab_hardening_1", "ab_reshuffle_1"]
 		"virus_controlled":
 			if e.can_use_active_ability()["ok"] and st.research_progress >= 25.0:
 				e.use_active_ability()
 			if reached_r < 0.55:
-				for bad in ["sy_organ_cascade", "sy_cytokine_surge", "sy_hemorrhagic_flux", "sy_necrotic_halo"]:
+				for bad in ["sy_organ_failure", "sy_haem_shock", "sy_necrosis", "sy_internal_haem"]:
 					if st.owned_upgrades.has(bad) and e.can_devolve(bad)["ok"]:
 						e.devolve(bad)
 			if reached_r < 0.82:
-				queue = ["tr_pelagic_1", "tr_aerosol_1", "ab_drug_1", "ab_cryo_1", "tr_pelagic_2", "tr_aerosol_2", "ab_hardening_1", "tr_strata_mist", "ab_drug_2", "tr_cryo_drift"]
+				queue = ["tr_water_1", "tr_air_1", "ab_drug_1", "ab_cold_1", "tr_water_2", "tr_air_2", "ab_hardening_1", "tr_bioaerosol", "ab_drug_2", "ab_cold_2"]
 			else:
-				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_coma_stasis", "ab_reshuffle_1"]
+				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_insomnia", "sy_paranoia", "sy_seizures", "sy_coma", "ab_reshuffle_1"]
 		"fungus_dormant":
 			if e.can_use_active_ability()["ok"] and reached < tot_n:
 				e.use_active_ability()
 			if reached_r < 0.88 or aff_r < 0.70:
-				queue = ["ab_fun_spore_1", "ab_drug_1", "ab_fun_spore_2", "tr_urban_1", "ab_cryo_1", "tr_pelagic_1", "ab_fun_eruption", "ab_drug_2", "tr_aerosol_1", "ab_thermo_1", "tr_urban_2", "tr_pelagic_2"]
+				queue = ["ab_fun_spore_1", "ab_drug_1", "ab_fun_spore_2", "tr_rodent_1", "ab_cold_1", "tr_water_1", "ab_fun_eruption", "ab_drug_2", "tr_air_1", "ab_heat_1", "tr_rodent_2", "tr_water_2", "ab_fun_hardening"]
 			else:
-				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_pulmonary_mist", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "sy_coma_stasis"]
+				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]
 		"fungus_fortress":
 			if e.can_use_active_ability()["ok"] and reached < tot_n:
 				e.use_active_ability()
-			queue = ["tr_urban_1", "ab_fun_spore_1", "ab_drug_1", "tr_urban_2", "ab_fun_spore_2", "ab_hardening_1", "ab_cryo_1", "ab_thermo_1", "ab_fun_eruption", "ab_drug_2", "sy_dermal_flush", "sy_respiratory_tick", "sy_circadian_lag", "sy_cognitive_static", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_synaptic_drift", "sy_organ_cascade", "sy_coma_stasis"]
+			queue = ["tr_rodent_1", "ab_fun_spore_1", "ab_drug_1", "tr_rodent_2", "ab_fun_spore_2", "ab_hardening_1", "ab_cold_1", "ab_heat_1", "ab_fun_eruption", "ab_drug_2", "ab_fun_hardening", "sy_coughing", "sy_insomnia", "sy_paranoia", "sy_pneumonia", "sy_pulm_oedema", "sy_seizures", "sy_coma", "sy_necrosis", "sy_organ_failure"]
 
 	for nid in queue:
 		if e.can_evolve(nid)["ok"]:

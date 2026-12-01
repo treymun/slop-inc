@@ -21,14 +21,18 @@ func _init() -> void:
 	var eng_b := SimEngine.new(sdata)
 	eng_b.start_new_campaign(cfg)
 
+	assert(not eng_a.is_node_revealed("tr_air_2"), "Tier 2 Air 2 must be hidden until Air 1 is evolved!")
+	assert(not eng_a.is_node_revealed("sy_organ_failure"), "Total Organ Failure must be hidden at Day 0!")
+	assert(eng_a.is_node_revealed("sy_coughing"), "Root symptom Coughing must be visible at Day 0!")
 	for t in range(180):
 		eng_a.step_tick()
 		eng_b.step_tick()
 		if t == 60:
 			eng_a.collect_all_bubbles()
 			eng_b.collect_all_bubbles()
-			eng_a.evolve("tr_aerosol_1")
-			eng_b.evolve("tr_aerosol_1")
+			eng_a.evolve("tr_air_1")
+			eng_b.evolve("tr_air_1")
+			assert(eng_a.is_node_revealed("tr_air_2"), "Air 2 must reveal right after evolving Air 1!")
 		if t == 100:
 			# Save and reload eng_b from JSON dict!
 			var saved_json: String = JSON.stringify(eng_b.state.to_dict())
