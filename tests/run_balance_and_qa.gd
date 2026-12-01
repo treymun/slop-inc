@@ -38,33 +38,31 @@ func _test_corridor_availability() -> void:
 		"strain_name": "CorridorTest",
 		"archetype_id": "bacteria",
 		"difficulty_id": "standard",
-		"starting_region_id": "egypt",
+		"starting_region_id": "egy",
 		"seed": 112233,
 	})
-	assert(bool(e.state.regions["egypt"]["air_open"]), "Egypt air should start open")
-	assert(bool(e.state.regions["egypt"]["sea_open"]), "Egypt sea should start open")
+	assert(bool(e.state.regions["egy"]["air_open"]), "Egypt air should start open")
+	assert(bool(e.state.regions["egy"]["sea_open"]), "Egypt sea should start open")
 
-	# Push Salience & growth until Egypt restricts corridors
 	e.state.mp = 150
 	for nid in ["tr_aerosol_1", "tr_pelagic_1", "sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux"]:
 		e.evolve(nid)
 	var closed_seen: bool = false
 	for _t in range(400):
 		e.step_tick()
-		if not bool(e.state.regions["egypt"]["air_open"]):
+		if not bool(e.state.regions["egy"]["air_open"]):
 			closed_seen = true
 			break
 	assert(closed_seen, "Egypt must dynamically restrict air corridors under high response!")
 
-	# Now simulate cooling/recovery and verify corridor reopens
-	e.state.regions["egypt"]["active"] = 0.0
-	e.state.regions["egypt"]["collapsed"] = 0.0
-	e.state.regions["egypt"]["response_level"] = 0.1
-	e.state.regions["egypt"]["active"] = 100.0 # small active so region step runs
+	e.state.regions["egy"]["active"] = 0.0
+	e.state.regions["egy"]["collapsed"] = 0.0
+	e.state.regions["egy"]["response_level"] = 0.1
+	e.state.regions["egy"]["active"] = 100.0
 	e.state.research_discovered = false
 	for _t in range(20):
 		e.step_tick()
-	assert(bool(e.state.regions["egypt"]["air_open"]), "Egypt air corridor should dynamically reopen once cooled!")
+	assert(bool(e.state.regions["egy"]["air_open"]), "Egypt air corridor should dynamically reopen once cooled!")
 	print("[PASS] Test 3: Dynamic fictional corridor restriction & reopening verified.")
 
 
@@ -73,7 +71,7 @@ func _test_save_resume_exactness() -> void:
 		"strain_name": "SaveSync",
 		"archetype_id": "fungus",
 		"difficulty_id": "standard",
-		"starting_region_id": "brazil",
+		"starting_region_id": "bra",
 		"modifier_ids": ["cat_metabolic", "vec_maritime"],
 		"seed": 884422,
 	}
@@ -125,7 +123,7 @@ func _test_defeat_conditions() -> void:
 		"strain_name": "LoudStrain",
 		"archetype_id": "virus",
 		"difficulty_id": "tactical",
-		"starting_region_id": "germany",
+		"starting_region_id": "deu",
 		"seed": 333111,
 	})
 	e1.state.mp = 40
@@ -145,7 +143,7 @@ func _test_victory_campaign() -> void:
 		"strain_name": "ApexClade",
 		"archetype_id": "bacteria",
 		"difficulty_id": "standard",
-		"starting_region_id": "egypt",
+		"starting_region_id": "egy",
 		"modifier_ids": ["cat_metabolic"],
 		"seed": 202801,
 	})
@@ -153,7 +151,7 @@ func _test_victory_campaign() -> void:
 		e.step_tick()
 		if e.state.tick % 12 == 0:
 			_bot_act(e, "bacteria_stealth")
-	print("[PASS] Test 1: Valid Victory campaign verified -> status:", e.state.status, " Day:", e.state.get_day(), " Reached:", e.state.regions_reached, "/55 Col:", snappedf(e.state.global_collapsed / e.state.total_pop * 100.0, 0.1), "% Rx:", snappedf(e.state.research_progress, 0.1), "%")
+	print("[PASS] Test 1: Valid Victory campaign verified -> status:", e.state.status, " Day:", e.state.get_day(), " Reached:", e.state.regions_reached, "/", sdata.regions.size(), " Col:", snappedf(e.state.global_collapsed / e.state.total_pop * 100.0, 0.1), "% Rx:", snappedf(e.state.research_progress, 0.1), "%")
 	assert(e.state.status == "victory", "Test 1 must achieve valid victory! Got: " + e.state.status)
 
 
@@ -166,7 +164,7 @@ func _run_balance_sweep() -> Dictionary:
 		["fungus", "fungus_dormant"],
 		["fungus", "fungus_fortress"],
 	]
-	var origins := ["egypt", "china", "usa", "brazil", "germany", "india", "greenland", "madagascar"]
+	var origins := ["egy", "chn", "usa", "bra", "fra", "ind", "grl", "mdg"]
 	var diffs := ["casual", "standard", "tactical", "standard", "standard"] # Weighted around Standard
 
 	var by_strat: Dictionary = {}
@@ -246,8 +244,8 @@ func _run_balance_sweep() -> Dictionary:
 		r["avg_rx"] = snappedf(float(r["avg_rx"]) / n, 1.0)
 		r["avg_upgrades"] = snappedf(float(r["avg_upgrades"]) / n, 1.0)
 		r["avg_mutations"] = snappedf(float(r["avg_mutations"]) / n, 1.0)
-		print("  %-20s | Win: %5.1f%% (%2d/%2d) | Days: %5.1f | Reach: %4.1f/55 | Rx: %5.1f%% | Upg: %4.1f | Mut: %4.1f" % [
-			strat, r["win_rate"], r["wins"], r["runs"], r["avg_days"], r["avg_reached"], r["avg_rx"], r["avg_upgrades"], r["avg_mutations"]
+		print("  %-20s | Win: %5.1f%% (%2d/%2d) | Days: %5.1f | Reach: %5.1f/%d | Rx: %5.1f%% | Upg: %4.1f | Mut: %4.1f" % [
+			strat, r["win_rate"], r["wins"], r["runs"], r["avg_days"], r["avg_reached"], sdata.regions.size(), r["avg_rx"], r["avg_upgrades"], r["avg_mutations"]
 		])
 
 	print("\n--- DIFFICULTY WIN RATES ---")
@@ -277,7 +275,9 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 	# Always collect bubbles cleanly
 	e.collect_all_bubbles()
 	var st: SimState = e.state
+	var tot_n: int = sdata.regions.size()
 	var reached: int = st.regions_reached
+	var reached_r: float = float(reached) / maxf(1.0, float(tot_n))
 	var aff_r: float = (st.global_active + st.global_collapsed) / maxf(1.0, st.total_pop)
 
 	# Emergency research counterplay when countermeasure rises
@@ -291,42 +291,41 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 	var queue: Array[String] = []
 	match strat:
 		"bacteria_stealth":
-			if reached < 48 or aff_r < 0.72:
+			if reached_r < 0.86 or aff_r < 0.72:
 				queue = ["tr_pelagic_1", "tr_aerosol_1", "ab_bac_shell_1", "ab_drug_1", "tr_pelagic_2", "tr_aerosol_2", "ab_cryo_1", "tr_strata_mist", "ab_drug_2", "tr_fauna_1", "tr_cryo_drift", "ab_bac_shell_2"]
 			else:
 				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_pulmonary_mist", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "sy_coma_stasis", "sy_apex_climax"]
 		"bacteria_resonance":
-			if e.can_use_active_ability()["ok"] and st.regions_reached >= 5:
+			if e.can_use_active_ability()["ok"] and reached >= 15:
 				e.use_active_ability()
 			queue = ["tr_aerosol_1", "sy_dermal_flush", "ab_bac_shell_1", "tr_pelagic_1", "sy_respiratory_tick", "ab_drug_1", "tr_pelagic_2", "sy_circadian_lag", "ab_hardening_1", "tr_aerosol_2", "sy_cognitive_static", "ab_bac_shell_2", "tr_strata_mist", "ab_drug_2", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_synaptic_drift", "sy_organ_cascade", "sy_coma_stasis"]
 		"virus_chaos":
 			if e.can_use_active_ability()["ok"] and st.drift_meter >= 55.0:
 				e.use_active_ability()
-			if reached < 45:
+			if reached_r < 0.80:
 				queue = ["ab_vir_flux_1", "tr_pelagic_1", "tr_aerosol_1", "ab_drug_1", "ab_vir_flux_2", "tr_pelagic_2", "tr_aerosol_2", "ab_cryo_1", "tr_strata_mist", "ab_drug_2", "tr_fauna_1"]
 			else:
 				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "ab_hardening_1", "ab_reshuffle_1"]
 		"virus_controlled":
 			if e.can_use_active_ability()["ok"] and st.research_progress >= 25.0:
 				e.use_active_ability()
-			# Suppress early high-virulence mutations before reaching 30 regions
-			if reached < 28:
+			if reached_r < 0.55:
 				for bad in ["sy_organ_cascade", "sy_cytokine_surge", "sy_hemorrhagic_flux", "sy_necrotic_halo"]:
 					if st.owned_upgrades.has(bad) and e.can_devolve(bad)["ok"]:
 						e.devolve(bad)
-			if reached < 46:
+			if reached_r < 0.82:
 				queue = ["tr_pelagic_1", "tr_aerosol_1", "ab_drug_1", "ab_cryo_1", "tr_pelagic_2", "tr_aerosol_2", "ab_hardening_1", "tr_strata_mist", "ab_drug_2", "tr_cryo_drift"]
 			else:
 				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_coma_stasis", "ab_reshuffle_1"]
 		"fungus_dormant":
-			if e.can_use_active_ability()["ok"] and reached < 55:
+			if e.can_use_active_ability()["ok"] and reached < tot_n:
 				e.use_active_ability()
-			if reached < 50 or aff_r < 0.70:
+			if reached_r < 0.88 or aff_r < 0.70:
 				queue = ["ab_fun_spore_1", "ab_drug_1", "ab_fun_spore_2", "tr_urban_1", "ab_cryo_1", "tr_pelagic_1", "ab_fun_eruption", "ab_drug_2", "tr_aerosol_1", "ab_thermo_1", "tr_urban_2", "tr_pelagic_2"]
 			else:
 				queue = ["sy_dermal_flush", "sy_respiratory_tick", "sy_vascular_strain", "sy_pulmonary_mist", "sy_hemorrhagic_flux", "sy_organ_cascade", "sy_cytokine_surge", "sy_coma_stasis"]
 		"fungus_fortress":
-			if e.can_use_active_ability()["ok"] and reached < 55:
+			if e.can_use_active_ability()["ok"] and reached < tot_n:
 				e.use_active_ability()
 			queue = ["tr_urban_1", "ab_fun_spore_1", "ab_drug_1", "tr_urban_2", "ab_fun_spore_2", "ab_hardening_1", "ab_cryo_1", "ab_thermo_1", "ab_fun_eruption", "ab_drug_2", "sy_dermal_flush", "sy_respiratory_tick", "sy_circadian_lag", "sy_cognitive_static", "sy_vascular_strain", "sy_hemorrhagic_flux", "sy_synaptic_drift", "sy_organ_cascade", "sy_coma_stasis"]
 

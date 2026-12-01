@@ -1,6 +1,6 @@
 # Clade Zero — Development Status
 
-**Version**: 1.0.0  
+**Version**: 2.0.0 (182 Real-World Countries + Plague Inc-Inspired Visual Overhaul)  
 **Engine**: Godot 4.7.2.stable (Forward+, Typed GDScript)  
 **Target Platform**: Windows x64  
 **Last Updated**: 2026-11-30  
@@ -8,7 +8,9 @@
 ## Completed & Verified Systems
 
 - [x] **Independent Project & Git Repository**: Created from scratch in `C:\CladeZero`.
-- [x] **Real-Earth Dark-Field World Atlas**: 55 fully connected real-Earth regions & islands, 4096×2048 bathymetric & topographic relief cartography, exact polygon shader masking, island-friendly hit picking, and 10 interior districts per region.
+- [x] **182 Real-World Individual Countries Atlas**: Split all inhabited Earth regions into 182 individual sovereign countries & iconic territories (France, Germany, Italy, Spain, Poland, Ukraine, Sweden, Norway, Finland, UK, Ireland, Iceland, Greenland, USA, Canada, Mexico, Cuba, Brazil, Argentina, Nigeria, Egypt, South Africa, Madagascar, China, India, Japan, South Korea, Indonesia, Philippines, Australia, New Zealand, etc.) with high-contrast sculpted silver-slate relief & deep maritime oceans.
+- [x] **Organic Creeping Infection Spread & Live Transit**: GPU domain-warped radial biological fronts per country (`256×4` state texture), sparkling pinpoint red case dots, blackened ash dead zones, surgical blue Cure waves, live moving white/red airplanes & ships, and non-overlapping zoom-LOD labels.
+- [x] **Brushed-Steel Plague Inc-Inspired UI & Clear Infected Counters**: Eliminated neon-outline SaaS card styling; added open-globe Main Menu, beveled hexagonal Evolution Web with Infectivity/Severity/Lethality bars, instant hover country Infected counters, and huge exact comma-formatted bottom-center `INFECTED / DEAD / HEALTHY` bar.
 - [x] **Deterministic Simulation Core**: Fixed-tick `SimEngine`, JSON-safe 31-bit `SimRng`, data-driven JSON configs, dynamic corridor closure & reopening, 5 distinct progression stages.
 - [x] **3 Distinct Archetypes**: Bacteria (*Adaptive Resonance* + high refund + *Resonance Surge*), Virus (*Spontaneous Drift Engine* + paid suppression + *Drift Harvest*), Fungus (*Sluggish Passive Spread* + low salience + *Spore Volley* & *Mycelial Eruption*).
 - [x] **Branching Evolution Matrix**: 46 interconnected nodes across Transmission (14), Symptoms (15), Abilities (17 including archetype-exclusive branches), 20 custom icons, live before/after attribute delta previews, purchase burst animations.

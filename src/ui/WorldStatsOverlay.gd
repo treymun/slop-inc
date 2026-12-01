@@ -97,7 +97,7 @@ func _build_ui() -> void:
 	chart_panel.custom_minimum_size = Vector2(0, 240)
 	var cpv := VBoxContainer.new()
 	var clbl := Label.new()
-	clbl.text = "GLOBAL TRAJECTORY  •  AMBER: Active  |  CRIMSON: Collapsed  |  BLUE: Recovered  |  CYAN: Research"
+	clbl.text = "GLOBAL TRAJECTORY  •  AMBER/RED: Infected  |  CRIMSON: Dead  |  LIGHT BLUE: Cured  |  CYAN: Cure %"
 	clbl.add_theme_font_override("font", ThemeFactory.font_mono())
 	clbl.add_theme_font_size_override("font_size", 11)
 	clbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -160,7 +160,7 @@ func _build_ui() -> void:
 	right_panel.add_child(rgv)
 
 	var rgh := Label.new()
-	rgh.text = "REGIONAL MATRIX (55 REGIONS)"
+	rgh.text = "WORLD COUNTRIES (182 NATIONS)"
 	rgh.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	rgh.add_theme_font_size_override("font_size", 16)
 	rgv.add_child(rgh)
@@ -173,7 +173,7 @@ func _build_ui() -> void:
 	_search_edit.text_changed.connect(func(_s): _rebuild_region_rows())
 	bar_h.add_child(_search_edit)
 
-	for s_btn in [["active", "Active"], ["collapsed", "Collapsed"], ["response", "Response"], ["name", "A-Z"]]:
+	for s_btn in [["active", "Infected"], ["collapsed", "Dead"], ["response", "Cure"], ["name", "A-Z"]]:
 		var b := Button.new()
 		b.text = str(s_btn[1])
 		ThemeFactory.style_ghost_button(b, 12)
@@ -198,15 +198,14 @@ func refresh() -> void:
 	if sim_state == null:
 		return
 	var tot: float = maxf(1.0, sim_state.total_pop)
-	_summary_lbl.text = "DAY %d  •  ACTIVE: %s (%s)  •  COLLAPSED: %s (%s)  •  RECOVERED: %s  •  RESEARCH: %.1f%% (%.2f%%/day)  •  REGIONS: %d/%d" % [
+	_summary_lbl.text = "DAY %d  •  INFECTED: %s (%s)  •  DEAD: %s (%s)  •  HEALTHY: %s  •  CURE: %.1f%%  •  COUNTRIES: %d/%d" % [
 		sim_state.get_day(),
-		FormatUtil.format_pop(sim_state.global_active),
+		FormatUtil.format_commas(sim_state.global_active),
 		FormatUtil.format_pct(sim_state.global_active / tot),
-		FormatUtil.format_pop(sim_state.global_collapsed),
+		FormatUtil.format_exact_short(sim_state.global_collapsed),
 		FormatUtil.format_pct(sim_state.global_collapsed / tot),
-		FormatUtil.format_pop(sim_state.global_recovered),
+		FormatUtil.format_pop(sim_state.global_unexposed),
 		sim_state.research_progress,
-		sim_state.research_rate_per_day,
 		sim_state.regions_reached,
 		sim_data.regions.size(),
 	]
@@ -270,6 +269,7 @@ func _rebuild_region_rows() -> void:
 			"id": r_def["id"],
 			"name": name_s,
 			"active_r": float(rs["active"]) / pop,
+			"active_abs": float(rs["active"]),
 			"col_r": float(rs["collapsed"]) / pop,
 			"resp": float(rs["response_level"]),
 		})
@@ -279,15 +279,15 @@ func _rebuild_region_rows() -> void:
 			"collapsed": return float(a["col_r"]) > float(b["col_r"])
 			"response": return float(a["resp"]) > float(b["resp"])
 			"name": return str(a["name"]) < str(b["name"])
-			_: return float(a["active_r"]) > float(b["active_r"])
+			_: return float(a["active_abs"]) > float(b["active_abs"])
 	)
 
 	for r in rows:
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.text = "%-18s  ACT %5s  COL %5s  RSP %3d%%" % [
-			str(r["name"]).left(18),
-			FormatUtil.format_pct(float(r["active_r"])),
+		btn.text = "%-19s  INF %7s  DEAD %5s  CURE %3d%%" % [
+			str(r["name"]).left(19),
+			FormatUtil.format_exact_short(float(r["active_abs"])),
 			FormatUtil.format_pct(float(r["col_r"])),
 			int(round(float(r["resp"]) * 100.0)),
 		]

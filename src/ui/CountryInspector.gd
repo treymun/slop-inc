@@ -88,9 +88,9 @@ func _build_ui() -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 4)
 	_lbl_pop = _make_stat_lbl(grid, "Population", ThemeFactory.COL_TEXT)
-	_lbl_active = _make_stat_lbl(grid, "Active Cases", ThemeFactory.COL_AMBER)
-	_lbl_collapsed = _make_stat_lbl(grid, "Collapsed", ThemeFactory.COL_CRIMSON)
-	_lbl_recovered = _make_stat_lbl(grid, "Recovered", ThemeFactory.COL_CYAN)
+	_lbl_active = _make_stat_lbl(grid, "Infected", ThemeFactory.COL_CRIMSON_HOT)
+	_lbl_collapsed = _make_stat_lbl(grid, "Dead", Color(0.75, 0.78, 0.82))
+	_lbl_recovered = _make_stat_lbl(grid, "Cured", ThemeFactory.COL_CYAN)
 	v.add_child(grid)
 
 	_lbl_reports = Label.new()
@@ -206,14 +206,14 @@ func refresh(sim_state: SimState) -> void:
 	var rec: float = float(rs["recovered"])
 	_stacked_bar.set_ratios(act / pop, col / pop, rec / pop)
 
-	_lbl_pop.text = "SYN-POP: %s" % FormatUtil.format_pop(pop)
-	_lbl_active.text = "ACTIVE:  %s" % FormatUtil.format_pop(act)
-	_lbl_collapsed.text = "COLLAPS: %s" % FormatUtil.format_pop(col)
-	_lbl_recovered.text = "RECOV:   %s" % FormatUtil.format_pop(rec)
-	_lbl_reports.text = "Confirmed Reports: %s  •  Peak Reach: %s" % [FormatUtil.format_pop(float(rs["confirmed_reports"])), FormatUtil.format_pct(float(rs["peak_reach"]))]
+	_lbl_pop.text = "POP:      %s" % FormatUtil.format_pop(pop)
+	_lbl_active.text = "INFECTED: %s" % FormatUtil.format_exact_short(act)
+	_lbl_collapsed.text = "DEAD:     %s" % FormatUtil.format_exact_short(col)
+	_lbl_recovered.text = "CURED:    %s" % FormatUtil.format_exact_short(rec)
+	_lbl_reports.text = "Healthy: %s  •  Infected Share: %s" % [FormatUtil.format_exact_short(float(rs["unexposed"])), FormatUtil.format_pct(act / pop)]
 
 	var resp: float = float(rs["response_level"]) * 100.0
-	_lbl_response.text = "BIO-RESPONSE POSTURE: %d%%" % int(round(resp))
+	_lbl_response.text = "GOVERNMENT ALERT & RESPONSE: %d%%" % int(round(resp))
 	_bar_response.value = resp
 
 	_set_corr_lbl(_corr_air, "AIR", bool(r_def["has_air_hub"]), bool(rs["air_open"]))
@@ -275,16 +275,19 @@ class _StackedPopBar extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.14, 0.21, 0.27, 1.0), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.36, 0.42, 0.48, 0.85), true)
 		var x: float = 0.0
 		var w_c: float = size.x * c_r
-		draw_rect(Rect2(x, 0, w_c, size.y), ThemeFactory.COL_CRIMSON, true)
-		x += w_c
+		if w_c > 0.5:
+			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.08, 0.09, 0.11, 1.0), true)
+			x += w_c
 		var w_a: float = size.x * a_r
-		draw_rect(Rect2(x, 0, w_a, size.y), ThemeFactory.COL_AMBER, true)
-		x += w_a
+		if a_r > 0.0:
+			draw_rect(Rect2(x, 0, maxf(2.0, w_a), size.y), ThemeFactory.COL_CRIMSON_HOT, true)
+			x += w_a
 		var w_r: float = size.x * r_r
-		draw_rect(Rect2(x, 0, w_r, size.y), ThemeFactory.COL_CYAN, true)
+		if w_r > 0.5:
+			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
 		draw_rect(Rect2(Vector2.ZERO, size), ThemeFactory.COL_BORDER, false, 1.0)
 
 

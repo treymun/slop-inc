@@ -6,8 +6,9 @@
 
 ## Features
 
-- **Dark-Field Topographic Earth Atlas**: 4096×2048 bathymetric & hillshaded real-Earth map across 55 selectable countries & islands (with island-friendly click picking), powered by a custom GPU shader (`world_map.gdshader`) supporting **Active Strain**, **Historical Reach**, and **Global Response** map modes, High-Contrast mode, and Reduced Motion mode.
-- **5 Distinct Visual Stages**: Initial Hotspot → Local Growth (polygon-constrained interior district clusters) → International Arrival (animated curved Air/Sea/Land/Spore arcs & shockwaves) → Global Wave → Decline & Recovery.
+- **182 Real-World Individual Countries & Sculpted Relief Atlas** ([build_world_atlas.py](tools/build_world_atlas.py)): 4096×2048 sculpted silver-slate topographic relief & deep maritime blue oceans covering 182 separate real-world countries (with island-friendly click picking), powered by a custom GPU shader (`world_map.gdshader` with `256×4` state texture) supporting **Infection**, **Historical Reach**, and **Cure & Response** modes, High-Contrast mode, and Reduced Motion mode.
+- **Organic Creeping Spread & Live Global Transit**: Domain-warped arterial crimson fronts visibly crawl outward from each country's epicenter alongside sparkling pinpoint red case dots, blackened ash dead fronts, surgical blue Cure sweeps, live moving ambient white airplanes/ships, and vivid red infected planes/ships crossing oceans.
+- **Plague Inc-Inspired Tactile Command HUD**: Brushed-steel commercial strategy aesthetic, open-globe live Main Menu, beveled hexagonal Evolution Web with **Infectivity / Severity / Lethality** bars, instant hover Infected telemetry, and a prominent bottom-center exact **`INFECTED / DEAD / HEALTHY`** console paired with the red **DISEASE** and blue **CURE** command blocks.
 - **3 Mechanically Distinct Archetypes**:
   - **Bacteria (*Bacillus Rex*)**: Adaptive Resonance cross-branch synergy matrix, high devolve refunds (75%), and active *Resonance Surge*.
   - **Virus (*Virex-9*)**: Spontaneous Genetic Drift engine granting free autonomous mutations, paid trait suppression, and active *Drift Harvest*.

@@ -273,9 +273,9 @@ func _build_ui() -> void:
 	bot_h.add_child(sp)
 
 	var btn_launch := Button.new()
-	btn_launch.text = "PROCEED TO WORLD MAP ORIGIN SELECTION  →"
-	btn_launch.custom_minimum_size = Vector2(420, 50)
-	ThemeFactory.style_accent_button(btn_launch, ThemeFactory.COL_AMBER, 19)
+	btn_launch.text = "CHOOSE STARTING COUNTRY  →"
+	btn_launch.custom_minimum_size = Vector2(360, 48)
+	ThemeFactory.style_accent_button(btn_launch, ThemeFactory.COL_CRIMSON, 18)
 	btn_launch.pressed.connect(_on_proceed_pressed)
 	bot_h.add_child(btn_launch)
 	root.add_child(bot_h)

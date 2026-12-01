@@ -573,8 +573,8 @@
       "prereqs": [],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Immediately launches 3 targeted mycelial spores into unreached countries and enhances Spore Volley range.",
-      "effects": { "instant_spore_targets": 3, "spore_volley_power": 1, "dispersal": 3.0 }
+      "desc": "[Fungus] Immediately launches 6 targeted mycelial spores into unreached countries and enhances Spore Volley range.",
+      "effects": { "instant_spore_targets": 6, "spore_volley_power": 2, "dispersal": 3.0 }
     },
     {
       "id": "ab_fun_spore_2",
@@ -586,8 +586,8 @@
       "prereqs": ["ab_fun_spore_1"],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Launches 4 spores prioritizing unreached islands (Greenland, Madagascar, Japan, New Zealand) and cuts Volley cooldown.",
-      "effects": { "instant_spore_targets": 4, "spore_prefer_islands": 1, "spore_volley_power": 1, "salience": -1.5 }
+      "desc": "[Fungus] Launches 10 spores prioritizing unreached islands (Greenland, Iceland, Madagascar, Japan, New Zealand) and boosts Spore Volley.",
+      "effects": { "instant_spore_targets": 10, "spore_prefer_islands": 1, "spore_volley_power": 2, "salience": -1.5 }
     },
     {
       "id": "ab_fun_eruption",
@@ -599,8 +599,8 @@
       "prereqs": ["ab_fun_spore_2"],
       "archetype_only": "fungus",
       "icon": "fungus",
-      "desc": "[Fungus] Cataclysmic spore storm immediately seeds up to 8 unreached countries worldwide and floods colonized hubs with MP.",
-      "effects": { "instant_spore_targets": 8, "mp_bonus_mult": 0.25, "dispersal": 8.0 }
+      "desc": "[Fungus] Cataclysmic spore storm immediately seeds up to 22 unreached countries worldwide and floods colonized hubs with Mutagen.",
+      "effects": { "instant_spore_targets": 22, "mp_bonus_mult": 0.25, "dispersal": 8.0 }
     }
   ]
 }

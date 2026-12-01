@@ -3,7 +3,7 @@ extends SceneTree
 func _init() -> void:
 	var sdata := SimData.get_shared()
 	print("Loaded regions:", sdata.regions.size(), "upgrades:", sdata.upgrade_nodes.size(), "archetypes:", sdata.archetypes.size())
-	assert(sdata.regions.size() == 55)
+	assert(sdata.regions.size() >= 175)
 	assert(sdata.archetypes.size() == 3)
 
 	# 1. Determinism & Save/Resume equivalence test
@@ -11,7 +11,7 @@ func _init() -> void:
 		"strain_name": "TestClade",
 		"archetype_id": "bacteria",
 		"difficulty_id": "standard",
-		"starting_region_id": "egypt",
+		"starting_region_id": "egy",
 		"seed": 424242,
 		"modifier_ids": ["cat_metabolic"],
 	}
@@ -49,7 +49,7 @@ func _init() -> void:
 			"strain_name": "Run_" + arch,
 			"archetype_id": arch,
 			"difficulty_id": "standard",
-			"starting_region_id": "china",
+			"starting_region_id": "chn",
 			"seed": 777,
 		})
 		for _t in range(420):

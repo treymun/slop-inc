@@ -22,9 +22,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sim_state = GameState.last_completed_state
 	if sim_state == null:
-		# Fallback safety if scene launched directly
 		var e := SimEngine.new(sim_data)
-		e.start_new_campaign({"strain_name": "Demo", "archetype_id": "bacteria", "starting_region_id": "egypt"})
+		e.start_new_campaign({"strain_name": "Demo", "archetype_id": "bacteria", "starting_region_id": "egy"})
 		sim_state = e.state
 	_build_ui()
 	_set_frame(0)
@@ -197,12 +196,12 @@ func _build_ui() -> void:
 	stv.add_theme_constant_override("separation", 4)
 	var tot: float = maxf(1.0, sim_state.total_pop)
 	var stat_lines := [
-		"Strain: %s (%s / %s)" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), sim_state.difficulty_id.to_upper()],
-		"Duration: %d Days   •   Regions Reached: %d / %d" % [sim_state.get_day(), sim_state.regions_reached, sim_data.regions.size()],
-		"Final Collapsed: %s (%s)   •   Recovered: %s" % [FormatUtil.format_pop(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot), FormatUtil.format_pop(sim_state.global_recovered)],
-		"Countermeasure: %.1f%%   •   Disruptions: %d" % [sim_state.research_progress, sim_state.research_disruptions],
-		"Upgrades Acquired: %d (%d spontaneous mutations)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count],
-		"Mutagen Earned / Spent: %d MP / %d MP" % [sim_state.total_mp_earned, sim_state.total_mp_spent],
+		"Disease: %s (%s / %s)" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), sim_state.difficulty_id.to_upper()],
+		"Duration: %d Days   •   Countries Infected: %d / %d" % [sim_state.get_day(), sim_state.regions_reached, sim_data.regions.size()],
+		"Total Dead: %s (%s)   •   Cured: %s" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot), FormatUtil.format_exact_short(sim_state.global_recovered)],
+		"Final Cure Progress: %.1f%%   •   Cure Disruptions: %d" % [sim_state.research_progress, sim_state.research_disruptions],
+		"Traits Evolved: %d (%d spontaneous mutations)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count],
+		"Mutagen Earned / Spent: %d / %d" % [sim_state.total_mp_earned, sim_state.total_mp_spent],
 	]
 	for ln in stat_lines:
 		var l := Label.new()
@@ -231,7 +230,7 @@ func _build_ui() -> void:
 	var list_v := VBoxContainer.new()
 	list_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for ev in sim_state.event_log:
-		if str(ev.get("kind", "")) == "ambient":
+		if str(ev.get("kind", "")) in ["ambient", "response"]:
 			continue
 		var l := Label.new()
 		l.text = "[D%d] %s" % [int(ev["day"]), str(ev["text"])]
