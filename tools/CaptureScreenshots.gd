@@ -32,9 +32,15 @@ func _snap(filename: String) -> void:
 func _run_captures() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://screenshots"))
 
-	# 1. Open-Globe Main Menu
-	await _swap("res://src/scenes/MainMenu.tscn")
+	# 1. Open-Globe Main Menu + 4-Tab PC Options Modal
+	var mm: Node = await _swap("res://src/scenes/MainMenu.tscn")
 	await _snap("01_main_menu.png")
+	if mm._options_modal != null:
+		mm._options_modal.open()
+		for _f in range(6):
+			await get_tree().process_frame
+		await _snap("01b_options_modal.png")
+		mm._options_modal.close()
 
 	# 2. Campaign Setup
 	await _swap("res://src/scenes/CampaignSetup.tscn")
@@ -82,15 +88,20 @@ func _run_captures() -> void:
 	gs.evolution_screen.close()
 	for nid in ["tr_bioaerosol", "ab_drug_2", "ab_cold_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
 		gs.engine.evolve(nid)
-	for _t in range(700):
+	for _t in range(680):
 		gs.engine.step_tick()
 		if gs.engine.state.tick % 45 == 0:
 			gs.engine.collect_all_bubbles()
 	gs.map_view.selected_region_id = ""
 	gs.map_view.focus_region("deu", 2.65)
 	gs.map_view.refresh_gpu_state()
+	# Step 20 ticks live so incandescent frontier edges & live pinpoint sparks crackle across Europe!
+	for _t2 in range(20):
+		gs.engine.step_tick()
+		if _t2 % 4 == 0:
+			gs.map_view.refresh_gpu_state()
 	gs._refresh_hud()
-	for _f in range(14):
+	for _f in range(10):
 		await get_tree().process_frame
 	await _snap("04b_europe_vascular_spread.png")
 
@@ -152,14 +163,17 @@ func _run_captures() -> void:
 	gs.engine.state.research_mobilized = true
 	gs.engine.state.research_progress = 100.0
 	gs.engine.state.research_deployed = true
-	for _t in range(90):
+	gs.engine.state.cure_deploy_ticks = 0
+	for _t in range(34):
 		gs.engine.step_tick()
+		if _t % 6 == 0:
+			gs.map_view.refresh_gpu_state()
 	gs.map_view.reset_camera()
 	gs.map_view.selected_region_id = ""
 	gs._set_map_mode(0)
 	gs.map_view.refresh_gpu_state()
 	gs._refresh_hud()
-	for _f in range(10):
+	for _f in range(8):
 		await get_tree().process_frame
 	await _snap("09_decline_recovery.png")
 
@@ -172,5 +186,5 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("11_campaign_result_playback.png")
 
-	print("ALL V3.0 SCREENSHOTS CAPTURED!")
+	print("ALL V4.0 SCREENSHOTS CAPTURED!")
 	get_tree().quit(0)

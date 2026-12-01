@@ -9,10 +9,17 @@ var settings: Dictionary = {
 	"master_volume": 0.85,
 	"music_volume": 0.65,
 	"sfx_volume": 0.85,
+	"mute_unfocused": false,
 	"reduced_motion": false,
 	"high_contrast": false,
 	"auto_pause_alerts": false,
-	"show_tooltips": true,
+	"auto_pause_mutations": false,
+	"show_hover_tooltip": true,
+	"show_port_badges": true,
+	"camera_pan_speed": 1.0,
+	"display_mode": "windowed", # "windowed", "borderless", "fullscreen"
+	"resolution": "1600x900",   # "1280x720", "1600x900", "1920x1080", "2560x1440"
+	"vsync": true,
 	"fullscreen": false,
 	"ui_scale": 1.0,
 }
@@ -73,14 +80,69 @@ func save_profile() -> void:
 		f.close()
 
 
+func reset_settings_to_defaults() -> void:
+	settings = {
+		"master_volume": 0.85,
+		"music_volume": 0.65,
+		"sfx_volume": 0.85,
+		"mute_unfocused": false,
+		"reduced_motion": false,
+		"high_contrast": false,
+		"auto_pause_alerts": false,
+		"auto_pause_mutations": false,
+		"show_hover_tooltip": true,
+		"show_port_badges": true,
+		"camera_pan_speed": 1.0,
+		"display_mode": "windowed",
+		"resolution": "1600x900",
+		"vsync": true,
+		"fullscreen": false,
+		"ui_scale": 1.0,
+	}
+	apply_settings()
+	save_profile()
+
+
 func apply_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var mode: int = DisplayServer.WINDOW_MODE_FULLSCREEN if bool(settings.get("fullscreen", false)) else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != mode:
-		DisplayServer.window_set_mode(mode)
+	var dmode: String = str(settings.get("display_mode", "fullscreen" if bool(settings.get("fullscreen", false)) else "windowed"))
+	if dmode == "fullscreen":
+		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN and DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+	elif dmode == "borderless":
+		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		var scr_sz: Vector2i = DisplayServer.screen_get_size()
+		DisplayServer.window_set_size(scr_sz)
+		DisplayServer.window_set_position(Vector2i.ZERO)
+	else:
+		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) else DisplayServer.VSYNC_DISABLED)
+
 	if has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").apply_volumes()
+
+
+func apply_window_resolution(res_str: String) -> void:
+	settings["resolution"] = res_str
+	if DisplayServer.get_name() == "headless":
+		return
+	if str(settings.get("display_mode", "windowed")) != "windowed":
+		return
+	var parts: PackedStringArray = res_str.split("x")
+	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+		var w: int = clampi(int(parts[0]), 960, 3840)
+		var h: int = clampi(int(parts[1]), 540, 2160)
+		var scr: Vector2i = DisplayServer.screen_get_size()
+		var target := Vector2i(mini(w, scr.x), mini(h, scr.y))
+		DisplayServer.window_set_size(target)
+		DisplayServer.window_set_position((scr - target) / 2)
 
 
 func has_continue_save() -> bool:

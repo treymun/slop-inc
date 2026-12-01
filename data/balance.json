@@ -9,8 +9,8 @@
   "snapshot_interval_ticks": 36,
   "victory_affected_threshold": 0.96,
   "victory_collapse_threshold": 0.82,
-  "collectible_lifetime_ticks": 168,
-  "collectible_max_active": 10,
+  "collectible_lifetime_ticks": 180,
+  "collectible_max_active": 4,
   "difficulties": {
     "casual": {
       "id": "casual",

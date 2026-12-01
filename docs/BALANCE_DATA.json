@@ -1,5 +1,5 @@
 {
-	"avg_first_international_day": 68.0,
+	"avg_first_international_day": 63.0,
 	"by_difficulty": {
 		"casual": {
 			"runs": 48,
@@ -8,97 +8,97 @@
 		},
 		"standard": {
 			"runs": 144,
-			"win_rate": 88.2,
-			"wins": 127
+			"win_rate": 92.4,
+			"wins": 133
 		},
 		"tactical": {
 			"runs": 48,
-			"win_rate": 25.0,
-			"wins": 12
+			"win_rate": 68.8,
+			"wins": 33
 		}
 	},
 	"by_strategy": {
 		"bacteria_resonance": {
 			"archetype": "bacteria",
-			"avg_days": 535.0,
-			"avg_mutations": 1.0,
-			"avg_reached": 162.0,
-			"avg_rx": 76.0,
-			"avg_upgrades": 24.0,
-			"defeat_burn": 0,
-			"defeat_rx": 12,
-			"runs": 40,
-			"win_rate": 70.0,
-			"wins": 28
-		},
-		"bacteria_stealth": {
-			"archetype": "bacteria",
-			"avg_days": 662.0,
-			"avg_mutations": 3.0,
-			"avg_reached": 175.0,
-			"avg_rx": 74.0,
-			"avg_upgrades": 29.0,
-			"defeat_burn": 0,
-			"defeat_rx": 9,
-			"runs": 40,
-			"win_rate": 77.5,
-			"wins": 31
-		},
-		"fungus_dormant": {
-			"archetype": "fungus",
-			"avg_days": 429.0,
-			"avg_mutations": 4.0,
-			"avg_reached": 180.0,
-			"avg_rx": 68.0,
-			"avg_upgrades": 29.0,
+			"avg_days": 347.0,
+			"avg_mutations": 0.0,
+			"avg_reached": 168.0,
+			"avg_rx": 64.0,
+			"avg_upgrades": 23.0,
 			"defeat_burn": 0,
 			"defeat_rx": 6,
 			"runs": 40,
 			"win_rate": 85.0,
 			"wins": 34
 		},
-		"fungus_fortress": {
-			"archetype": "fungus",
-			"avg_days": 884.0,
-			"avg_mutations": 12.0,
-			"avg_reached": 170.0,
-			"avg_rx": 83.0,
-			"avg_upgrades": 34.0,
-			"defeat_burn": 0,
-			"defeat_rx": 17,
-			"runs": 40,
-			"win_rate": 57.5,
-			"wins": 23
-		},
-		"virus_chaos": {
-			"archetype": "virus",
-			"avg_days": 316.0,
-			"avg_mutations": 12.0,
-			"avg_reached": 167.0,
-			"avg_rx": 46.0,
-			"avg_upgrades": 35.0,
+		"bacteria_stealth": {
+			"archetype": "bacteria",
+			"avg_days": 337.0,
+			"avg_mutations": 1.0,
+			"avg_reached": 176.0,
+			"avg_rx": 47.0,
+			"avg_upgrades": 26.0,
 			"defeat_burn": 0,
 			"defeat_rx": 1,
 			"runs": 40,
 			"win_rate": 97.5,
 			"wins": 39
 		},
+		"fungus_dormant": {
+			"archetype": "fungus",
+			"avg_days": 231.0,
+			"avg_mutations": 1.0,
+			"avg_reached": 181.0,
+			"avg_rx": 53.0,
+			"avg_upgrades": 25.0,
+			"defeat_burn": 0,
+			"defeat_rx": 0,
+			"runs": 40,
+			"win_rate": 100.0,
+			"wins": 40
+		},
+		"fungus_fortress": {
+			"archetype": "fungus",
+			"avg_days": 298.0,
+			"avg_mutations": 3.0,
+			"avg_reached": 159.0,
+			"avg_rx": 82.0,
+			"avg_upgrades": 25.0,
+			"defeat_burn": 0,
+			"defeat_rx": 19,
+			"runs": 40,
+			"win_rate": 52.5,
+			"wins": 21
+		},
+		"virus_chaos": {
+			"archetype": "virus",
+			"avg_days": 278.0,
+			"avg_mutations": 10.0,
+			"avg_reached": 169.0,
+			"avg_rx": 34.0,
+			"avg_upgrades": 33.0,
+			"defeat_burn": 0,
+			"defeat_rx": 0,
+			"runs": 40,
+			"win_rate": 100.0,
+			"wins": 40
+		},
 		"virus_controlled": {
 			"archetype": "virus",
-			"avg_days": 612.0,
-			"avg_mutations": 10.0,
-			"avg_reached": 165.0,
-			"avg_rx": 65.0,
-			"avg_upgrades": 30.0,
+			"avg_days": 339.0,
+			"avg_mutations": 5.0,
+			"avg_reached": 169.0,
+			"avg_rx": 41.0,
+			"avg_upgrades": 25.0,
 			"defeat_burn": 0,
-			"defeat_rx": 8,
+			"defeat_rx": 0,
 			"runs": 40,
-			"win_rate": 80.0,
-			"wins": 32
+			"win_rate": 100.0,
+			"wins": 40
 		}
 	},
-	"distinct_upgrades_used": 67,
-	"elapsed_seconds": 625.42,
-	"overall_win_rate": 77.9,
+	"distinct_upgrades_used": 65,
+	"elapsed_seconds": 322.46,
+	"overall_win_rate": 89.2,
 	"total_runs": 240
 }

@@ -1,6 +1,6 @@
 # Clade Zero — Development Status
 
-**Version**: 3.0.0 (Authentic *Plague Inc* Pacing + Next-Gen Multi-Cluster Vascular Cellular Spread)  
+**Version**: 4.0.0 (Live Spatial Cellular Contagion + True Stealth + Fast Cure Sweep + Commercial PC UI & Options Overhaul)  
 **Engine**: Godot 4.7.2.stable (Forward+, Typed GDScript)  
 **Target Platform**: Windows x64  
 **Last Updated**: 2026-11-30  
@@ -8,24 +8,25 @@
 ## Completed & Verified Systems
 
 - [x] **Independent Project & Git Repository**: Created from scratch in `C:\CladeZero`.
-- [x] **Authentic *Plague Inc* Simulation Core & Patient Zero = 1**:
-  - Campaigns start with literally **`1` infected person** (Patient Zero) and newly infected countries via air/sea/border start at **`1`** case (`2` for Spore Burst).
-  - Discrete deterministic stochastic early transmission produces organic integer ramp-ups (`1 → 2 → 4 → 10 → 54 → 236 → 1,031` over Months 1–2), ~Day 68 average first international spread, and authentic ~350–650 day campaign arcs at comfortable `0.50 days/sec` 1× speed (up to 10× fast-forward).
-  - Deep country environmental & medical resistance (wealthy countries strongly resist until *Drug Resistance 1–2*, cold polar countries until *Cold Resistance 1–2*, hot arid countries until *Heat Resistance 1–2*).
-  - **Discovery-gated lockdowns & Cure-only recovery**: Governments never close airports/seaports/borders while undetected, and zero "Cured" cases exist until global Cure hits 100% and deploys.
-  - Global infected population milestone Mutagen drips keep the slow-burn early opening engaging and reactive.
-- [x] **Next-Gen Multi-Cluster Vascular & Cellular Map Spread (`256×8` RGBAF GPU Shader)**:
-  - Each of the 182 real-world countries tracks its actual **border/hub entry district** plus **5 staggered secondary urban hubs** packed into a `256×8` GPU state texture (with mainland district-span radii immune to overseas-territory inflation like French Guiana).
-  - Smooth-minimum (`smin`) metaball merging + 2-stage domain-warped **ridged capillary filaments** + **Worley/Voronoi cellular networks** + dual-scale **sparkling pinpoint red case dots** over sculpted silver topographic relief.
-  - Pure arterial blood-crimson living infection contrasting sharply against **charred obsidian dead cores with smoldering crimson fractures** and **bioluminescent surgical-cyan Cure wavefronts**.
-  - Live ambient white airplanes/ships, red infected airplanes/ships, emerald Fungus spores, cyan Cure research & distribution planes, border-crossing contagion spark bridges, and crisp red airport/seaport lockdown `×` badges.
-- [x] **Plague Inc-Style 4-Tab Progressive Evolution Interface (68 Nodes)**:
-  - Top 4 tabs: **`DISEASE` | `TRANSMISSION` | `SYMPTOMS` | `ABILITIES`** with progressive path reveal (only 6 outer mild symptoms visible at start; deeper nodes and glowing curved veins unfurl dynamically as paths evolve).
-  - 26 custom evolution icons, explicit stat tags, `EVOLVE`/`DEVOLVE` buttons, and stacked live-preview **`INFECTIVITY` / `SEVERITY` / `LETHALITY`** delta bars.
-- [x] **3 Distinct Archetypes & Complete UI Flow**: Bacteria (*Adaptive Resonance*), Virus (*Spontaneous Drift Engine*), Fungus (*Spore Volley & Eruption*); open-globe Main Menu, brushed-steel Campaign Setup (`Casual / Normal / Brutal / Mega-Brutal`), 182-country Origin Picker, Country Inspector, World Statistics, Guided Tutorial, Save/Resume, and Result Screen with **Interactive Historical Map Playback**.
-- [x] **Original Artwork & Audio**: 7 Blender 5.2 dark-field microscopy renders, 26 custom icons, 3 seamless OGG music loops, 10 WAV bio-telemetry SFX.
-- [x] **Automated QA & 240-Campaign Balance Sweep**: 4/4 mandatory tests passing (Victory, Defeat, Dynamic Corridors, bit-exact Save/Resume) + 240 campaigns verifying 67/68 distinct upgrades exercised and clear Casual (100%) / Normal (88.2%) / Brutal (25.0%) challenge scaling.
-- [x] **Windows x64 Release Export**: Built `builds/win64/CladeZero.exe` and `builds/win64/CladeZero.pck` with zero export errors; verified release `.pck` across 720p, 1080p, and 1440p (`ExitCode=0`).
+- [x] **Live `400×200` Weighted Spatial Cellular Contagion Spread (`WorldMapView.gd` + `world_map.gdshader`)**:
+  - Real-time O(N) Dial-bucketed weighted cellular propagation originating from each country's actual entry pixel (Patient Zero / arriving jet / cargo ship / border crossing), crawling organically along coastal corridors, urban hubs, and island chains sequentially.
+  - Country-masked 4-tap bilinear sampling (`spread_grid_tex` + `spread_id_tex`) eliminates ocean edge dilution and cross-border neighbor bleed at full 4K resolution.
+  - Layered with 4K domain-warped ridged arterial capillaries, Worley/Voronoi cellular webs, 3-scale sparkling pinpoint red case constellations, live decaying incandescent frontier glow + popping frontier case sparks, proportional charred obsidian dead fronts (`pow(dead_r, 1.15)`) with smoldering ember fractures, and bioluminescent surgical-cyan Cure sweeps.
+  - Deep ocean cartographic graticule and coastal shelf bathymetry glow.
+- [x] **Deep *Plague Inc* Simulation Core (`SimEngine.gd`, `SimState.gd`)**:
+  - **True Zero-Symptom Stealth**: Zero starting `salience`/`virulence` across all archetypes and all 17 Transmission nodes; strains with 0 symptoms stay **100% undetected (0% Cure)** on Casual/Normal, with rare late-game routine medical checkups reserved exclusively for Brutal & Mega-Brutal.
+  - **Fast Decisive Cure 100% Sweep**: Once Cure hits 100%, active spread drops to 2% and escalating blue Cure airlifts + mass vaccination sweep even 3B+ infected worlds cleanly to defeat in **~15–22 days** (never stalling on one last country).
+  - **Restrained Map Bubbles + Passive DNA Flow**: Max **4** active bubbles on map (eliminated 182-country 35%/80% surge bubble spam; calm ~19-day orange bubble & ~28-day blue Cure flask cadences), balanced by authentic passive infection & death milestone Mutagen drips and Severity-scaled bubble bonuses.
+  - **6 Symptom Combos**, **7-Stage Progressive Government Measures & Civil Anarchy** (displayed live in Country Inspector, cutting research output in collapsed nations), and **5 Dynamic World Events** (*Aviation Expo*, *Equatorial Heatwave*, *Arctic Polar Vortex*, *Seasonal Bird Migration*, *Global Medical Summit*).
+- [x] **Commercial Obsidian-Steel PC UI & 4-Tab Options Overhaul**:
+  - Machined warm-charcoal obsidian/titanium theme (`ThemeFactory.gd` + `ui_backdrop.gdshader`) with custom sliders, thin scrollbars, borderless left-accented nav items, and machined `ON`/`OFF` switch toggles (zero raw Godot `CheckButton`s or emoji/neon clichés).
+  - Shared **4-Tab PC Options Modal** (`OptionsModal.gd`: `DISPLAY & VIDEO`, `AUDIO MIXER` with SFX test, `GAMEPLAY & HUD`, `KEYBINDS` + `RESET DEFAULTS`) across Main Menu & Pause Menu, persisting `display_mode`, `resolution`, `vsync`, `mute_unfocused`, `auto_pause_mutations`, `show_hover_tooltip`, `show_port_badges`, and `camera_pan_speed`.
+  - Overhauled Main Menu (custom hexagonal `_CladeEmblem` lockup), Campaign Setup (framed 3D specimens + segmented visual trait bars), continent-filtered 182-country Origin Picker, Country Inspector (2×2 recessed tiles, live `NORMAL → ANARCHY` posture, shaded area curve), World Telemetry (5 KPI tiles, shaded area trajectory, horizontal Cure Leader bars, aligned 182-nation table), and Campaign Result Screen with Historical Playback.
+- [x] **Automated QA, Smoke & 240-Campaign Balance Sweep**:
+  - Smoke suite passes 100% including explicit unit assertions for Patient Zero = `1`, True Zero-Symptom Stealth (180 days, `0%` Cure, `MaxBubbles <= 4`), Fast Cure 100% Sweep (15 days across 3.33B infected), and Symptom Combo unlock (`combo_proj_vomit`).
+  - 4/4 mandatory QA tests pass (Victory, Defeat, Dynamic Corridors, bit-exact Save/Resume with new v4.0 fields) + 240 campaigns verifying clear Casual (`100.0%`) → Normal (`92.4%`) → Brutal (`68.8%`) scaling and 65/68 distinct upgrades exercised.
+- [x] **Visual QA & Windows x64 Release Export**:
+  - All 16 screenshots (including `01b_options_modal.png`) captured live at 1600×900 and visually verified; `builds/win64/CladeZero.exe` & `builds/win64/CladeZero.pck` exported cleanly (`v4.0.0`, `ExitCode=0`).
 
 ## Known Environmental Limitations (Honest Report)
 1. **Unsigned Executable Execution on Local Host**: `builds/win64/CladeZero.exe` exported cleanly via Godot 4.7.2 release templates, but launching the unsigned `.exe` directly on this workstation is blocked by Windows Application Control (`An Application Control policy has blocked this file`). Per security guidelines, no policy bypass was attempted. Instead, the exact exported release pack (`builds/win64/CladeZero.pck`) was verified live across 720p, 1080p, and 1440p via the signed Godot 4.7.2 runtime (`godot --main-pack`), exiting cleanly with code `0` and zero errors. To run `CladeZero.exe` directly on Application-Control-enforced systems, sign the executable with an Authenticode certificate.

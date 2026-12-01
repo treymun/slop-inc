@@ -70,11 +70,8 @@ func close() -> void:
 
 
 func _build_ui() -> void:
-	# Deep crimson-tinted dark-steel bio-screen backdrop
-	var bg := ColorRect.new()
-	bg.color = Color(0.048, 0.058, 0.076, 0.96)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	# Machined dark-field obsidian studio backdrop
+	add_child(ThemeFactory.make_backdrop(Color(0.46, 0.06, 0.09, 0.14)))
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -9,6 +9,16 @@ var _sfx_cache: Dictionary = {}
 var _music_cache: Dictionary = {}
 var _current_track: String = ""
 var _sfx_idx: int = 0
+var _window_focused: bool = true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_window_focused = false
+		apply_volumes()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_window_focused = true
+		apply_volumes()
 
 
 func _ready() -> void:
@@ -28,7 +38,8 @@ func _ready() -> void:
 func apply_volumes() -> void:
 	if DisplayServer.get_name() == "headless" or _music_player == null:
 		return
-	var master: float = float(GameState.settings.get("master_volume", 0.85))
+	var muted_bg: bool = (not _window_focused) and bool(GameState.settings.get("mute_unfocused", false))
+	var master: float = 0.0 if muted_bg else float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
 	var sfx: float = float(GameState.settings.get("sfx_volume", 0.85))
 	_music_player.volume_db = linear_to_db(maxf(0.0001, master * music))

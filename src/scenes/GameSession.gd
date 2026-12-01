@@ -24,7 +24,10 @@ var _campaign_ended_handled: bool = false
 var _origin_panel: PanelContainer
 var _origin_search: LineEdit
 var _origin_list: VBoxContainer
+var _origin_title: Label
 var _origin_preview: Label
+var _origin_filter: String = "ALL"
+var _origin_filter_btns: Dictionary = {}
 var _btn_launch_origin: Button
 
 # In-Game HUD references
@@ -58,6 +61,7 @@ var _bar_cure: ProgressBar
 
 var _toast_box: VBoxContainer
 var _pause_modal: Control
+var _options_modal: OptionsModal
 
 # Guided tutorial overlay
 var _tutorial_panel: PanelContainer
@@ -158,6 +162,8 @@ func _build_world_and_ui() -> void:
 	add_child(stats_overlay)
 
 	_build_pause_modal()
+	_options_modal = OptionsModal.new()
+	add_child(_options_modal)
 
 
 func _build_top_bar() -> void:
@@ -171,18 +177,19 @@ func _build_top_bar() -> void:
 	top_bar.offset_right = 0
 	top_bar.offset_top = 0
 	top_bar.offset_bottom = 48
-	top_bar.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.070, 0.088, 0.112, 0.94), ThemeFactory.COL_BORDER, 0, 1, 14, 6))
+	top_bar.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.062, 0.070, 0.084, 0.95), ThemeFactory.COL_BORDER, 0, 1, 16, 6))
 	_hud_layer.add_child(top_bar)
 
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
+	h.add_theme_constant_override("separation", 12)
 	top_bar.add_child(h)
 
-	# News Ticker Button
+	# News Ticker Button with live pulsing status pip
 	var news_btn := Button.new()
 	news_btn.flat = true
 	news_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	news_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	news_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	news_btn.pressed.connect(func():
 		if not _in_origin_pick: stats_overlay.open(engine.state)
 	)
@@ -190,6 +197,11 @@ func _build_top_bar() -> void:
 	nh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	nh.add_theme_constant_override("separation", 8)
+	var pip := ColorRect.new()
+	pip.color = ThemeFactory.COL_CRIMSON_HOT
+	pip.custom_minimum_size = Vector2(6, 6)
+	pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nh.add_child(pip)
 	_news_tag = Label.new()
 	_news_tag.text = "NEWS"
 	_news_tag.add_theme_font_override("font", ThemeFactory.font_display_bold())
@@ -204,6 +216,7 @@ func _build_top_bar() -> void:
 	nh.add_child(_news_text)
 	news_btn.add_child(nh)
 	h.add_child(news_btn)
+	h.add_child(ThemeFactory.make_divider(true))
 
 	# Map mode buttons
 	var mode_h := HBoxContainer.new()
@@ -220,24 +233,25 @@ func _build_top_bar() -> void:
 		_mode_btns.append(b)
 		mode_h.add_child(b)
 	h.add_child(mode_h)
+	h.add_child(ThemeFactory.make_divider(true))
 
 	# Date & Day
 	_date_lbl = Label.new()
 	_date_lbl.text = "MAR 14, 2028"
-	_date_lbl.custom_minimum_size = Vector2(142, 0)
+	_date_lbl.custom_minimum_size = Vector2(114, 0)
 	_date_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_date_lbl.add_theme_font_override("font", ThemeFactory.font_mono())
-	_date_lbl.add_theme_font_size_override("font_size", 13)
+	_date_lbl.add_theme_font_size_override("font_size", 12)
 	h.add_child(_date_lbl)
 
 	# Speed buttons
 	var spd_h := HBoxContainer.new()
 	spd_h.add_theme_constant_override("separation", 3)
-	var spd_labels := ["❚❚", "▶", "▶▶", "4×", "8×"]
+	var spd_labels := ["❚❚", "▶", "▶▶", "5×", "10×"]
 	for i in range(spd_labels.size()):
 		var sb := Button.new()
 		sb.text = spd_labels[i]
-		sb.custom_minimum_size = Vector2(34, 28)
+		sb.custom_minimum_size = Vector2(36, 28)
 		var idx: int = i
 		sb.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
@@ -246,6 +260,7 @@ func _build_top_bar() -> void:
 		_speed_btns.append(sb)
 		spd_h.add_child(sb)
 	h.add_child(spd_h)
+	h.add_child(ThemeFactory.make_divider(true))
 
 	var btn_menu := Button.new()
 	btn_menu.text = "MENU"
@@ -360,7 +375,7 @@ func _build_bottom_hud() -> void:
 	r_nums.add_theme_constant_override("separation", 18)
 
 	_lbl_infected_big = Label.new()
-	_lbl_infected_big.text = "INFECTED: 18 (0.00%)"
+	_lbl_infected_big.text = "INFECTED: 1 (<0.01%)"
 	_lbl_infected_big.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_infected_big.add_theme_font_override("font", ThemeFactory.font_mono())
 	_lbl_infected_big.add_theme_font_size_override("font_size", 16)
@@ -486,11 +501,11 @@ func _build_origin_picker() -> void:
 	_origin_panel.anchor_right = 1.0
 	_origin_panel.anchor_top = 0.0
 	_origin_panel.anchor_bottom = 1.0
-	_origin_panel.offset_left = -384
+	_origin_panel.offset_left = -396
 	_origin_panel.offset_right = -14
 	_origin_panel.offset_top = 14
 	_origin_panel.offset_bottom = -14
-	_origin_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 16, 14))
+	_origin_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 18, 16))
 	add_child(_origin_panel)
 
 	var v := VBoxContainer.new()
@@ -498,25 +513,37 @@ func _build_origin_picker() -> void:
 	_origin_panel.add_child(v)
 
 	var hdr := Label.new()
-	hdr.text = "CHOOSE STARTING COUNTRY"
+	hdr.text = "SELECT STARTING COUNTRY"
 	hdr.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	hdr.add_theme_font_size_override("font_size", 24)
 	hdr.add_theme_color_override("font_color", Color.WHITE)
 	v.add_child(hdr)
 
 	var sub := Label.new()
-	sub.text = "Click any of the 182 real-world countries directly on the map, or search below."
+	sub.text = "Click any nation on the globe to place Patient Zero, or pick from the directory below."
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	v.add_child(sub)
 
+	# Selected Country Tactical Dossier Well
+	var prev_well := PanelContainer.new()
+	prev_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(12, 10))
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 3)
+	_origin_title = Label.new()
+	_origin_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	_origin_title.add_theme_font_size_override("font_size", 20)
+	_origin_title.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+	pv.add_child(_origin_title)
 	_origin_preview = Label.new()
 	_origin_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_origin_preview.add_theme_font_override("font", ThemeFactory.font_mono())
-	_origin_preview.add_theme_font_size_override("font_size", 12)
-	_origin_preview.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-	v.add_child(_origin_preview)
+	_origin_preview.add_theme_font_size_override("font_size", 11)
+	_origin_preview.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	pv.add_child(_origin_preview)
+	prev_well.add_child(pv)
+	v.add_child(prev_well)
 
 	_btn_launch_origin = Button.new()
 	_btn_launch_origin.text = "INFECT PATIENT ZERO"
@@ -528,25 +555,86 @@ func _build_origin_picker() -> void:
 	)
 	v.add_child(_btn_launch_origin)
 
+	# Quick-Pick Classic Starting Hubs
+	v.add_child(ThemeFactory.make_section_header("POPULAR ORIGINS", ThemeFactory.COL_AMBER))
+	var qp := HFlowContainer.new()
+	qp.add_theme_constant_override("h_separation", 5)
+	qp.add_theme_constant_override("v_separation", 5)
+	for q_item in [["egy", "Egypt"], ["chn", "China"], ["ind", "India"], ["gbr", "UK"], ["bra", "Brazil"], ["grl", "Greenland"], ["mdg", "Madagascar"]]:
+		if not sim_data.region_by_id.has(q_item[0]): continue
+		var qb := Button.new()
+		qb.text = str(q_item[1])
+		ThemeFactory.style_ghost_button(qb, 11)
+		var qrid: String = str(q_item[0])
+		qb.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			_select_origin_region(qrid)
+		)
+		qp.add_child(qb)
+	v.add_child(qp)
+
+	# Search + Continent Filter Pills
 	_origin_search = LineEdit.new()
-	_origin_search.placeholder_text = "Search 182 countries (France, Japan, Greenland...)"
+	_origin_search.placeholder_text = "Filter 182 countries..."
 	_origin_search.text_changed.connect(func(_s): _populate_origin_list())
 	v.add_child(_origin_search)
 
+	var filt_h := HBoxContainer.new()
+	filt_h.add_theme_constant_override("separation", 4)
+	for f_id in ["ALL", "EUR", "ASIA", "AFR", "AMER", "ISL"]:
+		var fb := Button.new()
+		fb.text = f_id
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.custom_minimum_size = Vector2(0, 26)
+		var fc: String = f_id
+		fb.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			_origin_filter = fc
+			_refresh_origin_filter_btns()
+			_populate_origin_list()
+		)
+		_origin_filter_btns[f_id] = fb
+		filt_h.add_child(fb)
+	v.add_child(filt_h)
+	_refresh_origin_filter_btns()
+
+	var list_well := PanelContainer.new()
+	list_well.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(4, 4))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_origin_list = VBoxContainer.new()
 	_origin_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_origin_list.add_theme_constant_override("separation", 3)
+	_origin_list.add_theme_constant_override("separation", 1)
 	sc.add_child(_origin_list)
-	v.add_child(sc)
+	list_well.add_child(sc)
+	v.add_child(list_well)
 
 	var btn_back := Button.new()
-	btn_back.text = "← BACK TO SETUP"
-	ThemeFactory.style_ghost_button(btn_back, 13)
+	btn_back.text = "← BACK TO CONFIGURATION"
+	btn_back.custom_minimum_size = Vector2(0, 34)
+	ThemeFactory.style_ghost_button(btn_back, 12)
 	btn_back.pressed.connect(func(): get_tree().change_scene_to_file("res://src/scenes/CampaignSetup.tscn"))
 	v.add_child(btn_back)
 	_origin_panel.visible = false
+
+
+func _refresh_origin_filter_btns() -> void:
+	for k in _origin_filter_btns.keys():
+		var b: Button = _origin_filter_btns[k]
+		if k == _origin_filter:
+			ThemeFactory.style_accent_button(b, ThemeFactory.COL_CYAN, 11)
+		else:
+			ThemeFactory.style_ghost_button(b, 10)
+
+
+func _select_origin_region(rid: String) -> void:
+	_selected_origin_id = rid
+	map_view.selected_region_id = rid
+	map_view.focus_region(rid, 2.3)
+	map_view.refresh_gpu_state()
+	_update_origin_preview()
+	_populate_origin_list()
 
 
 func _build_pause_modal() -> void:
@@ -556,7 +644,7 @@ func _build_pause_modal() -> void:
 	add_child(_pause_modal)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.05, 0.78)
+	dim.color = Color(0.015, 0.018, 0.024, 0.78)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pause_modal.add_child(dim)
 
@@ -565,8 +653,8 @@ func _build_pause_modal() -> void:
 	_pause_modal.add_child(ctr)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(340, 0)
-	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 3, 1, 22, 20))
+	card.custom_minimum_size = Vector2(360, 0)
+	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 24, 22))
 	ctr.add_child(card)
 
 	var v := VBoxContainer.new()
@@ -574,20 +662,23 @@ func _build_pause_modal() -> void:
 	card.add_child(v)
 
 	var title := Label.new()
-	title.text = "PAUSED"
+	title.text = "CAMPAIGN PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	title.add_theme_font_size_override("font_size", 26)
 	v.add_child(title)
+	v.add_child(ThemeFactory.make_divider(false))
 
 	var b_res := Button.new()
-	b_res.text = "RESUME"
+	b_res.text = "RESUME CAMPAIGN"
+	b_res.custom_minimum_size = Vector2(0, 42)
 	ThemeFactory.style_accent_button(b_res, ThemeFactory.COL_CRIMSON, 16)
 	b_res.pressed.connect(_toggle_pause_modal)
 	v.add_child(b_res)
 
 	var b_save := Button.new()
-	b_save.text = "SAVE CAMPAIGN"
+	b_save.text = "SAVE PROGRESS"
+	b_save.custom_minimum_size = Vector2(0, 38)
 	ThemeFactory.style_ghost_button(b_save, 14)
 	b_save.pressed.connect(func():
 		_save_autosave()
@@ -596,27 +687,20 @@ func _build_pause_modal() -> void:
 	)
 	v.add_child(b_save)
 
-	var b_hc := CheckButton.new()
-	b_hc.text = "High-Contrast Palette"
-	b_hc.button_pressed = bool(GameState.settings.get("high_contrast", false))
-	b_hc.toggled.connect(func(on: bool):
-		GameState.settings["high_contrast"] = on
-		GameState.save_profile()
-	)
-	v.add_child(b_hc)
+	var b_opt := Button.new()
+	b_opt.text = "OPTIONS & CONTROLS"
+	b_opt.custom_minimum_size = Vector2(0, 38)
+	ThemeFactory.style_ghost_button(b_opt, 14)
+	b_opt.pressed.connect(func(): _options_modal.open("display"))
+	v.add_child(b_opt)
 
-	var b_rm := CheckButton.new()
-	b_rm.text = "Reduced Motion"
-	b_rm.button_pressed = bool(GameState.settings.get("reduced_motion", false))
-	b_rm.toggled.connect(func(on: bool):
-		GameState.settings["reduced_motion"] = on
-		GameState.save_profile()
-	)
-	v.add_child(b_rm)
+	v.add_child(ThemeFactory.make_divider(false))
 
 	var b_menu := Button.new()
-	b_menu.text = "SAVE & EXIT TO MENU"
-	ThemeFactory.style_ghost_button(b_menu, 14)
+	b_menu.text = "SAVE & EXIT TO MAIN MENU"
+	b_menu.custom_minimum_size = Vector2(0, 38)
+	ThemeFactory.style_ghost_button(b_menu, 13)
+	b_menu.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	b_menu.pressed.connect(func():
 		_save_autosave()
 		get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
@@ -644,19 +728,44 @@ func _populate_origin_list() -> void:
 	for r_def in sorted:
 		var nm: String = str(r_def["name"])
 		if q != "" and not nm.to_lower().contains(q): continue
-		var b := Button.new()
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var tag: String = " [Island]" if bool(r_def["is_island"]) else ""
-		b.text = "%s%s  •  %s" % [nm, tag, FormatUtil.format_pop(float(r_def["synthetic_pop"]))]
-		ThemeFactory.style_ghost_button(b, 12)
+		var cont: String = str(r_def["continent"]).to_lower()
+		var is_isl: bool = bool(r_def["is_island"])
+		if _origin_filter == "EUR" and not cont.contains("europe"): continue
+		elif _origin_filter == "ASIA" and not (cont.contains("asia") or cont.contains("oceania")): continue
+		elif _origin_filter == "AFR" and not cont.contains("africa"): continue
+		elif _origin_filter == "AMER" and not cont.contains("america"): continue
+		elif _origin_filter == "ISL" and not is_isl: continue
+
 		var rid: String = str(r_def["id"])
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 28)
+		ThemeFactory.style_list_row(b, rid == _selected_origin_id, ThemeFactory.COL_CRIMSON)
+		var row_h := HBoxContainer.new()
+		row_h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rm := MarginContainer.new()
+		rm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rm.add_theme_constant_override("margin_left", 10)
+		rm.add_theme_constant_override("margin_right", 10)
+		var l_nm := Label.new()
+		l_nm.text = nm + ("  [ISLAND]" if is_isl else "")
+		l_nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l_nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l_nm.add_theme_font_size_override("font_size", 12)
+		var l_pop := Label.new()
+		l_pop.text = FormatUtil.format_pop(float(r_def["synthetic_pop"]))
+		l_pop.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l_pop.add_theme_font_override("font", ThemeFactory.font_mono())
+		l_pop.add_theme_font_size_override("font_size", 11)
+		l_pop.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		row_h.add_child(l_nm)
+		row_h.add_child(l_pop)
+		rm.add_child(row_h)
+		b.add_child(rm)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
-			_selected_origin_id = rid
-			map_view.selected_region_id = rid
-			map_view.focus_region(rid, 2.3)
-			map_view.refresh_gpu_state()
-			_update_origin_preview()
+			_select_origin_region(rid)
 		)
 		_origin_list.add_child(b)
 
@@ -667,12 +776,15 @@ func _update_origin_preview() -> void:
 	var hubs: Array[String] = []
 	if bool(r_def["has_air_hub"]): hubs.append("Airport")
 	if bool(r_def["has_sea_hub"]): hubs.append("Seaport")
-	if not (r_def["land_links"] as Array).is_empty(): hubs.append("%d Borders" % (r_def["land_links"] as Array).size())
-	_origin_preview.text = "%s (%s)\nPopulation: %s  |  %s\nTransit: %s" % [
-		str(r_def["name"]).to_upper(),
-		str(r_def["continent"]),
+	if not (r_def["land_links"] as Array).is_empty(): hubs.append("%d Land Borders" % (r_def["land_links"] as Array).size())
+	var infra_p: int = int(round(float(r_def["infrastructure"]) * 100.0))
+	var tier_s: String = "Wealthy" if infra_p >= 72 else ("Balanced" if infra_p >= 42 else "Developing")
+	_origin_title.text = "%s  —  %s" % [str(r_def["name"]).to_upper(), str(r_def["continent"]).to_upper()]
+	_origin_preview.text = "Pop: %s  •  %s  •  %s (%d%%)\nHubs: %s" % [
 		FormatUtil.format_pop(float(r_def["synthetic_pop"])),
 		FormatUtil.climate_label(str(r_def["climate"])),
+		tier_s,
+		infra_p,
 		", ".join(hubs),
 	]
 	_btn_launch_origin.text = "START IN %s" % str(r_def["name"]).to_upper()
@@ -712,7 +824,7 @@ func _process(delta: float) -> void:
 		if absf(_display_mp - float(engine.state.mp)) < 0.25: _display_mp = float(engine.state.mp)
 		_update_evolve_btn_label()
 
-	if evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or engine.state.status != "ongoing":
+	if evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible or engine.state.status != "ongoing":
 		return
 
 	var mults: Array = sim_data.balance.get("speed_multipliers", [0.0, 1.0, 2.2, 4.5, 9.0])
@@ -752,22 +864,29 @@ func _handle_sim_events(events: Array) -> void:
 				if bool(ev.get("first_time", false)): AudioManager.play_sfx("arrival_ping")
 			"mutated":
 				AudioManager.play_sfx("mutation_shift")
-				_push_toast("MUTATION", "%s mutated [%s]!" % [engine.state.strain_name, str(ev["name"])], ThemeFactory.COL_VIOLET)
+				_push_toast("MUTATION", "%s mutated %s" % [engine.state.strain_name, str(ev["name"])], ThemeFactory.COL_VIOLET)
+				if bool(GameState.settings.get("auto_pause_mutations", false)): _set_speed(0)
+			"combo_unlocked":
+				AudioManager.play_sfx("evolve_purchase")
+				_push_toast("SYMPTOM COMBO", "%s — %s" % [str(ev["name"]), str(ev["desc"])], ThemeFactory.COL_AMBER)
+			"world_event":
+				# Reported cleanly in top news ticker without cluttering the map with popups!
+				pass
 			"discovered":
 				AudioManager.play_sfx("alert_alarm")
-				_push_toast("DISEASE DISCOVERED", "Scientists have identified %s!" % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
+				_push_toast("DISEASE DISCOVERED", "Scientists have identified %s." % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
 				if bool(GameState.settings.get("auto_pause_alerts", false)): _set_speed(0)
 			"research_started":
 				AudioManager.play_sfx("alert_alarm")
-				_push_toast("CURE RESEARCH BEGINS", "Global labs are now funding a Cure.", ThemeFactory.COL_CYAN)
+				# Top news ticker announces Cure mobilization cleanly; avoid double popup right after Discovery
 			"research_milestone":
 				var pct: int = int(ev.get("percent", 0))
-				AudioManager.play_sfx("alert_alarm")
-				_push_toast("CURE %d%%" % pct, "Global Cure progress reached %d%%!" % pct, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
+				if pct == 50 or pct >= 90:
+					AudioManager.play_sfx("alert_alarm")
+					_push_toast("CURE %d%%" % pct, "Global Cure reached %d%%!" % pct, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
 				if pct == 100: AudioManager.play_music("endgame_crisis")
 			"milestone_reward":
 				AudioManager.play_sfx("collect_mp")
-				_push_toast(str(ev["title"]), "+%d Mutagen awarded!" % int(ev["mp"]), ThemeFactory.COL_AMBER)
 			"campaign_ended":
 				if not _campaign_ended_handled:
 					_campaign_ended_handled = true
@@ -813,7 +932,6 @@ func _on_collect_all_pressed() -> void:
 	var res: Dictionary = engine.collect_all_bubbles()
 	if int(res.get("count", 0)) > 0:
 		AudioManager.play_sfx("collect_mp")
-		_push_toast("BUBBLES POPPED", "Collected %d bubbles (+%d Mutagen)" % [int(res["count"]), int(res["mp"])], ThemeFactory.COL_AMBER)
 		_refresh_hud()
 		_advance_tutorial_check()
 
@@ -922,27 +1040,49 @@ func _update_evolve_btn_label() -> void:
 
 
 func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
+	# Keep HUD clean and unobtrusive: max 1 sleek notification banner at a time!
+	for old in _toast_box.get_children():
+		old.queue_free()
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, accent, 2, 1, 12, 8))
+	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 0)
+	var stripe := ColorRect.new()
+	stripe.color = accent
+	stripe.custom_minimum_size = Vector2(3, 0)
+	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(stripe)
+	var cm := MarginContainer.new()
+	cm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cm.add_theme_constant_override("margin_left", 12)
+	cm.add_theme_constant_override("margin_right", 12)
+	cm.add_theme_constant_override("margin_top", 8)
+	cm.add_theme_constant_override("margin_bottom", 8)
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 1)
 	var t := Label.new()
 	t.text = title_s
 	t.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	t.add_theme_font_size_override("font_size", 14)
+	t.add_theme_font_size_override("font_size", 13)
 	t.add_theme_color_override("font_color", accent)
 	v.add_child(t)
 	var b := Label.new()
 	b.text = body_s
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
 	v.add_child(b)
-	card.add_child(v)
+	cm.add_child(v)
+	h.add_child(cm)
+	card.add_child(h)
 	_toast_box.add_child(card)
 	var tw := create_tween()
-	tw.tween_interval(4.0)
-	tw.tween_property(card, "modulate:a", 0.0, 0.45)
+	tw.tween_interval(2.8)
+	tw.tween_property(card, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(card.queue_free)
 
 
@@ -994,16 +1134,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: int = (event as InputEventKey).keycode
 		if k == KEY_ESCAPE:
-			if evolution_screen.visible: evolution_screen.close()
+			if _options_modal.visible: _options_modal.close()
+			elif evolution_screen.visible: evolution_screen.close()
 			elif stats_overlay.visible: stats_overlay.close()
 			else: _toggle_pause_modal()
-		elif (k == KEY_Q or k == KEY_E) and not _pause_modal.visible and not stats_overlay.visible:
+		elif (k == KEY_Q or k == KEY_E) and not _pause_modal.visible and not _options_modal.visible and not stats_overlay.visible:
 			if evolution_screen.visible: evolution_screen.close()
 			else: evolution_screen.open(engine)
-		elif k == KEY_W and not _pause_modal.visible and not evolution_screen.visible:
+		elif k == KEY_W and not _pause_modal.visible and not _options_modal.visible and not evolution_screen.visible:
 			if stats_overlay.visible: stats_overlay.close()
 			else: stats_overlay.open(engine.state)
-		elif k == KEY_SPACE and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible:
+		elif k == KEY_SPACE and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible and not _options_modal.visible:
 			_set_speed(0 if speed_index > 0 else 1)
 		elif k == KEY_1: _set_speed(1)
 		elif k == KEY_2: _set_speed(2)

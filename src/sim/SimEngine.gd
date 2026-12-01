@@ -8,6 +8,15 @@ var data: SimData
 var state: SimState
 var rng: SimRng
 
+const SYMPTOM_COMBOS: Array = [
+	{"id": "combo_proj_vomit", "name": "Projectile Vomiting", "reqs": ["sy_vomiting", "sy_coughing"], "desc": "+6 Infectivity, +2 Severity", "effects": {"dispersal": 6.0, "salience": 2.0}},
+	{"id": "combo_public_panic", "name": "Public Panic", "reqs": ["sy_sneezing", "sy_diarrhoea"], "desc": "+5 Infectivity, -6% Cure Speed", "effects": {"dispersal": 5.0, "research_dampen": 0.06}},
+	{"id": "combo_profuse_bleed", "name": "Profuse Bleeding", "reqs": ["sy_haemophilia", "sy_skin_lesions"], "desc": "+7 Infectivity, +5 Lethality", "effects": {"dispersal": 7.0, "virulence": 5.0}},
+	{"id": "combo_walking_dead", "name": "Walking Dead", "reqs": ["sy_insomnia", "sy_anaemia"], "desc": "-10% Cure Speed (lab fatigue)", "effects": {"research_dampen": 0.10}},
+	{"id": "combo_zoonotic_flu", "name": "Avian-Swine Crossover", "reqs": ["tr_bird_2", "tr_livestock_2", "sy_pneumonia"], "desc": "+8 Infectivity, +35% Rural", "effects": {"dispersal": 8.0, "rural_bonus": 0.35}},
+	{"id": "combo_cytokine", "name": "Cytokine Storm", "reqs": ["sy_immune_supp", "sy_organ_failure"], "desc": "+14 Lethality, -12% Cure Speed", "effects": {"virulence": 14.0, "research_dampen": 0.12}},
+]
+
 # Ephemeral events emitted on the most recent tick/action (consumed by UI/Map/Audio)
 var last_events: Array = []
 
@@ -80,6 +89,7 @@ func start_new_campaign(config: Dictionary) -> void:
 			"recovered_announced": false,
 			"surge_awarded_tier": 0,
 			"entry_district": 0,
+			"govt_stage": 0,
 			"district_heat": d_heat,
 			"history_active": [],
 		}
@@ -114,8 +124,8 @@ func recompute_stats() -> void:
 
 	var s: Dictionary = {
 		"dispersal": float(b.get("dispersal", 10.0)),
-		"salience": float(b.get("salience", 3.0)),
-		"virulence": float(b.get("virulence", 1.0)),
+		"salience": float(b.get("salience", 0.0)),
+		"virulence": float(b.get("virulence", 0.0)),
 		"resilience": float(b.get("resilience", 8.0)),
 		"plasticity": float(b.get("plasticity", 5.0)),
 		"air_affinity": float(b.get("air_affinity", 1.0)),
@@ -190,18 +200,31 @@ func recompute_stats() -> void:
 		if base_tiers > 0:
 			s["dispersal"] += float(base_tiers) * 2.2 * amp
 			s["resilience"] += float(base_tiers) * 2.5 * amp
-			s["salience"] = max(0.5, float(s["salience"]) - float(base_tiers) * 1.1 * amp)
+			s["salience"] = maxf(0.0, float(s["salience"]) - float(base_tiers) * 1.1 * amp)
+
+	# Authentic Plague Inc Symptom Combo Synergies!
+	for cdef in SYMPTOM_COMBOS:
+		var has_all: bool = true
+		for req_id in cdef["reqs"]:
+			if not state.owned_upgrades.has(str(req_id)):
+				has_all = false
+				break
+		if has_all:
+			var ceff: Dictionary = cdef["effects"]
+			for ck in ceff.keys():
+				if s.has(ck):
+					s[ck] = float(s[ck]) + float(ceff[ck])
 
 	# Bacteria temporary active Resonance Surge
 	if state.resonance_surge_ticks > 0:
-		s["salience"] = max(0.5, float(s["salience"]) * 0.45)
+		s["salience"] = maxf(0.0, float(s["salience"]) * 0.45)
 		s["corridor_bypass"] += 0.25
 		s["dispersal"] += 4.5
 
-	# Clamp reasonable gameplay bounds
-	s["salience"] = clampf(float(s["salience"]), 0.4, 100.0)
-	s["dispersal"] = clampf(float(s["dispersal"]), 2.0, 120.0)
-	s["virulence"] = clampf(float(s["virulence"]), 0.0, 120.0)
+	# Clamp reasonable gameplay bounds (0.0 Severity/Lethality preserved strictly for 0-symptom stealth!)
+	s["salience"] = clampf(float(s["salience"]), 0.0, 100.0)
+	s["dispersal"] = clampf(float(s["dispersal"]), 2.0, 130.0)
+	s["virulence"] = clampf(float(s["virulence"]), 0.0, 130.0)
 	s["resilience"] = clampf(float(s["resilience"]), 1.0, 100.0)
 	s["plasticity"] = clampf(float(s["plasticity"]), 0.0, 100.0)
 	s["research_dampen"] = clampf(float(s["research_dampen"]), 0.0, 0.58)
@@ -361,8 +384,25 @@ func evolve(node_id: String) -> bool:
 			_add_news("ability", "MYCELIAL VOLLEY", _fmt_template("spore_volley", {"count": str(launched)}), "")
 
 	_emit({"type": "evolved", "node_id": node_id, "cost": cost, "name": node["name"]})
+	_check_symptom_combo_unlocks()
 	state.rng_state = rng.get_state()
 	return true
+
+
+func _check_symptom_combo_unlocks() -> void:
+	for cdef in SYMPTOM_COMBOS:
+		var cid: String = str(cdef["id"])
+		if state.unlocked_combos.has(cid):
+			continue
+		var ok: bool = true
+		for req_id in cdef["reqs"]:
+			if not state.owned_upgrades.has(str(req_id)):
+				ok = false
+				break
+		if ok:
+			state.unlocked_combos.append(cid)
+			_add_news("combo", "SYMPTOM COMBO", "%s unlocked [%s] (%s)!" % [state.strain_name, str(cdef["name"]), str(cdef["desc"])], "")
+			_emit({"type": "combo_unlocked", "id": cid, "name": str(cdef["name"]), "desc": str(cdef["desc"])})
 
 
 func devolve(node_id: String) -> bool:
@@ -461,15 +501,17 @@ func collect_all_bubbles() -> Dictionary:
 
 
 func _grant_collectible_reward(c: Dictionary, log_single: bool = true) -> Dictionary:
-	var val: int = int(c.get("value", 2))
-	var mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0))
+	var val: int = int(c.get("value", 3))
+	# Plague Inc Severity risk/reward: higher Severity boosts Mutagen earned from bubbles!
+	var sev_bonus: float = clampf(float(state.stats.get("salience", 0.0)) * 0.014, 0.0, 0.45)
+	var mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0)) + sev_bonus
 	var gained_mp: int = max(1, int(round(float(val) * mult)))
 	state.mp += gained_mp
 	state.total_mp_earned += gained_mp
 	var disrupted: float = 0.0
 	if str(c.get("kind", "")) == "disruptor":
 		if not state.research_deployed and state.research_progress > 0.0:
-			disrupted = 1.8
+			disrupted = 2.4
 			state.research_progress = maxf(0.0, state.research_progress - disrupted)
 			state.research_disruptions += 1
 	if log_single:
@@ -511,7 +553,8 @@ func step_tick() -> Array:
 	# 6. Collectibles expiry & periodic surge generation
 	_step_collectibles()
 
-	# 7. World milestones, ambient headlines, snapshots
+	# 7. World events, milestones, ambient headlines, snapshots
+	_step_world_events()
 	_step_milestones_and_news()
 	var snap_iv: int = int(data.balance.get("snapshot_interval_ticks", 18))
 	if state.tick % snap_iv == 0:
@@ -572,9 +615,14 @@ func _trigger_spontaneous_mutation() -> void:
 
 	_add_news("mutation", "SPONTANEOUS MUTATION", _fmt_template("mutation", {"node": chosen["name"]}), "")
 	_emit({"type": "mutated", "node_id": cid, "name": chosen["name"], "bonus_mp": bonus_mp})
+	_check_symptom_combo_unlocks()
 
 
 func _step_arrivals() -> void:
+	# Once Cure 100% has deployed globally for 3 days, cancel stray non-spore planes so cleared countries stay cured!
+	if state.research_deployed and state.cure_deploy_ticks >= 18:
+		state.arrivals.clear()
+		return
 	var remaining: Array = []
 	for arr in state.arrivals:
 		if state.tick >= int(arr["arrive_tick"]):
@@ -602,13 +650,14 @@ func _step_arrivals() -> void:
 				if not state.milestones_triggered.has("first_international"):
 					state.milestones_triggered["first_international"] = true
 					_add_news("milestone", "SPREAD ALERT", _fmt_template("first_international", {"region": r_name}), to_id)
-				# Iconic orange bio-bubble on newly infected countries (scaled cleanly across 182 nations!)
-				if state.regions_reached <= 24:
+				# Restrained high-value red infection bubbles (no 182-country spam! Max 4 active on map!)
+				var is_major_or_island: bool = (int(to_def["label_tier"]) == 1 or bool(to_def["is_island"]))
+				if state.regions_reached <= 8:
+					_spawn_collectible("bloom", to_id, 3)
+				elif is_major_or_island and rng.chance(0.32):
+					_spawn_collectible("bloom", to_id, 3)
+				elif rng.chance(0.08):
 					_spawn_collectible("bloom", to_id, 2)
-				elif state.regions_reached <= 85 and rng.chance(0.55):
-					_spawn_collectible("bloom", to_id, 2 if state.regions_reached <= 45 else 1)
-				elif rng.chance(0.28):
-					_spawn_collectible("bloom", to_id, 1)
 		else:
 			remaining.append(arr)
 	state.arrivals = remaining
@@ -646,6 +695,8 @@ func _expose_region(rid: String, amount: float, is_origin: bool, from_id: String
 
 
 func _step_regions() -> void:
+	if state.research_deployed:
+		state.cure_deploy_ticks += 1
 	var diff: Dictionary = data.get_difficulty(state.difficulty_id)
 	var disp: float = float(state.stats["dispersal"])
 	var sal: float = float(state.stats["salience"])
@@ -657,7 +708,7 @@ func _step_regions() -> void:
 	var rec_dampen: float = float(state.stats["recovery_dampen"])
 	var burnout_shield: float = float(state.stats["burnout_shield"])
 	var lock_thresh: float = float(diff.get("lockdown_threshold", 0.62))
-	var local_rec_mult: float = float(diff.get("local_recovery_mult", 1.0))
+	var active_ev_id: String = str(state.active_world_event.get("id", ""))
 
 	var record_hist: bool = (state.tick % 24 == 0)
 
@@ -676,31 +727,41 @@ func _step_regions() -> void:
 				_append_region_hist(rs, 0.0)
 			continue
 
-		# Climate suitability factor (meaningful Plague Inc environmental resistance!)
+		# Climate suitability factor (meaningful Plague Inc environmental resistance + dynamic world weather!)
 		var climate: String = str(r_def["climate"])
 		var clim_fit: float = 1.0
 		if climate == "polar":
 			clim_fit = clampf(0.22 + float(state.stats["polar_adapt"]) * 0.88, 0.20, 1.25)
+			if active_ev_id == "polar_vortex":
+				clim_fit *= 1.24 if float(state.stats["polar_adapt"]) >= 0.35 else 0.82
 		elif climate == "arid":
 			clim_fit = clampf(0.28 + float(state.stats["arid_adapt"]) * 0.84, 0.25, 1.25)
+			if active_ev_id == "heatwave":
+				clim_fit *= 1.22 if float(state.stats["arid_adapt"]) >= 0.35 else 0.85
 		elif climate == "tropical":
 			clim_fit = clampf(0.45 + float(state.stats["tropical_adapt"]) * 0.72, 0.38, 1.25)
+			if active_ev_id == "heatwave":
+				clim_fit *= 1.18 if float(state.stats["tropical_adapt"]) >= 0.35 else 0.92
 		elif climate == "maritime":
 			clim_fit = clampf(0.54 + float(state.stats["sea_affinity"]) * 0.35, 0.45, 1.25)
+		elif climate == "temperate" and active_ev_id == "polar_vortex":
+			clim_fit *= 1.12 if float(state.stats["polar_adapt"]) >= 0.35 else 0.94
 
 		# Wealthy medical resistance & urban/rural density bonus
 		var infra: float = float(r_def["infrastructure"])
 		var dens: float = float(r_def["density"])
 		var infra_resist: float = maxf(0.24, 1.0 - maxf(0.0, infra - infra_pierce) * 0.78)
 		var env_bonus: float = 1.0 + dens * urban_b + (1.0 - dens) * rural_b
-		var response_damp: float = 1.0 - float(rs["response_level"]) * (0.36 - minf(res, 60.0) * 0.0032)
+		var anarchy_penalty: float = 0.55 if int(rs.get("govt_stage", 0)) >= 7 else 1.0
+		var response_damp: float = 1.0 - float(rs["response_level"]) * anarchy_penalty * (0.36 - minf(res, 60.0) * 0.0032)
 
 		# 1. Authentic Plague Inc local transmission curve (Patient Zero = 1 -> organic discrete doubling!)
 		var unexp_ratio: float = unexposed / pop
 		var active_ratio: float = active / pop
 		var r_day: float = (0.064 + disp * 0.0066) * clim_fit * infra_resist * env_bonus * maxf(0.32, response_damp)
 		if state.research_deployed:
-			r_day *= 0.18
+			# Deployed 100% Cure halts new local spread sharply so cleared populations stay cured!
+			r_day *= 0.02
 		var growth_rate: float = r_day / 6.0
 
 		# Necrotic halo lets collapsed hosts contribute slight transmission
@@ -726,12 +787,15 @@ func _step_regions() -> void:
 			newly_collapsed = whole_d + (1.0 if rng.chance(expected_dead - whole_d) else 0.0)
 		newly_collapsed = minf(active, newly_collapsed)
 
-		# 3. Deployed Countermeasure Cure Wave (NO premature Cured cases while Cure is < 100%!)
-		var recovery_rate: float = 0.0
+		# 3. Deployed 100% Cure Wave — decisive ~16-22 day Plague Inc global sweep (never stalls on 1 nation!)
+		var newly_recovered: float = 0.0
 		if state.research_deployed:
-			# Dramatic surgical blue Cure wave sweeping across Earth over ~30-45 days!
-			recovery_rate = (0.024 + 0.022 * infra) * (1.0 - rec_dampen * 0.30)
-		var newly_recovered: float = minf(active - newly_collapsed, active * recovery_rate)
+			var cure_ramp: float = clampf(0.32 + float(state.cure_deploy_ticks) / 66.0, 0.32, 1.85)
+			var recovery_rate: float = (0.028 + 0.022 * infra) * (1.0 - rec_dampen * 0.22) * cure_ramp
+			# Blue Cure airlifts guarantee mass-vaccination throughput even in low-infra nations
+			var mass_vax_floor: float = pop * (0.0030 + 0.0026 * infra) * cure_ramp * (1.0 - rec_dampen * 0.18)
+			var raw_rec: float = maxf(active * recovery_rate, mass_vax_floor)
+			newly_recovered = minf(active - newly_collapsed, raw_rec)
 
 		unexposed -= newly_exposed
 		active = active + newly_exposed - newly_collapsed - newly_recovered
@@ -739,7 +803,12 @@ func _step_regions() -> void:
 		recovered += newly_recovered
 
 		# Snap tiny trailing active counts ONLY under deployed Cure or full burnout (never snap Patient Zero!)
-		if active < 1.0 and (state.research_deployed or (unexposed < 1.0 and vir > 8.0)):
+		if state.research_deployed:
+			var cure_snap: float = maxf(18.0, pop * (0.0022 if state.cure_deploy_ticks >= 90 else 0.0004))
+			if active < cure_snap:
+				recovered += active
+				active = 0.0
+		elif active < 1.0 and unexposed < 1.0 and vir > 8.0:
 			recovered += active
 			active = 0.0
 
@@ -769,16 +838,22 @@ func _step_regions() -> void:
 				dist_target = local_share * maxf(live_scale, 0.14 if new_active_ratio > 0.000001 else 0.0)
 			dh[di] = lerpf(float(dh[di]), dist_target, 0.15)
 
-		# Regional Surge Node milestones (scaled for 182 countries so MP economy stays tight & exciting!)
+		# Quiet passive Mutagen drip on major Tier-1 milestones (Plague Inc DNA flow WITHOUT orange bubble clutter!)
 		var tier: int = int(rs["surge_awarded_tier"])
-		if tier == 0 and reach_ratio >= 0.35:
+		if tier == 0 and reach_ratio >= 0.45:
 			rs["surge_awarded_tier"] = 1
-			if rng.chance(0.24):
-				_spawn_collectible("surge", rid, 2)
-		elif tier == 1 and reach_ratio >= 0.80:
+			if int(r_def["label_tier"]) == 1:
+				var m_mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0)) + clampf(sal * 0.008, 0.0, 0.25)
+				var passive_mp: int = maxi(1, int(round(1.5 * m_mult)))
+				state.mp += passive_mp
+				state.total_mp_earned += passive_mp
+		elif tier == 1 and reach_ratio >= 0.85:
 			rs["surge_awarded_tier"] = 2
-			if rng.chance(0.18):
-				_spawn_collectible("surge", rid, 2)
+			if int(r_def["label_tier"]) == 1:
+				var m_mult2: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0)) + clampf(sal * 0.008, 0.0, 0.25)
+				var passive_mp2: int = maxi(1, int(round(1.0 * m_mult2)))
+				state.mp += passive_mp2
+				state.total_mp_earned += passive_mp2
 
 		# Local Bio-Response escalation & dynamic corridor availability (governments only shut borders AFTER discovery!)
 		var local_alarm: float = (new_active_ratio * 2.2 + (float(rs["collapsed"]) / pop) * 4.2) * (0.45 + sal * 0.032)
@@ -824,6 +899,33 @@ func _step_regions() -> void:
 				rs["land_open"] = true
 				newly_open_modes.append("land")
 
+		# 7-stage progressive Government Measures & Anarchy (Plague Inc style)
+		var g_stage: int = 0
+		if collapsed_ratio >= 0.55:
+			g_stage = 7  # Anarchy
+		elif (not bool(r_def["is_island"]) and not bool(rs["land_open"])) or (bool(r_def["has_air_hub"]) and not bool(rs["air_open"]) and bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"])):
+			g_stage = 6  # Borders Sealed
+		elif bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]):
+			g_stage = 5  # Ports Shut
+		elif bool(r_def["has_air_hub"]) and not bool(rs["air_open"]):
+			g_stage = 4  # Airports Shut
+		elif resp_now >= 0.44:
+			g_stage = 3  # Quarantines
+		elif resp_now >= 0.26:
+			g_stage = 2  # Hygiene Drive
+		elif resp_now >= 0.12 or (state.research_discovered and reach_ratio > 0.005):
+			g_stage = 1  # Health Watch
+		var prev_stage: int = int(rs.get("govt_stage", 0))
+		rs["govt_stage"] = g_stage
+		if g_stage == 7 and prev_stage < 7 and int(r_def["label_tier"]) == 1:
+			var an_cnt: int = int(state.milestones_triggered.get("anarchy_news_count", 0))
+			if an_cnt < 3:
+				state.milestones_triggered["anarchy_news_count"] = an_cnt + 1
+				_add_news("collapse", "ANARCHY", "%s has fallen into civil anarchy; research & quarantine enforcement are collapsing." % r_def["name"], rid)
+			elif an_cnt == 3 and not state.milestones_triggered.has("global_anarchy"):
+				state.milestones_triggered["global_anarchy"] = true
+				_add_news("collapse", "GLOBAL ANARCHY", "Widespread civil collapse is sweeping major nations worldwide as public order fails.", rid)
+
 		if not newly_closed_modes.is_empty():
 			# Only headline first lockdown per major country / iconic island (prevents 182-country spam!)
 			if not bool(rs.get("lockdown_announced", false)) and (int(r_def["label_tier"]) == 1 or str(r_def["code"]) in ["GRL", "ISL", "MDG", "NZL", "JPN"]):
@@ -866,6 +968,9 @@ func _step_corridor_launches() -> void:
 	var sea_aff: float = float(state.stats["sea_affinity"])
 	var land_aff: float = float(state.stats["land_affinity"])
 	var bypass: float = float(state.stats["corridor_bypass"])
+	var active_ev_id: String = str(state.active_world_event.get("id", ""))
+	var active_ev_rid: String = str(state.active_world_event.get("region_id", ""))
+	var bird_boost: float = 1.55 if active_ev_id == "bird_migration" else 1.0
 
 	# Track regions already receiving an in-transit arrival to avoid spam
 	var pending_targets: Dictionary = {}
@@ -886,7 +991,7 @@ func _step_corridor_launches() -> void:
 		var land_links: Array = r_def["land_links"]
 		if not land_links.is_empty():
 			var land_mult: float = 1.0 if bool(rs["land_open"]) else bypass * 0.44
-			if land_mult > 0.01 and rng.chance(emit_strength * 0.042 * land_aff * land_mult):
+			if land_mult > 0.01 and rng.chance(emit_strength * 0.042 * land_aff * land_mult * bird_boost):
 				var target_id: String = str(rng.pick(land_links))
 				var trs: Dictionary = state.regions[target_id]
 				var target_open: bool = bool(trs["land_open"]) or rng.chance(bypass)
@@ -902,7 +1007,7 @@ func _step_corridor_launches() -> void:
 		var sea_links: Array = r_def["sea_links"]
 		if not sea_links.is_empty():
 			var sea_mult: float = 1.0 if bool(rs["sea_open"]) else bypass * 0.35
-			if sea_mult > 0.01 and rng.chance(emit_strength * 0.025 * sea_aff * sea_mult):
+			if sea_mult > 0.01 and rng.chance(emit_strength * 0.025 * sea_aff * sea_mult * (1.28 if active_ev_id == "bird_migration" else 1.0)):
 				var target_id: String = str(rng.pick(sea_links))
 				var trs: Dictionary = state.regions[target_id]
 				var target_open: bool = bool(trs["sea_open"]) or rng.chance(bypass * 0.8)
@@ -916,7 +1021,8 @@ func _step_corridor_launches() -> void:
 		var air_links: Array = r_def["air_links"]
 		if not air_links.is_empty():
 			var air_mult: float = 1.0 if bool(rs["air_open"]) else bypass * 0.32
-			if air_mult > 0.01 and rng.chance(emit_strength * 0.028 * air_aff * air_mult):
+			var expo_boost: float = 1.95 if (active_ev_id == "aviation_expo" and rid == active_ev_rid) else 1.0
+			if air_mult > 0.01 and rng.chance(emit_strength * 0.028 * air_aff * air_mult * expo_boost):
 				var target_id: String = str(rng.pick(air_links))
 				var trs: Dictionary = state.regions[target_id]
 				var target_open: bool = bool(trs["air_open"]) or rng.chance(bypass * 0.75)
@@ -1056,21 +1162,34 @@ func _step_research() -> void:
 
 	var affected_ratio: float = (state.global_active + state.global_collapsed) / maxf(1.0, state.total_pop)
 	var collapse_ratio: float = state.global_collapsed / maxf(1.0, state.total_pop)
-
-	# Detection trigger: Salience & early Lethality pressure + scale of outbreak (scale-invariant across 182 countries)
 	var reached_r: float = float(state.regions_reached) / maxf(1.0, float(data.regions.size()))
+
+	# TRUE ZERO-SYMPTOM STEALTH (Plague Inc style!):
+	# With 0 Severity, 0 Lethality, and 0 Deaths, Casual/Normal NEVER discover the clade!
+	# Only Brutal ("tactical") & Mega-Brutal ("apex") run rare late-game routine medical checkups.
 	if not state.research_discovered:
-		var notice_score: float = (sal + vir * 0.55) * (0.45 + affected_ratio * 2.8 + reached_r * 2.2) + collapse_ratio * 90.0
-		if notice_score >= det_thresh or affected_ratio >= 0.35 or reached_r >= 0.32:
-			state.research_discovered = true
-			_add_news("alert", "DISEASE DISCOVERED", _fmt_template("detected", {}), "")
-			_emit({"type": "discovered"})
+		var has_visible_signs: bool = (sal > 0.05 or vir > 0.05 or state.global_collapsed >= 1.0)
+		if not has_visible_signs:
+			if state.difficulty_id == "tactical" and affected_ratio >= 0.65 and state.tick % 24 == 0 and rng.chance(0.16):
+				state.research_discovered = true
+				_add_news("alert", "ROUTINE CHECKUP", "Doctors conducting routine blood screenings discovered asymptomatic traces of %s." % state.strain_name, "")
+				_emit({"type": "discovered"})
+			elif state.difficulty_id == "apex" and affected_ratio >= 0.42 and state.tick % 18 == 0 and rng.chance(0.22):
+				state.research_discovered = true
+				_add_news("alert", "ROUTINE CHECKUP", "Mega-Brutal biosurveillance screening detected asymptomatic %s carriers." % state.strain_name, "")
+				_emit({"type": "discovered"})
+		else:
+			var notice_score: float = (sal + vir * 0.85) * (0.45 + affected_ratio * 2.8 + reached_r * 2.2) + collapse_ratio * 110.0
+			if notice_score >= det_thresh:
+				state.research_discovered = true
+				_add_news("alert", "DISEASE DISCOVERED", _fmt_template("detected", {}), "")
+				_emit({"type": "discovered"})
 
 	if not state.research_discovered:
 		state.research_rate_per_day = 0.0
 		return
 
-	# Compute normalized per-country research contribution (scale-invariant across 182 countries!)
+	# Compute normalized per-country research contribution (scale-invariant across 182 countries + Anarchy collapse!)
 	var contrib_list: Array = []
 	var total_power: float = 0.0
 	var max_world_power: float = 0.0
@@ -1085,7 +1204,8 @@ func _step_research() -> void:
 			rs["research_output"] = 0.0
 			continue
 		var urgency: float = 0.25 + float(rs["response_level"]) * 0.95 + collapse_ratio * 1.4
-		var output: float = cap * alive_frac * alive_frac * urgency
+		var anarchy_mult: float = 0.22 if int(rs.get("govt_stage", 0)) >= 7 else 1.0
+		var output: float = cap * alive_frac * alive_frac * urgency * anarchy_mult
 		rs["research_output"] = output
 		total_power += output
 		contrib_list.append({"region_id": rid, "name": r_def["name"], "output": output})
@@ -1102,7 +1222,8 @@ func _step_research() -> void:
 		})
 
 	var reached_frac: float = float(state.regions_reached) / maxf(1.0, float(data.regions.size()))
-	if not state.research_mobilized and (sal >= det_thresh * 0.85 or collapse_ratio >= 0.015 or affected_ratio >= 0.16 or reached_frac >= 0.22):
+	var has_cure_trigger: bool = (sal >= 1.5 or vir >= 0.5 or collapse_ratio >= 0.002 or state.difficulty_id in ["tactical", "apex"])
+	if not state.research_mobilized and has_cure_trigger and (sal >= det_thresh * 0.78 or collapse_ratio >= 0.012 or affected_ratio >= 0.14 or reached_frac >= 0.20):
 		state.research_mobilized = true
 		var leader_name: String = str(state.research_top_contributors[0]["name"]) if not state.research_top_contributors.is_empty() else "Geneva"
 		_add_news("research", "CURE MOBILIZED", _fmt_template("research_started", {"leader": leader_name}), "")
@@ -1112,15 +1233,17 @@ func _step_research() -> void:
 		state.research_rate_per_day = 0.0
 		return
 
-	# Scale-invariant Cure progress rate (tense Plague Inc endgame race!)
-	var urgency_mult: float = 0.65 + (sal * 0.030) + (vir * 0.026) + (collapse_ratio * 1.65) + (affected_ratio * 0.55)
+	# Scale-invariant Cure progress rate (tense Plague Inc endgame race + Medical Summit world event!)
+	var base_urgency: float = 0.25 if (sal <= 0.05 and vir <= 0.05 and state.global_collapsed < 1.0) else 0.65
+	var urgency_mult: float = base_urgency + (sal * 0.030) + (vir * 0.026) + (collapse_ratio * 1.65) + (affected_ratio * 0.55)
 	var diff_mult: float = float(diff.get("research_rate_mult", 1.0))
-	var capacity_ratio: float = clampf(total_power / maxf(1.0, max_world_power * 0.65), 0.08, 2.20)
-	var per_day: float = 0.58 * urgency_mult * capacity_ratio * diff_mult * (1.0 - dampen)
+	var summit_mult: float = 1.22 if str(state.active_world_event.get("id", "")) == "medical_summit" else 1.0
+	var capacity_ratio: float = clampf(total_power / maxf(1.0, max_world_power * 0.65), 0.22, 2.20)
+	var per_day: float = 0.58 * urgency_mult * capacity_ratio * diff_mult * summit_mult * (1.0 - dampen)
 	state.research_rate_per_day = per_day
 	state.research_progress = clampf(state.research_progress + per_day / 6.0, 0.0, 100.0)
 
-	# Research milestones & periodic blue Disruptor bubbles
+	# Research milestones & calm blue Disruptor bubbles
 	var leader: String = str(state.research_top_contributors[0]["name"]) if not state.research_top_contributors.is_empty() else "Lead Consortium"
 	for m_val in [25, 50, 75, 90, 100]:
 		if state.research_progress >= float(m_val) and not state.research_milestones_hit.has(m_val):
@@ -1130,13 +1253,14 @@ func _step_research() -> void:
 			_emit({"type": "research_milestone", "percent": m_val})
 			if m_val == 100:
 				state.research_deployed = true
+				state.cure_deploy_ticks = 0
 				_emit({"type": "countermeasure_deployed"})
 
-	# Spawn blue Research Disruptor bubble periodically in top research contributors
-	if state.tick % 72 == 0 and not state.research_top_contributors.is_empty() and rng.chance(0.55):
+	# Calm blue Cure Disruptor flask cadence (~every 28 days, higher impact +3 MP & -2.4% Cure!)
+	if state.tick % 168 == 0 and not state.research_top_contributors.is_empty() and rng.chance(0.58):
 		var pick_idx: int = rng.range_int(0, mini(2, state.research_top_contributors.size() - 1))
 		var target_rid: String = str(state.research_top_contributors[pick_idx]["region_id"])
-		_spawn_collectible("disruptor", target_rid, 2)
+		_spawn_collectible("disruptor", target_rid, 3)
 
 
 func _step_collectibles() -> void:
@@ -1147,25 +1271,104 @@ func _step_collectibles() -> void:
 			kept.append(c)
 	state.collectibles = kept
 
-	# Regular Surge Node pacing (even during early Patient Zero weeks so player stays actively evolving!)
-	var max_c: int = int(data.balance.get("collectible_max_active", 10))
+	# Calm, restrained orange DNA/Mutagen bubble cadence (first around Day 10, then every ~19 days; max 4 active!)
+	var max_c: int = int(data.balance.get("collectible_max_active", 4))
 	if state.collectibles.size() >= max_c:
 		return
 
-	if state.tick % 46 == 0 and state.regions_active > 0:
+	if state.tick >= 60 and (state.tick - 60) % 114 == 0 and state.regions_active > 0:
 		var active_ids: Array = []
 		for r_def in data.regions:
 			var rid: String = str(r_def["id"])
 			if float(state.regions[rid]["active"]) >= 1.0:
 				active_ids.append(rid)
-		if not active_ids.is_empty() and rng.chance(0.64):
+		if not active_ids.is_empty() and rng.chance(0.58):
 			var chosen_rid: String = str(rng.pick(active_ids))
-			var val: int = rng.range_int(2, 3)
+			var val: int = rng.range_int(3, 5)
 			_spawn_collectible("surge", chosen_rid, val)
 
 
+func _step_world_events() -> void:
+	# Expire active global event when duration elapses
+	if not state.active_world_event.is_empty():
+		if state.tick >= int(state.active_world_event.get("end_tick", 0)):
+			state.active_world_event = {}
+		return
+
+	if state.research_deployed or state.get_day() < 30:
+		return
+	if state.tick < state.next_world_event_tick:
+		return
+
+	state.next_world_event_tick = state.tick + rng.range_int(280, 460)
+	var candidates: Array = ["heatwave", "polar_vortex"]
+
+	# Aviation Expo eligible if at least one major open airport hub exists
+	var open_air_hubs: Array = []
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		if int(r_def["label_tier"]) == 1 and bool(r_def["has_air_hub"]) and bool(state.regions[rid]["air_open"]):
+			open_air_hubs.append(r_def)
+	if not open_air_hubs.is_empty():
+		candidates.append("aviation_expo")
+
+	if state.owned_upgrades.has("tr_bird_1") or state.owned_upgrades.has("tr_bird_2"):
+		candidates.append("bird_migration")
+	if state.research_mobilized and not state.research_deployed:
+		candidates.append("medical_summit")
+
+	var ev_id: String = str(rng.pick(candidates))
+	var ev: Dictionary = {}
+	if ev_id == "aviation_expo":
+		var hub: Dictionary = rng.pick(open_air_hubs)
+		ev = {
+			"id": "aviation_expo",
+			"title": "WORLD AVIATION EXPO",
+			"desc": "%s hosts an international aviation expo — global flight departures surge for 35 days." % hub["name"],
+			"region_id": str(hub["id"]),
+			"end_tick": state.tick + 210,
+		}
+	elif ev_id == "heatwave":
+		ev = {
+			"id": "heatwave",
+			"title": "EQUATORIAL HEATWAVE",
+			"desc": "Record temperatures sweep arid and tropical regions — heat-adapted strains spread faster for 40 days.",
+			"region_id": "",
+			"end_tick": state.tick + 240,
+		}
+	elif ev_id == "polar_vortex":
+		ev = {
+			"id": "polar_vortex",
+			"title": "ARCTIC POLAR VORTEX",
+			"desc": "Deep polar freeze grips northern nations — cold-adapted strains accelerate for 40 days.",
+			"region_id": "",
+			"end_tick": state.tick + 240,
+		}
+	elif ev_id == "bird_migration":
+		ev = {
+			"id": "bird_migration",
+			"title": "SEASONAL BIRD MIGRATION",
+			"desc": "Massive migratory flocks cross borders & coastlines — avian transmission leaps +55% for 35 days.",
+			"region_id": "",
+			"end_tick": state.tick + 210,
+		}
+	elif ev_id == "medical_summit":
+		ev = {
+			"id": "medical_summit",
+			"title": "GLOBAL MEDICAL SUMMIT",
+			"desc": "Lead laboratories pool genomic sequencing — global Cure research accelerates +22% for 30 days.",
+			"region_id": str(state.research_top_contributors[0]["region_id"]) if not state.research_top_contributors.is_empty() else "",
+			"end_tick": state.tick + 180,
+		}
+
+	if not ev.is_empty():
+		state.active_world_event = ev
+		_add_news("world_event", str(ev["title"]), str(ev["desc"]), str(ev["region_id"]))
+		_emit({"type": "world_event", "event": ev})
+
+
 func _spawn_collectible(kind: String, region_id: String, value: int) -> void:
-	var max_c: int = int(data.balance.get("collectible_max_active", 10))
+	var max_c: int = int(data.balance.get("collectible_max_active", 4))
 	if state.collectibles.size() >= max_c:
 		return
 	var r_def: Dictionary = data.region_by_id.get(region_id, {})
@@ -1209,22 +1412,34 @@ func _step_milestones_and_news() -> void:
 			state.milestones_triggered[key] = true
 			_add_news("milestone", title, _fmt_template(key, {}), "")
 			# Milestone MP reward!
-			var reward: int = 4 if req < 45 else 6
+			var reward: int = 6 if req < 45 else (8 if req < 100 else 10)
 			state.mp += reward
 			state.total_mp_earned += reward
 			_emit({"type": "milestone_reward", "title": title, "mp": reward})
 
-	# Plague Inc-style steady passive DNA/Mutagen drip as global infected population scales!
+	# Plague Inc-style steady passive DNA/Mutagen drip as global infections & deaths scale (replaces orange bubble spam!)
+	var sev_passive: float = clampf(float(state.stats.get("salience", 0.0)) * 0.010, 0.0, 0.35)
+	var p_mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0)) + sev_passive
 	var total_aff: float = state.global_active + state.global_collapsed
-	var pop_tiers: Array = [25.0, 150.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 75000000.0, 350000000.0, 1200000000.0, 3500000000.0]
+	var pop_tiers: Array = [25.0, 150.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 75000000.0, 350000000.0, 1200000000.0, 3500000000.0, 6000000000.0]
 	for pi in range(pop_tiers.size()):
 		var pkey: String = "pop_m_%d" % pi
 		if total_aff >= float(pop_tiers[pi]) and not state.milestones_triggered.has(pkey):
 			state.milestones_triggered[pkey] = true
-			var mult: float = 1.0 + float(state.stats.get("mp_bonus_mult", 0.0))
-			var gain: int = maxi(1, int(round((2.0 if pi < 5 else 3.0) * mult)))
+			var base_g: float = 3.0 if pi < 5 else 4.0
+			var gain: int = maxi(1, int(round(base_g * p_mult)))
 			state.mp += gain
 			state.total_mp_earned += gain
+
+	var dead_tiers: Array = [10000.0, 100000.0, 1000000.0, 10000000.0, 50000000.0, 200000000.0, 600000000.0, 1500000000.0, 3000000000.0, 5000000000.0]
+	for di in range(dead_tiers.size()):
+		var dkey: String = "dead_m_%d" % di
+		if state.global_collapsed >= float(dead_tiers[di]) and not state.milestones_triggered.has(dkey):
+			state.milestones_triggered[dkey] = true
+			var base_d: float = 3.0 if di < 5 else 4.0
+			var dgain: int = maxi(1, int(round(base_d * p_mult)))
+			state.mp += dgain
+			state.total_mp_earned += dgain
 
 	# Periodic atmospheric/ambient news headline (avoiding immediate repeats)
 	if state.tick >= state.next_ambient_news_tick:

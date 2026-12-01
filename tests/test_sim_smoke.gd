@@ -51,7 +51,90 @@ func _init() -> void:
 	print("Early Egypt Curve (Air 1 at D10): ", " -> ".join(curve_pts))
 	print("Determinism & Save/Resume test PASSED! Day:", eng_a.state.get_day(), "Reached:", eng_a.state.regions_reached, "Active:", int(eng_a.state.global_active))
 
-	# 2. Verify all 3 archetypes run cleanly
+	# 2. Verify True Zero-Symptom Stealth + Max 4 Bubbles Cap
+	var stealth_eng := SimEngine.new(sdata)
+	stealth_eng.start_new_campaign({
+		"strain_name": "ZeroSymptomTest",
+		"archetype_id": "bacteria",
+		"difficulty_id": "standard",
+		"starting_region_id": "egy",
+		"seed": 112233,
+	})
+	stealth_eng.state.mp = 80
+	assert(stealth_eng.evolve("tr_air_1"), "Must evolve Air 1")
+	assert(stealth_eng.evolve("tr_water_1"), "Must evolve Water 1")
+	assert(stealth_eng.evolve("tr_bird_1"), "Must evolve Bird 1")
+	assert(stealth_eng.evolve("tr_air_2"), "Must evolve Air 2")
+	assert(stealth_eng.state.stats["salience"] == 0.0, "Transmission-only must have 0.0 Salience! Got: " + str(stealth_eng.state.stats["salience"]))
+	assert(stealth_eng.state.stats["virulence"] == 0.0, "Transmission-only must have 0.0 Virulence!")
+	var max_bubbles_seen: int = 0
+	for _t in range(1080):  # 180 full days with Transmission only!
+		stealth_eng.step_tick()
+		max_bubbles_seen = maxi(max_bubbles_seen, stealth_eng.state.collectibles.size())
+	assert(not stealth_eng.state.research_discovered, "0-symptom strain on Normal MUST remain undiscovered! Reached=%d" % stealth_eng.state.regions_reached)
+	assert(stealth_eng.state.research_progress == 0.0, "0-symptom strain on Normal MUST keep Cure at 0%!")
+	assert(max_bubbles_seen <= 4, "Collectibles must stay <= 4! Saw: %d" % max_bubbles_seen)
+	print("Zero-Symptom Stealth & Bubble Cap PASSED! 180 days, Reached=%d, Active=%d, Discovered=%s, Cure=%.1f%%, MaxBubbles=%d" % [
+		stealth_eng.state.regions_reached, int(stealth_eng.state.global_active),
+		str(stealth_eng.state.research_discovered), stealth_eng.state.research_progress, max_bubbles_seen
+	])
+
+	# 3. Verify Fast Decisive Cure 100% Sweep (<= 35 days, never stalls on 1 nation!)
+	var cure_eng := SimEngine.new(sdata)
+	cure_eng.start_new_campaign({
+		"strain_name": "CureSweepTest",
+		"archetype_id": "bacteria",
+		"difficulty_id": "standard",
+		"starting_region_id": "egy",
+		"seed": 555666,
+	})
+	cure_eng.state.mp = 90
+	cure_eng.evolve("tr_air_1")
+	cure_eng.evolve("tr_water_1")
+	cure_eng.evolve("tr_air_2")
+	cure_eng.evolve("tr_water_2")
+	for _t in range(1200):  # Spread widely across the world
+		cure_eng.step_tick()
+	var pre_cure_active: float = cure_eng.state.global_active
+	var pre_cure_regions: int = cure_eng.state.regions_active
+	cure_eng.state.research_discovered = true
+	cure_eng.state.research_mobilized = true
+	cure_eng.state.research_progress = 100.0
+	cure_eng.state.research_deployed = true
+	cure_eng.state.cure_deploy_ticks = 0
+	var cure_days: int = 0
+	for _t in range(300):  # Up to 50 days max
+		cure_eng.step_tick()
+		if cure_eng.state.status != "ongoing":
+			cure_days = int(ceil(float(cure_eng.state.cure_deploy_ticks) / 6.0))
+			break
+	assert(cure_eng.state.status == "defeat_countermeasure", "Cure 100%% must cleanly defeat strain! Status=%s RemainingActive=%f RegionsActive=%d" % [
+		cure_eng.state.status, cure_eng.state.global_active, cure_eng.state.regions_active
+	])
+	assert(cure_days <= 32, "Cure 100%% sweep must finish in <= 32 days! Took %d days" % cure_days)
+	print("Fast Cure 100%% Sweep PASSED! Pre-cure Active=%d across %d nations -> Fully cured in %d days!" % [
+		int(pre_cure_active), pre_cure_regions, cure_days
+	])
+
+	# 4. Verify Symptom Combo Unlock (Projectile Vomiting = Coughing + Vomiting)
+	var combo_eng := SimEngine.new(sdata)
+	combo_eng.start_new_campaign({
+		"strain_name": "ComboTest",
+		"archetype_id": "bacteria",
+		"difficulty_id": "standard",
+		"starting_region_id": "gbr",
+		"seed": 999,
+	})
+	combo_eng.state.mp = 100
+	combo_eng.evolve("sy_coughing")
+	combo_eng.evolve("sy_nausea")
+	var disp_before: float = float(combo_eng.state.stats["dispersal"])
+	combo_eng.evolve("sy_vomiting")
+	assert(combo_eng.state.unlocked_combos.has("combo_proj_vomit"), "Coughing + Vomiting must unlock Projectile Vomiting combo!")
+	assert(float(combo_eng.state.stats["dispersal"]) > disp_before + 3.0, "Combo must add Dispersal bonus!")
+	print("Symptom Combo Unlock PASSED! Unlocked: ", combo_eng.state.unlocked_combos)
+
+	# 5. Verify all 3 archetypes run cleanly
 	for arch in ["bacteria", "virus", "fungus"]:
 		var e := SimEngine.new(sdata)
 		e.start_new_campaign({

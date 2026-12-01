@@ -232,6 +232,10 @@ func _run_balance_sweep() -> Dictionary:
 				first_intl_days.append(first_intl)
 			for uid in e.state.owned_upgrades.keys():
 				upgrade_counts[uid] = int(upgrade_counts.get(uid, 0)) + 1
+		var r_done: Dictionary = by_strat[strat]
+		print("  [done] %-18s | Wins: %2d/40 | AvgDay: %5.1f | AvgReach: %5.1f/%d" % [
+			strat, r_done["wins"], float(r_done["avg_days"]) / 40.0, float(r_done["avg_reached"]) / 40.0, sdata.regions.size()
+		])
 
 	# Finalize averages & print clean table
 	print("\n--- STRATEGY & ARCHETYPE BREAKDOWN (240 CAMPAIGNS) ---")
@@ -290,9 +294,10 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 		elif e.can_evolve("ab_hardening_2")["ok"]: e.evolve("ab_hardening_2")
 
 	var queue: Array[String] = []
+	var day: int = st.get_day()
 	match strat:
 		"bacteria_stealth":
-			if reached_r < 0.86 or aff_r < 0.72:
+			if (reached_r < 0.86 or aff_r < 0.72) and day < 340:
 				queue = ["tr_water_1", "tr_air_1", "ab_bac_shell_1", "ab_drug_1", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_cold_2", "ab_bac_shell_2"]
 			else:
 				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_rash", "sy_sweating", "sy_fever", "sy_immune_supp", "sy_coma", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]
@@ -303,7 +308,7 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 		"virus_chaos":
 			if e.can_use_active_ability()["ok"] and st.drift_meter >= 55.0:
 				e.use_active_ability()
-			if reached_r < 0.80:
+			if reached_r < 0.80 and day < 300:
 				queue = ["ab_vir_flux_1", "tr_water_1", "tr_air_1", "ab_drug_1", "ab_vir_flux_2", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_vir_flux_3"]
 			else:
 				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock", "ab_hardening_1", "ab_reshuffle_1"]
@@ -314,14 +319,14 @@ func _bot_act(e: SimEngine, strat: String) -> void:
 				for bad in ["sy_organ_failure", "sy_haem_shock", "sy_necrosis", "sy_internal_haem"]:
 					if st.owned_upgrades.has(bad) and e.can_devolve(bad)["ok"]:
 						e.devolve(bad)
-			if reached_r < 0.82:
+			if reached_r < 0.82 and day < 320:
 				queue = ["tr_water_1", "tr_air_1", "ab_drug_1", "ab_cold_1", "tr_water_2", "tr_air_2", "ab_hardening_1", "tr_bioaerosol", "ab_drug_2", "ab_cold_2"]
 			else:
 				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_insomnia", "sy_paranoia", "sy_seizures", "sy_coma", "ab_reshuffle_1"]
 		"fungus_dormant":
 			if e.can_use_active_ability()["ok"] and reached < tot_n:
 				e.use_active_ability()
-			if reached_r < 0.88 or aff_r < 0.70:
+			if (reached_r < 0.88 or aff_r < 0.70) and day < 360:
 				queue = ["ab_fun_spore_1", "ab_drug_1", "ab_fun_spore_2", "tr_rodent_1", "ab_cold_1", "tr_water_1", "ab_fun_eruption", "ab_drug_2", "tr_air_1", "ab_heat_1", "tr_rodent_2", "tr_water_2", "ab_fun_hardening"]
 			else:
 				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]

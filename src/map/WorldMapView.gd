@@ -12,9 +12,14 @@ signal collectible_clicked(collectible_id: int, screen_pos: Vector2)
 const MAP_ASPECT: float = 2.0
 const MIN_ZOOM: float = 1.0
 const MAX_ZOOM: float = 6.5
+const SPREAD_W: int = 400
+const SPREAD_H: int = 200
+const SPREAD_TOTAL: int = 80000
 
 var sim_data: SimData
 var sim_state: SimState = null
+var _last_bound_state: SimState = null
+var _was_snap_mode: bool = false
 var playback_snapshot: Dictionary = {}
 
 var map_mode: int = 0
@@ -35,19 +40,40 @@ var _drag_start: Vector2 = Vector2.ZERO
 var _drag_last: Vector2 = Vector2.ZERO
 var _time_sec: float = 0.0
 
-# GPU map resources (256x4 RGBAF state texture supports up to 255 real countries!)
+# GPU map resources (256x8 RGBAF summary + 400x200 live spatial cellular contagion grid!)
 var _map_rect: ColorRect
 var _shader_mat: ShaderMaterial
 var _state_img: Image
 var _state_tex: ImageTexture
+var _spread_img: Image
+var _spread_tex: ImageTexture
+var _spread_id_img: Image
+var _spread_id_tex: ImageTexture
 var _hit_img: Image
 var _hit_w: int = 0
 var _hit_h: int = 0
+
+# Live 400x200 weighted spatial cellular contagion buffers
+var _grid_rid: PackedInt32Array
+var _grid_perm: PackedFloat32Array
+var _grid_coast: PackedByteArray
+var _grid_inf: PackedFloat32Array
+var _grid_dead: PackedFloat32Array
+var _grid_cure: PackedFloat32Array
+var _grid_flash: PackedFloat32Array
+var _scratch_local: PackedInt32Array
+var _hot_cells: Dictionary = {}
+var _country_cells: Array = []
+var _country_inf_rank: Array = []
+var _country_cure_rank: Array = []
+var _country_entry_built: PackedInt32Array
+var _country_last_cov: Array[Vector3] = []
 
 # Ephemeral visual FX + ambient live planes & ships
 var _region_flash: Dictionary = {}
 var _shockwaves: Array = []
 var _border_sparks: Array = [] # {from_uv: Vector2, to_uv: Vector2, age: float, duration: float}
+var _case_sparks: Array = []   # {uv: Vector2, age: float, dur: float, is_cure: bool}
 var _pop_particles: Array = [] # {pos: Vector2, vel: Vector2, col: Color, age: float, dur: float}
 var _float_texts: Array = []
 var _ambient_traffic: Array = [] # {from_uv, to_uv, mode, phase, speed, from_id, to_id}
@@ -59,6 +85,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_setup_gpu_map()
 	_load_hit_map()
+	_init_spatial_grid()
 	_init_ambient_traffic()
 	set_process(true)
 
@@ -80,6 +107,17 @@ func _setup_gpu_map() -> void:
 	_state_img.fill(Color(0, 0, 0, 0))
 	_state_tex = ImageTexture.create_from_image(_state_img)
 	_shader_mat.set_shader_parameter("state_tex", _state_tex)
+
+	_spread_img = Image.create(SPREAD_W, SPREAD_H, false, Image.FORMAT_RGBA8)
+	_spread_img.fill(Color(0, 0, 0, 0))
+	_spread_tex = ImageTexture.create_from_image(_spread_img)
+	_shader_mat.set_shader_parameter("spread_grid_tex", _spread_tex)
+
+	_spread_id_img = Image.create(SPREAD_W, SPREAD_H, false, Image.FORMAT_R8)
+	_spread_id_img.fill(Color(0, 0, 0, 1))
+	_spread_id_tex = ImageTexture.create_from_image(_spread_id_img)
+	_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
+
 	_map_rect.material = _shader_mat
 
 
@@ -90,6 +128,287 @@ func _load_hit_map() -> void:
 		if _hit_img != null:
 			_hit_w = _hit_img.get_width()
 			_hit_h = _hit_img.get_height()
+
+
+func _hash_cell_2d(ix: int, iy: int) -> float:
+	var n: int = (ix * 374761393 + iy * 668265263) ^ (ix * 1274126177)
+	n = (n ^ (n >> 13)) * 1274126177
+	return float((n ^ (n >> 16)) & 0x7fff) / 32767.0
+
+
+func _sample_perm_noise(u: float, v: float) -> float:
+	var sx: float = u * 46.0
+	var sy: float = v * 23.0
+	var x0: int = int(floor(sx))
+	var y0: int = int(floor(sy))
+	var fx: float = sx - float(x0)
+	var fy: float = sy - float(y0)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var n00: float = _hash_cell_2d(x0, y0)
+	var n10: float = _hash_cell_2d(x0 + 1, y0)
+	var n01: float = _hash_cell_2d(x0, y0 + 1)
+	var n11: float = _hash_cell_2d(x0 + 1, y0 + 1)
+	var o1: float = lerpf(lerpf(n00, n10, fx), lerpf(n01, n11, fx), fy)
+
+	var sx2: float = u * 112.0 + 17.3
+	var sy2: float = v * 56.0 + 9.1
+	var x2: int = int(floor(sx2))
+	var y2: int = int(floor(sy2))
+	var fx2: float = sx2 - float(x2)
+	var fy2: float = sy2 - float(y2)
+	var m00: float = _hash_cell_2d(x2, y2)
+	var m10: float = _hash_cell_2d(x2 + 1, y2)
+	var m01: float = _hash_cell_2d(x2, y2 + 1)
+	var m11: float = _hash_cell_2d(x2 + 1, y2 + 1)
+	var o2: float = lerpf(lerpf(m00, m10, fx2), lerpf(m01, m11, fx2), fy2)
+
+	# Strong anisotropic ridge contrast produces realistic branching urban/coastal tendrils!
+	var ridge: float = absf(o1 * 2.0 - 1.0)
+	return clampf(0.28 + ridge * 1.18 + o2 * 0.42, 0.26, 1.88)
+
+
+func _init_spatial_grid() -> void:
+	var n_reg: int = sim_data.regions.size()
+	_grid_rid = PackedInt32Array()
+	_grid_rid.resize(SPREAD_TOTAL)
+	_grid_rid.fill(-1)
+
+	_grid_perm = PackedFloat32Array()
+	_grid_perm.resize(SPREAD_TOTAL)
+
+	_grid_coast = PackedByteArray()
+	_grid_coast.resize(SPREAD_TOTAL)
+	_grid_coast.fill(0)
+
+	_grid_inf = PackedFloat32Array()
+	_grid_inf.resize(SPREAD_TOTAL)
+	_grid_dead = PackedFloat32Array()
+	_grid_dead.resize(SPREAD_TOTAL)
+	_grid_cure = PackedFloat32Array()
+	_grid_cure.resize(SPREAD_TOTAL)
+	_grid_flash = PackedFloat32Array()
+	_grid_flash.resize(SPREAD_TOTAL)
+
+	_scratch_local = PackedInt32Array()
+	_scratch_local.resize(SPREAD_TOTAL)
+	_scratch_local.fill(-1)
+
+	_country_cells.clear()
+	_country_inf_rank.clear()
+	_country_cure_rank.clear()
+	_country_last_cov.clear()
+	_country_entry_built = PackedInt32Array()
+	_country_entry_built.resize(n_reg)
+	_country_entry_built.fill(-1)
+
+	var temp_lists: Array = []
+	for _i in range(n_reg):
+		temp_lists.append([])
+		_country_inf_rank.append(PackedFloat32Array())
+		_country_cure_rank.append(PackedFloat32Array())
+		_country_last_cov.append(Vector3(-1.0, -1.0, -1.0))
+
+	if _hit_img != null and _hit_w > 0 and _hit_h > 0:
+		var offsets: Array[Vector2] = [
+			Vector2(0.5, 0.5),
+			Vector2(0.25, 0.25),
+			Vector2(0.75, 0.25),
+			Vector2(0.25, 0.75),
+			Vector2(0.75, 0.75),
+		]
+		for y in range(SPREAD_H):
+			for x in range(SPREAD_W):
+				var cell: int = y * SPREAD_W + x
+				var u_c: float = (float(x) + 0.5) / float(SPREAD_W)
+				var v_c: float = (float(y) + 0.5) / float(SPREAD_H)
+				_grid_perm[cell] = _sample_perm_noise(u_c, v_c)
+
+				var found_rid: int = 0
+				for off in offsets:
+					var px: int = clampi(int(((float(x) + off.x) / float(SPREAD_W)) * float(_hit_w)), 0, _hit_w - 1)
+					var py: int = clampi(int(((float(y) + off.y) / float(SPREAD_H)) * float(_hit_h)), 0, _hit_h - 1)
+					var r_int: int = int(round(_hit_img.get_pixel(px, py).r * 255.0))
+					if r_int > 0 and r_int <= n_reg:
+						found_rid = r_int
+						break
+				if found_rid > 0:
+					var c_idx: int = found_rid - 1
+					_grid_rid[cell] = c_idx
+					(temp_lists[c_idx] as Array).append(cell)
+					_spread_id_img.set_pixel(x, y, Color(float(found_rid) / 255.0, 0.0, 0.0, 1.0))
+
+		# Mark coastal cells (adjacent to ocean -> slightly faster port/coastal diffusion!)
+		for y in range(SPREAD_H):
+			for x in range(SPREAD_W):
+				var cell: int = y * SPREAD_W + x
+				if _grid_rid[cell] < 0: continue
+				var xl: int = (x - 1 + SPREAD_W) % SPREAD_W
+				var xr: int = (x + 1) % SPREAD_W
+				var yu: int = maxi(0, y - 1)
+				var yd: int = mini(SPREAD_H - 1, y + 1)
+				if _grid_rid[y * SPREAD_W + xl] < 0 or _grid_rid[y * SPREAD_W + xr] < 0 or _grid_rid[yu * SPREAD_W + x] < 0 or _grid_rid[yd * SPREAD_W + x] < 0:
+					_grid_coast[cell] = 1
+
+	for i in range(n_reg):
+		_country_cells.append(PackedInt32Array(temp_lists[i]))
+
+	_spread_id_tex.update(_spread_id_img)
+
+
+func _reset_spatial_grid() -> void:
+	_grid_inf.fill(0.0)
+	_grid_dead.fill(0.0)
+	_grid_cure.fill(0.0)
+	_grid_flash.fill(0.0)
+	_hot_cells.clear()
+	_case_sparks.clear()
+	for i in range(_country_last_cov.size()):
+		_country_last_cov[i] = Vector3(-1.0, -1.0, -1.0)
+	_country_entry_built.fill(-1)
+	if _spread_img != null and _spread_tex != null:
+		_spread_img.fill(Color(0, 0, 0, 0))
+		_spread_tex.update(_spread_img)
+
+
+func _build_country_rank(idx: int, seed_uv: Vector2, r_def: Dictionary, is_cure: bool) -> PackedFloat32Array:
+	var cells: PackedInt32Array = _country_cells[idx]
+	var n: int = cells.size()
+	var ranks := PackedFloat32Array()
+	if n == 0:
+		return ranks
+	ranks.resize(n)
+	if n == 1:
+		ranks[0] = 0.0
+		return ranks
+
+	# Populate O(1) cell -> local lookup in reusable scratch buffer
+	var seed_x: float = seed_uv.x * float(SPREAD_W) - 0.5
+	var seed_y: float = seed_uv.y * float(SPREAD_H) - 0.5
+	var start_li: int = 0
+	var best_d2: float = 1e18
+
+	# Gather interior urban hubs so contagion naturally races along city corridors before remote backwaters!
+	var hubs: Array[Vector2] = []
+	for d_arr in r_def.get("districts", []):
+		hubs.append(Vector2(float(d_arr[0]) * float(SPREAD_W) - 0.5, float(d_arr[1]) * float(SPREAD_H) - 0.5))
+
+	var dist := PackedInt32Array()
+	dist.resize(n)
+	dist.fill(9999999)
+
+	for li in range(n):
+		var c: int = cells[li]
+		_scratch_local[c] = li
+		var cx: float = float(c % SPREAD_W)
+		var cy: float = float(c / SPREAD_W)
+		var dx: float = absf(cx - seed_x)
+		if dx > float(SPREAD_W) * 0.5: dx = float(SPREAD_W) - dx
+		var dy: float = cy - seed_y
+		var d2: float = dx * dx + dy * dy
+		if d2 < best_d2:
+			best_d2 = d2
+			start_li = li
+
+	# Fast O(N) Dial's 128-slot ring bucket Dijkstra for organic multi-tendril cellular propagation!
+	const RING_SZ: int = 128
+	const RING_MASK: int = 127
+	var buckets: Array = []
+	buckets.resize(RING_SZ)
+	for b in range(RING_SZ):
+		buckets[b] = []
+
+	dist[start_li] = 0
+	(buckets[0] as Array).append(start_li)
+	var cur_cost: int = 0
+	var visited_count: int = 0
+	var max_cost: int = 1
+
+	var dxs: Array[int] = [-1, 1, 0, 0, -1, 1, -1, 1]
+	var dys: Array[int] = [0, 0, -1, 1, -1, -1, 1, 1]
+	var dws: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.414, 1.414, 1.414, 1.414]
+
+	while visited_count < n:
+		var found_any: bool = false
+		for _step in range(RING_SZ):
+			var b_arr: Array = buckets[cur_cost & RING_MASK]
+			if not b_arr.is_empty():
+				found_any = true
+				break
+			cur_cost += 1
+
+		if not found_any:
+			# Disconnected archipelago/exclave (e.g. Japan islands, Indonesia, Alaska/Hawaii):
+			# Jump across strait to closest unvisited cell with realistic maritime hop delay!
+			var jump_li: int = -1
+			var jump_d2: float = 1e18
+			for li in range(n):
+				if dist[li] < 9999999: continue
+				var c: int = cells[li]
+				var dx: float = absf(float(c % SPREAD_W) - seed_x)
+				if dx > float(SPREAD_W) * 0.5: dx = float(SPREAD_W) - dx
+				var dy: float = float(c / SPREAD_W) - seed_y
+				var d2: float = dx * dx + dy * dy
+				if d2 < jump_d2:
+					jump_d2 = d2
+					jump_li = li
+			if jump_li < 0:
+				break
+			var hop_cost: int = max_cost + 18
+			cur_cost = hop_cost
+			dist[jump_li] = hop_cost
+			(buckets[hop_cost & RING_MASK] as Array).append(jump_li)
+
+		var q: Array = buckets[cur_cost & RING_MASK]
+		while not q.is_empty():
+			var u_li: int = int(q.pop_back())
+			if dist[u_li] != cur_cost:
+				continue
+			visited_count += 1
+			if cur_cost > max_cost:
+				max_cost = cur_cost
+
+			var uc: int = cells[u_li]
+			var ux: int = uc % SPREAD_W
+			var uy: int = uc / SPREAD_W
+
+			for k in range(8):
+				var nx: int = (ux + dxs[k] + SPREAD_W) % SPREAD_W
+				var ny: int = uy + dys[k]
+				if ny < 0 or ny >= SPREAD_H: continue
+				var nc: int = ny * SPREAD_W + nx
+				var v_li: int = _scratch_local[nc]
+				if v_li < 0: continue
+
+				var perm: float = _grid_perm[nc]
+				if is_cure:
+					perm = 2.15 - perm # Distinct reverse-corridor sweep for blue Cure wave!
+				var w_f: float = dws[k] * perm * 6.5
+				if _grid_coast[nc] == 1:
+					w_f *= 0.68 # Coastal shipping & dense shoreline corridors advance faster!
+				for hpt in hubs:
+					if absf(float(nx) - hpt.x) + absf(float(ny) - hpt.y) < 3.5:
+						w_f *= 0.60
+						break
+
+				var step_c: int = clampi(int(round(w_f)), 1, 28)
+				var nd: int = cur_cost + step_c
+				if nd < dist[v_li]:
+					dist[v_li] = nd
+					(buckets[nd & RING_MASK] as Array).append(v_li)
+		cur_cost += 1
+
+	# Normalize ranks into [0.0, 1.0] and cleanly reset scratch buffer!
+	var inv_max: float = 1.0 / maxf(1.0, float(max_cost))
+	for li in range(n):
+		var c: int = cells[li]
+		_scratch_local[c] = -1
+		if li == start_li:
+			ranks[li] = 0.0
+		else:
+			var jitter: float = (_hash_cell_2d(c % SPREAD_W, c / SPREAD_W) - 0.5) * 0.025
+			ranks[li] = clampf(float(dist[li]) * inv_max + jitter, 0.004, 1.0)
+	return ranks
 
 
 func _init_ambient_traffic() -> void:
@@ -131,6 +450,9 @@ func _init_ambient_traffic() -> void:
 func bind_state(state_ref: SimState) -> void:
 	sim_state = state_ref
 	playback_snapshot = {}
+	_last_bound_state = state_ref
+	_was_snap_mode = false
+	_reset_spatial_grid()
 	refresh_gpu_state()
 
 
@@ -220,7 +542,8 @@ func _process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): pan_dir.y -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): pan_dir.y += 1.0
 		if pan_dir != Vector2.ZERO:
-			target_cam_center += pan_dir.normalized() * (0.44 / zoom) * delta
+			var pan_mult: float = clampf(float(GameState.settings.get("camera_pan_speed", 1.0)), 0.4, 2.0)
+			target_cam_center += pan_dir.normalized() * (0.44 * pan_mult / zoom) * delta
 
 	var smooth: float = 1.0 if reduced else clampf(delta * 10.5, 0.0, 1.0)
 	zoom = lerpf(zoom, target_zoom, smooth)
@@ -251,6 +574,29 @@ func _process(delta: float) -> void:
 		bs["age"] = float(bs["age"]) + delta
 		if float(bs["age"]) < float(bs["duration"]): next_sparks.append(bs)
 	_border_sparks = next_sparks
+
+	var next_case_sparks: Array = []
+	for cs in _case_sparks:
+		cs["age"] = float(cs["age"]) + delta
+		if float(cs["age"]) < float(cs["dur"]): next_case_sparks.append(cs)
+	_case_sparks = next_case_sparks
+
+	# Smooth decay of live incandescent cellular frontier flashes (only touches active frontier cells!)
+	if not _hot_cells.is_empty() and _spread_img != null and _spread_tex != null:
+		var decay: float = delta * (1.8 if reduced else 0.72)
+		var to_erase: Array = []
+		for cell_k in _hot_cells.keys():
+			var cell: int = int(cell_k)
+			var fv: float = maxf(0.0, _grid_flash[cell] - decay)
+			_grid_flash[cell] = fv
+			var cx: int = cell % SPREAD_W
+			var cy: int = cell / SPREAD_W
+			_spread_img.set_pixel(cx, cy, Color(_grid_inf[cell], _grid_dead[cell], _grid_cure[cell], fv))
+			if fv <= 0.008:
+				to_erase.append(cell_k)
+		for ek in to_erase:
+			_hot_cells.erase(ek)
+		_spread_tex.update(_spread_img)
 
 	var next_parts: Array = []
 	for pt in _pop_particles:
@@ -425,6 +771,16 @@ func refresh_gpu_state() -> void:
 	var use_snap: bool = not playback_snapshot.is_empty()
 	var snap_regs: Array = playback_snapshot.get("regions", []) if use_snap else []
 
+	var suppress_sparks: bool = use_snap
+	if sim_state != _last_bound_state or use_snap != _was_snap_mode:
+		_last_bound_state = sim_state
+		_was_snap_mode = use_snap
+		_reset_spatial_grid()
+		suppress_sparks = true
+
+	var spread_dirty: bool = false
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+
 	for idx in range(sim_data.regions.size()):
 		var r_def: Dictionary = sim_data.region_by_index[idx]
 		var rid: String = str(r_def["id"])
@@ -464,88 +820,140 @@ func refresh_gpu_state() -> void:
 		elif dead_r > 0.0001:
 			log_act = 0.08
 
-		# Multi-cluster staggered urban outbreak radii (starts razor-tight at Patient Zero = 1 -> blooms into 6 fusing hubs!)
 		var r0: float = 0.0
-		var r1: float = 0.0
-		var r2: float = 0.0
-		var r3: float = 0.0
-		var r4: float = 0.0
-		var r5: float = 0.0
 		if has_cases:
 			if active_abs < 450.0 and dead_r < 0.0001:
 				r0 = clampf(0.045 + (active_abs / 450.0) * 0.075, 0.045, 0.12)
 			else:
 				r0 = clampf(0.11 + pow(affected_r, 0.37) * 1.48, 0.11, 1.62)
-			if affected_r >= 0.00035:
-				r1 = clampf(pow((affected_r - 0.00035) / 0.99965, 0.41) * 1.26, 0.0, 1.26)
-			if affected_r >= 0.0022:
-				r2 = clampf(pow((affected_r - 0.0022) / 0.9978, 0.43) * 1.18, 0.0, 1.18)
-			if affected_r >= 0.012:
-				r3 = clampf(pow((affected_r - 0.012) / 0.988, 0.45) * 1.10, 0.0, 1.10)
-			if affected_r >= 0.048:
-				r4 = clampf(pow((affected_r - 0.048) / 0.952, 0.47) * 1.04, 0.0, 1.04)
-			if affected_r >= 0.13:
-				r5 = clampf(pow((affected_r - 0.13) / 0.87, 0.49) * 1.00, 0.0, 1.00)
 
-		# High-contrast necrotic dead front (proportional to dead% so living red & cured blue stay bright beside charred cores!)
 		var dead_front: float = 0.0
 		if dead_r > 0.002:
 			dead_front = clampf(0.03 + pow(dead_r, 0.78) * 1.28, 0.03, 1.55)
 
-		# Bioluminescent surgical cyan Cure wavefront
 		var cure_front: float = 0.0
 		if rec_r > 0.002:
 			cure_front = clampf(0.06 + pow(rec_r, 0.44) * 1.52, 0.06, 1.62)
 
 		var dot_density: float = 0.0
 		if active_abs >= 0.5:
-			dot_density = clampf(log(1.0 + active_r * 520.0) / log(521.0) * 0.82 + clampf(log(1.0 + active_abs) / 15.0, 0.0, 0.26), 0.14, 1.0)
+			dot_density = clampf(log(1.0 + active_r * 520.0) / log(521.0) * 0.84 + clampf(log(1.0 + active_abs) / 14.5, 0.0, 0.28), 0.16, 1.0)
 
 		var sel_hov: float = 0.0
 		if rid == selected_region_id: sel_hov = 1.0
 		elif rid == hovered_region_id: sel_hov = 0.5
 		var flash: float = float(_region_flash.get(rid, 0.0))
 
-		# Order up to 6 real interior urban outbreak seeds starting from the country's actual entry district!
 		var dists: Array = r_def.get("districts", [])
 		var fallback_c: Array = r_def["uv_center"]
-		var seeds: Array[Vector2] = []
-		if dists.is_empty():
-			for _k in range(6):
-				seeds.append(Vector2(float(fallback_c[0]), float(fallback_c[1])))
-		else:
+		var seed0 := Vector2(float(fallback_c[0]), float(fallback_c[1]))
+		var cap_uv := seed0
+		if not dists.is_empty():
 			var clamped_e: int = clampi(entry_di, 0, dists.size() - 1)
-			seeds.append(Vector2(float(dists[clamped_e][0]), float(dists[clamped_e][1])))
-			for di in range(dists.size()):
-				if di == clamped_e: continue
-				seeds.append(Vector2(float(dists[di][0]), float(dists[di][1])))
-				if seeds.size() >= 6: break
-			while seeds.size() < 6:
-				seeds.append(seeds[seeds.size() - 1])
+			seed0 = Vector2(float(dists[clamped_e][0]), float(dists[clamped_e][1]))
+			cap_uv = Vector2(float(dists[0][0]), float(dists[0][1]))
 
-		# Compute TRUE mainland radius from interior districts (immune to overseas territories like French Guiana!)
-		var main_rad: float = 0.018
-		for k in range(1, seeds.size()):
-			var du: float = absf(seeds[k].x - seeds[0].x)
-			if du > 0.5: du = 1.0 - du
-			var dv: float = seeds[k].y - seeds[0].y
-			var dd: float = sqrt(du * du * 3.6864 + dv * dv)
-			if dd > main_rad and dd < 0.36:
-				main_rad = dd
-		var uv_rad: float = clampf(main_rad * 1.12, 0.014, 0.24)
 		var is_orig: float = 1.0 if (sim_state != null and rid == sim_state.starting_region_id) else 0.0
-		var alive_share: float = active_r / maxf(0.000001, active_r + dead_r) if has_cases else 0.0
 
 		_state_img.set_pixel(idx, 0, Color(active_r, dead_r, rec_r, peak_r))
 		_state_img.set_pixel(idx, 1, Color(resp, sel_hov, flash, r0))
-		_state_img.set_pixel(idx, 2, Color(seeds[0].x, seeds[0].y, uv_rad, dead_front))
+		_state_img.set_pixel(idx, 2, Color(seed0.x, seed0.y, 0.05, dead_front))
 		_state_img.set_pixel(idx, 3, Color(dot_density, cure_front, log_act, is_orig))
-		_state_img.set_pixel(idx, 4, Color(seeds[1].x, seeds[1].y, r1, seeds[2].x))
-		_state_img.set_pixel(idx, 5, Color(seeds[2].y, r2, seeds[3].x, seeds[3].y))
-		_state_img.set_pixel(idx, 6, Color(r3, seeds[4].x, seeds[4].y, r4))
-		_state_img.set_pixel(idx, 7, Color(seeds[5].x, seeds[5].y, r5, alive_share))
+
+		# === LIVE 400x200 WEIGHTED SPATIAL CELLULAR CONTAGION UPDATE ===
+		var inf_cov: float = 0.0
+		if has_cases:
+			if active_abs < 500.0 and dead_r < 0.0001:
+				inf_cov = clampf(0.015 + (active_abs / 500.0) * 0.035, 0.015, 0.05)
+			else:
+				inf_cov = clampf(0.04 + pow(affected_r, 0.44) * 0.96, 0.04, 1.0)
+		var dead_cov: float = 0.0 if dead_r <= 0.001 else clampf(pow(dead_r, 1.15) * 0.96, 0.01, 0.98)
+		var cure_cov: float = 0.0 if rec_r <= 0.002 else clampf(0.05 + pow(rec_r, 0.42) * 0.95, 0.05, 1.0)
+
+		var prev_cov: Vector3 = _country_last_cov[idx]
+		var cov_delta: float = absf(inf_cov - prev_cov.x) + absf(dead_cov - prev_cov.y) + absf(cure_cov - prev_cov.z)
+		if cov_delta > 0.0018 and _spread_img != null:
+			_country_last_cov[idx] = Vector3(inf_cov, dead_cov, cure_cov)
+			var cells: PackedInt32Array = _country_cells[idx]
+			var cn: int = cells.size()
+			if cn > 0:
+				var need_inf: bool = (inf_cov > 0.001 or dead_cov > 0.001)
+				if need_inf and (_country_entry_built[idx] != entry_di or (_country_inf_rank[idx] as PackedFloat32Array).is_empty()):
+					_country_inf_rank[idx] = _build_country_rank(idx, seed0, r_def, false)
+					_country_entry_built[idx] = entry_di
+				if cure_cov > 0.001 and (_country_cure_rank[idx] as PackedFloat32Array).is_empty():
+					_country_cure_rank[idx] = _build_country_rank(idx, cap_uv, r_def, true)
+
+				var inf_ranks: PackedFloat32Array = _country_inf_rank[idx]
+				var cure_ranks: PackedFloat32Array = _country_cure_rank[idx]
+				var has_inf_r: bool = (inf_ranks.size() == cn)
+				var has_cure_r: bool = (cure_ranks.size() == cn)
+				var allow_fx: bool = (not suppress_sparks and not reduced and prev_cov.x >= 0.0)
+				var sparks_added_here: int = 0
+				var tick_salt: int = sim_state.tick if sim_state != null else 0
+
+				for li in range(cn):
+					var cell: int = cells[li]
+					var old_inf: float = _grid_inf[cell]
+					var old_cure: float = _grid_cure[cell]
+					var ir: float = inf_ranks[li] if has_inf_r else 0.0
+					var cr: float = (1.0 - cure_ranks[li]) if has_cure_r else (1.0 - ir)
+
+					var new_inf: float = 0.0
+					if inf_cov > 0.001:
+						new_inf = clampf((inf_cov - ir + 0.12) / 0.22, 0.0, 1.0)
+						if ir <= 0.001:
+							new_inf = maxf(new_inf, 0.24 if active_abs < 500.0 else 0.72)
+
+					var new_dead: float = 0.0
+					if dead_cov > 0.001:
+						new_dead = clampf((dead_cov - ir + 0.08) / 0.17, 0.0, 1.0)
+
+					var new_cure: float = 0.0
+					if cure_cov > 0.001:
+						new_cure = clampf((cure_cov - cr + 0.12) / 0.21, 0.0, 1.0)
+
+					var fv: float = _grid_flash[cell]
+					if allow_fx:
+						var cx: int = cell % SPREAD_W
+						var cy: int = cell / SPREAD_W
+						if old_inf < 0.14 and new_inf >= 0.14 and new_inf < 0.78:
+							fv = 1.0
+							_hot_cells[cell] = true
+							if sparks_added_here < 2 and _case_sparks.size() < 42 and _hash_cell_2d(cx + tick_salt, cy + idx) < 0.08:
+								sparks_added_here += 1
+								_case_sparks.append({
+									"uv": Vector2((float(cx) + 0.5) / float(SPREAD_W), (float(cy) + 0.5) / float(SPREAD_H)),
+									"age": 0.0, "dur": 0.52, "is_cure": false,
+								})
+						elif old_cure < 0.16 and new_cure >= 0.16 and new_cure < 0.78:
+							fv = 1.0
+							_hot_cells[cell] = true
+							if sparks_added_here < 2 and _case_sparks.size() < 42 and _hash_cell_2d(cx + tick_salt, cy + idx * 7) < 0.06:
+								sparks_added_here += 1
+								_case_sparks.append({
+									"uv": Vector2((float(cx) + 0.5) / float(SPREAD_W), (float(cy) + 0.5) / float(SPREAD_H)),
+									"age": 0.0, "dur": 0.55, "is_cure": true,
+								})
+					elif use_snap or prev_cov.x < 0.0:
+						# Subtle crisp frontier highlight right at the active advancing rim on jump/snapshot!
+						if new_inf > 0.12 and new_inf < 0.56 and dead_cov < 0.85 and cure_cov < 0.45:
+							fv = 0.45 * (1.0 - absf(new_inf - 0.34) / 0.24)
+						elif new_cure > 0.14 and new_cure < 0.56:
+							fv = 0.48 * (1.0 - absf(new_cure - 0.35) / 0.24)
+						else:
+							fv = 0.0
+
+					_grid_inf[cell] = new_inf
+					_grid_dead[cell] = new_dead
+					_grid_cure[cell] = new_cure
+					_grid_flash[cell] = fv
+					_spread_img.set_pixel(cell % SPREAD_W, cell / SPREAD_W, Color(new_inf, new_dead, new_cure, fv))
+				spread_dirty = true
 
 	_state_tex.update(_state_img)
+	if spread_dirty and _spread_tex != null:
+		_spread_tex.update(_spread_img)
 
 
 func _draw() -> void:
@@ -559,10 +967,12 @@ func _draw() -> void:
 	if not use_snap and not origin_selection_mode and sim_state != null:
 		_draw_ambient_traffic()
 
-	# 2. High-detail pinpoint outbreak epicenters, hub lockdown markers & border-crossing arcs
+	# 2. High-detail pinpoint outbreak epicenters, live frontier case sparks, hub markers & border arcs
 	if sim_state != null and not use_snap and map_mode == 0:
-		_draw_hub_status_markers()
+		if bool(GameState.settings.get("show_port_badges", true)):
+			_draw_hub_status_markers()
 		_draw_outbreak_epicenters(t)
+		_draw_case_sparks()
 		_draw_border_sparks()
 
 	# 3. Vivid Crimson Infected Airplanes, Red Cargo Ships, Emerald Spores & Cyan Cure Planes!
@@ -611,7 +1021,7 @@ func _draw() -> void:
 		draw_string(f_bold, pos + Vector2(-22, 0), str(ft["text"]), HORIZONTAL_ALIGNMENT_CENTER, 48, 19, col)
 
 	# 9. Floating Hover Country Telemetry Card (shows exact Infected count instantaneously!)
-	if sim_state != null and not use_snap and not origin_selection_mode and hovered_region_id != "" and not _dragging:
+	if bool(GameState.settings.get("show_hover_tooltip", true)) and sim_state != null and not use_snap and not origin_selection_mode and hovered_region_id != "" and not _dragging:
 		_draw_hover_tooltip()
 
 
@@ -663,6 +1073,20 @@ func _draw_hub_status_markers() -> void:
 		draw_circle(pos, r, Color(0.92, 0.18, 0.18, 0.88))
 		draw_line(pos + Vector2(-r * 0.55, -r * 0.55), pos + Vector2(r * 0.55, r * 0.55), Color.WHITE, 1.1, true)
 		draw_line(pos + Vector2(r * 0.55, -r * 0.55), pos + Vector2(-r * 0.55, r * 0.55), Color.WHITE, 1.1, true)
+
+
+func _draw_case_sparks() -> void:
+	for cs in _case_sparks:
+		var p: float = clampf(float(cs["age"]) / maxf(0.01, float(cs["dur"])), 0.0, 1.0)
+		var pos: Vector2 = uv_to_screen(cs["uv"])
+		if pos.x < -10 or pos.x > size.x + 10 or pos.y < -10 or pos.y > size.y + 10:
+			continue
+		var a: float = (1.0 - p) * (1.0 - p)
+		var is_cure: bool = bool(cs["is_cure"])
+		var core_col: Color = Color(0.58, 0.98, 1.0, a * 0.92) if is_cure else Color(1.0, 0.28, 0.22, a * 0.94)
+		var ring_col: Color = Color(0.22, 0.84, 1.0, a * 0.55) if is_cure else Color(1.0, 0.14, 0.16, a * 0.58)
+		draw_arc(pos, lerpf(2.0, 7.5, p), 0.0, TAU, 14, ring_col, 1.1, true)
+		draw_circle(pos, lerpf(2.2, 0.9, p), core_col)
 
 
 func _draw_border_sparks() -> void:

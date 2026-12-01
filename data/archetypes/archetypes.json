@@ -20,8 +20,8 @@
       "base_stats": {
         "starting_mp": 14,
         "dispersal": 11.0,
-        "salience": 3.0,
-        "virulence": 1.0,
+        "salience": 0.0,
+        "virulence": 0.0,
         "resilience": 10.0,
         "plasticity": 4.0,
         "air_affinity": 1.0,
@@ -55,8 +55,8 @@
       "base_stats": {
         "starting_mp": 12,
         "dispersal": 13.5,
-        "salience": 4.5,
-        "virulence": 2.0,
+        "salience": 0.0,
+        "virulence": 0.0,
         "resilience": 7.5,
         "plasticity": 15.0,
         "air_affinity": 1.15,
@@ -90,8 +90,8 @@
       "base_stats": {
         "starting_mp": 15,
         "dispersal": 9.5,
-        "salience": 1.8,
-        "virulence": 1.0,
+        "salience": 0.0,
+        "virulence": 0.0,
         "resilience": 13.0,
         "plasticity": 6.0,
         "air_affinity": 0.48,

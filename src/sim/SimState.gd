@@ -56,6 +56,10 @@ var research_rate_per_day: float = 0.0
 var research_milestones_hit: Array = []
 var research_top_contributors: Array = [] # Array of {region_id, share}
 var research_disruptions: int = 0
+var cure_deploy_ticks: int = 0
+var unlocked_combos: Array = []
+var active_world_event: Dictionary = {} # {id, title, kind, region_id, expire_tick}
+var next_world_event_tick: int = 240
 
 # Global aggregated metrics
 var total_pop: float = 0.0
@@ -149,6 +153,10 @@ func to_dict() -> Dictionary:
 		"research_milestones_hit": research_milestones_hit.duplicate(),
 		"research_top_contributors": research_top_contributors.duplicate(true),
 		"research_disruptions": research_disruptions,
+		"cure_deploy_ticks": cure_deploy_ticks,
+		"unlocked_combos": unlocked_combos.duplicate(),
+		"active_world_event": active_world_event.duplicate(true),
+		"next_world_event_tick": next_world_event_tick,
 		"total_pop": total_pop,
 		"global_unexposed": global_unexposed,
 		"global_active": global_active,
@@ -210,6 +218,10 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.research_milestones_hit = (d.get("research_milestones_hit", []) as Array).duplicate()
 	s.research_top_contributors = (d.get("research_top_contributors", []) as Array).duplicate(true)
 	s.research_disruptions = int(d.get("research_disruptions", 0))
+	s.cure_deploy_ticks = int(d.get("cure_deploy_ticks", 0))
+	s.unlocked_combos = (d.get("unlocked_combos", []) as Array).duplicate()
+	s.active_world_event = (d.get("active_world_event", {}) as Dictionary).duplicate(true)
+	s.next_world_event_tick = int(d.get("next_world_event_tick", 240))
 	s.total_pop = float(d.get("total_pop", 0.0))
 	s.global_unexposed = float(d.get("global_unexposed", 0.0))
 	s.global_active = float(d.get("global_active", 0.0))

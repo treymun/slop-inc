@@ -12,7 +12,7 @@
       "archetype_only": "",
       "icon": "air",
       "desc": "Pathogen travels on microscopic dust particles, increasing infectivity in arid climates and aboard international airplanes.",
-      "effects": { "dispersal": 5.5, "air_affinity": 0.45, "arid_adapt": 0.14, "salience": 0.4 }
+      "effects": { "dispersal": 5.5, "air_affinity": 0.45, "arid_adapt": 0.14 }
     },
     {
       "id": "tr_air_2",
@@ -25,7 +25,7 @@
       "archetype_only": "",
       "icon": "air",
       "desc": "Survives inside pressurized aircraft filtration systems, sharply boosting long-haul flights and dry-zone spread.",
-      "effects": { "dispersal": 8.0, "air_affinity": 0.80, "arid_adapt": 0.20, "salience": 1.0 }
+      "effects": { "dispersal": 8.0, "air_affinity": 0.80, "arid_adapt": 0.20 }
     },
     {
       "id": "tr_water_1",
@@ -38,7 +38,7 @@
       "archetype_only": "",
       "icon": "sea",
       "desc": "Survives outside hosts in fresh and coastal water, accelerating humid spread and maritime ship transmission.",
-      "effects": { "dispersal": 5.5, "sea_affinity": 0.50, "tropical_adapt": 0.16, "salience": 0.4 }
+      "effects": { "dispersal": 5.5, "sea_affinity": 0.50, "tropical_adapt": 0.16 }
     },
     {
       "id": "tr_water_2",
@@ -51,7 +51,7 @@
       "archetype_only": "",
       "icon": "sea",
       "desc": "Resists chemical ballast treatments, allowing reliable ship crossings into isolated islands like Greenland and Madagascar.",
-      "effects": { "dispersal": 8.0, "sea_affinity": 0.88, "tropical_adapt": 0.22, "salience": 1.0 }
+      "effects": { "dispersal": 8.0, "sea_affinity": 0.88, "tropical_adapt": 0.22 }
     },
     {
       "id": "tr_bioaerosol",
@@ -65,7 +65,7 @@
       "archetype_only": "",
       "icon": "bio_wave",
       "desc": "Cell envelope bypasses both air and water filtration simultaneously, massively boosting plane, ship, and humid/arid transmission.",
-      "effects": { "dispersal": 14.0, "air_affinity": 0.65, "sea_affinity": 0.70, "corridor_bypass": 0.22, "salience": 2.2 }
+      "effects": { "dispersal": 14.0, "air_affinity": 0.65, "sea_affinity": 0.70, "corridor_bypass": 0.22 }
     },
     {
       "id": "tr_bird_1",
@@ -78,7 +78,7 @@
       "archetype_only": "",
       "icon": "land",
       "desc": "Avian hosts carry the pathogen rapidly across land frontiers and increase spontaneous mutation chance.",
-      "effects": { "dispersal": 6.0, "land_affinity": 0.58, "plasticity": 3.5, "salience": 0.6 }
+      "effects": { "dispersal": 6.0, "land_affinity": 0.58, "plasticity": 3.5 }
     },
     {
       "id": "tr_bird_2",
@@ -91,7 +91,7 @@
       "archetype_only": "",
       "icon": "land",
       "desc": "Migratory flocks bypass closed land borders and drive aggressive continental expansion.",
-      "effects": { "dispersal": 9.0, "land_affinity": 0.90, "corridor_bypass": 0.18, "plasticity": 5.0, "salience": 1.4 }
+      "effects": { "dispersal": 9.0, "land_affinity": 0.90, "corridor_bypass": 0.18, "plasticity": 5.0 }
     },
     {
       "id": "tr_livestock_1",
@@ -104,7 +104,7 @@
       "archetype_only": "",
       "icon": "livestock",
       "desc": "Domesticated herds accelerate spread across rural nations and boost mutation flux.",
-      "effects": { "dispersal": 5.5, "rural_bonus": 0.40, "plasticity": 2.5, "salience": 0.4 }
+      "effects": { "dispersal": 5.5, "rural_bonus": 0.40, "plasticity": 2.5 }
     },
     {
       "id": "tr_livestock_2",
@@ -117,7 +117,7 @@
       "archetype_only": "",
       "icon": "livestock",
       "desc": "Agricultural supply lines saturate rural interiors and amplify cross-border overland spread.",
-      "effects": { "dispersal": 8.0, "rural_bonus": 0.55, "land_affinity": 0.35, "plasticity": 4.0, "salience": 1.0 }
+      "effects": { "dispersal": 8.0, "rural_bonus": 0.55, "land_affinity": 0.35, "plasticity": 4.0 }
     },
     {
       "id": "tr_rodent_1",
@@ -130,7 +130,7 @@
       "archetype_only": "",
       "icon": "urban",
       "desc": "Common urban carriers rapidly accelerate spread inside dense metropolitan populations.",
-      "effects": { "dispersal": 6.5, "urban_bonus": 0.42, "plasticity": 2.0, "salience": 0.6 }
+      "effects": { "dispersal": 6.5, "urban_bonus": 0.42, "plasticity": 2.0 }
     },
     {
       "id": "tr_rodent_2",
@@ -143,7 +143,7 @@
       "archetype_only": "",
       "icon": "urban",
       "desc": "Dense megacity reservoirs boost Mutagen drops and explode infection speed in populous countries.",
-      "effects": { "dispersal": 9.5, "urban_bonus": 0.62, "mp_bonus_mult": 0.16, "plasticity": 3.5, "salience": 1.4 }
+      "effects": { "dispersal": 9.5, "urban_bonus": 0.62, "mp_bonus_mult": 0.16, "plasticity": 3.5 }
     },
     {
       "id": "tr_zoonosis",
@@ -157,7 +157,7 @@
       "archetype_only": "",
       "icon": "dna",
       "desc": "Cross-species adaptation breaches land quarantines and establishes resilient wild reservoirs worldwide.",
-      "effects": { "dispersal": 13.0, "land_affinity": 0.75, "corridor_bypass": 0.22, "resilience": 6.0, "plasticity": 7.0, "salience": 2.4 }
+      "effects": { "dispersal": 13.0, "land_affinity": 0.75, "corridor_bypass": 0.22, "resilience": 6.0, "plasticity": 7.0 }
     },
     {
       "id": "tr_insect_1",
@@ -170,7 +170,7 @@
       "archetype_only": "",
       "icon": "insect",
       "desc": "Insects accelerate infection dramatically in hot and tropical countries while nudging mutation rates.",
-      "effects": { "dispersal": 6.0, "tropical_adapt": 0.28, "arid_adapt": 0.18, "plasticity": 3.0, "salience": 0.5 }
+      "effects": { "dispersal": 6.0, "tropical_adapt": 0.28, "arid_adapt": 0.18, "plasticity": 3.0 }
     },
     {
       "id": "tr_insect_2",
@@ -183,7 +183,7 @@
       "archetype_only": "",
       "icon": "insect",
       "desc": "Swarming vector populations saturate equatorial regions and resist local containment.",
-      "effects": { "dispersal": 9.0, "tropical_adapt": 0.36, "arid_adapt": 0.24, "plasticity": 4.5, "salience": 1.3 }
+      "effects": { "dispersal": 9.0, "tropical_adapt": 0.36, "arid_adapt": 0.24, "plasticity": 4.5 }
     },
     {
       "id": "tr_blood_1",
@@ -196,7 +196,7 @@
       "archetype_only": "",
       "icon": "blood",
       "desc": "Direct fluid contact accelerates spread in lower-infrastructure nations and raises mutation chance.",
-      "effects": { "dispersal": 5.5, "rural_bonus": 0.30, "plasticity": 3.5, "salience": 0.7 }
+      "effects": { "dispersal": 5.5, "rural_bonus": 0.30, "plasticity": 3.5 }
     },
     {
       "id": "tr_blood_2",
@@ -209,7 +209,7 @@
       "archetype_only": "",
       "icon": "blood",
       "desc": "Heightened persistence makes contact spread harder to suppress and drives genetic drift.",
-      "effects": { "dispersal": 8.0, "resilience": 5.0, "recovery_dampen": 0.12, "plasticity": 5.0, "salience": 1.5 }
+      "effects": { "dispersal": 8.0, "resilience": 5.0, "recovery_dampen": 0.12, "plasticity": 5.0 }
     },
     {
       "id": "tr_hematophagy",
@@ -223,7 +223,7 @@
       "archetype_only": "",
       "icon": "blood",
       "desc": "Synergistic blood-vector mutation supercharges infectivity across developing and tropical nations.",
-      "effects": { "dispersal": 14.0, "tropical_adapt": 0.32, "recovery_dampen": 0.15, "plasticity": 7.0, "salience": 2.4 }
+      "effects": { "dispersal": 14.0, "tropical_adapt": 0.32, "recovery_dampen": 0.15, "plasticity": 7.0 }
     },
 
     {
