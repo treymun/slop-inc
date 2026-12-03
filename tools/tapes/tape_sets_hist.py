@@ -25,6 +25,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+import hist_people as HP
 import tape_lib as _TL
 from tape_lib import FLICKER, ball, box, cyl, light, mat, quad, slab, world
 
@@ -843,196 +844,10 @@ def smoke_plume(name, base, radius, height, m, rot_z=0.0):
     return ob
 
 
-# ================================================================================================ cheap crowd figures
-SHIRTS = [(0.55, 0.08, 0.07), (0.1, 0.18, 0.42), (0.75, 0.72, 0.66), (0.15, 0.15, 0.16), (0.42, 0.45, 0.2),
-          (0.6, 0.38, 0.12), (0.3, 0.12, 0.35), (0.12, 0.35, 0.38), (0.8, 0.6, 0.15), (0.45, 0.45, 0.48)]
-PANTS = [(0.1, 0.12, 0.2), (0.08, 0.08, 0.09), (0.3, 0.27, 0.22), (0.18, 0.22, 0.35), (0.42, 0.36, 0.26)]
-SKINS = [(0.78, 0.56, 0.42), (0.55, 0.36, 0.24), (0.36, 0.22, 0.14), (0.86, 0.66, 0.52), (0.66, 0.46, 0.32)]
-HAIRS = [(0.06, 0.04, 0.03), (0.2, 0.12, 0.06), (0.35, 0.25, 0.12), (0.5, 0.48, 0.45), (0.1, 0.07, 0.05)]
-
-
-def _box_verts(c, s, rot=None):
-    """8 verts + 6 quads of an axis box (size s, centre c), optionally rotated by a 3x3 about c."""
-    hx, hy, hz = s[0] / 2, s[1] / 2, s[2] / 2
-    vs = [Vector((x, y, z)) for x in (-hx, hx) for y in (-hy, hy) for z in (-hz, hz)]
-    if rot is not None:
-        vs = [rot @ v for v in vs]
-    vs = [Vector(c) + v for v in vs]
-    fs = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-    return vs, fs
-
-
-def _round_verts(c, s, rot=None, ends=0.5, seg=8):
-    """A rounded stand-in for _box_verts: an elliptic prism of the box's size with chamfered, domed ends (ends = how
-    much of it is dome: 1 = nearly an ellipsoid). Far less blocky at a glance."""
-    hx, hy, hz = s[0] / 2, s[1] / 2, s[2] / 2
-    b = min(hz, max(hx, hy) * 1.2) * ends
-    rings = [(-hz, 0.35), (-hz + b * 0.3, 0.75), (-hz + b, 1.0), (hz - b, 1.0), (hz - b * 0.3, 0.75), (hz, 0.35)]
-    vs = []
-    for z, sc in rings:
-        for j in range(seg):
-            th = 2 * math.pi * (j + 0.5) / seg
-            vs.append(Vector((hx * sc * math.cos(th) * 1.08, hy * sc * math.sin(th) * 1.08, z)))
-    vs += [Vector((0, 0, -hz)), Vector((0, 0, hz))]
-    fs = []
-    for i in range(len(rings) - 1):
-        for j in range(seg):
-            a, b_ = i * seg + j, i * seg + (j + 1) % seg
-            fs.append((a, b_, b_ + seg, a + seg))
-    bot, top = len(rings) * seg, len(rings) * seg + 1
-    for j in range(seg):
-        fs.append((bot, (j + 1) % seg, j))
-        fs.append((top, (len(rings) - 1) * seg + j, (len(rings) - 1) * seg + (j + 1) % seg))
-    if rot is not None:
-        vs = [rot @ v for v in vs]
-    return [Vector(c) + v for v in vs], fs
-
-
-def figure_parts(h=1.72, arms="down", sit=False, seed=0, girth=1.0, look_up=0.0, face=None, round_=False):
-    """Low-poly person (feet at the origin, facing -Y): list of (verts, faces, part) with part in
-    shirt / pants / skin / hair (/ face). arms: down | up | one_up | phone | point | hips | clap.
-    face: None | "mask" (a pale surgical mask) | "glasses" (dark eclipse viewers). round_: rounded limbs, torso
-    and head instead of boxes."""
-    r = random.Random(seed)
-    k = h / 1.72
-    parts = []
-
-    def add(c, s, part, rot=None):
-        if round_:
-            small = max(s) < 0.3 * k
-            ends = 1.0 if part in ("hair",) or (part == "skin" and small) else (0.3 if part == "face" else 0.55)
-            vs, fs = _round_verts(c, s, rot, ends=ends, seg=8 if not small else 6)
-        else:
-            vs, fs = _box_verts(c, s, rot)
-        parts.append((vs, fs, part))
-    leg_h = 0.82 * k
-    hip_z = leg_h if not sit else 0.45 * k
-    if not sit:
-        for sx in (-1, 1):
-            add((sx * 0.09 * k * girth, 0, leg_h / 2), (0.13 * k * girth, 0.15 * k, leg_h), "pants")
-    else:
-        for sx in (-1, 1):
-            add((sx * 0.09 * k, -0.22 * k, hip_z), (0.13 * k, 0.45 * k, 0.14 * k), "pants")
-            add((sx * 0.09 * k, -0.42 * k, hip_z / 2), (0.12 * k, 0.13 * k, hip_z), "pants")
-    tz0 = hip_z
-    tz1 = hip_z + 0.62 * k
-    add((0, 0, (tz0 + tz1) / 2), (0.38 * k * girth, 0.22 * k * girth, tz1 - tz0), "shirt")
-    add((0, 0, tz1 + 0.04 * k), (0.1 * k, 0.1 * k, 0.08 * k), "skin")
-    hz = tz1 + 0.17 * k
-    hr = Matrix.Rotation(math.radians(-look_up), 3, "X")
-    add((0, 0, hz), (0.19 * k, 0.21 * k, 0.24 * k), "skin", hr)
-    add((0, 0.02 * k, hz + 0.08 * k), (0.21 * k, 0.22 * k, 0.11 * k), "hair", hr)
-    if face:
-        off = Vector((0, -0.11 * k, -0.055 * k)) if face == "mask" else Vector((0, -0.11 * k, 0.03 * k))
-        sz = (0.17 * k, 0.03 * k, 0.1 * k) if face == "mask" else (0.2 * k, 0.03 * k, 0.05 * k)
-        add(tuple(Vector((0, 0, hz)) + hr @ off), sz, "face", hr)
-    sh_z = tz1 - 0.05 * k
-    al = 0.62 * k
-
-    def arm(sx, ang_fwd, ang_side, length=al):
-        # arm hanging from the shoulder, rotated forward (about X) and out (about Y)
-        rot = Matrix.Rotation(math.radians(ang_side * sx), 3, "Y") @ Matrix.Rotation(math.radians(-ang_fwd), 3, "X")
-        top = Vector((sx * 0.24 * k * girth, 0, sh_z))
-        mid = top + rot @ Vector((0, 0, -length / 2))
-        add(tuple(mid), (0.1 * k, 0.1 * k, length), "shirt", rot)
-        hand = top + rot @ Vector((0, 0, -length - 0.04 * k))
-        add(tuple(hand), (0.08 * k, 0.08 * k, 0.09 * k), "skin", rot)
-    if arms == "down":
-        arm(-1, r.uniform(-5, 8), 6)
-        arm(1, r.uniform(-5, 8), 6)
-    elif arms == "up":
-        arm(-1, r.uniform(150, 175), r.uniform(10, 30))
-        arm(1, r.uniform(150, 175), r.uniform(10, 30))
-    elif arms == "one_up":
-        arm(-1, r.uniform(-5, 8), 6)
-        arm(1, r.uniform(150, 175), r.uniform(5, 25))
-    elif arms == "phone":
-        arm(-1, r.uniform(-5, 8), 6)
-        arm(1, r.uniform(115, 140), 8)
-    elif arms == "point":
-        arm(-1, r.uniform(-5, 8), 6)
-        arm(1, r.uniform(120, 135), -10)
-    elif arms == "clap":
-        arm(-1, 75, -25)
-        arm(1, 75, -25)
-    elif arms == "hips":
-        arm(-1, 10, 35)
-        arm(1, 10, 35)
-    return parts
-
-
-def crowd_mesh(name, people, mats=None, groups=4, bob=None, round_=False):
-    """Merge many figure_parts people into one mesh. people: [{"pos", "yaw", "h", "arms", "seed", "sit", "shirt",
-    "look"}]. Materials per part (shirt colours vary per person through a per-vertex colour attribute). bob: {"amp",
-    "hz", "keys": [[f, k]]} = shape keys moving groups of people up and down out of step (jumping, bouncing)."""
-    verts, faces, colattr, grp = [], [], [], []
-    for i, p in enumerate(people):
-        r = random.Random(p.get("seed", i))
-        shirt = p.get("shirt") or r.choice(SHIRTS)
-        cols = {"shirt": shirt, "pants": p.get("pants") or r.choice(PANTS), "skin": p.get("skin") or r.choice(SKINS),
-                "hair": p.get("hair") or r.choice(HAIRS),
-                "face": (0.6, 0.72, 0.85) if p.get("face") == "mask" else (0.015, 0.015, 0.015)}
-        rot = Matrix.Rotation(math.radians(p.get("yaw", 0.0)), 3, "Z")
-        base = Vector(p["pos"])
-        g = p.get("group", i % groups)
-        for vs, fs, part in figure_parts(p.get("h", r.uniform(1.6, 1.85)), p.get("arms", "down"), p.get("sit", False),
-                                         p.get("seed", i), p.get("girth", r.uniform(0.92, 1.12)), p.get("look", 0.0),
-                                         p.get("face"), round_=round_ or p.get("round", False)):
-            o = len(verts)
-            for v in vs:
-                verts.append(base + rot @ v)
-                c = cols[part]
-                colattr.append((c[0], c[1], c[2], 1.0))
-                grp.append(g)
-            faces.extend(tuple(o + x for x in f) for f in fs)
-    me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(v) for v in verts], [], faces)
-    me.update()
-    if round_:
-        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    a = me.color_attributes.new("pcol", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.array(colattr, np.float32).ravel())
-    ob = bpy.data.objects.new(name, me)
-    _TL.col().objects.link(ob)
-    m = mats or crowd_mat(f"{name}_m")
-    me.materials.append(m)
-    if bob:
-        grp = np.array(grp)
-        ob.shape_key_add(name="Basis")
-        amp = bob.get("amp", 0.1)
-        for gi in range(groups):
-            sk = ob.shape_key_add(name=f"up{gi}")
-            co = np.array(verts, np.float64)
-            co[grp == gi, 2] += amp
-            sk.data.foreach_set("co", co.astype(np.float32).ravel())
-        hz = bob.get("hz", 2.0)
-        for f in range(0, _frames() + 2):
-            k = keyed(bob.get("keys"), f, 1.0)
-            for gi in range(groups):
-                ph = gi / groups * 2 * math.pi + gi * 1.3
-                v = max(0.0, math.sin(f / 30.0 * hz * 2 * math.pi + ph)) * k
-                kb = ob.data.shape_keys.key_blocks[f"up{gi}"]
-                kb.value = v
-                kb.keyframe_insert("value", frame=f)
-    return ob
-
-
-def crowd_mat(name, rough=0.8, emit=0.0):
-    m, nt, out = node_mat(name)
-    at = nt.nodes.new("ShaderNodeAttribute")
-    at.attribute_name = "pcol"
-    bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    nt.links.new(at.outputs["Color"], bs.inputs["Base Color"])
-    bs.inputs["Roughness"].default_value = rough
-    if emit:
-        nt.links.new(at.outputs["Color"], bs.inputs["Emission Color"])
-        bs.inputs["Emission Strength"].default_value = emit
-    nt.links.new(bs.outputs[0], out.inputs["Surface"])
-    return m
-
-
+# ================================================================================================ crowd positions
 def scatter_people(n, x_rng, y_rng, z=0.0, yaw=180.0, yaw_j=25.0, arms=None, seed=0, min_d=0.55, look=0.0, extra=None):
-    """Random non-overlapping crowd positions in a box. arms: list of (weight, kind)."""
+    """Random non-overlapping crowd positions in a box (the spots rigged people are cloned to). arms: list of
+    (weight, kind)."""
     r = random.Random(seed)
     pts = []
     tries = 0
@@ -1132,18 +947,8 @@ def bone_world(arm, bone, f=1):
 
 
 def phone_in_hand(arm, tag, screen_col=(0.9, 0.55, 0.3), strength=2.5, hand="RightHand", face_to=None, f=1, off=0.06):
-    """A smartphone held in the hand, screen toward face_to (a point; default: toward the person's head), glowing."""
-    hm = bone_world(arm, hand, f)
-    p = hm.translation + (hm.to_3x3() @ Vector((0, off, 0)))
-    head = bone_world(arm, "Head", f).translation if face_to is None else Vector(face_to)
-    fwd = (head - p).normalized()
-    rot = fwd.to_track_quat("Y", "Z").to_matrix().to_4x4()
-    body = box(f"phone_{tag}", (0.075, 0.009, 0.15), (0, 0, 0), mat("phone_case", (0.03, 0.03, 0.035), rough=0.4))
-    scr = quad(f"phone_scr_{tag}", 0.066, 0.135, (0, 0.0055, 0), emit_mat(f"phone_scr_{tag}", screen_col, strength),
-               rot=(-90, 0, 0))
-    scr.parent = body
-    bone_prop(arm, hand, body, Matrix.Translation(p) @ rot)
-    return body
+    """A smartphone held in the palm (not at the wrist), its lit screen toward the person's eyes (hist_people.phone)."""
+    return HP.phone(arm, tag, f, hand=hand, screen=screen_col, strength=strength)
 
 
 def head_prop(arm, tag, kind="glasses", f=1):
@@ -1446,16 +1251,25 @@ def set_notredame(o):
     slab("nd_bridge_rail_e", bx0 + 5.4, bx0 + 6, -205, -40, 0.0, 1.0, br)
     for k in range(3):
         cyl("nd_arch_pier", 2.0, 7.5, (bx0, -170 + k * 45, -4.0), br, seg=6)
-    # the far-bank crowd along the island wall and on the bridge (silhouettes, some phones lit)
-    ppl = scatter_people(70, (bx0 - 5, bx0 + 5), (-200, -45), z=0.0, yaw=60, yaw_j=40,
-                         arms=[(6, "down"), (3, "phone"), (1, "point")], seed=3, min_d=0.6, look=10)
-    crowd_mesh("nd_bridge_crowd", ppl)
-    # near crowd along the parapet beyond the rigged people
+    # the crowd along the parapet in front of the camera (rigged people, cloned in post), all facing the fire: a front
+    # row leaning on the parapet, a looser second row, only where the camera can see them
     cx = o.get("cx", 150.0)
-    near = scatter_people(o.get("n_near", 40), (cx - 70, cx + 40), (-213.5, -207.8), z=0.0, yaw=-35, yaw_j=30,
-                          arms=[(6, "down"), (4, "phone"), (1, "one_up")], seed=5, min_d=0.62, look=12)
-    near = [p for p in near if not (cx - 6 < p["pos"][0] < cx + 5 and p["pos"][1] < -208.6)]
-    crowd_mesh("nd_near_crowd", near)
+    cam_p = Vector((cx + 0.4, -214.4))
+    fwd = Vector((-0.553, 0.833))
+    rs = random.Random(5)
+    spots = []
+    for row, (y0, y1, n) in enumerate(((-207.75, -207.6, 13), (-210.6, -208.6, 12))):
+        for k in range(n):
+            x = cx - 19.0 + (k + rs.uniform(-0.3, 0.3)) * (20.0 / n)
+            y = rs.uniform(y0, y1)
+            d = Vector((x, y)) - cam_p
+            fd = d.dot(fwd)
+            lat = d.x * fwd.y - d.y * fwd.x
+            if fd < 3.0 or abs(lat) > 0.68 * fd:
+                continue
+            yaw = math.degrees(math.atan2(2.0 - x, -(0.0 - y))) + rs.uniform(-10, 10)
+            spots.append({"pos": (x, y), "yaw": yaw, "kind": "stand"})
+    o["_spots"] = spots
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 3000.0, 0.1)
@@ -1466,12 +1280,30 @@ def set_notredame(o):
         embers_post("nd_burst", frames_, cm, ((-5, 5), (-5, 5), (40, 50)), n=160, size=0.5, color=(1.0, 0.55, 0.2),
                     strength=5.0, seed=9, burst=(fall + 16, (1.5, 0, 42), 26.0))
         # phones in the rigged crowd's hands glow with the fire on their screens
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:4]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:4]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", f=o.get("phone_f", 40))
+        G = {
+            "film": [{"kind": "film", "lift_keys": [[1, 0.02], [fall, 0.04], [fall + 30, 0.1]], "keys": [[1, 1.0]]}],
+            "film2": [{"kind": "film", "hand": "both", "seed": 2, "lift_keys": [[1, 0.06], [150, 0.1]],
+                       "keys": [[1, 1.0]]}],
+            "cover": [{"kind": "cover", "keys": [[1, 0.0], [fall + 6, 0.0], [fall + 14, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (-0.6, 1.0, 0.25)], [150, (-0.6, 1.0, 0.3)]],
+                       "keys": [[1, 0.0], [20, 0.0], [32, 1.0], [fall + 4, 1.0], [fall + 10, 0.0]]},
+                      {"kind": "cover", "keys": [[1, 0.0], [fall + 8, 0.0], [fall + 16, 1.0]]}],
+            # the hand-placed people by the camera (never cloned): a hand to the mouth as the spire goes, arms easy
+            "o0": [{"kind": "cover", "hand": "R", "keys": [[1, 0.0], [fall - 16, 0.0], [fall + 4, 1.0]]}],
+            "o1": [],
+            "o2": [{"kind": "relax", "hand": "L", "base": True, "keys": [[1, 1.0]]}],
+        }
+        P = {"film": [("phone", {"f": 40, "screen": (0.9, 0.55, 0.3)})],
+             "film2": [("phone", {"f": 40, "landscape": True, "screen": (0.9, 0.55, 0.3)})]}
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"film": 3, "film2": 2, "cover": 1.5, "point": 1.0, "o0": 0.0,
+                                                       "o1": 0.0, "o2": 0.0},
+                  seed=31, shift=(-12, 12))
     return {"floor": 0.0, "post": post}
 
 
@@ -1628,11 +1460,14 @@ def set_harbour(o):
     for i in range(120):
         r = random.Random(500 + i)
         box(f"hb_shorelight{i}", (3, 1, 1.5), (r.uniform(-2800, 2800), 2400 + r.uniform(-10, 10), wz + 1.5), sl)
-    # the crowd at the rail
-    ppl = scatter_people(o.get("n_crowd", 60), (-26, 30), (-6.0, -0.2), z=0.0, yaw=180, yaw_j=25,
-                         arms=[(6, "down"), (4, "phone"), (2, "one_up"), (1, "up")], seed=7, min_d=0.6, look=-18)
-    ppl = [p for p in ppl if not (-2.2 < p["pos"][0] < 2.6 and p["pos"][1] < -1.0)]
-    crowd_mesh("hb_crowd", ppl, bob={"amp": 0.05, "hz": 1.3, "keys": [[0, 0.4], [frames, 1.0]]})
+    # the crowd at the rail and out along the pier (rigged people, cloned in post), all turned to the show; only
+    # where the lens can see them (the camera looks up over the rail, 24 mm)
+    spots = []
+    ppl = scatter_people(o.get("n_crowd", 60), (-26, 30), (-6.0, -0.2), z=0.0, yaw=180, yaw_j=25, seed=7, min_d=0.6)
+    for p in ppl:
+        x, y = p["pos"][0], p["pos"][1]
+        if y > -3.0 and abs(x - 0.3) < 0.8 * (y + 3.5) + 0.8 and not (-2.2 < x < 2.6 and y < -1.0):
+            spots.append({"pos": (x, y), "yaw": p["yaw"], "kind": "stand"})
     # a pier running out to the left, lined with people (silhouettes against the bright water)
     pa, pb = Vector((-4.0, 1.0, 0)), Vector((-46.0, 120.0, 0))
     dvec = (pb - pa)
@@ -1644,22 +1479,20 @@ def set_harbour(o):
         off = Vector((-dvec.y, dvec.x, 0)).normalized() * 3.4 * side
         rr = box("hb_pier_rail", (dvec.length, 0.1, 0.08), (pc.x + off.x, pc.y + off.y, 1.1), rail)
         rr.rotation_euler = (0, 0, math.radians(ang))
-    pier_ppl = []
     rp = random.Random(41)
+    taken = []
     for i in range(o.get("n_pier", 120)):
         u = rp.uniform(0.03, 1.0)
         side = rp.choice((-1, 1)) if rp.random() < 0.8 else 0
         q = pa + dvec * u + Vector((-dvec.y, dvec.x, 0)).normalized() * (2.6 * side + rp.uniform(-0.6, 0.6))
-        pier_ppl.append({"pos": (q.x, q.y, 0.0), "yaw": ang - 90 + 180 * (side < 0) + rp.uniform(-40, 40) + 90,
-                         "arms": rp.choice(["down", "down", "phone", "one_up", "up"]), "seed": 900 + i,
-                         "look": -15})
-    crowd_mesh("hb_pier_crowd", pier_ppl, bob={"amp": 0.06, "hz": 1.6, "keys": [[0, 0.5], [frames, 1.0]]})
-    # phone screens in the pier crowd
-    ps = emit_mat("hb_phone_scr", (0.75, 0.8, 1.0), 2.5)
-    for i, pp in enumerate(pier_ppl):
-        if pp["arms"] == "phone":
-            x_, y_, _ = pp["pos"]
-            box(f"hb_pphone{i}", (0.08, 0.08, 0.14), (x_, y_, 1.85), ps)
+        yaw = math.degrees(math.atan2(0.0 - q.x, -(320.0 - q.y))) + rp.uniform(-30, 30)
+        if u > 0.6 and rp.random() < 0.5:       # thinner far out, where they are specks anyway
+            continue
+        if any((q - t).length < 0.7 for t in taken):
+            continue
+        taken.append(q)
+        spots.append({"pos": (q.x, q.y, 0.0), "yaw": yaw, "kind": "stand"})
+    o["_spots"] = spots
     # fireworks: a schedule of shells from barges in the harbour
     sched = o.get("shells") or [
         [8, (-60, 300, 150), "gold", "peony", 70], [22, (40, 330, 175), "red", "peony", 80],
@@ -1690,12 +1523,27 @@ def set_harbour(o):
         face_camera(cam)
         cm = cam_mats(cam, frames_)
         fireworks_post("hb_fw", shells, frames_, cm, width=o.get("fw_w", 2.2), reflect=wz)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:4]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:4]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.7, 0.75, 0.95), strength=2.0, f=o.get("phone_f", 40))
+        G = {
+            "film": [{"kind": "film", "lift_keys": [[1, 0.08], [150, 0.14]], "keys": [[1, 1.0]]}],
+            "film2": [{"kind": "film", "hand": "both", "seed": 2, "lift_keys": [[1, 0.12], [150, 0.16]], "keys": [[1, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (0.1, 1.0, 0.6)], [150, (-0.1, 1.0, 0.8)]],
+                       "keys": [[1, 0.0], [30, 0.0], [38, 1.0], [70, 1.0], [78, 0.0]]}],
+            "cheer": [{"kind": "up", "hz": 1.6, "keys": [[1, 0.0], [62, 0.0], [70, 1.0], [96, 1.0], [104, 0.0]]},
+                      {"kind": "clap", "hz": 2.6, "keys": [[1, 0.0], [100, 0.0], [106, 1.0]]}],
+            "o1": [{"kind": "relax", "hand": "L", "base": True, "keys": [[1, 1.0]]}],
+            "o2": [],
+            "o3": [],
+        }
+        P = {"film": [("phone", {"f": 40, "screen": (0.7, 0.75, 0.95), "strength": 2.0})],
+             "film2": [("phone", {"f": 40, "landscape": True, "screen": (0.7, 0.75, 0.95), "strength": 2.0})]}
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"film": 3, "film2": 2, "point": 1.0, "cheer": 1.5, "o1": 0.0,
+                                                       "o2": 0.0, "o3": 0.0}, seed=250, shift=(-15, 15))
     return {"floor": 0.0, "post": post}
 
 
@@ -1955,13 +1803,6 @@ def flare(tag, loc, f_on, col=(1.0, 0.18, 0.1), smoke_col=(0.95, 0.35, 0.3), smo
     return bl
 
 
-def player(tag, team_cols, h=1.8, seed=0, yaw=0.0):
-    """One low-poly footballer (a cheap crowd figure) as its own object, to be keyed across the pitch."""
-    shirt, shorts = team_cols
-    return crowd_mesh(tag, [{"pos": (0, 0, 0), "yaw": yaw, "arms": "down", "shirt": shirt, "pants": shorts, "h": h,
-                             "seed": seed, "girth": 1.0}], mats=crowd_mat("pl_mat", rough=0.7))
-
-
 def set_kickoff(o):
     """11 June 2026, Mexico City, 1 PM: the opening match kicks off in a packed, sunlit concrete bowl. The camera is in
     the lower tier, zoomed on the centre circle; at the whistle the ball goes back, the crowd erupts, flares and
@@ -2026,17 +1867,20 @@ def set_kickoff(o):
         x, y = keyed([[k, v[0]] for k, v in bx_keys], f, 0.0, smooth=True), keyed([[k, v[1]] for k, v in bx_keys], f, 0.0)
         ball_ob.location = (x, y, 0.22)
         ball_ob.keyframe_insert("location", frame=f)
+    # the players and the referee are rigged people (cloned in post from one hidden source, painted in their kits):
+    # still on their marks until the whistle, then running off at their own pace, facing where they go
     allp = [(0, p) for p in home] + [(1, p) for p in away] + [(2, (0.0, -14.0))]
+    players = []
     for i, (team, (x0, y0)) in enumerate(allp):
-        cols = kits[team] if team < 2 else ((0.05, 0.05, 0.05), (0.05, 0.05, 0.05))
-        ob = player(f"ko_pl{i}", cols, seed=300 + i, yaw=90.0 if team == 0 else -90.0 if team == 1 else 0.0)
         r = random.Random(700 + i)
         gk = (x0, y0) in ((-50, 0), (50, 0))
         v = (0.4 if gk else r.uniform(2.0, 4.2)) if team == 0 else (-(0.4 if gk else r.uniform(1.2, 3.0)) if team == 1
                                                                      else r.uniform(1.5, 2.5))
         vy = r.uniform(-0.8, 0.8)
         delay = r.randint(0, 9)
-        for f in range(0, frames + 2, 2):
+        yaw0 = 90.0 if team == 0 else -90.0 if team == 1 else 0.0
+        path, yaws, prev = [], [], None
+        for f in range(0, frames + 3, 2):
             t = max(0.0, (f - kick - delay) / 30.0)
             ramp = min(1.0, t / 0.8)
             dx = v * t * ramp
@@ -2045,26 +1889,51 @@ def set_kickoff(o):
                 bx = keyed([[k, q[0]] for k, q in bx_keys], f + 3, 0.0)
                 by = keyed([[k, q[1]] for k, q in bx_keys], f + 3, 0.0)
                 dx, dy = (bx - 0.8 - x0) * min(1.0, t * 1.5), (by - y0) * min(1.0, t * 1.5)
-            bob = 0.07 * abs(math.sin(t * 9.0 + i)) * ramp
-            ob.location = (x0 + dx, y0 + dy, bob)
-            ob.keyframe_insert("location", frame=f)
-            yaw = 90.0 if team == 0 else -90.0 if team == 1 else (180.0 if t > 0.4 else 0.0)
-            ob.rotation_euler = (0, 0, math.radians(yaw + (r.uniform(-25, 25) if t > 0 else 0.0) * 0.0))
-    # the near rows in front of the camera: fans standing on the slope, jumping once it kicks off
+            p_ = (x0 + dx, y0 + dy, 0.03)
+            yw = yaws[-1][1] if yaws else yaw0
+            if prev is not None and math.hypot(p_[0] - prev[0], p_[1] - prev[1]) > 0.02:
+                yw = math.degrees(math.atan2(p_[0] - prev[0], -(p_[1] - prev[1])))
+                while yw - yaws[-1][1] > 180:
+                    yw -= 360
+                while yw - yaws[-1][1] < -180:
+                    yw += 360
+            path.append([f, p_])
+            yaws.append([f, yw])
+            prev = p_
+        # keep turns smooth: average the heading over a few keys
+        sm = [[yaws[k][0], sum(q[1] for q in yaws[max(0, k - 3):k + 1]) / len(yaws[max(0, k - 3):k + 1])]
+              for k in range(len(yaws))]
+        var = (3 if team == 0 else 4) if gk else team
+        players.append({"pos": path[0][1], "path": path, "yaw_keys": sm, "shift": delay, "var": var,
+                        "scale": r.uniform(0.97, 1.04)})
+    o["_players"] = players
+    # the near rows in front of the camera (rigged fans, cloned in post) wherever the lens can see them: standing on
+    # the slope, jumping and throwing their arms up once it kicks off
     cx = o.get("cx", 0.0)
-    ppl = []
+    fans = []
     rr = random.Random(77)
     for d in np.arange(1.0, 13.2, 0.85):
-        x = -21.0 + rr.uniform(0, 0.5)
-        while x < 21.0:
+        D = 14.45 - d
+        half = 0.72 * D + 0.5
+        x = cx - half + rr.uniform(0, 0.4)
+        while x < cx + half:
             if not (abs(x - cx) < 1.8 and d > 10.6):
-                y = stand_xy(a, b, d, x)
-                ppl.append({"pos": (x, y + 0.25, stand_z(low, d)), "yaw": 180.0 + rr.uniform(-15, 15),
-                            "arms": rr.choice(["down", "down", "up", "one_up", "clap", "up"]), "seed": 5000 + len(ppl),
-                            "shirt": rr.choice([(0.05, 0.42, 0.18), (0.05, 0.42, 0.18), (0.9, 0.9, 0.9), (0.7, 0.1, 0.1),
-                                                (0.05, 0.3, 0.12), (0.12, 0.12, 0.14)]), "look": -8.0})
-            x += rr.uniform(0.55, 0.85)
-    crowd_mesh("ko_near", ppl, bob={"amp": 0.32, "hz": 2.2, "keys": [[0, 0.08], [kick + 2, 0.08], [kick + 10, 1.0]]})
+                y = stand_xy(a, b, d, x) + 0.25
+                z = stand_z(low, d)
+                sp = {"pos": (x, y, z), "yaw": 180.0 + rr.uniform(-15, 15), "kind": "stand"}
+                if rr.random() < 0.65:
+                    t0 = kick + 3 + rr.randint(0, 8)
+                    hz = rr.uniform(1.9, 2.5)
+                    amp = rr.uniform(0.14, 0.3)
+                    ph = rr.uniform(0, 1)
+                    pth = [[1, (x, y, z)], [t0, (x, y, z)]]
+                    for f in range(t0 + 2, frames + 3, 2):
+                        k = min(1.0, (f - t0) / 8.0)
+                        pth.append([f, (x, y, z + amp * k * abs(math.sin(math.pi * (hz * (f - t0) / 30.0 + ph))))])
+                    sp["path"] = pth
+                fans.append(sp)
+            x += rr.uniform(0.6, 0.85) * (1.0 if D < 7 else 1.25)
+    o["_fans"] = fans
     band = band_mat("ko_tricolour", [(0.0, 0.42, 0.2), (0.95, 0.95, 0.95), (0.8, 0.07, 0.12)])
     for k, (fx, fd, sw) in enumerate(o.get("flags", [(-3.4, 10.0, 28), (4.6, 7.6, 34), (-9.0, 5.6, 22), (11.0, 9.0, 30)])):
         wave_flag(f"ko{k}", (fx, stand_xy(a, b, fd, fx) + 0.2, stand_z(low, fd) + 1.5), band, swing=sw, seed=k,
@@ -2082,10 +1951,47 @@ def set_kickoff(o):
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 2000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
+        kick_crowd(spec, o, frames_)
     return {"floor": 0.0, "post": post}
+
+
+def kick_crowd(spec, o, frames):
+    """The rigged footballers and fans of the kick-off (see set_kickoff)."""
+    kick = o.get("kick", 40)
+    roles = roles_of(spec)
+    # players: one hidden source in kit variants (Mexico green / white, South Africa yellow / green, the referee in
+    # black, the keepers in orange and purple), each clone on its own path
+    kits = [((0.04, 0.4, 0.17), (0.94, 0.94, 0.94)), ((0.98, 0.8, 0.08), (0.06, 0.36, 0.16)),
+            ((0.05, 0.05, 0.06), (0.05, 0.05, 0.06)), ((0.98, 0.45, 0.08), (0.1, 0.1, 0.12)),
+            ((0.42, 0.18, 0.62), (0.42, 0.18, 0.62))]
+    src = next(n for n, ro in roles.items() if ro == "player")
+    outs = [{"top": t, "legs": l, "feet": (0.04, 0.04, 0.04), "hair": (0.06, 0.04, 0.03), "skin": None} for t, l in kits]
+    plan = {src: {"gestures": [{"kind": "relax", "base": True, "keys": [[1, 1.0], [kick - 2, 1.0], [kick + 8, 0.0]]}],
+                  "outfits": outs, "clones": o["_players"], "hide": True, "seed": 3}}
+    HP.crowd(spec, plan, frames)
+    # fans: green shirts mostly, then white, red, the odd yellow or black; some with phones, some with hand flags
+    band = bpy.data.materials.get("ko_tricolour")
+    up = lambda hz, k0: {"kind": "up", "hz": hz, "keys": [[1, 0.0], [kick + k0, 0.0], [kick + k0 + 6, 1.0]]}
+    G = {
+        "up": [up(2.2, 3)],
+        "fist": [{"kind": "fist", "hz": 2.0, "keys": [[1, 0.0], [kick + 4, 0.0], [kick + 9, 1.0]]}],
+        "clap": [{"kind": "clap", "hz": 2.6, "keys": [[1, 1.0], [kick + 3, 1.0], [kick + 9, 0.0]]}, up(1.8, 5)],
+        "film": [{"kind": "film", "lift_keys": [[1, 0.0], [kick, 0.03], [150, 0.12]], "keys": [[1, 0.0], [8, 0.0], [16, 1.0]]}],
+        "flag": [{"kind": "relax", "base": True, "keys": [[1, 1.0]]},
+                 {"kind": "fist", "hand": "R", "hz": 1.6, "keys": [[1, 0.65], [kick + 3, 0.65], [kick + 9, 1.0]]}],
+    }
+    P = {"film": [("phone", {"f": 60})], "flag": [("flag", {"f": kick + 20, "m": band, "w": 0.6, "h": 0.4, "pole": 0.8})]}
+
+    def fan(r, v):
+        q = r.random()
+        v["top"] = ((0.04, 0.4, 0.17) if q < 0.5 else (0.92, 0.92, 0.92) if q < 0.68 else (0.72, 0.08, 0.1) if q < 0.82
+                    else (0.95, 0.8, 0.1) if q < 0.9 else (0.08, 0.08, 0.1))
+        return v
+    rig_crowd(spec, frames, o["_fans"], G, P, W={"up": 3, "fist": 2, "clap": 2, "film": 1.2, "flag": 0.8}, seed=77,
+              shift=(-12, 12), outfit_fn=fan, outfits=8)
 
 
 # ------------------------------------------------------------------------------------------------ LA opening
@@ -2209,25 +2115,32 @@ def set_losangeles(o):
     for f, e in ((0, 0.0), (ign, 0.0), (ign + 3, o.get("cauldron_e", 5.0e4) * 1.5), (ign + 12, o.get("cauldron_e", 5.0e4))):
         cl.data.energy = e * _TL.LIGHT_SCALE
         cl.data.keyframe_insert("energy", frame=f)
-    # the near rows in the end stand in front of the lens: silhouettes against the floor, phones up
+    # the near rows in the end stand in front of the lens (rigged people, cloned in post): silhouettes against the
+    # floor, phones up, jumping once the cauldron is lit; only where the lens can see them
     cx = o.get("cx", 0.0)
-    ppl = []
+    cam_y = o.get("cam_y", -104.3)
+    fans = []
     rr = random.Random(78)
     for d in np.arange(16.0, 31.5, 0.85):
         x = -13.0 + rr.uniform(0, 0.5)
         while x < 13.0:
-            if not (abs(x - cx) < 1.8 and d > 29.4):
-                y = -(b + d) * max(0.0, 1.0 - (abs(x) / (a + d)) ** 2.6) ** (1 / 2.6)
-                ppl.append({"pos": (x, y + 0.25, stand_z(side, d)), "yaw": 180.0 + rr.uniform(-12, 12),
-                            "arms": rr.choice(["down", "phone", "phone", "one_up", "down", "up"]),
-                            "seed": 6000 + len(ppl), "look": -6.0})
-            x += rr.uniform(0.55, 0.8)
-    crowd_mesh("la_near", ppl, bob={"amp": 0.18, "hz": 1.8, "keys": [[0, 0.1], [ign + 2, 0.1], [ign + 12, 1.0]]})
-    ps = emit_mat("la_phone_scr", (0.8, 0.85, 1.0), 2.5)
-    for i, pp in enumerate(ppl):
-        if pp["arms"] == "phone":
-            x_, y_, z_ = pp["pos"]
-            box(f"la_pphone{i}", (0.08, 0.04, 0.14), (x_ + 0.2, y_ + 0.25, z_ + 1.75), ps)
+            y = -(b + d) * max(0.0, 1.0 - (abs(x) / (a + d)) ** 2.6) ** (1 / 2.6)
+            D = y + 0.25 - cam_y
+            vis = D > 0.8 and abs(x - cx) < 0.8 * D + 0.6
+            if vis and not (abs(x - cx) < 1.8 and d > 29.4):
+                z = stand_z(side, d)
+                sp = {"pos": (x, y + 0.25, z), "yaw": 180.0 + rr.uniform(-12, 12), "kind": "stand"}
+                if rr.random() < 0.55:
+                    t0 = ign + 3 + rr.randint(0, 8)
+                    hz, amp, ph = rr.uniform(1.6, 2.2), rr.uniform(0.1, 0.22), rr.uniform(0, 1)
+                    pth = [[1, sp["pos"]], [t0, sp["pos"]]]
+                    for f in range(t0 + 2, frames + 3, 2):
+                        k = min(1.0, (f - t0) / 8.0)
+                        pth.append([f, (x, y + 0.25, z + amp * k * abs(math.sin(math.pi * (hz * (f - t0) / 30.0 + ph))))])
+                    sp["path"] = pth
+                fans.append(sp)
+            x += rr.uniform(0.6, 0.8) * (1.0 if D < 8 else 1.3)
+    o["_fans"] = fans
     # fireworks all round the rim once it is lit
     sched = o.get("shells") or [
         [ign + 10, (-80, 60, 90), "gold", "peony", 40], [ign + 14, (80, 60, 95), "gold", "peony", 40],
@@ -2260,12 +2173,22 @@ def set_losangeles(o):
         face_camera(cam)
         cm = cam_mats(cam, frames_)
         fireworks_post("la_fw", shells, frames_, cm, width=o.get("fw_w", 1.6))
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.75, 0.8, 1.0), strength=2.0, f=o.get("phone_f", 40))
+        G = {
+            "film": [{"kind": "film", "lift_keys": [[1, 0.08], [180, 0.16]], "keys": [[1, 1.0]]}],
+            "film2": [{"kind": "film", "hand": "both", "seed": 2, "lift_keys": [[1, 0.1], [180, 0.16]], "keys": [[1, 1.0]]}],
+            "up": [{"kind": "up", "hz": 1.8, "keys": [[1, 0.0], [ign + 3, 0.0], [ign + 10, 1.0]]}],
+            "clap": [{"kind": "clap", "hz": 2.6, "keys": [[1, 0.0], [ign + 2, 0.0], [ign + 8, 1.0]]}],
+        }
+        P = {"film": [("phone", {"f": 40, "screen": (0.75, 0.8, 1.0), "strength": 2.0})],
+             "film2": [("phone", {"f": 40, "landscape": True, "screen": (0.75, 0.8, 1.0), "strength": 2.0})]}
+        rig_crowd(spec, frames_, o["_fans"], G, P, W={"film": 3, "film2": 1.5, "up": 2, "clap": 1.5}, seed=78,
+                  shift=(-10, 10))
     return {"floor": 0.0, "post": post}
 
 
@@ -2567,28 +2490,49 @@ def set_liftoff(o):
         gc.location = (px_ + 30.0 + 120 * k, py_ - 20.0 * k, 10.0 + 35.0 * k)
         gc.keyframe_insert("scale", frame=f)
         gc.keyframe_insert("location", frame=f)
-    # the crowd along the wall, facing the river, phones up
-    ppl = scatter_people(o.get("n_crowd", 90), (-34, 34), (-5.5, 1.1), z=0.0, yaw=180, yaw_j=20,
-                         arms=[(5, "down"), (5, "phone"), (2, "one_up"), (1, "point"), (1, "up")], seed=17, min_d=0.62,
-                         look=-6.0)
-    ppl = [p for p in ppl if not (-1.8 < p["pos"][0] < 2.6 and p["pos"][1] < -2.4)]
+    # the crowd along the wall, facing the river (rigged people, cloned in post): spots, some sitting on the seawall
+    ppl = scatter_people(o.get("n_crowd", 90), (-34, 34), (-5.5, 1.1), z=0.0, yaw=180, yaw_j=20, seed=17, min_d=0.7)
+    spots = []
     for i, p in enumerate(ppl):
-        if random.Random(900 + i).random() < 0.15 and p["pos"][1] > 0.6:
-            p["sit"] = True
-            p["pos"] = (p["pos"][0], 1.7, 0.65)
-    crowd_mesh("lo_crowd", ppl, bob={"amp": 0.07, "hz": 1.8, "keys": [[0, 0.1], [L0 + 6, 0.1], [L0 + 30, 1.0]]},
-               round_=o.get("round_crowd", False))
+        x, y = p["pos"][0], p["pos"][1]
+        if -1.8 < x < 2.6 and y < -2.4:
+            continue
+        if random.Random(900 + i).random() < 0.18 and y > 0.4:
+            # sitting on the wall top (0.65 m), legs over the river side: a seated person's feet are 0.43 m ahead
+            spots.append({"pos": (x, 2.13, 0.13), "yaw": 180.0 + random.Random(i).uniform(-8, 8), "kind": "sit"})
+        else:
+            spots.append({"pos": (x, y), "yaw": p["yaw"], "kind": "stand"})
+    o["_spots"] = spots
     o["_alt"] = alt
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 9000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.8, 0.85, 0.95), strength=1.5, f=o.get("phone_f", 40))
+        lf = L0
+        G = {
+            "film": [{"kind": "film", "lift_keys": [[1, 0.0], [lf + 15, 0.02], [lf + 80, 0.12]], "keys": [[1, 1.0]]}],
+            "film2": [{"kind": "film", "hand": "both", "seed": 2, "lift_keys": [[1, 0.0], [lf + 20, 0.0], [lf + 90, 0.14]],
+                       "keys": [[1, 0.0], [8, 0.0], [20, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (0.15, 1.0, 0.2)], [lf + 40, (0.15, 1.0, 0.5)], [180, (0.1, 1.0, 0.9)]],
+                       "keys": [[1, 0.0], [lf + 6, 0.0], [lf + 14, 1.0], [lf + 70, 1.0], [lf + 80, 0.0]]},
+                      {"kind": "up", "hz": 1.6, "keys": [[1, 0.0], [lf + 74, 0.0], [lf + 84, 1.0]]}],
+            "shade": [{"kind": "shade", "keys": [[1, 1.0], [lf + 12, 1.0], [lf + 18, 0.0]]},
+                      {"kind": "fist", "hz": 1.4, "keys": [[1, 0.0], [lf + 16, 0.0], [lf + 22, 1.0]]}],
+            "cheer": [{"kind": "clap", "hz": 2.8, "keys": [[1, 0.0], [lf + 4, 0.0], [lf + 10, 1.0], [lf + 50, 1.0], [lf + 56, 0.0]]},
+                      {"kind": "up", "hz": 2.0, "keys": [[1, 0.0], [lf + 52, 0.0], [lf + 60, 1.0]]}],
+            "sitfilm": [{"kind": "film", "lift_keys": [[1, 0.0], [lf + 80, 0.1]], "keys": [[1, 0.0], [lf - 10, 0.0], [lf + 2, 1.0]]}],
+            "sit": [],
+        }
+        P = {"film": [("phone", {"f": 60})], "film2": [("phone", {"f": 60, "landscape": True})],
+             "sitfilm": [("phone", {"f": 80})]}
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"film": 3, "film2": 2, "point": 1.5, "shade": 1.5, "cheer": 2},
+                  seed=21, shift=(-10, 10))
     return {"floor": 0.0, "post": post}
 
 
@@ -2613,11 +2557,30 @@ def car_block(tag, loc, yaw=0.0, col=(0.5, 0.5, 0.52), lights=True):
     return piv
 
 
+def camp_chair(tag, feet, yaw, col=(0.08, 0.16, 0.3)):
+    """A folding camp chair (seat 0.45 m) for a seated person whose feet (root) are at `feet` and who faces `yaw` (a
+    person faces -Y at yaw 0): the seat's centre is 0.34 m behind the feet."""
+    cm_ = mat(f"camp_{tuple(col)}", col, rough=0.8)
+    fr_ = mat("camp_frame", (0.25, 0.25, 0.27), rough=0.4, metal=0.6)
+    fwd = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0.0))
+    side = Vector((math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0.0))
+    c = Vector((feet[0], feet[1], 0.0)) - fwd * 0.34
+    rot_ = (0, 0, yaw)
+    box(f"camp_seat_{tag}", (0.5, 0.44, 0.04), (c.x, c.y, 0.44), cm_, rot=rot_)
+    bk = c - fwd * 0.24
+    box(f"camp_back_{tag}", (0.5, 0.04, 0.42), (bk.x, bk.y, 0.68), cm_, rot=rot_)
+    for sx in (-0.24, 0.24):
+        for d_ in (0.2, -0.24):
+            lp = c + side * sx + fwd * d_
+            cyl(f"camp_leg_{tag}", 0.012, 0.46, (lp.x, lp.y, 0.22), fr_, seg=4)
+
+
 def set_redsky(o):
     """31 December 2019, Mallacoota: Black Summer. Morning, but the sky is blood red and black with smoke; people
     shelter on the beach by the water in masks, cars with headlights on, boats standing off, embers blowing over, and
     across the inlet the hills glow with a line of fire under a towering plume."""
     frames = _frames()
+    _scene().eevee.shadow_pool_size = "1024"      # sixty-odd people on the beach overflow the default shadow pool
     sky_world(o.get("sky_stops", [(0.0, (0.7, 0.13, 0.02)), (0.03, (0.5, 0.07, 0.012)), (0.14, (0.18, 0.025, 0.006)),
                                   (0.45, (0.05, 0.008, 0.003)), (1.0, (0.015, 0.004, 0.002))]), light=(0.55, 0.15, 0.05),
               light_strength=o.get("amb", 0.3),
@@ -2666,18 +2629,21 @@ def set_redsky(o):
     for k, (cx_, cy_, yaw, col) in enumerate(o.get("cars", [(-14, -14, 70, (0.6, 0.6, 0.62)), (-8.5, -18, 80, (0.2, 0.22, 0.3)),
                                                             (16, -16, 110, (0.75, 0.73, 0.7))])):
         car_block(f"rs{k}", (cx_, cy_, 0), yaw, col)
-    # people sheltering on the beach: standing at the water's edge, sitting on the sand, masks
-    ppl = scatter_people(o.get("n_crowd", 60), (-30, 32), (-3.0, 8.0), z=0.0, yaw=180, yaw_j=40,
-                         arms=[(6, "down"), (2, "hips"), (2, "phone"), (1, "point")], seed=23, min_d=0.8, look=-4.0)
-    ppl = [p for p in ppl if not (-2.4 < p["pos"][0] < 3.0 and p["pos"][1] < 0.0)]
+    # people sheltering on the beach (rigged, cloned in post): standing at the water's edge, some on folding camp chairs
+    ppl = scatter_people(o.get("n_crowd", 60), (-30, 32), (-3.0, 8.0), z=0.0, yaw=180, yaw_j=40, seed=23, min_d=0.85)
+    spots = []
     for i, p in enumerate(ppl):
+        x, y = p["pos"][0], p["pos"][1]
+        if -2.4 < x < 3.0 and y < 0.0:
+            continue
         r = random.Random(400 + i)
-        p["face"] = "mask" if r.random() < 0.55 else None
-        if r.random() < 0.3:
-            p["sit"] = True
-        if r.random() < 0.15:
-            p["shirt"] = (0.9, 0.35, 0.05)     # life jackets / hi-vis
-    crowd_mesh("rs_crowd", ppl, round_=o.get("round_crowd", False))
+        if r.random() < 0.22 and y > -1.0:
+            yw = 180.0 + r.uniform(-25, 25)
+            camp_chair(f"rs{i}", (x, y), yw)
+            spots.append({"pos": (x, y, 0.0), "yaw": yw - 0.0, "kind": "sit"})
+        else:
+            spots.append({"pos": (x, y), "yaw": 180.0 + r.uniform(-40, 40), "kind": "stand"})
+    o["_spots"] = spots
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 6000.0, 0.1)
@@ -2686,14 +2652,39 @@ def set_redsky(o):
         embers_post("rs_embers", frames_, cm, ((-60, 60), (-10, 120), (0, 30)), n=o.get("n_embers", 260), rise=(-0.6, 0.6),
                     drift=(3.0, -6.0), turb=1.6, size=0.07, color=(1.0, 0.4, 0.08), strength=o.get("ember_s", 5.0), seed=31,
                     trail=2)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("masks", []):
-                head_prop(arm, f"m{i}", "mask", f=1)
+                HP.face_mask(arm, f"m{i}", col=(0.9, 0.9, 0.88))
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.8, 0.85, 0.95), strength=1.5, f=o.get("phone_f", 40))
+        cross = {"kind": "at", "bone": "Spine02", "off": (-0.12, 0.2, -0.1), "off_l": (0.13, 0.17, -0.14), "hand": "both",
+                 "wob": 0.006}
+        G = {
+            "watch": [],
+            "cross": [dict(cross, keys=[[1, 1.0]])],
+            "film": [{"kind": "film", "lift": 0.04, "keys": [[1, 1.0]]}],
+            "point": [{"kind": "point", "dir": (0.4, 1.0, 0.35), "keys": [[1, 0.0], [40, 0.0], [52, 1.0], [100, 1.0], [112, 0.0]]}],
+            "cover": [{"kind": "cover", "keys": [[1, 0.0], [20, 0.0], [32, 1.0], [80, 1.0], [95, 0.0]]}, dict(cross, keys=[[1, 0.0], [90, 0.0], [102, 1.0]])],
+            "sit": [],
+            "sitphone": [{"kind": "phone", "keys": [[1, 1.0]]}],
+        }
+        P = {n: [("mask", {"col": (0.92, 0.92, 0.9)})] for n in ("watch", "cross", "point", "cover", "sit")}
+        P["film"] = [("phone", {"f": 40}), ("mask", {"col": (0.92, 0.92, 0.9)})]
+        P["sitphone"] = [("phone", {"f": 40, "screen": (0.7, 0.8, 1.0), "strength": 2.0})]
+
+        def outfit(rr, v):
+            if rr.random() < 0.2:
+                v = dict(v, top=rr.choice([(0.95, 0.4, 0.05), (0.95, 0.75, 0.05)]))     # life jackets / hi-vis
+            return v
+        for n, ro in roles_of(spec).items():
+            if ro.startswith("sit:"):
+                ex_ = spec["extras"][int(n[5:])]
+                camp_chair(n, ex_["pos"], ex_["yaw"], col=(0.3, 0.08, 0.06))
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"watch": 3, "cross": 2, "film": 2, "point": 1, "cover": 1},
+                  seed=24, outfit_fn=outfit, shift=(-20, 20))
     return {"floor": 0.0, "post": post}
 
 
@@ -2911,26 +2902,27 @@ def set_eclipse(o):
             ll.data.keyframe_insert("energy", frame=on)
             ll.data.energy = o.get("lamp_e", 1500.0) * _TL.LIGHT_SCALE
             ll.data.keyframe_insert("energy", frame=on + 14)
-    # the crowd on the terrace, eclipse glasses on, looking at the sun
-    ppl = scatter_people(o.get("n_crowd", 34), (-16, 16), (-10.0, 1.2), z=30.0, yaw=180, yaw_j=18,
-                         arms=[(6, "down"), (2, "point"), (2, "phone"), (1, "hips")], seed=29, min_d=0.75, look=10.0)
-    ppl = [p for p in ppl if not (-2.6 < p["pos"][0] < 3.2 and p["pos"][1] < -1.0)]
-    for i, p in enumerate(ppl):
-        p["face"] = "glasses" if random.Random(500 + i).random() < 0.75 else None
-    crowd_mesh("ec_crowd", ppl, bob={"amp": 0.12, "hz": 2.0, "keys": [[0, 0.0], [tot + 4, 0.0], [tot + 16, 1.0]]},
-               round_=o.get("round_crowd", False))
-    up_ppl = [dict(p, arms=random.Random(9 + i).choice(["up", "one_up", "clap"]), face=None) for i, p in enumerate(ppl)]
-    a_ = crowd_mesh("ec_crowd_up", up_ppl, round_=o.get("round_crowd", False))
-    hide_keys(a_, [(0, 0), (tot + 12, 1)])
-    hide_keys(bpy.data.objects["ec_crowd"], [(0, 1), (tot + 12, 0)])
+    # the crowd on the terrace (rigged people, cloned in post), eclipse glasses on, looking at the sun; only where the
+    # lens sees them once it pulls out (they are silhouettes against the afterglow)
+    spots = []
+    rs = random.Random(29)
+    for row, y in enumerate((1.25, 0.45, -0.4, -1.3, -2.2)):
+        half = 0.62 * (y + 3.0) + 1.2
+        x = 0.3 - half + rs.uniform(0, 0.4)
+        while x < 0.3 + half:
+            yy = y + rs.uniform(-0.2, 0.2)
+            if not (-2.6 < x < 3.2 and yy < -0.3):
+                spots.append({"pos": (x, yy, 30.0), "yaw": 180.0 + rs.uniform(-12, 12), "kind": "stand"})
+            x += rs.uniform(0.7, 1.0)
+    o["_spots"] = spots
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 9000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("glasses", []):
                 g = head_prop(arm, f"g{i}", "glasses", f=1)
                 off = o.get("glasses_off", {}).get(str(i))
@@ -2938,6 +2930,20 @@ def set_eclipse(o):
                     hide_keys(g, [(0, 1), (off, 0)])
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.8, 0.85, 0.95), strength=1.5, f=o.get("phone_f", 40))
+        # the crowd: glasses off when the sun goes black, then arms up, clapping, filming the corona
+        up = lambda k0, hz: {"kind": "up", "hz": hz, "keys": [[1, 0.0], [tot + k0, 0.0], [tot + k0 + 7, 1.0]]}
+        G = {
+            "watch": [up(8, 1.5)],
+            "clap": [{"kind": "clap", "hz": 2.7, "keys": [[1, 0.0], [tot + 6, 0.0], [tot + 12, 1.0]]}],
+            "film": [{"kind": "film", "lift_keys": [[1, 0.06], [180, 0.14]],
+                      "keys": [[1, 0.0], [tot + 4, 0.0], [tot + 12, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (0.0, 1.0, 0.25)], [180, (0.05, 1.0, 0.3)]],
+                       "keys": [[1, 0.0], [tot - 20, 0.0], [tot - 12, 1.0], [tot + 14, 1.0], [tot + 22, 0.0]]}, up(20, 1.8)],
+        }
+        P = {n: [("glasses", {"shown": [[0, 1], [tot + 3 + 3 * k, 0]]})] for k, n in enumerate(("watch", "clap", "film", "point"))}
+        P["film"].append(("phone", {"f": 140}))
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"watch": 3, "clap": 2, "film": 1.5, "point": 1.0}, seed=29,
+                  shift=(-10, 10))
     return {"floor": 30.0, "post": post}
 
 
@@ -3115,33 +3121,49 @@ def set_luxor(o):
     c, d = eclipse_sky(cam_pos, el, 0.0, D, D * math.tan(math.radians(o.get("sun_deg", 0.29))), cut, 0, frames, o, prefix="lx",
                        moon_from=(-0.5, 0.25), glare_keys=[[0, 1.0], [cut - 1, 1.0], [cut, 0.0]], glare_size=40.0,
                        glare_s=o.get("glare_s", 8.0))
-    # crowds among the columns, glasses on, looking up; in totality arms up and cheering
-    ppl = scatter_people(o.get("n_crowd", 150), (-30, 30), (4.0, 75.0), z=0.08, yaw=180, yaw_j=180, seed=37, min_d=0.7,
-                         arms=[(5, "down"), (2, "point"), (2, "phone"), (1, "hips")], look=50.0)
-    ppl = [p for p in ppl if all(abs(p["pos"][0] - x) > 2.6 for x in rows) and not (
-        abs(p["pos"][0] - cam_pos.x) < 2.5 and abs(p["pos"][1] - cam_pos.y) < 3.0)]
+    # crowds among the columns (rigged people, cloned in post), glasses on, looking up; in totality arms up and
+    # cheering. Only where the lens sees them (24 mm down the hall), thinner far off where they are specks
+    ppl = scatter_people(o.get("n_crowd", 150), (-30, 30), (4.0, 75.0), z=0.08, yaw=180, yaw_j=180, seed=37, min_d=0.7)
+    spots = []
     for i, p in enumerate(ppl):
-        r = random.Random(800 + i)
-        p["face"] = "glasses" if r.random() < 0.7 else None
-        p["shirt"] = r.choice([(0.85, 0.82, 0.75), (0.75, 0.2, 0.15), (0.2, 0.35, 0.6), (0.9, 0.9, 0.88), (0.3, 0.5, 0.3)])
-    a1 = crowd_mesh("lx_crowd", ppl, round_=o.get("round_crowd", False))
-    up_ppl = [dict(p, arms=random.Random(19 + i).choice(["up", "one_up", "clap", "point", "phone"])) for i, p in enumerate(ppl)]
-    a2 = crowd_mesh("lx_crowd_up", up_ppl, bob={"amp": 0.1, "hz": 2.0, "keys": [[0, 1.0]]}, round_=o.get("round_crowd", False))
-    hide_keys(a1, [(0, 1), (cut, 0)])
-    hide_keys(a2, [(0, 0), (cut, 1)])
+        x, y = p["pos"][0], p["pos"][1]
+        if any(abs(x - cx_) <= 2.6 for cx_ in rows) or (abs(x - cam_pos.x) < 2.5 and abs(y - cam_pos.y) < 3.0):
+            continue
+        if abs(x - cam_pos.x) > 0.8 * (y - cam_pos.y) + 1.5:
+            continue
+        if y > 40 and random.Random(800 + i).random() < 0.4:
+            continue
+        spots.append({"pos": (x, y, 0.08), "yaw": p["yaw"], "kind": "stand"})
+    o["_spots"] = spots
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 9000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("glasses", []):
                 g = head_prop(arm, f"g{i}", "glasses", f=1)
                 hide_keys(g, [(0, 1), (cut, 0)])
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.8, 0.85, 0.95), strength=1.5, f=o.get("phone_f", 40))
+        # before the cut: glasses on, a few phones up at the sun; after it (totality): glasses off, arms up, clapping
+        up = lambda k0, hz: {"kind": "up", "hz": hz, "keys": [[1, 0.0], [cut - 1, 0.0], [cut, 1.0]]}
+        G = {
+            "look": [up(0, 1.5)],
+            "film": [{"kind": "film", "lift_keys": [[1, 0.25], [180, 0.3]], "keys": [[1, 1.0]]}],
+            "clap": [{"kind": "shade", "keys": [[1, 1.0], [cut - 1, 1.0], [cut, 0.0]]},
+                     {"kind": "clap", "hz": 2.7, "keys": [[1, 0.0], [cut - 1, 0.0], [cut, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (0.0, 0.3, 1.0)], [180, (0.1, 0.4, 1.0)]], "keys": [[1, 1.0]]}],
+            # the two hand-placed people by the camera (never cloned): the free arm hangs easy
+            "o1": [{"kind": "relax", "hand": "L", "base": True, "keys": [[1, 1.0]]}],
+            "o2": [{"kind": "relax", "hand": "L", "base": True, "keys": [[1, 1.0]]}],
+        }
+        P = {n: [("glasses", {"shown": [[0, 1], [cut, 0]]})] for n in ("look", "clap", "point")}
+        P["film"] = [("phone", {"f": 40})]
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"look": 3, "film": 2, "clap": 2, "point": 1.0, "o1": 0.0, "o2": 0.0}, seed=37,
+                  shift=(-20, 20), outfits=8)
     return {"floor": 0.0, "post": post}
 
 
@@ -3194,10 +3216,10 @@ def set_apophis(o):
         ball(f"ap_torch{k}", 0.04, (rx, ry, rz), red, subdiv=1)
         light(f"ap_torchl{k}", "POINT", (rx, ry, rz + 0.05), (1.0, 0.06, 0.03), o.get("torch_e", 6.0), size=0.05)
     # a few more stargazers on the crest (silhouettes)
-    ppl = scatter_people(o.get("n_crowd", 9), (-9, 9), (0.0, 6.0), z=0.0, yaw=180, yaw_j=35,
-                         arms=[(3, "down"), (2, "point"), (1, "phone"), (1, "hips")], seed=41, min_d=1.2, look=35.0)
-    ppl = [p for p in ppl if not (-2.6 < p["pos"][0] < 3.0 and p["pos"][1] < 1.6)]
-    crowd_mesh("ap_crowd", ppl, round_=o.get("round_crowd", False))
+    # (rigged people, cloned in post)
+    ppl = scatter_people(o.get("n_crowd", 9), (-9, 9), (0.0, 6.0), z=0.0, yaw=180, yaw_j=35, seed=41, min_d=1.2)
+    o["_spots"] = [{"pos": tuple(p["pos"][:2]), "yaw": p["yaw"], "kind": "stand"} for p in ppl
+                   if not (-2.6 < p["pos"][0] < 3.0 and p["pos"][1] < 1.6)]
     # the asteroid: a steady bright point crossing the stars (a little faster than real, so it reads on tape)
     am = emit_mat("ap_rock", (0.95, 0.95, 1.0), o.get("rock_s", 40.0))
     rock = ball("ap_rock", o.get("rock_r", 2.6), (0, 0, 0), am, subdiv=1)
@@ -3288,12 +3310,24 @@ def set_apophis(o):
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 9000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)], mul=o.get("mul"))
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.9, 0.3, 0.25), strength=0.8, f=o.get("phone_f", 40))
+        # the stargazers on the crest: one points the asteroid out, one films, the rest look up, arms easy
+        G = {
+            "point": [{"kind": "point", "dir_keys": [[1, (-0.4, 1.0, 0.45)], [180, (0.2, 1.0, 0.55)]],
+                       "keys": [[1, 0.0], [26, 0.0], [36, 1.0], [120, 1.0], [130, 0.0]]}],
+            "film": [{"kind": "film", "lift_keys": [[1, 0.1], [180, 0.14]], "keys": [[1, 0.0], [30, 0.0], [44, 1.0]]}],
+            "watch": [],
+            "cross": [{"kind": "at", "bone": "Spine02", "off": (-0.12, 0.2, -0.1), "off_l": (0.13, 0.17, -0.14),
+                       "hand": "both", "wob": 0.006, "keys": [[1, 1.0]]}],
+        }
+        P = {"film": [("phone", {"f": 60, "screen": (0.9, 0.3, 0.25), "strength": 0.8})]}
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"point": 1, "film": 1, "watch": 2, "cross": 1.5}, seed=41,
+                  shift=(-12, 12))
     return {"floor": 0.0, "post": post}
 
 
@@ -3741,24 +3775,42 @@ def set_suez(o):
     ppl += scatter_people(o.get("n_crowd2", 10), (26, 48), (-14.0, 6.0), z=0.0, yaw=200, yaw_j=30,
                           arms=[(4, "down"), (3, "phone"), (1, "point")], seed=44, min_d=1.3, look=-15.0)
     ppl = [p for p in ppl if off_line(p["pos"][0], p["pos"][1]) > 4.0 and (Vector(p["pos"][:2]) - cam_xy).length > 9.0]
+    # onlookers and canal workers (rigged people, cloned in post), turned toward the stranded bow
+    spots = []
     for i, p in enumerate(ppl):
-        r = random.Random(1300 + i)
-        if r.random() < 0.3:
-            p["shirt"] = (0.95, 0.5, 0.05)
-        p["pos"] = (p["pos"][0], p["pos"][1], near_bank(p["pos"][0], p["pos"][1]))
-    crowd_mesh("sz_crowd", ppl, round_=o.get("round_crowd", False))
+        x, y = p["pos"][0], p["pos"][1]
+        yaw = math.degrees(math.atan2(18.0 - x, -(30.0 - y))) + random.Random(1300 + i).uniform(-25, 25)
+        spots.append({"pos": (x, y, near_bank(x, y)), "yaw": yaw, "kind": "stand"})
+    o["_spots"] = spots
     # a second ship far down the canal, waiting
     container_ship("sz2", (-1400.0, 180.0), 180.0, -18.2, seed=3)
 
     def post(spec, bp, mats, mouth, frames_, cam):
         open_camera(cam, 6000.0, 0.1)
         face_camera(cam)
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.8, 0.85, 0.95), strength=1.2, f=o.get("phone_f", 40))
+        G = {
+            "film": [{"kind": "film", "lift_keys": [[1, 0.04], [150, 0.06]], "keys": [[1, 1.0]]}],
+            "film2": [{"kind": "film", "hand": "both", "seed": 2, "lift_keys": [[1, 0.08], [150, 0.1]], "keys": [[1, 1.0]]}],
+            "point": [{"kind": "point", "dir_keys": [[1, (0.3, 1.0, 0.35)], [150, (0.2, 1.0, 0.45)]],
+                       "keys": [[1, 0.0], [30, 0.0], [42, 1.0], [95, 1.0], [105, 0.0]]}],
+            "hips": [{"kind": "at", "bone": "Spine02", "off": (0.21, 0.04, -0.33), "hand": "both", "wob": 0.004,
+                      "keys": [[1, 1.0]]}],
+            "shade": [{"kind": "shade", "keys": [[1, 1.0]]}],
+        }
+        P = {"film": [("phone", {"f": 40})], "film2": [("phone", {"f": 40, "landscape": True})]}
+
+        def worker(r, v):
+            if r.random() < 0.3:     # canal authority / dredging crew in orange overalls
+                v["top"] = v["legs"] = (0.95, 0.42, 0.05)
+            return v
+        rig_crowd(spec, frames_, o["_spots"], G, P, W={"film": 3, "film2": 2, "point": 1.0, "hips": 1.5, "shade": 1.5},
+                  seed=43, shift=(-15, 15), outfit_fn=worker)
     return {"floor": 0.0, "post": post}
 
 
@@ -3805,16 +3857,16 @@ def set_mission(o):
     slab("mc_wall_b", -17, 17, -13.3, -13.0, 0, 5.2, wallm)
     slab("mc_wall_l", -17.3, -17, -13, 13, 0, 5.2, wallm)
     slab("mc_wall_r", 17, 17.3, -13, 13, 0, 5.2, wallm)
-    cell_screen("mc_big", "hi_mc_big.png", 3, [[0, 0], [td, 1], [img, 2]], 8.0, 3.0, (0, 11.95, 2.9),
+    cell_screen("mc_big", "hi_mc_big.png", 3, [[0, 0], [td, 1], [img, 2]], 8.0, 3.0, (0, 11.9, 2.9),
                 strength=o.get("screen_s", 1.6))
     for sx in (-1, 1):
-        cell_screen(f"mc_side{sx}", "hi_console.png", 4, [[0, 1 if sx < 0 else 3]], 4.5, 3.0, (sx * 7.4, 11.95, 2.9),
+        cell_screen(f"mc_side{sx}", "hi_console.png", 4, [[0, 1 if sx < 0 else 3]], 4.5, 3.0, (sx * 7.4, 11.9, 2.9),
                     strength=1.2)
     box("mc_screen_frame", (19.5, 0.1, 3.6), (0, 12.0, 2.9), mat("mc_frame", (0.02, 0.02, 0.02)))
     desk = mat("mc_desk", (0.16, 0.17, 0.2), rough=0.5)
     top = mat("mc_desktop", (0.3, 0.3, 0.32), rough=0.4)
     cons = mat("mc_console", tex="hi_console.png", uv_fixed=True, tex_emit=True, emit_strength=1.3)
-    seated, standing = [], []
+    seats, standing = [], []
     rng = random.Random(51)
     for ri, y in enumerate(o.get("rows", [6.5, 2.5, -1.5, -5.5])):
         for seg in (-1, 1):
@@ -3827,30 +3879,20 @@ def set_mission(o):
                 q = quad(f"mc_mon{ri}{seg}{k}", 2.2, 0.5, (cx, y + 0.25, 1.05), cons)
                 q.rotation_euler = (math.radians(80), 0, 0)
                 box(f"mc_monback{ri}{seg}{k}", (2.25, 0.06, 0.55), (cx, y + 0.29, 1.05), desk)
+                # a keyboard in front of each place
                 for s_ in (-0.6, 0.6):
-                    if rng.random() < 0.8:
-                        p = {"pos": (cx + s_, y - 0.95, 0.0), "yaw": 180.0 + rng.uniform(-20, 20), "arms": "down",
-                             "sit": True, "seed": 2000 + len(seated), "face": "mask", "look": rng.uniform(-10, 5)}
-                        seated.append(p)
-                    elif rng.random() < 0.5:
-                        standing.append({"pos": (cx + s_, y - 1.3, 0.0), "yaw": 180.0 + rng.uniform(-25, 25),
-                                         "arms": rng.choice(["down", "hips"]), "seed": 3000 + len(standing),
-                                         "face": "mask", "look": -5.0})
-    for i in range(o.get("n_back", 14)):
-        standing.append({"pos": (rng.uniform(-14, 14), rng.uniform(-11.5, -9.0), 0.0), "yaw": 180.0 + rng.uniform(-20, 20),
-                         "arms": rng.choice(["down", "down", "hips", "clap"]), "seed": 4000 + i, "face": "mask",
-                         "look": -5.0})
-    standing = [p for p in standing if not (2.0 < p["pos"][0] < 9.0 and p["pos"][1] < -7.5)]
-    rc = o.get("round_crowd", False)
-    a1 = crowd_mesh("mc_seated", seated, round_=rc)
-    a2 = crowd_mesh("mc_standing", standing, round_=rc)
-    up = [dict(p, sit=False, arms=random.Random(i).choice(["up", "up", "one_up", "clap"]),
-               pos=(p["pos"][0], p["pos"][1] - 0.3, 0.0)) for i, p in enumerate(seated)]
-    up += [dict(p, arms=random.Random(500 + i).choice(["up", "one_up", "clap", "up"])) for i, p in enumerate(standing)]
-    a3 = crowd_mesh("mc_cheer", up, bob={"amp": 0.18, "hz": 2.3, "keys": [[0, 1.0], [frames, 0.6]]}, round_=rc)
-    hide_keys(a1, [(0, 1), (td + 4, 0)])
-    hide_keys(a2, [(0, 1), (td + 4, 0)])
-    hide_keys(a3, [(0, 0), (td + 4, 1)])
+                    box(f"mc_kb{ri}{seg}{k}", (0.42, 0.15, 0.02), (cx + s_, y - 0.28, 0.77), mat("mc_kbm", (0.05, 0.05, 0.06), rough=0.6))
+                    if rng.random() < 0.82:
+                        # seated controller: root at the feet, just clear of the desk front (y - 0.45)
+                        seats.append((cx + s_, y - 0.52, ri))
+                    elif rng.random() < 0.6:
+                        standing.append((cx + s_ + rng.uniform(-0.2, 0.2), y - 1.35 - rng.uniform(0, 0.3), ri))
+    for i in range(o.get("n_back", 12)):
+        p_ = (rng.uniform(-14, 14), rng.uniform(-11.5, -9.0))
+        if not (1.5 < p_[0] < 9.5) and all(math.hypot(p_[0] - q_[0], p_[1] - q_[1]) > 0.9 for q_ in standing):
+            standing.append((p_[0], p_[1], 9))
+    o["_seats"] = seats
+    o["_standing"] = standing
     # lighting: dim cool overheads, the glow of the wall
     for k, (lx, ly) in enumerate(((-8, -6), (8, -6), (-8, 4), (8, 4), (0, -1))):
         light(f"mc_over{k}", "AREA", (lx, ly, 4.9), (0.75, 0.82, 1.0), o.get("over_e", 140.0), size=3.0)
@@ -3858,13 +3900,108 @@ def set_mission(o):
           rot=(-90, 0, 0))
 
     def post(spec, bp, mats, mouth, frames_, cam):
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("masks", []):
-                head_prop(arm, f"m{i}", "mask", f=1)
+                HP.face_mask(arm, f"m{i}", col=(0.62, 0.74, 0.86) if i != 1 else (0.12, 0.12, 0.14))
+        mission_crowd(spec, o, frames_)
     return {"floor": 0.0, "post": post}
+
+
+def office_chair_mesh():
+    """One low-poly swivel chair (seat top 0.5 m, back behind +Y, five-star base) as a mesh, shared by every chair."""
+    me = bpy.data.meshes.get("hp_office_chair")
+    if me:
+        return me
+    m = mat("mc_chairm", (0.06, 0.06, 0.07), rough=0.55)
+    parts = [box("ch_seat", (0.48, 0.46, 0.07), (0, 0, 0.465), m), box("ch_back", (0.42, 0.05, 0.34), (0, 0.25, 0.74), m),
+             box("ch_spine", (0.05, 0.05, 0.3), (0, 0.24, 0.5), m), cyl("ch_post", 0.03, 0.38, (0, 0, 0.24), m, seg=6)]
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        parts.append(box("ch_leg", (0.05, 0.3, 0.04), (0.15 * math.sin(a), 0.15 * math.cos(a), 0.06), m, rot=(0, 0, -math.degrees(a))))
+        parts.append(box("ch_wheel", (0.05, 0.05, 0.05), (0.29 * math.sin(a), 0.29 * math.cos(a), 0.025), m))
+    ob = join(parts, "hp_office_chair_src")
+    me = ob.data
+    me.transform(ob.matrix_world)
+    me.name = "hp_office_chair"
+    bpy.data.objects.remove(ob, do_unlink=True)
+    return me
+
+
+def chair_for(tag, parent, stand=None, shift=0, slide=0.15, yaw_j=0.0):
+    """A swivel chair under a seated person (parented to their root: local +Y is behind them before the root's yaw),
+    rolled back `slide` m (on top of the root's own slide) as they stand at frame `stand` (+ their shift)."""
+    me = office_chair_mesh()
+    ob = bpy.data.objects.new(f"mc_chair_{tag}", me)
+    _TL.col().objects.link(ob)
+    ob.parent = parent
+    ob.matrix_parent_inverse = Matrix()
+    ob.location = (0, 0.32, 0)
+    ob.rotation_euler = (0, 0, math.radians(yaw_j))
+    if stand is not None:
+        for f, y, yj in ((stand + shift, 0.32, yaw_j), (stand + shift + 10, 0.32 + slide, yaw_j + 14.0)):
+            ob.location = (0, y, 0)
+            ob.rotation_euler = (0, 0, math.radians(yj))
+            ob.keyframe_insert("location", frame=f)
+            ob.keyframe_insert("rotation_euler", frame=f)
+    return ob
+
+
+def mission_crowd(spec, o, frames):
+    """Rigged controllers: everyone masked, seated at the consoles with their hands on the desk; at touchdown they push
+    back, jump up and cheer (arms up, hopping, clapping), out of step with each other. A few stand behind the rows."""
+    td = o.get("touchdown", 54)
+    roles = roles_of(spec)
+    r = random.Random(52)
+    seat_srcs = [n for n, ro in roles.items() if ro.startswith("mc_seat")]
+    stand_srcs = [n for n, ro in roles.items() if ro.startswith("mc_stand")]
+    desk = {"kind": "at", "bone": "Spine02", "off": (0.17, 0.5, -0.1), "hand": "both", "wob": 0.015}
+    G = {
+        "mc_seat_up": [dict(desk, keys=[[1, 1.0], [td + 1, 1.0], [td + 6, 0.0]]),
+                       {"kind": "up", "hz": 2.2, "keys": [[1, 0.0], [td + 6, 0.0], [td + 12, 1.0]]}],
+        "mc_seat_clap": [dict(desk, keys=[[1, 1.0], [td + 2, 1.0], [td + 7, 0.0]]),
+                         {"kind": "up", "hz": 1.8, "seed": 2, "keys": [[1, 0.0], [td + 7, 0.0], [td + 13, 1.0], [td + 55, 1.0], [td + 62, 0.0]]},
+                         {"kind": "clap", "hz": 3.0, "keys": [[1, 0.0], [td + 55, 0.0], [td + 62, 1.0]]}],
+        "mc_seat_fist": [dict(desk, keys=[[1, 1.0], [td + 3, 1.0], [td + 8, 0.0]]),
+                         {"kind": "fist", "hz": 1.6, "keys": [[1, 0.0], [td + 8, 0.0], [td + 13, 1.0]]},
+                         {"kind": "clap", "hz": 2.6, "seed": 1, "keys": [[1, 0.0], [td + 50, 0.0], [td + 58, 1.0]]}],
+        "mc_stand_clap": [{"kind": "at", "bone": "Spine02", "off": (0.12, 0.22, -0.12), "hand": "both", "wob": 0.01,
+                           "keys": [[1, 1.0], [td, 1.0], [td + 5, 0.0]]},
+                          {"kind": "clap", "hz": 3.1, "keys": [[1, 0.0], [td + 3, 0.0], [td + 8, 1.0], [td + 40, 1.0], [td + 46, 0.0]]},
+                          {"kind": "up", "hz": 2.0, "keys": [[1, 0.0], [td + 42, 0.0], [td + 48, 1.0]]}],
+        "mc_stand_up": [{"kind": "up", "hz": 2.4, "seed": 4, "keys": [[1, 0.0], [td + 2, 0.0], [td + 8, 1.0]]}],
+    }
+    buckets = {n: [] for n in seat_srcs}
+    taken = [tuple(spec["extras"][int(n[5:])]["pos"][:2]) for n in seat_srcs]
+    for (x, y, ri) in o["_seats"]:
+        if any(math.hypot(x - tx, y - ty) < 0.4 for tx, ty in taken):
+            continue
+        n = seat_srcs[r.randrange(len(seat_srcs))]
+        buckets[n].append({"pos": (x, y), "yaw": r.uniform(-8, 8), "shift": r.randint(-3, 9), "scale": r.uniform(0.94, 1.05)})
+    sb = {n: [] for n in stand_srcs}
+    taken_s = [tuple(spec["extras"][int(n[5:])]["pos"][:2]) for n in stand_srcs]
+    for (x, y, ri) in o["_standing"]:
+        if any(math.hypot(x - tx, y - ty) < 0.5 for tx, ty in taken_s):
+            continue
+        n = stand_srcs[r.randrange(len(stand_srcs))]
+        sb[n].append({"pos": (x, y), "yaw": r.uniform(-25, 25), "shift": r.randint(-4, 8), "scale": r.uniform(0.94, 1.05)})
+    plan = {}
+    mask_cols = [(0.62, 0.74, 0.86), (0.1, 0.1, 0.12), (0.85, 0.85, 0.86)]
+    for i, n in enumerate(seat_srcs + stand_srcs):
+        ro = roles[n]
+        plan[n] = {"gestures": G[ro], "props": [("mask", {"col": mask_cols[i % 3]})], "outfits": 7,
+                   "clones": buckets.get(n) or sb.get(n), "seed": 300 + 13 * i,
+                   "outfit_fn": (lambda rr, v: dict(v, top=rr.choice([(0.08, 0.12, 0.32), (0.75, 0.75, 0.74), (0.12, 0.12, 0.13),
+                                                                      (0.3, 0.42, 0.6), (0.55, 0.12, 0.1), v["top"]])))}
+    made = HP.crowd(spec, plan, frames)
+    ppl = HP.people()
+    for n in seat_srcs:
+        root = ppl[n][0]
+        chair_for(f"{n}_src", root, td + 2)
+        for k, (cr, a2, objs) in enumerate(made.get(n, [])):
+            chair_for(f"{n}_{k}", cr, td + 2, buckets[n][k]["shift"], yaw_j=r.uniform(-10, 10))
 
 
 # ================================================================================================ BLACK HOLE
@@ -3891,32 +4028,46 @@ def set_press(o):
     cloth = mat("pr_cloth", (0.05, 0.08, 0.2), rough=0.9)
     slab("pr_table", -5.5, 5.5, 11.6, 12.4, 0.6, 1.36, cloth)
     plate = mat("pr_plate", (0.9, 0.9, 0.88))
+    blk = mat("pr_chair", (0.1, 0.1, 0.12), rough=0.6)
     panel = []
     for k, px in enumerate((-4.2, -1.4, 1.4, 4.2)):
-        box(f"pr_plate{k}", (0.9, 0.05, 0.22), (px, 11.55, 1.48), plate)
-        panel.append({"pos": (px, 12.9, 0.6), "yaw": 0.0, "arms": "down", "sit": True, "seed": 6100 + k,
-                      "shirt": random.Random(k).choice([(0.1, 0.12, 0.2), (0.15, 0.15, 0.16), (0.6, 0.6, 0.62)])})
+        box(f"pr_plate{k}", (0.5, 0.05, 0.12), (px - 0.15, 11.62, 1.42), plate)
+        # a microphone on its stand in front of each place, a water glass
+        cyl(f"pr_mic{k}", 0.008, 0.32, (px + 0.25, 11.75, 1.52), blk, seg=4, rot=(-25, 0, 0))
+        cyl(f"pr_glass{k}", 0.03, 0.1, (px - 0.3, 11.85, 1.41), mat("pr_glassm", (0.7, 0.75, 0.8), rough=0.1, alpha=0.4), seg=8)
+        panel.append((px, 12.95, 0.72))
+        # the panellist's chair behind the table (a seated person's root is at their feet, 0.32 m in front of the seat)
+        box(f"pr_pchair{k}", (0.5, 0.48, 0.06), (px, 13.27, 0.72 + 0.47), blk)
+        box(f"pr_pchairb{k}", (0.5, 0.05, 0.6), (px, 13.53, 0.72 + 0.8), blk)
+        box(f"pr_pchairp{k}", (0.06, 0.06, 0.59), (px, 13.27, 0.6 + 0.3), blk)
     slab("pr_lectern", -8.4, -7.6, 11.0, 11.6, 0.6, 1.8, mat("pr_lect", (0.3, 0.22, 0.15), rough=0.5))
-    panel.append({"pos": (-8.0, 11.9, 0.6), "yaw": 0.0, "arms": "down", "seed": 6200, "shirt": (0.12, 0.12, 0.14)})
-    crowd_mesh("pr_panel", panel, round_=o.get("round_crowd", False))
-    # rows of chairs and seated reporters (backs to us), photographers and TV cameras
-    chair = mat("pr_chair", (0.1, 0.1, 0.12), rough=0.6)
-    seated, snappers = [], []
+    o["_panel"] = panel
+    o["_speaker"] = (-8.0, 12.05, 0.6)
+    # rows of chairs for the seated reporters (backs to us); the people (rigged, cloned in post) sit in them
+    chair = blk
+    seat_h = o.get("seat_h", 0.5)
+    seats = []
     rng = random.Random(61)
     for ri, y in enumerate(np.arange(5.5, -9.0, -1.15)):
         for k in range(16):
             x = -9.0 + k * 1.0 + (1.6 if k >= 8 else 0.0) - 0.8
-            box(f"pr_chair{ri}_{k}", (0.5, 0.5, 0.45), (x, y, 0.42), chair)
-            box(f"pr_chairb{ri}_{k}", (0.5, 0.06, 0.5), (x, y - 0.25, 0.9), chair)
-            if rng.random() < o.get("fill", 0.82):
-                seated.append({"pos": (x, y + 0.25, 0.0), "yaw": 180.0 + rng.uniform(-10, 10), "sit": True,
-                               "arms": rng.choice(["down", "down", "down", "phone"]), "seed": 7000 + len(seated),
-                               "look": rng.uniform(-12, 0)})
+            # seat, back and legs (a seated person's root is at their feet, 0.32 m in front of the seat's centre)
+            box(f"pr_chair{ri}_{k}", (0.5, 0.48, 0.06), (x, y, seat_h - 0.03), chair)
+            box(f"pr_chairb{ri}_{k}", (0.48, 0.04, 0.34), (x, y - 0.26, seat_h + 0.21), chair)
+            for lx in (-0.22, 0.22):
+                box(f"pr_chairl{ri}_{k}", (0.03, 0.03, seat_h), (x + lx, y + 0.2, seat_h / 2), chair)
+                box(f"pr_chairl{ri}_{k}", (0.03, 0.03, seat_h + 0.38), (x + lx, y - 0.26, (seat_h + 0.38) / 2), chair)
+            if rng.random() < o.get("fill", 0.86):
+                seats.append((x, y + o.get("seat_dy", 0.32), ri, k))
+    o["_seats"] = seats
+    snappers = []
     for k, (sx, sy) in enumerate(o.get("snappers", [(-12.5, 6.0), (-12.8, 1.0), (12.6, 4.0), (12.4, -1.0), (-6.5, 8.6),
                                                      (-3.0, 8.9), (2.5, 8.7), (6.0, 8.5), (-12.6, -5.0), (12.7, -6.0)])):
-        yaw = 180.0 + (math.degrees(math.atan2(-sx, 12.0 - sy)) if abs(sx) > 8 else 0.0)
-        snappers.append({"pos": (sx, sy, 0.0), "yaw": yaw, "arms": "phone", "seed": 7500 + k, "look": -5.0})
-    crowd_mesh("pr_audience", seated + snappers, round_=o.get("round_crowd", False))
+        # face the panel: a person faces -Y before yaw, so yaw = atan2(dx, -dy) toward it
+        dx, dy = -sx, 12.0 - sy
+        yaw = math.degrees(math.atan2(dx, -dy)) if abs(sx) > 8 else 180.0
+        snappers.append({"pos": (sx, sy, 0.0), "yaw": yaw, "fwd": (dx / math.hypot(dx, dy), dy / math.hypot(dx, dy)) if abs(sx) > 8 else (0.0, 1.0)})
+    o["_snappers"] = snappers
     tvm = mat("pr_tv", (0.04, 0.04, 0.05), rough=0.4)
     for k, tx in enumerate((-6.0, -2.5, 5.5)):
         box(f"pr_tvcam{k}", (0.35, 0.7, 0.35), (tx, -11.2, 1.75), tvm)
@@ -3927,11 +4078,14 @@ def set_press(o):
     fm_r = random.Random(71)
     for k, sp in enumerate(snappers):
         x, y, _ = sp["pos"]
+        fx_, fy_ = sp["fwd"]
         fl_m = emit_mat(f"pr_flash{k}", (1.0, 1.0, 1.0), 1.0)
         es = emit_sock(fl_m)
-        fb = box(f"pr_flash{k}", (0.12, 0.06, 0.08), (x + 0.1, y + 0.35, 1.95), fl_m)
+        # the speedlight on the camera held up at arm's length (the photographer is a rigged clone, built in post)
+        fb = box(f"pr_flash{k}", (0.065, 0.03, 0.05), (x + fx_ * o.get("flash_fwd", 0.42), y + fy_ * o.get("flash_fwd", 0.42),
+                                                       o.get("flash_z", 1.93)), fl_m, rot=(0, 0, math.degrees(math.atan2(fx_, -fy_))))
         no_shadow(fb)
-        ll = light(f"pr_flashl{k}", "POINT", (x, y + 0.5, 2.0), (1.0, 0.98, 0.95), 1.0, size=0.1)
+        ll = light(f"pr_flashl{k}", "POINT", (x + fx_ * 0.6, y + fy_ * 0.6, 2.0), (1.0, 0.98, 0.95), 1.0, size=0.1)
         ll.data.energy = 0.0
         ll.data.keyframe_insert("energy", frame=0)
         es.default_value = 0.0
@@ -3951,15 +4105,123 @@ def set_press(o):
         light(f"pr_over{k}", "AREA", (lx, ly, 5.9), (1.0, 0.95, 0.88), o.get("over_e", 180.0), size=3.0)
     light("pr_stage_wash", "SPOT", (0, 4.0, 5.6), (1.0, 0.92, 0.8), o.get("stage_e", 2200.0), size=0.5, rot=(55, 0, 0),
           spot=60)
+    # a soft key on the panel from the front of the stage (press-conference lighting), so they don't vanish against the
+    # black of the screen behind them
+    light("pr_panel_key", "AREA", (0, 9.2, 3.6), (1.0, 0.95, 0.88), o.get("panel_e", 900.0), size=8.0, size_y=1.5, rot=(62, 0, 0))
 
     def post(spec, bp, mats, mouth, frames_, cam):
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if str(i) in o.get("recolor", {}):
                 recolor(meshes, o["recolor"][str(i)])
-        for i, (arm, meshes) in enumerate(characters()):
+        for i, (arm, meshes) in enumerate(characters()[:3]):
             if i in o.get("phones", []):
                 phone_in_hand(arm, f"p{i}", screen_col=(0.9, 0.6, 0.35), strength=1.5, f=o.get("phone_f", 60))
+        press_crowd(spec, o, frames_)
     return {"floor": 0.0, "post": post}
+
+
+def press_crowd(spec, o, frames):
+    """The rigged audience: reporters in every filled seat (sitting, then applauding or holding phones up to film the
+    picture once it is shown), photographers along the walls and in front of the stage, the panel and the speaker."""
+    rv = o.get("reveal", 45)
+    roles = roles_of(spec)
+    r = random.Random(81)
+    seat_srcs = [n for n, ro in roles.items() if ro.startswith("seat")]
+    G = {
+        "seat_clap": [{"kind": "clap", "hz": 3.2, "keys": [[1, 0.0], [rv + 8, 0.0], [rv + 13, 1.0], [rv + 70, 1.0], [rv + 82, 0.0]]}],
+        "seat_clap2": [{"kind": "clap", "hz": 2.7, "seed": 2, "lift": 0.05,
+                        "keys": [[1, 0.0], [rv + 10, 0.0], [rv + 15, 1.0], [rv + 60, 1.0], [rv + 74, 0.0]]}],
+        "seat_film": [{"kind": "film", "hand": "R", "lift": 0.12, "keys": [[1, 0.0], [rv + 4, 0.0], [rv + 16, 1.0]]}],
+        "seat_film2": [{"kind": "film", "hand": "both", "lift": 0.1, "seed": 3, "keys": [[1, 0.0], [rv + 8, 0.0], [rv + 20, 1.0]]}],
+        "seat_idle": [],
+        "snapper": [{"kind": "at", "off": (0.07, 0.3, 0.2), "off_l": (-0.07, 0.36, 0.2), "hand": "both", "wob": 0.01,
+                     "keys": [[1, 0.0], [rv - 5, 0.0], [rv + 4, 1.0]]}],
+        "panel": [],
+        "speaker": [{"kind": "at", "off": (0.2, 0.32, -0.38), "hand": "R", "wob": 0.04, "keys": [[1, 0.0], [20, 1.0], [rv, 1.0], [rv + 15, 0.3]]}],
+    }
+    plan = {}
+    taken = [tuple(spec["extras"][int(n[5:])]["pos"][:2]) for n in seat_srcs]
+    free = [s_ for s_ in o["_seats"] if all(math.hypot(s_[0] - tx, s_[1] - ty) > 0.4 for tx, ty in taken)]
+    w = {"seat_clap": 5, "seat_clap2": 4, "seat_film": 2, "seat_film2": 1.5, "seat_idle": 1}
+    buckets = {n: [] for n in seat_srcs}
+    for (x, y, ri, k) in free:
+        tot = sum(w.get(roles[n], 1) for n in seat_srcs)
+        q = r.uniform(0, tot)
+        for n in seat_srcs:
+            q -= w.get(roles[n], 1)
+            if q <= 0:
+                break
+        buckets[n].append({"pos": (x, y), "yaw": r.uniform(-6, 6), "shift": r.randint(-9, 9), "scale": r.uniform(0.93, 1.05)})
+    for n in seat_srcs:
+        ro = roles[n]
+        props = [("phone", {"f": rv + 30, "screen": (0.85, 0.6, 0.35), "strength": 1.4, "landscape": ro == "seat_film2"})] if "film" in ro else []
+        plan[n] = {"gestures": G[ro], "props": props, "outfits": 7, "clones": buckets[n], "seed": 101 + 17 * int(n[5:])}
+    for n, ro in roles.items():
+        if ro == "snapper":
+            sn = o["_snappers"]
+            y0 = spec["extras"][int(n[5:])]["yaw"]
+            plan[n] = {"gestures": G[ro], "props": [("camera", {"f": rv + 20})], "outfits": 5, "seed": 7,
+                       "clones": [{"pos": sp["pos"][:2], "yaw": sp["yaw"] - y0, "shift": r.randint(-4, 4)} for sp in sn[1:]]}
+            src_pos = tuple(spec["extras"][int(n[5:])]["pos"][:2])
+            if math.hypot(src_pos[0] - sn[0]["pos"][0], src_pos[1] - sn[0]["pos"][1]) > 0.3:
+                print("press_crowd: snapper source not at the first snapper spot", src_pos)
+        elif ro == "panel":
+            plan[n] = {"gestures": [], "outfits": 4, "outfit_style": "smart", "seed": 9,
+                       "clones": [{"pos": p[:2], "shift": r.randint(-40, 40)} for p in o["_panel"][1:]]}
+        elif ro == "speaker":
+            plan[n] = {"gestures": G[ro], "outfits": 1, "outfit_style": "smart", "self_var": 0, "seed": 11}
+    HP.crowd(spec, plan, frames)
+
+
+def rig_crowd(spec, frames, spots, G, P=None, W=None, seed=0, outfit_fn=None, shift=(-8, 8), outfits=7, style="casual",
+              self_var=None):
+    """Fill `spots` with clones of the spec's role-tagged sources. A role is "<kind>:<name>" (e.g. "stand:film",
+    "sit:idle"); spots are {"pos": (x, y[, z]), "yaw": world yaw (deg, a person faces -Y at 0), "kind": kind}, and each
+    gets a source of its kind (weighted by W[name]). G[name] = gestures, P[name] = props. Spots on top of a source are
+    skipped. Returns (made, buckets) as HP.crowd and the per-source clone items."""
+    roles = roles_of(spec)
+    r = random.Random(seed)
+    srcs = {n: ro.split(":", 1) for n, ro in roles.items() if ":" in ro}
+    # standing people keep their arms easy at their sides whenever no gesture needs them (the clips' own arms wave about)
+    relax = {"kind": "relax", "base": True, "keys": [[1, 1.0]]}
+    G = {k: (v if any(g.get("base") for g in v) else v + [dict(relax, seed=len(k), pockets=(len(k) % 3 == 0))]) for k, v in G.items()}
+    for n, (kd, nm) in srcs.items():
+        if kd == "stand" and nm not in G:
+            G[nm] = [dict(relax, seed=len(nm))]
+    pos0 = {n: spec["extras"][int(n[5:])]["pos"] for n in srcs}
+    yaw0 = {n: spec["extras"][int(n[5:])].get("yaw", 0.0) for n in srcs}
+    buckets = {n: [] for n in srcs}
+    W = W or {}
+    for sp in spots:
+        p_ = sp["pos"]
+        if any(math.hypot(p_[0] - q[0], p_[1] - q[1]) < 0.62 for q in pos0.values()):
+            continue
+        cands = [n for n, (kd, nm) in srcs.items() if kd == sp.get("kind", "stand") and W.get(nm, 1.0) > 0]
+        if not cands:
+            continue
+        tot = sum(W.get(srcs[n][1], 1.0) for n in cands)
+        q = r.uniform(0, tot)
+        for n in cands:
+            q -= W.get(srcs[n][1], 1.0)
+            if q <= 0:
+                break
+        it = {"pos": tuple(p_), "yaw": sp.get("yaw", yaw0[n]) - yaw0[n], "shift": sp.get("shift", r.randint(*shift)),
+              "scale": sp.get("scale", r.uniform(0.93, 1.06))}
+        for k_ in ("path", "yaw_keys", "var"):
+            if k_ in sp:
+                it[k_] = sp[k_]
+        buckets[n].append(it)
+    plan = {}
+    for i, (n, (kd, nm)) in enumerate(srcs.items()):
+        gs = G.get(nm, []) if kd == "stand" else [g for g in G.get(nm, []) if not g.get("base")]
+        plan[n] = {"gestures": gs, "props": (P or {}).get(nm, []), "outfits": outfits, "outfit_style": style,
+                   "clones": buckets[n], "seed": seed * 7 + 31 * i, "outfit_fn": outfit_fn, "self_var": self_var}
+    return HP.crowd(spec, plan, frames), buckets
+
+
+def roles_of(spec):
+    """{"extraN": role} for the spec's extras that carry a "role" (the sources the crowd is cloned from)."""
+    return {f"extra{i}": ex["role"] for i, ex in enumerate(spec.get("extras", [])) if ex.get("role")}
 
 
 SETS = {

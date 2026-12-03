@@ -831,6 +831,174 @@
        "jitter": 0.012
       }
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      1.8,
+      -6.83,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 60,
+       "speed": 0.4,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "seat_clap"
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      3.8,
+      -5.68,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 200,
+       "to": 256,
+       "speed": 0.37,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "seat_clap2"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -3.8,
+      -4.53,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 20,
+       "to": 70,
+       "speed": 0.33,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "seat_film"
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      4.8,
+      -2.23,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 50,
+       "speed": 0.33,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "seat_film2"
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -5.8,
+      -6.83,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 205,
+       "to": 256,
+       "speed": 0.34,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "seat_idle"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -12.5,
+      6.0,
+      0
+     ],
+     "yaw": 115.6,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 150,
+       "speed": 0.6,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "snapper"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -4.2,
+      12.95,
+      0.72
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 60,
+       "speed": 0.4,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "panel"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -8.0,
+      12.05,
+      0.6
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 176,
+       "speed": 0.5,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "speaker"
     }
    ],
    "cam": {
@@ -1060,33 +1228,7 @@
        ]
       }
      ],
-     "reach": [
-      {
-       "bone": "RightForeArm",
-       "keys": [
-        [
-         1,
-         "mouth",
-         0.0
-        ],
-        [
-         70,
-         "mouth",
-         0.0
-        ],
-        [
-         90,
-         "mouth",
-         1.0
-        ],
-        [
-         150,
-         "mouth",
-         1.0
-        ]
-       ]
-      }
-     ]
+     "role": "stand:o0"
     },
     {
      "char": "office",
@@ -1120,7 +1262,8 @@
         ]
        ]
       }
-     ]
+     ],
+     "role": "stand:o1"
     },
     {
      "char": "home",
@@ -1185,6 +1328,147 @@
         ]
        ],
        "jitter": 0.012
+      }
+     ],
+     "role": "stand:o2"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      142.0,
+      -207.7,
+      0
+     ],
+     "yaw": -146.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -10
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      144.5,
+      -209.6,
+      0
+     ],
+     "yaw": -145.8,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film2",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -12
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      139.5,
+      -209.8,
+      0
+     ],
+     "yaw": -146.8,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cover",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -9
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      145.6,
+      -207.7,
+      0
+     ],
+     "yaw": -145.3,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -11
+        ]
+       ]
       }
      ]
     }
@@ -1620,6 +1904,153 @@
        "jitter": 0.012
       }
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -6.0,
+      2.0,
+      0
+     ],
+     "yaw": 185,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 140,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:watch"
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      5.5,
+      3.0,
+      0
+     ],
+     "yaw": 175,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 130,
+       "to": 276,
+       "speed": 0.9,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cross"
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -9.0,
+      4.5,
+      0
+     ],
+     "yaw": 190,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      8.5,
+      5.5,
+      0
+     ],
+     "yaw": 170,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point"
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -3.5,
+      5.0,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Catching_Breath",
+       "from": 0,
+       "to": 50,
+       "speed": 0.33,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cover"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -12.0,
+      1.0,
+      0
+     ],
+     "yaw": 175,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 60,
+       "speed": 0.35,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "sit:sit"
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      11.0,
+      0.5,
+      0
+     ],
+     "yaw": 185,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 200,
+       "to": 256,
+       "speed": 0.35,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "sit:sitphone"
     }
    ],
    "cam": {
@@ -2102,6 +2533,335 @@
         ]
        ],
        "jitter": 0.03
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -3.2,
+      -1.0,
+      0
+     ],
+     "yaw": 182,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ],
+        [
+         34,
+         -4
+        ],
+        [
+         94,
+         -20
+        ],
+        [
+         180,
+         -26
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      3.6,
+      -0.6,
+      0
+     ],
+     "yaw": 176,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film2",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -3
+        ],
+        [
+         34,
+         -3
+        ],
+        [
+         94,
+         -18
+        ],
+        [
+         180,
+         -24
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -5.5,
+      0.3,
+      0
+     ],
+     "yaw": 185,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.256,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -5
+        ],
+        [
+         34,
+         -5
+        ],
+        [
+         94,
+         -24
+        ],
+        [
+         180,
+         -30
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      5.4,
+      0.8,
+      0
+     ],
+     "yaw": 178,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:shade",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -6
+        ],
+        [
+         34,
+         -6
+        ],
+        [
+         94,
+         -22
+        ],
+        [
+         180,
+         -28
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -1.6,
+      0.6,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Catching_Breath",
+       "from": 0,
+       "to": 50,
+       "speed": 0.278,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cheer",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ],
+        [
+         34,
+         -4
+        ],
+        [
+         94,
+         -26
+        ],
+        [
+         180,
+         -32
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      1.2,
+      2.13,
+      0.13
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 60,
+       "speed": 0.33,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "sit:sitfilm",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -2
+        ],
+        [
+         34,
+         -2
+        ],
+        [
+         94,
+         -16
+        ],
+        [
+         180,
+         -22
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -7.5,
+      2.13,
+      0.13
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 200,
+       "to": 256,
+       "speed": 0.31,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "sit:sit",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -3
+        ],
+        [
+         34,
+         -3
+        ],
+        [
+         94,
+         -18
+        ],
+        [
+         180,
+         -24
+        ]
+       ]
       }
      ]
     }
@@ -3055,6 +3815,801 @@
        ]
       ]
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      7.6,
+      -6.02,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 0,
+       "to": 40,
+       "speed": 0.7273,
+       "src": "gown_lib0.glb"
+      },
+      {
+       "clip": "Mirror_Viewing",
+       "from": 40,
+       "to": 110,
+       "speed": 0.6,
+       "blend": 12,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "mc_seat_up",
+     "path": [
+      [
+       55,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       65,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       69,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       73,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       78,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       78,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       82,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       87,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       88,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       92,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       97,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       99,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       103,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       108,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       108,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       112,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       117,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       118,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       122,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       127,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       129,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       133,
+       [
+        0,
+        -0.42,
+        0.14
+       ]
+      ],
+      [
+       138,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      4.0,
+      -2.02,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 205,
+       "to": 245,
+       "speed": 0.7143,
+       "src": "gown_lib0.glb"
+      },
+      {
+       "clip": "Mirror_Viewing",
+       "from": 100,
+       "to": 170,
+       "speed": 0.55,
+       "blend": 12,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "mc_seat_clap",
+     "path": [
+      [
+       56,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       66,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       70,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       74,
+       [
+        0,
+        -0.42,
+        0.1
+       ]
+      ],
+      [
+       79,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       79,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       83,
+       [
+        0,
+        -0.42,
+        0.1
+       ]
+      ],
+      [
+       88,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       89,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       93,
+       [
+        0,
+        -0.42,
+        0.1
+       ]
+      ],
+      [
+       98,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       100,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       104,
+       [
+        0,
+        -0.42,
+        0.1
+       ]
+      ],
+      [
+       109,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       109,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ],
+      [
+       113,
+       [
+        0,
+        -0.42,
+        0.1
+       ]
+      ],
+      [
+       118,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -3.1,
+      -6.02,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 10,
+       "to": 50,
+       "speed": 0.7018,
+       "src": "gown_lib0.glb"
+      },
+      {
+       "clip": "Confused_Scratch",
+       "from": 150,
+       "to": 270,
+       "speed": 0.7,
+       "blend": 12,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "mc_seat_fist",
+     "path": [
+      [
+       57,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       67,
+       [
+        0,
+        -0.42,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      10.6,
+      -7.0,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "mc_stand_clap",
+     "path": [
+      [
+       58,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       94,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       98,
+       [
+        0,
+        0,
+        0.12
+       ]
+      ],
+      [
+       103,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       104,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       108,
+       [
+        0,
+        0,
+        0.12
+       ]
+      ],
+      [
+       113,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       114,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       118,
+       [
+        0,
+        0,
+        0.12
+       ]
+      ],
+      [
+       123,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       124,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       128,
+       [
+        0,
+        0,
+        0.12
+       ]
+      ],
+      [
+       133,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       134,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       138,
+       [
+        0,
+        0,
+        0.12
+       ]
+      ],
+      [
+       143,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -6.4,
+      -2.9,
+      0
+     ],
+     "yaw": 180,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 200,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "mc_stand_up",
+     "path": [
+      [
+       62,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       66,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       71,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       71,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       75,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       80,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       80,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       84,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       89,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       89,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       93,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       98,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       98,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       102,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       107,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       107,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       111,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       116,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       116,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       120,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       125,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       125,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       129,
+       [
+        0,
+        0,
+        0.15
+       ]
+      ],
+      [
+       134,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
     }
    ],
    "cam": {
@@ -3179,7 +4734,8 @@
    "set": "hi_canal",
    "set_opts": {
     "phones": [
-     0
+     0,
+     1
     ],
     "recolor": {
      "1": 0.5,
@@ -3360,6 +4916,181 @@
         [
          1,
          -6
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -14,
+      3,
+      -0.039
+     ],
+     "yaw": 130.2,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -24,
+      -2,
+      0.039
+     ],
+     "yaw": 127.3,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film2",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      32,
+      -6,
+      0.521
+     ],
+     "yaw": -158.7,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:hips",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -30,
+      6,
+      -0.172
+     ],
+     "yaw": 116.6,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      40,
+      -2,
+      0.111
+     ],
+     "yaw": -145.5,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.28,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:shade",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
         ]
        ]
       }
@@ -4204,6 +5935,211 @@
        ]
       ]
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      0.0,
+      -30.0,
+      0.03
+     ],
+     "yaw": 0.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 20,
+       "speed": 0.5,
+       "src": "gown_lib0.glb"
+      },
+      {
+       "clip": "walking_man",
+       "src": "../meshy/office_walking.glb",
+       "from": 0,
+       "to": 32,
+       "speed": 1.7,
+       "loops": 10,
+       "blend": 8
+      }
+     ],
+     "inplace": 1.0,
+     "role": "player"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -2.9,
+      -53.245,
+      7.843
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:up",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      2.6,
+      -53.246,
+      7.843
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:clap",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      0.4,
+      -52.4,
+      7.284
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:fist",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -4.6,
+      -52.383,
+      7.284
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.28,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -3.9,
+      -54.089,
+      8.401
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:flag",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         8
+        ]
+       ]
+      }
+     ]
     }
    ],
    "cam": {
@@ -4312,7 +6248,8 @@
    "set": "hi_harbour",
    "set_opts": {
     "phones": [
-     0
+     0,
+     1
     ],
     "recolor": {
      "1": 0.6,
@@ -4484,7 +6421,8 @@
        ],
        "jitter": 0.03
       }
-     ]
+     ],
+     "role": "stand:o1"
     },
     {
      "char": "office",
@@ -4518,7 +6456,8 @@
         ]
        ]
       }
-     ]
+     ],
+     "role": "stand:o2"
     },
     {
      "char": "home",
@@ -4549,6 +6488,147 @@
         [
          1,
          -24
+        ]
+       ]
+      }
+     ],
+     "role": "stand:o3"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -8.6,
+      10.5,
+      0
+     ],
+     "yaw": 178.4,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -20
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      -12.4,
+      19.8,
+      0
+     ],
+     "yaw": 177.6,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film2",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -20
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -10.9,
+      14.0,
+      0
+     ],
+     "yaw": 178.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -20
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -15.8,
+      26.0,
+      0
+     ],
+     "yaw": 176.9,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cheer",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -20
         ]
        ]
       }
@@ -5146,6 +7226,146 @@
        "jitter": 0.03
       }
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -2.4,
+      0.5,
+      30.0
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:watch",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      3.6,
+      0.4,
+      30.0
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:clap",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -0.9,
+      1.3,
+      30.0
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      2.0,
+      1.25,
+      30.0
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.28,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -8
+        ]
+       ]
+      }
+     ]
     }
    ],
    "cam": {
@@ -5489,7 +7709,8 @@
        ],
        "jitter": 0.03
       }
-     ]
+     ],
+     "role": "stand:o1"
     },
     {
      "char": "office",
@@ -5578,6 +7799,147 @@
         ]
        ],
        "jitter": 0.03
+      }
+     ],
+     "role": "stand:o2"
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -3.5,
+      12.0,
+      0.08
+     ],
+     "yaw": 160.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:look",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -35
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      4.6,
+      15.0,
+      0.08
+     ],
+     "yaw": 200.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -25
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -1.6,
+      22.0,
+      0.08
+     ],
+     "yaw": 10.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:clap",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -35
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      3.4,
+      28.0,
+      0.08
+     ],
+     "yaw": 120.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.28,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -35
+        ]
+       ]
       }
      ]
     }
@@ -5980,6 +8342,146 @@
        ]
       }
      ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -2.6,
+      -99.044,
+      20.31
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      3.1,
+      -99.04,
+      20.31
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film2",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      0.6,
+      -98.2,
+      19.715
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:up",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -3.6,
+      -97.334,
+      19.12
+     ],
+     "yaw": 180.0,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:clap",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -4
+        ]
+       ]
+      }
+     ]
     }
    ],
    "cam": {
@@ -6372,6 +8874,146 @@
         [
          1,
          -25
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      -5.5,
+      3.2,
+      0
+     ],
+     "yaw": 170,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 0,
+       "to": 45,
+       "speed": 0.25,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:point",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -28
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "home",
+     "glb": "home_lib0.glb",
+     "pos": [
+      5.2,
+      2.6,
+      0
+     ],
+     "yaw": 192,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 0,
+       "to": 120,
+       "speed": 0.7,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:film",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -28
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "gown",
+     "glb": "gown_lib0.glb",
+     "pos": [
+      -7.6,
+      5.4,
+      0
+     ],
+     "yaw": 185,
+     "clips": [
+      {
+       "clip": "Mirror_Viewing",
+       "from": 130,
+       "to": 176,
+       "speed": 0.3,
+       "src": "gown_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:watch",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -28
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "char": "office",
+     "glb": "office_lib0.glb",
+     "pos": [
+      7.4,
+      4.8,
+      0
+     ],
+     "yaw": 175,
+     "clips": [
+      {
+       "clip": "Confused_Scratch",
+       "from": 120,
+       "to": 260,
+       "speed": 0.8,
+       "src": "home_lib0.glb"
+      }
+     ],
+     "inplace": 1.0,
+     "role": "stand:cross",
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         -28
         ]
        ]
       }

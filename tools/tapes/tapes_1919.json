@@ -6781,8 +6781,8 @@
    ],
    "pos": [
     -0.85,
-    0.3,
-    1.3
+    0.5,
+    1.33
    ],
    "yaw": 0,
    "path": [
@@ -7259,6 +7259,23 @@
       [
        150,
        4
+      ]
+     ]
+    },
+    {
+     "bones": [
+      "LeftLeg",
+      "RightLeg"
+     ],
+     "axis": "x",
+     "keys": [
+      [
+       1,
+       -30
+      ],
+      [
+       150,
+       -30
       ]
      ]
     }
@@ -9040,11 +9057,19 @@
    },
    "frames": 150,
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     9,
+     49,
+     96,
+     143
+    ]
+   }
   },
   "ev_discovered": {
-   "char": "soldier",
-   "glb": "soldier_lib0.glb",
+   "char": "office",
+   "glb": "office_lib0.glb",
    "label": "THE DOCTOR",
    "frames": 205,
    "set": "ev_tentlab",
@@ -9076,17 +9101,29 @@
     "underline_frames": [
      172,
      186
-    ]
-   },
-   "ev_caps": {
-    "patient": {}
+    ],
+    "mask_opts": {
+     "pad_col": [
+      0.28,
+      0.27,
+      0.25
+     ],
+     "tape_col": [
+      0.1,
+      0.085,
+      0.07
+     ],
+     "lift": 0.052,
+     "front": 0.05
+    }
    },
    "clips": [
     {
      "clip": "Chair_Sit_Idle_M",
      "from": 40,
      "to": 46,
-     "speed": 0.03
+     "speed": 0.03,
+     "src": "soldier_lib0.glb"
     }
    ],
    "pos": [
@@ -9315,18 +9352,18 @@
       [
        76,
        [
-        0.38,
-        -0.26,
-        1.02
+        0.3,
+        -0.28,
+        1.08
        ],
        1.0
       ],
       [
        116,
        [
-        0.39,
-        -0.26,
-        1.03
+        0.31,
+        -0.28,
+        1.09
        ],
        1.0
       ],
@@ -9469,7 +9506,9 @@
       1.95,
       0.43
      ],
-     "yaw": 0
+     "yaw": 0,
+     "glb": "soldier_lib0.glb",
+     "char": "soldier"
     }
    ],
    "audio": {
@@ -9511,7 +9550,21 @@
     "tint": "amber"
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     57,
+     135,
+     192
+    ]
+   },
+   "ev_coat": {
+    "patient": [
+     0.5,
+     0.49,
+     0.46
+    ]
+   }
   },
   "ev_lockdown": {
    "char": "soldier",
@@ -9707,11 +9760,24 @@
     "violence": 0.05
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     3,
+     35,
+     45,
+     76,
+     86,
+     96,
+     121,
+     131,
+     159
+    ]
+   }
   },
   "ev_research": {
-   "char": "soldier",
-   "glb": "soldier_lib0.glb",
+   "char": "office",
+   "glb": "office_lib0.glb",
    "label": "SERUM LAB",
    "frames": 150,
    "set": "ev_serumlab",
@@ -9721,10 +9787,6 @@
     "sky": 140.0,
     "haze": 0.008,
     "fill": 80.0
-   },
-   "ev_caps": {
-    "patient": {},
-    "extra0": {}
    },
    "clips": [
     {
@@ -9909,7 +9971,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "glb": "office_lib0.glb",
+     "char": "office"
     }
    ],
    "cam": {
@@ -9965,7 +10029,25 @@
     "violence": 0.05
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     15,
+     130
+    ]
+   },
+   "ev_coat": {
+    "patient": [
+     0.62,
+     0.61,
+     0.57
+    ],
+    "extra0": [
+     0.62,
+     0.61,
+     0.57
+    ]
+   }
   },
   "ev_hospitals": {
    "char": "soldier",
@@ -10048,9 +10130,6 @@
       false
      ]
     ]
-   },
-   "ev_caps": {
-    "patient": {}
    },
    "clips": [
     {
@@ -10290,7 +10369,33 @@
     "violence": 0.1
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     3,
+     35,
+     45,
+     76,
+     86,
+     96,
+     121,
+     131
+    ]
+   },
+   "ev_hair": [
+    "patient",
+    "extra0",
+    "extra1",
+    "extra2",
+    "extra3",
+    "extra4",
+    "extra5"
+   ],
+   "ev_hair_opts": {
+    "frac": 0.52,
+    "wmin": 0.25,
+    "reshape": true
+   }
   },
   "ev_anarchy": {
    "char": "soldier",
@@ -10363,7 +10468,8 @@
        "from": 0.8,
        "to": 25.6,
        "loops": 12,
-       "speed": 1.0
+       "speed": 1.0,
+       "hold": 39
       }
      ],
      "pos": [
@@ -10518,7 +10624,15 @@
     "dark": true
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     27,
+     55,
+     103,
+     132
+    ]
+   }
   },
   "ev_collapse": {
    "char": "soldier",
@@ -10811,7 +10925,12 @@
     "violence": 0.05
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     166
+    ]
+   }
   },
   "ev_graves": {
    "char": "soldier",
@@ -10866,14 +10985,14 @@
       0.24
      ],
      "wood_col": [
-      0.2,
-      0.13,
-      0.07
+      0.34,
+      0.25,
+      0.15
      ],
      "steel_col": [
-      0.09,
-      0.09,
-      0.095
+      0.2,
+      0.2,
+      0.21
      ]
     }
    },
@@ -11493,7 +11612,17 @@
     "violence": 0.1
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     25,
+     45,
+     73,
+     93,
+     121,
+     141
+    ]
+   }
   },
   "ev_cure": {
    "char": "soldier",
@@ -11889,7 +12018,13 @@
     "music": "trench_lament",
     "violence": 0.05
    },
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     31,
+     103
+    ]
+   }
   },
   "ev_extinction": {
    "char": "soldier",
@@ -11924,7 +12059,7 @@
    ],
    "props": {
     "rats": {
-     "scale": 2.2,
+     "scale": 1.7,
      "paths": [
       {
        "pts": [
@@ -12056,7 +12191,12 @@
     "end_burn": true
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     166
+    ]
+   }
   },
   "ev_first_death": {
    "char": "soldier",
@@ -12493,7 +12633,14 @@
     "tint": "amber"
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     31,
+     81,
+     106
+    ]
+   }
   },
   "ev_all_infected": {
    "char": "soldier",
@@ -12666,11 +12813,26 @@
     "dark": true
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     19,
+     48,
+     72,
+     135
+    ]
+   },
+   "ev_coat": {
+    "patient": [
+     0.07,
+     0.08,
+     0.11
+    ]
+   }
   },
   "ev_cure_half": {
-   "char": "soldier",
-   "glb": "soldier_lib0.glb",
+   "char": "office",
+   "glb": "office_lib0.glb",
    "label": "VOLUNTEERS",
    "frames": 165,
    "set": "ev_schoolroom",
@@ -12716,14 +12878,6 @@
     ],
     "sun": 7.5
    },
-   "ev_hair": [
-    "patient"
-   ],
-   "ev_hair_opts": {
-    "frac": 0.52,
-    "wmin": 0.25,
-    "reshape": true
-   },
    "ev_caps": {
     "extra0": {},
     "extra1": {},
@@ -12732,9 +12886,9 @@
    },
    "ev_coat": {
     "patient": [
-     0.42,
-     0.415,
-     0.395
+     0.44,
+     0.43,
+     0.4
     ]
    },
    "clips": [
@@ -13058,7 +13212,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "glb": "soldier_lib0.glb",
+     "char": "soldier"
     },
     {
      "clips": [
@@ -13075,7 +13231,9 @@
       2.85,
       0.0
      ],
-     "yaw": -120
+     "yaw": -120,
+     "glb": "soldier_lib0.glb",
+     "char": "soldier"
     },
     {
      "clips": [
@@ -13092,7 +13250,9 @@
       3.4,
       0.0
      ],
-     "yaw": -130
+     "yaw": -130,
+     "glb": "soldier_lib0.glb",
+     "char": "soldier"
     },
     {
      "clips": [
@@ -13109,7 +13269,9 @@
       3.55,
       0.0
      ],
-     "yaw": -150
+     "yaw": -150,
+     "glb": "soldier_lib0.glb",
+     "char": "soldier"
     }
    ],
    "cam": {
@@ -13160,7 +13322,12 @@
     "music": "trench_lament",
     "violence": 0.0
    },
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     93
+    ]
+   }
   },
   "ev_half_dead": {
    "char": "soldier",
@@ -13293,7 +13460,14 @@
     "violence": 0.0
    },
    "light_scale": 0.85,
-   "ambient_scale": 0.7
+   "ambient_scale": 0.7,
+   "fx": {
+    "events": [
+     9,
+     41,
+     161
+    ]
+   }
   }
  },
  "lowpoly": {

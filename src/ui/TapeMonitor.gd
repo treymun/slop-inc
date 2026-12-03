@@ -287,8 +287,8 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	elif old:
 		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), "1919")
 	elif ev:
-		_sticker.set_text(("CLIP %02d" if _clip else "TAPE %02d") % int(info.get("no", 0)), str(info.get("label", title)).to_upper(),
-			(("POSTED " + ev_short) if _clip else ev_short) if ev_short != "" else "")
+		# just the date: "POSTED MAY 13 '26" left the label too little room on the small set ("CORRIDO…")
+		_sticker.set_text(("CLIP %02d" if _clip else "TAPE %02d") % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), ev_short)
 	elif _clip:
 		# Modern day: the same found tape, digitised and posted online
 		# (a real event of the era is dated by the event itself, not the year it went online)

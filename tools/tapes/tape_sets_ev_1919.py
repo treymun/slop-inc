@@ -80,6 +80,26 @@ def keyed(keys, f, default=0.0):
     return keys[-1][1]
 
 
+def soften(obs, w=0.03, seg=2, smooth=True):
+    """Round off hand-built boxes (a bevel modifier, smooth-shaded with sharp edges kept) so props stop reading as raw
+    cubes next to the rigged characters (as tape_sets_ev.soften)."""
+    for ob in (obs if isinstance(obs, (list, tuple)) else [obs]):
+        if ob is None or ob.type != "MESH":
+            continue
+        md = ob.modifiers.new("soften", "BEVEL")
+        md.width = w
+        md.segments = seg
+        md.limit_method = "ANGLE"
+        if smooth:
+            for p_ in ob.data.polygons:
+                p_.use_smooth = True
+            try:
+                ob.data.set_sharp_from_angle(angle=math.radians(50))
+            except Exception:
+                pass
+    return obs
+
+
 def emissive(name, color, strength, base=None):
     return mat(name, base or color, emit=color, emit_strength=strength, rough=0.6)
 
@@ -238,7 +258,7 @@ def gauze_mask(name, mouth, frames, vis=None, size=(0.15, 0.11)):
     root.rotation_mode = "QUATERNION"
     for f in range(1, frames + 1):
         mp, fwd, up = mouth[f - 1]
-        side = fwd.cross(up)
+        side = up.cross(fwd)            # right-handed, as in tied_mask (fwd x up mirrored the pad sideways)
         root.location = mp + fwd * 0.012 + up * 0.028
         root.rotation_quaternion = Matrix((side, -fwd, up)).transposed().to_quaternion()
         root.keyframe_insert("location", frame=f)
@@ -784,7 +804,12 @@ def dress_people(spec):
     "ev_hair": [who, ...] bareheaded (the generated helmet repainted as hair); "ev_coat": {who: rgb} a long coat
     (a doctor's white coat) painted over the tunic."""
     for who, opts in (spec.get("ev_caps") or {}).items():
-        soft_cap(who, **(opts or {}))
+        opts = dict(opts or {})
+        # the cap used to sit over the generated steel helmet (a tall blob with the helmet's rim showing under it):
+        # pull the helmet in onto a cropped head first, so the cap is sized to a head, not to a helmet
+        if not opts.pop("keep_helmet", False):
+            helmet_to_hair(who, frac=opts.pop("hair_frac", 0.6), wmin=0.25, reshape=True)
+        soft_cap(who, **opts)
     for who in spec.get("ev_hair") or []:
         helmet_to_hair(who, **(spec.get("ev_hair_opts") or {}))
     for who, col in (spec.get("ev_coat") or {}).items():
@@ -1088,7 +1113,7 @@ def set_ev_checkpoint(o):
     # the board
     gx, gy = o.get("sign", (1.35, 0.55))
     for d in (-0.48, 0.48):
-        box("sign_post", (0.07, 0.07, 1.9), (gx + d, gy + 0.03, 0.95), post)
+        box("sign_post", (0.07, 0.07, 1.9), (gx + d, gy + 0.11, 0.95), post)     # behind the board (it is turned -6 deg)
     quad("sign_quarantine", 1.12, 0.77, (gx, gy, 1.45), mat("evf_sign_q", tex="evf_sign_quarantine.png", uv_fixed=True, rough=0.8), rot=(90, 0, -6))
     # the yellow flag
     fx, fy = o.get("flag", (-1.2, 2.6))
@@ -1390,11 +1415,10 @@ def set_ev_church(o):
             for k in range(3):
                 slab("pew", sx - 0.25, sx + 0.25, py - 1.0, py + 1.0, 0.45 + k * 0.5, 0.5 + k * 0.5, pew)
                 slab("pew_back", sx + 0.2, sx + 0.25, py - 1.0, py + 1.0, 0.5 + k * 0.5, 0.95 + k * 0.5, pew)
-    # the beds: occupied ones get extras from the spec; the rest have blanketed lumps
+    # the beds: occupied ones get extras from the spec; the rest get copies of those men (post), every man under a
+    # blanket that follows his shape (the far beds used to hold hand-built lumps with a ball for a head)
     for (cx, cy, yaw, occupied) in o.get("beds", []):
-        camp_bed("ward_bed", cx, cy, yaw=yaw, blanket=not occupied)
-        if not occupied:
-            blanket_lump("ward_lump", cx, cy, 0.42, yaw=yaw)
+        camp_bed("ward_bed", cx, cy, yaw=yaw, blanket=False)
     for k, (lx, ly) in enumerate(o.get("stands", [(-1.0, 2.4), (1.0, 5.2), (-1.0, 8.0)])):
         cyl("lamp_stand", 0.02, 1.6, (lx, ly, 0.8), mat("w1_black_iron", (0.06, 0.06, 0.06), rough=0.4, metal=0.5), seg=6)
         W1.lantern(f"ward_lantern{k}", (lx, ly, 1.72), energy=o.get("lantern_e", 40.0), seed=20 + k)
@@ -1406,11 +1430,93 @@ def set_ev_church(o):
     def post(spec, bp, mats, mouth, frames, cam):
         dress_people(spec)
         if o.get("mask", True):
-            gauze_mask("orderly_mask", mouth, frames)
+            # the tied surgeon's mask the doctor wears in ev_discovered: gauze_mask sat inside the face, turned sideways
+            tied_mask("orderly_mask", mouth, frames, pad_col=(0.62, 0.6, 0.55))
         if o.get("carry_lamp", True):
             carried_lamp("orderly_lamp", mats["RightHand"], frames, energy=o.get("carry_e", 45.0), seed=31)
+        ward_beds(spec, o.get("beds", []), frames)
 
     return {"floor": 0.0, "post": post}
+
+
+def clone_person(who, name, delta):
+    """A copy of a person (armature and meshes sharing the source's mesh data and baked action) moved by the world
+    matrix `delta` (applied to the source's root): cheap extra sleepers. Returns the copied meshes."""
+    root = bpy.data.objects.get(f"{who}_root")
+    arm, meshes = _char_parts(who)
+    if root is None or arm is None:
+        return []
+    cr = _empty(f"{name}_root")
+    cr.matrix_world = delta @ root.matrix_world
+    a2 = arm.copy()
+    _TL.col().objects.link(a2)
+    a2.parent = cr
+    a2.matrix_parent_inverse = arm.matrix_parent_inverse.copy()
+    a2.matrix_basis = arm.matrix_basis.copy()
+    out = []
+    for m in meshes:
+        m2 = m.copy()
+        _TL.col().objects.link(m2)
+        m2.parent = a2
+        m2.matrix_parent_inverse = m.matrix_parent_inverse.copy()
+        for md in m2.modifiers:
+            if md.type == "ARMATURE":
+                md.object = a2
+        out.append(m2)
+    for o_ in [c for c in arm.children if c.parent_type == "BONE"]:
+        o2 = o_.copy()
+        _TL.col().objects.link(o2)
+        o2.parent = a2
+    return out
+
+
+def ward_beds(spec, beds, frames, length=1.9):
+    """Every bed in the ward gets a man under a blanket: the spec's extras lie on the first beds; each empty bed gets
+    a copy of the man on the nearest occupied bed facing the same way. The blanket comes up to his chest."""
+    sc = bpy.context.scene
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    people = {}
+    for i in range(len(spec.get("extras", []))):
+        arm, meshes = _char_parts(f"extra{i}")
+        if arm is not None:
+            people[f"extra{i}"] = (arm, meshes)
+    taken = {}
+    for k, (cx, cy, yaw, occ) in enumerate(beds):
+        best = None
+        for who, (arm, _m) in people.items():
+            hp = arm.matrix_world @ arm.pose.bones["Hips"].head
+            d = math.hypot(hp.x - cx, hp.y - cy)
+            if d < 0.7 and (best is None or d < best[0]):
+                best = (d, who)
+        if best:
+            taken[k] = best[1]
+    sample = (1, frames // 2)
+    for k, (cx, cy, yaw, occ) in enumerate(beds):
+        ax = Vector((-math.sin(math.radians(yaw)), math.cos(math.radians(yaw)), 0))
+        ends = (Vector((cx, cy, 0)) + ax * length / 2, Vector((cx, cy, 0)) - ax * length / 2)
+        if k in taken:
+            who = taken[k]
+            arm, meshes = people[who]
+            objs = meshes
+            head = arm.matrix_world @ arm.pose.bones["Head"].head
+        else:
+            # the nearest occupied bed with the same yaw lends its man
+            cands = [(abs(beds[j][1] - cy), j) for j in taken if beds[j][2] == yaw]
+            if not cands:
+                continue
+            j = min(cands)[1]
+            who = taken[j]
+            sx, sy = beds[j][0], beds[j][1]
+            delta = Matrix.Translation((cx - sx, cy - sy, 0))
+            objs = clone_person(who, f"ward_sleeper{k}", delta)
+            arm, _m = people[who]
+            head = delta @ (arm.matrix_world @ arm.pose.bones["Head"].head)
+        hd = min(ends, key=lambda e: (Vector((head.x, head.y, 0)) - e).length)
+        ft = ends[1] if hd is ends[0] else ends[0]
+        u_head = (Vector((head.x, head.y, 0)) - ft).dot((hd - ft).normalized())
+        drape_blanket(f"ward_blanket{k}", objs, (ft.x, ft.y), (hd.x, hd.y), 0.42, width=0.7, edges=[[1, u_head - 0.36]],
+                      frames=frames, sample=sample, hang=0.2)
 
 def fire(name, loc, size=1.0, energy=900.0, seed=0, tongues=7, smoke=True, smoke_h=5.0, embers=30, spread=(0.8, 0.5)):
     """A fire: flickering emissive flame tongues (keyed scale and sway per frame), a strong orange light that breathes
@@ -2448,6 +2554,46 @@ def bare_arm(who, side="Right", skin=(0.55, 0.4, 0.31), roll=(0.3, 0.27, 0.19), 
     return out
 
 
+def jab_contact(syr, who, o, frames):
+    """The needle really goes into the seated man's arm: over the contact window ("contact": [in, hold0, hold1, out]
+    frames) the syringe swings from the hand's own aim onto the deltoid of `who` (40% down his bared upper arm, on its
+    outside, followed per frame), its tip just in the skin. Outside the window the hand's aim is left alone."""
+    arm, _m = _char_parts(who)
+    if arm is None:
+        return
+    side = o.get("bare_side", "Right")
+    c0, h0, h1, c1 = o.get("contact", (40, 52, 92, 104))
+    s = o.get("syr_s", 1.25)
+    tip = 0.18 * s - o.get("needle_in", 0.012)
+    sc = bpy.context.scene
+    for f in range(1, frames + 1):
+        if f <= c0 or f >= c1:
+            continue
+        w = (f - c0) / max(1, h0 - c0) if f < h0 else ((c1 - f) / max(1, c1 - h1) if f > h1 else 1.0)
+        w = w * w * (3 - 2 * w)
+        sc.frame_set(f)
+        a_ = arm.matrix_world @ arm.pose.bones[f"{side}Arm"].head
+        b_ = arm.matrix_world @ arm.pose.bones[f"{side}ForeArm"].head
+        c_ = arm.matrix_world @ arm.pose.bones["Spine02"].head
+        p_ = a_.lerp(b_, o.get("arm_t", 0.4))
+        out = p_ - c_
+        out.z = 0.0
+        tgt = p_ + out.normalized() * o.get("arm_r", 0.05)
+        loc0 = Vector(syr.animation_data.action and [fc.evaluate(f) for fc in _TL._fcurves(syr.animation_data.action)
+                                                      if fc.data_path == "location"] or syr.location)
+        d = (tgt - loc0)
+        if d.length < 1e-4:
+            continue
+        d.normalize()
+        loc1 = tgt - d * tip
+        syr.location = loc0.lerp(loc1, w)
+        q0 = Quaternion([fc.evaluate(f) for fc in _TL._fcurves(syr.animation_data.action) if fc.data_path == "rotation_quaternion"])
+        syr.rotation_quaternion = q0.slerp(d.to_track_quat("Z", "Y"), w)
+        syr.keyframe_insert("location", frame=f)
+        syr.keyframe_insert("rotation_quaternion", frame=f)
+    sc.frame_set(1)
+
+
 def set_ev_inoculation(o):
     """Inoculation at a camp aid post on a fine late-summer morning: a hospital marquee with its walls rolled up, a
     trestle table with a white cloth, an enamel tray of serum vials, the INOCULATION sign, a queue of men in
@@ -2502,7 +2648,10 @@ def set_ev_inoculation(o):
     W1.crate(-2.6, 2.4, 0.3, -6)
     W1.crate(-3.3, 3.4, 0.0, 80)
     W1.water_butt(-2.75, 1.5, r=0.28, h=0.8)
-    cyl("bucket", 0.13, 0.26, (-0.5, 2.62, 0.13), mat("w1_bucket", (0.3, 0.3, 0.29), rough=0.5, metal=0.5), seg=10, r2=0.11)
+    pail = mat("evf_pail", (0.2, 0.2, 0.19), rough=0.7, metal=0.3)
+    soften(cyl("bucket", 0.13, 0.26, (-0.5, 2.62, 0.13), pail, seg=14, r2=0.11), w=0.01)
+    tube("bucket_bail", (-0.63, 2.62, 0.26), (-0.5, 2.62, 0.4), 0.004, pail, seg=4)
+    tube("bucket_bail2", (-0.37, 2.62, 0.26), (-0.5, 2.62, 0.4), 0.004, pail, seg=4)
     DR.ration_tins(-2.6, 2.4, 0.6, n=3, seed=4)
     DR.water_bottle(-1.78, 2.55, top + 0.095)
     # skyline and sky
@@ -2523,8 +2672,9 @@ def set_ev_inoculation(o):
         dress_people(spec)
         for who in o.get("bare", ["extra0"]):
             bare_arm(who, side=o.get("bare_side", "Right"))
-        syringe("syringe", mats["RightHand"], frames, o.get("aim", [[1, [0.1, 0, 1]]]), plunge=tuple(o.get("plunge", (60, 86))),
-                s=o.get("syr_s", 1.25))
+        syr = syringe("syringe", mats["RightHand"], frames, o.get("aim", [[1, [0.1, 0, 1]]]), plunge=tuple(o.get("plunge", (60, 86))),
+                      s=o.get("syr_s", 1.25))
+        jab_contact(syr, "extra0", o, frames)
         if DEBUG:
             arm, _ = _char_parts("extra0")
             sc = bpy.context.scene
@@ -2653,6 +2803,126 @@ def drawn_blanket(name, foot_x, cy, top, keys, width=0.8, thick=0.3, frames=None
     return piv
 
 
+def _world_verts(objs, frames_at):
+    """World-space vertices (numpy Nx3) of the evaluated (posed, deformed) meshes, over the given frames."""
+    import numpy as np
+    sc = bpy.context.scene
+    out = []
+    for f in frames_at:
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        for ob in objs:
+            if ob is None or ob.type != "MESH":
+                continue
+            oe = ob.evaluated_get(dg)
+            me = oe.to_mesh()
+            co = np.empty(len(me.vertices) * 3, np.float32)
+            me.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            M = np.array(oe.matrix_world, np.float32)
+            out.append(co @ M[:3, :3].T + M[:3, 3])
+            oe.to_mesh_clear()
+    sc.frame_set(1)
+    return np.concatenate(out) if out else np.zeros((0, 3), np.float32)
+
+
+def drape_blanket(name, objs, foot, head, top, width=0.72, edges=None, frames=None, sample=(1,), over=0.03, hang=0.24,
+                  nu=40, nv=20, extra_len=0.12, m=None, max_h=0.3):
+    """A grey army blanket laid over whoever lies on a cot, following the body underneath (a height field taken from the
+    posed meshes `objs` at the `sample` frames, softened like cloth), hanging down over the cot's side rails. `foot` and
+    `head` are world (x, y) points on the bed's long axis. The blanket runs from just past the foot to its top edge:
+    `edges` = [[frame, u], ...] with u the edge's distance from `foot` along the axis (keyed: a blanket drawn up over
+    a face, done with shape keys that fold the cloth beyond the edge into its hem)."""
+    import numpy as np
+    frames = frames or _frames()
+    m = m or mat("w1_blanket", tex="blanket_army.png", tile=0.9)
+    F, Hd = Vector((foot[0], foot[1], 0)), Vector((head[0], head[1], 0))
+    ax = (Hd - F)
+    ax.z = 0
+    L_ = ax.length
+    ax.normalize()
+    side = Vector((-ax.y, ax.x, 0))
+    u0, u1 = -extra_len, L_ + 0.1
+    half = width / 2 + hang
+    pts = _world_verts(objs, sample)
+    du, dv = (u1 - u0) / nu, 2 * half / nv
+    hf = np.full((nu + 1, nv + 1), top, np.float32)
+    if len(pts):
+        rel = pts[:, :2] - np.array([F.x, F.y], np.float32)
+        pu = rel @ np.array([ax.x, ax.y], np.float32)
+        pv = rel @ np.array([side.x, side.y], np.float32)
+        iu = np.round((pu - u0) / du).astype(int)
+        iv = np.round((pv + half) / dv).astype(int)
+        ok = (iu >= 0) & (iu <= nu) & (iv >= 0) & (iv <= nv) & (pts[:, 2] > top - 0.05)
+        np.maximum.at(hf, (iu[ok], iv[ok]), pts[ok, 2])
+    # dilate (cloth bridges the gaps between limbs) then blur
+    hf = np.minimum(hf, top + max_h)
+    raw = hf.copy()
+    p = np.pad(hf, 1, mode="edge")
+    hf = np.maximum.reduce([p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+    for _ in range(3):
+        p = np.pad(hf, 1, mode="edge")
+        hf = (p[1:-1, 1:-1] * 2 + p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 6.0
+    hf = np.maximum(hf, raw) + over
+
+    def surf(i, j):
+        u = u0 + i * du
+        v = -half + j * dv
+        z = float(hf[i, j])
+        out = abs(v) - width / 2
+        if out > 0:     # over the rail and down the side, in a soft curve
+            z = top + over * 0.6 - hang * (out / hang) ** 1.3
+            z = min(z, float(hf[i, min(nv, max(0, int(round((np.sign(v) * width / 2 + half) / dv))))]))
+        return u, v, z
+
+    base = [[surf(i, j) for j in range(nv + 1)] for i in range(nu + 1)]
+
+    def world_of(u, v, z):
+        p = F + ax * u + side * v
+        return (p.x, p.y, z)
+
+    def shape_for(e):
+        vs = []
+        ie = (e - u0) / du
+        for i in range(nu + 1):
+            for j in range(nv + 1):
+                u, v, z = base[i][j]
+                if u > e:   # folded back into a hem lying along the edge
+                    i0 = int(min(nu, max(0, math.floor(ie))))
+                    _, _, ze = base[i0][j]
+                    u, z = e - min(0.04, (u - e) * 0.15), ze + 0.012 + min(0.02, (u - e) * 0.05)
+                vs.append(world_of(u, v, z))
+        return vs
+
+    es = [k[1] for k in (edges or [[1, L_ + 0.1]])]
+    lev = sorted(set(round(e, 4) for e in es))
+    verts = shape_for(lev[0])
+    faces = [(i * (nv + 1) + j, i * (nv + 1) + j + 1, (i + 1) * (nv + 1) + j + 1, (i + 1) * (nv + 1) + j) for i in range(nu) for j in range(nv)]
+    uvs = [(base[i][j][0] / 0.9 * 0.9, base[i][j][1]) for i in range(nu + 1) for j in range(nv + 1)]
+    ob = mesh_from(name, verts, faces, m, smooth=True, uvs=uvs)
+    ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.012
+    m.use_backface_culling = False
+    if len(lev) > 1:
+        ob.shape_key_add(name="basis")
+        keys = []
+        for e in lev[1:]:
+            kb = ob.shape_key_add(name=f"edge_{e}")
+            for k, co in enumerate(shape_for(e)):
+                kb.data[k].co = co
+            keys.append(kb)
+        # piecewise: the edge goes from lev[0] through each level in turn
+        for f in range(1, frames + 1):
+            e = keyed(edges, f)
+            for n_, kb in enumerate(keys):
+                a, b = lev[n_], lev[n_ + 1]
+                kb.value = min(1.0, max(0.0, (e - a) / max(1e-6, b - a)))
+                kb.keyframe_insert("value", frame=f)
+        # sequential shape keys must be relative to the previous one, so each adds its own step
+        for n_, kb in enumerate(keys):
+            kb.relative_key = ob.data.shape_keys.key_blocks[n_]
+    return ob
+
+
 def _hair_reshape(m, zs, cut, top, top_k=0.75, band_h=0.06):
     """Pull the generated helmet's vertices (rest pose, above `cut`) in onto a skull-sized dome: width and depth taken
     from the head just under the cut, the crown `top_k` of the helmet's height above it. Only ever pulls inward."""
@@ -2695,8 +2965,9 @@ def helmet_to_hair(who, color=(0.1, 0.07, 0.045), frac=0.42, wmin=0.5, reshape=F
     """Repaint the top of the head mesh (where the generated steel helmet is) as cropped dark hair: faces weighted to
     Head whose rest-pose height is in the top `frac` of the head."""
     arm, meshes = _char_parts(who)
-    if arm is None:
+    if arm is None or arm.get("ev_bare"):
         return
+    arm["ev_bare"] = 1
     hm = mat("evf_hair_crop", color, rough=0.9, spec=0.1)
     arm.data.pose_position = "REST"
     bpy.context.view_layer.update()
@@ -2819,7 +3090,7 @@ def set_ev_farmhouse(o):
     for k, cxp in enumerate((-0.7, 0.7)):
         cyl("candlestick", 0.03, 0.22, (hx + cxp, y1 - 0.3, 1.77), mat("evf_brass", (0.55, 0.42, 0.2), rough=0.35, metal=0.8), seg=8)
     # the family's things: calendar and crucifix on the wall, a dresser with plates, a coat on a peg
-    quad("calendar", 0.3, 0.4, (0.55, y1 - 0.01, 1.65), mat("evf_calendar_m", tex="evf_calendar.png", uv_fixed=True, rough=0.9), rot=(90, 0, 0))
+    quad("calendar", 0.3, 0.4, (0.55, y1 - 0.01, 1.65), mat("evf2_calendar_m", tex="evf2_calendar.png", uv_fixed=True, rough=0.9), rot=(90, 0, 0))
     wood = mat("evf_chair", (0.3, 0.2, 0.12), tex="timber.png", tile=0.5, rough=0.6)
     crx = o.get("crucifix_x", -0.3)
     box("crucifix_v", (0.05, 0.03, 0.4), (crx, y1 - 0.02, 2.05), wood)
@@ -2853,10 +3124,10 @@ def set_ev_farmhouse(o):
     # the cot in the middle of the room (head toward -X), the dead man's boots under it, a stretcher against the wall
     cx, cy = o.get("cot", (0.0, 1.0))
     camp_bed("farm_cot", cx, cy, yaw=90, blanket=False)
-    box("pillow", (0.25, 0.5, 0.08), (cx - 0.82, cy, 0.46), mat("evf_pillow", (0.82, 0.8, 0.74), rough=1.0))
+    soften(box("pillow", (0.25, 0.5, 0.08), (cx - 0.82, cy, 0.46), mat("evf_pillow", (0.6, 0.58, 0.53), rough=1.0)), w=0.035, seg=3)
     leather = mat("evf_boot", (0.12, 0.08, 0.05), rough=0.6)
     for k in range(2):
-        box("boot", (0.28, 0.1, 0.12), (cx + 0.5 + k * 0.05, cy - 0.5 - k * 0.13, 0.06), leather, rot=(0, 0, 10 + k * 20))
+        soften(box("boot", (0.28, 0.1, 0.12), (cx + 0.5 + k * 0.05, cy - 0.5 - k * 0.13, 0.06), leather, rot=(0, 0, 10 + k * 20)), w=0.03)
     if o.get("stretcher", True):
         W1.stretcher(2.3, -1.0, 0.03, yaw=0, legs=False)
     W1.extra_lights(o.get("lights", []))
@@ -2865,7 +3136,11 @@ def set_ev_farmhouse(o):
 
     def post(spec, bp, mats, mouth, frames, cam):
         dress_people(spec)
-        drawn_blanket("shroud", cx + 0.95, cy, 0.42, o.get("draw", [[1, cx - 0.35]]), frames=frames, width=0.74, thick=o.get("thick", 0.26))
+        # the blanket follows the dead man's shape (the old soft slab read as a box, and his hand came up through it)
+        _a0, dead = _char_parts("extra0")
+        foot_x = cx + 0.95
+        draw = [[k[0], foot_x - k[1]] for k in o.get("draw", [[1, cx - 0.35]])]
+        drape_blanket("shroud", dead, (foot_x, cy), (cx - 0.95, cy), 0.42, width=0.7, edges=draw, frames=frames, hang=0.2)
         if DEBUG:
             arm, _ = _char_parts("extra0")
             bpy.context.scene.frame_set(1)
@@ -3274,7 +3549,13 @@ def set_ev_schoolroom(o):
         box("high_desk_leg", (0.05, 0.05, 0.25), (hdx + sx, hdy, 0.125), wood)
     open_book("register", hdx, hdy - 0.02, htop + 0.04, "evf_ledger_trial.png", yaw=o.get("reg_yaw", 0), w=0.2, h=0.15)
     cyl("inkwell", 0.025, 0.04, (hdx + 0.28, hdy + 0.15, htop + 0.05), mat("evf_ink", (0.05, 0.05, 0.08), rough=0.2, spec=0.8), seg=8)
-    cyl("water_jug", 0.06, 0.2, (hdx - 0.95, hdy + 0.1, 0.78 + 0.1), mat("evf_enamel", (0.9, 0.9, 0.87), rough=0.25, spec=0.6), seg=10, r2=0.05)
+    # a blue-grey enamel jug with a handle and a lip (it was a plain white cylinder that burnt out in the sun)
+    jm = mat("evf_jug_enamel", (0.42, 0.46, 0.5), rough=0.3, spec=0.5)
+    jx, jy, jz = hdx - 0.95, hdy + 0.1, 0.78
+    soften(cyl("water_jug", 0.065, 0.2, (jx, jy, jz + 0.1), jm, seg=14, r2=0.05), w=0.008)
+    soften(cyl("water_jug_neck", 0.05, 0.04, (jx, jy, jz + 0.22), jm, seg=14, r2=0.06), w=0.005)
+    box("water_jug_lip", (0.04, 0.03, 0.012), (jx - 0.06, jy, jz + 0.236), jm, rot=(0, 20, 0))
+    tube("water_jug_handle", (jx + 0.055, jy, jz + 0.19), (jx + 0.085, jy, jz + 0.08), 0.008, mat("evf_jug_rim", (0.08, 0.1, 0.16), rough=0.3), seg=6)
     trestle_table("side_table", hdx - 1.3, hdx - 0.7, hdy - 0.2, hdy + 0.35, 0.78)
     cyl("spirit_glass", 0.035, 0.1, (hdx - 0.8, hdy, 0.83), mat("evf_vial_glass", (0.85, 0.88, 0.86), rough=0.1, spec=0.8, alpha=0.55), seg=8)
     box("thermo_case", (0.18, 0.05, 0.03), (hdx - 1.1, hdy - 0.05, 0.795), mat("evf_ledger_cover", (0.22, 0.1, 0.07), rough=0.6))
@@ -3417,7 +3698,7 @@ def set_ev_street(o):
     # the end wall of the near house on the left, with the notices pasted up on it, peeling
     px, py = o.get("posters_at", (-3.49, -2.6))
     ps = o.get("poster_scale", 1.3)
-    for k, (tex, pw, ph, dy, dz) in enumerate((("evf_poster_notice.png", 0.75, 1.0, 0.0, 1.6), ("evf_poster_cover.png", 0.62, 0.86, 0.9, 1.55),
+    for k, (tex, pw, ph, dy, dz) in enumerate((("evf_poster_notice.png", 0.75, 1.0, 0.0, 1.6), ("evf2_poster_cover.png", 0.62, 0.86, 0.9, 1.55),
                                                 ("evf_poster_dance.png", 0.6, 0.78, -0.82, 1.48))):
         quad(f"poster{k}", pw * ps, ph * ps, (px + 0.01 + 0.002 * k, py + dy * ps, dz), mat(f"evf_{tex}_m", tex=tex, uv_fixed=True, tex_alpha=True,
                                                                                          clip=True, rough=0.9), rot=(90, random.uniform(-2, 2), 90))
@@ -3433,9 +3714,18 @@ def set_ev_street(o):
     gx, gy = o.get("gas_lamp", (2.6, 4.5))
     iron = mat("w1_black_iron", (0.06, 0.06, 0.06), rough=0.4, metal=0.5)
     cyl("lamp_post", 0.06, 3.2, (gx, gy, 1.6), iron, seg=8)
-    cyl("lamp_head", 0.2, 0.42, (gx, gy, 3.4), mat("evf_gas_glass", (1, 0.9, 0.7), emit=(1.0, 0.82, 0.55), emit_strength=o.get("gas_e", 2.5), rough=0.2),
-        seg=4, r2=0.26)
+    # the lantern: smoky glass panes in an iron frame round a glowing mantle (it used to be one solid glowing block,
+    # a pure white box after the film pass), the ladder bar under it
+    cyl("lamp_head", 0.2, 0.42, (gx, gy, 3.4), mat("evf_gas_glass2", (0.75, 0.7, 0.6), emit=(1.0, 0.82, 0.55), emit_strength=o.get("gas_e", 0.35),
+                                                    rough=0.15, alpha=0.45), seg=4, r2=0.26)
+    ball("lamp_mantle", 0.045, (gx, gy, 3.36), mat("evf_gas_mantle", (1, 0.9, 0.7), emit=(1.0, 0.85, 0.6), emit_strength=o.get("mantle_e", 5.0)),
+         subdiv=1, scale=(1, 1, 1.4))
+    for k in range(4):
+        a_ = math.radians(45 + 90 * k)
+        tube("lamp_bar", (gx + 0.2 * math.cos(a_), gy + 0.2 * math.sin(a_), 3.19), (gx + 0.26 * math.cos(a_), gy + 0.26 * math.sin(a_), 3.61), 0.012, iron, seg=4)
+    cyl("lamp_base", 0.2, 0.04, (gx, gy, 3.18), iron, seg=4, r2=0.2, rot=(0, 0, 0))
     cyl("lamp_cap", 0.3, 0.12, (gx, gy, 3.68), iron, seg=4, r2=0.05)
+    box("lamp_ladder_bar", (0.7, 0.04, 0.04), (gx, gy, 3.0), iron)
     light("gas_light", "POINT", (gx, gy, 3.35), (1.0, 0.8, 0.5), o.get("gas_light", 120.0), size=0.15)
     cx_, cy_, cyaw = o.get("cart", (0.5, 9.5, 18))
     dray("cart", cx_, cy_, yaw=cyaw)

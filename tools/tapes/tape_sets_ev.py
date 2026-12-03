@@ -171,6 +171,27 @@ def parent_keep(ob, par):
     ob.matrix_world = mw
 
 
+def soften(obs, w=0.03, seg=2, smooth=True):
+    """Round off hand-built boxes (a bevel modifier, smooth-shaded with sharp edges kept) so luggage, cars and lorries
+    stop reading as raw cubes next to the rigged characters."""
+    for ob in (obs if isinstance(obs, (list, tuple)) else [obs]):
+        if ob is None or ob.type != "MESH":
+            continue
+        md = ob.modifiers.new("soften", "BEVEL")
+        md.width = w
+        md.segments = seg
+        md.limit_method = "ANGLE"
+        md.harden_normals = False
+        if smooth:
+            for p_ in ob.data.polygons:
+                p_.use_smooth = True
+            try:
+                ob.data.set_sharp_from_angle(angle=math.radians(50))
+            except Exception:
+                pass
+    return obs
+
+
 def crt_case(fr, z, size, m, glow=8.0, glow_col=(0.7, 0.78, 1.0), flicker=0.3, name="ev_tv"):
     """A chunky CRT TV (like dress_modern.wall_tv) with screen material m on a bulged quad. fr: frame at the TV's
     centre, local -Y = screen side. Returns the glow light (it flickers with the picture)."""
@@ -206,6 +227,8 @@ def suitcase_flat(x, y, z, yaw, colr, size=(0.66, 0.46, 0.22), name="ev_case", s
                  DM.C("case_seam", (0.08, 0.08, 0.08), rough=0.5)),
            f.box(f"{name}_h", (0.2, 0.03, 0.025), 0, -size[1] / 2 - 0.015, size[2] * 0.6,
                  DM.C("case_h", (0.06, 0.06, 0.06), rough=0.5))]
+    soften(obs[0], min(0.05, size[2] * 0.22), 3)
+    soften(obs[1], 0.008, 1)
     if strap:
         obs.append(f.box(f"{name}_strap", (0.06, size[1] + 0.014, size[2] + 0.014), size[0] * 0.2, 0, size[2] / 2,
                          mat(f"strap_{tuple(strap)}", tuple(strap), rough=0.7)))
@@ -262,7 +285,7 @@ def car(x, y, yaw=0.0, colr=(0.5, 0.1, 0.1), burnt=False, doors=(), lights=False
         for sd in (-1, 1):
             for dy in (-1.3, 1.35):
                 obs.append(f.cyl(f"{name}_tyre", 0.32 * s, 0.22 * s, sd * 0.78 * s, dy * s, 0.32 * s, DM.C("tyre", (0.03, 0.03, 0.03), rough=0.8),
-                                 seg=10, rot=(0, 90, 0)))
+                                 seg=16, rot=(0, 90, 0)))
                 obs.append(f.cyl(f"{name}_hub", 0.17 * s, 0.23 * s, sd * 0.78 * s, dy * s, 0.32 * s, DM.C("hub", (0.5, 0.5, 0.52), rough=0.4, metal=0.6),
                                  seg=8, rot=(0, 90, 0)))
         hl = DM.C("headlamp_on", (1, 1, 0.9), emit=(1.0, 0.95, 0.8), emit_strength=5.0) if lights else DM.C("headlamp", (0.75, 0.75, 0.7), rough=0.2)
@@ -277,6 +300,12 @@ def car(x, y, yaw=0.0, colr=(0.5, 0.1, 0.1), burnt=False, doors=(), lights=False
         for sd in (-1, 1):
             for dy in (-1.3, 1.35):
                 obs.append(f.cyl(f"{name}_rim", 0.22 * s, 0.1 * s, sd * 0.74 * s, dy * s, 0.16 * s, rust, seg=8, rot=(0, 90, 0)))
+    for ob in obs:
+        nm = ob.name
+        if any(k in nm for k in ("_body", "_cabin")):
+            soften(ob, 0.13 * s, 3)
+        elif any(k in nm for k in ("_sill", "_bumper", "_ws", "_rs", "_sw", "_hl", "_tl", "_grille")):
+            soften(ob, 0.02 * s, 1)
     # open doors swing out from their front hinges
     for d in doors:
         sd = -1 if d[1] == "l" else 1
@@ -656,19 +685,31 @@ def _cut(ob, fwd, keep_front, lim):
 
 def hood(arm, col=(0.85, 0.7, 0.12), frame=1, name="ev_hood"):
     """Positive-pressure suit hood: a soft shell round the head with the face opening glazed by a clear visor."""
+    """A soft PVC hood, not a helmet: a tall rounded bag over the head with a wide clear face window, flaring out into a
+    bib over the shoulders (which follows the chest, so the hood never looks like a ball stuck on a neck)."""
     hp, hm = bone_world(arm, "Head", frame)
     fwd = (hm.to_3x3() @ Vector((0, 0, 1))).normalized()          # bone Z points out of the face on these rigs
     up = (hm.to_3x3() @ Vector((0, 1, 0))).normalized()
-    c = hp + up * 0.11 - fwd * 0.015
-    vin = mat(f"suit_{col}", tuple(c ** 2.2 for c in col), rough=0.5, spec=0.45)
-    vis = DM.C("visor", (0.7, 0.8, 0.85), rough=0.02, spec=1.0, alpha=0.22)
-    h = ball(name, 0.2, c, vin, subdiv=3, scale=(1.0, 1.0, 1.15))
-    _cut(h, fwd, False, 0.55)
-    v = ball(f"{name}_visor", 0.205, c + fwd * 0.004, vis, subdiv=3, scale=(1.0, 1.0, 1.15))
+    c = hp + up * 0.075 - fwd * 0.03
+    vin = mat(f"suit_{col}", tuple(c_ ** 2.2 for c_ in col), rough=0.38, spec=0.55)
+    vis = DM.C("visor", (0.7, 0.8, 0.85), rough=0.02, spec=1.0, alpha=0.16)
+    h = ball(name, 0.165, c, vin, subdiv=3, scale=(1.08, 1.08, 1.28))
+    _cut(h, fwd, False, 0.5)
+    v = ball(f"{name}_visor", 0.167, c + fwd * 0.003, vis, subdiv=3, scale=(1.08, 1.08, 1.28))
     _cut(v, fwd, True, 0.42)
-    rim = cyl(f"{name}_collar", 0.21, 0.09, hp - up * 0.1, vin, seg=14)
-    for ob in (h, v, rim):
+    # the window's gasket: a dark band round the opening
+    gk = ball(f"{name}_gasket", 0.168, c + fwd * 0.002, DM.C("gasket", (0.05, 0.05, 0.05), rough=0.5), subdiv=3,
+              scale=(1.08, 1.08, 1.28))
+    _cut(gk, fwd, True, 0.38)
+    _cut(gk, fwd, False, 0.48)
+    for ob in (h, v, gk):
         attach(ob, arm, "Head", frame)
+    # the shoulders of the suit: a soft rounded cape the hood falls onto, carried by the chest
+    np_, nm = bone_world(arm, "neck", frame)
+    sp, sm = bone_world(arm, "Spine02", frame)
+    ax = (np_ - sp).normalized()
+    bib = ball(f"{name}_bib", 0.19, np_ - ax * 0.11, vin, subdiv=3, scale=(1.05, 0.88, 0.42))
+    attach(bib, arm, "Spine02", frame)
     return h, v
 
 
@@ -801,9 +842,16 @@ def _post_reclaim(o):
                 yaw = ex.get("yaw", 0)
                 piv = pivot(f"ev_roll_piv{i}", (0, 0, 0), (0, 0, yaw))
                 cc = mat(f"case_{tuple(c)}", tuple(c), rough=0.45, spec=0.5)
+                # a hard-shell wheelie case tipped back on its wheels, its telescopic handle up to the hand
                 body = box(f"ev_roll{i}", (0.4, 0.24, 0.58), (0, 0.28, 0.36), cc, rot=(-22, 0, 0))
-                handle = cyl(f"ev_roll_h{i}", 0.01, 0.55, (0, 0.12, 0.72), DM.M_grey(), seg=5, rot=(-30, 0, 0))
-                for ob in (body, handle):
+                soften(body, 0.045, 3)
+                parts = [body]
+                for sx in (-0.13, 0.13):
+                    parts.append(cyl(f"ev_roll_rail{i}", 0.008, 0.5, (sx, 0.08, 0.8), DM.M_chrome(), seg=6, rot=(-22, 0, 0)))
+                    parts.append(cyl(f"ev_roll_wheel{i}", 0.035, 0.03, (sx + (0.03 if sx > 0 else -0.03), 0.42, 0.035), DM.M_black(),
+                                     seg=10, rot=(0, 90, 0)))
+                parts.append(cyl(f"ev_roll_grip{i}", 0.014, 0.3, (0, -0.02, 1.03), DM.M_black(), seg=8, rot=(0, 90, 0)))
+                for ob in parts:
                     ob.parent = piv
                 cst = piv.constraints.new("COPY_LOCATION")
                 cst.target = arm
@@ -964,8 +1012,13 @@ def _post_people(o):
             if parts:
                 costume(arm, parts, char=ch)
             if ex.get("suit"):
-                costume(arm, [(UPPER_BONES | LOWER_BONES | HAND_BONES | FEET_BONES, tuple(ex["suit"]), ex.get("suit_amt", 0.95))],
-                        keep_skin=False, char=ch)
+                # the suit, then heavy outer gloves and boots in their own colours (taped-on gauntlets read at 320x240)
+                sp_ = [(UPPER_BONES | LOWER_BONES | HAND_BONES | FEET_BONES, tuple(ex["suit"]), ex.get("suit_amt", 0.95))]
+                if ex.get("gloves"):
+                    sp_.append((HAND_BONES, tuple(ex["gloves"]), 1.0))
+                if ex.get("boots"):
+                    sp_.append((FEET_BONES | {"LeftLeg", "RightLeg"} if ex.get("tall_boots") else FEET_BONES, tuple(ex["boots"]), 1.0))
+                costume(arm, sp_, keep_skin=False, char=ch)
             if ex.get("hood"):
                 hood(arm, tuple(ex["hood"]), frame=ex.get("hood_frame", 1), name=f"ev_hood{i}")
         extra = o.get("_post_extra")
@@ -1724,7 +1777,19 @@ def _post_clinic(o):
         fj = o.get("jab", 80)
         hb = o.get("syr_hand", "RightHand")     # the hand nearer the camera holds it, so it isn't hidden behind her
         hp, hm = bone_world(arm, hb, fj)
-        tgt = Vector(o.get("arm_at", (0.2, 0.42, 0.98)))
+        pat = find_arm("patient_root")
+        side = o.get("sleeve_side", "Left")
+        if o.get("arm_at") == "auto":
+            # the jab goes into the deltoid: 40% down the bared upper arm, on its outside, as he sits at the jab frame
+            a_, _ = bone_world(pat, f"{side}Arm", fj)
+            b_, _ = bone_world(pat, f"{side}ForeArm", fj)
+            c_, _ = bone_world(pat, "Spine02", fj)
+            t_ = o.get("arm_t", 0.4)
+            out = a_.lerp(b_, t_) - c_
+            out.z = 0.0
+            tgt = a_.lerp(b_, t_) + out.normalized() * o.get("arm_r", 0.045)
+        else:
+            tgt = Vector(o.get("arm_at", (0.2, 0.42, 0.98)))
         d = (tgt - hp)
         d.z = 0.0
         d.normalize()
@@ -1755,7 +1820,12 @@ def _post_clinic(o):
             sleeve_rolled(find_arm("patient_root"), o.get("sleeve_side", "Left"), o.get("sleeve_skin", (0.8, 0.6, 0.48)),
                           o.get("sleeve_shirt", (0.9, 0.9, 0.88)), frame=fj)
         # a plaster on the arm after the jab
-        pl = box("ev_plaster", (0.025, 0.012, 0.025), tuple(tgt + Vector((0.012, 0, 0))), DM.C("plaster", (0.85, 0.65, 0.5), rough=0.8))
+        pl = box("ev_plaster", (0.03, 0.012, 0.03), tuple(tgt), DM.C("plaster", (0.85, 0.65, 0.5), rough=0.8))
+        if o.get("arm_at") == "auto":
+            d_ = (tgt - c_)
+            d_.z = 0.0
+            pl.rotation_euler = d_.normalized().to_track_quat("Y", "Z").to_euler()
+            attach(pl, pat, f"{side}Arm", fj)
         visible(pl, [(o.get("plaster_at", 130), frames + 2)])
     return extra
 
@@ -2250,6 +2320,11 @@ def set_ev_overpass(o):
     cab = DM.F(*lf.p(1.4, -4.6, 0)[:2], 0, 62 + 28)
     cab.box("ev_lorry_cab", (2.4, 2.2, 2.6), 0, 0, 1.75, DM.C("cab_blue", (0.12, 0.22, 0.45), rough=0.4))
     cab.box("ev_lorry_ws", (2.2, 0.04, 0.9), 0, -1.11, 2.4, DM.C("ws", (0.08, 0.1, 0.12), rough=0.05, spec=0.9))
+    for ob in bpy.data.objects:
+        if ob.name.startswith(("ev_lorry_box", "ev_lorry_cab")):
+            soften(ob, 0.12, 3)
+        elif ob.name.startswith(("ev_lorry_bed", "ev_lorry_ws")):
+            soften(ob, 0.03, 1)
     for dy in (-3.0, 4.5, 6.0):
         for s_ in (-1, 1):
             lf.cyl("ev_lorry_wheel", 0.5, 0.35, s_ * 1.15, dy, 0.5, DM.C("tyre", (0.03, 0.03, 0.03), rough=0.8), seg=10, rot=(0, 90, 0))

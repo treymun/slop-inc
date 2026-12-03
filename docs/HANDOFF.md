@@ -243,7 +243,24 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.3 (this hand-off): event and history tapes
+## 9. Version 6.3.1 (this hand-off): the tapes fixed up
+
+A quality pass over all 47 event and history tapes.
+
+- **Real people.** The modern history tapes filled their crowds with hand-built peg figures and the 1919 street films
+  with block mannequins. Every visible person is now a rigged Meshy character, cloned with tints, time offsets and IK
+  gestures: `tools/tapes/hist_people.py` (modern) and `crowd()`/the clone code in `tape_sets_hist_1919.py` (1919).
+- **Poses.** The sitting clips (`Chair_Sit_Idle_M`, `Dozing_Elderly`) carry a 0.3-0.4 m hip offset; seated people
+  are now placed for it. Standing idles play only calm windows (`Mirror_Viewing` frames 0-18 or 150-176).
+- **Sound stays in sync.** Every ev_ spec now pins `fx.events` to its events, so animation changes can't move cues.
+- **Fixes:** syringes reach arms (`arm_at: "auto"`, `jab_contact()`), masks show, caps fit heads (the soldier's
+  built-in helmet is cropped first), blankets drape bodies (`drape_blanket()`), boxes rounded (`soften()`),
+  1918-era poster wording, calendar dates. `make_textures_ev_1919_fix.py` writes the replacement textures.
+- **Stickers.** The event-tape label shows just the campaign date (the "POSTED" prefix cut labels off).
+- **Careful:** `tapes_hist_1919.json` is now edited by hand; re-running `make_specs_hist_1919.py` would undo these
+  films' changes. Same for any generator behind `tapes_1919.json` / `tapes.json` ev_ entries.
+
+## 9b. Version 6.3: event and history tapes
 
 The plague's big moments and real events of each era now play found tapes, like the trait tapes.
 

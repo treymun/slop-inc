@@ -306,8 +306,8 @@ HATS = {
     "cap": ([(1.25, -0.22), (1.22, -0.16), (1.15, -0.05), (0.9, 0.04), (0.0, 0.06)], (0.16, 0.14, 0.11)),
     "wide": ([(2.35, -0.25), (2.25, -0.21), (1.15, -0.2), (1.12, 0.04), (0.9, 0.16), (0.0, 0.18)], (0.10, 0.09, 0.08)),
     "wide_pale": ([(2.35, -0.25), (2.25, -0.21), (1.15, -0.2), (1.12, 0.04), (0.9, 0.16), (0.0, 0.18)], (0.68, 0.64, 0.56)),
-    "cloche": ([(1.3, -0.42), (1.22, -0.34), (1.18, -0.2), (1.1, 0.02), (0.8, 0.14), (0.0, 0.17)], (0.12, 0.1, 0.09)),
-    "flying": ([(1.12, -0.62), (1.18, -0.4), (1.15, -0.15), (1.0, 0.04), (0.6, 0.13), (0.0, 0.15)], (0.07, 0.05, 0.035)),
+    "cloche": ([(1.24, -0.33), (1.17, -0.29), (1.14, -0.12), (1.02, 0.03), (0.72, 0.12), (0.0, 0.15)], (0.12, 0.1, 0.09)),
+    "flying": ([(1.1, -0.26), (1.15, -0.15), (1.0, 0.04), (0.6, 0.13), (0.0, 0.15)], (0.07, 0.05, 0.035)),
     "peaked": ([(1.1, -0.24), (1.12, -0.05), (1.32, 0.05), (1.3, 0.1), (0.0, 0.1)], (0.06, 0.06, 0.07)),
 }
 
@@ -320,25 +320,34 @@ def make_hat(kind, hf, yaw, color=None, name="hat"):
     m = mat(f"h19_hat_{kind}_{c}", c, rough=0.9 if kind not in ("topper",) else 0.45, spec=0.15 if kind != "topper" else 0.5)
     sink = {"flying": 0.05, "cloche": 0.06, "cap": 0.04}.get(kind, 0.06) * span
     ob = lathe(name, pts, m, seg=12, sy=1.12, loc=hf["top"] + Vector((0, 0, -sink)))
+    if kind not in ("boater", "topper"):
+        _smooth(ob)                     # felt crowns read round, not as twelve flat facets
     parts = [ob]
     if kind == "cap" or kind == "peaked":
         # the peak, sticking out over the brow (the person faces -Y before yaw)
         pk = box(name + "_peak", (r * 1.7, r * 0.9, 0.012), hf["top"] + Vector((0, -r * 1.25, -span * (0.2 if kind == "cap" else 0.22))),
                  mat("h19_peak_black", (0.02, 0.02, 0.02), rough=0.4, spec=0.5), rot=(-12, 0, 0))
         parts.append(pk)
-    if kind in ("bowler", "homburg", "topper", "boater", "wide", "wide_pale"):
+    if kind in ("bowler", "homburg", "topper", "boater", "wide", "wide_pale", "cloche"):
         band_c = (0.01, 0.01, 0.01) if kind != "boater" else (0.05, 0.04, 0.06)
         z0 = prof[2][1] * span + 0.012
         band = lathe(name + "_band", [(prof[2][0] * r * 1.02, z0), (prof[2][0] * r * 1.02, z0 + 0.025)],
                      mat(f"h19_band_{band_c}", band_c, rough=0.6), seg=12, sy=1.12, loc=ob.location)
         parts.append(band)
     if kind == "flying":
-        # goggles pushed up on the brow: two pale lenses on a strap
+        # a close leather helmet: the crown above, flaps over the ears and down the back of the neck, the face left
+        # open (a partial sweep with the gap at the front, -Y); goggles pushed up on the brow
+        fl = lathe(name + "_flaps", [(1.12 * r, -0.2 * span), (1.13 * r, -0.45 * span), (1.06 * r, -0.66 * span)], m, seg=12, sy=1.12,
+                   a0=-90 + 62, a1=270 - 62, loc=ob.location)
+        parts.append(fl)
+        strap = lathe(name + "_strap", [(1.13 * r, -0.13 * span), (1.13 * r, -0.07 * span)], m, seg=12, sy=1.12, loc=ob.location)
+        parts.append(strap)
         gm = mat("h19_goggle", (0.75, 0.72, 0.6), rough=0.15, spec=0.9, metal=0.5)
+        rim = mat("h19_goggle_rim", (0.1, 0.09, 0.08), rough=0.4, spec=0.4, metal=0.4)
         for s in (-1, 1):
-            g = cyl(name + "_gog", r * 0.32, 0.03, hf["top"] + Vector((s * r * 0.42, -r * 1.02, -span * 0.12)), gm, seg=8,
-                    rot=(80, 0, 0))
-            parts.append(g)
+            c = hf["top"] + Vector((s * r * 0.4, -r * 1.06, -span * 0.1))
+            parts.append(cyl(name + "_gogrim", r * 0.27, 0.025, c, rim, seg=8, rot=(72, 0, 0)))
+            parts.append(cyl(name + "_gog", r * 0.2, 0.03, c + Vector((0, -0.006, 0.002)), gm, seg=8, rot=(72, 0, 0)))
     piv = Vector(hf["top"])
     hat = join(parts, name, origin=piv)
     hat.rotation_euler.z = yaw          # turn with the person (about the crown)
@@ -388,6 +397,7 @@ REGION_BONES = {
     "torso": ("Hips", "Spine", "Spine01", "Spine02", "LeftShoulder", "RightShoulder"),
     "head": ("Head", "head_end", "headfront"),
     "neck": ("neck",),
+    "feet": ("LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"),
 }
 
 
@@ -426,13 +436,13 @@ def _image_of(mt):
 
 def paint_regions(arm, meshes, paint):
     """Repaint the rig's texture by body region (which bones the faces follow), keeping its shading: "legs", "arms"
-    (sleeves right down to the wrist: no bare forearms), "torso": [r, g, b]; "bald": 1 paints the hair on the crown the
-    colour of the face."""
+    (sleeves right down to the wrist: no bare forearms), "torso", "feet" (shoes or boots): [r, g, b]; "bald": 1 paints
+    the hair on the crown the colour of the face."""
     import numpy as np
     root = arm.parent
     inv = root.matrix_world.inverted() if root else Matrix()
     breg = {b: r for r, bones in REGION_BONES.items() for b in bones}
-    want = {k for k in ("legs", "arms", "torso") if paint.get(k)}
+    want = {k for k in ("legs", "arms", "torso", "feet") if paint.get(k)}
     if paint.get("bald"):
         want.add("head")
     hz = None
@@ -890,7 +900,7 @@ def hold_prop(arm, h, nm):
                     M_card(h.get("tex", "h19_placard_won.png")), rot=(90, 0, h.get("card_yaw", 0.0)))
         ob = join([stick, card], f"{nm}_held", origin=loc)
     elif kind == "pen":
-        ob = cyl(f"{nm}_held", 0.006, 0.16, loc, mat("h19_pen", (0.05, 0.04, 0.03), rough=0.3), seg=4)
+        ob = cyl(f"{nm}_held", h.get("r", 0.006), h.get("len", 0.16), loc, mat("h19_pen_matt", (0.03, 0.025, 0.02), rough=0.65, spec=0.2), seg=6)
     else:   # pole ("bottom": the world height of its foot; "gold": a gilded staff)
         ln = h.get("len", 2.2)
         pm = gold_mat() if h.get("gold") else mat("h19_pole", (0.36, 0.26, 0.15), rough=0.7)
@@ -962,90 +972,271 @@ def bake_pose(arm, frames):
         pass
 
 
-def clone_people(items):
+_LIGHT = {}      # (mesh object name, ratio) -> the decimated rest mesh its clones share (reset per film)
+_CSRC = {}       # source person name -> clone context (reset per film)
+_CN = [0]        # clone counter (unique root names across "clones" and "crowd")
+
+
+def _light_mesh(m, ratio=1.0):
+    """The source mesh's decimated rest shape baked to plain mesh data (vertex groups kept), shared by its clones: a
+    crowd no longer re-runs the low-poly Decimate on every clone every frame. ratio < 1 decimates it further (far crowd)."""
+    key = (m.name, round(ratio, 3))
+    if key in _LIGHT:
+        return _LIGHT[key]
+    arms = [md for md in m.modifiers if md.type == "ARMATURE"]
+    st = [(md.show_viewport, md.show_render) for md in arms]
+    for md in arms:
+        md.show_viewport = md.show_render = False
+    far = None
+    if ratio < 0.999:
+        far = m.modifiers.new("far", "DECIMATE")
+        far.decimate_type = "COLLAPSE"
+        far.ratio = ratio
+        far.use_collapse_triangulate = True
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(m.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    me.name = f"{m.name}_light{key[1]}"
+    if far is not None:
+        m.modifiers.remove(far)
+    for md, (a, b) in zip(arms, st):
+        md.show_viewport, md.show_render = a, b
+    bpy.context.view_layer.update()
+    _LIGHT[key] = me
+    return me
+
+
+def _clone_src(nm, people=None):
+    """Everything needed to clone person `nm` (baked once per film)."""
+    if nm in _CSRC:
+        return _CSRC[nm]
+    people = people or characters()
+    src = people.get(nm)
+    if not src:
+        print("clone: no", nm)
+        return None
+    sc = bpy.context.scene
+    root, arm, meshes = src
+    bake_pose(arm, _frames())
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    ctx = {"nm": nm, "root": root, "arm": arm, "meshes": meshes, "R0": root.matrix_world.copy(), "acts": {}, "hatv": {},
+           "attached": [o for o in bpy.data.objects if o.parent == arm and o.parent_type == "BONE"]}
+    _CSRC[nm] = ctx
+    return ctx
+
+
+def _hat_variant(ctx, kind):
+    """A hidden hat of `kind` fitted to the source's head (parented to its Head bone), for clones to wear instead of
+    the source's own: one rig, many hats."""
+    if kind in ctx["hatv"]:
+        return ctx["hatv"][kind]
+    arm, meshes, root = ctx["arm"], ctx["meshes"], ctx["root"]
+    arm.data.pose_position = "REST"
+    bpy.context.view_layer.update()
+    h = make_hat(kind, head_frame(arm, meshes), root.matrix_world.to_euler().z, name=f"{ctx['nm']}_hatv_{kind}")
+    bpy.context.view_layer.update()
+    _parent_bone(h, arm, "Head")
+    arm.data.pose_position = "POSE"
+    bpy.context.view_layer.update()
+    h.hide_render = True
+    ctx["hatv"][kind] = h
+    return h
+
+
+def _clone_one(ctx, x, y, yaw=0.0, shift=0, s=1.0, tint=None, hat=False, ratio=1.0):
+    """One clone of ctx's person standing at (x, y) (world, frame 1), turned `yaw` degrees from the source, its action
+    delayed `shift` frames, scaled `s`, its materials multiplied by `tint`. hat: False keeps the source's own hat, None
+    takes it off, a kind ("bowler", ...) swaps it. ratio < 1: a lighter mesh (far away)."""
+    root, arm, R0 = ctx["root"], ctx["arm"], ctx["R0"]
+    k = _CN[0]
+    _CN[0] += 1
+    cr = _empty(f"c{k}_croot")
+    cr.parent = root
+    want = Matrix.Translation(Vector((x, y, R0.translation.z))) @ Matrix.Rotation(R0.to_euler().z + math.radians(yaw), 4, "Z") @ \
+        Matrix.Diagonal((s, s, s, 1.0))
+    cr.matrix_parent_inverse = Matrix()
+    cr.matrix_basis = R0.inverted() @ want
+    a2 = arm.copy()
+    _TL.col().objects.link(a2)
+    a2.parent = cr
+    a2.matrix_parent_inverse = arm.matrix_parent_inverse.copy()
+    a2.matrix_basis = arm.matrix_basis.copy()
+    for pb in a2.pose.bones:
+        for c in list(pb.constraints):
+            pb.constraints.remove(c)
+    if shift:
+        acts = ctx["acts"]
+        if shift not in acts:
+            act = arm.animation_data.action.copy()
+            for fc in _TL._fcurves(act):
+                for kp in fc.keyframe_points:
+                    kp.co.x += shift
+                    kp.handle_left.x += shift
+                    kp.handle_right.x += shift
+                fc.update()
+            acts[shift] = act
+        a2.animation_data.action = acts[shift]
+        try:
+            a2.animation_data.action_slot = acts[shift].slots[0]
+        except Exception:
+            pass
+    objs = []
+    for m in ctx["meshes"]:
+        m2 = m.copy()
+        _TL.col().objects.link(m2)
+        m2.data = _light_mesh(m, ratio)
+        for md in list(m2.modifiers):
+            if md.type == "ARMATURE":
+                md.object = a2
+            else:
+                m2.modifiers.remove(md)        # the low-poly Decimate is baked into the shared mesh
+        m2.parent = a2
+        m2.matrix_parent_inverse = m.matrix_parent_inverse.copy()
+        objs.append(m2)
+    own_hat = f"{ctx['nm']}_hat"
+    extra = []
+    if hat:
+        extra.append(_hat_variant(ctx, hat))
+    for o in ctx["attached"] + extra:
+        if o.name.startswith(f"{ctx['nm']}_hatv_") and o not in extra:
+            continue
+        if hat is not False and o.name == own_hat:
+            continue
+        o2 = o.copy()
+        o2.hide_render = False
+        _TL.col().objects.link(o2)
+        o2.parent = a2
+        o2.parent_type = "BONE"
+        o2.parent_bone = o.parent_bone
+        o2.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+        for ch in o.children:     # candle flames etc.
+            c2 = ch.copy()
+            if ch.data is not None and ch.type == "LIGHT":
+                c2.data = ch.data.copy()
+            _TL.col().objects.link(c2)
+            c2.parent = o2
+    if tint:
+        tinted_copy(ctx["meshes"], objs, tint)
+    return cr
+
+
+def _far_ratio(cam_pos, x, y, far=None):
+    """Lighter meshes for clones far from the camera: [[distance, ratio], ...] (the last distance passed wins)."""
+    if cam_pos is None:
+        return 1.0
+    d = math.hypot(x - cam_pos.x, y - cam_pos.y)
+    ratio = 1.0
+    for dist, rt in (far or [[18.0, 0.55], [30.0, 0.3]]):
+        if d >= dist:
+            ratio = rt
+    return ratio
+
+
+def clone_people(items, cam_pos=None):
     """Duplicate a person (armature + meshes + everything parented to their bones) at other places:
-    [{"of": "extra2", "at": [[x, y, yaw_deg, shift_frames, scale], ...], "tints": [[r, g, b], ...]}]
+    [{"of": "extra2", "at": [[x, y, yaw_deg, shift_frames, scale], ...], "tints": [[r, g, b], ...], "hats": [kind|null, ...]}]
     Positions are world positions at frame 1; a clone follows its source's root motion (a column marching in step).
-    `shift` delays its copy of the baked action (crowds that don't wave in unison)."""
+    `shift` delays its copy of the baked action (crowds that don't wave in unison); "hats" (cycled like the tints)
+    swaps the hat each clone wears."""
     sc = bpy.context.scene
     sc.frame_set(1)
     bpy.context.view_layer.update()
     people = characters()
     n = 0
     for it in items:
-        src = people.get(it["of"])
-        if not src:
-            print("clone_people: no", it["of"])
+        ctx = _clone_src(it["of"], people)
+        if ctx is None:
             continue
-        root, arm, meshes = src
-        bake_pose(arm, _frames())
-        sc.frame_set(1)
-        bpy.context.view_layer.update()
-        attached = [o for o in bpy.data.objects if o.parent == arm and o.parent_type == "BONE"]
-        R0 = root.matrix_world.copy()
-        acts = {}
         tints = it.get("tints") or []
+        hats = it.get("hats")
         for k, at in enumerate(it["at"]):
             x, y = at[0], at[1]
-            yaw = math.radians(at[2]) if len(at) > 2 else 0.0
-            shift = int(at[3]) if len(at) > 3 else 0
-            s = at[4] if len(at) > 4 else 1.0
-            cr = _empty(f"c{n}_croot")
-            cr.parent = root
-            want = Matrix.Translation(Vector((x, y, R0.translation.z))) @ Matrix.Rotation(R0.to_euler().z + yaw, 4, "Z") @ \
-                Matrix.Diagonal((s, s, s, 1.0))
-            cr.matrix_parent_inverse = Matrix()
-            cr.matrix_basis = R0.inverted() @ want
-            a2 = arm.copy()
-            _TL.col().objects.link(a2)
-            a2.parent = cr
-            a2.matrix_parent_inverse = arm.matrix_parent_inverse.copy()
-            a2.matrix_basis = arm.matrix_basis.copy()
-            for pb in a2.pose.bones:
-                for c in list(pb.constraints):
-                    pb.constraints.remove(c)
-            if shift:
-                if shift not in acts:
-                    act = arm.animation_data.action.copy()
-                    for fc in _TL._fcurves(act):
-                        for kp in fc.keyframe_points:
-                            kp.co.x += shift
-                            kp.handle_left.x += shift
-                            kp.handle_right.x += shift
-                        fc.update()
-                    acts[shift] = act
-                a2.animation_data.action = acts[shift]
-                try:
-                    a2.animation_data.action_slot = acts[shift].slots[0]
-                except Exception:
-                    pass
-            objs = []
-            for m in meshes:
-                m2 = m.copy()
-                _TL.col().objects.link(m2)
-                m2.parent = a2
-                m2.matrix_parent_inverse = m.matrix_parent_inverse.copy()
-                for md in m2.modifiers:
-                    if md.type == "ARMATURE":
-                        md.object = a2
-                objs.append(m2)
-            for o in attached:
-                o2 = o.copy()
-                _TL.col().objects.link(o2)
-                o2.parent = a2
-                o2.parent_type = "BONE"
-                o2.parent_bone = o.parent_bone
-                o2.matrix_parent_inverse = o.matrix_parent_inverse.copy()
-                for ch in o.children:     # candle flames etc.
-                    c2 = ch.copy()
-                    if ch.data is not None and ch.type == "LIGHT":
-                        c2.data = ch.data.copy()
-                    _TL.col().objects.link(c2)
-                    c2.parent = o2
-            if tints:
-                tinted_copy(meshes, objs, tints[k % len(tints)])
+            _clone_one(ctx, x, y, at[2] if len(at) > 2 else 0.0, int(at[3]) if len(at) > 3 else 0, at[4] if len(at) > 4 else 1.0,
+                       tints[k % len(tints)] if tints else None, hats[k % len(hats)] if hats else False,
+                       _far_ratio(cam_pos, x, y, it.get("far")))
             n += 1
     print(f"clone_people: {n} clones")
+
+
+def _people_spots():
+    """Where everyone (people and clones) stands at frame 1, so a crowd doesn't put a clone inside anyone."""
+    out = []
+    for ob in bpy.data.objects:
+        if ob.type == "EMPTY" and (ob.name.endswith("_root") or ob.name.endswith("_croot")) and \
+                any(c.type == "ARMATURE" for c in ob.children):
+            p = ob.matrix_world.translation
+            out.append((p.x, p.y))
+    return out
+
+
+def crowd(items, cam_pos=None):
+    """set_opts "crowd": rows of rigged people cloned from the cast (spectators lining a street, delegates down a hall):
+    [{"mix": [["extra2", weight, [hat kinds; null = bare-headed; omit to keep the source's own]], ...],
+      "from": [x, y], "to": [x, y], "n": 20, "rows": 2, "gap": 0.55, "yaw": 90, "yaw_jit": 12, "jitter": 0.12,
+      "skip": 0.0, "shift": [-30, 30], "scale": [0.95, 1.05], "tints": [[r, g, b], ...], "seed": 3, "min_d": 0.45,
+      "far": [[dist, ratio], ...], "face": [x, y] (everyone turned toward that point, then yaw_jit)}]
+    Each spot picks a source by weight (and one of its hats), a time shift so the waving and fidgeting are never in
+    unison, a size and a tint; spots too close to anyone already standing are left empty."""
+    sc = bpy.context.scene
+    sc.frame_set(1)
+    bpy.context.view_layer.update()
+    people = characters()
+    spots = _people_spots()
+    total = 0
+    for it in items:
+        r = random.Random(it.get("seed", 3))
+        mix = []
+        for e in it["mix"]:
+            ctx = _clone_src(e[0], people)
+            if ctx is None:
+                continue
+            mix.append((ctx, e[1] if len(e) > 1 else 1.0, e[2] if len(e) > 2 and e[2] is not None else [False]))
+        if not mix:
+            continue
+        wsum = sum(w for _, w, _ in mix)
+        a, b = Vector((*it["from"], 0.0)), Vector((*it["to"], 0.0))
+        d = b - a
+        dn = d.normalized()
+        nrm = Vector((-d.y, d.x, 0)).normalized()
+        n = it.get("n", 10)
+        jit = it.get("jitter", 0.12)
+        yj = it.get("yaw_jit", 12.0)
+        md = it.get("min_d", 0.45)
+        tints = it.get("tints") or []
+        sh = it.get("shift", (-30, 30))
+        scl = it.get("scale", (0.95, 1.05))
+        for row in range(it.get("rows", 1)):
+            for i in range(n):
+                u = (i + 0.5 + r.uniform(-0.25, 0.25) + (0.5 if row % 2 else 0)) / n
+                pick = r.random() * wsum
+                yaw_j = r.uniform(-yj, yj)
+                jx, jy = r.uniform(-jit, jit), r.uniform(-jit, jit) * 0.5
+                shift = r.randint(int(sh[0]), int(sh[1]))
+                s = r.uniform(*scl)
+                tint = r.choice(tints) if tints else None
+                hr = r.random()
+                sk = r.random()
+                if u > 1.0 or (it.get("skip") and sk < it["skip"]):
+                    continue
+                p = a + d * u + nrm * (row * it.get("gap", 0.55) + jx) + dn * jy
+                if any(math.hypot(p.x - qx, p.y - qy) < md for qx, qy in spots):
+                    continue
+                acc = 0.0
+                for ctx, w, hats in mix:
+                    acc += w
+                    if pick <= acc:
+                        break
+                hat = hats[min(len(hats) - 1, int(hr * len(hats)))]
+                src_yaw = math.degrees(ctx["R0"].to_euler().z)
+                base = it.get("yaw", 0.0)
+                if it.get("face"):          # turn toward a point (the table, the parade), people face -Y at yaw 0
+                    base = math.degrees(math.atan2(it["face"][0] - p.x, -(it["face"][1] - p.y)))
+                _clone_one(ctx, p.x, p.y, base + yaw_j - src_yaw, shift, s, tint, hat,
+                           _far_ratio(cam_pos, p.x, p.y, it.get("far")))
+                spots.append((p.x, p.y))
+                total += 1
+    print(f"crowd: {total} clones")
 
 
 def mannequin(name, at, yaw=0.0, kind="man", hat="bowler", coat=(0.06, 0.055, 0.05), seed=0, wave=0.0, frames=None,
@@ -1386,9 +1577,20 @@ def snowy_street(hw, pav, y0, y1, gaps=None):
 
 def _post_people(spec, bp, mats, mouth, frames, cam):
     o = spec.get("set_opts", {})
+    _LIGHT.clear()
+    _CSRC.clear()
+    _CN[0] = 0
     dress_people(spec)
+    bpy.context.scene.frame_set(1)
+    cam_pos = cam.matrix_world.translation.copy() if cam is not None else None
+    # bake every source first, while the scene is still light (each bake steps through all the frames)
+    people = characters()
+    for nm in [c["of"] for c in o.get("clones", [])] + [e[0] for it in o.get("crowd", []) for e in it["mix"]]:
+        _clone_src(nm, people)
     if o.get("clones"):
-        clone_people(o["clones"])
+        clone_people(o["clones"], cam_pos)
+    if o.get("crowd"):
+        crowd(o["crowd"], cam_pos)
     if o.get("mannequins"):
         mannequins(o["mannequins"], frames)
     if o.get("crowd_rows"):
@@ -1771,8 +1973,26 @@ def gush(name, lip, to, r0, r1, f0, frames, n=9, out=(-1.0, 0.0), seed=0, drops=
 
 
 def pool(name, at, r0, r1, f0, f1, frames, sx=1.0):
-    """A spreading puddle of liquor on the ground."""
-    ob = cyl(name, 1.0, 0.012, (at[0], at[1], at[2] + 0.006), liquor_mat(), seg=14)
+    """A spreading puddle of liquor on the ground: a flat, ragged-edged blob (not a round disc)."""
+    rg = random.Random(sum(map(ord, name)))
+    bm = bmesh.new()
+    n = 28
+    rad = [1.0] * n
+    for _ in range(4):           # a few lobes, smoothed round the rim
+        c, w, a = rg.randrange(n), rg.uniform(2, 5), rg.uniform(-0.25, 0.3)
+        for k in range(n):
+            d = min(abs(k - c), n - abs(k - c))
+            rad[k] += a * math.exp(-(d / w) ** 2)
+    vs = [bm.verts.new((math.cos(2 * math.pi * k / n) * rad[k] * rg.uniform(0.95, 1.05),
+                        math.sin(2 * math.pi * k / n) * rad[k] * rg.uniform(0.95, 1.05), 0.0)) for k in range(n)]
+    bm.faces.new(vs)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    _TL.col().objects.link(ob)
+    me.materials.append(liquor_mat())
+    ob.location = (at[0], at[1], at[2] + 0.004)
     for f in range(1, frames + 1):
         u = 0.0 if f < f0 else min(1.0, (f - f0) / max(1, f1 - f0))
         rr = 0.001 if f < f0 else r0 + (r1 - r0) * (1 - (1 - u) ** 2)
@@ -2324,12 +2544,18 @@ def set_tomb(o):
     wall = box("seal_wall", (2 * W, t, H), (0, D + t / 2, H / 2), seal)
     bm = bmesh.new()
     rr = random.Random(o.get("seed", 22) + 1)
-    n = 15
+    # "hole_n": points round the break; "hole_jag": extra chipping (each point pushed in or out); "hole_flare": the
+    # passage side of the break wider than the room side (plaster spalls off the face it was struck from)
+    n = o.get("hole_n", 15)
+    jag = o.get("hole_jag", 0.0)
+    flare = o.get("hole_flare", 1.0)
     loops = []
     rad = [(rr.uniform(0.8, 1.1), rr.uniform(0.8, 1.12)) for _ in range(n)]
-    for yy in (D - 0.3, D + t + 0.3):
-        loops.append([bm.verts.new((hx + math.cos(2 * math.pi * k / n) * hw / 2 * rad[k][0], yy, hz + math.sin(2 * math.pi * k / n) * hh / 2 * rad[k][1]))
-                      for k in range(n)])
+    chip = [(1.0 + rr.uniform(-jag, jag) * (1.6 if k % 3 == 0 else 1.0)) for k in range(n)] if jag else [1.0] * n
+    chip2 = [c * (1.0 + rr.uniform(-jag, jag) * 0.6) for c in chip] if jag else chip
+    for yy, ch, fl in ((D - 0.3, chip, 1.0), (D + t + 0.3, chip2, flare)):
+        loops.append([bm.verts.new((hx + math.cos(2 * math.pi * k / n) * hw / 2 * rad[k][0] * ch[k] * fl, yy,
+                                    hz + math.sin(2 * math.pi * k / n) * hh / 2 * rad[k][1] * ch[k] * fl)) for k in range(n)])
     bm.faces.new(loops[0])
     bm.faces.new(list(reversed(loops[1])))
     for k in range(n):
