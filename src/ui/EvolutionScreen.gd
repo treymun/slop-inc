@@ -405,6 +405,7 @@ func _build_disease_overview(parent: Control) -> void:
 	_ov_trait_scroll.add_child(tr_h)
 	_ov_trait_box = tr_h
 	rv.resized.connect(func(): call_deferred("_fit_overview"))
+	parent.resized.connect(func(): call_deferred("_fit_overview"))
 
 	# How the outbreak has gone so far, filling the rest of the page
 	var chart_p := PanelContainer.new()
@@ -493,6 +494,7 @@ func _make_ov_gauge(parent: Control, hdr_s: String) -> Dictionary:
 ## Gives the evolved-trait lists the room left over after everything else on the overview, keeping at least
 ## OV_CHART_MIN for the chart; the lists scroll when they hold more than that.
 const OV_CHART_MIN: float = 176.0
+const OV_TRAITS_MIN: float = 170.0   # the trait lists' header and about three rows
 
 
 func _fit_overview() -> void:
@@ -501,6 +503,13 @@ func _fit_overview() -> void:
 	var rv: Control = _ov_trait_scroll.get_parent() as Control
 	if rv == null or rv.size.y <= 1.0:
 		return
+	# The page's own height, not the column's, sets the room: an overflowing column reports its overflow.
+	var mid: Control = _disease_view.get_parent() as Control
+	var page_h: float = mid.size.y if mid != null else rv.size.y
+	var avail: float = rv.size.y
+	if mid != null and page_h > 1.0:
+		var sb: StyleBox = _disease_view.get_theme_stylebox("panel")
+		avail = minf(avail, page_h - (sb.get_minimum_size().y if sb != null else 0.0))
 	var sep: float = float(rv.get_theme_constant("separation"))
 	var others: float = 0.0
 	var n: int = 0
@@ -509,8 +518,19 @@ func _fit_overview() -> void:
 			n += 1
 			if c != _ov_trait_scroll and c != _ov_chart_panel:
 				others += (c as Control).get_combined_minimum_size().y
-	var room: float = rv.size.y - others - sep * float(maxi(0, n - 1)) - OV_CHART_MIN
+	var fixed: float = others + sep * float(maxi(0, n - 1))
 	var want: float = _ov_trait_box.get_combined_minimum_size().y
+	# A short page (big Interface Size or a low window) gets a smaller specimen and chart, but only when the full
+	# chart would leave the trait lists less than about three rows; otherwise nothing changes
+	var tight: bool = avail - fixed - OV_CHART_MIN < minf(want, OV_TRAITS_MIN)
+	var spec_min := Vector2(230, 150) if tight else Vector2(320, 260)
+	if _ov_specimen.custom_minimum_size != spec_min:
+		_ov_specimen.custom_minimum_size = spec_min
+	var chart_min: float = 84.0 if tight else 160.0
+	if absf(_ov_chart.custom_minimum_size.y - chart_min) > 0.5:
+		_ov_chart.custom_minimum_size.y = chart_min
+	var chart_room: float = maxf(118.0 if tight else OV_CHART_MIN, _ov_chart_panel.get_combined_minimum_size().y)
+	var room: float = avail - fixed - chart_room
 	var h: float = clampf(want, 60.0, maxf(60.0, room))
 	if absf(_ov_trait_scroll.custom_minimum_size.y - h) > 0.5:
 		_ov_trait_scroll.custom_minimum_size.y = h
@@ -805,6 +825,8 @@ func _refresh_all() -> void:
 
 	if current_tab == "disease":
 		_refresh_disease_overview()
+		# The lists may have grown, and the page was last fitted while hidden: fit again now it shows
+		call_deferred("_fit_overview")
 	else:
 		var all_cat: Array = sim_data.get_nodes_for_archetype(current_tab, st.archetype_id)
 		var rev_cat: Array = _get_revealed_nodes(current_tab)

@@ -18,6 +18,9 @@ var _frame_idx: int = 0
 var _btn_card: Button
 var _lbl_card: Label
 var _card_path: String = ""
+# Short windows (large Interface Size): smaller verdict, chart and margins, and the event list folds away, so
+# the buttons at the bottom always stay on screen
+var _compact: bool = false
 
 
 func _ready() -> void:
@@ -54,6 +57,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var is_win: bool = (sim_state.status == "victory")
 	var accent: Color = ThemeFactory.COL_AMBER if is_win else ThemeFactory.COL_CYAN
+	_compact = get_viewport_rect().size.y < 840.0
 
 	add_child(ThemeFactory.make_backdrop(Color(accent.r * 0.45, accent.g * 0.25, accent.b * 0.25, 0.14)))
 
@@ -61,12 +65,12 @@ func _build_ui() -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.add_theme_constant_override("margin_left", 34)
 	m.add_theme_constant_override("margin_right", 34)
-	m.add_theme_constant_override("margin_top", 22)
-	m.add_theme_constant_override("margin_bottom", 22)
+	m.add_theme_constant_override("margin_top", 12 if _compact else 22)
+	m.add_theme_constant_override("margin_bottom", 12 if _compact else 22)
 	add_child(m)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 8 if _compact else 14)
 	m.add_child(root)
 
 	# --- RESTRAINED MACHINED RESULT BANNER (Zero neon outline / double-slash clichés!) ---
@@ -102,7 +106,7 @@ func _build_ui() -> void:
 		tr.texture = load(art_path)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(150, 106)
+		tr.custom_minimum_size = Vector2(110, 78) if _compact else Vector2(150, 106)
 		var add_mat := CanvasItemMaterial.new()   # the art's black backdrop drops away
 		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		tr.material = add_mat
@@ -115,7 +119,7 @@ func _build_ui() -> void:
 	var h1 := Label.new()
 	h1.text = "VICTORY  ·  TOTAL EXTINCTION" if is_win else ("DEFEAT  ·  THE CURE WON" if sim_state.status == "defeat_countermeasure" else "DEFEAT  ·  PLAGUE BURNED OUT")
 	h1.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	h1.add_theme_font_size_override("font_size", 40)
+	h1.add_theme_font_size_override("font_size", 30 if _compact else 40)
 	h1.add_theme_color_override("font_color", accent)
 	bv.add_child(h1)
 	# The verdict lands like a stamp: a beat of stillness, then it settles in from slightly larger
@@ -332,6 +336,7 @@ func _build_ui() -> void:
 	pbv.add_child(pbh_row)
 
 	_playback_map = WorldMapView.new()
+	_playback_map.replay_lift = 1.0 # a won game ends with the world dead: keep it readable
 	_playback_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_playback_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pbv.add_child(_playback_map)
@@ -409,7 +414,9 @@ func _build_ui() -> void:
 	right_v.add_child(kgrid)
 
 	_chart = TimelineChart.new()
-	_chart.custom_minimum_size = Vector2(0, 190)
+	_chart.custom_minimum_size = Vector2(0, 120 if _compact else 190)
+	if _compact:
+		_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL # takes the room the folded event list leaves
 	# Point at the chart to read a day: the replay jumps there while you look, a click keeps it there
 	_chart.interactive = true
 	_chart.tooltip_text = ""
@@ -437,6 +444,7 @@ func _build_ui() -> void:
 
 	var ev_p := PanelContainer.new()
 	ev_p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ev_p.visible = not _compact
 	ev_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 10))
 	var evv := VBoxContainer.new()
 	evv.add_theme_constant_override("separation", 6)
@@ -560,7 +568,7 @@ func _add_epilogue(parent: Control) -> void:
 	ex.text = str(ep["text"])
 	ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ex.add_theme_font_override("font", ThemeFactory.font_body())
-	ex.add_theme_font_size_override("font_size", 14)
+	ex.add_theme_font_size_override("font_size", 12 if _compact else 14)
 	ex.add_theme_color_override("font_color", Color(ThemeFactory.COL_BONE, 0.88))
 	qv.add_child(ex)
 	var cite := Label.new()
@@ -570,6 +578,7 @@ func _add_epilogue(parent: Control) -> void:
 	cite.add_theme_font_size_override("font_size", 10)
 	cite.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	qv.add_child(cite)
+	cite.visible = not _compact
 	parent.add_child(quote)
 
 

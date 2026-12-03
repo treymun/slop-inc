@@ -20,6 +20,8 @@ const REPLAY_END: float = 8.4
 const PAPER_DUR: float = 2.2
 const TAPE_DUR: float = 6.5
 const SIGN_DUR: float = 2.4
+const DIM_PAPERS: float = 0.30
+const DIM_TAPE: float = 0.55
 
 const RED := Color(0.78, 0.10, 0.10)
 const INK := Color(0.10, 0.09, 0.08)
@@ -82,6 +84,7 @@ func _ready() -> void:
 	_build_story()
 
 	_map = WorldMapView.new()
+	_map.replay_lift = 1.0   # the world usually ends dead: keep it readable (see world_map.gdshader)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_map)
@@ -109,6 +112,11 @@ func _ready() -> void:
 	add_child(_fx)
 	_fx.draw.connect(_paint)
 	if _old:
+		# The film pass reads the screen. The tape's own film pass takes a copy before the titles are drawn, so take
+		# a fresh one here or the newsreel titles vanish while the film plays.
+		var bbc := BackBufferCopy.new()
+		bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+		add_child(bbc)
 		_film = ColorRect.new()
 		_film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -166,7 +174,7 @@ func _build_story() -> void:
 	var pz: String = str(st.flavor.get("pz", ""))
 	_papers.append({"mast": "THE DAILY SLOP", "head": SimFlavor.broadcast_line(st, sd, "first", "head", bv, "MYSTERY ILLNESS IN %s" % origin_name.to_upper()),
 		"sub": pz if pz != "" else SimFlavor.broadcast_line(st, sd, "first", "sub", bv, "Doctors are puzzled by a cluster of strange cases. Officials say there is no cause for alarm."),
-		"day": first_day, "rot": -0.09, "off": Vector2(-250, 20), "photo": "ill"})
+		"day": first_day, "rot": -0.07, "off": Vector2(-292, 24), "photo": "ill"})
 	var mid: Dictionary = {}
 	for want in ["GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED"]:
 		for ev in st.event_log:
@@ -184,7 +192,7 @@ func _build_story() -> void:
 			mv["REGION"] = rname
 			mh = SimFlavor.broadcast_line(st, sd, "mid", str(mid["title"]), mv, mh)
 		_papers.append({"mast": "SLOP CITY CHRONICLE", "head": mh, "sub": str(mid.get("text", "")),
-			"day": int(mid.get("day", 0)), "rot": 0.07, "off": Vector2(250, -10),
+			"day": int(mid.get("day", 0)), "rot": 0.06, "off": Vector2(292, -12),
 			"photo": "lab" if str(mid["title"]) in ["CURE MOBILIZED", "DISEASE DISCOVERED"] else "chaos"})
 	# the papers call it by its nickname by the end; after an extinction the last edition names who died last
 	var last_head: String = "THE LAST EDITION" if st.status == "victory" else ("CURE ENDS %s" % press.to_upper() if st.status == "defeat_countermeasure" else "IT'S OVER")
@@ -387,14 +395,15 @@ func _paint() -> void:
 		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color.BLACK)
 		return
 	var t: float = _t
-	# Dim the map under the papers and the tape (deeper for the tape), black for the sign-off
+	# Dim the map a little under the papers and the tape (the map stays the story: the papers and the tape carry
+	# their own shadows), black only for the sign-off
 	var dim: float = 0.0
 	if t >= REPLAY_END - 0.3:
-		dim = smoothstep(REPLAY_END - 0.3, REPLAY_END + 0.4, t) * 0.62
+		dim = smoothstep(REPLAY_END - 0.3, REPLAY_END + 0.4, t) * DIM_PAPERS
 	if _tape != null and t >= _papers_end:
-		dim = maxf(dim, 0.62 + 0.24 * smoothstep(_papers_end, _papers_end + 0.5, t))
+		dim = maxf(dim, lerpf(DIM_PAPERS, DIM_TAPE, smoothstep(_papers_end, _papers_end + 0.5, t)))
 	if t >= _tape_end:
-		dim = maxf(dim, lerpf(0.86 if _tape != null else 0.62, 1.0, smoothstep(_tape_end, _tape_end + 0.5, t)))
+		dim = maxf(dim, lerpf(DIM_TAPE if _tape != null else DIM_PAPERS, 1.0, smoothstep(_tape_end, _tape_end + 0.5, t)))
 	_dim.color = Color(0, 0, 0, dim)
 
 	if t < _tape_end:

@@ -5,6 +5,9 @@ with a glow, a slight tilt, and an old-photograph tone.
 Usage:  python -I tools/eras/make_era_portraits.py era_1919 [id ...]
 Writes assets/art/countries/<era>/<id>.jpg (720x343) and <id>_lights.png (its lights, for the panel's
 infection overlay), plus Godot .import files with the same settings as today's portraits.
+Which part of a country is framed comes from tools/plate_framing.py (as for today's portraits): its main landmass
+and the pieces that carry its people, not far islands or empty outliers (Alaska, Svalbard, the Azores, the
+Galapagos). tools/audit_country_plates.py --era era_1919 checks the framing of every portrait.
 """
 import io
 import json
@@ -17,8 +20,12 @@ from PIL import Image, ImageFilter
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from plate_framing import FRAME_WHOLE, frame_box  # noqa: E402
+
 OUT_W, OUT_H = 720, 343
 LAT_MAX, LAT_MIN = 82.5, -56.5
+TILT = 0.06   # the far (top) edge of the picture shows this much more map on each side than the near edge
 
 
 def write_import(rel, like_rel):
@@ -30,17 +37,49 @@ def write_import(rel, like_rel):
     io.open(os.path.join(ROOT, rel + ".import"), "w", encoding="utf-8", newline="\n").write(body)
 
 
+def portrait_window(rid, rid4, dens4, k, cid):
+    """The map window (x0, y0, w, h) in full-resolution map pixels (x unwrapped: use modulo) for region k's
+    portrait. rid4 / dens4: the region-id map and world_population.png's density at quarter resolution."""
+    H4 = rid.shape[0]
+    m4 = rid4 == k
+    if not m4.any():
+        # Small countries vanish at quarter resolution: mark the quarter cells their pixels fall in
+        fy, fx = np.nonzero(rid == k)
+        m4 = np.zeros_like(rid4, bool)
+        m4[np.clip(fy // 4, 0, rid4.shape[0] - 1), np.clip(fx // 4, 0, rid4.shape[1] - 1)] = True
+    # (No FRAME_FOCUS here: that is for the 3D camera, which can't take in a country as wide as Russia. A flat
+    # 2.1:1 picture can, so Russia is framed whole.)
+    (fx0, fx1, fy0, fy1), _ = frame_box(m4, dens4, whole=cid in FRAME_WHOLE)
+    x0, x1, y0, y1 = fx0 * 4.0, fx1 * 4.0, fy0 * 4.0, fy1 * 4.0
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    lat = LAT_MAX - cy / H4 * (LAT_MAX - LAT_MIN)
+    cosl = max(0.25, math.cos(math.radians(lat)))
+    w = max(x1 - x0, 6) * 1.45
+    h = max(y1 - y0, 6) * 1.55
+    aspect = OUT_W / OUT_H
+    if w * cosl / h > aspect:
+        h = w * cosl / aspect
+    else:
+        w = h * aspect / cosl
+    # Small countries: keep some context instead of zooming past the map's resolution
+    if w < 150:
+        h *= 150 / w
+        w = 150
+    return int(round(cx - w / 2)), int(round(cy - h / 2)), int(round(w)), int(round(h))
+
+
 def main():
     era = sys.argv[1]
     only = set(sys.argv[2:])
     regs = json.load(io.open(os.path.join(ROOT, "data/geo", era, "world_regions.json"), encoding="utf-8"))["regions"]
     rid = np.asarray(Image.open(os.path.join(ROOT, "assets/map", era, "world_region_id.png")).convert("RGB"))[:, :, 0]
-    H4, W4 = rid.shape
     terr = np.asarray(Image.open(os.path.join(ROOT, "assets/map/world_terrain.png")).convert("RGB"), np.float32) / 255.0
     det = Image.open(os.path.join(ROOT, "assets/map/world_detail.png"))
     det_a = np.asarray(det, np.uint8)
     lights8 = det_a[:, :, 0].astype(np.float32) / 255.0
     coast8 = det_a[:, :, 3].astype(np.float32) / 255.0
+    rid4 = rid[::4, ::4]
+    dens4 = np.asarray(Image.open(os.path.join(ROOT, "assets/map/world_population.png")).convert("RGBA"), np.float32)[::4, ::4, 0] / 255.0
     old = era == "era_1919"
     out_dir = os.path.join(ROOT, "assets/art/countries", era)
     os.makedirs(out_dir, exist_ok=True)
@@ -51,35 +90,11 @@ def main():
             continue
         k = r["index"] + 1
         mask_full = rid == k
-        ys, xs = np.nonzero(mask_full)
-        if len(ys) == 0:
+        if not mask_full.any():
             continue
-        shift = 0
-        if xs.max() - xs.min() > W4 * 0.6:          # wraps the date line: look at it from the other side
-            shift = W4 // 2
-            xs = (xs + shift) % W4
-        # Frame: the country's bulk (2nd..98th percentile, so far-flung islets don't shrink it), padded, 2.1:1
-        x0, x1 = np.percentile(xs, 1.5), np.percentile(xs, 98.5)
-        y0, y1 = np.percentile(ys, 1.5), np.percentile(ys, 98.5)
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        lat = LAT_MAX - cy / H4 * (LAT_MAX - LAT_MIN)
-        cosl = max(0.25, math.cos(math.radians(lat)))
-        w = max(x1 - x0, 6) * 1.45
-        h = max(y1 - y0, 6) * 1.55
-        aspect = OUT_W / OUT_H
-        if w * cosl / h > aspect:
-            h = w * cosl / aspect
-        else:
-            w = h * aspect / cosl
-        # Small countries: keep some context instead of zooming past the map's resolution
-        if w < 150:
-            h *= 150 / w
-            w = 150
-        bx0, by0 = int(round(cx - w / 2)), int(round(cy - h / 2))
-        bw, bh = int(round(w)), int(round(h))
+        bx0, by0, bw, bh = portrait_window(rid, rid4, dens4, k, r["id"])
 
-        def crop(arr, scale=1):
-            a = np.roll(arr, -shift * scale, axis=1) if shift else arr
+        def crop(a, scale=1):
             hh, ww = a.shape[:2]
             yr = np.arange(by0 * scale, (by0 + bh) * scale)
             yy = np.clip(yr, 0, hh - 1)
@@ -133,7 +148,7 @@ def main():
         img = Image.fromarray(np.clip(col * 255, 0, 255).astype(np.uint8), "RGB")
         lim = Image.fromarray(np.clip(li * m * 255 * 1.4, 0, 255).astype(np.uint8), "L")
         # A slight tilt, like the relief renders: the far edge narrower
-        tilt = 0.06
+        tilt = TILT
         quad = (0, 0, OUT_W * tilt, OUT_H, OUT_W * (1 - tilt), OUT_H, OUT_W, 0)
         img = img.transform((OUT_W, OUT_H), Image.Transform.QUAD, quad, Image.Resampling.BICUBIC, fillcolor=(7, 8, 9))
         lim = lim.transform((OUT_W, OUT_H), Image.Transform.QUAD, quad, Image.Resampling.BICUBIC, fillcolor=0)

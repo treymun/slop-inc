@@ -1,41 +1,123 @@
-# Slop Inc.
+<p align="center">
+  <img src="docs/media/banner.png" alt="Slop Inc: a global outbreak strategy game" width="100%">
+</p>
 
-A global outbreak strategy game for Windows, made in Godot 4.7. You design a plague, pick where it starts, and try to
-reach every person on Earth before the world finishes a Cure. It is a homage to *Plague Inc.*, with slower, longer
-campaigns and its own world, writing and art.
+<p align="center">
+  <a href="https://github.com/treymun/slop-inc/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20.exe-c8102e?style=for-the-badge" alt="Download for Windows"></a>
+  <img src="https://img.shields.io/badge/Godot-4.7-1f2230?style=for-the-badge" alt="Made with Godot 4.7">
+  <img src="https://img.shields.io/badge/Eras-1919%20%C2%B7%202019%20%C2%B7%20Today-1f2230?style=for-the-badge" alt="Three eras">
+</p>
 
-## What's in it
+<p align="center">
+  You design a plague, pick the country it starts in and try to reach every person on Earth<br>
+  before the world finishes a Cure. A homage to <i>Plague Inc.</i>, with slower, longer campaigns<br>
+  and its own world, writing and art.
+</p>
 
-- **Three starting eras**, each with its own world, rules and look:
-  - **1919**, after the Great War: steamships and railways, no flights, telegrams for news and a sepia map.
-  - **2019**, before the pandemic: the busiest skies ever and rolling-news chyrons.
-  - **Modern day**: fast labs, tired people and a news feed.
-- **Five pathogens**: bacteria, virus, fungus, parasite and prion, each with its own special ability.
-- **Evolution**: transmission, symptom and ability trees, symptom combos and genes.
-- **Difficulties**: four, from Casual to Mega-Brutal.
-- **The world**: 156 countries on a live night-earth map or a 3D globe. You can watch borders, ports and airports
-  close, and cities go dark.
-- **Found footage**: every trait has a tape. Modern and 2019 tapes are camcorder VHS; 1919 traits get trench films.
-  You can watch them all again in the Tape Archive.
-- **Flavour**:
-  - A press nickname for your plague, a health official who gets it wrong, and a Cure scientist.
-  - Period adverts, letters home and in-character border closures.
-  - An end-of-game news broadcast and a history-book epilogue.
-- **Other**:
-  - Scenarios, career titles and a results screen with a replay.
-  - Photo mode: press H to hide the interface, then F12 to save a picture.
+<p align="center">
+  <img src="docs/media/trailer.webp" alt="Slop Inc trailer" width="88%">
+</p>
 
-## Running it
+## Play
 
-Open the folder in Godot 4.7 and press Play, or run:
+1. Download **SlopInc.exe** from the [latest release](https://github.com/treymun/slop-inc/releases/latest).
+2. Run it. Nothing to install: the game data is inside the exe.
+3. Windows may warn about an unsigned app. Choose **More info**, then **Run anyway**.
 
-```
-godot --path .
-```
+It needs 64-bit Windows 10 or 11 and a graphics card that supports Vulkan or DirectX 12.
 
-Controls are listed in Options > Controls.
+## Three eras
 
-## Building
+<p align="center"><img src="docs/media/eras.jpg" alt="The world map in 1919, 2019 and today" width="100%"></p>
+
+Each era has its own world, rules and look.
+
+| | |
+|---|---|
+| **1919** | After the Great War. Steamships and railways, no flights. News comes by telegram and the map is sepia. |
+| **2019** | Before the pandemic. The busiest skies there have ever been, and rolling-news chyrons. |
+| **Today** | Fast labs, tired people and a news feed. |
+
+## Scenarios
+
+Ten **historical outbreaks**, each with what really happened next to it:
+
+| 1919 | Today |
+|---|---|
+| The Spanish Flu, 1918–20 | Novel Coronavirus, 2019–23 |
+| Typhus in the East, 1918–22 | Ebola in Kivu, 2018–20 |
+| Cholera on the Ganges, 1899–1923 | *Candida auris*, 2009 on |
+| The Manchurian Plague, 1910–21 | Bird Flu in the Herds, 2024 on |
+| Sleeping Sickness, 1896–1920s | Mpox Clade Ib, 2023 on |
+
+Seven **original starts** too, such as Greenland Zero, Silent Passengers and The Slow Fold.
+
+## In the game
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/origin.jpg" alt="Choosing where the outbreak starts"></td>
+    <td width="50%"><img src="docs/media/evolution.jpg" alt="The symptom tree"></td>
+  </tr>
+  <tr>
+    <td><b>Pick the first country.</b> 156 countries on a live night-earth map. Drag to scroll right round the world.</td>
+    <td><b>Evolve.</b> Transmission, symptom and ability trees, symptom combos and genes.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/spread_1919.jpg" alt="An outbreak spreading through Europe in 1919"></td>
+    <td><img src="docs/media/globe.jpg" alt="The 3D globe"></td>
+  </tr>
+  <tr>
+    <td><b>Watch it spread.</b> Borders, ports and airports close one by one, and the cities go dark.</td>
+    <td><b>Flat map or globe.</b> Press G to switch.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/world.jpg" alt="The world statistics screen"></td>
+    <td><img src="docs/media/news.jpg" alt="The end-of-game news broadcast"></td>
+  </tr>
+  <tr>
+    <td><b>The world screen.</b> Every country, who is building the Cure, the news and the economy.</td>
+    <td><b>The news.</b> Your plague gets a nickname, a health official gets it wrong, and the papers keep score.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/results.jpg" alt="The results screen with a replay of the outbreak"></td>
+    <td><img src="docs/media/menu_1919.jpg" alt="The main menu in 1919"></td>
+  </tr>
+  <tr>
+    <td><b>The ending.</b> A replay of the whole outbreak, the numbers and a history-book epilogue.</td>
+    <td><b>Found footage.</b> Every trait has a tape: camcorder VHS for 2019 and today, trench films for 1919.</td>
+  </tr>
+</table>
+
+### Also
+
+- Five pathogens (bacteria, virus, fungus, parasite and prion), each with a special ability of its own.
+- Four difficulties, from Casual to Mega-Brutal.
+- Period adverts, letters home and in-character border closures.
+- Career titles, genes, a Tape Archive and photo mode.
+- Colourblind mode, Reduced Motion and an Interface Size slider.
+
+## Controls
+
+| Key | Does |
+|---|---|
+| `Q` / `E` | Open or close the Evolve screen |
+| `Tab` | The World screen: every country, the news and the economy |
+| `G` | Flat map or globe |
+| `Space` | Pause or resume |
+| `1` `2` `3` `4` | Speed: 1×, 2.5×, 5× and 10× |
+| Scroll wheel | Zoom toward the pointer |
+| Drag, `WASD` or arrow keys | Move around the map |
+| `R` | Zoom back out to the whole world |
+| `H` | Photo mode (then `F12` saves a picture) |
+| Point at a token | Collect DNA, or set the Cure back |
+| `Esc` | Close what is open, or pause |
+
+## Building from source
+
+Open the folder in Godot 4.7 and press Play, or run `godot --path .`
+
+To build the exe:
 
 ```
 godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopInc.exe
@@ -43,18 +125,22 @@ godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopIn
 
 The preset embeds the game data in the exe.
 
-## Tests and tools
+| | |
+|---|---|
+| Smoke tests | `godot --headless --path . --script res://tests/test_sim_smoke.gd` |
+| Every screen in one era | `godot --path . res://tools/CaptureScreenshots.tscn -- era=<e1919\|e2019\|modern>` |
+| README images | `python tools/make_readme_media.py` |
+| Found-footage tapes | Blender scenes and VHS/film passes in `tools/tapes/` |
+| Trailer | `tools/trailer/` |
 
-- Smoke tests: `godot --headless --path . --script res://tests/test_sim_smoke.gd`
-- Every screen in one era: `godot --path . res://tools/CaptureScreenshots.tscn -- era=<e1919|e2019|modern>`
-- Found-footage tapes: Blender scenes and VHS/film passes in `tools/tapes/`.
-- Trailer: `tools/trailer/`.
-
-`docs/AI_HANDOFF.md` is the running design and engineering log, `docs/ARCHITECTURE.md` explains the map renderer and
-simulation, and `docs/ASSET_CREDITS.md` lists data, font and asset sources.
+Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first if you are picking the project up.
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains the map renderer and simulation,
+[`docs/AI_HANDOFF.md`](docs/AI_HANDOFF.md) is the full design and engineering log and
+[`docs/ASSET_CREDITS.md`](docs/ASSET_CREDITS.md) lists data, font and asset sources.
 
 ## Notes
 
 - The simulation is deterministic, and saves resume exactly.
-- Populations, the disease, its traits and the Cure are fictional. Country borders come from Natural Earth (public
-  domain). Night lights and relief come from NASA.
+- Populations, the disease, its traits and the Cure are fictional. The historical scenarios borrow real outbreaks
+  for their setting; the notes beside them are short summaries of what happened.
+- Country borders come from Natural Earth (public domain). Night lights and relief come from NASA.

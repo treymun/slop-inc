@@ -29,6 +29,8 @@ var _feat_bars: Array = []
 var _feat_ab_rule: ColorRect
 var _feat_ab_title: Label
 var _feat_ab_desc: Label
+# Layout pieces that narrow on small windows / large Interface Size (see _fit_layout)
+var _lay: Dictionary = {}
 
 const RANDOM_NAMES: Array[String] = [
 	"Helix-7", "Strata-Nine", "Noctis Clade", "Aether-04", "Vespera", "Cinder Vector",
@@ -44,6 +46,7 @@ func _ready() -> void:
 		last_era = sim_data.default_era_id()
 	selected_era = last_era
 	_rebuild(false)
+	get_viewport().size_changed.connect(_fit_layout)
 
 
 ## Build the screen in the selected era's skin. Picking another era rebuilds it in that era's look
@@ -97,6 +100,7 @@ func _build_ui() -> void:
 	m.add_theme_constant_override("margin_top", 16)
 	m.add_theme_constant_override("margin_bottom", 14)
 	page.add_child(m)
+	_lay["margin"] = m
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
@@ -140,6 +144,7 @@ func _build_ui() -> void:
 	ThemeFactory.style_accent_button(btn_launch, ThemeFactory.COL_CRIMSON, 17)
 	btn_launch.pressed.connect(_on_proceed_pressed)
 	hdr.add_child(btn_launch)
+	_lay["launch"] = btn_launch
 	root.add_child(hdr)
 
 	# --- 0. ERA STRIP: three big years on one line; the chosen one is lit and underlined in its colour ---
@@ -155,10 +160,12 @@ func _build_ui() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 30)
 	root.add_child(body)
+	_lay["body"] = body
 
 	# Left: the five pathogens as a list
 	var list_v := VBoxContainer.new()
 	list_v.custom_minimum_size = Vector2(262, 0)
+	_lay["list"] = list_v
 	list_v.add_theme_constant_override("separation", 4)
 	body.add_child(list_v)
 	list_v.add_child(ThemeFactory.make_section_header("PATHOGEN", ThemeFactory.COL_CRIMSON))
@@ -174,6 +181,7 @@ func _build_ui() -> void:
 	# Right: difficulty, name, genes
 	var rv := VBoxContainer.new()
 	rv.custom_minimum_size = Vector2(500, 0)
+	_lay["right"] = rv
 	rv.add_theme_constant_override("separation", 10)
 	body.add_child(rv)
 
@@ -309,6 +317,36 @@ func _build_ui() -> void:
 	gap3.custom_minimum_size = Vector2(0, 2)
 	rv.add_child(gap3)
 	rv.add_child(mp_h)
+	_fit_layout()
+
+
+## Narrow windows (or a large Interface Size): the columns, the specimen and the big name shrink so the page
+## fits across without a sideways scroll. At 1600 px wide nothing changes.
+func _fit_layout() -> void:
+	if _lay.is_empty() or not is_inside_tree():
+		return
+	var vw: float = get_viewport_rect().size.x
+	var narrow: bool = vw < 1500.0
+	var m = _lay.get("margin")
+	if is_instance_valid(m):
+		for side in ["margin_left", "margin_right"]:
+			m.add_theme_constant_override(side, 24 if narrow else 40)
+	if is_instance_valid(_lay.get("list")):
+		(_lay["list"] as Control).custom_minimum_size.x = 210.0 if narrow else 262.0
+	if is_instance_valid(_lay.get("right")):
+		(_lay["right"] as Control).custom_minimum_size.x = 380.0 if narrow else 500.0
+	if is_instance_valid(_lay.get("body")):
+		(_lay["body"] as Control).add_theme_constant_override("separation", 18 if narrow else 30)
+	if is_instance_valid(_lay.get("feat_top")):
+		(_lay["feat_top"] as Control).add_theme_constant_override("separation", 14 if narrow else 26)
+	if _feat_stage != null:
+		_feat_stage.custom_minimum_size = Vector2(220, 220) if narrow else Vector2(330, 330)
+	if _feat_name != null:
+		_feat_name.add_theme_font_size_override("font_size", 40 if narrow else 52)
+	var bl = _lay.get("launch")
+	if is_instance_valid(bl):
+		bl.custom_minimum_size.x = 250.0 if narrow else 330.0
+		bl.text = "CHOOSE A COUNTRY  →" if narrow else "SELECT STARTING COUNTRY  →"
 
 
 ## The middle of the page: the chosen pathogen, large, on a glow of its own colour.
@@ -319,6 +357,7 @@ func _build_feature() -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 26)
 	fv.add_child(top)
+	_lay["feat_top"] = top
 	_feat_stage = _SpecimenStage.new()
 	_feat_stage.custom_minimum_size = Vector2(330, 330)
 	top.add_child(_feat_stage)
@@ -724,6 +763,7 @@ class _MiniTraitBar extends Control:
 ## The chosen pathogen on a soft glow of its colour, with a shadow under it; swaps with a short settle.
 class _SpecimenStage extends Control:
 	var _tex: Texture2D = null
+	var _halo: Texture2D = null
 	var _col: Color = Color.WHITE
 	var _t: float = 0.0
 	var _pop: float = 1.0
@@ -745,6 +785,18 @@ class _SpecimenStage extends Control:
 	func set_specimen(tex: Texture2D, col: Color, animate: bool) -> void:
 		_tex = tex
 		_col = col
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.50, 0.80, 0.93, 1.0])
+		g.colors = PackedColorArray([Color(col.r * 0.05, col.g * 0.05, col.b * 0.05, 0.55), Color(col.r, col.g, col.b, 0.035),
+			Color(col.r, col.g, col.b, 0.10), Color(col.r, col.g, col.b, 0.06), Color(col.r, col.g, col.b, 0.0)])
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 0.5)
+		gt.width = 256
+		gt.height = 256
+		_halo = gt
 		_pop = 0.0 if animate and not bool(GameState.settings.get("reduced_motion", false)) else 1.0
 		queue_redraw()
 
@@ -759,9 +811,11 @@ class _SpecimenStage extends Control:
 		var rad: float = minf(size.x, size.y) * 0.5
 		var calm: bool = bool(GameState.settings.get("reduced_motion", false))
 		var breathe: float = 0.0 if calm else sin(_t * 1.2) * 0.03
-		for i in range(14):
-			var f: float = 1.0 - float(i) / 14.0
-			draw_circle(c, rad * (0.35 + 0.65 * f) * (1.0 + breathe), Color(_col.r, _col.g, _col.b, 0.022))
+		# A smooth halo of its colour round a dark middle. The specimen is drawn additively, so on a glow of its own
+		# colour it washed out; it sits on near-black instead, and the colour stays at the rim.
+		if _halo != null:
+			var hr: float = rad * (1.0 + breathe)
+			draw_texture_rect(_halo, Rect2(c - Vector2(hr, hr), Vector2(hr, hr) * 2.0), false)
 		# floor shadow
 		var sh := PackedVector2Array()
 		for k in range(24):

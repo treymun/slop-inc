@@ -4,13 +4,23 @@ extends Node
 
 var _cur_scene: Node = null
 var _era: String = ""      # user arg era=<id>: capture every screen in that era's skin, into screenshots/era_<id>/
+var _out: String = ""      # user arg out=<abs dir>: write there instead (layout audits at other sizes)
 
 
 func _ready() -> void:
 	GameState.suppress_era_intro = true
+	# Start from the default settings every time: probes share a scratch profile, and one that saved Interface
+	# Size 1.3 or cinematics off would otherwise leak into every capture
+	GameState.reset_settings_to_defaults()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("era="):
 			_era = a.substr(4)
+		elif a.begins_with("out="):
+			_out = a.substr(4)
+		elif a.begins_with("scale="):
+			# Interface Size, as the Options slider sets it
+			GameState.settings["ui_scale"] = float(a.substr(6))
+			get_tree().root.content_scale_factor = float(a.substr(6))
 	if _era != "":
 		GameState.career["last_era"] = _era
 	call_deferred("_run_captures")
@@ -36,8 +46,9 @@ func _snap(filename: String) -> void:
 		img.convert(Image.FORMAT_RGBA8)
 		img.linear_to_srgb()
 	var dir: String = "res://screenshots/" + (("era_" + _era + "/") if _era != "" else "")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
-	img.save_png(ProjectSettings.globalize_path(dir + filename))
+	var abs_dir: String = (_out.trim_suffix("/") + "/") if _out != "" else ProjectSettings.globalize_path(dir)
+	DirAccess.make_dir_recursive_absolute(abs_dir)
+	img.save_png(abs_dir + filename)
 	print("Captured: ", filename)
 
 

@@ -24,3 +24,7 @@ art_src/trailer/SlopInc_Trailer_v2.mp4
 art_src/trailer/*_prepolish.mp4
 art_src/tapes/anims/log_*.txt
 override.cfg
+
+# Specimen scenes, raw renders and the old Meshy originals (regenerate with tools/specimens/build_specimens.py)
+art_src/specimens/
+tools/specimens/__pycache__/

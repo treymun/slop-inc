@@ -21,6 +21,7 @@ uniform vec4 storms[4];            // u, v, radius (uv), strength; strength 0 = 
 uniform float time_sec = 0.0;
 uniform int map_mode = 0; // 0 = Active Infection, 1 = Historical Reach, 2 = Cure & Response
 uniform float high_contrast = 0.0;
+uniform float replay_lift = 0.0; // end-of-game broadcast and results replay: the dead read as lit rust, the night side and the whole map sit lighter
 uniform float old_world = 0.0;    // 1 in the 1919 era: a light sepia grade
 // Healthy street lights by era: 1919 dim gaslight amber, 2019 sodium orange, modern day white LED
 uniform vec3 light_tint = vec3(1.00, 0.80, 0.52);
@@ -403,7 +404,15 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 		col = mix(col, ice_c, clamp(ice, 0.0, 1.0) * 0.78);
 	}
 	float dayo = day_factor(uv);
-	return mix(col, col * 1.55 + vec3(0.004, 0.016, 0.030), dayo * 0.85);
+	col = mix(col, col * 1.55 + vec3(0.004, 0.016, 0.030), dayo * 0.85);
+	if (old_world > 0.5) {
+		// 1919: the engraver's shoreline, a dark ink rim a few pixels wide on the water side of every coast (from a
+		// blurred land mask whose mip follows the zoom). Late in a game ash and old infection darken the land to the
+		// sea's own umber, and the lit shallows alone no longer told land from water.
+		float lb = textureLod(border_mask_tex, uv, clamp(log2(max(px, 0.25)) + 1.2, 0.0, 4.5)).a;
+		col = mix(col, vec3(0.016, 0.013, 0.010), smoothstep(0.03, 0.32, lb) * 0.72);
+	}
+	return col;
 }
 
 void fragment() {
@@ -434,6 +443,7 @@ void fragment() {
 	if (rid <= 0) {
 		vec3 col = ocean_color(uv, t, px);
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col *= 1.0 + 0.14 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV);
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));
 		COLOR = vec4(linear_out > 0.5 ? to_linear(col) : col, 1.0);
@@ -527,6 +537,9 @@ void fragment() {
 		}
 		// Sunlit side: the same ground, lifted and slightly warmer
 		land = mix(land, land * 1.6 + vec3(0.020, 0.018, 0.012), dayf);
+		// End-of-game broadcast and results replay: the night side is lifted part of the way too, so the whole
+		// world reads at a glance (1919 has no city lights, and its night land was nearly black)
+		land = mix(land, land * 1.6 + vec3(0.020, 0.018, 0.012), (1.0 - dayf) * (0.55 + 0.25 * old_world) * replay_lift);
 		vec3 col = land;
 
 		// Light colour/intensity are resolved at the end from the state masks.
@@ -725,6 +738,13 @@ void fragment() {
 					// A scorched band just inside the dead edge, where the last of the infected burned out
 					float scorch = smoothstep(0.0, bw * 3.0, thr_d) * (1.0 - smoothstep(bw * 3.0, bw * 9.0, thr_d));
 					ash = mix(ash, vec3(0.080, 0.030, 0.026) * (0.7 + 0.5 * relief), scorch * 0.35 * step(dead_frac, 0.997));
+					// 1919: on the night side the ash sat at the umber sea's own level, so dead continents vanished into
+					// it; a faint relief-shaded wash keeps it a step above the water (still darker than living land)
+					ash += vec3(0.011, 0.0095, 0.0075) * (0.6 + 0.8 * relief) * (1.0 - dayf) * old_world;
+					// A won game ends with nearly every country dead: in the end-of-game broadcast and the results
+					// replay the ash is lifted to a relief-lit rust, so the dead world stays readable (and reads as the
+					// plague's) instead of going black
+					ash = mix(ash, ash * 1.7 + vec3(0.128, 0.060, 0.052) * (0.50 + 1.05 * relief), replay_lift);
 					col = mix(col, ash, dcov * 0.92);
 				}
 
@@ -1072,6 +1092,14 @@ void fragment() {
 			col += vec3(0.05, 0.025, 0.0) * shimmer_w * 0.6;
 		}
 
+		// 1919: the land is the paper under the ink. A soft toe lifts only the darkest land (ash, old infection, the
+		// night side) toward a warm paper tone, so a dead or dying continent stays a step above the umber sea;
+		// brighter land is all but untouched. Hue-neutral enough that era_grade still tones it.
+		if (old_world > 0.001) {
+			float pl = dot(col, vec3(0.299, 0.587, 0.114));
+			col += vec3(1.12, 0.96, 0.72) * 0.060 * exp(-pl / 0.10) * old_world;
+		}
+
 		// Hover & selection: outline only, so the infection state stays readable
 		float sel_hov = s1.g;
 		float edge = clamp(border + coast, 0.0, 1.0);
@@ -1091,6 +1119,7 @@ void fragment() {
 			col = mix(ocean_color(uv, t, px), col, smoothstep(0.30, 0.62, land_a));
 		}
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col *= 1.0 + 0.22 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV);
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));
 		COLOR = vec4(linear_out > 0.5 ? to_linear(col) : col, 1.0);

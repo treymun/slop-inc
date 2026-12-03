@@ -5,7 +5,10 @@ night lights, Natural Earth rivers/roads, country outline) around the country, c
 stretch of the equirectangular map, and writes small textures that tools/render_country_plates.py
 turns into a 3D relief render.
 
-Usage: python tools/build_country_plates.py <work_dir> [country_id ...]
+Usage: python tools/build_country_plates.py <work_dir> [--nasa <nasa_dir> --ne <ne_dir>] [country_id ...]
+
+Framing (which part of the country, and where the crop sits so the render camera sees it) is in
+tools/plate_framing.py; tools/audit_country_plates.py checks it for every portrait.
 """
 
 import io
@@ -16,13 +19,13 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plate_framing import FRAME_FOCUS, FRAME_PAD, FRAME_WHOLE, KY, fit_crop, frame_box  # noqa: E402
+
 W4, H4 = 4096, 2048
 LAT_MAX, LAT_MIN = 82.5, -56.5
 OUT_W, OUT_H = 1024, 488  # 2.1 : 1, matches the details panel
 ASPECT = OUT_W / OUT_H
-
-
-FRAME_PAD = {"mys": 2.2}
 
 
 def load(path, mode):
@@ -30,8 +33,12 @@ def load(path, mode):
 
 
 def wrap_crop(a, y0, y1, x0, x1):
+    """Rows past the map's top or bottom (a crop may reach beyond 82.5N / 56.5S) come back empty."""
     cols = np.arange(x0, x1) % a.shape[1]
-    return a[y0:y1][:, cols]
+    rows = np.arange(y0, y1)
+    out = a[np.clip(rows, 0, a.shape[0] - 1)][:, cols]
+    out[(rows < 0) | (rows >= a.shape[0])] = 0
+    return out
 
 
 def resize(a, w, h, method=Image.Resampling.BICUBIC):
@@ -54,41 +61,6 @@ def gblur(a, sigma):
 def save(path, a, mode="L"):
     a8 = np.clip(a * 255.0 + 0.5, 0, 255).astype(np.uint8)
     Image.fromarray(a8, mode=mode).save(path)
-
-
-def components(mask):
-    """4-connected components with horizontal wrap; returns [(ys, xs)]."""
-    h, w = mask.shape
-    seen = np.zeros_like(mask, bool)
-    out = []
-    pts = np.argwhere(mask)
-    for y0, x0 in pts:
-        if seen[y0, x0]:
-            continue
-        stack = [(y0, x0)]
-        seen[y0, x0] = True
-        cy, cx = [], []
-        while stack:
-            y, x = stack.pop()
-            cy.append(y)
-            cx.append(x)
-            for ny, nx in ((y - 1, x), (y + 1, x), (y, (x - 1) % w), (y, (x + 1) % w)):
-                if 0 <= ny < h and mask[ny, nx] and not seen[ny, nx]:
-                    seen[ny, nx] = True
-                    stack.append((ny, nx))
-        out.append((np.array(cy), np.array(cx)))
-    return out
-
-
-def circ_mean(xs, w):
-    a = xs / w * 2 * np.pi
-    return (np.arctan2(np.sin(a).mean(), np.cos(a).mean()) / (2 * np.pi) * w) % w
-
-
-def circ_span(xs, w):
-    c = circ_mean(xs, w)
-    d = ((xs - c + w / 2) % w) - w / 2
-    return float(d.max() - d.min())
 
 
 def main():
@@ -122,72 +94,30 @@ def main():
     rid4 = rid[::4, ::4]
     dens4 = dens[::4, ::4]
     H1, W1 = rid4.shape
-    lat_rows = LAT_MAX - (np.arange(H4) + 0.5) / H4 * (LAT_MAX - LAT_MIN)
-    ky = (LAT_MAX - LAT_MIN) / H4 * 110.57  # km per pixel, north-south
+    ky = KY  # km per pixel, north-south
     manifest = {}
 
     for idx, reg in enumerate(regions):
         cid = reg["id"]
         if only and cid not in only:
             continue
-        # Frame the country's main landmass (by population) plus nearby islands; skip far-flung
-        # territories like French Guiana or Hawaii that would pull the camera into the ocean.
-        comps = components(rid4 == idx + 1)
-        if not comps:
-            # Tiny countries vanish at 1/4 scale: use the full-resolution pixels as one component
+        # What to frame: the country's main landmass and the pieces that carry its people (not Alaska, Hawaii or
+        # far islands), and where the crop must sit for the low oblique camera to see all of it (plate_framing)
+        m4 = rid4 == idx + 1
+        if not m4.any():
+            # Tiny countries vanish at 1/4 scale: use the full-resolution pixels
             fy, fx = np.nonzero(rid == idx + 1)
             if len(fy) == 0:
                 continue
-            comps = [(np.clip(fy // 4, 0, H1 - 1), np.clip(fx // 4, 0, W1 - 1))]
-        pops = [float(dens4[c[0], c[1]].sum()) + 0.01 * len(c[0]) for c in comps]
-        main_i = int(np.argmax(pops))
-        my, mx = comps[main_i]
-        keep_y, keep_x = [my], [mx]
-        mcx = circ_mean(mx, W1)
-        mcy = float(my.mean())
-        span = max(np.ptp(my), circ_span(mx, W1), 8)
-        for ci, (cy_, cx_) in enumerate(comps):
-            if ci == main_i:
-                continue
-            dx = abs(((circ_mean(cx_, W1) - mcx + W1 / 2) % W1) - W1 / 2)
-            dy = abs(float(cy_.mean()) - mcy)
-            if pops[ci] >= 0.25 * pops[main_i] or max(dx, dy) < span * 0.9 + 18:
-                keep_y.append(cy_)
-                keep_x.append(cx_)
-        ys = np.concatenate(keep_y)
-        xs = np.concatenate(keep_x)
-        start = int(round(mcx - W1 / 2)) % W1
-        xr = (xs - start) % W1
-        wpop = dens4[ys, xs] + 0.02
-
-        def wpct(vals, wts, qs):
-            o = np.argsort(vals)
-            c = np.cumsum(wts[o])
-            c /= c[-1]
-            return [vals[o][min(len(o) - 1, np.searchsorted(c, q))] for q in qs]
-
-        px0, px1 = wpct(xr.astype(float), wpop, (0.02, 0.98))
-        ax0, ax1 = np.percentile(xr, (3, 97))
-        py0, py1 = wpct(ys.astype(float), wpop, (0.02, 0.98))
-        ay0, ay1 = np.percentile(ys, (3, 97))
-        bx0, bx1 = (min(px0, ax0) + start) * 4, (max(px1, ax1) + 1 + start) * 4
-        by0, by1 = min(py0, ay0) * 4, (max(py1, ay1) + 1) * 4
-        cy = 0.5 * (by0 + by1)
-        lat_c = float(np.interp(cy, np.arange(H4), lat_rows))
+            m4 = np.zeros_like(rid4, bool)
+            m4[np.clip(fy // 4, 0, H1 - 1), np.clip(fx // 4, 0, W1 - 1)] = True
+        (fx0, fx1, fy0, fy1), _ = frame_box(m4, dens4, group=bool(reg.get("member_codes")), focus=FRAME_FOCUS.get(cid),
+                                          whole=cid in FRAME_WHOLE)
+        x0, x1, y0, y1 = fit_crop((fx0 * 4, fx1 * 4, fy0 * 4, fy1 * 4), pad=FRAME_PAD.get(cid, 1.0))
+        lat_c = LAT_MAX - 0.5 * (y0 + y1) / H4 * (LAT_MAX - LAT_MIN)
         kx = 360.0 / W4 * 111.32 * max(0.25, np.cos(np.radians(lat_c)))
-        w_km = (bx1 - bx0) * kx
-        h_km = (by1 - by0) * ky
-        pad = FRAME_PAD.get(cid, 1.5)  # a few split countries need more room so both halves show
-        h_km = max(h_km * pad, w_km * pad / ASPECT, 650.0)
-        w_km = h_km * ASPECT
-        h_px = int(min(H4 - 2, h_km / ky))
-        w_px = int(min(W4, w_km / kx))
-        cxp = int(round(0.5 * (bx0 + bx1))) % W4
-        y0 = int(round(cy - h_px / 2))
-        y0 = max(0, min(H4 - h_px, y0))
-        y1 = y0 + h_px
-        x0 = cxp - w_px // 2
-        x1 = x0 + w_px
+        w_km = (x1 - x0) * kx
+        h_km = (y1 - y0) * ky
 
         def crop(a):
             return wrap_crop(a, y0, y1, x0, x1)

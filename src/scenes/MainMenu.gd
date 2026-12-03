@@ -372,7 +372,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.0" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.1" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -578,9 +578,45 @@ func _show_options_modal() -> void:
 	_options_modal.open("display")
 
 
-func _show_scenarios_modal() -> void:
-	_open_modal("SCENARIOS", "HANDMADE STARTS WITH THEIR OWN TWIST")
-	var presets := [
+func _show_scenarios_modal(tab: String = "historical") -> void:
+	_open_modal("SCENARIOS", "HANDMADE STARTS, AND REAL OUTBREAKS FROM HISTORY")
+	# Two lists behind a pair of tabs: real outbreaks, each in its own era, and the handmade starts
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 12)
+	var tab_btns: Dictionary = {}
+	for t in [["historical", "HISTORICAL OUTBREAKS"], ["original", "ORIGINAL SCENARIOS"]]:
+		var tb := Button.new()
+		tb.text = str(t[1])
+		tb.custom_minimum_size = Vector2(0, 32)
+		var tid: String = str(t[0])
+		tb.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			for k in tab_btns.keys():
+				ThemeFactory.style_choice(tab_btns[k], k == tid, ThemeFactory.COL_CRIMSON, 11)
+			_fill_scenarios(list, tid)
+			_fit_modal()
+		)
+		tab_btns[tid] = tb
+		tabs.add_child(tb)
+	for k in tab_btns.keys():
+		ThemeFactory.style_choice(tab_btns[k], k == tab, ThemeFactory.COL_CRIMSON, 11)
+	_modal_content.add_child(tabs)
+	_modal_content.add_child(list)
+	_fill_scenarios(list, tab)
+
+
+func _fill_scenarios(list: VBoxContainer, tab: String) -> void:
+	for ch in list.get_children():
+		ch.queue_free()
+	var presets: Array = _historical_scenarios() if tab == "historical" else _original_scenarios()
+	for p in presets:
+		_add_scenario_card(list, p)
+
+
+func _original_scenarios() -> Array:
+	return [
 		{
 			"title": "GREENLAND ZERO",
 			"tag": "MODERN DAY  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: GREENLAND",
@@ -631,89 +667,200 @@ func _show_scenarios_modal() -> void:
 			"cfg": {"strain_name": "Fold-Zero", "archetype_id": "prion", "difficulty_id": "tactical", "starting_region_id": "gbr", "modifier_ids": [], "seed": 27182, "skip_origin_picker": true},
 		},
 	]
-	for p in presets:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", ThemeFactory.make_row_style(0, 4))   # a ruled row, not a box
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 0)
-		var stripe := ColorRect.new()
-		stripe.color = p["accent"]
-		stripe.custom_minimum_size = Vector2(2, 0)
-		h.add_child(stripe)
 
-		var cm := MarginContainer.new()
-		cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cm.add_theme_constant_override("margin_left", 18)
-		cm.add_theme_constant_override("margin_right", 18)
-		cm.add_theme_constant_override("margin_top", 14)
-		cm.add_theme_constant_override("margin_bottom", 14)
-		var ih := HBoxContainer.new()
-		ih.add_theme_constant_override("separation", 18)
 
-		# The starting country's night-lights portrait, framed in the scenario's colour
-		var rid_p: String = str((p["cfg"] as Dictionary).get("starting_region_id", ""))
-		var port_path: String = "res://assets/art/countries/%s.jpg" % rid_p
-		if ResourceLoader.exists(port_path):
-			var fr := PanelContainer.new()
-			var fs := StyleBoxFlat.new()
-			fs.bg_color = Color(0.02, 0.02, 0.025)
-			fs.border_color = Color((p["accent"] as Color).r, (p["accent"] as Color).g, (p["accent"] as Color).b, 0.7)
-			fs.set_border_width_all(1)
-			fs.set_content_margin_all(2)
-			fr.add_theme_stylebox_override("panel", fs)
-			fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			var tr := TextureRect.new()
-			tr.texture = load(port_path)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			tr.custom_minimum_size = Vector2(132, 74)
-			if str((p["cfg"] as Dictionary).get("era", "")) == "e1919":
-				var sp := ShaderMaterial.new()
-				sp.shader = load("res://assets/shaders/sepia_photo.gdshader")
-				tr.material = sp # 1919 scenarios: an old photograph
-			fr.add_child(tr)
-			ih.add_child(fr)
+## Real outbreaks, each in the era it belongs to. "history" is what happened (kept to well-sourced figures);
+## "desc" is how to play it.
+func _historical_scenarios() -> Array:
+	var c19: Color = EraStyle.accent_of("e1919")
+	var c20: Color = EraStyle.accent_of("e2019")
+	return [
+		{
+			"title": "THE SPANISH FLU", "years": "1918–20",
+			"tag": "1919  ·  VIRUS  ·  NORMAL  ·  ORIGIN: UNITED STATES",
+			"accent": c19,
+			"history": "Influenza. One of the first recorded outbreaks was at Camp Funston, an army camp in Kansas, in March 1918. It went on to infect about a third of the world and killed somewhere between 17 and 50 million people.",
+			"desc": "The last wave is breaking as the troops come home. Ride the crowded troopships before the ports learn to close, and keep it mild until every continent has it.",
+			"cfg": {"strain_name": "H1N1-1918", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "usa", "modifier_ids": [], "seed": 19180304, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "TYPHUS IN THE EAST", "years": "1918–22",
+			"tag": "1919  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: SOVIET RUSSIA",
+			"accent": c19,
+			"history": "Epidemic typhus, carried by body lice. Civil war, famine and refugee trains spread it across Russia and Poland: tens of millions fell ill and around three million died.",
+			"desc": "Cold, hungry, crowded and at war. Railways and land borders are your roads, and the cold suits you; the open sea does not.",
+			"cfg": {"strain_name": "Rickettsia", "archetype_id": "bacteria", "difficulty_id": "standard", "starting_region_id": "rus", "modifier_ids": ["vec_frontier", "adp_cryophile"], "seed": 19181107, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "CHOLERA ON THE GANGES", "years": "1899–1923",
+			"tag": "1919  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: BRITISH RAJ",
+			"accent": c19,
+			"history": "The sixth cholera pandemic spread from the Ganges delta along rivers, pilgrim roads and shipping lanes. In India alone it killed more than 800,000 people.",
+			"desc": "A waterborne killer in the most crowded colony on Earth. Water transmission pays off fast here, and the steamship ports lead to the rest of the empire.",
+			"cfg": {"strain_name": "Vibrio-VI", "archetype_id": "bacteria", "difficulty_id": "standard", "starting_region_id": "ind", "modifier_ids": ["vec_maritime"], "seed": 18990601, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "THE MANCHURIAN PLAGUE", "years": "1910–21",
+			"tag": "1919  ·  BACTERIA  ·  BRUTAL  ·  ORIGIN: REPUBLIC OF CHINA",
+			"accent": c19,
+			"history": "Pneumonic plague, caught from marmot trappers and carried along the Manchurian railways. Dr Wu Lien-teh's gauze masks and quarantines held the 1920–21 outbreak to about 9,300 deaths.",
+			"desc": "The plague that taught the world to wear masks. The doctors here know how to fight it, so it is Brutal: reach the railways before the quarantines go up.",
+			"cfg": {"strain_name": "Pestis-21", "archetype_id": "bacteria", "difficulty_id": "tactical", "starting_region_id": "chn", "modifier_ids": ["adp_cryophile"], "seed": 19201020, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "SLEEPING SICKNESS", "years": "1896–1920s",
+			"tag": "1919  ·  PARASITE  ·  NORMAL  ·  ORIGIN: BELGIAN CONGO",
+			"accent": c19,
+			"history": "African trypanosomiasis, a parasite carried by the tsetse fly. Epidemics around Lake Victoria and the Congo basin killed hundreds of thousands of people in the early 1900s.",
+			"desc": "Slow, quiet and deep in the interior, with few ships out. Build insect transmission and let Puppet Hosts carry it past the closed borders.",
+			"cfg": {"strain_name": "Trypanosoma", "archetype_id": "parasite", "difficulty_id": "standard", "starting_region_id": "cod", "modifier_ids": [], "seed": 19010815, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "NOVEL CORONAVIRUS", "years": "2019–23",
+			"tag": "2019  ·  VIRUS  ·  NORMAL  ·  ORIGIN: CHINA",
+			"accent": c20,
+			"history": "A new coronavirus was reported in Wuhan, a city of eleven million, weeks before Lunar New Year, the biggest yearly migration on Earth. The WHO has counted about seven million reported deaths.",
+			"desc": "Most people who catch it will barely feel ill, and that is the point. Stay mild and ride the holiday crowds and the busiest skies ever before anyone takes it seriously.",
+			"cfg": {"strain_name": "nCoV-2019", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "chn", "modifier_ids": ["adp_stealth"], "seed": 20191231, "skip_origin_picker": true, "era": "e2019"},
+		},
+		{
+			"title": "EBOLA IN KIVU", "years": "2018–20",
+			"tag": "2019  ·  VIRUS  ·  BRUTAL  ·  ORIGIN: DR CONGO",
+			"accent": c20,
+			"history": "The second-largest Ebola outbreak on record, in a war zone in eastern DR Congo. A new vaccine helped end it after about 3,500 cases and 2,300 deaths.",
+			"desc": "Deadly from day one, which makes it easy to spot. Keep Lethality down until it is over the borders, or the world will burn it out before it leaves Africa.",
+			"cfg": {"strain_name": "Zaire-Kivu", "archetype_id": "virus", "difficulty_id": "tactical", "starting_region_id": "cod", "modifier_ids": [], "seed": 20180801, "skip_origin_picker": true, "era": "e2019"},
+		},
+		{
+			"title": "CANDIDA AURIS", "years": "2009 on",
+			"tag": "2019  ·  FUNGUS  ·  NORMAL  ·  ORIGIN: INDIA",
+			"accent": c20,
+			"history": "A drug-resistant yeast that appeared on three continents at almost the same time and spreads through hospitals. In 2019 the US CDC listed it as an urgent threat.",
+			"desc": "Drugs barely touch it and it lasts for weeks on hospital surfaces. Spread through the sick and the places that treat them, and let the Cure struggle.",
+			"cfg": {"strain_name": "C. auris", "archetype_id": "fungus", "difficulty_id": "standard", "starting_region_id": "ind", "modifier_ids": ["adp_shield"], "seed": 20190704, "skip_origin_picker": true, "era": "e2019"},
+		},
+		{
+			"title": "BIRD FLU IN THE HERDS", "years": "2024 on",
+			"tag": "MODERN DAY  ·  VIRUS  ·  NORMAL  ·  ORIGIN: UNITED STATES",
+			"accent": ThemeFactory.COL_CRIMSON,
+			"history": "H5N1 bird flu jumped from wild birds into American dairy cattle and infected some farm workers. It has not yet learned to spread well from person to person. This is the version where it does.",
+			"desc": "Start in the farms with bird and livestock transmission, then make the jump to people before the biggest labs on Earth finish a vaccine.",
+			"cfg": {"strain_name": "H5N1", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "usa", "modifier_ids": [], "seed": 20240325, "skip_origin_picker": true},
+		},
+		{
+			"title": "MPOX CLADE IB", "years": "2023 on",
+			"tag": "MODERN DAY  ·  VIRUS  ·  NORMAL  ·  ORIGIN: DR CONGO",
+			"accent": ThemeFactory.COL_AMBER,
+			"history": "A new strain of mpox spread from eastern DR Congo to its neighbours, and in August 2024 the WHO declared it a global health emergency.",
+			"desc": "Slow and spread by close contact, in a region with few flights out. Build land transmission and reach East Africa's airports before the vaccines arrive.",
+			"cfg": {"strain_name": "Mpox-Ib", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "cod", "modifier_ids": ["vec_frontier"], "seed": 20230915, "skip_origin_picker": true},
+		},
+	]
 
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 4)
-		var l1 := Label.new()
-		l1.text = str(p["title"])
-		l1.add_theme_font_override("font", ThemeFactory.font_display_bold())
-		l1.add_theme_font_size_override("font_size", 21)
-		v.add_child(l1)
-		var l_tag := Label.new()
-		l_tag.text = str(p["tag"])
-		l_tag.add_theme_font_override("font", ThemeFactory.font_mono())
-		l_tag.add_theme_font_size_override("font_size", 11)
-		l_tag.add_theme_color_override("font_color", p["accent"])
-		v.add_child(l_tag)
-		var l2 := Label.new()
-		l2.text = str(p["desc"])
-		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l2.add_theme_font_size_override("font_size", 13)
-		l2.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		v.add_child(l2)
-		ih.add_child(v)
 
-		var btn := Button.new()
-		btn.text = "DEPLOY  →"
-		btn.custom_minimum_size = Vector2(138, 40)
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ThemeFactory.style_accent_button(btn, ThemeFactory.COL_CRIMSON, 15)
-		var cfg_copy: Dictionary = p["cfg"]
-		btn.pressed.connect(func():
-			AudioManager.play_sfx("ui_click")
-			GameState.pending_loaded_state = null
-			GameState.pending_campaign_config = cfg_copy
-			GameState.career["last_era"] = str(cfg_copy.get("era", SimData.get_shared().default_era_id()))
-			GameState.goto_scene("res://src/scenes/GameSession.tscn")
-		)
-		ih.add_child(btn)
-		cm.add_child(ih)
-		h.add_child(cm)
-		card.add_child(h)
-		_modal_content.add_child(card)
+func _add_scenario_card(parent: Control, p: Dictionary) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", ThemeFactory.make_row_style(0, 4))   # a ruled row, not a box
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 0)
+	var stripe := ColorRect.new()
+	stripe.color = p["accent"]
+	stripe.custom_minimum_size = Vector2(2, 0)
+	h.add_child(stripe)
+
+	var cm := MarginContainer.new()
+	cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cm.add_theme_constant_override("margin_left", 18)
+	cm.add_theme_constant_override("margin_right", 18)
+	cm.add_theme_constant_override("margin_top", 14)
+	cm.add_theme_constant_override("margin_bottom", 14)
+	var ih := HBoxContainer.new()
+	ih.add_theme_constant_override("separation", 18)
+
+	# The starting country's night-lights portrait, framed in the scenario's colour
+	var rid_p: String = str((p["cfg"] as Dictionary).get("starting_region_id", ""))
+	var port_path: String = "res://assets/art/countries/%s.jpg" % rid_p
+	if ResourceLoader.exists(port_path):
+		var fr := PanelContainer.new()
+		var fs := StyleBoxFlat.new()
+		fs.bg_color = Color(0.02, 0.02, 0.025)
+		fs.border_color = Color((p["accent"] as Color).r, (p["accent"] as Color).g, (p["accent"] as Color).b, 0.7)
+		fs.set_border_width_all(1)
+		fs.set_content_margin_all(2)
+		fr.add_theme_stylebox_override("panel", fs)
+		fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var tr := TextureRect.new()
+		tr.texture = load(port_path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.custom_minimum_size = Vector2(132, 74)
+		if str((p["cfg"] as Dictionary).get("era", "")) == "e1919":
+			var sp := ShaderMaterial.new()
+			sp.shader = load("res://assets/shaders/sepia_photo.gdshader")
+			tr.material = sp # 1919 scenarios: an old photograph
+		fr.add_child(tr)
+		ih.add_child(fr)
+
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	var l1 := Label.new()
+	l1.text = str(p["title"])
+	l1.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	l1.add_theme_font_size_override("font_size", 21)
+	v.add_child(l1)
+	var l_tag := Label.new()
+	l_tag.text = str(p["tag"])
+	l_tag.add_theme_font_override("font", ThemeFactory.font_mono())
+	l_tag.add_theme_font_size_override("font_size", 11)
+	l_tag.add_theme_color_override("font_color", p["accent"])
+	v.add_child(l_tag)
+	var l2 := Label.new()
+	l2.text = str(p["desc"])
+	l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l2.add_theme_font_size_override("font_size", 13)
+	l2.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	v.add_child(l2)
+	if p.has("history"):
+		# What really happened, set apart from the play hint: a year in the era's type, then the facts
+		var hh := HBoxContainer.new()
+		hh.add_theme_constant_override("separation", 10)
+		var yr := Label.new()
+		yr.text = str(p.get("years", ""))
+		yr.add_theme_font_override("font", ThemeFactory.font_mono())
+		yr.add_theme_font_size_override("font_size", 11)
+		yr.add_theme_color_override("font_color", Color(p["accent"] as Color, 0.9))
+		yr.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		hh.add_child(yr)
+		var hl := Label.new()
+		hl.text = str(p["history"])
+		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hl.add_theme_font_override("font", ThemeFactory.font_body())
+		hl.add_theme_font_size_override("font_size", 12)
+		hl.add_theme_color_override("font_color", Color(ThemeFactory.COL_BONE, 0.72))
+		hh.add_child(hl)
+		v.add_child(hh)
+	ih.add_child(v)
+
+	var btn := Button.new()
+	btn.text = "DEPLOY  →"
+	btn.custom_minimum_size = Vector2(138, 40)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ThemeFactory.style_accent_button(btn, ThemeFactory.COL_CRIMSON, 15)
+	var cfg_copy: Dictionary = p["cfg"]
+	btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click")
+		GameState.pending_loaded_state = null
+		GameState.pending_campaign_config = cfg_copy
+		GameState.career["last_era"] = str(cfg_copy.get("era", SimData.get_shared().default_era_id()))
+		GameState.goto_scene("res://src/scenes/GameSession.tscn")
+	)
+	ih.add_child(btn)
+	cm.add_child(ih)
+	h.add_child(cm)
+	card.add_child(h)
+	parent.add_child(card)
 
 
 func _show_unlocks_modal() -> void:
@@ -921,7 +1068,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.0  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.1  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()
@@ -949,7 +1096,7 @@ func _show_credits_modal() -> void:
 	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rt.add_theme_font_size_override("font_size", 13)
 	rt.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	rt.text = "Pathogen and result art: models made with Meshy, lit and rendered in Blender (Cycles).\n\nFound tapes: patients and their movements made with Meshy, filmed in Blender (Eevee) and aged into VHS by the game's own tools.\n\nMusic, the tapes' score, sound effects and announcer voice made with ElevenLabs. SNN, The Slop Gazette and their newspapers are fictional. Historical populations for 1919 are rough estimates for today's borders.\n\nFonts: Barlow, IBM Plex Mono, Old Standard TT, Oswald and Inter (SIL Open Font License 1.1); Special Elite (Apache License 2.0)."
+	rt.text = "Pathogen and result art: built and rendered procedurally in Blender (Cycles) by the game's own tools.\n\nFound tapes: patients and their movements made with Meshy, filmed in Blender (Eevee) and aged into VHS by the game's own tools.\n\nMusic, the tapes' score, sound effects and announcer voice made with ElevenLabs. SNN, The Slop Gazette and their newspapers are fictional. Historical populations for 1919 are rough estimates for today's borders.\n\nFonts: Barlow, IBM Plex Mono, Old Standard TT, Oswald and Inter (SIL Open Font License 1.1); Special Elite (Apache License 2.0)."
 	rv.add_child(rt)
 	right_p.add_child(rv)
 	cols.add_child(right_p)
@@ -996,22 +1143,30 @@ class _CladeEmblem extends Control:
 				draw_arc(c, r * 0.16, 0.0, TAU, 14, Color.WHITE, 1.6, true)
 				return
 			"modern":
-				# An app icon: rounded square, soft gradient, the clade mark in white
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = Color(0.92, 0.27, 0.24)
-				sb.set_corner_radius_all(int(r * 0.5))
-				sb.corner_detail = 8
-				sb.shadow_color = Color(0.9, 0.2, 0.2, 0.25)
-				sb.shadow_size = 8
-				draw_style_box(sb, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
-				draw_rect(Rect2(c - Vector2(r * 0.8, r * 0.95), Vector2(r * 1.6, r * 0.6)), Color(1, 1, 1, 0.07))
+				# The house mark: a flat crimson blob that has started to melt, three drips of uneven length,
+				# with the clade cut out of it. No gloss, no tile: a logo, not an app icon.
+				var red := Color(0.90, 0.24, 0.21)
+				var bg := Color(0.035, 0.035, 0.045)
+				var bc := c + Vector2(0.0, -r * 0.16)
+				var br: float = r * 0.74
+				draw_circle(bc, br, red, true, -1.0, true)
+				# drips: x offset, length below the blob's centre, width
+				for d in [[-0.44, 0.78, 0.12], [0.08, 1.12, 0.16], [0.48, 0.58, 0.10]]:
+					var dx: float = float(d[0]) * r
+					var w: float = float(d[2]) * r
+					var top_y: float = bc.y + sqrt(maxf(0.0, br * br - dx * dx)) - w * 1.4
+					var tip_y: float = bc.y + float(d[1]) * r
+					draw_rect(Rect2(Vector2(bc.x + dx - w, top_y), Vector2(w * 2.0, tip_y - top_y)), red)
+					draw_circle(Vector2(bc.x + dx, tip_y), w, red, true, -1.0, true)
+					# a soft neck where the drip leaves the blob
+					draw_circle(Vector2(bc.x + dx, top_y + w * 0.2), w * 1.25, red, true, -1.0, true)
+				# the clade, cut out
 				for i in range(3):
 					var a4: float = -PI * 0.5 + float(i) * (TAU / 3.0)
-					var p4 := c + Vector2.from_angle(a4) * (r * 0.42)
-					draw_line(c, p4, Color(1, 1, 1, 0.9), 2.0, true)
-					draw_circle(p4, r * 0.17, Color.WHITE)
-				draw_circle(c, r * 0.15, Color(0.92, 0.27, 0.24))
-				draw_arc(c, r * 0.15, 0.0, TAU, 14, Color.WHITE, 1.6, true)
+					var p4 := bc + Vector2.from_angle(a4) * (br * 0.46)
+					draw_line(bc, p4, bg, maxf(2.0, r * 0.07), true)
+					draw_circle(p4, br * 0.17, bg, true, -1.0, true)
+				draw_circle(bc, br * 0.15, bg, true, -1.0, true)
 				return
 		var pts := PackedVector2Array()
 		for i in range(6):

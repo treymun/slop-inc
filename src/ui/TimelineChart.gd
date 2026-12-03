@@ -106,9 +106,10 @@ func _draw() -> void:
 		draw_string(f_mono, Vector2(lx + 15.0, 15.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, 72, 10, ThemeFactory.COL_TEXT_MUTED)
 		lx += 82.0
 
-	# Horizontal gridlines (0%..100%)
-	for i in range(5):
-		var frac: float = float(i) / 4.0
+	# Horizontal gridlines (0%..100%): quarters, or just halves when the chart is too short to label every quarter
+	var steps: int = 4 if plot.size.y >= 64.0 else 2
+	for i in range(steps + 1):
+		var frac: float = float(i) / float(steps)
 		var y: float = floor(plot.position.y + plot.size.y * (1.0 - frac)) + 0.5
 		if i == 0:
 			draw_line(Vector2(plot.position.x, y), Vector2(plot.end.x, y), Color(0.925, 0.900, 0.855, 0.22), 1.0)

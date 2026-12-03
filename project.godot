@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Slop Inc"
 config/description="An original global outbreak strategy game inspired by Plague Inc: Evolved."
-config/version="6.0.0"
+config/version="6.1.0"
 run/main_scene="res://src/scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/icons/app_icon.png"

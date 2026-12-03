@@ -25,6 +25,11 @@ var _origin_panel: PanelContainer
 var _origin_search: LineEdit
 var _origin_list: VBoxContainer
 var _origin_title: Label
+var _origin_kicker: Label
+var _origin_sub: Label
+var _origin_qp_hdr: Control
+var _origin_qp: HFlowContainer
+var _origin_vbox: VBoxContainer
 var _origin_preview: Label
 var _origin_filter: String = "ALL"
 var _origin_filter_btns: Dictionary = {}
@@ -69,10 +74,15 @@ var _bar_cure: _CureBar
 
 var _toast_box: VBoxContainer
 var _origin_portrait: TextureRect
+var _origin_portrait_ok: bool = false
 var _tutorial_pips: Array[ColorRect] = []
 var _news_btn: Button
 var _date_month: String = ""
 var _photo_mode: bool = false
+var _top_bar: Control
+var _console: Control
+var _cure_section: Control
+var _console_w: float = -1.0
 var _photo_hint: Label = null
 var _hud_idle_nodes: Array = []   # secondary chrome that fades back while the mouse is away from the bars
 var _hud_idle_t: float = 0.0
@@ -221,6 +231,7 @@ func _build_top_bar() -> void:
 	tb_sb.shadow_offset = Vector2(0, 2)
 	top_bar.add_theme_stylebox_override("panel", tb_sb)
 	_hud_layer.add_child(top_bar)
+	_top_bar = top_bar
 
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -359,6 +370,7 @@ func _build_bottom_hud() -> void:
 	var cs := ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 7, 7)
 	console.add_theme_stylebox_override("panel", cs)
 	_hud_layer.add_child(console)
+	_console = console
 	var dock := HBoxContainer.new()
 	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dock.add_theme_constant_override("separation", 0)
@@ -444,6 +456,8 @@ func _build_bottom_hud() -> void:
 	_scope_sub = Label.new()
 	_scope_sub.text = "1 OF %d COUNTRIES" % sim_data.regions.size()
 	_scope_sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scope_sub.clip_text = true
+	_scope_sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_scope_sub.add_theme_font_override("font", ThemeFactory.font_mono())
 	_scope_sub.add_theme_font_size_override("font_size", 11)
 	_scope_sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -519,6 +533,7 @@ func _build_bottom_hud() -> void:
 	dock.add_child(_console_divider())
 	var cure_p := PanelContainer.new()
 	cure_p.custom_minimum_size = Vector2(270, 0)
+	_cure_section = cure_p
 	cure_p.add_theme_stylebox_override("panel", _console_section_style(16, 4))
 	dock.add_child(cure_p)
 
@@ -704,12 +719,16 @@ func _build_origin_picker() -> void:
 	_origin_panel.offset_right = -14
 	_origin_panel.offset_top = 14
 	_origin_panel.offset_bottom = -14
+	# Fixed width: a long country name wraps or shrinks instead of pushing the panel off the right edge
+	_origin_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_origin_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 18, 16))
 	add_child(_origin_panel)
+	_origin_panel.resized.connect(func(): _fit_origin_panel.call_deferred())
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	_origin_panel.add_child(v)
+	_origin_vbox = v
 
 	# Era line above the title, in the era's colour
 	var era_l := Label.new()
@@ -731,6 +750,7 @@ func _build_origin_picker() -> void:
 	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	v.add_child(sub)
+	_origin_sub = sub
 
 	# Selected Country Tactical Dossier Well
 	var prev_well := PanelContainer.new()
@@ -748,9 +768,17 @@ func _build_origin_picker() -> void:
 		sp.shader = load("res://assets/shaders/sepia_photo.gdshader")
 		_origin_portrait.material = sp
 	pv.add_child(_origin_portrait)
+	# Continent as a small kicker, then the name, which wraps (Central African Republic, Dominican Republic)
+	_origin_kicker = Label.new()
+	_origin_kicker.add_theme_font_override("font", ThemeFactory.font_caps())
+	_origin_kicker.add_theme_font_size_override("font_size", 10)
+	_origin_kicker.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT_MUTED, 0.9))
+	pv.add_child(_origin_kicker)
 	_origin_title = Label.new()
+	_origin_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_origin_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_origin_title.add_theme_font_size_override("font_size", 20)
+	_origin_title.add_theme_constant_override("line_spacing", -3)
 	_origin_title.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
 	pv.add_child(_origin_title)
 	_origin_preview = Label.new()
@@ -765,6 +793,8 @@ func _build_origin_picker() -> void:
 	_btn_launch_origin = Button.new()
 	_btn_launch_origin.text = "INFECT PATIENT ZERO"
 	_btn_launch_origin.custom_minimum_size = Vector2(0, 44)
+	_btn_launch_origin.clip_text = true
+	_btn_launch_origin.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ThemeFactory.style_accent_button(_btn_launch_origin, ThemeFactory.COL_CRIMSON, 17)
 	_btn_launch_origin.pressed.connect(func():
 		AudioManager.play_sfx("evolve_purchase")
@@ -773,8 +803,10 @@ func _build_origin_picker() -> void:
 	v.add_child(_btn_launch_origin)
 
 	# Quick-Pick Classic Starting Hubs
-	v.add_child(ThemeFactory.make_section_header("POPULAR STARTS", ThemeFactory.COL_AMBER))
+	_origin_qp_hdr = ThemeFactory.make_section_header("POPULAR STARTS", ThemeFactory.COL_AMBER)
+	v.add_child(_origin_qp_hdr)
 	var qp := HFlowContainer.new()
+	_origin_qp = qp
 	qp.add_theme_constant_override("h_separation", 5)
 	qp.add_theme_constant_override("v_separation", 5)
 	# Popular starts per era: 1919 has the Western Front, the troopship ports and the great empires
@@ -838,6 +870,50 @@ func _build_origin_picker() -> void:
 	btn_back.pressed.connect(func(): GameState.goto_scene("res://src/scenes/CampaignSetup.tscn"))
 	v.add_child(btn_back)
 	_origin_panel.visible = false
+
+
+## Keeps the whole picker on screen in short windows and at large Interface Sizes: the country list keeps at
+## least five rows, and the panel sheds its extras in order (help line, smaller picture, no picture, popular
+## starts) until it fits.
+func _fit_origin_panel() -> void:
+	if _origin_panel == null or _origin_vbox == null or not _origin_panel.is_inside_tree():
+		return
+	var sb: StyleBox = _origin_panel.get_theme_stylebox("panel")
+	var avail: float = _origin_panel.size.y - (sb.get_minimum_size().y if sb != null else 0.0)
+	if avail <= 10.0:
+		return
+	const LIST_MIN: float = 150.0
+	# Start from the full layout, then shed until the list has its room
+	_origin_sub.visible = true
+	_origin_qp_hdr.visible = true
+	_origin_qp.visible = true
+	_origin_portrait.custom_minimum_size.y = 120.0
+	_origin_portrait.visible = _origin_portrait_ok
+	var k: int = 0
+	while _origin_needed_height() + LIST_MIN > avail and k < 4:
+		match k:
+			0: _origin_sub.visible = false
+			1: _origin_portrait.custom_minimum_size.y = 64.0
+			2: _origin_portrait.visible = false
+			3:
+				_origin_qp_hdr.visible = false
+				_origin_qp.visible = false
+		k += 1
+
+
+func _origin_needed_height() -> float:
+	var sep: float = float(_origin_vbox.get_theme_constant("separation"))
+	var total: float = 0.0
+	var n: int = 0
+	for ch in _origin_vbox.get_children():
+		var c: Control = ch as Control
+		if c == null or not c.visible:
+			continue
+		n += 1
+		if c is PanelContainer and c.size_flags_vertical == Control.SIZE_EXPAND_FILL:
+			continue # the list itself
+		total += c.get_combined_minimum_size().y
+	return total + sep * float(maxi(0, n - 1))
 
 
 func _refresh_origin_filter_btns() -> void:
@@ -1055,11 +1131,13 @@ func _update_origin_preview() -> void:
 	var tiers: Array = EraStyle.get_a("tiers", ["Wealthy", "Balanced", "Developing"])
 	var cuts: Array = EraStyle.get_a("tier_cut", [72, 42])
 	var tier_s: String = str(tiers[0]) if infra_p >= int(cuts[0]) else (str(tiers[1]) if infra_p >= int(cuts[1]) else str(tiers[2]))
-	_origin_title.text = "%s  ·  %s" % [str(r_def["name"]).to_upper(), str(r_def["continent"]).to_upper()]
+	_origin_title.text = str(r_def["name"]).to_upper()
+	_origin_kicker.text = str(r_def["continent"]).to_upper()
 	var port_p: String = sim_data.portrait_path(str(r_def["id"]))
 	if _origin_portrait != null:
-		_origin_portrait.visible = ResourceLoader.exists(port_p)
-		if _origin_portrait.visible:
+		_origin_portrait_ok = ResourceLoader.exists(port_p)
+		_origin_portrait.visible = _origin_portrait_ok and _origin_portrait.custom_minimum_size.y > 0.0
+		if _origin_portrait_ok:
 			_origin_portrait.texture = load(port_p)
 			if not bool(GameState.settings.get("reduced_motion", false)):
 				_origin_portrait.modulate.a = 0.0
@@ -1072,6 +1150,14 @@ func _update_origin_preview() -> void:
 		verdict,
 	]
 	_btn_launch_origin.text = "START IN %s" % str(r_def["name"]).to_upper()
+	# Long names step the button's type down so the whole name fits on one line
+	var bf: Font = _btn_launch_origin.get_theme_font("font")
+	var bw: float = (_btn_launch_origin.size.x if _btn_launch_origin.size.x > 40.0 else 350.0) - 28.0
+	var fs: int = 17
+	while fs > 12 and bf != null and bf.get_string_size(_btn_launch_origin.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > bw:
+		fs -= 1
+	_btn_launch_origin.add_theme_font_size_override("font_size", fs)
+	_fit_origin_panel.call_deferred()
 
 
 func _launch_campaign_with_origin(region_id: String) -> void:
@@ -1083,6 +1169,48 @@ func _launch_campaign_with_origin(region_id: String) -> void:
 	_display_mp = float(engine.state.mp)
 	_enter_live_campaign()
 	map_view.focus_region(region_id, 2.2)
+
+
+## The bottom console on narrow screens (small windows, large Interface Size): the side blocks narrow, the
+## HEALTHY figure and the ability's DNA price drop out, and the World button shortens, so the counters and the
+## Cure never run off the right edge.
+func _fit_console() -> void:
+	if _btn_evolve == null:
+		return
+	var narrow: bool = _console_w < 1440.0
+	_btn_evolve.custom_minimum_size.x = 158.0 if narrow else 186.0
+	_btn_evolve.add_theme_font_size_override("font_size", 15 if narrow else 17)
+	_btn_ability.custom_minimum_size.x = 124.0 if narrow else 150.0
+	_btn_collect_all.custom_minimum_size.x = 124.0 if narrow else 150.0
+	if _cure_section != null:
+		_cure_section.custom_minimum_size.x = 214.0 if narrow else 270.0
+	_btn_cure_panel.text = "TAB" if narrow else "WORLD [TAB]"
+	_lbl_healthy_big.visible = not narrow
+	_lbl_infected_big.add_theme_font_size_override("font_size", 21 if narrow else 24)
+	_lbl_dead_big.add_theme_font_size_override("font_size", 18 if narrow else 21)
+	if engine != null and engine.state != null and not _in_origin_pick:
+		_refresh_hud()
+
+
+## Tells the map which strips of the screen the HUD covers, so it can pan every country into the clear part
+## (the picker panel during the origin pick; the top bar, the bottom console and the country panel in play).
+func _update_map_insets() -> void:
+	if map_view == null:
+		return
+	var mv_x: float = map_view.global_position.x
+	var mv_w: float = map_view.size.x
+	var ins := Vector4.ZERO
+	if _in_origin_pick and _origin_panel != null and _origin_panel.visible:
+		ins.z = maxf(0.0, mv_x + mv_w - _origin_panel.global_position.x) + 8.0
+	elif _hud_layer != null and _hud_layer.visible and not _photo_mode:
+		if _top_bar != null and _top_bar.visible:
+			ins.y = _top_bar.global_position.y + _top_bar.size.y - map_view.global_position.y
+		if _console != null and _console.visible:
+			ins.w = map_view.global_position.y + map_view.size.y - _console.global_position.y
+		if country_inspector != null and country_inspector.visible:
+			ins.z = maxf(0.0, mv_x + mv_w - country_inspector.global_position.x) + 8.0
+	if not ins.is_equal_approx(map_view.view_insets):
+		map_view.view_insets = ins
 
 
 func _enter_live_campaign() -> void:
@@ -1120,6 +1248,11 @@ func _process(delta: float) -> void:
 		if absf(_toast_box.offset_right - want_r) > 0.5:
 			_toast_box.offset_right = lerpf(_toast_box.offset_right, want_r, clampf(delta * 12.0, 0.0, 1.0))
 			_toast_box.offset_left = _toast_box.offset_right - 366.0
+	_update_map_insets()
+	var vw: float = get_viewport_rect().size.x
+	if absf(vw - _console_w) > 0.5:
+		_console_w = vw
+		_fit_console()
 	if _in_origin_pick or engine == null: return
 	if map_view != null and _tutorial_panel != null:
 		map_view.tooltip_avoid_rect = Rect2(_tutorial_panel.global_position - map_view.global_position, _tutorial_panel.size) if _tutorial_panel.visible else Rect2()
@@ -1576,11 +1709,13 @@ func _refresh_hud() -> void:
 	var ab_chk: Dictionary = engine.can_use_active_ability()
 	_btn_ability.disabled = not bool(ab_chk["ok"])
 	_btn_ability.text = "%s  ·  %d DNA" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])] if bool(ab_chk["ok"]) else ("%s" % str(ab_chk["reason"]).to_upper())
+	if _console_w > 0.0 and _console_w < 1440.0 and bool(ab_chk["ok"]):
+		_btn_ability.text = "%s  ·  %d" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])]
 
 	var c_cnt: int = st.collectibles.size()
 	_btn_collect_all.visible = (c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)
 	if _btn_collect_all.visible:
-		_btn_collect_all.text = "GRAB ALL %d  ·  HALF DNA" % c_cnt
+		_btn_collect_all.text = ("GRAB ALL %d" if _console_w > 0.0 and _console_w < 1440.0 else "GRAB ALL %d  ·  HALF DNA") % c_cnt
 		_btn_collect_all.tooltip_text = "Collect every token at once for half the DNA. Click them one by one for the full amount."
 
 

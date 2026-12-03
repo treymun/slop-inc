@@ -1,0 +1,214 @@
+# Slop Inc: handoff
+
+Start here if you are picking the project up. This is the short, current guide: what the game is, where everything
+lives, how to run, test, look at and ship it, and what will bite you. `docs/AI_HANDOFF.md` is the long historical log
+(it still says "Clade Zero" in places, the game's old name); `docs/ARCHITECTURE.md` goes deeper on the map renderer.
+
+## 1. What it is
+
+A Plague-Inc-style outbreak strategy game for Windows, made in Godot 4.7.2 (Forward+, typed GDScript). Public repo
+`treymun/slop-inc`, branch `master`. Every version is a GitHub release with `SlopInc.exe` attached (the exe embeds
+the game data).
+
+- **Three eras** chosen in Campaign Setup: `e1919` (no flights, sepia map, 1919 borders), `e2019` and `modern`.
+  The era changes the world data, rules, wording, fonts and look.
+- **Five pathogens** (bacteria, virus, fungus, parasite, prion), four difficulties, 156 countries.
+- **Scenarios**: 10 historical outbreaks and 7 original starts, defined as data in `MainMenu.gd`.
+- **Found footage**: every trait has a short tape (VHS for 2019/modern, trench film for 1919).
+- End of game: a news broadcast with front pages, then the results screen with a replay map and an epilogue.
+
+The owner's taste, learned over many sessions (keep to it):
+
+- Plague Inc feel, but longer and slower games; counters tick once a day.
+- No generic or "AI-looking" art. Real rendered 3D (Blender) beats flat clip-art.
+- UI built from shapes, not outlined boxes. Each era has its own skin.
+- Ships never cross land; landlocked countries have no ports; vehicles follow clean routes.
+- Every trait gets a fitting video.
+- Long, careful polish passes, checked with screenshots, are welcome.
+
+## 2. Layout
+
+```
+src/sim/      pure deterministic simulation, no Nodes (SimEngine, SimState, SimData, SimRng, SimFlavor)
+src/core/     GameState (autoload: settings, career, scene hand-off), SaveManager
+src/audio/    AudioManager (autoload)
+src/map/      WorldMapView (flat map: GPU shader, picking, vehicles, camera), GlobeView (3D globe)
+src/ui/       ThemeFactory (all styling, per-era skins and fonts), EraStyle (per-era wording), EvolutionScreen,
+              CountryInspector, WorldStatsOverlay, TimelineChart, NewsBroadcast, NewsTicker, OutbreakCard,
+              TapeMonitor/TapeArchive, OptionsModal, EraIntro, FormatUtil
+src/scenes/   MainMenu -> CampaignSetup -> GameSession (origin picker, then play) -> CampaignResultScreen
+data/         balance.json (difficulties and era rules), geo/ (countries, era populations, sea lanes, blocs),
+              upgrades/evolution_tree.json, archetypes/, modifiers/, events/ (news, flavour, era flavour)
+assets/       map textures, shaders, art (specimens, portraits, result art), icons, fonts, audio, tapes (video)
+art_src/      sources and big intermediates (has .gdignore; some folders are git-ignored, see .gitignore)
+tools/        content pipelines (Python/Blender) and *_probe.tscn screen checks
+tests/        test_sim_smoke.gd (fast), run_balance_and_qa.gd (slow balance sweep)
+screenshots/  era_modern/, era_e2019/, era_e1919/: every screen, refreshed by CaptureScreenshots
+docs/media/   README images and trailer (tools/make_readme_media.py)
+```
+
+The biggest files: `WorldMapView.gd` (~3.2k lines), `SimEngine.gd`, `GameSession.gd` (~2.4k each),
+`EvolutionScreen.gd`, `SimFlavor.gd`, `ThemeFactory.gd`, `MainMenu.gd`.
+
+### How a game flows
+
+1. `MainMenu` sets `GameState.pending_campaign_config` (a scenario's `cfg`, or nothing) and changes scene.
+2. `CampaignSetup` fills in strain, pathogen, difficulty, genes and era, then opens `GameSession`.
+3. `GameSession` shows the origin picker (unless `skip_origin_picker` and `starting_region_id` are set), then runs
+   `SimEngine` on a timer. The HUD, inspector, evolution screen and overlays are built in code in `_ready`.
+4. When the game ends, `NewsBroadcast` plays over the map, then `CampaignResultScreen` replays the snapshots.
+
+A scenario config looks like this (see `_historical_scenarios()` in `MainMenu.gd`):
+
+```gdscript
+{"strain_name": "H1N1-1918", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "usa",
+ "modifier_ids": [], "seed": 19180304, "skip_origin_picker": true, "era": "e1919"}
+```
+
+### Eras
+
+- Rules: `data/balance.json` → `eras` (flights, spread and response multipliers, start year).
+- World: `data/geo/eras.json` (per-era population and GDP) and `data/geo/era_1919/` (1919 borders and countries).
+  Built by `tools/eras/*.py`.
+- Look: `ThemeFactory.skin` picks fonts and panel styles; `world_map.gdshader` has an `era_grade`; `EraStyle` reads
+  per-era wording from `data/events/era_flavor.json`.
+- The menu and captures use `GameState.career["last_era"]`.
+
+### The flat map
+
+`WorldMapView` draws the map in one shader (`assets/shaders/world_map.gdshader`) from precomputed textures, and
+draws tokens, labels, vehicles and selection in `_draw()` on top (`_map_rect.show_behind_parent = true` keeps that
+order). Per-country state goes into a small float texture each frame. Picking uses `world_hit_id.png`.
+
+Camera rules:
+
+- `view_insets` (left, top, right, bottom, in pixels) is the part of the map covered by UI. `GameSession`
+  `_update_map_insets()` sets it every frame from the origin panel, top bar, console and inspector.
+- `_clamp_camera()` lets every corner of the map reach the clear area. `centre_for(uv, zoom)` gives the camera centre
+  that puts `uv` in the middle of the clear area.
+- Horizontal wrap: two extra strips (`_wrap_rects`) draw the map again past each edge, so East Asia and the Pacific
+  can sit mid-screen. Picking wraps `uv.x`.
+- `replay_lift` (0 to 1) brightens the map and thins the ash and weather for the end-game replays.
+
+## 3. Commands
+
+The Godot console binary on the owner's machine is
+`C:\Users\<user>\OneDrive\Desktop\Tools\Godot_v4.7.2-stable_win64_console.exe`; below it is just `godot`.
+
+| What | Command |
+|---|---|
+| Play from source | `godot --path .` |
+| Re-scan classes (after adding a `class_name`) | `godot --headless --path . --import` |
+| Smoke tests (seconds) | `godot --headless --path . --script res://tests/test_sim_smoke.gd`. Should print "ALL SMOKE TESTS PASSED!" |
+| Balance sweep (minutes) | `godot --headless --path . --script res://tests/run_balance_and_qa.gd` |
+| Every screen, one era | `godot --path . --windowed --resolution 1600x900 res://tools/CaptureScreenshots.tscn -- era=e2019` (also `scale=1.3`, `out=<abs dir>`) |
+| Export | `godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopInc.exe` |
+| Boot-check the export | `godot --main-pack builds/win64/SlopInc.exe --windowed --resolution 1600x900 --quit-after 600` |
+| README images | `python tools/make_readme_media.py [trailer.webp]` |
+
+Run captures and probes with `APPDATA` pointed at a scratch folder so the owner's saves and settings are not
+touched. Do **not** set it for the export: the export templates live under the real `%APPDATA%\Godot`.
+
+### Probes
+
+`tools/*_probe.tscn` each open one part of the game, check it and save screenshots. Run them windowed. Most take an
+output folder as the first user argument and `era=` / `scale=`. Useful ones:
+
+- `origin_probe`: selects every country in the origin picker and reports any that push the panel off screen; saves
+  Japan, the far-east pan and an in-play pan to New Zealand.
+- `evo_fit_probe`: the Disease overview with many traits, reports anything under the bottom bar.
+- `result_probe` (`era=`, `arch=`, `lethal`): the results screen.
+- `broadcast_probe` (`era=`, `status=`, `lift=`, `mild`): plays a whole game to its end and captures the
+  end-of-game cinematic.
+- `era_ab_probe`: renders the same game states with two shader versions, to prove a change to one era leaves
+  the others pixel-identical.
+- `scenario_probe`: boots each scenario. `menu_probe`, `setup_probe`, `hud_probe`, `globe_probe`, `tape_probe`
+  and the rest are named for what they show.
+
+Always look at the screenshots, at Interface Size 1.0 and 1.3 (`scale=1.3`): most layout bugs only show at 1.3.
+
+## 4. Layout and Interface Size
+
+- Base size 1600×900, `canvas_items` stretch, aspect `expand`. Interface Size (Options → Accessibility, 0.8 to 1.3)
+  sets the root `content_scale_factor`, so at 1.3 on a 1600×900 window the UI lays out in about 1231×692.
+- Screens fit themselves to the space they get:
+  - `GameSession._fit_console()`: narrow console below 1440 logical px.
+  - `GameSession._fit_origin_panel()`: sheds the description, then the portrait, then popular starts.
+  - `CampaignSetup._fit_layout()`: narrow layout below 1500 px.
+  - `CampaignResultScreen` `_compact` below 840 px high.
+  - `EvolutionScreen._fit_overview()`: smaller specimen and chart on a short page.
+  - `TimelineChart`: fewer axis labels when short.
+- Add the same kind of fit, and a probe, for any new screen.
+
+## 5. Art and media pipelines
+
+All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope install) and Python with Pillow.
+
+- **Specimens and result art**: `tools/specimens/build_specimens.py` models and renders them procedurally in
+  Blender Cycles (`blender -b -P tools/specimens/build_specimens.py -- all`, about 35 s), and `finish_specimens.py`
+  grades them into `assets/art/` (`--sheet` makes a contact sheet). The older Meshy scripts
+  (`tools/meshy_specimens.py`, `tools/render_meshy_specimens.py`) write to the same files: don't re-run them.
+  The originals they made are kept in `art_src/specimens/orig/`.
+- **Country portraits** (the picture in the origin picker and country panel): `tools/build_country_plates.py`
+  (modern) and `tools/eras/make_era_portraits.py` (1919). Both frame with `tools/plate_framing.py`.
+  `tools/audit_country_plates.py [--era era_1919]` flags portraits that cut off their country.
+- **Tapes**: `tools/tapes/` (scenes, `vhs.py` and `film.py` passes, sounds and music). Lists in `tapes.json` and
+  `tapes_1919.json`. Big frame folders under `art_src/tapes/` are git-ignored and can be regenerated.
+- **Portraits, plates and icons**: `tools/eras/make_era_portraits.py`, `tools/render_country_plates.py`,
+  `tools/render_trait_icons.py`, `tools/make_app_icon.py` (also writes the `.ico` the export uses).
+- **Audio**: ElevenLabs scripts in `tools/elevenlabs_*.py` and `tools/tapes/tape_sounds.py`. They need a key at run
+  time; keys are never stored in the repo.
+- **Trailer**: `tools/trailer/trailer2.gd` (in-game camera script), `record2.sh` (capture), `edit2.py` (cut).
+  `record2.sh` writes a temporary `override.cfg`. Make sure it is gone afterwards; it is in `.gitignore` and must
+  never ship.
+
+## 6. Gotchas
+
+- **Line endings.** Several scripts are CRLF (`GameSession.gd`, `WorldMapView.gd`, `world_map.gdshader`,
+  `GlobeView.gd`, `CampaignSetup.gd`, `CampaignResultScreen.gd`, `NewsBroadcast.gd`, `EvolutionScreen.gd`,
+  `TimelineChart.gd`). Edit them with a tool that keeps CRLF. A `sed -i` from Git Bash rewrites them as LF.
+- **HDR 2D.** The viewport uses HDR 2D. A screenshot read back with `get_texture().get_image()` must be converted:
+  `img.convert(Image.FORMAT_RGBA8)` then `img.linear_to_srgb()`, or it saves too dark.
+- **New `class_name` scripts** are not found until `--headless --import` has run.
+- **Fonts** load at run time in `ThemeFactory`. Never set a project-wide custom font (it breaks headless runs).
+- **Determinism.** `SimRng` state stays within 31 bits so saves survive JSON. Don't use `randf()` in `src/sim/`.
+- **Freed nodes.** Fit functions can run after a rebuild; keep references untyped or check `is_instance_valid`.
+- **Unsigned exe.** Windows SmartScreen warns on first run ("More info" → "Run anyway"). The README says so.
+- **Secrets and paths.** Before any push, scan the diff for API keys and for local Windows paths with a username.
+  Commits use a placeholder email, not the owner's.
+
+## 7. Releasing
+
+1. Bump the version in three places: `project.godot` (`config/version`), `export_presets.cfg`
+   (`application/file_version` and `product_version`, four parts) and the `V6.x` strings in `MainMenu.gd` (footer
+   and credits).
+2. Run the smoke tests, refresh captures for all three eras, `--import`, export, boot-check.
+3. Copy `builds/win64/SlopInc.exe` to the owner's desktop folder (`Desktop\Slop Inc\`), which is where they play.
+4. Rebuild the README images if the look changed, commit, tag `vX.Y.Z`, push, then
+   `gh release create vX.Y.Z builds/win64/SlopInc.exe` with notes and the exe's SHA-256.
+
+## 8. Open ideas
+
+- Code signing for the exe.
+- More scenarios; a custom-scenario loader from `user://scenarios/`.
+- Localisation (all text is in code and JSON today).
+- `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
+  and this file first.
+
+## 9. Version 6.1 (this hand-off)
+
+- Origin picker: the panel never runs off screen. Long names wrap, and it sheds detail on short screens.
+- The map scrolls past both edges and wraps, so East Asia, Japan and the Pacific can be centred and picked.
+  The camera keeps targets clear of the HUD.
+- Ten historical scenarios (five in 1919, five modern), each with a short history note.
+- End-of-game cinematic (`NewsBroadcast`): the map was close to black once the world had died, and the papers
+  and tape dimmed it further. Now, with `replay_lift` at 1, the dead land is a relief-lit rust and the night side
+  is lifted (1919 had no city lights, so its night land was black). The dimming behind the papers and tape is
+  lighter (`DIM_PAPERS`, `DIM_TAPE`). In 1919 the newsreel titles no longer vanish while the film plays: a
+  `BackBufferCopy` gives the film filter a fresh copy of the screen. Check it with `broadcast_probe` (`era=`,
+  `lift=` to compare).
+- The front pages sit clear of the headline. The results replay uses the same lift, and the results screen fits
+  short windows.
+- Interface Size 1.3 pass: campaign setup, HUD console, Disease overview and results screen all fit.
+- New app icon and menu emblem. Specimen and result art pass. 1919 map and portrait framing pass.
+- The GitHub page was redesigned, with a banner, era strip, trailer and screenshots.

@@ -98,7 +98,17 @@ void fragment(){
 	vec3 hc = mix(vec3(0.16, 0.30, 0.55), vec3(0.40, 0.31, 0.18), old_world);
 	vec3 hc2 = mix(vec3(0.05, 0.09, 0.16), vec3(0.12, 0.09, 0.05), old_world);
 	bg += hc * halo * 0.40 + hc2 * exp(-out_d / 0.25) * 0.42;
-	COLOR = vec4(bg + s, 1.0);
+	vec3 o = bg + s;
+	// 1919: the sky is part of the same old sepia print as the map. Blue-black space, the galaxy band and the
+	// blue-white stars all toned warm and desaturated (done in gamma space, like the map's own grade, since this
+	// layer's output is read as linear light; the halo was already warm and keeps its tone)
+	if (old_world > 0.001) {
+		vec3 og = sqrt(max(o, vec3(0.0)));
+		float lg = dot(og, vec3(0.299, 0.587, 0.114));
+		vec3 sep = lg * vec3(1.14, 0.97, 0.76);
+		o = mix(o, sep * sep, old_world);
+	}
+	COLOR = vec4(o, 1.0);
 }"""
 	var star_mat := ShaderMaterial.new()
 	star_mat.shader = star_sh

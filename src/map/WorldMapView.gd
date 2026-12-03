@@ -35,6 +35,13 @@ var cam_center: Vector2 = Vector2(0.51, 0.44)
 var target_cam_center: Vector2 = Vector2(0.51, 0.44)
 var zoom: float = 1.05
 var target_zoom: float = 1.05
+## Screen pixels covered by the HUD on each side (left, top, right, bottom). The camera may pan the map's edge
+## in as far as the inner edge of these, so countries under a side panel (Japan, Australia under the country
+## picker) can always be dragged into the clear part of the screen; focus_region centres there too.
+var view_insets: Vector4 = Vector4.ZERO
+## 0..1. Replays on the results screen set this: dead land is drawn as pale ash, the map sits lighter and the
+## clouds thin out, so a won game (nearly every country dead) stays readable.
+var replay_lift: float = 0.0
 
 var _dragging: bool = false
 var _drag_moved: bool = false
@@ -66,6 +73,10 @@ var tick_frac: float = 0.0 # fraction of the next sim tick elapsed (set by GameS
 
 # GPU map resources (256x8 RGBAF summary + 400x200 live spatial cellular contagion grid!)
 var _map_rect: ColorRect
+## Copies of the map drawn past its east and west edges (the 180th meridian joins up), so a map panned out from
+## under a side panel never shows empty space beside it. Each is clipped to the strip it fills.
+var _wrap_clips: Array[Control] = []
+var _wrap_rects: Array[ColorRect] = []
 var _shader_mat: ShaderMaterial
 var _state_img: Image
 var _state_tex: ImageTexture
@@ -192,6 +203,19 @@ func _setup_gpu_map() -> void:
 			_rank_bytes = rimg.get_data()
 
 	_map_rect.material = _shader_mat
+	for _i in range(2):
+		var clip := Control.new()
+		clip.clip_contents = true
+		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip.show_behind_parent = true
+		clip.visible = false
+		add_child(clip)
+		var wr := ColorRect.new()
+		wr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wr.material = _shader_mat
+		clip.add_child(wr)
+		_wrap_clips.append(clip)
+		_wrap_rects.append(wr)
 
 
 func _load_hit_map() -> void:
@@ -760,13 +784,13 @@ func focus_region(region_id: String, desired_zoom: float = -1.0) -> void:
 		globe.focus_region(region_id)
 	var r_def: Dictionary = sim_data.region_by_id[region_id]
 	var c: Array = r_def["uv_center"]
-	target_cam_center = Vector2(float(c[0]), float(c[1]))
 	if desired_zoom > 0.0:
 		target_zoom = clampf(desired_zoom, MIN_ZOOM, MAX_ZOOM)
 	else:
 		var b: Array = r_def["uv_bounds"]
 		var span: float = maxf(float(b[2]) - float(b[0]), (float(b[3]) - float(b[1])) * 1.4)
 		target_zoom = clampf(0.28 / maxf(0.035, span), 1.8, 4.4)
+	target_cam_center = centre_for(Vector2(float(c[0]), float(c[1])), target_zoom)
 
 
 ## Push the camera into `region_id` for a few seconds with a title card, then return. Skipped on any
@@ -824,8 +848,8 @@ func _advance_cinematic(delta: float) -> void:
 		return
 	if t < CINE_DUR - 0.9:
 		# Push in, then a slow creep closer while the title holds
-		target_cam_center = _cine["uv"]
 		target_zoom = float(_cine["zoom"]) * (1.0 + 0.05 * clampf((t - 0.8) / 2.8, 0.0, 1.0))
+		target_cam_center = centre_for(_cine["uv"], target_zoom)
 	else:
 		target_cam_center = _cine["prev_c"]
 		target_zoom = _cine["prev_z"]
@@ -1172,9 +1196,9 @@ func _process(delta: float) -> void:
 	zoom = lerpf(zoom, target_zoom, smooth)
 	_clamp_camera()
 	cam_center = cam_center.lerp(target_cam_center, smooth)
-	_layout_map_rect()
 	if _map_rect != null:
 		_map_rect.visible = not globe_active
+	_layout_map_rect()
 
 	# Advance ambient planes & ships. Closures change what the carriers do: ships bound for a shut port
 	# wait at anchor offshore, planes bound for a shut airport turn back, and nothing leaves a shut hub.
@@ -1316,7 +1340,8 @@ func _process(delta: float) -> void:
 		_shader_mat.set_shader_parameter("sun_lon", _sun_lon)
 		_shader_mat.set_shader_parameter("sun_dec", dec)
 		var wx_on: bool = bool(GameState.settings.get("weather", true))
-		_shader_mat.set_shader_parameter("weather", 1.0 if wx_on else 0.0)
+		_shader_mat.set_shader_parameter("weather", (1.0 - 0.6 * replay_lift) if wx_on else 0.0)
+		_shader_mat.set_shader_parameter("replay_lift", replay_lift)
 		if wx_on:
 			_shader_mat.set_shader_parameter("storms", _active_storms(game_days, doy))
 		_shader_mat.set_shader_parameter("daynight", 1.0 if bool(GameState.settings.get("daynight", true)) else 0.0)
@@ -1403,15 +1428,49 @@ func _layout_map_rect() -> void:
 	var r: Rect2 = _get_map_draw_rect()
 	_map_rect.position = r.position
 	_map_rect.size = r.size
+	if _wrap_clips.size() < 2:
+		return
+	# West strip shows the map's east end, east strip its west end
+	var gaps: Array = [r.position.x, size.x - r.end.x]
+	for i in range(2):
+		var gap: float = float(gaps[i])
+		var on: bool = gap > 0.5 and not globe_active and _map_rect.visible
+		_wrap_clips[i].visible = on
+		if not on:
+			continue
+		var cx: float = 0.0 if i == 0 else r.end.x
+		_wrap_clips[i].position = Vector2(cx, 0.0)
+		_wrap_clips[i].size = Vector2(gap + 1.0, size.y)
+		_wrap_rects[i].position = Vector2((r.position.x - r.size.x) - cx if i == 0 else 0.0, r.position.y)
+		_wrap_rects[i].size = r.size
+		_wrap_rects[i].modulate = _map_rect.modulate
 
 
 func _clamp_camera() -> void:
 	var base: Vector2 = _get_base_map_size()
 	var scaled: Vector2 = base * target_zoom
-	var half_u: float = minf(0.5, (size.x * 0.5) / maxf(1.0, scaled.x))
-	var half_v: float = minf(0.5, (size.y * 0.5) / maxf(1.0, scaled.y))
-	target_cam_center.x = clampf(target_cam_center.x, half_u, 1.0 - half_u)
-	target_cam_center.y = clampf(target_cam_center.y, half_v, 1.0 - half_v)
+	target_cam_center.x = _clamp_axis(target_cam_center.x, size.x, scaled.x, view_insets.x, view_insets.z)
+	target_cam_center.y = _clamp_axis(target_cam_center.y, size.y, scaled.y, view_insets.y, view_insets.w)
+
+
+## One axis of the camera clamp: the map's near edge may come in to `lo_px` from that side of the screen and its
+## far edge to `hi_px` from the other, so nothing hides for good behind the HUD. A map narrower than the clear
+## area is centred in it.
+static func _clamp_axis(c: float, view: float, scaled: float, lo_px: float, hi_px: float) -> float:
+	var s: float = maxf(1.0, scaled)
+	var lo_px2: float = clampf(lo_px, 0.0, view * 0.45)
+	var hi_px2: float = clampf(hi_px, 0.0, view * 0.45)
+	var lo: float = (view * 0.5 - lo_px2) / s
+	var hi: float = 1.0 - (view * 0.5 - hi_px2) / s
+	if lo > hi:
+		return 0.5 - (lo_px2 - hi_px2) * 0.5 / s
+	return clampf(c, lo, hi)
+
+
+## The camera centre that puts `uv` in the middle of the part of the screen the HUD leaves clear.
+func centre_for(uv: Vector2, at_zoom: float) -> Vector2:
+	var s: Vector2 = _get_base_map_size() * at_zoom
+	return uv - Vector2((view_insets.x - view_insets.z) * 0.5 / maxf(1.0, s.x), (view_insets.y - view_insets.w) * 0.5 / maxf(1.0, s.y))
 
 
 func uv_to_screen(uv: Vector2) -> Vector2:
@@ -1442,6 +1501,7 @@ func pick_region_at_screen(pos: Vector2) -> String:
 	if _hit_img == null or _hit_w <= 0:
 		return ""
 	var uv: Vector2 = screen_to_uv(pos)
+	uv.x = fposmod(uv.x, 1.0) # the strips past the edges show the map wrapped round
 	if uv.x < 0.0 or uv.x >= 1.0 or uv.y < 0.0 or uv.y >= 1.0:
 		return ""
 	var px: int = clampi(int(uv.x * float(_hit_w)), 0, _hit_w - 1)
