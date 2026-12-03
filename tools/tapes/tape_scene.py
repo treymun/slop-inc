@@ -1230,6 +1230,10 @@ def build_tape(tid, spec):
     L.apply_flicker(frames)
     # --- camera
     cam = build_camera(spec["cam"], bp, frames, energy)
+    # a set builder may return a "post" callable in its anchors, run once the character and camera exist: props that
+    # follow the character's bones (a syringe in the hand, a gauze mask) or rig the camera (riding a rolling hull)
+    if callable(anchors.get("post")):
+        anchors["post"](spec, bp, mats, mouth, frames, cam)
     if spec.get("night"):
         ir = L.light("ir", "SPOT", (0, 0, 0), (1, 1, 1), spec.get("ir_power", 260.0), size=0.05, spot=70)
         ir.parent = cam

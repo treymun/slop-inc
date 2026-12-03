@@ -26,6 +26,7 @@ var settings: Dictionary = {
 	"graphics_quality": "high",
 	"show_port_badges": true,
 	"symptom_tapes": true,
+	"event_tapes": true,
 	"tape_sound": true,
 	"end_broadcast": true,
 	"camera_pan_speed": 1.0,
@@ -74,6 +75,10 @@ func _migrate_old_user_dir() -> void:
 	var new_dir: String = OS.get_user_data_dir()
 	var old_dir: String = new_dir.get_base_dir().path_join("Clade Zero")
 	if not DirAccess.dir_exists_absolute(old_dir):
+		return
+	# Once: only while the new folder has no profile yet. Copying whenever the autosave was missing brought the old
+	# folder's stale campaign back as "Continue" every time a game finished.
+	if FileAccess.file_exists(new_dir.path_join("profile.json")):
 		return
 	for rel in ["profile.json", "saves/autosave.json"]:
 		var src: String = old_dir.path_join(rel)
@@ -132,6 +137,7 @@ func reset_settings_to_defaults() -> void:
 		"graphics_quality": "high",
 		"show_port_badges": true,
 		"symptom_tapes": true,
+		"event_tapes": true,
 		"tape_sound": true,
 		"end_broadcast": true,
 		"camera_pan_speed": 1.0,

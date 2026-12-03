@@ -28,3 +28,6 @@ override.cfg
 # Specimen scenes, raw renders and the old Meshy originals (regenerate with tools/specimens/build_specimens.py)
 art_src/specimens/
 tools/specimens/__pycache__/
+
+# Python bytecode (Blender and the tape tools write it everywhere)
+__pycache__/

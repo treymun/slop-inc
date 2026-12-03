@@ -222,6 +222,8 @@ def mix_tape(tid, spec):
     sig[-fade:] *= np.linspace(1, 0, fade)
     pk = np.max(np.abs(sig)) + 1e-6
     sig = sig / pk * db(-3)
+    if au.get("trim_db"):  # optional output trim for tapes with no transients to set the peak (ev_* tapes)
+        sig = sig * db(au["trim_db"])
     os.makedirs(os.path.join(SRC, "audio"), exist_ok=True)
     p = os.path.join(SRC, "audio", f"{tid}.wav")
     with wave.open(p, "wb") as w:

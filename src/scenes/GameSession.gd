@@ -79,6 +79,13 @@ var _tutorial_pips: Array[ColorRect] = []
 var _news_btn: Button
 var _date_month: String = ""
 var _photo_mode: bool = false
+var _event_tapes: EventTapeFeed   # found tapes of the campaign's big moments, under the news ticker
+var _dead_frac_seen: float = 0.0
+var _history: Array = []          # real events of the era: [{id, dn, title, text, headline}] (data/events/history_tapes.json)
+var _history_loaded: bool = false
+var _history_day: int = -1
+var _history_hold_ms: int = 0   # until when a real-event headline holds the ticker against routine filler
+const HISTORY_HOLD_MS: int = 10000
 var _top_bar: Control
 var _console: Control
 var _cure_section: Control
@@ -186,6 +193,10 @@ func _build_world_and_ui() -> void:
 		_refresh_hud()
 	)
 	_hud_layer.add_child(country_inspector)
+
+	# Above the HUD (cinematics dim the HUD, not the tape), under the Evolve screen, World screen and menus
+	_event_tapes = EventTapeFeed.new()
+	add_child(_event_tapes)
 
 	evolution_screen = EvolutionScreen.new()
 	evolution_screen.state_changed.connect(func():
@@ -1254,6 +1265,7 @@ func _process(delta: float) -> void:
 		_console_w = vw
 		_fit_console()
 	if _in_origin_pick or engine == null: return
+	_update_event_tapes()
 	if map_view != null and _tutorial_panel != null:
 		map_view.tooltip_avoid_rect = Rect2(_tutorial_panel.global_position - map_view.global_position, _tutorial_panel.size) if _tutorial_panel.visible else Rect2()
 	if absf(_display_mp - float(engine.state.mp)) > 0.05:
@@ -1288,6 +1300,8 @@ func _process(delta: float) -> void:
 		if country_inspector.visible and engine.state.get_day() != _insp_day:
 			_insp_day = engine.state.get_day()
 			country_inspector.refresh(engine.state)
+		_check_death_tapes()
+		_check_history_tapes()
 		if engine.state.get_day() >= _last_autosave_day + 35:
 			_last_autosave_day = engine.state.get_day()
 			_save_autosave()
@@ -1314,6 +1328,7 @@ func _handle_sim_events(events: Array) -> void:
 				var rid_n: String = str(entry_n.get("region_id", ""))
 				if title_n == "SPREAD ALERT": AudioManager.play_voice("first_international")
 				elif title_n == "GLOBAL ANARCHY": AudioManager.play_voice("global_anarchy")
+				_event_tape_for_news(title_n, rid_n)
 				if title_n == "NAMED BY THE PRESS":
 					_push_toast(EraStyle.title(title_n), EraStyle.voice(str(entry_n.get("text", ""))), ThemeFactory.COL_AMBER)
 				# Cinematic moments for the turning points
@@ -1335,10 +1350,12 @@ func _handle_sim_events(events: Array) -> void:
 					map_view.play_cinematic(hot_id, "%s IDENTIFIED" % engine.state.strain_name.to_upper(), EraStyle.get_s("discover_cine", "Doctors in %s have named the disease. The world is watching.") % sim_data.news_name(hot_id), ThemeFactory.COL_AMBER)
 				AudioManager.play_sfx("alert_alarm")
 				AudioManager.play_voice("discovered")
+				_event_tapes.trigger("ev_discovered", "Disease named" if EraStyle.is_1919() else "New disease identified")
 				_push_toast("DISEASE DISCOVERED", EraStyle.get_s("discover_toast", "Scientists have identified %s.") % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
 				if bool(GameState.settings.get("auto_pause_alerts", false)): _set_speed(0)
 			"research_started":
 				AudioManager.play_voice("research_started")
+				_event_tapes.trigger("ev_research", "The hunt for a serum" if EraStyle.is_1919() else "The race for a Cure")
 				# Top news ticker announces Cure mobilization cleanly; avoid double popup right after Discovery
 			"research_milestone":
 				var pct: int = int(ev.get("percent", 0))
@@ -1350,6 +1367,8 @@ func _handle_sim_events(events: Array) -> void:
 				elif pct == 90: AudioManager.play_voice("cure_90")
 				elif pct == 100: AudioManager.play_voice("cure_released")
 				if pct == 100: AudioManager.play_music("endgame_crisis")
+				if pct == 100: _event_tapes.trigger("ev_cure", "The serum is ready" if EraStyle.is_1919() else "The Cure is out")
+				if pct == 50: _event_tapes.trigger("ev_cure_half", "The serum is half made" if EraStyle.is_1919() else "The Cure is half done")
 				if pct == 100:
 					var lab_id: String = _top_lab_region()
 					if lab_id != "":
@@ -1360,6 +1379,102 @@ func _handle_sim_events(events: Array) -> void:
 				if not _campaign_ended_handled:
 					_campaign_ended_handled = true
 					_on_campaign_ended()
+
+
+## News headlines that have a found tape (EventTapeFeed plays each once a campaign).
+func _event_tape_for_news(title_n: String, rid_n: String) -> void:
+	var old: bool = EraStyle.is_1919()
+	var place: String = sim_data.news_name(rid_n) if rid_n != "" and sim_data.region_by_id.has(rid_n) else ""
+	match title_n:
+		"SPREAD ALERT":
+			_event_tapes.trigger("ev_spread", ("First case abroad  ·  " + place) if place != "" else "First case abroad")
+		"LOCKDOWN":
+			_event_tapes.trigger("ev_lockdown", ((place + " in quarantine") if old else (place + " shuts its borders")) if place != "" else "Borders closing")
+		"ANARCHY", "GLOBAL ANARCHY":
+			_event_tapes.trigger("ev_anarchy", ("Order breaks down  ·  " + place) if (place != "" and title_n == "ANARCHY") else "Order breaks down")
+		"NATION COLLAPSED", "NATIONS COLLAPSING":
+			_event_tapes.trigger("ev_collapse", (place + " has fallen") if place != "" else "Nations are falling")
+		"WORLD MOBILISED":
+			_event_tapes.trigger("ev_hospitals", "The sick fill the halls" if old else "Hospitals overwhelmed")
+		"NO SAFE HARBOURS":
+			_event_tapes.trigger("ev_all_infected", "Every nation has cases" if old else "Every country infected")
+
+
+## The dead pile up: overflowing hospitals at 1% of the world dead, mass graves at a tenth.
+func _check_death_tapes() -> void:
+	var st: SimState = engine.state
+	var frac: float = st.global_collapsed / maxf(1.0, st.total_pop)
+	if frac <= _dead_frac_seen:
+		return
+	if frac > 0.0 and _dead_frac_seen <= 0.0:
+		_event_tapes.trigger("ev_first_death", "The first death")
+	if frac >= 0.01 and _dead_frac_seen < 0.01:
+		_event_tapes.trigger("ev_hospitals", "The sick fill the halls" if EraStyle.is_1919() else "Hospitals overwhelmed")
+	if frac >= 0.10 and _dead_frac_seen < 0.10:
+		_event_tapes.trigger("ev_graves", "A tenth of mankind is dead" if EraStyle.is_1919() else "A tenth of the world is dead")
+	if frac >= 0.50 and _dead_frac_seen < 0.50:
+		_event_tapes.trigger("ev_half_dead", "Half of mankind is dead" if EraStyle.is_1919() else "Half the world is dead")
+	_dead_frac_seen = frac
+
+
+## Real events of the era on their dates (the treaty at Versailles, the Suez Canal blocked, the World Cup): the
+## headline goes up in the news ticker and the event's tape plays. Checked once a game day; dates already behind
+## the calendar when a campaign starts (or more than a few days behind when a save resumes) never play.
+func _check_history_tapes() -> void:
+	var st: SimState = engine.state
+	var day: int = st.get_day()
+	if day == _history_day:
+		return
+	_history_day = day
+	if not _history_loaded:
+		_history_loaded = true
+		var path: String = "res://data/events/history_tapes.json"
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		if typeof(parsed) == TYPE_DICTIONARY:
+			var tapes: Dictionary = (parsed as Dictionary).get("tapes", {})
+			for id in tapes.keys():
+				var e: Dictionary = tapes[id]
+				var p: PackedStringArray = str(e.get("date", "")).split("-")
+				if p.size() == 3:
+					_history.append({"id": str(id), "dn": EventTapeFeed.day_number(int(p[0]), int(p[1]), int(p[2])),
+						"title": str(e.get("title", "NEWS")), "text": str(e.get("text", "")), "headline": str(e.get("headline", ""))})
+	if _history.is_empty():
+		return
+	var bal: Dictionary = sim_data.balance
+	var start_dn: int = EventTapeFeed.day_number(st.start_year if st.start_year > 0 else int(bal.get("start_year", 2028)),
+		int(bal.get("start_month", 3)), int(bal.get("start_day", 14)))
+	var cur: int = start_dn + day
+	for h in _history:
+		var dn: int = int(h["dn"])
+		if dn <= start_dn or dn > cur or cur - dn > 3:
+			continue
+		var seen: Dictionary = st.flavor.get("history_seen", {})
+		if seen.has(h["id"]):
+			continue
+		seen[h["id"]] = day
+		st.flavor["history_seen"] = seen
+		# the ticker carries it until the next story (UI only: the sim's own news log is untouched)
+		_news_tag.text = EraStyle.title(str(h["title"]))
+		_news_tag.add_theme_color_override("font_color", Color(0.78, 0.75, 0.70))
+		_news_text.set_headline(EraStyle.voice(str(h["text"])))
+		_news_btn.tooltip_text = "%s: %s
+(click for the world overview)" % [EraStyle.title(str(h["title"])), EraStyle.voice(str(h["text"]))]
+		_history_hold_ms = Time.get_ticks_msec() + HISTORY_HOLD_MS
+		_event_tapes.trigger(str(h["id"]), str(h["headline"]))
+
+
+## Keeps the event tape out of the way: off while an overlay covers the map, under the tutorial panel if it shows.
+func _update_event_tapes() -> void:
+	if _event_tapes == null:
+		return
+	if _event_tapes.st != engine.state:
+		_event_tapes.st = engine.state
+		_dead_frac_seen = engine.state.global_collapsed / maxf(1.0, engine.state.total_pop)   # a resumed game doesn't replay past thresholds
+	_event_tapes.blocked = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible 		or engine.state.status != "ongoing" or _photo_mode or not _hud_layer.visible
+	var y: float = (_top_bar.global_position.y + _top_bar.size.y + 10.0) if _top_bar != null else 58.0
+	if _tutorial_panel != null and _tutorial_panel.visible:
+		y = maxf(y, _tutorial_panel.global_position.y + _tutorial_panel.size.y + 10.0)
+	_event_tapes.top_y = y
 
 
 func _top_lab_region() -> String:
@@ -1624,7 +1739,9 @@ func _refresh_hud() -> void:
 	if not st.event_log.is_empty():
 		var last_ev: Dictionary = st.event_log.back()
 		var nkey: String = "%d|%s" % [int(last_ev.get("tick", 0)), str(last_ev.get("text", ""))]
-		if nkey != _news_key:
+		# a real event of the era stays on the ticker a few seconds before routine filler replaces it
+		var held: bool = Time.get_ticks_msec() < _history_hold_ms and str(last_ev.get("kind", "")) in ["ambient", "world_event", "economy", "advert", "letter"]
+		if nkey != _news_key and not held:
 			_news_key = nkey
 			_news_tag.text = EraStyle.title(str(last_ev.get("title", "NEWS")))
 			_news_text.set_headline(EraStyle.voice(str(last_ev.get("text", ""))))

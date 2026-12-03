@@ -1,16 +1,19 @@
 class_name TapeArchive
 extends Control
 
-## The tape archive (main menu): every found-footage tape (1997) and trench film (1919) in one gallery.
-## A tape counts as found once you've watched it in the evolution screen (TapeMonitor.mark_seen); the rest
-## show as unlabelled static. Click a found one to play it large. Thumbnails: assets/tape_thumbs (make_thumbs.py).
+## The tape archive (main menu): every found-footage tape (1997) and trench film (1919) in one gallery, the
+## trait tapes first, then the plague and news event tapes (ev_*) and the real events of each era (hi_*). A tape counts as found once it has played in a campaign
+## (TapeMonitor.mark_seen: a trait's tape in the evolution screen, an event's on the map or in the end broadcast);
+## the rest show as unlabelled static. Click a found one to play it large. Thumbnails: assets/tape_thumbs (make_thumbs.py).
 
 signal closed
 
 const THUMB_DIR := "res://assets/tape_thumbs/"
 
 var _film: bool = false
-var _grid: GridContainer
+var _list: VBoxContainer          # section headings and their grids (trait tapes, event tapes)
+var _grids: Array = []
+var _cols: int = 5
 var _count: Label
 var _player: TapeMonitor
 var _player_box: Control
@@ -57,7 +60,7 @@ func _ready() -> void:
 	hdr.add_child(tv)
 	var tabs_h := HBoxContainer.new()
 	tabs_h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for k in [[false, "1997 TAPES"], [true, "1919 FILMS"]]:
+	for k in [[false, "CAMCORDER TAPES"], [true, "1919 FILMS"]]:
 		var b := Button.new()
 		b.text = str(k[1])
 		b.custom_minimum_size = Vector2(130, 32)
@@ -86,12 +89,10 @@ func _ready() -> void:
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(sc)
-	_grid = GridContainer.new()
-	_grid.columns = 5
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 16)
-	sc.add_child(_grid)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 10)
+	sc.add_child(_list)
 	# the player: a large monitor on the right
 	_player_box = Control.new()
 	_player_box.custom_minimum_size = Vector2(PLAYER_MAX, 0)
@@ -107,7 +108,7 @@ func _ready() -> void:
 ## Five columns and a 520 px player need about 1580 px; a small window or a large Interface Size has less. Drop
 ## columns first (the grid scrolls), keeping the player at least PLAYER_MIN wide, then give the player what is left.
 func _fit_width() -> void:
-	if _grid == null or _player_box == null:
+	if _list == null or _player_box == null:
 		return
 	var avail: float = size.x - _margin_x * 2.0
 	if avail <= 0.0:
@@ -116,8 +117,10 @@ func _fit_width() -> void:
 	var cols: int = clampi(int(floor((avail - BODY_GAP - PLAYER_MIN - scroll_w + GRID_GAP) / (TILE_W + GRID_GAP))), 2, 5)
 	var grid_w: float = float(cols) * TILE_W + float(cols - 1) * GRID_GAP + scroll_w
 	var player_w: float = clampf(avail - BODY_GAP - grid_w, 240.0, PLAYER_MAX)
-	if _grid.columns != cols:
-		_grid.columns = cols
+	if _cols != cols:
+		_cols = cols
+		for g in _grids:
+			(g as GridContainer).columns = cols
 	if not is_equal_approx(_player_box.custom_minimum_size.x, player_w):
 		_player_box.custom_minimum_size.x = player_w
 
@@ -144,21 +147,47 @@ func _unhandled_input(event: InputEvent) -> void:
 func _rebuild() -> void:
 	for i in range(_tabs.size()):
 		ThemeFactory.style_choice(_tabs[i], (i == 1) == _film, ThemeFactory.COL_BONE, 11)
-	for ch in _grid.get_children():
-		_grid.remove_child(ch)
+	for ch in _list.get_children():
+		_list.remove_child(ch)
 		ch.queue_free()
+	_grids.clear()
 	var idx: Dictionary = TapeMonitor.index_entries(_film)
 	var seen: Dictionary = GameState.career.get("tapes_seen", {})
 	var ids: Array = idx.keys()
 	ids.sort_custom(func(a, b): return int(idx[a].get("no", 0)) < int(idx[b].get("no", 0)))
 	var found: int = 0
-	for id in ids:
-		var key: String = ("film:" if _film else "tape:") + str(id)
-		var got: bool = seen.has(key)
-		if got:
-			found += 1
-		_grid.add_child(_tile(str(id), idx[id], got))
-	_count.text = "%d OF %d FOUND  ·  WATCH A TRAIT'S TAPE IN A CAMPAIGN TO ADD IT HERE" % [found, ids.size()]
+	var sections: Array = [["TRAITS", ids.filter(func(i): return not (str(i).begins_with("ev_") or str(i).begins_with("hi_")))],
+		["EVENTS", ids.filter(func(i): return str(i).begins_with("ev_"))],
+		["HISTORY", ids.filter(func(i): return str(i).begins_with("hi_"))]]
+	for sec in sections:
+		var sec_ids: Array = sec[1]
+		if sec_ids.is_empty():
+			continue
+		var sec_found: int = 0
+		var g := GridContainer.new()
+		g.columns = _cols
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_theme_constant_override("h_separation", 14)
+		g.add_theme_constant_override("v_separation", 16)
+		for id in sec_ids:
+			var got: bool = seen.has(("film:" if _film else "tape:") + str(id))
+			if got:
+				sec_found += 1
+			g.add_child(_tile(str(id), idx[id], got))
+		found += sec_found
+		var h := Label.new()
+		h.text = "%s  ·  %d OF %d" % [str(sec[0]), sec_found, sec_ids.size()]
+		h.add_theme_font_override("font", ThemeFactory.font_mono())
+		h.add_theme_font_size_override("font_size", 11)
+		h.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		if not _grids.is_empty():
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(0, 8)
+			_list.add_child(gap)
+		_list.add_child(h)
+		_list.add_child(g)
+		_grids.append(g)
+	_count.text = "%d OF %d FOUND  ·  TRAIT TAPES PLAY IN THE EVOLVE SCREEN, EVENT TAPES WHEN THE NEWS BREAKS" % [found, ids.size()]
 	_player.hide_tape(true)
 
 

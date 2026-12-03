@@ -14,7 +14,9 @@ the game data).
   The era changes the world data, rules, wording, fonts and look.
 - **Five pathogens** (bacteria, virus, fungus, parasite, prion), four difficulties, 156 countries.
 - **Scenarios**: 10 historical outbreaks and 7 original starts, defined as data in `MainMenu.gd`.
-- **Found footage**: every trait has a short tape (VHS for 2019/modern, trench film for 1919).
+- **Found footage**: every trait has a short tape (VHS for 2019/modern, trench film for 1919). The big moments
+  of a game (first case abroad, first death, lockdowns, riots, the Cure) and real events of the era on their real
+  dates play their own tapes in a corner of the map (see section 9).
 - End of game: a news broadcast with front pages, then the results screen with a replay map and an epilogue.
 
 The owner's taste, learned over many sessions (keep to it):
@@ -133,6 +135,8 @@ output folder as the first user argument and `era=` / `scale=`. Useful ones:
 - `token_edge_probe`: plants DNA and Cure tokens far off screen and under the country panel; they must pin to the
   edge of the clear map without stacking.
 - `modal_probe`: every main-menu window; prints whether each fits the screen.
+- `event_tape_probe` (`out_dir`, then `all`, `history` or `options`, `era=`): plays every event tape in the
+  corner of the map, steps the calendar through each real event of the era, or shows the Options row.
 
 Interface Size for a probe comes from the profile: point `APPDATA` at a scratch folder whose
 `Godot/app_userdata/Slop Inc/profile.json` is `{"settings":{"ui_scale":1.3}}`.
@@ -170,7 +174,11 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
   (modern) and `tools/eras/make_era_portraits.py` (1919). Both frame with `tools/plate_framing.py`.
   `tools/audit_country_plates.py [--era era_1919]` flags portraits that cut off their country.
 - **Tapes**: `tools/tapes/` (scenes, `vhs.py` and `film.py` passes, sounds and music). Lists in `tapes.json` and
-  `tapes_1919.json`. Big frame folders under `art_src/tapes/` are git-ignored and can be regenerated.
+  `tapes_1919.json` (traits and plague events) and `tapes_hist.json` / `tapes_hist_1919.json` (real events). Each
+  set's scenes live in its own `tape_sets_*.py` module. `vhs.py` and `film.py` rewrite their index from the one spec
+  they ran with, so after any build run `python tools/tapes/build_indexes.py`, which merges every spec into
+  `assets/tapes/index.json` and `assets/tapes_1919/index.json`; then `make_thumbs.py` and `level_tapes.py`. Big
+  frame folders under `art_src/tapes/` are git-ignored and can be regenerated.
 - **Portraits, plates and icons**: `tools/eras/make_era_portraits.py`, `tools/render_country_plates.py`,
   `tools/render_trait_icons.py`, `tools/make_app_icon.py` (also writes the `.ico` the export uses).
 - **Audio**: ElevenLabs scripts in `tools/elevenlabs_*.py` and `tools/tapes/tape_sounds.py`. They need a key at run
@@ -235,7 +243,43 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.2 (this hand-off)
+## 9. Version 6.3 (this hand-off): event and history tapes
+
+The plague's big moments and real events of each era now play found tapes, like the trait tapes.
+
+- **Event tapes.** `src/ui/EventTapeFeed.gd` (under the HUD, above the map) slides a small monitor in under the
+  news ticker, plays the tape once with its set's score (ducking the game music) and slides it away; click to
+  dismiss. Each tape plays once a campaign, recorded in `SimState.flavor["ev_tapes"]` (the sim never reads
+  `flavor`, so saves and determinism are unaffected). `GameSession` triggers them: the first case abroad, the
+  disease discovered, the first lockdown, Cure research started, half done and finished, riots, a fallen nation,
+  every country infected, and deaths passing the first, 1%, 10% and 50% (`_check_death_tapes`). It hides the tape
+  while the Evolve, World or Options screens, photo mode or the end of the game are up. `ev_extinction` (victory)
+  and `ev_cure` (defeat) play in the end broadcast instead (`NewsBroadcast`).
+- **Campaign dates.** Event tapes happen on the campaign's own date, not on the tape's. The camcorder event tapes
+  are encoded without the burned-in date and time (`"clock": false` in the spec's vhs block; `vhs.write_index` then
+  writes the start time as `"clock"` in the index). `TapeMonitor` draws the clock over the picture itself: the
+  campaign date (`stamp`, set by `EventTapeFeed` and `NewsBroadcast`) above the tape's own time of day, ticking, in
+  the same 5x7 font, through the CRT shader (`osd_tex`). The stickers show the campaign date too (camcorder and
+  1919 films). The archive shows the date each tape was first seen (career `tape_dates`). Trait tapes keep their
+  burned-in 1997 dates.
+- **History tapes.** `data/events/history_tapes.json` lists real events per era with their dates (1919 to 1922,
+  2019 to 2021, 2026 to 2029). `GameSession._check_history_tapes()` checks once a game day; on the event's date the
+  headline goes on the news ticker (display only, no sim effect) and the tape with the same id plays. Events dated
+  before the campaign's start never play; "modern" starts on 14 March of the computer's current year.
+  The headline holds the ticker for 10 s (`HISTORY_HOLD_MS`) against routine filler (ambient, world, economy,
+  advert, letter); urgent stories still replace it at once.
+- **Sets.** 2019 and today play the 1997 camcorder tapes in `assets/tapes/`, 1919 plays the old films in
+  `assets/tapes_1919/`. Scores: `music_bulletin` (plague events), `music_archive` (real events),
+  `music_newsreel` (1919 real events); the 1919 plague films use the trench scores.
+- **Setting.** Options → Gameplay → "Event Tapes" (`event_tapes`, on by default).
+- **Tape Archive** groups tapes into Traits, Events and History sections.
+- **Captures.** `CaptureScreenshots` turns event tapes off so the map shots stay clear, then shoots one on purpose
+  (`07k_event_tape.png`). `make_readme_media.py` also builds `docs/media/tapes.webp`, six tapes looping in a grid
+  (the list is `REEL` at the bottom of the script).
+- **Profile migration fix.** `GameState._migrate_old_user_dir()` used to copy the old Clade Zero autosave again
+  whenever there was no Slop Inc autosave. It now copies once, only when there's no Slop Inc profile yet.
+
+## 10. Version 6.2
 
 A polish release. Nothing new to play; a lot put right.
 
@@ -272,7 +316,7 @@ A polish release. Nothing new to play; a lot put right.
   `modal_probe`. The smoke test switches off random mutation in its detection check, since real seeds can now
   mutate a visible symptom.
 
-## 10. Version 6.1
+## 11. Version 6.1
 
 - Origin picker: the panel never runs off screen. Long names wrap, and it sheds detail on short screens.
 - The map scrolls past both edges and wraps, so East Asia, Japan and the Pacific can be centred and picked.

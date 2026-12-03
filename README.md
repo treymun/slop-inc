@@ -52,6 +52,22 @@ Ten **historical outbreaks**, each with what really happened next to it:
 
 Seven **original starts** too, such as Greenland Zero, Silent Passengers and The Slow Fold.
 
+## Found footage
+
+<p align="center"><img src="docs/media/tapes.webp" alt="Six of the game's tapes playing: a departures board flipping to CANCELLED, Notre-Dame burning, the treaty signed at Versailles, a 1919 inoculation tent, fireworks over tall ships for America's 250th, and a votes-for-women march" width="100%"></p>
+
+The game is full of short tapes, rendered in 3D and run through a worn camcorder or old film. 2019 and today get
+VHS tapes from 1997; 1919 gets newsreels.
+
+- **Every trait** has one, playing in the Evolve screen as you point at it.
+- **The big moments of a game** have one each: the first case abroad, the first death, a border closing, a riot,
+  a nation falling, half the world dead, the Cure. It slides in under the news ticker as the story breaks.
+- **Real events** of each era play on their real date in the campaign calendar: the first non-stop flight across the
+  Atlantic, Versailles, Prohibition, Tutankhamun's tomb, the first picture of a black hole, Notre-Dame, the 2026
+  World Cup, the eclipse of the century and more.
+
+Each set has its own sound and score. Every tape you have seen waits in the Tape Archive.
+
 ## In the game
 
 <table>
@@ -80,12 +96,20 @@ Seven **original starts** too, such as Greenland Zero, Silent Passengers and The
     <td><b>The news.</b> Your plague gets a nickname, a health official gets it wrong, and the papers keep score.</td>
   </tr>
   <tr>
+    <td><img src="docs/media/event_tape.jpg" alt="A tape of a departures board playing under the news ticker as France shuts its borders"></td>
+    <td><img src="docs/media/event_tape_1919.jpg" alt="A 1919 newsreel of a quarantine gate playing under the telegram ticker"></td>
+  </tr>
+  <tr>
+    <td><b>Breaking news.</b> When a country shuts its borders, the tape plays in the corner of the map.</td>
+    <td><b>By telegram.</b> In 1919 the same moment comes as a newsreel.</td>
+  </tr>
+  <tr>
     <td><img src="docs/media/results.jpg" alt="The results screen with a replay of the outbreak"></td>
     <td><img src="docs/media/menu_1919.jpg" alt="The main menu in 1919"></td>
   </tr>
   <tr>
     <td><b>The ending.</b> A replay of the whole outbreak, the numbers and a history-book epilogue.</td>
-    <td><b>Found footage.</b> Every trait has a tape: camcorder VHS for 2019 and today, trench films for 1919.</td>
+    <td><b>Each era its own skin.</b> Fonts, colours, menus and news all change with the year.</td>
   </tr>
 </table>
 
@@ -94,7 +118,7 @@ Seven **original starts** too, such as Greenland Zero, Silent Passengers and The
 - Five pathogens (bacteria, virus, fungus, parasite and prion), each with a special ability of its own.
 - Four difficulties, from Casual to Mega-Brutal.
 - Period adverts, letters home and in-character border closures.
-- Career titles, genes, a Tape Archive and photo mode.
+- Career titles, genes and photo mode.
 - Colourblind mode, Reduced Motion and an Interface Size slider.
 
 ## Controls

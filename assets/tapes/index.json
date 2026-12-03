@@ -296,5 +296,175 @@
    "ab_pri_fold_2"
   ],
   "label": "NEURO OBS"
+ },
+ "ev_spread": {
+  "no": 44,
+  "date": "APR 22 '97",
+  "music": "bulletin",
+  "label": "ARRIVALS",
+  "clock": "1:05:12 PM"
+ },
+ "ev_discovered": {
+  "no": 45,
+  "date": "APR 29 '97",
+  "music": "bulletin",
+  "label": "THE NEWS",
+  "clock": "10:31:04 PM"
+ },
+ "ev_lockdown": {
+  "no": 46,
+  "date": "MAY 14 '97",
+  "music": "bulletin",
+  "label": "CANCELLED",
+  "clock": "11:47:30 PM"
+ },
+ "ev_research": {
+  "no": 47,
+  "date": "MAY 20 '97",
+  "music": "bulletin",
+  "label": "THE LAB",
+  "clock": "4:12:09 PM"
+ },
+ "ev_hospitals": {
+  "no": 48,
+  "date": "JUN 11 '97",
+  "music": "bulletin",
+  "label": "CORRIDOR C",
+  "clock": "2:48:33 AM"
+ },
+ "ev_anarchy": {
+  "no": 49,
+  "date": "JUL 8 '97",
+  "music": "bulletin",
+  "label": "RIOT",
+  "clock": "12:41:18 AM"
+ },
+ "ev_collapse": {
+  "no": 50,
+  "date": "AUG 2 '97",
+  "music": "bulletin",
+  "label": "MINISTRY",
+  "clock": "9:14:52 AM"
+ },
+ "ev_graves": {
+  "no": 51,
+  "date": "SEP 6 '97",
+  "music": "bulletin",
+  "label": "ICE RINK",
+  "clock": "5:02:41 AM"
+ },
+ "ev_cure": {
+  "no": 52,
+  "date": "OCT 21 '97",
+  "music": "bulletin",
+  "label": "VACCINE",
+  "clock": "10:20:37 AM"
+ },
+ "ev_extinction": {
+  "no": 53,
+  "date": "NOV 30 '97",
+  "music": "bulletin",
+  "label": "LAST TAPE",
+  "clock": "6:48:02 AM"
+ },
+ "ev_first_death": {
+  "no": 54,
+  "date": "MAY 3 '97",
+  "music": "bulletin",
+  "label": "THE FIRST",
+  "clock": "3:52:16 AM"
+ },
+ "ev_all_infected": {
+  "no": 55,
+  "date": "JUL 21 '97",
+  "music": "bulletin",
+  "label": "LAST STOP",
+  "clock": "11:58:40 PM"
+ },
+ "ev_cure_half": {
+  "no": 56,
+  "date": "SEP 22 '97",
+  "music": "bulletin",
+  "label": "TRIAL B",
+  "clock": "5:41:09 PM"
+ },
+ "ev_half_dead": {
+  "no": 57,
+  "date": "NOV 12 '97",
+  "music": "bulletin",
+  "label": "THE CITY",
+  "clock": "4:51:33 PM"
+ },
+ "hi_blackhole": {
+  "no": 58,
+  "date": "APR 10 '19",
+  "music": "archive",
+  "label": "BLACK HOLE"
+ },
+ "hi_notredame": {
+  "no": 59,
+  "date": "APR 15 '19",
+  "music": "archive",
+  "label": "NOTRE-DAME"
+ },
+ "hi_redsky": {
+  "no": 60,
+  "date": "DEC 31 '19",
+  "music": "archive",
+  "label": "RED SKY"
+ },
+ "hi_liftoff": {
+  "no": 61,
+  "date": "MAY 30 '20",
+  "music": "archive",
+  "label": "LIFTOFF"
+ },
+ "hi_mars": {
+  "no": 62,
+  "date": "FEB 18 '21",
+  "music": "archive",
+  "label": "MARS"
+ },
+ "hi_suez": {
+  "no": 63,
+  "date": "MAR 23 '21",
+  "music": "archive",
+  "label": "SUEZ"
+ },
+ "hi_kickoff": {
+  "no": 64,
+  "date": "JUN 11 '26",
+  "music": "archive",
+  "label": "KICK-OFF"
+ },
+ "hi_250": {
+  "no": 65,
+  "date": "JUL 4 '26",
+  "music": "archive",
+  "label": "250 YEARS"
+ },
+ "hi_eclipse": {
+  "no": 66,
+  "date": "AUG 12 '26",
+  "music": "archive",
+  "label": "ECLIPSE"
+ },
+ "hi_luxor": {
+  "no": 67,
+  "date": "AUG 2 '27",
+  "music": "archive",
+  "label": "LUXOR"
+ },
+ "hi_losangeles": {
+  "no": 68,
+  "date": "JUL 14 '28",
+  "music": "archive",
+  "label": "LOS ANGELES"
+ },
+ "hi_apophis": {
+  "no": 69,
+  "date": "APR 13 '29",
+  "music": "archive",
+  "label": "APOPHIS"
  }
 }

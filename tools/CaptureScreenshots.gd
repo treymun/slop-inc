@@ -12,6 +12,7 @@ func _ready() -> void:
 	# Start from the default settings every time: probes share a scratch profile, and one that saved Interface
 	# Size 1.3 or cinematics off would otherwise leak into every capture
 	GameState.reset_settings_to_defaults()
+	GameState.settings["event_tapes"] = false   # keeps the map shots clear; 07k_event_tape shows one on purpose
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("era="):
 			_era = a.substr(4)
@@ -220,6 +221,14 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("07j_cure_mode.png")
 	gs._set_map_mode(0)
+
+	# An event tape under the ticker, the way the game plays it when a country closes its borders
+	GameState.settings["event_tapes"] = true
+	gs._event_tape_for_news("LOCKDOWN", "fra")
+	await get_tree().create_timer(EventTapeFeed.DELAY + 2.6).timeout
+	await _snap("07k_event_tape.png")
+	gs._event_tapes._switch_off(true)
+	GameState.settings["event_tapes"] = false
 
 	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Unfurl inward toward Total Organ Failure!
 	gs.engine.state.mp = 260

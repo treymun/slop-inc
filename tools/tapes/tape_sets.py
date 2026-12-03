@@ -758,3 +758,19 @@ SETS.update(_TX.SETS)
 # 1919 trench films (tape_sets_1919.py)
 import tape_sets_1919 as _W1  # noqa: E402
 SETS.update(_W1.SETS)
+
+# Event tapes (news and plague events, 1997 camcorder): tape_sets_ev.py
+import tape_sets_ev as _EV  # noqa: E402
+SETS.update(_EV.SETS)
+
+# Event films (news and plague events, 1919): tape_sets_ev_1919.py
+import tape_sets_ev_1919 as _EV19  # noqa: E402
+SETS.update(_EV19.SETS)
+
+# Real historical events of each era (2019 and today, 1997 camcorder look): tape_sets_hist.py
+import tape_sets_hist as _HI  # noqa: E402
+SETS.update(_HI.SETS)
+
+# Real historical events of 1919-1922 (old film): tape_sets_hist_1919.py
+import tape_sets_hist_1919 as _HI19  # noqa: E402
+SETS.update(_HI19.SETS)

@@ -4,12 +4,15 @@ Run after CaptureScreenshots has refreshed screenshots/era_modern, era_e2019 and
 
     python tools/make_readme_media.py [path/to/trailer.webp]
 
-Writes banner.png (title art), one wide shot per era, a set of gameplay shots and copies the trailer if given.
+Writes banner.png (title art), one wide shot per era, a set of gameplay shots, tapes.webp (six found-footage tapes
+playing side by side, decoded from assets/ with ffmpeg) and copies the trailer if given.
 Fonts come from assets/fonts so the page matches the game's 2019 skin (Oswald, IBM Plex Mono).
 """
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -138,6 +141,8 @@ def gameplay():
         ("e2019", "10b_news_front_pages.png", "news"),
         ("modern", "11_campaign_result_playback.png", "results"),
         ("e1919", "01_main_menu.png", "menu_1919"),
+        ("e2019", "07k_event_tape.png", "event_tape"),
+        ("e1919", "07k_event_tape.png", "event_tape_1919"),
     ]
     for era, name, out in picks:
         im = shot(era, name)
@@ -145,11 +150,46 @@ def gameplay():
         im.save(os.path.join(OUT, out + ".jpg"), quality=86, optimize=True)
 
 
+# The reel on the README: (tape file under assets/, seconds to skip past the tape's lead-in)
+REEL = [
+    ("tapes/ev_lockdown.ogv", 0.4), ("tapes/hi_notredame.ogv", 0.4), ("tapes_1919/hi_versailles.ogv", 0.2),
+    ("tapes_1919/ev_cure.ogv", 0.2), ("tapes/hi_250.ogv", 0.4), ("tapes_1919/hi_suffrage.ogv", 0.2),
+]
+
+
+def tape_reel(seconds=4.6, fps=12, tw=400, th=300, gap=6):
+    """Six tapes in a 3 x 2 grid, looping together as an animated WebP."""
+    cols, rows = 3, 2
+    W, H = cols * tw + (cols - 1) * gap, rows * th + (rows - 1) * gap
+    n = round(seconds * fps)
+    with tempfile.TemporaryDirectory() as tmp:
+        tiles = []
+        for k, (rel, skip) in enumerate(REEL):
+            d = os.path.join(tmp, str(k))
+            os.makedirs(d)
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(skip), "-i",
+                            os.path.join(ROOT, "assets", rel), "-t", str(seconds), "-an",
+                            "-vf", "fps=%d,scale=%d:%d:flags=lanczos" % (fps, tw, th), os.path.join(d, "%04d.png")],
+                           check=True)
+            fr = sorted(os.listdir(d))
+            tiles.append([os.path.join(d, f) for f in fr])
+        frames = []
+        for i in range(n):
+            im = Image.new("RGB", (W, H), INK)
+            for k, fr in enumerate(tiles):
+                src = Image.open(fr[min(i, len(fr) - 1)]).convert("RGB")
+                im.paste(src, ((k % cols) * (tw + gap), (k // cols) * (th + gap)))
+            frames.append(im)
+        frames[0].save(os.path.join(OUT, "tapes.webp"), save_all=True, append_images=frames[1:],
+                       duration=round(1000 / fps), loop=0, quality=70, method=4)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     banner()
     era_strip()
     gameplay()
+    tape_reel()
     if len(sys.argv) > 1:
         shutil.copyfile(sys.argv[1], os.path.join(OUT, "trailer.webp"))
     for f in sorted(os.listdir(OUT)):

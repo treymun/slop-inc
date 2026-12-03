@@ -226,10 +226,12 @@ class Tape:
             d.rectangle([bx + 4 + k * 12, by + 4, bx + 13 + k * 12, by + 10], fill=col)
         if night:
             osd_text(d, 22, 44, "NIGHTSHOT", 2, (220, 255, 220))
-        # date + time (bottom-left) - burned in, as camcorders did
-        date, tm = self.clock(f)
-        osd_text(d, 24, H - 64, date, 2, col)
-        osd_text(d, 24, H - 42, tm, 2, col)
+        # date + time (bottom-left) - burned in, as camcorders did. "clock": false leaves them off: the event tapes
+        # (ev_*) happen on the campaign's own date, so TapeMonitor draws the clock over the picture in the game
+        if self.v.get("clock", True):
+            date, tm = self.clock(f)
+            osd_text(d, 24, H - 64, date, 2, col)
+            osd_text(d, 24, H - 42, tm, 2, col)
         # tape counter (bottom-right)
         tc = self.base_tc + f // self.fps
         osd_text(d, W - 24 - text_w(f"{tc // 3600}:{(tc // 60) % 60:02d}:{tc % 60:02d}"), H - 42,
@@ -476,11 +478,20 @@ def write_index(spec):
         if not os.path.exists(os.path.join(OUT_ASSETS, f"{tid}.ogv")):
             continue
         mon, day, yr = t.get("vhs", {}).get("date", "JAN 01 1997").split()
-        idx[tid] = {"no": i + 1, "date": f"{mon} {int(day)} '{yr[2:]}", "music": "lullaby" if i < 15 else "dread"}
+        idx[tid] = {"no": i + 1, "date": f"{mon} {int(day)} '{yr[2:]}",
+                    "music": t.get("music", "lullaby" if i < 15 else "dread")}
         if t.get("for"):
             # a Transmission / Abilities tape: shown for every trait it lists, labelled with its place
             idx[tid]["for"] = t["for"]
             idx[tid]["label"] = t.get("label", tid.upper())
+        elif t.get("label"):
+            # an event tape (ev_*): no trait list, just its label
+            idx[tid]["label"] = t["label"]
+        if t.get("vhs", {}).get("clock", True) is False:
+            # no burned-in clock: the game draws the campaign date and this start time, ticking (TapeMonitor)
+            idx[tid]["clock"] = t["vhs"].get("time", "9:00:00 AM")
+            if t["vhs"].get("cuts"):
+                idx[tid]["cuts"] = t["vhs"]["cuts"]
     os.makedirs(OUT_ASSETS, exist_ok=True)
     json.dump(idx, open(os.path.join(OUT_ASSETS, "index.json"), "w", encoding="utf-8"), indent=1)
 

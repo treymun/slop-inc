@@ -33,7 +33,7 @@ import tape_audio as TA  # noqa: E402
 from vhs import hblur, shift_rows, smooth1d, vblur, ease  # noqa: E402
 
 TINTS = {"sepia": (1.07, 0.95, 0.76), "amber": (1.14, 0.92, 0.6), "night": (0.68, 0.82, 1.08), "gas": (0.9, 1.02, 0.78),
-         "rose": (1.1, 0.9, 0.78)}
+         "rose": (1.1, 0.9, 0.78), "fire": (1.18, 0.86, 0.6)}
 
 
 def default_tint(spec):
@@ -311,7 +311,8 @@ def mix(tid, spec):
     sig[-fade:] *= np.linspace(1, 0, fade)
     # level by loudness, not by the loudest pop: aim for -20 dBFS RMS, then a soft limiter keeps peaks under -1 dBFS
     rms_all = float(np.sqrt(np.mean(sig ** 2)) + 1e-9)
-    sig = sig * (TA.db(-20) / rms_all)
+    # per-film trim (event films: bring them to about -18 LUFS; the 43 older films have no trim_db and are unchanged)
+    sig = sig * (TA.db(-20 + float(spec.get("audio", {}).get("trim_db", 0.0))) / rms_all)
     lim = TA.db(-1)
     sig = np.tanh(sig / lim) * lim
     os.makedirs(os.path.join(SRC, "audio_1919"), exist_ok=True)
@@ -360,9 +361,11 @@ def write_index(spec):
             continue
         fl = t.get("film", {})
         idx[tid] = {"no": i + 1, "date": fl.get("date", "1919"), "music": fl.get("music", "trench_lament" if i < 15 else "trench_dread")}
-        if t.get("for"):
-            # a shared Transmission / Abilities film: shown for every trait it lists (TapeMonitor.film_for), with its label
+        if t.get("for") or t.get("label"):
+            # a shared Transmission / Abilities film: shown for every trait it lists (TapeMonitor.film_for), with its label;
+            # an event film (ev_*) has a label and no "for" (the game plays it by id)
             idx[tid]["label"] = t.get("label", tid.upper())
+        if t.get("for"):
             idx[tid]["for"] = t["for"]
     os.makedirs(OUT_ASSETS, exist_ok=True)
     json.dump(idx, open(os.path.join(OUT_ASSETS, "index.json"), "w", encoding="utf-8"), indent=1)
@@ -382,8 +385,9 @@ def main():
             encode(tid)
         else:
             build(tid, spec["tapes"][tid], "--frames-only" in sys.argv, "--no-audio" not in sys.argv)
-    if "--sheet" in sys.argv and ids:
-        sheet(ids, os.path.join(SRC, "film_sheet.png"))
+    sheet_out = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--sheet=")), None)
+    if ("--sheet" in sys.argv or sheet_out) and ids:
+        sheet(ids, sheet_out or os.path.join(SRC, "film_sheet.png"))
     write_index(spec)
 
 

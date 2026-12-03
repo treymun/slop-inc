@@ -471,6 +471,382 @@ FULL = {
 }
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Event films (v6.3): world news and plague events, reels 44-53, after the shared films. Their own places (sets in
+# tape_sets_ev_1919.py, textures make_textures_ev_1919.py, sounds ev_sounds_1919.py -> evf_*). "label" is the reel's
+# sticker; no "for" list (the game plays them for world events by id). Story order = reel order.
+SLEEP = {"clip": "Sleep_Normally", "src": "gown_lib1.glb", "from": 1, "to": 41}
+STAND = {"clip": "retarget_clip", "src": "office_vomiting.glb", "from": 0, "to": 17}         # a man standing still
+SIT = {"clip": "Chair_Sit_Idle_M", "from": 40, "to": 320}
+HOLD_ROLL = {"amp": 4.5, "period": 6.2, "phase": 0.35, "pivot_z": -2.0,
+             # polish pass: hung things swing k x the roll, lag frames late (relative to the hull ~ (k - 1) x the roll)
+             "swing": {"k": -0.75, "lag": 10, "lamp_k": -1.3, "lamp_lag": 7}}
+
+
+def hold_sway(x, z_hook, frames, roll=HOLD_ROLL, step=3, z_man=None):
+    """Root offsets for a man in a hammock on the rolling troop deck: the hook rides the hull (rotation about the ship's
+    long axis through pivot_z), the hammock and the man hang plumb under it (tape_sets_ev_1919.hull_matrix)."""
+    import math
+    keys = []
+    for f in list(range(1, frames + 1, step)) + [frames]:
+        th = math.radians(roll["amp"]) * math.sin(2 * math.pi * ((f - 1) / 30.0) / roll["period"] + roll["phase"])
+        rz = z_hook - roll["pivot_z"]
+        nx = x * math.cos(th) + rz * math.sin(th)
+        nz = -x * math.sin(th) + rz * math.cos(th) + roll["pivot_z"]
+        dx, dz = nx - x, nz - z_hook
+        sw = roll.get("swing")
+        if sw and z_man is not None:
+            # the hammock also swings about its hook (tape_sets_ev_1919.set_ev_hold plumb): carry the man with it
+            ths = sw["k"] * math.radians(roll["amp"]) * math.sin(2 * math.pi * ((f - sw["lag"] - 1) / 30.0) / roll["period"] + roll["phase"])
+            lm = z_hook - z_man
+            dx += -lm * math.sin(ths)
+            dz += lm * (1 - math.cos(ths))
+        keys.append([f, [round(dx, 4), 0.0, round(dz, 4)]])
+    return keys
+
+
+def event(label, date, music, **kw):
+    t = dict(SOLDIER, label=label)
+    t.update(kw)
+    t.setdefault("frames", 150)
+    t.setdefault("film", {})
+    t["film"] = dict({"date": date, "music": music}, **t["film"])
+    t.setdefault("light_scale", 0.85)
+    t.setdefault("ambient_scale", 0.7)
+    return t
+
+
+WALK_M = {"clip": "walking_man", "src": "../meshy/soldier_walking.glb", "from": 0.8, "to": 25.6, "loops": 9, "speed": 0.6}
+COUGH_LIE = {"clip": "Cough_While_Sleeping", "from": 0, "to": 40, "loops": 5, "speed": 0.8}
+CHURCH_BEDS = [[s * 1.35, y, 90 if s < 0 else -90, (y < 4.5)] for y in (1.0, 2.0, 4.0, 5.0, 7.0, 8.0) for s in (-1, 1)]
+
+
+def ward_man(cx, y, yaw, clip):
+    """A sick man lying on a camp bed across the nave (head to the wall): cot centre cx, row y."""
+    return {"clips": [clip], "pos": [cx + (0.15 if yaw > 0 else -0.15), y, 0.43], "yaw": yaw}
+
+
+def morse(text, start, dot=3, unit=3):
+    """[[down, up], ...] frames for a Morse string ('.', '-', ' '), shared by the keyed lever and its click cues."""
+    out, f = [], start
+    for ch in text:
+        if ch in ".-":
+            ln = dot if ch == "." else 3 * unit
+            out.append([f, f + ln])
+            f += ln + unit
+        else:
+            f += 3 * unit
+    return out
+
+
+HQ_PRESSES = morse("-.-. --.-  -.-. --.-", 52, dot=2, unit=2)
+DIG_CYCLES = [4, 52, 100]          # one spadeful every 48 frames: push in, lever up, throw onto the heap, back
+DIG_T = [0, 14, 26, 36, 46]
+
+
+def dig_keys(vals):
+    return [[c + t, v] for c in DIG_CYCLES for t, v in zip(DIG_T, vals)]
+
+
+def dig_reach(points):
+    return [[c + t, p, 1.0] for c in DIG_CYCLES for t, p in zip(DIG_T, points)]
+
+
+# ev_cure: the orderly's syringe (aim: world direction of the needle) and his right wrist (reach), frames 1-150
+INOC_P = [-0.071, 1.587, 0.84]      # the injection point on the seated man's bared right arm (measured: shoulder 0.004,1.597,0.893)
+INOC_D = [0.944, 0.0, -0.33]        # the needle's direction going in
+
+
+def inoc_wrist(back):
+    """Wrist position with the needle tip `back` metres short of the injection point (tip = wrist + 0.2875 along D)."""
+    return [round(p - d * (0.2875 + back), 3) for p, d in zip(INOC_P, INOC_D)]
+
+
+INOC_AIM = [[1, [0.15, 0.0, 1.0]], [22, [0.15, 0.0, 1.0]], [42, INOC_D], [100, INOC_D], [122, [0.6, -0.2, -0.8]]]
+INOC_REACH = [[1, [-0.42, 1.52, 1.25], 1.0], [22, [-0.42, 1.52, 1.27], 1.0], [42, inoc_wrist(0.03), 1.0], [50, inoc_wrist(-0.01), 1.0],
+              [94, inoc_wrist(-0.01), 1.0], [104, inoc_wrist(0.06), 1.0], [126, [-0.45, 1.5, 0.95], 0.0]]
+# ev_first_death: the blanket's head-end edge (x) and the orderly's hands drawing it up, then lifting off his cap
+FD_DRAW = [[1, -0.4], [36, -0.4], [72, -1.0]]
+
+
+def fd_edge(f):
+    import math
+    a, b = FD_DRAW[1], FD_DRAW[2]
+    if f <= a[0]:
+        return a[1]
+    if f >= b[0]:
+        return b[1]
+    u = (f - a[0]) / (b[0] - a[0])
+    u = u * u * (3 - 2 * u)
+    return a[1] + (b[1] - a[1]) * u
+
+
+FD_REACH_R = [[1, [-0.75, 1.62, 0.92], 0.0], [24, [-0.75, 1.62, 0.92], 0.0], [36, [fd_edge(36) - 0.06, 1.24, 0.7], 1.0]] +              [[f, [round(fd_edge(f) - 0.06, 3), 1.24, 0.7], 1.0] for f in (44, 52, 60, 68)] +              [[74, [fd_edge(74) - 0.06, 1.25, 0.72], 1.0], [88, [-0.75, 1.62, 0.92], 0.0], [98, [-0.62, 1.6, 1.0], 0.0],
+              [110, {"bone": "Head", "off": [0.0, -0.17, 0.08]}, 1.0], [118, {"bone": "Head", "off": [0.0, -0.17, 0.08]}, 1.0],
+              [128, {"bone": "Head", "off": [0.0, -0.22, 0.17]}, 1.0], [148, [-0.6, 1.6, 1.08], 1.0], [180, [-0.6, 1.6, 1.07], 1.0]]
+FD_REACH_L = [[1, [-0.35, 1.62, 0.92], 0.0], [24, [-0.35, 1.62, 0.92], 0.0], [36, [fd_edge(36) + 0.04, 1.08, 0.7], 1.0]] +              [[f, [round(fd_edge(f) + 0.04, 3), 1.08, 0.7], 1.0] for f in (44, 52, 60, 68)] +              [[74, [fd_edge(74) + 0.04, 1.1, 0.72], 1.0], [90, [-0.35, 1.62, 0.92], 0.0], [180, [-0.35, 1.62, 0.92], 0.0]]
+# ev_cure_half: the thermometer's direction (held up to the window, then lowered) and the doctor's writing hand
+CH_THERMO = [[1, [-1.0, 0.1, 0.25]], [80, [-1.0, 0.1, 0.25]], [96, [0.0, -0.3, -1.0]]]
+CH_WRITE = [[1, [-0.15, 1.75, 0.95], 0.0], [86, [-0.15, 1.75, 0.95], 0.0], [100, [-0.32, 1.6, 1.1], 1.0]] +            [[100 + 6 * k, [round(-0.32 + 0.012 * k, 3), 1.6, 1.1 + (0.008 if k % 2 else 0.0)], 1.0] for k in range(1, 11)]
+HOOK = 2.25
+HAMMOCKS = [(-0.85, 0.3, 1.5), (-1.6, 1.1, 1.62), (0.85, 0.9, 1.55), (1.6, 0.1, 1.62), (-0.85, 2.9, 1.5), (0.85, 3.5, 1.55),
+            (-1.6, 3.7, 1.62), (1.6, 2.7, 1.62), (-0.85, 5.5, 1.5), (0.85, 6.0, 1.55)]
+
+
+def in_hammock(i, yaw, clips, frames=150, **kw):
+    x, y, zb = HAMMOCKS[i]
+    d = {"clips": clips, "pos": [x, y, zb - 0.2], "yaw": yaw, "path": hold_sway(x, HOOK, frames, z_man=zb - 0.2), "path_linear": True}
+    d.update(kw)
+    return d
+
+
+EVENTS = {
+    # 1. the first case abroad: a troopship's troop deck rolling in a swell, men in hammocks, one coughing
+    "ev_spread": event("TROOPSHIP", "NOV 1918", "trench_dread",
+                       set="ev_hold", set_opts={"roll": HOLD_ROLL, "hammocks": [list(h) for i, h in enumerate(HAMMOCKS) if i != 2], "hung_bags": [[0.0, 2.2], [-0.4, 4.8]]},
+                       clips=[{"clip": "Cough_While_Sleeping", "from": 0, "to": 40, "loops": 4, "speed": 0.85}],
+                       pos=[HAMMOCKS[0][0], HAMMOCKS[0][1], HAMMOCKS[0][2] - 0.2], yaw=0,
+                       path=hold_sway(HAMMOCKS[0][0], HOOK, 150, z_man=HAMMOCKS[0][2] - 0.2), path_linear=True,
+                       # coughing, he turns his head and shoulders over toward the gangway, then rolls back
+                       pose_add=[{"bones": ["Head"], "axis": "y", "keys": [[1, 25], [46, 25], [66, -32], [112, -32], [134, 18], [150, 18]]},
+                                 {"bones": ["Spine02", "Spine01"], "axis": "y", "keys": [[1, 0], [46, 0], [68, -22], [112, -22], [136, 4], [150, 4]]}],
+                       extras=[in_hammock(1, 180, [dict(SLEEP, speed=0.25)]), in_hammock(4, 180, [dict(SLEEP, speed=0.22)]),
+                               in_hammock(5, 0, [dict(SLEEP, speed=0.2)]), in_hammock(3, 0, [dict(SLEEP, speed=0.23)]),
+                               {"clips": [dict(SIT)], "pos": [0.83, 1.9, 0.0], "yaw": 90, "ride": True}],
+                       cam=cam([0.25, -1.9, 2.05], [-0.7, 0.8, 1.5], 28, shake=0.006, rshake=0.01, seed=201),
+                       audio={"bed": "evf_bed_hold", "bed_db": -17, "cues": [["cough_m1|cough_m2", "events", 0, "peak", 0.06],
+                                                                          ["evf_creak", 20, -9], ["evf_creak", 112, -11]]},
+                       film={"violence": 0.2}),
+    # 2. a new disease identified: a doctor in a lab tent at night, the microscope, a slide held to the lamp, the case
+    # ledger; the insert shows him underline NOT INFLUENZA
+    "ev_discovered": event("THE DOCTOR", "DEC 1918", "trench_dread", frames=205,
+                           set="ev_tentlab", set_opts={"mic": [0.0, -0.22], "ledger": [-0.34, -0.38], "pen_woff": [0, 0, -0.025], "lamp": [0.6, -0.24], "cot": [-0.5, 2.1], "mask": True, "mic_body": "black", "lamp_e": 100.0,
+                                                             "underline_frames": [172, 186]}, ev_caps={"patient": {}},
+                           clips=[dict(SIT, **{"from": 40, "to": 46, "speed": 0.03})], pos=[-0.21, -0.12, 0.03], yaw=0,
+                           pose_add=[{"bones": ["Spine02", "Spine01", "Spine"], "axis": "x", "keys": [[1, 16], [54, 16], [68, 0], [120, 0], [136, 8], [205, 8]]},
+                                     {"bones": ["Head"], "axis": "x", "keys": [[1, 18], [54, 18], [68, -14], [120, -14], [136, 22], [205, 22]]},
+                                     {"bones": ["Head"], "axis": "y", "keys": [[1, 0], [58, 0], [72, 40], [118, 40], [134, -12], [205, -12]]}],
+                           reach=[{"keys": [[1, [-0.09, -0.13, 0.9], 1.0], [52, [-0.09, -0.13, 0.9], 1.0], [64, [-0.2, 0.05, 0.62], 0.0],
+                                            [126, [-0.2, 0.05, 0.62], 0.0], [140, [-0.38, -0.31, 0.77], 1.0], [162, [-0.43, -0.32, 0.77], 1.0],
+                                            [172, [-0.34, -0.27, 0.77], 1.0], [186, [-0.56, -0.27, 0.77], 1.0], [189, [-0.57, -0.26, 0.8], 1.0],
+                                            [199, [-0.2, 0.05, 0.62], 0.0]],
+                                   "jitter": 0.006},
+                                  {"bone": "LeftForeArm", "keys": [[52, [0.2, 0.05, 0.62], 0.0], [62, [0.07, -0.19, 0.86], 1.0],
+                                                                  [76, [0.38, -0.26, 1.02], 1.0], [116, [0.39, -0.26, 1.03], 1.0],
+                                                                  [126, [0.07, -0.19, 0.86], 1.0], [136, [0.2, 0.05, 0.62], 0.0]],
+                                   "jitter": 0.004}],
+                           cam=cam([-0.25, -1.45, 1.16], [0.2, -0.15, 0.98], [[0, 30], [4.0, 33], [5.48, 33], [5.5, 50]], shake=0.005, rshake=0.008, seed=202,
+                                   pos_keys=[[0, [-0.25, -1.45, 1.16]], [5.48, [-0.22, -1.36, 1.15]], [5.5, [-0.47, -0.24, 1.32]], [6.9, [-0.47, -0.245, 1.31]]],
+                                   target_keys=[[0, [0.2, -0.15, 0.98]], [5.48, [0.18, -0.17, 0.97]], [5.5, [-0.48, -0.37, 0.72]], [6.9, [-0.485, -0.37, 0.72]]]),
+                           extras=[{"clips": [{"clip": "Cough_While_Sleeping", "from": 0, "to": 40, "loops": 5, "speed": 0.6}],
+                                    "pos": [-0.5, 1.95, 0.43], "yaw": 0}],
+                           audio={"bed": "evf_bed_tent", "bed_db": -9, "cues": [["cough_bed", 30, -14], ["evf_glass_clink", 62, -8],
+                                                                                ["cough_bed", 110, -15], ["evf_pen_scratch", 142, -6],
+                                                                                ["evf_pen_scratch", 172, -2]]},
+                           film={"violence": 0.1, "tint": "amber"}),
+    # 3. borders closed: the road to the harbour barred in the morning fog, the QUARANTINE board, the yellow flag; a
+    # sentry paces across with his rifle slung, a soldier waits on the far side of the pole
+    "ev_lockdown": event("QUARANTINE", "JAN 1919", "trench_dread", frames=160,
+                         set="ev_checkpoint", set_opts={"box": [-3.45, 1.3], "sign": [1.25, 0.4], "flag": [-1.2, 2.8]},
+                         clips=[WALK_M], pos=[-2.75, 0.95, 0.0], yaw=90, path=[[1, [0.0, 0.0, 0.0]], [160, [5.3, 0.0, 0.0]]], path_linear=True,
+                         props={"breath": {"every": 28, "count": 9, "start": 12}},
+                         extras=[{"clips": [STAND], "pos": [-0.55, 3.0, 0.0], "yaw": -8,
+                                  "pose_add": [{"bones": ["Head"], "axis": "y", "keys": [[1, 30], [60, 30], [100, -10], [160, -35]]}]}],
+                         cam=cam([0.45, -2.7, 1.5], [0.15, 2.0, 1.3], [[0, 28], [5.3, 31]], shake=0.006, rshake=0.01, seed=203,
+                                 pos_end=[0.4, -2.3, 1.48]),
+                         audio={"bed": "evf_bed_harbour", "bed_db": -13, "cues": [["boot_step", f, -9] for f in (8, 29, 49, 70, 91, 111, 132, 152)]
+                                + [["evf_steamer_horn", 64, -8]]},
+                         film={"violence": 0.05}),
+    # 4. work on a cure: a serum laboratory by day, a doctor holds a flask up to the window light and swirls it; white
+    # mice in their cage, the chalkboard, an assistant at the sink
+    "ev_research": event("SERUM LAB", "FEB 1919", "trench_lament", frames=150,
+                         set="ev_serumlab", set_opts={"win_e": 1.5, "sun": 1300.0, "sky": 140.0, "haze": 0.008, "fill": 80.0},
+                         ev_caps={"patient": {}, "extra0": {}},
+                         clips=[dict(STAND, speed=0.12)], pos=[-0.05, 0.32, 0.0], yaw=0,
+                         pose_add=[{"bones": ["Head"], "axis": "y", "keys": [[1, -10], [18, -10], [32, -38], [128, -38], [142, -5]]},
+                                   {"bones": ["Head"], "axis": "x", "keys": [[1, 22], [18, 22], [32, -8], [128, -8], [142, 10]]}],
+                         reach=[{"keys": [[1, [-0.3, -0.18, 1.0], 1.0], [8, [-0.3, -0.18, 1.0], 1.0], [30, [-0.36, -0.08, 1.42], 1.0],
+                                          [126, [-0.37, -0.08, 1.43], 1.0], [146, [-0.3, -0.15, 1.15], 1.0]], "jitter": 0.012},
+                                {"bone": "LeftForeArm", "keys": [[1, [0.27, -0.1, 0.95], 1.0], [150, [0.27, -0.1, 0.95], 1.0]], "jitter": 0.003}],
+                         extras=[{"clips": [dict(STAND, speed=0.1)], "pos": [1.9, 1.75, 0.0], "yaw": 180,
+                                  "pose_add": [{"bones": ["Head"], "axis": "x", "keys": [[1, 25], [150, 25]]}]}],
+                         cam=cam([1.3, -2.25, 1.5], [-0.3, 0.3, 1.3], [[0, 28], [5.0, 32]], shake=0.005, rshake=0.008, seed=204),
+                         audio={"bed": "evf_bed_lab", "bed_db": -11, "cues": [["evf_glass_clink", 6, -6], ["evf_glass_clink", 64, -10],
+                                                                              ["evf_glass_clink", 112, -12]]},
+                         film={"violence": 0.05}),
+    # 5. hospitals overwhelmed: a parish church full of camp beds, men coughing under grey blankets; a masked orderly
+    # walks down the aisle toward us with a lantern, the altar window bright behind him
+    "ev_hospitals": event("SICK WARD", "MAR 1919", "trench_lament", frames=150,
+                          set="ev_church", set_opts={"beds": CHURCH_BEDS}, ev_caps={"patient": {}},
+                          clips=[WALK_M], pos=[0.0, 8.3, 0.0], yaw=0, path=[[1, [0.0, 0.0, 0.0]], [150, [0.0, -4.9, 0.0]]], path_linear=True,
+                          extras=[ward_man(-1.35, 1.0, 90, COUGH_LIE), ward_man(1.35, 1.0, -90, dict(SLEEP, speed=0.2)),
+                                  ward_man(-1.35, 2.0, 90, dict(SLEEP, speed=0.22)), ward_man(1.35, 2.0, -90, dict(COUGH_LIE, speed=0.7)),
+                                  ward_man(-1.35, 4.0, 90, dict(COUGH_LIE, speed=0.6)), ward_man(1.35, 4.0, -90, dict(SLEEP, speed=0.18))],
+                          cam=cam([0.35, -1.25, 1.25], [0.0, 6.0, 1.3], [[0, 30], [5.0, 33]], shake=0.005, rshake=0.008, seed=205, follow=0.25),
+                          audio={"bed": "evf_bed_ward", "bed_db": -12, "cues": [["cough_bed", 14, -7], ["cough_m1", 50, -10], ["groan_m", 72, -15],
+                                                                                ["cough_bed", 90, -8], ["cough_m2", 122, -8]]
+                                 + [["boot_step", f, -13] for f in (10, 31, 51, 72, 93, 113, 134)]},
+                          film={"violence": 0.1}),
+    # 6. order breaks down: a demobilisation camp riot at night (March 1919), huts burning, a man shouting at the fire,
+    # men running across the mud road, a flare drifting down
+    "ev_anarchy": event("CAMP RIOT", "MAR 1919", "trench_dread", frames=150,
+                        set="ev_riot", set_opts={"cards": True},
+                        clips=[{"clip": "Zombie_Scream", "src": "office_lib0.glb", "from": 0, "to": 84, "loops": 2, "speed": 1.1}],
+                        pos=[0.35, 1.7, 0.0], yaw=150,
+                        extras=[{"clips": [dict(WALK_M, speed=1.0, loops=12)], "pos": [-3.2, 4.2, 0.0], "yaw": 90,
+                                 "path": [[1, [0.0, 0.0, 0.0]], [150, [8.2, 0.0, 0.0]]], "path_linear": True},
+                                {"clips": [dict(WALK_M, speed=1.0, loops=12)], "pos": [4.4, 2.9, 0.0], "yaw": -90,
+                                 "path": [[1, [0.0, 0.0, 0.0]], [40, [0.0, 0.0, 0.0]], [150, [-6.0, 0.0, 0.0]]], "path_linear": True},
+                                {"clips": [dict(STAND, speed=0.15)], "pos": [1.9, 4.2, 0.0], "yaw": 160},
+                                {"clips": [dict(STAND, speed=0.12)], "pos": [1.2, 4.9, 0.0], "yaw": -170},
+                                {"clips": [{"clip": "Zombie_Scream", "src": "office_lib0.glb", "from": 20, "to": 84, "loops": 3, "speed": 1.3}],
+                                 "pos": [-1.4, 6.6, 0.0], "yaw": 200}],
+                        cam=cam([-1.2, -2.6, 1.55], [1.2, 4.5, 1.6], [[0, 28], [5.0, 31]], shake=0.013, rshake=0.022, seed=206),
+                        audio={"bed": "evf_bed_riot", "bed_db": -18, "cues": [["flare_pop", 8, -8], ["evf_crowd_roar", 24, -5],
+                                                                              ["evf_whistle", 66, -9], ["glass_smash", 98, -6],
+                                                                              ["evf_crowd_roar", 118, -6]]},
+                        film={"violence": 0.45, "tint": "fire", "dark": True}),
+    # 7. governments collapse: a brigade headquarters abandoned in a chateau, the staff map on the wall, papers blown
+    # across the floor, the field telephone ringing unanswered, the Morse key clicking by itself; nobody comes
+    "ev_collapse": event("HEADQUARTERS", "APR 1919", "trench_dread", frames=185,
+                         set="ev_hq", set_opts={"presses": HQ_PRESSES, "rings": [[6, 52]], "key_s": 1.6, "win_e": 1.2},
+                         clips=[dict(STAND, speed=0.1)], pos=[0.0, 2.7, 0.0], yaw=0, show=[[0, 0]],
+                         props={"dust": {"count": 40, "box": [-2.0, 1.5, -1.0, 2.0, 0.3, 2.6]}},
+                         cam=cam([1.4, -2.2, 1.6], [0.0, 1.5, 1.3], [[0, 28], [6.0, 42]], shake=0.004, rshake=0.006, seed=207,
+                                 pos_keys=[[0, [1.4, -2.2, 1.6]], [6.0, [0.8, -0.2, 1.18]]],
+                                 target_keys=[[0, [-0.3, 1.0, 1.1]], [1.8, [-0.3, 0.9, 1.0]], [3.0, [0.2, 1.3, 1.2]], [6.0, [0.52, 0.66, 0.84]]]),
+                         audio={"bed": "evf_bed_hq", "bed_db": -14, "cues": [["evf_phone_ring", 6, -3]]
+                                + [["evf_key_click", a, -5] for a, b in HQ_PRESSES]},
+                         film={"violence": 0.05}),
+    # 8. the dead outnumber the gravediggers: a new cemetery in the rain, rows of fresh crosses, coffins stacked under a
+    # tarpaulin, a soldier digging the next grave
+    "ev_graves": event("GRAVEDIGGERS", "JUN 1919", "trench_lament", frames=150,
+                       set="ev_graves", set_opts={"tosses": [c + 34 for c in DIG_CYCLES], "wet": True, "sky_e": 1.8, "mist": 0.022, "ambient": 0.6, "far_mist": [6.5, 0.085],
+                                                  "rain_style": {"col": [0.42, 0.43, 0.45], "alpha": 0.75, "len": 2.0, "thick": 2.0},
+                                                  "heap": [0.6, [0.72, 1.3, 0.42]], "lights": [[0.1, 1.5, 1.3, 70]],
+                                                  "spade": {"length": 0.74, "blade": [0.17, 0.24], "wood_col": [0.2, 0.13, 0.07], "steel_col": [0.09, 0.09, 0.095]}},
+                       clips=[dict(STAND, speed=0.1)], pos=[0.4, 2.08, -1.15], yaw=0,
+                       pose_add=[{"bones": ["Spine02", "Spine01", "Spine"], "axis": "x", "keys": dig_keys([10, 20, 8, 4, 10])},
+                                 {"bones": ["Spine02"], "axis": "y", "keys": dig_keys([0, 0, 6, 22, 0])},
+                                 {"bones": ["Head"], "axis": "x", "keys": dig_keys([20, 26, 12, 6, 20])}],
+                       reach=[{"keys": dig_reach([[0.3, 1.8, -0.1], [0.32, 1.74, -0.3], [0.36, 1.88, 0.08], [0.56, 1.98, 0.3], [0.3, 1.8, -0.1]]),
+                               "jitter": 0.004},
+                              {"bone": "LeftForeArm", "keys": dig_reach([[0.48, 1.7, -0.4], [0.5, 1.64, -0.62], [0.58, 1.8, -0.14],
+                                                                        [0.84, 1.94, 0.22], [0.48, 1.7, -0.4]]), "jitter": 0.004}],
+                       extras=[{"clips": [dict(STAND, speed=0.08)], "pos": [-0.7, 3.3, 0.0], "yaw": -35,
+                                "pose_add": [{"bones": ["Head"], "axis": "x", "keys": [[1, 32], [150, 32]]}]}],
+                       cam=cam([-0.85, -0.75, 1.65], [0.4, 2.1, 0.12], [[0, 30], [5.0, 33]], shake=0.006, rshake=0.01, seed=208,
+                               pos_end=[-0.75, -0.55, 1.6]),
+                       audio={"bed": "evf_bed_graves", "bed_db": -8, "cues": [["evf_shovel", c + 10, -4] for c in DIG_CYCLES]
+                              + [["squelch", c + 46, -14] for c in DIG_CYCLES]},
+                       film={"violence": 0.1}),
+    # 9. a cure: inoculation at a camp aid post on a fine morning; an orderly checks the big glass syringe, then gives
+    # the seated man his injection in the bared arm while the queue waits in the sun
+    "ev_cure": event("THE SERUM", "SEP 1919", "trench_lament", frames=150,
+                     set="ev_inoculation", set_opts={"aim": INOC_AIM, "plunge": [58, 84]},
+                     ev_caps={w: {} for w in ("patient", "extra0", "extra1", "extra2", "extra3", "extra4", "extra5")},
+                     clips=[dict(STAND, speed=0.1)], pos=[-0.56, 1.66, 0.0], yaw=90,
+                     pose_add=[{"bones": ["Spine02", "Spine01", "Spine"], "axis": "x", "keys": [[1, 2], [24, 2], [44, 11], [96, 11], [116, 2]]},
+                               {"bones": ["Head"], "axis": "x", "keys": [[1, -6], [22, -6], [40, 22], [98, 22], [118, 6]]}],
+                     reach=[{"keys": INOC_REACH, "jitter": 0.004}],
+                     extras=[{"clips": [dict(SIT, **{"from": 40, "to": 46, "speed": 0.03})], "pos": [-0.153, 1.372, 0.02], "yaw": -20,
+                              "pose_add": [{"bones": ["Head"], "axis": "y", "keys": [[1, 0], [36, 0], [50, 40], [96, 40], [116, 0]]}]},
+                             {"clips": [dict(STAND, speed=0.11)], "pos": [0.95, 3.0, 0.0], "yaw": -40},
+                             {"clips": [dict(STAND, speed=0.09)], "pos": [1.45, 4.0, 0.0], "yaw": -30},
+                             {"clips": [dict(STAND, speed=0.12)], "pos": [2.0, 5.0, 0.0], "yaw": -45},
+                             {"clips": [dict(STAND, speed=0.1)], "pos": [2.55, 6.0, 0.0], "yaw": -20},
+                             {"clips": [dict(STAND, speed=0.08)], "pos": [3.15, 7.0, 0.0], "yaw": -35}],
+                     cam=cam([0.5, -1.7, 1.5], [-0.15, 1.9, 1.15], [[0, 28], [5.0, 34]], shake=0.004, rshake=0.006, seed=209,
+                             pos_end=[0.2, -0.8, 1.32]),
+                     audio={"bed": "evf_bed_camp", "bed_db": -22, "cues": [["evf_tray_clink", 4, -12], ["evf_tray_clink", 132, -14]]},
+                     light_scale=1.0, film={"violence": 0.05}),
+    # 10. the end: the last trench at dawn with nobody in it, a gramophone on the fire step winding down, letters in the
+    # mud, a rat on the duckboards; the film burns through in the gate
+    "ev_extinction": event("THE END", "DEC 1919", "trench_lament", frames=190,
+                           set="ev_lasttrench", set_opts={"full_until": 68, "stop_at": 176},
+                           clips=[dict(STAND, speed=0.1)], pos=[0.0, 5.0, 0.0], yaw=0, show=[[0, 0]],
+                           props={"rats": {"scale": 2.2, "paths": [{"pts": [[-0.82, 1.05, 0.0], [-0.38, 1.12, 0.05], [0.36, 1.35, 0.05], [0.46, 1.42, 0.0],
+                                                                            [0.44, 1.78, 0.0]],
+                                                                    "start": 64, "speed": 1.35, "scale": 1.0, "after": "sit", "before": "hide"}]}},
+                           cam=cam([-0.25, -2.2, 1.15], [0.35, 3.0, 0.75], [[0, 28], [6.3, 36]], shake=0.003, rshake=0.005, seed=210,
+                                   pos_keys=[[0, [-0.25, -2.2, 1.15]], [6.3, [-0.05, 0.35, 1.28]]],
+                                   target_keys=[[0, [0.2, 3.5, 0.8]], [2.5, [0.1, 2.0, 0.4]], [6.3, [0.62, 2.2, 0.86]]]),
+                           audio={"bed": "evf_bed_street", "bed_db": -17, "cues": [["evf_wind_down", 1, -5], ["evf_rat_skitter", 64, -8]]},
+                           film={"violence": 0.0, "end_burn": True}),
+    # 11. the first death: a farmhouse kitchen turned aid post at night, embers in the hearth, a lantern on the table; the
+    # orderly draws the blanket up over the dead man's face, straightens, and takes off his cap
+    "ev_first_death": event("THE FIRST", "NOV 1918", "trench_lament", frames=180,
+                            set="ev_farmhouse", set_opts={"draw": FD_DRAW, "cap_off": 118, "lights": [[-0.3, -0.4, 1.8, 50]], "thick": 0.25},
+                            ev_caps={"patient": {}},
+                            clips=[dict(STAND, speed=0.08)], pos=[-0.55, 1.85, 0.0], yaw=0,
+                            pose_add=[{"bones": ["Spine02", "Spine01", "Spine"], "axis": "x", "keys": [[1, 6], [26, 6], [40, 16], [72, 16], [88, 3], [180, 3]]},
+                                      {"bones": ["Head"], "axis": "x", "keys": [[1, 28], [26, 28], [40, 34], [74, 34], [92, 14], [112, 4], [140, 30], [180, 32]]}],
+                            reach=[{"keys": FD_REACH_R, "jitter": 0.003}, {"bone": "LeftForeArm", "keys": FD_REACH_L, "jitter": 0.003}],
+                            extras=[{"clips": [dict(COUGH_LIE, speed=0.01)], "pos": [-0.15, 1.0, 0.3], "yaw": 90}],
+                            cam=cam([-0.15, -1.3, 1.08], [-0.45, 1.6, 1.08], [[0, 29], [6.0, 32]], shake=0.003, rshake=0.005, seed=211,
+                                    pos_end=[-0.2, -0.95, 1.1]),
+                            audio={"bed": "evf_bed_night", "bed_db": -24, "cues": []},
+                            film={"violence": 0.0, "tint": "amber"}),
+    # 12. everyone infected, the last port: a lighthouse lamp room in fog at night, the lens turning and its beams
+    # sweeping the fog; the keeper at the glass coughs as a steamer's lights come in toward the island
+    "ev_all_infected": event("LAST PORT", "JUL 1919", "trench_dread", frames=165,
+                             set="ev_lighthouse", set_opts={"beam_phase": -36, "period": 7.0, "fresnel": True, "sea_z": -6.5, "sea_col": [0.3, 0.32, 0.34],
+                                                            "fog": 0.012, "sea_e": 0.42, "beam_tilt": 5.0, "beam_out": 2.1, "haze": 0, "fog_box": [80.0, 40.0], "clip_end": 150.0,
+                                                            "steamer": {"v2": True, "scale": 1.3, "glow": 5000.0, "path": [[1, [19.8, 39.9]], [165, [28.8, 33.6]]],
+                                                                        "lights": [[1, 0.7], [165, 1.0]]},
+                                                            "lights": [[0.4, 0.2, 1.7, 25]]},
+                             ev_caps={"patient": {"color": [0.05, 0.06, 0.09]}},
+                             clips=[dict(COUGH, speed=0.85)], pos=[0.6, 1.2, 0.0], yaw=150,
+                             props={"breath": {"every": 40, "count": 6, "start": 20}},
+                             cam=cam([-1.35, 0.15, 1.55], [1.08, 1.92, 1.3], [[0, 26], [5.5, 29]], shake=0.003, rshake=0.005, seed=212,
+                                     pos_end=[-1.2, 0.25, 1.55]),
+                             audio={"bed": "evf_bed_island", "bed_db": -20, "cues": [["evf_ticks", 1, -18], ["evf_steamer_horn", 100, -7], ["cough_m1", 19, -6],
+                                                                                    ["cough_m2", 48, -8], ["cough_m1", 72, -9], ["cough_m2", 135, -6]]},
+                             film={"violence": 0.05, "dark": True}),
+    # 13. half cured, the volunteers: a village schoolroom on a bright morning, the second serum trial; the doctor in his
+    # white coat holds a thermometer up to the window light, nods, and writes the reading in the register while the
+    # next men wait by the stacked desks
+    "ev_cure_half": event("VOLUNTEERS", "AUG 1919", "trench_lament", frames=165,
+                          set="ev_schoolroom", set_opts={"high_desk": [-0.38, 1.62, 1.0], "reg_yaw": 180, "thermo_aim": CH_THERMO,
+                                                         "chairs": [[0.78, 1.32, -133]], "sun": 7.5},
+                          ev_hair=["patient"], ev_hair_opts={"frac": 0.52, "wmin": 0.25, "reshape": True}, ev_caps={w: {} for w in ("extra0", "extra1", "extra2", "extra3")}, ev_coat={"patient": [0.42, 0.415, 0.395]},
+                          clips=[dict(STAND, speed=0.1)], pos=[0.1, 1.95, 0.0], yaw=-15,
+                          pose_add=[{"bones": ["Head"], "axis": "x", "keys": [[1, -6], [58, -6], [64, 12], [69, -2], [74, 12], [80, 0], [96, 24], [165, 26]]},
+                                    {"bones": ["Head"], "axis": "y", "keys": [[1, 14], [84, 14], [100, -20], [165, -20]]},
+                                    {"bones": ["Spine02", "Spine01"], "axis": "x", "keys": [[1, 0], [86, 0], [102, 10], [165, 10]]},
+                                    {"bones": ["Spine02", "Spine01"], "axis": "y", "keys": [[1, 0], [86, 0], [102, -12], [165, -12]]}],
+                          reach=[{"bone": "LeftForeArm", "keys": [[1, [0.24, 1.66, 1.48], 1.0], [80, [0.25, 1.66, 1.5], 1.0], [96, [0.3, 1.8, 0.95], 0.0]],
+                                  "jitter": 0.006},
+                                 {"keys": CH_WRITE, "jitter": 0.003}],
+                          extras=[{"clips": [dict(SIT, **{"from": 40, "to": 46, "speed": 0.03})], "pos": [0.644, 1.735, 0.02], "yaw": -133,
+                                   "pose_add": [{"bones": ["Head"], "axis": "x", "keys": [[1, -8], [165, -8]]}]},
+                                  {"clips": [dict(STAND, speed=0.09)], "pos": [1.25, 2.85, 0.0], "yaw": -120},
+                                  {"clips": [dict(STAND, speed=0.11)], "pos": [1.55, 3.4, 0.0], "yaw": -130},
+                                  {"clips": [dict(STAND, speed=0.1)], "pos": [1.0, 3.55, 0.0], "yaw": -150}],
+                          cam=cam([-0.7, -1.5, 1.5], [0.2, 2.0, 1.3], [[0, 30], [5.5, 33]], shake=0.003, rshake=0.005, seed=213,
+                                  pos_end=[-0.55, -0.95, 1.48]),
+                          audio={"bed": "evf_bed_school", "bed_db": -11, "cues": [["evf_pen_scratch", 104, -8]]},
+                          light_scale=1.0, film={"violence": 0.0}),
+    # 14. half the world dead, empty streets: a market town at dawn with nobody in it, shops shut, notices peeling off a
+    # wall, a cart left in the road, mist in the street and the church bell tolling at the far end
+    "ev_half_dead": event("EMPTY STREETS", "MAY 1919", "trench_dread", frames=170,
+                          set="ev_street", set_opts={},
+                          clips=[dict(STAND, speed=0.1)], pos=[0.0, 20.0, 0.0], yaw=0, show=[[0, 0]],
+                          cam=cam([0.4, -4.0, 1.55], [-3.4, -2.4, 1.5], [[0, 30], [5.7, 28]], shake=0.003, rshake=0.005, seed=214,
+                                  pos_keys=[[0, [0.4, -4.0, 1.55]], [1.4, [0.5, -3.8, 1.55]], [5.7, [1.1, -0.6, 1.6]]],
+                                  target_keys=[[0, [-3.4, -2.5, 1.45]], [1.4, [-3.4, -2.3, 1.5]], [3.6, [0.0, 16.0, 2.6]], [5.7, [-0.2, 20.0, 3.2]]]),
+                          audio={"bed": "evf_bed_street", "bed_db": -16, "cues": [["evf_bell_toll", 4, -5]]},
+                          film={"violence": 0.0}),
+}
+
+
+# output trim (dB) so each event film's mix lands near -18 LUFS (film.py normalises to -20 dBFS RMS, which reads quieter
+# for these beds); measured with ffmpeg ebur128 on the encoded reels
+EV_TRIM = {"ev_spread": 2.1, "ev_discovered": 1.5, "ev_lockdown": 2.4, "ev_research": 1.9, "ev_hospitals": 2.1, "ev_anarchy": 1.4,
+           "ev_collapse": 1.2, "ev_graves": 3.4, "ev_cure": -0.3, "ev_extinction": 1.2, "ev_first_death": 0.8, "ev_all_infected": 1.8,
+           "ev_cure_half": 2.1, "ev_half_dead": 1.6}
+
+
 def source_glb(t):
     """The soldier's own Meshy clips live in soldier_lib0.glb; others come from the patient glb the modern tape used."""
     clips = {c["clip"] for c in t["clips"]}
@@ -526,6 +902,11 @@ def main():
     # the shared Transmission / Abilities films follow the 30 symptom films (reels 31-43)
     for tid, t in SHARED.items():
         out["tapes"][tid] = copy.deepcopy(t)
+    # the event films follow (reels 44-53)
+    for tid, t in EVENTS.items():
+        out["tapes"][tid] = copy.deepcopy(t)
+        if tid in EV_TRIM:
+            out["tapes"][tid]["audio"]["trim_db"] = EV_TRIM[tid]
     json.dump(out, open(os.path.join(HERE, "tapes_1919.json"), "w", encoding="utf-8"), indent=1)
     print(f"wrote {len(out['tapes'])} films; retargeted: {sum(1 for t in out['tapes'].values() if 'retarget_from' in t)}")
 

@@ -296,5 +296,131 @@
    "ab_pri_fold_1",
    "ab_pri_fold_2"
   ]
+ },
+ "ev_spread": {
+  "no": 44,
+  "date": "NOV 1918",
+  "music": "trench_dread",
+  "label": "TROOPSHIP"
+ },
+ "ev_discovered": {
+  "no": 45,
+  "date": "DEC 1918",
+  "music": "trench_dread",
+  "label": "THE DOCTOR"
+ },
+ "ev_lockdown": {
+  "no": 46,
+  "date": "JAN 1919",
+  "music": "trench_dread",
+  "label": "QUARANTINE"
+ },
+ "ev_research": {
+  "no": 47,
+  "date": "FEB 1919",
+  "music": "trench_lament",
+  "label": "SERUM LAB"
+ },
+ "ev_hospitals": {
+  "no": 48,
+  "date": "MAR 1919",
+  "music": "trench_lament",
+  "label": "SICK WARD"
+ },
+ "ev_anarchy": {
+  "no": 49,
+  "date": "MAR 1919",
+  "music": "trench_dread",
+  "label": "CAMP RIOT"
+ },
+ "ev_collapse": {
+  "no": 50,
+  "date": "APR 1919",
+  "music": "trench_dread",
+  "label": "HEADQUARTERS"
+ },
+ "ev_graves": {
+  "no": 51,
+  "date": "JUN 1919",
+  "music": "trench_lament",
+  "label": "GRAVEDIGGERS"
+ },
+ "ev_cure": {
+  "no": 52,
+  "date": "SEP 1919",
+  "music": "trench_lament",
+  "label": "THE SERUM"
+ },
+ "ev_extinction": {
+  "no": 53,
+  "date": "DEC 1919",
+  "music": "trench_lament",
+  "label": "THE END"
+ },
+ "ev_first_death": {
+  "no": 54,
+  "date": "NOV 1918",
+  "music": "trench_lament",
+  "label": "THE FIRST"
+ },
+ "ev_all_infected": {
+  "no": 55,
+  "date": "JUL 1919",
+  "music": "trench_dread",
+  "label": "LAST PORT"
+ },
+ "ev_cure_half": {
+  "no": 56,
+  "date": "AUG 1919",
+  "music": "trench_lament",
+  "label": "VOLUNTEERS"
+ },
+ "ev_half_dead": {
+  "no": 57,
+  "date": "MAY 1919",
+  "music": "trench_dread",
+  "label": "EMPTY STREETS"
+ },
+ "hi_transatlantic": {
+  "no": 58,
+  "date": "JUN 1919",
+  "music": "newsreel",
+  "label": "TRANSATLANTIC"
+ },
+ "hi_versailles": {
+  "no": 59,
+  "date": "JUN 1919",
+  "music": "newsreel",
+  "label": "VERSAILLES"
+ },
+ "hi_peace_day": {
+  "no": 60,
+  "date": "JUL 1919",
+  "music": "newsreel",
+  "label": "PEACE DAY"
+ },
+ "hi_prohibition": {
+  "no": 61,
+  "date": "JAN 1920",
+  "music": "newsreel",
+  "label": "PROHIBITION"
+ },
+ "hi_suffrage": {
+  "no": 62,
+  "date": "AUG 1920",
+  "music": "newsreel",
+  "label": "THE VOTE"
+ },
+ "hi_wireless": {
+  "no": 63,
+  "date": "NOV 1920",
+  "music": "newsreel",
+  "label": "WIRELESS"
+ },
+ "hi_tutankhamun": {
+  "no": 64,
+  "date": "NOV 1922",
+  "music": "newsreel",
+  "label": "TUTANKHAMUN"
  }
 }

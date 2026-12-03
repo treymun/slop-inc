@@ -103,6 +103,7 @@ func _ready() -> void:
 
 	if _tape_id != "":
 		_tape = TapeMonitor.new()
+		_tape.play_once = _tape_id.begins_with("ev_")   # the ending tapes end on their own (the tape runs out); don't loop them
 		add_child(_tape)
 
 	_fx = Control.new()
@@ -219,8 +220,13 @@ func _build_story() -> void:
 	_crawl = "      ■      ".join(parts) + "      ■      "
 	_crawl_w = ThemeFactory.font_caps().get_string_size(_crawl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 
-	# The last tape: the newest symptom the player evolved that has footage
-	if bool(GameState.settings.get("symptom_tapes", true)):
+	# The last tape: the ending's own event tape (the home where nobody is left, the Cure going into arms), else the
+	# newest symptom the player evolved that has footage
+	var end_ev: String = "ev_extinction" if st.status == "victory" else ("ev_cure" if st.status == "defeat_countermeasure" else "")
+	if end_ev != "" and bool(GameState.settings.get("event_tapes", true)) and TapeMonitor.has_tape(end_ev):
+		_tape_id = end_ev
+		_tape_title = str((TapeMonitor.index_entries(TapeMonitor.has_film(end_ev)).get(end_ev, {}) as Dictionary).get("label", "LAST TAPE"))
+	elif bool(GameState.settings.get("symptom_tapes", true)):
 		var best_tick: int = -1
 		for nid in st.owned_upgrades.keys():
 			var n_id: String = str(nid)
@@ -339,6 +345,7 @@ func _process(delta: float) -> void:
 			var h: float = TapeMonitor.height_for(w)
 			_tape.size = Vector2(w, h)
 			_tape.position = Vector2((size.x - w) * 0.5, size.y * 0.47 - h * 0.5)
+			_tape.stamp = st.get_date_string(sd.balance) if (st != null and sd != null) else ""   # the ending tape is dated the last day
 			_tape.show_tape(_tape_id, _tape_title)
 		if _tape_started and not _tape_hidden and _t >= _tape_end - 0.4:
 			_tape_hidden = true

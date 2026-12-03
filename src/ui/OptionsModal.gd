@@ -201,7 +201,7 @@ func _select_tab(tid: String) -> void:
 		"display": "How the game sits on your screen.",
 		"graphics": "How the map looks. Lower settings run better on older graphics cards.",
 		"audio": "Volume for music, effects and the announcer.",
-		"gameplay": "Pauses, map information and how the camera moves.",
+		"gameplay": "Pauses, map information, the found tapes and how a game ends.",
 		"access": "Make the game easier to see, read and follow.",
 		"controls": "Keyboard and mouse.",
 	}.get(tid, "")
@@ -236,7 +236,7 @@ func _populate_audio() -> void:
 	_add_slider_row("Music", "The soundtrack in menus and during a campaign.", "music_volume", 0.0, 1.0, 0.05)
 	_add_slider_row("Sound Effects", "Token pickups, evolving, mutations and Cure warnings.", "sfx_volume", 0.0, 1.0, 0.05)
 	_add_switch_row("Mute in Background", "Goes quiet when you switch to another window.", "mute_unfocused", ThemeFactory.COL_BONE)
-	_add_switch_row("Tape Sound", "The camcorder audio on the found tapes in the Evolve screen and the end-of-game broadcast.", "tape_sound", ThemeFactory.COL_CRIMSON)
+	_add_switch_row("Tape Sound", "The sound on the found tapes: in the Evolve screen, on the map and in the end-of-game broadcast.", "tape_sound", ThemeFactory.COL_CRIMSON)
 	_add_switch_row("Ambience", "A quiet sound of the era under the map: telegraphs in 1919, a newsroom in 2019, the city today.", "ambience", ThemeFactory.COL_BONE)
 
 	var test_h := HBoxContainer.new()
@@ -314,8 +314,9 @@ func _populate_gameplay() -> void:
 	_add_switch_row("Country Info on Hover", "Shows a small card with a country's numbers when you point at it.", "show_hover_tooltip", ThemeFactory.COL_BONE)
 	_add_switch_row("Ports and Airports", "Marks each country's ports and airports when zoomed in, struck through when closed.", "show_port_badges", ThemeFactory.COL_BONE)
 	_add_slider_row("Keyboard Pan Speed", "How fast WASD and the arrow keys move the map.", "camera_pan_speed", 0.5, 1.8, 0.1)
-	_add_section("EVOLUTION")
-	_add_switch_row("Found Tapes", "Pointing at a symptom, transmission or ability plays an old camcorder tape about it.", "symptom_tapes", ThemeFactory.COL_CRIMSON)
+	_add_section("FOUND TAPES")
+	_add_switch_row("Trait Tapes", "Pointing at a symptom, transmission or ability in the Evolve screen plays an old tape about it.", "symptom_tapes", ThemeFactory.COL_CRIMSON)
+	_add_switch_row("Event Tapes", "The big moments of a game (the first case abroad, the first lockdown, a riot, the Cure) play a short tape in the corner of the map. Click one to switch it off.", "event_tapes", ThemeFactory.COL_CRIMSON)
 	_add_section("ENDING")
 	_add_switch_row("News Broadcast", "Each game ends with a short special report in its era's style (newsreel, TV or live stream): a replay, front pages and one last tape. Click to skip it.", "end_broadcast", ThemeFactory.COL_CRIMSON)
 	_add_switch_row("Era Title Card", "A new campaign opens with its era's title card: a 1919 intertitle, a 2019 news lower third or a phone notification today.", "era_intro", ThemeFactory.COL_BONE)
