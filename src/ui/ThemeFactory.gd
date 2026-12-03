@@ -134,6 +134,18 @@ static func _reduced_motion() -> bool:
 	return gs != null and bool(gs.get("settings").get("reduced_motion", false))
 
 
+static func _high_contrast() -> bool:
+	var ml := Engine.get_main_loop() as SceneTree
+	if ml == null or ml.root == null:
+		return false
+	var gs: Node = ml.root.get_node_or_null("GameState")
+	return gs != null and bool(gs.get("settings").get("high_contrast", false))
+
+
+static func cb_color(normal: Color, cb: Color) -> Color:
+	return cb if _high_contrast() else normal
+
+
 static func _skin() -> String:
 	if skin == "":
 		set_skin("modern")
@@ -224,7 +236,7 @@ static func make_backdrop(accent: Color = Color(0.42, 0.06, 0.09, 0.11)) -> Colo
 			var p: Dictionary = PALETTES[_skin()]
 			var mat := ShaderMaterial.new()
 			mat.shader = _backdrop_shader
-			mat.set_shader_parameter("accent_glow", accent if skin != "e1919" else Color(0.55, 0.36, 0.14, accent.a))
+			mat.set_shader_parameter("accent_glow", accent if _skin() != "e1919" else Color(0.55, 0.36, 0.14, accent.a))
 			mat.set_shader_parameter("col_center", p["BACK_CENTER"])
 			mat.set_shader_parameter("col_edge", p["BACK_EDGE"])
 			mat.set_shader_parameter("rule_alpha", float(p["RULES"]))
@@ -243,7 +255,7 @@ static func make_frosted_backdrop(accent: Color = Color(0.42, 0.06, 0.09, 0.11),
 		var p: Dictionary = PALETTES[_skin()]
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://assets/shaders/ui_frost.gdshader")
-		mat.set_shader_parameter("accent_glow", accent if skin != "e1919" else Color(0.55, 0.36, 0.14, accent.a))
+		mat.set_shader_parameter("accent_glow", accent if _skin() != "e1919" else Color(0.55, 0.36, 0.14, accent.a))
 		mat.set_shader_parameter("col_center", p["BACK_CENTER"])
 		mat.set_shader_parameter("col_edge", p["BACK_EDGE"])
 		mat.set_shader_parameter("opacity", opacity)
@@ -282,14 +294,16 @@ static func make_section_header(title_s: String, accent: Color = COL_TEXT_MUTED)
 			var tab := PanelContainer.new()
 			tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = accent if accent != COL_TEXT_MUTED else COL_CRIMSON
+			var bg_c: Color = accent if accent != COL_TEXT_MUTED else COL_CRIMSON
+			var fc_c: Color = Color.WHITE if bg_c.get_luminance() < 0.6 else Color(0.05, 0.06, 0.09)
+			sb.bg_color = readable_fill(bg_c, fc_c)
 			sb.content_margin_left = 9
 			sb.content_margin_right = 11
 			sb.content_margin_top = 1
 			sb.content_margin_bottom = 1
 			sb.skew = Vector2(0.22, 0)
 			tab.add_theme_stylebox_override("panel", sb)
-			lbl.add_theme_color_override("font_color", Color.WHITE if sb.bg_color.get_luminance() < 0.6 else Color(0.05, 0.06, 0.09))
+			lbl.add_theme_color_override("font_color", fc_c)
 			tab.add_child(lbl)
 			h.add_child(tab)
 			var line := ColorRect.new()
@@ -382,23 +396,28 @@ class PanelOrnament extends Control:
 		if par == null:
 			return
 		var r := Rect2(-position, par.size)
+		var sb_p := par.get_theme_stylebox("panel") as StyleBoxFlat
+		var top_m: float = sb_p.content_margin_top if sb_p != null else 0.0
+		var compact: bool = par.size.y < 130.0 or top_m < 10.0
 		if kind == "e1919":
 			var g: Texture2D = ThemeFactory.grain_texture()
 			if g != null:
 				draw_texture_rect(g, r, true, Color(1, 1, 1, 0.045))
-			var c := ThemeFactory.COL_BORDER_BRIGHT
-			var inset := r.grow(-5.0)
-			draw_rect(inset, Color(c, c.a * 0.45), false, 1.0)
-			var L: float = clampf(minf(r.size.x, r.size.y) * 0.07, 7.0, 16.0)
-			for q in [[inset.position, 1, 1], [Vector2(inset.end.x, inset.position.y), -1, 1], [inset.end, -1, -1], [Vector2(inset.position.x, inset.end.y), 1, -1]]:
-				var p0: Vector2 = q[0]
-				draw_line(p0, p0 + Vector2(L * q[1], 0), Color(c, c.a * 1.1), 2.0)
-				draw_line(p0, p0 + Vector2(0, L * q[2]), Color(c, c.a * 1.1), 2.0)
-				draw_circle(p0, 1.8, Color(c, c.a * 1.2))
+			if not compact:
+				var c := ThemeFactory.COL_BORDER_BRIGHT
+				var inset := r.grow(-5.0)
+				draw_rect(inset, Color(c, c.a * 0.45), false, 1.0)
+				var L: float = clampf(minf(r.size.x, r.size.y) * 0.07, 7.0, 16.0)
+				for q in [[inset.position, 1, 1], [Vector2(inset.end.x, inset.position.y), -1, 1], [inset.end, -1, -1], [Vector2(inset.position.x, inset.end.y), 1, -1]]:
+					var p0: Vector2 = q[0]
+					draw_line(p0, p0 + Vector2(L * q[1], 0), Color(c, c.a * 1.1), 2.0)
+					draw_line(p0, p0 + Vector2(0, L * q[2]), Color(c, c.a * 1.1), 2.0)
+					draw_circle(p0, 1.8, Color(c, c.a * 1.2))
 		elif kind == "e2019":
 			draw_rect(Rect2(r.position, Vector2(maxf(0.0, r.size.x - 18.0), 1)), Color(1, 1, 1, 0.14))   # stops at the clipped corner
-			var tab := PackedVector2Array([r.position + Vector2(16, 0), r.position + Vector2(78, 0), r.position + Vector2(72, 3), r.position + Vector2(10, 3)])
-			draw_colored_polygon(tab, ThemeFactory.COL_CRIMSON)
+			if not compact:
+				var tab := PackedVector2Array([r.position + Vector2(16, 0), r.position + Vector2(78, 0), r.position + Vector2(72, 3), r.position + Vector2(10, 3)])
+				draw_colored_polygon(tab, ThemeFactory.COL_CRIMSON)
 
 
 ## Kept for compatibility (older probes may reference it).
@@ -427,19 +446,27 @@ static func add_button_feel(b: BaseButton) -> void:
 	if b.has_meta("feel"):
 		return
 	b.set_meta("feel", true)
+	b.set_meta("feel_base_mod", b.self_modulate)
 	var center := func(): b.pivot_offset = b.size * 0.5
 	b.resized.connect(center)
 	center.call()
 	var tw_to := func(sc: float, br: float):
 		if not b.is_inside_tree():
 			return
+		if b.has_meta("feel_tw"):
+			var prev := b.get_meta("feel_tw") as Tween
+			if prev != null and prev.is_valid():
+				prev.kill()
 		if _reduced_motion():
 			sc = 1.0
 		if b.size.x > 360.0:
 			sc = 1.0 + (sc - 1.0) * 0.15
+		var base_mod: Color = b.get_meta("feel_base_mod", Color.WHITE)
+		var target_mod := Color(base_mod.r * br, base_mod.g * br, base_mod.b * br, base_mod.a)
 		var t := b.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		b.set_meta("feel_tw", t)
 		t.tween_property(b, "scale", Vector2.ONE * sc, 0.09)
-		t.parallel().tween_property(b, "self_modulate", Color(br, br, br, 1.0), 0.09)
+		t.parallel().tween_property(b, "self_modulate", target_mod, 0.09)
 	b.mouse_entered.connect(func():
 		if not b.disabled:
 			tw_to.call(1.025, 1.07))
@@ -483,7 +510,7 @@ static func decorate_panel(n: Node) -> void:
 		return
 	pc.set_meta("ticks", true)
 	var t := PanelOrnament.new()
-	t.kind = skin
+	t.kind = _skin()
 	t.name = "PanelOrnament"
 	pc.add_child(t)
 	pc.resized.connect(t.queue_redraw)
@@ -609,8 +636,8 @@ static func make_figure_style(pad_h: int = 2, pad_v: int = 8) -> StyleBoxFlat:
 	## Unboxed key figure: a hairline rule above, no fill, no border box.
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0, 0, 0, 0)
-	sb.border_color = Color(COL_TEXT, 0.22) if skin != "e1919" else Color(COL_BORDER_BRIGHT, 0.7)
-	sb.border_width_top = 1 if skin != "e2019" else 2
+	sb.border_color = Color(COL_TEXT, 0.22) if _skin() != "e1919" else Color(COL_BORDER_BRIGHT, 0.7)
+	sb.border_width_top = 1 if _skin() != "e2019" else 2
 	sb.content_margin_left = pad_h
 	sb.content_margin_right = pad_h
 	sb.content_margin_top = pad_v
@@ -697,7 +724,7 @@ static func style_accent_button(btn: Button, accent: Color = COL_CRIMSON, font_s
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var rim: Color = Color(0, 0, 0, 0)
 	var rim_w: int = 0
-	if skin == "e1919":
+	if _skin() == "e1919":
 		rim = Color(0.86, 0.70, 0.42, 0.85)
 		rim_w = 1
 	# Fills are nudged just enough that the label always reads at 4.5:1 (normal, hover and pressed)
@@ -708,7 +735,7 @@ static func style_accent_button(btn: Button, accent: Color = COL_CRIMSON, font_s
 	var sb_h := make_button_style(f_h, rim.lightened(0.2), 0, rim_w)
 	var sb_p := make_button_style(f_p, rim, 0, rim_w)
 	var sb_d := make_button_style(Color(1, 1, 1, 0.035), COL_HAIRLINE, 0, 1)
-	if skin == "modern":
+	if _skin() == "modern":
 		# A pill with a soft glow of its own colour under it
 		for s in [sb_n, sb_h, sb_p, sb_d]:
 			s.set_corner_radius_all(22)   # a pill on normal buttons, a soft key on the big ones
@@ -721,7 +748,7 @@ static func style_accent_button(btn: Button, accent: Color = COL_CRIMSON, font_s
 				s.shadow_offset = Vector2(0, 4)
 			s.border_color = Color(1, 1, 1, 0.16)
 			s.border_width_top = 1
-	elif skin == "e2019":
+	elif _skin() == "e2019":
 		# Glossy top edge, like broadcast graphics
 		for s in [sb_n, sb_h]:
 			s.border_color = Color(1, 1, 1, 0.28)
@@ -823,10 +850,12 @@ static func style_choice(btn: Button, selected: bool, accent: Color = COL_CRIMSO
 			track = Color(1, 1, 1, 0.055)
 			thumb = accent if accent != COL_BONE else Color(0.93, 0.93, 0.95)
 			fc_on = Color(0.07, 0.07, 0.08) if thumb.get_luminance() > 0.55 else Color(1, 0.98, 0.95)
+			thumb = readable_fill(thumb, fc_on)
 		"e2019":
 			track = Color(0.02, 0.03, 0.07, 0.75)
 			thumb = accent if accent != COL_BONE else COL_CRIMSON
 			fc_on = Color.WHITE if thumb.get_luminance() < 0.6 else Color(0.05, 0.06, 0.09)
+			thumb = readable_fill(thumb, fc_on)
 		_:
 			track = Color(0, 0, 0, 0.20)
 			thumb = Color(COL_AMBER.r, COL_AMBER.g, COL_AMBER.b, 0.16)
@@ -910,7 +939,7 @@ static func style_nav_item(btn: Button, accent: Color = COL_CRIMSON, font_sz: in
 	var sb_n := StyleBoxFlat.new()
 	sb_n.bg_color = Color(0, 0, 0, 0)
 	sb_n.border_color = COL_HAIRLINE
-	sb_n.border_width_bottom = 1 if skin != "modern" else 0
+	sb_n.border_width_bottom = 1 if _skin() != "modern" else 0
 	sb_n.content_margin_left = 4
 	sb_n.content_margin_right = 14
 	sb_n.content_margin_top = 8
@@ -921,7 +950,7 @@ static func style_nav_item(btn: Button, accent: Color = COL_CRIMSON, font_sz: in
 	sb_h.content_margin_right = 14
 	sb_h.content_margin_top = 8
 	sb_h.content_margin_bottom = 8
-	match skin:
+	match _skin():
 		"modern":
 			sb_h.bg_color = Color(1, 1, 1, 0.08)
 			sb_h.set_corner_radius_all(10)
@@ -956,13 +985,13 @@ static func style_list_row(btn: Button, selected: bool = false, accent: Color = 
 	sb_n.content_margin_right = 10
 	sb_n.content_margin_top = 5
 	sb_n.content_margin_bottom = 5
-	if skin == "modern":
+	if _skin() == "modern":
 		sb_n.set_corner_radius_all(8)
 		sb_n.border_width_left = 0
 	var sb_h := sb_n.duplicate()
 	sb_h.bg_color = Color(1, 1, 1, 0.055)
 	sb_h.border_color = accent
-	sb_h.border_width_left = 2 if skin != "modern" else 0
+	sb_h.border_width_left = 2 if _skin() != "modern" else 0
 	btn.add_theme_stylebox_override("normal", sb_n)
 	btn.add_theme_stylebox_override("hover", sb_h)
 	btn.add_theme_stylebox_override("pressed", sb_h)
@@ -1026,7 +1055,7 @@ class ToggleSwitch extends Control:
 			set_process(false)
 
 	func _draw() -> void:
-		var sk: String = ThemeFactory.skin
+		var sk: String = ThemeFactory._skin()
 		var tw: float = 44.0
 		var th: float = 22.0 if sk == "modern" else 18.0
 		var r := Rect2(size.x - tw - 2.0, (size.y - th) * 0.5, tw, th)

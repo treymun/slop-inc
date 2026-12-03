@@ -50,9 +50,10 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 
-func _unhandled_key_input(ev: InputEvent) -> void:
-	if ev.is_pressed():
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey and (ev as InputEventKey).is_pressed() and not (ev as InputEventKey).is_echo():
 		_skip()
+		get_viewport().set_input_as_handled()
 
 
 func _skip() -> void:

@@ -60,6 +60,7 @@ var _mus: Array[AudioStreamPlayer] = []
 var _mus_track: String = ""
 var _mus_idx: int = 0
 var _mus_tw: Array = [null, null]
+var _ducked: bool = false
 
 const PAD: float = 12.0
 ## The camcorder's 5x7 date-stamp font (tools/tapes/vhs.py), drawn at 2x on the 480x360 tape.
@@ -271,7 +272,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	var old: bool = float(SimData.get_shared().era.get("old_world", 0.0)) > 0.5 if force_film < 0 else film
 	if force_film < 0:
 		mark_seen(("film:" if film else "tape:") + nid)
-	_clip = EraStyle.get_s("ticker_badge") == "LIVE"
+	_clip = (EraStyle.get_s("ticker_badge") == "LIVE") if force_film < 0 else false
 	# an event tape is dated by the campaign (or, in the archive, by the campaign it was seen in)
 	var ev: bool = nid.begins_with("ev_")
 	var sp: Array = stamp_parts(stamp) if ev else []
@@ -325,8 +326,8 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 		_apply_volume()
 		_vp.stream = load((FILM_DIR if film else TAPE_DIR) + nid + ".ogv")
 		_vp.play()
-	if _osd_on:
-		_update_osd()
+		if _osd_on:
+			_update_osd()
 		if _showing:
 			_channel_static()
 	elif not _vp.is_playing():
@@ -410,19 +411,29 @@ func _play_music(track: String, dir: String = TAPE_DIR) -> void:
 	_fade(_mus_idx, target, 0.9, false)
 	if _mus[old].playing:
 		_fade(old, -50.0, 0.9, true)
-	if _mus_track == "":
+	if not _ducked:
 		AudioManager.duck_music(true)
+		_ducked = true
 	_mus_track = track
 
 
 func _stop_music() -> void:
-	if _mus_track == "":
+	if _mus_track == "" and not _ducked:
 		return
 	for i in range(_mus.size()):
 		if _mus[i].playing:
-			_fade(i, -50.0, 0.6, true)
+			if is_inside_tree():
+				_fade(i, -50.0, 0.6, true)
+			else:
+				_mus[i].stop()
 	_mus_track = ""
-	AudioManager.duck_music(false)
+	if _ducked:
+		AudioManager.duck_music(false)
+		_ducked = false
+
+
+func _exit_tree() -> void:
+	_stop_music()
 
 
 func _finish_hide() -> void:
@@ -537,7 +548,7 @@ func _draw() -> void:
 	if _clip and playing:
 		var views: float = 180000.0 + float(abs(hash(_tape_id)) % 3200000) + _t * 37.0
 		foot_s = "PLAYING  ·  %.1fM VIEWS" % (views / 1.0e6) if views >= 1.0e6 else "PLAYING  ·  %dK VIEWS" % int(views / 1000.0)
-	elif EraStyle.is_1919() and playing:
+	elif _film_mode and playing:
 		foot_s = "PROJECTING"
 	draw_string(f, Vector2(PAD + 18.0, fy + 11.0), foot_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
 		Color(0.925, 0.900, 0.855, 0.55))

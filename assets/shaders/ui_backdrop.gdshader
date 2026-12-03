@@ -41,7 +41,7 @@ void fragment() {
 
 	// Margin rule: one thin red vertical line, like a ledger margin
 	float margin = 1.0 - smoothstep(0.0, 0.0012, abs(uv.x - 0.035));
-	col += vec3(0.86, 0.20, 0.16) * margin * 0.10;
+	col += vec3(0.86, 0.20, 0.16) * margin * 0.10 * smoothstep(0.0, 0.005, rule_alpha);
 
 	// Film grain to kill banding
 	col += vec3((hash12(FRAGCOORD.xy + fract(TIME) * 61.0) - 0.5) * 0.020);

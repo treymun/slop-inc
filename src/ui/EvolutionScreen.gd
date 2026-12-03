@@ -19,6 +19,9 @@ var _tab_buttons: Dictionary = {}
 var _mp_label: Label
 var _header_sub: Label
 var _header_title: Label
+var _top_sp1: Control
+var _top_sp2: Control
+var _btn_close: Button
 var _tab_opened_once: bool = false
 
 # Content switchers
@@ -62,13 +65,30 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
+	get_viewport().size_changed.connect(_fit_top_bar)
 	visible = false
+
+
+func _fit_top_bar() -> void:
+	if _btn_close == null or not is_inside_tree():
+		return
+	var w: float = size.x if size.x > 1.0 else get_viewport_rect().size.x
+	var compact: bool = w < 1140.0
+	for tid in _tab_buttons.keys():
+		var b: Button = _tab_buttons[tid]["btn"]
+		b.custom_minimum_size = Vector2((96 if compact else 124) if tid == "disease" else (114 if compact else 150), 36)
+	_btn_close.custom_minimum_size = Vector2(104 if compact else 128, 36)
+	if _top_sp1 != null:
+		_top_sp1.custom_minimum_size = Vector2(4 if compact else 8, 0)
+	if _top_sp2 != null:
+		_top_sp2.custom_minimum_size = Vector2(4 if compact else 12, 0)
 
 
 func open(sim_engine: SimEngine, initial_tab: String = "") -> void:
 	engine = sim_engine
 	if initial_tab != "":
 		current_tab = initial_tab
+	_fit_top_bar()
 	visible = true
 	ThemeFactory.pop_in(self)
 	_select_tab(current_tab)
@@ -139,6 +159,7 @@ func _build_ui() -> void:
 	th.add_child(tv)
 
 	var sp1 := Control.new()
+	_top_sp1 = sp1
 	sp1.custom_minimum_size = Vector2(8, 0)
 	th.add_child(sp1)
 
@@ -170,13 +191,14 @@ func _build_ui() -> void:
 		tabs_h.add_child(btn)
 
 	var sp2 := Control.new()
+	_top_sp2 = sp2
 	sp2.custom_minimum_size = Vector2(12, 0)
 	th.add_child(sp2)
 
 	var mp_p := PanelContainer.new()
 	var mp_sb := ThemeFactory.make_panel_style(Color(0.24, 0.11, 0.03, 0.96), ThemeFactory.COL_AMBER, 2, 1, 16, 5)
 	mp_sb.shadow_size = 0
-	if ThemeFactory.skin == "modern":
+	if ThemeFactory._skin() == "modern":
 		mp_sb.set_corner_radius_all(999)
 		mp_sb.set_border_width_all(0)
 		mp_sb.bg_color = Color(1.0, 0.70, 0.25, 0.14)
@@ -190,6 +212,7 @@ func _build_ui() -> void:
 	th.add_child(mp_p)
 
 	var bx := Button.new()
+	_btn_close = bx
 	bx.text = "✕ WORLD MAP"
 	bx.custom_minimum_size = Vector2(128, 36)
 	ThemeFactory.style_ghost_button(bx, 13)
@@ -261,6 +284,7 @@ func _build_ui() -> void:
 	ins_v.add_child(_ins_desc)
 
 	_ins_effects = Label.new()
+	_ins_effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ins_effects.add_theme_font_override("font", ThemeFactory.font_mono())
 	_ins_effects.add_theme_font_size_override("font_size", 11)
 	_ins_effects.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
@@ -312,6 +336,7 @@ func _build_ui() -> void:
 
 		var bar := _DeltaBar.new()
 		bar.bar_color = col
+		bar.max_val = 130.0 if key in ["dispersal", "virulence"] else 100.0
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.custom_minimum_size = Vector2(150, 14)
 		row.add_child(bar)
@@ -724,7 +749,9 @@ func _update_tape(nid: String) -> void:
 	get_tree().create_timer(1.0).timeout.connect(func():
 		if tok2 == _tape_token and _tape.visible:
 			var area2: Rect2 = _tree_view.get_global_rect()
-			_tape_zoom(clampf(area2.size.x * 0.40 / maxf(1.0, _tape.size.x), 1.0, 1.65))
+			var max_w: float = (area2.size.x - 44.0) / maxf(1.0, _tape.size.x)
+			var max_h: float = (area2.size.y - 44.0) / maxf(1.0, _tape.size.y)
+			_tape_zoom(clampf(minf(area2.size.x * 0.40 / maxf(1.0, _tape.size.x), minf(max_w, max_h)), 1.0, 1.65))
 	)
 
 
@@ -800,6 +827,8 @@ func _on_evolve_pressed() -> void:
 func _on_devolve_pressed() -> void:
 	if engine == null or selected_node_id == "": return
 	if engine.devolve(selected_node_id):
+		if not _list_has_id(_get_revealed_nodes(current_tab), selected_node_id):
+			selected_node_id = ""
 		AudioManager.play_sfx("ui_close")
 		_refresh_all()
 		state_changed.emit()
@@ -957,8 +986,12 @@ func _refresh_inspector() -> void:
 
 	var eff: Dictionary = node.get("effects", {})
 	var tags: Array[String] = []
+	var rd_cap: float = 0.70 if engine.state.archetype_id == "prion" else 0.58
+	var rd_at_cap: bool = (not owned) and float(engine.state.stats.get("research_dampen", 0.0)) >= rd_cap - 0.001
 	for k in eff.keys():
 		var v: float = float(eff[k])
+		if absf(v) < 0.001:
+			continue
 		match str(k):
 			"dispersal": tags.append("%s%.1f Infectivity" % ["+" if v > 0 else "−", absf(v)])
 			"salience": tags.append("%s%.1f Severity" % ["+" if v > 0 else "−", absf(v)])
@@ -972,10 +1005,22 @@ func _refresh_inspector() -> void:
 			"tropical_adapt": tags.append("+%d%% in humid countries" % int(v * 100))
 			"infra_pierce": tags.append("+%d%% in rich countries" % int(v * 100))
 			"corridor_bypass": tags.append("+%d%% through closed borders" % int(v * 100))
-			"research_dampen": tags.append("Cure %d%% slower" % int(v * 100))
+			"research_dampen": tags.append(("Cure %d%% slower (at cap)" if rd_at_cap else "Cure %d%% slower") % int(round(v * 100.0)))
 			"instant_research_rollback": tags.append("Cure −%d%% right away" % int(v))
 			"instant_spore_targets": tags.append("Infects %d countries" % int(v))
 			"plasticity": tags.append("+%d mutation chance" % int(v))
+			"urban_bonus": tags.append("+%d%% in cities" % int(round(v * 100.0)))
+			"rural_bonus": tags.append("+%d%% in rural areas" % int(round(v * 100.0)))
+			"mp_bonus_mult": tags.append("+%d%% DNA earned" % int(round(v * 100.0)))
+			"recovery_dampen": tags.append("Recovery %d%% slower" % int(round(v * 100.0)))
+			"burnout_shield": tags.append("%d%% less dead-host drag" % int(round(v * 100.0)))
+			"detection_mult": tags.append("+%d%% harder to detect" % int(round(v * 100.0)))
+			"mutation_mp_bonus": tags.append("+%d DNA on mutation" % int(round(v)))
+			"mutation_research_rollback": tags.append("Cure −%.1f%% on mutation" % v)
+			"prion_creep_rate": tags.append("+%.2f Prion lethality creep" % v)
+			"resonance_amp": tags.append("Amplifies Adaptive Resonance")
+			"spore_prefer_islands": tags.append("Targets islands first")
+			"spore_volley_power": tags.append("+%d Spore Burst targets" % int(round(v)))
 	_ins_effects.text = "  ·  ".join(tags) if not tags.is_empty() else "Special trait"
 
 	var cost: int = engine.get_node_cost(selected_node_id)
@@ -992,13 +1037,21 @@ func _refresh_inspector() -> void:
 		var delta: int = engine.get_devolve_delta(selected_node_id)
 		_btn_evolve.disabled = true
 		_btn_evolve.text = "✓  EVOLVED"
-		_btn_devolve.text = ("REMOVE  ·  +%d DNA" % delta) if delta >= 0 else ("REMOVE  ·  COSTS %d DNA" % abs(delta))
-		_btn_devolve.disabled = not bool(dv_chk["ok"])
+		var dv_ok: bool = bool(dv_chk["ok"])
+		_btn_devolve.disabled = not dv_ok
+		if dv_ok:
+			_btn_devolve.text = ("REMOVE  ·  +%d DNA" % delta) if delta >= 0 else ("REMOVE  ·  COSTS %d DNA" % abs(delta))
+			_btn_devolve.tooltip_text = ""
+		else:
+			var dv_reason: String = str(dv_chk.get("reason", ""))
+			_btn_devolve.text = "REQUIRED" if dv_reason.to_lower().find("require") != -1 else "CAN'T REMOVE"
+			_btn_devolve.tooltip_text = dv_reason
 	else:
 		_btn_evolve.text = "EVOLVE  ·  %d DNA" % cost
 		_btn_evolve.disabled = not bool(ev_chk["ok"])
 		_btn_devolve.text = "REMOVE"
 		_btn_devolve.disabled = true
+		_btn_devolve.tooltip_text = ""
 
 	_refresh_stat_preview()
 
@@ -1050,16 +1103,19 @@ class _DeltaBar extends Control:
 	var bar_color: Color = ThemeFactory.COL_CRIMSON
 	var cur_val: float = 0.0
 	var next_val: float = 0.0
+	var max_val: float = 100.0
 
 	func set_vals(c: float, n: float) -> void:
-		cur_val = clampf(c, 0.0, 100.0)
-		next_val = clampf(n, 0.0, 100.0)
+		var mv: float = maxf(1.0, max_val)
+		cur_val = clampf(c, 0.0, mv)
+		next_val = clampf(n, 0.0, mv)
 		queue_redraw()
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.07), true)
-		var c_w: float = size.x * (cur_val / 100.0)
-		var n_w: float = size.x * (next_val / 100.0)
+		var mv: float = maxf(1.0, max_val)
+		var c_w: float = size.x * (cur_val / mv)
+		var n_w: float = size.x * (next_val / mv)
 		if n_w > c_w:
 			# Positive preview extension in bright translucent glow!
 			draw_rect(Rect2(0, 0, n_w, size.y), Color(bar_color.r, bar_color.g, bar_color.b, 0.42), true)

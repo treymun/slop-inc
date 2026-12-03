@@ -226,11 +226,11 @@ func _build_ui() -> void:
 
 	# Crisp Table Column Headers
 	var th := HBoxContainer.new()
-	th.add_theme_constant_override("separation", 8)
+	th.add_theme_constant_override("separation", 6)
 	var th_m := MarginContainer.new()
 	th_m.add_theme_constant_override("margin_left", 10)
 	th_m.add_theme_constant_override("margin_right", 14)
-	for col_hdr in [["COUNTRY", 164, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 70, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 82, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 62, HORIZONTAL_ALIGNMENT_RIGHT], ["GOV'T", 74, HORIZONTAL_ALIGNMENT_RIGHT]]:
+	for col_hdr in [["COUNTRY", 136, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 62, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 72, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 54, HORIZONTAL_ALIGNMENT_RIGHT], ["GOV'T", 68, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := Label.new()
 		l.text = str(col_hdr[0])
 		l.custom_minimum_size = Vector2(int(col_hdr[1]), 0)
@@ -508,12 +508,12 @@ func _rebuild_region_rows() -> void:
 		var rm := MarginContainer.new()
 		rm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rm.add_theme_constant_override("margin_left", 8)
+		rm.add_theme_constant_override("margin_left", 6)
 		rm.add_theme_constant_override("margin_right", 8)
 
 		var rh := HBoxContainer.new()
 		rh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rh.add_theme_constant_override("separation", 8)
+		rh.add_theme_constant_override("separation", 6)
 
 		var l_nm := Label.new()
 		l_nm.text = str(r["name"])
@@ -527,14 +527,14 @@ func _rebuild_region_rows() -> void:
 		mini_bar.a_r = float(r["active_r"])
 		mini_bar.d_r = float(r["col_r"])
 		mini_bar.c_r = float(r["rec_r"])
-		mini_bar.custom_minimum_size = Vector2(70, 8)
+		mini_bar.custom_minimum_size = Vector2(62, 8)
 		mini_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mini_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rh.add_child(mini_bar)
 
 		var l_inf := Label.new()
 		l_inf.text = FormatUtil.format_exact_short(float(r["active_abs"]))
-		l_inf.custom_minimum_size = Vector2(82, 0)
+		l_inf.custom_minimum_size = Vector2(72, 0)
 		l_inf.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l_inf.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_inf.add_theme_font_override("font", ThemeFactory.font_mono())
@@ -544,7 +544,7 @@ func _rebuild_region_rows() -> void:
 
 		var l_dead := Label.new()
 		l_dead.text = FormatUtil.format_pct(float(r["col_r"]))
-		l_dead.custom_minimum_size = Vector2(62, 0)
+		l_dead.custom_minimum_size = Vector2(54, 0)
 		l_dead.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l_dead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_dead.add_theme_font_override("font", ThemeFactory.font_mono())
@@ -556,7 +556,7 @@ func _rebuild_region_rows() -> void:
 		var g_stage: int = clampi(int(r["stage"]), 0, 7)
 		l_resp.text = str(EraStyle.get_a("stage_short", ["CALM", "WATCH", "HYGIENE", "QUARANT.", "AIR SHUT", "PORTS", "SEALED", "ANARCHY"])[clampi(g_stage, 0, 7)])
 		l_resp.tooltip_text = "Government response %d%%" % int(round(float(r["resp"]) * 100.0))
-		l_resp.custom_minimum_size = Vector2(74, 0)
+		l_resp.custom_minimum_size = Vector2(68, 0)
 		l_resp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l_resp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_resp.add_theme_font_override("font", ThemeFactory.font_mono())

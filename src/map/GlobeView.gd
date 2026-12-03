@@ -44,6 +44,7 @@ var show_labels: bool = true
 var screen_shift: float = 0.0   # fraction of the width the globe is moved right (the 3D view is offset, not cropped)
 const CINE_SPIN: float = 0.012  # rad/s: one turn in about nine minutes
 var _off: Vector2 = Vector2.ZERO
+var _fx_pops: Array = []        # {cid: int, pos: Vector2, text: String, col: Color, age: float, dur: float}
 # Modern day: a couple of satellite orbits around the globe [radius, inclination, node (deg), seconds per orbit]
 const ORBITS: Array = [[1.16, 51.6, 30.0, 70.0], [1.30, 97.5, -65.0, 95.0]]
 
@@ -229,6 +230,13 @@ func focus_region(region_id: String) -> void:
 	_t_dist = minf(_t_dist, 2.2)
 
 
+func reset_camera() -> void:
+	_t_yaw = 0.0
+	_t_pitch = 0.3
+	_t_dist = 3.1
+	_last_input_t = _time
+
+
 static func uv_to_local(uv: Vector2) -> Vector3:
 	var lon: float = (uv.x - 0.5) * TAU
 	var lat: float = deg_to_rad(LAT_MAX - uv.y * LAT_SPAN)
@@ -273,6 +281,23 @@ func _process(delta: float) -> void:
 	_time += delta
 	var k: float = clampf(delta * 8.0, 0.0, 1.0)
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	for i in range(_fx_pops.size() - 1, -1, -1):
+		_fx_pops[i]["age"] = float(_fx_pops[i]["age"]) + delta
+		if float(_fx_pops[i]["age"]) >= float(_fx_pops[i]["dur"]):
+			_fx_pops.remove_at(i)
+	if not cinematic and is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+		var rot_dir := Vector2.ZERO
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): rot_dir.x += 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): rot_dir.x -= 1.0
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): rot_dir.y += 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): rot_dir.y -= 1.0
+		if rot_dir != Vector2.ZERO:
+			_last_input_t = _time
+			var pan_mult: float = clampf(float(GameState.settings.get("camera_pan_speed", 1.0)), 0.4, 2.0)
+			var rot_spd: float = 1.45 * pan_mult * ((_dist - 0.8) / 2.3)
+			rot_dir = rot_dir.normalized()
+			_t_yaw += rot_dir.x * rot_spd * delta
+			_t_pitch = clampf(_t_pitch + rot_dir.y * rot_spd * delta, -1.25, 1.25)
 	if cinematic:
 		if not reduced:
 			_t_yaw += delta * CINE_SPIN
@@ -293,6 +318,7 @@ func _process(delta: float) -> void:
 	var r_h: float = 0.5 * tan(ang) / tan(deg_to_rad(_cam.fov) * 0.5)
 	var sm: ShaderMaterial = _stars.material as ShaderMaterial
 	sm.set_shader_parameter("globe_r", r_h)
+	sm.set_shader_parameter("reduced", 1.0 if reduced else 0.0)
 	# Era tint of the air (halo, limb haze, polar caps): only when the era changes
 	var ow: float = 0.0
 	if map_view != null and map_view.sim_data != null:
@@ -332,6 +358,7 @@ func _gui_input(event: InputEvent) -> void:
 			if mb.pressed:
 				var cid: int = _pick_bubble(mb.position)
 				if cid > 0:
+					_spawn_collect_fx(cid, mb.position)
 					map_view.collectible_clicked.emit(cid, mb.position)
 					accept_event()
 					return
@@ -355,6 +382,7 @@ func _gui_input(event: InputEvent) -> void:
 		# sweep the pointer over a bubble to collect it, as on the flat map
 		var sweep_cid: int = _pick_bubble(mm.position)
 		if sweep_cid > 0:
+			_spawn_collect_fx(sweep_cid, mm.position)
 			map_view.collectible_clicked.emit(sweep_cid, mm.position)
 		if _dragging:
 			if mm.position.distance_to(_drag_start) > 5.0:
@@ -371,6 +399,34 @@ func _gui_input(event: InputEvent) -> void:
 				map_view.refresh_gpu_state()
 				map_view.region_hovered.emit(hov)
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if (hov != "" or _pick_bubble(mm.position) > 0) else Control.CURSOR_ARROW
+
+
+func _spawn_collect_fx(cid: int, fallback_pos: Vector2) -> void:
+	if map_view == null or map_view.sim_state == null:
+		return
+	for fx in _fx_pops:
+		if int(fx.get("cid", -1)) == cid:
+			return
+	for c in map_view.sim_state.collectibles:
+		if int(c["id"]) == cid:
+			var kind: String = str(c["kind"])
+			var oc: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
+			var lbl: String = "+%d" % int(c["value"])
+			if kind == "surge":
+				oc = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.20))
+			elif kind == "disruptor":
+				oc = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0))
+				lbl = "CURE"
+			var sp: Vector2 = uv_to_screen(Vector2(float(c["uv_x"]), float(c["uv_y"])))
+			_fx_pops.append({
+				"cid": cid,
+				"pos": sp if sp.x >= 0.0 else fallback_pos,
+				"text": lbl,
+				"col": oc,
+				"age": 0.0,
+				"dur": 0.85,
+			})
+			return
 
 
 func _pick_bubble(pos: Vector2) -> int:
@@ -396,30 +452,36 @@ func _draw() -> void:
 	var f_lbl: Font = ThemeFactory.font_caps()
 	if map_view.sim_data.era_id == "modern":
 		_draw_orbits()
-	# In-flight infections as great-circle arcs
+	# In-flight infections as great-circle arcs (split across horizon segments so arcs never cut across the globe)
 	if st != null and not cinematic:
+		var cam_dir: Vector3 = _cam.position.normalized()
+		var horizon_dot: float = 1.0 / _dist - 0.05
 		for arr in st.arrivals:
 			var fd: Dictionary = map_view.sim_data.region_by_id.get(arr["from_id"], {})
 			var td: Dictionary = map_view.sim_data.region_by_id.get(arr["to_id"], {})
 			if fd.is_empty() or td.is_empty():
 				continue
-			var a: Vector3 = uv_to_local(Vector2(float(fd["uv_center"][0]), float(fd["uv_center"][1])))
-			var b: Vector3 = uv_to_local(Vector2(float(td["uv_center"][0]), float(td["uv_center"][1])))
+			var mode_s: String = str(arr["mode"])
+			var a_uv: Vector2 = map_view._airport_uv(fd) if mode_s == "air" else Vector2(float(fd["uv_center"][0]), float(fd["uv_center"][1]))
+			var b_uv: Vector2 = map_view._airport_uv(td) if mode_s == "air" else Vector2(float(td["uv_center"][0]), float(td["uv_center"][1]))
+			var a: Vector3 = uv_to_local(a_uv)
+			var b: Vector3 = uv_to_local(b_uv)
 			var prog: float = clampf((float(st.tick) + map_view.tick_frac - float(arr["depart_tick"])) / maxf(1.0, float(arr["arrive_tick"]) - float(arr["depart_tick"])), 0.0, 1.0)
-			var col: Color = ThemeFactory.COL_CRIMSON_HOT if str(arr["mode"]) != "spore" else ThemeFactory.COL_EMERALD
+			var col: Color = ThemeFactory.COL_CRIMSON_HOT if mode_s != "spore" else ThemeFactory.COL_EMERALD
 			# Ships hug the water: follow the shipping lane on the surface instead of an arc over land
 			var lane: Dictionary = {}
-			if str(arr["mode"]) == "sea":
+			if mode_s == "sea":
 				lane = map_view._lane(str(arr["from_id"]), str(arr["to_id"]))
 				if lane.is_empty():
 					continue
-			var pts := PackedVector2Array()
-			var cols := PackedColorArray()
+			var seg_pts := PackedVector2Array()
+			var seg_cols := PackedColorArray()
+			var head_pos := Vector2.ZERO
+			var head_vis: bool = false
 			var steps: int = 40 if not lane.is_empty() else 16
 			for k in range(steps + 1):
-				var f: float = float(k) / float(steps)
-				if f > prog:
-					break
+				var f: float = minf(float(k) / float(steps), prog)
+				var is_last: bool = (f >= prog - 0.0001) or (k == steps)
 				var p: Vector3
 				if lane.is_empty():
 					p = a.slerp(b, f) * (1.0 + 0.06 * sin(f * PI))
@@ -427,51 +489,82 @@ func _draw() -> void:
 					var luv: Vector2 = map_view._lane_at(lane, f)[0]
 					p = uv_to_local(Vector2(fposmod(luv.x, 1.0), luv.y)) * 1.004
 				var wp: Vector3 = _basis() * p
-				if wp.dot(_cam.position.normalized()) < 1.0 / _dist - 0.05:
-					continue
-				pts.append(_cam.unproject_position(wp) + _off)
-				cols.append(Color(col.r, col.g, col.b, 0.25 + 0.7 * f / maxf(prog, 0.01)))
-			if pts.size() >= 2:
-				draw_polyline_colors(pts, cols, 2.0, true)
-				draw_circle(pts[pts.size() - 1], 3.5, col)
-	# Labels for major countries on the visible side (skip any that would overlap one already placed)
+				var vis: bool = wp.dot(cam_dir) >= horizon_dot
+				if vis:
+					var sp_pt: Vector2 = _cam.unproject_position(wp) + _off
+					seg_pts.append(sp_pt)
+					seg_cols.append(Color(col.r, col.g, col.b, 0.25 + 0.7 * f / maxf(prog, 0.01)))
+					if is_last:
+						head_pos = sp_pt
+						head_vis = true
+				if (not vis or is_last) and seg_pts.size() >= 2:
+					draw_polyline_colors(seg_pts, seg_cols, 2.0, true)
+				if not vis:
+					seg_pts = PackedVector2Array()
+					seg_cols = PackedColorArray()
+				if is_last:
+					break
+			if head_vis:
+				draw_circle(head_pos, 3.5, col)
+	# Labels in priority order: selected country first, then Tier 1, then Tier 2 when zoomed in
 	var placed: Array[Rect2] = []
-	for r_def in (map_view.sim_data.regions if show_labels else []):
-		if int(r_def["label_tier"]) != 1 and str(r_def["id"]) != map_view.selected_region_id:
-			continue
-		var sp: Vector2 = uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
-		if sp.x < 0.0:
-			continue
-		var txt: String = str(r_def["name"]).to_upper()
-		var fs: int = 11 if str(r_def["id"]) == map_view.selected_region_id else 9
-		var w: float = f_lbl.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var box := Rect2(sp + Vector2(-w * 0.5 - 3.0, -8.0), Vector2(w + 6.0, 15.0))
-		if box.position.x < map_view.label_clip_left or box.end.x > size.x - map_view.label_clip_right:
-			continue   # under an overlay (menu column, side panel), as on the flat map
-		var hit: bool = false
-		for pr in placed:
-			if pr.intersects(box):
-				hit = true
-				break
-		if hit and str(r_def["id"]) != map_view.selected_region_id:
-			continue
-		placed.append(box)
-		draw_string_outline(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.03, 0.03, 0.035, 0.75))
-		draw_string(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.925, 0.900, 0.855, 0.85))
-	# DNA / Cure bubbles as hex tokens
+	if show_labels:
+		var pass_list: Array[int] = [0, 1]
+		if _dist < 2.2:
+			pass_list.append(2)
+		for pass_t in pass_list:
+			for r_def in map_view.sim_data.regions:
+				var rid: String = str(r_def["id"])
+				var is_sel: bool = (rid == map_view.selected_region_id)
+				var tier: int = int(r_def["label_tier"])
+				if pass_t == 0:
+					if not is_sel: continue
+				else:
+					if is_sel or tier != pass_t: continue
+				var sp: Vector2 = uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
+				if sp.x < 0.0:
+					continue
+				var txt: String = str(r_def["name"]).to_upper()
+				var fs: int = 11 if is_sel else (9 if tier == 1 else 8)
+				var w: float = f_lbl.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				var box := Rect2(sp + Vector2(-w * 0.5 - 3.0, -8.0), Vector2(w + 6.0, 15.0))
+				if box.position.x < map_view.label_clip_left or box.end.x > size.x - map_view.label_clip_right:
+					continue   # under an overlay (menu column, side panel), as on the flat map
+				var hit: bool = false
+				for pr in placed:
+					if pr.intersects(box):
+						hit = true
+						break
+				if hit and not is_sel:
+					continue
+				placed.append(box)
+				draw_string_outline(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.03, 0.03, 0.035, 0.75))
+				draw_string(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ThemeFactory.COL_BONE if is_sel else Color(0.925, 0.900, 0.855, 0.85 if tier == 1 else 0.70))
+	# DNA / Cure bubbles as hex tokens (plus edge compass pips for tokens on the far hemisphere)
 	if st != null:
+		var globe_c: Vector2 = size * 0.5 + _off
+		var rad_px: float = (size.y * 0.5) * tan(asin(clampf(1.0 / _dist, 0.0, 1.0))) / tan(deg_to_rad(_cam.fov) * 0.5)
 		for c in st.collectibles:
-			var sp2: Vector2 = uv_to_screen(Vector2(float(c["uv_x"]), float(c["uv_y"])))
-			if sp2.x < 0.0:
-				continue
 			var kind: String = str(c["kind"])
-			var oc: Color = ThemeFactory.COL_CRIMSON_HOT
+			var oc: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
 			var lbl: String = "+%d" % int(c["value"])
 			if kind == "surge":
-				oc = ThemeFactory.COL_AMBER
+				oc = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.20))
 			elif kind == "disruptor":
-				oc = ThemeFactory.COL_CYAN
+				oc = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0))
 				lbl = "CURE"
+			var cuv := Vector2(float(c["uv_x"]), float(c["uv_y"]))
+			var sp2: Vector2 = uv_to_screen(cuv)
+			if sp2.x < 0.0:
+				var wp_c: Vector3 = _basis() * uv_to_local(cuv)
+				var d2 := Vector2(wp_c.x, -wp_c.y)
+				d2 = d2.normalized() if d2.length_squared() > 0.0001 else Vector2.RIGHT
+				var pip: Vector2 = globe_c + d2 * (rad_px + 10.0)
+				var side := Vector2(-d2.y, d2.x)
+				var tri := PackedVector2Array([pip + d2 * 6.0, pip - d2 * 4.0 + side * 4.5, pip - d2 * 4.0 - side * 4.5])
+				draw_colored_polygon(tri, Color(oc.r, oc.g, oc.b, 0.88))
+				continue
+			var life_left: float = float(int(c["expire_tick"]) - st.tick) / maxf(1.0, float(int(c["expire_tick"]) - int(c["spawn_tick"])))
 			var hex_o := PackedVector2Array()
 			var hex_i := PackedVector2Array()
 			for i in range(6):
@@ -481,7 +574,24 @@ func _draw() -> void:
 			draw_circle(sp2, 22.0 + 3.0 * sin(_time * 4.0), Color(oc.r, oc.g, oc.b, 0.14))
 			draw_colored_polygon(hex_o, oc)
 			draw_colored_polygon(hex_i, Color(0.05, 0.05, 0.055, 0.96))
+			draw_arc(sp2, 20.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(life_left, 0.0, 1.0), 32, Color(oc.r, oc.g, oc.b, 0.85), 2.0, true)
 			draw_string(f_lbl, sp2 + Vector2(-24, 5), lbl, HORIZONTAL_ALIGNMENT_CENTER, 48, 12 if kind == "disruptor" else 14, oc.lightened(0.35))
+	# Pop feedback on token click/sweep
+	var f_pop: Font = ThemeFactory.font_display_bold()
+	for fx in _fx_pops:
+		var p_fx: float = clampf(float(fx["age"]) / maxf(0.01, float(fx["dur"])), 0.0, 1.0)
+		var col_fx: Color = fx["col"]
+		var ease_fx: float = 1.0 - pow(1.0 - p_fx, 3.0)
+		var center_fx: Vector2 = fx["pos"]
+		draw_arc(center_fx, lerpf(12.0, 38.0, ease_fx), 0.0, TAU, 28, Color(col_fx.r, col_fx.g, col_fx.b, (1.0 - p_fx) * 0.8), 2.0, true)
+		var pop_pos: Vector2 = center_fx + Vector2(0.0, -18.0 - 34.0 * ease_fx)
+		var a_fx: float = 1.0 - smoothstep(0.45, 1.0, p_fx)
+		var fcol := Color(col_fx.r, col_fx.g, col_fx.b, a_fx).lightened(0.15)
+		var t_fx: String = str(fx["text"])
+		var tw_fx: float = f_pop.get_string_size(t_fx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		var tp_fx: Vector2 = pop_pos + Vector2(-tw_fx * 0.5, 0.0)
+		draw_string_outline(f_pop, tp_fx, t_fx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Color(0.03, 0.02, 0.02, a_fx * 0.85))
+		draw_string(f_pop, tp_fx, t_fx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, fcol)
 
 
 ## Modern day: two faint satellite orbits around the globe, each with one satellite moving slowly along it.

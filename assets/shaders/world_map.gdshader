@@ -883,7 +883,7 @@ void fragment() {
 		}
 		// Towns the Cure has relit: warm (cool white in Colourblind Colours, well clear of the infection's red),
 		// a touch brighter than before, with the sweep's cyan on them for a moment as they come back
-		vec3 restored = mix(mix(light_tint * light_gain, warm, 0.55), vec3(0.84, 0.95, 1.0), high_contrast);
+		vec3 restored = mix(mix(light_tint, warm, 0.55) * light_gain, vec3(0.84, 0.95, 1.0), high_contrast);
 		vec3 surge = mix(vec3(1.0, 0.70, 0.36), vec3(0.92, 0.98, 1.0), high_contrast);
 		vec3 rest_c = mix(mix(restored * 0.92, surge * 1.6, relit_glow), cyan * 1.15, relit_cool * 0.75);
 		// healthy and Cure-relit towns (soft-knee bloom below) / infected towns (full bloom)

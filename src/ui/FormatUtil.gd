@@ -24,9 +24,9 @@ static func format_exact_short(val: float) -> String:
 	var n: float = maxf(0.0, val)
 	if n < 10_000.0:
 		return format_commas(n)
-	if n >= 1_000_000_000.0:
+	if n >= 999_500_000.0:
 		return "%.2fB" % (n / 1_000_000_000.0)
-	if n >= 1_000_000.0:
+	if n >= 999_500.0:
 		var m: float = n / 1_000_000.0
 		return ("%.0fM" % m) if m >= 100.0 else (("%.1fM" % m) if m >= 10.0 else "%.2fM" % m)
 	var k: float = n / 1_000.0
@@ -40,22 +40,23 @@ static func format_pop(val: float) -> String:
 ## US$ amounts: $29.3T, $812B, $14.5B, $640M.
 static func format_money(usd: float) -> String:
 	var n: float = maxf(0.0, usd)
-	if n >= 1.0e12:
+	if n >= 999_500_000_000.0:
 		return "$%.2fT" % (n / 1.0e12) if n < 1.0e13 else "$%.1fT" % (n / 1.0e12)
-	if n >= 1.0e9:
+	if n >= 999_500_000.0:
 		var b: float = n / 1.0e9
 		return ("$%.0fB" % b) if b >= 100.0 else (("$%.1fB" % b) if b >= 10.0 else "$%.2fB" % b)
-	if n >= 1.0e6:
+	if n >= 999_500.0:
 		return "$%.0fM" % (n / 1.0e6)
 	return "$%.0fK" % (n / 1.0e3)
 
 
-## Signed change like "−12%" / "+3%" / "0%" (uses a real minus sign).
+## Signed change like "−12%" / "+3%" / "0%" (uses ASCII hyphen in 1919 serif where U+2212 renders extra wide).
 static func format_change(ratio_now: float) -> String:
 	var d: float = (ratio_now - 1.0) * 100.0
 	if absf(d) < 0.5:
 		return "0%"
-	return ("+%d%%" % int(round(d))) if d > 0.0 else ("−%d%%" % int(round(-d)))
+	var minus_s: String = "-" if EraStyle.is_1919() else "−"
+	return ("+%d%%" % int(round(d))) if d > 0.0 else ("%s%d%%" % [minus_s, int(round(-d))])
 
 
 static func format_pct(ratio: float) -> String:
@@ -65,7 +66,7 @@ static func format_pct(ratio: float) -> String:
 		return "0%"
 	if pct < 0.1:
 		return "<0.1%"
-	if pct < 10.0:
+	if pct < 9.95:
 		return "%.1f%%" % pct
 	if pct >= 99.5 and pct < 100.0:
 		return "99%"

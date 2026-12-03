@@ -36,6 +36,9 @@ func _ready() -> void:
 	_build_ui()
 	_intro()
 	AudioManager.play_music("menu_ambient")
+	get_viewport().size_changed.connect(func():
+		if _modal_layer != null and _modal_layer.visible:
+			_fit_modal())
 	set_process(true)
 
 
@@ -372,7 +375,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.3.1" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.3.2" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -566,7 +569,16 @@ func _on_continue_pressed() -> void:
 	var res: Dictionary = SaveManager.load_campaign(GameState.AUTOSAVE_PATH)
 	if bool(res.get("ok", false)):
 		GameState.pending_loaded_state = res["sim_state"]
+		GameState.pending_loaded_ui_state = res.get("ui_state", {})
 		GameState.goto_scene("res://src/scenes/GameSession.tscn")
+	else:
+		AudioManager.play_sfx("ui_close")
+		_open_modal("UNABLE TO RESUME", "THE AUTOSAVE COULD NOT BE LOADED")
+		var err_lbl := Label.new()
+		err_lbl.text = str(res.get("error", "The save file appears damaged or from an incompatible version."))
+		err_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		err_lbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
+		_modal_content.add_child(err_lbl)
 
 
 func _on_tutorial_pressed() -> void:
@@ -738,7 +750,7 @@ func _historical_scenarios() -> Array:
 			"tag": "2019  ·  VIRUS  ·  BRUTAL  ·  ORIGIN: DR CONGO",
 			"accent": c20,
 			"history": "The second-largest Ebola outbreak on record, in a war zone in eastern DR Congo. A new vaccine helped end it after about 3,500 cases and 2,300 deaths.",
-			"desc": "Deadly from day one, which makes it easy to spot. Keep Lethality down until it is over the borders, or the world will burn it out before it leaves Africa.",
+			"desc": "A volatile virus in eastern DR Congo. Build lethal symptoms fast once you break out, or keep Lethality down until it crosses borders.",
 			"cfg": {"strain_name": "Zaire-Kivu", "archetype_id": "virus", "difficulty_id": "tactical", "starting_region_id": "cod", "modifier_ids": [], "seed": 20180801, "skip_origin_picker": true, "era": "e2019"},
 		},
 		{
@@ -754,7 +766,7 @@ func _historical_scenarios() -> Array:
 			"tag": "MODERN DAY  ·  VIRUS  ·  NORMAL  ·  ORIGIN: UNITED STATES",
 			"accent": ThemeFactory.COL_CRIMSON,
 			"history": "H5N1 bird flu jumped from wild birds into American dairy cattle and infected some farm workers. It has not yet learned to spread well from person to person. This is the version where it does.",
-			"desc": "Start in the farms with bird and livestock transmission, then make the jump to people before the biggest labs on Earth finish a vaccine.",
+			"desc": "Start on American farms: build bird and livestock transmission, then make the jump to people before the biggest labs on Earth finish a vaccine.",
 			"cfg": {"strain_name": "H5N1", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "usa", "modifier_ids": [], "seed": 20240325, "skip_origin_picker": true},
 		},
 		{
@@ -789,7 +801,10 @@ func _add_scenario_card(parent: Control, p: Dictionary) -> void:
 
 	# The starting country's night-lights portrait, framed in the scenario's colour
 	var rid_p: String = str((p["cfg"] as Dictionary).get("starting_region_id", ""))
-	var port_path: String = "res://assets/art/countries/%s.jpg" % rid_p
+	var is_1919_scen: bool = str((p["cfg"] as Dictionary).get("era", "")) == "e1919"
+	var port_path: String = "res://assets/art/countries/era_1919/%s.jpg" % rid_p
+	if not is_1919_scen or not ResourceLoader.exists(port_path):
+		port_path = "res://assets/art/countries/%s.jpg" % rid_p
 	if ResourceLoader.exists(port_path):
 		var fr := PanelContainer.new()
 		var fs := StyleBoxFlat.new()
@@ -935,10 +950,11 @@ func _show_stats_modal() -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 10)
+	var max_c: int = maxi(156, SimData.get_shared().regions.size())
 	var kpis := [
 		["VICTORIES", str(int(c.get("victories", 0))), ThemeFactory.COL_EMERALD],
 		["HIGHEST SCORE", FormatUtil.format_commas(float(c.get("best_score", 0))), ThemeFactory.COL_AMBER],
-		["MOST COUNTRIES REACHED", "%d / %d" % [mini(int(c.get("max_regions_reached", 0)), SimData.get_shared().regions.size()), SimData.get_shared().regions.size()], ThemeFactory.COL_CRIMSON_HOT],
+		["MOST COUNTRIES REACHED", "%d / %d" % [mini(int(c.get("max_regions_reached", 0)), max_c), max_c], ThemeFactory.COL_CRIMSON_HOT],
 		["CAMPAIGNS PLAYED", str(int(c.get("campaigns_completed", 0))), ThemeFactory.COL_TEXT],
 		["DNA COLLECTED", FormatUtil.format_commas(float(c.get("total_mp_collected", 0))), ThemeFactory.COL_AMBER],
 		["GENES", "%d / 12" % (c.get("unlocked_modifiers", []) as Array).size(), ThemeFactory.COL_EMERALD],
@@ -1078,7 +1094,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.3.1  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.3.2  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()
@@ -1115,6 +1131,7 @@ func _show_credits_modal() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _modal_layer.visible and event.is_action_pressed("ui_cancel"):
+		AudioManager.play_sfx("ui_close")
 		_modal_layer.visible = false
 		get_viewport().set_input_as_handled()
 

@@ -2385,7 +2385,6 @@
         "prk",
         "rus",
         "tjk",
-        "twn",
         "vnm"
       ],
       "sea_links": [
@@ -4361,9 +4360,7 @@
           0.375
         ]
       ],
-      "land_links": [
-        "png"
-      ],
+      "land_links": [],
       "sea_links": [
         "aus",
         "nzl",
@@ -4667,7 +4664,7 @@
       "response_capacity": 0.769,
       "synthetic_pop": 3813000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.62121,
@@ -6633,9 +6630,7 @@
           0.375
         ]
       ],
-      "land_links": [
-        "rus"
-      ],
+      "land_links": [],
       "sea_links": [
         "aus",
         "kor",
@@ -6757,7 +6752,7 @@
       "response_capacity": 0.551,
       "synthetic_pop": 56433000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.60426,
@@ -9969,8 +9964,7 @@
         ]
       ],
       "land_links": [
-        "idn",
-        "pac"
+        "idn"
       ],
       "sea_links": [
         "aus",
@@ -10160,9 +10154,7 @@
           0.375
         ]
       ],
-      "land_links": [
-        "ven"
-      ],
+      "land_links": [],
       "sea_links": [
         "dom",
         "hti",
@@ -10596,7 +10588,6 @@
         "est",
         "fin",
         "geo",
-        "jpn",
         "kaz",
         "ltu",
         "lva",
@@ -12687,9 +12678,7 @@
           0.375
         ]
       ],
-      "land_links": [
-        "chn"
-      ],
+      "land_links": [],
       "sea_links": [
         "jpn",
         "kor",
@@ -13307,8 +13296,7 @@
       "land_links": [
         "bra",
         "col",
-        "guy",
-        "cbn"
+        "guy"
       ],
       "sea_links": [
         "col",

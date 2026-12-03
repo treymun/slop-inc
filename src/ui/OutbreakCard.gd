@@ -284,12 +284,19 @@ func _draw() -> void:
 		draw_string(f_body, Vector2(x0, y + 18), "None this time.", HORIZONTAL_ALIGNMENT_LEFT, cw, 17, muted)
 	var shown: int = 0
 	for ft in feats:
-		if shown >= 4 or y > 750.0:
+		if shown >= 4 or y > 745.0:
 			break
 		var t_s: String = str(ft.get("title", "")).to_upper()
+		var d_s: String = str(ft.get("desc", ""))
+		var dfs: int = _fit(d_s, f_body, cw * 1.9, 16, 12)
+		var wrapped: bool = f_body.get_string_size(d_s, HORIZONTAL_ALIGNMENT_LEFT, -1, dfs).x > cw
 		draw_string(f_big, Vector2(x0, y + 20), t_s, HORIZONTAL_ALIGNMENT_LEFT, cw, 20, ThemeFactory.COL_AMBER)
-		draw_string(f_body, Vector2(x0, y + 42), str(ft.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT, cw, 16, muted)
-		y += 52.0
+		if wrapped:
+			draw_multiline_string(f_body, Vector2(x0, y + 38), d_s, HORIZONTAL_ALIGNMENT_LEFT, cw, dfs, 2, muted)
+			y += 60.0
+		else:
+			draw_string(f_body, Vector2(x0, y + 42), d_s, HORIZONTAL_ALIGNMENT_LEFT, cw, dfs, muted)
+			y += 50.0
 		shown += 1
 	if feats.size() > shown:
 		draw_string(f_caps, Vector2(x0, y + 14), "+%d MORE" % (feats.size() - shown), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, muted)

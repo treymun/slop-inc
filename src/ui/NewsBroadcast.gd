@@ -127,6 +127,7 @@ func _ready() -> void:
 		_film.material = fm
 		add_child(_film)
 
+	resized.connect(_on_resized)
 	_make_noise()
 	_papers_end = REPLAY_END + PAPER_DUR * float(_papers.size())
 	_tape_end = _papers_end + (TAPE_DUR if _tape_id != "" else 0.0)
@@ -303,12 +304,39 @@ func _sfx_once(key: String, sfx: String) -> void:
 
 # ------------------------------------------------------------------------------------------- timeline
 
+func _layout_tape() -> void:
+	if _tape == null:
+		return
+	var top_guard: float = 96.0
+	var bot_guard: float = size.y - 186.0
+	var avail_h: float = maxf(160.0, bot_guard - top_guard)
+	var w: float = minf(560.0, size.x * 0.40)
+	var h: float = TapeMonitor.height_for(w)
+	if h > avail_h and h > 1.0:
+		w = maxf(220.0, w * (avail_h / h))
+		h = TapeMonitor.height_for(w)
+	var y: float = clampf(size.y * 0.47 - h * 0.5, top_guard, maxf(top_guard, bot_guard - h))
+	_tape.size = Vector2(w, h)
+	_tape.position = Vector2((size.x - w) * 0.5, y)
+
+
+func _on_resized() -> void:
+	if _tape != null and _tape_started and not _tape_hidden:
+		_layout_tape()
+
+
 func _process(delta: float) -> void:
 	if _ended:
 		return
 	_t += delta
 	if _film != null:
-		(_film.material as ShaderMaterial).set_shader_parameter("time_sec", _t)
+		var fm: ShaderMaterial = _film.material as ShaderMaterial
+		fm.set_shader_parameter("time_sec", _t)
+		if _skipping:
+			fm.set_shader_parameter("amount", 1.0 - clampf(_skip_t / 0.35, 0.0, 1.0))
+		elif _t >= _tape_end:
+			var u_f: float = clampf((_t - _tape_end) / SIGN_DUR, 0.0, 1.0)
+			fm.set_shader_parameter("amount", 1.0 - smoothstep(0.72, 0.96, u_f))
 	if _skipping:
 		_skip_t += delta
 		if _skip_t >= 0.35:
@@ -341,12 +369,11 @@ func _process(delta: float) -> void:
 	if _tape != null:
 		if not _tape_started and _t >= _papers_end + 0.3:
 			_tape_started = true
-			var w: float = minf(560.0, size.x * 0.40)
-			var h: float = TapeMonitor.height_for(w)
-			_tape.size = Vector2(w, h)
-			_tape.position = Vector2((size.x - w) * 0.5, size.y * 0.47 - h * 0.5)
+			_layout_tape()
 			_tape.stamp = st.get_date_string(sd.balance) if (st != null and sd != null) else ""   # the ending tape is dated the last day
 			_tape.show_tape(_tape_id, _tape_title)
+			if _old and _tape._film != null:
+				_tape._film.visible = false
 		if _tape_started and not _tape_hidden and _t >= _tape_end - 0.4:
 			_tape_hidden = true
 			_tape.hide_tape()
@@ -362,6 +389,9 @@ func _end() -> void:
 	if _ended:
 		return
 	_ended = true
+	if _film != null:
+		(_film.material as ShaderMaterial).set_shader_parameter("amount", 0.0)
+		_film.visible = false
 	if _tape != null:
 		_tape.hide_tape(true)
 	AudioManager.duck_music(false)
@@ -422,7 +452,7 @@ func _paint() -> void:
 			if _old:
 				cap = "THE LAST FILM EVER SHOT" if st.status == "victory" else "FILM FROM THE FRONT"
 			else:
-				cap = "THE TAPE NOBODY WATCHED" if st.status == "victory" else "ARCHIVE TAPE  ·  IT HAPPENED BEFORE"
+				cap = "THE TAPE NOBODY WATCHED" if st.status == "victory" else ("BREAKING TAPE  ·  THE CURE ARRIVES" if st.status == "defeat_countermeasure" else "ARCHIVE TAPE  ·  IT HAPPENED BEFORE")
 			var ca: float = smoothstep(_papers_end + 0.6, _papers_end + 1.2, t)
 			var f_caps: Font = ThemeFactory.font_caps()
 			var cw: float = f_caps.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
@@ -500,9 +530,12 @@ func _paint_chrome(ci: Control, sz: Vector2, t: float) -> void:
 	var y0: float = sz.y - 176.0 + slide
 	var tag: String = "NEWSREEL" if _old else ("BREAKING" if _stream else "SPECIAL REPORT")
 	var tag_w: float = f_caps.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 30.0
+	var max_bar_w: float = maxf(180.0, sz.x - 52.0 - tag_w)
 	var hs: int = 38
+	while hs > 22 and f_big.get_string_size(_head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x + 48.0 > max_bar_w:
+		hs -= 2
 	var hw: float = f_big.get_string_size(_head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
-	var bar_w: float = minf(sz.x - 52.0 - tag_w, hw + 48.0)
+	var bar_w: float = minf(max_bar_w, hw + 48.0)
 	ci.draw_rect(Rect2(26, y0, tag_w, 56), Color(RED, a))
 	ci.draw_string(f_caps, Vector2(41, y0 + 34), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, a))
 	ci.draw_rect(Rect2(26 + tag_w, y0, bar_w * smoothstep(INTRO_END, INTRO_END + 0.6, t), 56), Color(0.96, 0.95, 0.92, a))

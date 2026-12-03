@@ -49,11 +49,13 @@ func _reduced() -> bool:
 func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _reduced():
+		return
 	_t += dt
 	var busy: bool = false
 	match mode:
 		"e1919":
-			busy = _t < float(_text.length()) / TYPE_CPS + 1.6   # the cursor blinks a moment after the last letter
+			busy = _t < float(_text.length()) / TYPE_CPS + 1.6 or _w(_text) > (size.x - 26.0)
 		"e2019":
 			busy = _t < 0.6 or _overflow() > 0.0
 		_:
@@ -117,7 +119,21 @@ func _draw_tape() -> void:
 	var typed: String = _text.left(n)
 	var tw: float = _w(typed)
 	var room: float = size.x - 26.0
+	var total_w: float = _w(_text)
+	var over_tape: float = maxf(0.0, total_w - room)
 	var feed: float = maxf(0.0, tw - room)   # the tape feeds left once the telegram is longer than the slot
+	if _reduced():
+		n = _text.length()
+		typed = _text if over_tape <= 0.0 else _fit(_text, room)
+		tw = _w(typed)
+		feed = 0.0
+	elif n >= _text.length() and over_tape > 0.0:
+		var post_t: float = _t - float(_text.length()) / TYPE_CPS
+		if post_t > 1.4:
+			var travel: float = over_tape / CRAWL_PX
+			var cyc: float = CRAWL_HOLD * 2.0 + travel
+			var u: float = fmod(post_t - 1.4, cyc)
+			feed = 0.0 if u < CRAWL_HOLD else (over_tape if u > CRAWL_HOLD + travel else (u - CRAWL_HOLD) * CRAWL_PX)
 	var y0: float = size.y * 0.5 - 10.0
 	var strip_r: float = minf(size.x - 2.0, tw - feed + 22.0)
 	# the paper strip, with a torn right end and a hairline shadow
@@ -152,7 +168,7 @@ func _draw_chyron() -> void:
 	var wipe: float = clampf(_t / 0.42, 0.0, 1.0)
 	wipe = 1.0 - pow(1.0 - wipe, 3.0)
 	var over: float = _overflow()
-	if over > 0.0 and wipe >= 1.0:
+	if not _reduced() and over > 0.0 and wipe >= 1.0:
 		# hold, crawl to the end, hold, fade, and start again
 		var travel: float = over / CRAWL_PX
 		var cyc: float = CRAWL_HOLD * 2.0 + travel

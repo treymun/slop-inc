@@ -56,6 +56,7 @@ var career: Dictionary = {
 # Transient handoff for scene transitions
 var pending_campaign_config: Dictionary = {}
 var pending_loaded_state: SimState = null
+var pending_loaded_ui_state: Dictionary = {}
 var suppress_era_intro: bool = false   # probes and screenshot runs skip the era title card
 var last_completed_state: SimState = null
 var newly_unlocked_modifiers: Array[String] = []
@@ -165,11 +166,12 @@ func apply_settings() -> void:
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
 		var scr_sz: Vector2i = DisplayServer.screen_get_size()
 		DisplayServer.window_set_size(scr_sz)
-		DisplayServer.window_set_position(Vector2i.ZERO)
+		DisplayServer.window_set_position(DisplayServer.screen_get_position())
 	else:
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+		apply_window_resolution(str(settings.get("resolution", "1600x900")))
 
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) else DisplayServer.VSYNC_DISABLED)
 
@@ -324,7 +326,7 @@ func apply_window_resolution(res_str: String) -> void:
 		var scr: Vector2i = DisplayServer.screen_get_size()
 		var target := Vector2i(mini(w, scr.x), mini(h, scr.y))
 		DisplayServer.window_set_size(target)
-		DisplayServer.window_set_position((scr - target) / 2)
+		DisplayServer.window_set_position(DisplayServer.screen_get_position() + (scr - target) / 2)
 
 
 func has_continue_save() -> bool:

@@ -107,7 +107,7 @@ func _new_region_state(r_def: Dictionary) -> Dictionary:
 		"response_level": 0.0,
 		"air_open": bool(r_def["has_air_hub"]),
 		"sea_open": bool(r_def["has_sea_hub"]),
-		"land_open": not bool(r_def["is_island"]),
+		"land_open": not (r_def["land_links"] as Array).is_empty(),
 		"research_output": 0.0,
 		"collapsed_announced": false,
 		"recovered_announced": false,
@@ -261,7 +261,7 @@ func recompute_stats() -> void:
 		if base_tiers > 0:
 			s["dispersal"] += float(base_tiers) * 2.2 * amp
 			s["resilience"] += float(base_tiers) * 2.5 * amp
-			s["salience"] = maxf(0.0, float(s["salience"]) - float(base_tiers) * 1.1 * amp)
+			s["salience"] = float(s["salience"]) - float(base_tiers) * 1.1 * amp
 
 	# Authentic Plague Inc Symptom Combo Synergies!
 	for cdef in SYMPTOM_COMBOS:
@@ -330,6 +330,8 @@ func get_devolve_delta(node_id: String) -> int:
 	if state.archetype_id == "virus":
 		return -int(state.stats.get("devolve_flat_cost", 3))
 	var rec: Dictionary = state.owned_upgrades[node_id]
+	if str(rec.get("origin", "")) == "mutated":
+		return 2
 	var paid: int = int(rec.get("cost_paid", 6))
 	if paid <= 0:
 		paid = int(data.upgrade_by_id.get(node_id, {}).get("cost", 6))
@@ -390,6 +392,22 @@ func can_devolve(node_id: String) -> Dictionary:
 	var eff: Dictionary = node.get("effects", {})
 	if eff.has("instant_research_rollback") or eff.has("instant_spore_targets"):
 		return {"ok": false, "reason": "Can't be removed"}
+	# Cannot remove a prerequisite while a dependent trait relies on it
+	for other_id in state.owned_upgrades.keys():
+		if str(other_id) == node_id:
+			continue
+		var onode: Dictionary = data.upgrade_by_id.get(other_id, {})
+		var prereqs: Array = onode.get("prereqs", [])
+		if not prereqs.has(node_id):
+			continue
+		if bool(onode.get("require_all_prereqs", false)):
+			return {"ok": false, "reason": "Required by %s" % str(onode.get("name", other_id))}
+		var alt_count: int = 0
+		for p in prereqs:
+			if str(p) != node_id and state.owned_upgrades.has(str(p)):
+				alt_count += 1
+		if alt_count == 0:
+			return {"ok": false, "reason": "Required by %s" % str(onode.get("name", other_id))}
 	var delta: int = get_devolve_delta(node_id)
 	if delta < 0 and state.mp < abs(delta):
 		return {"ok": false, "reason": "Need %d DNA to remove" % abs(delta), "delta": delta}
@@ -427,6 +445,7 @@ func preview_node_stats(node_id: String, removing: bool = false) -> Dictionary:
 
 
 func evolve(node_id: String) -> bool:
+	last_events.clear()
 	var chk: Dictionary = can_evolve(node_id)
 	if not bool(chk.get("ok", false)):
 		return false
@@ -456,8 +475,10 @@ func evolve(node_id: String) -> bool:
 
 	_emit({"type": "evolved", "node_id": node_id, "cost": cost, "name": node["name"]})
 	_check_symptom_combo_unlocks()
-	# Late symptoms change the target the Cure was built against
-	if str(node.get("category", "")) == "symptoms" and state.research_progress >= 50.0 and not state.research_deployed:
+	# Late symptoms change the target the Cure was built against (at most once per symptom)
+	var rb_key: String = "sym_rb_" + node_id
+	if str(node.get("category", "")) == "symptoms" and state.research_progress >= 50.0 and not state.research_deployed and not state.milestones_triggered.has(rb_key):
+		state.milestones_triggered[rb_key] = true
 		_rollback_cure(0.8)
 	state.rng_state = rng.get_state()
 	return true
@@ -480,6 +501,7 @@ func _check_symptom_combo_unlocks() -> void:
 
 
 func devolve(node_id: String) -> bool:
+	last_events.clear()
 	var chk: Dictionary = can_devolve(node_id)
 	if not bool(chk.get("ok", false)):
 		return false
@@ -511,6 +533,7 @@ func can_use_active_ability() -> Dictionary:
 
 
 func use_active_ability() -> bool:
+	last_events.clear()
 	var chk: Dictionary = can_use_active_ability()
 	if not bool(chk.get("ok", false)):
 		return false
@@ -563,6 +586,7 @@ func use_active_ability() -> bool:
 
 
 func collect_bubble(collectible_id: int) -> Dictionary:
+	last_events.clear()
 	for i in range(state.collectibles.size()):
 		var c: Dictionary = state.collectibles[i]
 		if int(c["id"]) == collectible_id:
@@ -573,6 +597,7 @@ func collect_bubble(collectible_id: int) -> Dictionary:
 
 func collect_all_bubbles() -> Dictionary:
 	## Accessibility option: collects every bubble at once for HALF the DNA (clicking is the core loop).
+	last_events.clear()
 	if state.collectibles.is_empty():
 		return {"count": 0, "mp": 0, "disrupted": 0.0}
 	var total_mp: int = 0
@@ -610,7 +635,7 @@ func _grant_collectible_reward(c: Dictionary, log_single: bool = true, reward_mu
 			state.research_disruptions += 1
 	if log_single:
 		state.action_log.append({"tick": state.tick, "action": "collect", "id": int(c["id"]), "mp": gained_mp})
-		_emit({"type": "collected", "id": int(c["id"]), "kind": c["kind"], "mp": gained_mp, "disrupted": disrupted, "uv_x": c["uv_x"], "uv_y": c["uv_y"]})
+	_emit({"type": "collected", "id": int(c["id"]), "kind": c["kind"], "mp": gained_mp, "disrupted": disrupted, "uv_x": c["uv_x"], "uv_y": c["uv_y"]})
 	return {"mp": gained_mp, "disrupted": disrupted}
 
 
@@ -736,8 +761,7 @@ func _trigger_spontaneous_mutation() -> void:
 func _step_arrivals() -> void:
 	# Once Cure 100% has deployed globally for 3 days, cancel stray non-spore planes so cleared countries stay cured!
 	if state.research_deployed and state.cure_deploy_ticks >= 18:
-		state.arrivals.clear()
-		return
+		state.arrivals = state.arrivals.filter(func(a): return str(a.get("mode", "")) == "spore")
 	var remaining: Array = []
 	for arr in state.arrivals:
 		if state.tick >= int(arr["arrive_tick"]):
@@ -887,6 +911,8 @@ func _step_regions() -> void:
 	var crowd_rid: String = str(state.active_world_event.get("region_id", ""))
 
 	var record_hist: bool = (state.tick % 24 == 0)
+	var global_dead_r: float = state.global_collapsed / maxf(1.0, state.total_pop)
+	var global_act_r: float = state.global_active / maxf(1.0, state.total_pop)
 
 	for r_def in data.regions:
 		var rid: String = str(r_def["id"])
@@ -896,17 +922,21 @@ func _step_regions() -> void:
 		var unexposed: float = float(rs["unexposed"])
 		var collapsed: float = float(rs["collapsed"])
 		var recovered: float = float(rs["recovered"])
+		var infra: float = float(r_def["infrastructure"])
+		var comply: float = _compliance_now(rid, r_def)
+		var has_land: bool = not (r_def["land_links"] as Array).is_empty()
 
 		if active <= 0.001:
 			# Survivors in a collapsed country keep catching it from carriers among the dead
 			# Carriers among the dead find the last survivors; much faster once the world is mostly dead
 			var endgame: bool = state.global_collapsed > state.total_pop * 0.9
 			if not state.research_deployed and _is_dormant_eligible(rs) and rng.chance(0.30 if endgame else 0.04):
-				if unexposed >= 1.0:
-					rs["unexposed"] = unexposed - 1.0
-				else:
-					rs["recovered"] = maxf(0.0, recovered - 1.0)
-				rs["active"] = 1.0
+				var take_u: float = minf(unexposed, 1.0)
+				var take_r: float = 1.0 - take_u
+				rs["unexposed"] = maxf(0.0, unexposed - take_u)
+				rs["recovered"] = maxf(0.0, recovered - take_r)
+				rs["active"] = active + 1.0
+				active = float(rs["active"])
 				# The carrier turns up at the edge, among people who can still catch it
 				var pk_d: Array = rs.get("pockets", [])
 				if pk_d.is_empty():
@@ -914,169 +944,168 @@ func _step_regions() -> void:
 					_sync_front(rs)
 				else:
 					_bump_pocket(rs, int(pk_d[pk_d.size() - 1][0]), 0.06, false)
-			# Still record history if needed
-			if record_hist:
-				_append_region_hist(rs, 0.0)
-			continue
 
-		# Climate suitability factor (meaningful Plague Inc environmental resistance + dynamic world weather!)
-		var climate: String = str(r_def["climate"])
-		var clim_fit: float = 1.0
-		if climate == "polar":
-			clim_fit = clampf(0.22 + float(state.stats["polar_adapt"]) * 0.88, 0.20, 1.25)
-			if active_ev_id == "polar_vortex":
-				clim_fit *= 1.24 if float(state.stats["polar_adapt"]) >= 0.35 else 0.82
-		elif climate == "arid":
-			clim_fit = clampf(0.28 + float(state.stats["arid_adapt"]) * 0.84, 0.25, 1.25)
-			if active_ev_id == "heatwave":
-				clim_fit *= 1.22 if float(state.stats["arid_adapt"]) >= 0.35 else 0.85
-		elif climate == "tropical":
-			clim_fit = clampf(0.45 + float(state.stats["tropical_adapt"]) * 0.72, 0.38, 1.25)
-			if active_ev_id == "heatwave":
-				clim_fit *= 1.18 if float(state.stats["tropical_adapt"]) >= 0.35 else 0.92
-		elif climate == "maritime":
-			clim_fit = clampf(0.54 + float(state.stats["sea_affinity"]) * 0.35, 0.45, 1.25)
-		elif climate == "temperate" and active_ev_id == "polar_vortex":
-			clim_fit *= 1.12 if float(state.stats["polar_adapt"]) >= 0.35 else 0.94
+		if active > 0.001:
+			# Climate suitability factor (meaningful Plague Inc environmental resistance + dynamic world weather!)
+			var climate: String = str(r_def["climate"])
+			var clim_fit: float = 1.0
+			if climate == "polar":
+				clim_fit = clampf(0.22 + float(state.stats["polar_adapt"]) * 0.88, 0.20, 1.25)
+				if active_ev_id == "polar_vortex":
+					clim_fit *= 1.24 if float(state.stats["polar_adapt"]) >= 0.35 else 0.82
+			elif climate == "arid":
+				clim_fit = clampf(0.28 + float(state.stats["arid_adapt"]) * 0.84, 0.25, 1.25)
+				if active_ev_id == "heatwave":
+					clim_fit *= 1.22 if float(state.stats["arid_adapt"]) >= 0.35 else 0.85
+			elif climate == "tropical":
+				clim_fit = clampf(0.45 + float(state.stats["tropical_adapt"]) * 0.72, 0.38, 1.25)
+				if active_ev_id == "heatwave":
+					clim_fit *= 1.18 if float(state.stats["tropical_adapt"]) >= 0.35 else 0.92
+			elif climate == "maritime":
+				clim_fit = clampf(0.54 + float(state.stats["sea_affinity"]) * 0.35, 0.45, 1.25)
+			elif climate == "temperate" and active_ev_id == "polar_vortex":
+				clim_fit *= 1.12 if float(state.stats["polar_adapt"]) >= 0.35 else 0.94
 
-		# Wealthy medical resistance & urban/rural density bonus
-		var infra: float = float(r_def["infrastructure"])
-		var dens: float = float(r_def["density"])
-		var infra_resist: float = maxf(0.24, 1.0 - maxf(0.0, infra - infra_pierce) * 0.78)
-		var env_bonus: float = 1.0 + dens * urban_b + (1.0 - dens) * rural_b
-		var anarchy_penalty: float = 0.55 if int(rs.get("govt_stage", 0)) >= 7 else 1.0
-		var comply: float = _compliance_now(rid, r_def)
-		var response_damp: float = 1.0 - float(rs["response_level"]) * anarchy_penalty * (0.36 - minf(res, 60.0) * 0.0032) * (0.45 + 0.55 * comply)
+			# Wealthy medical resistance & urban/rural density bonus
+			var dens: float = float(r_def["density"])
+			var infra_resist: float = maxf(0.24, 1.0 - maxf(0.0, infra - infra_pierce) * 0.78)
+			var env_bonus: float = 1.0 + dens * urban_b + (1.0 - dens) * rural_b
+			var anarchy_penalty: float = 0.55 if int(rs.get("govt_stage", 0)) >= 7 else 1.0
+			var response_damp: float = 1.0 - float(rs["response_level"]) * anarchy_penalty * (0.36 - minf(res, 60.0) * 0.0032) * (0.45 + 0.55 * comply)
 
-		# 1. Authentic Plague Inc local transmission curve (Patient Zero = 1 -> organic discrete doubling!)
-		var unexp_ratio: float = unexposed / pop
-		var active_ratio: float = active / pop
-		# v5.8 pacing: longer campaigns; daily counts climb steadily instead of in huge leaps
-		var r_day: float = (0.036 + disp * 0.0037) * clim_fit * infra_resist * env_bonus * maxf(0.32, response_damp) * era_spread
-		r_day *= _season_mult(float(r_def["uv_center"][1]))
-		if crowd_spread != 1.0 and (crowd_rid == "" or crowd_rid == rid):
-			r_day *= crowd_spread
-		var collapsed_now_r: float = collapsed / pop
-		# Society-wide chaos: collapsed nations can no longer enforce Cure programmes or quarantine
-		var chaos: float = clampf(collapsed_now_r * 1.6 + (0.35 if int(rs.get("govt_stage", 0)) >= 7 else 0.0), 0.0, 1.0)
-		if state.research_deployed:
-			# The deployed Cure halts new spread where societies still function; chaos lets it keep burning
-			r_day *= lerpf(0.03, 0.55, chaos)
-		var growth_rate: float = r_day / 6.0
+			# 1. Authentic Plague Inc local transmission curve (Patient Zero = 1 -> organic discrete doubling!)
+			var active_ratio: float = active / pop
+			# v5.8 pacing: longer campaigns; daily counts climb steadily instead of in huge leaps
+			var r_day: float = (0.036 + disp * 0.0037) * clim_fit * infra_resist * env_bonus * maxf(0.32, response_damp) * era_spread
+			r_day *= _season_mult(float(r_def["uv_center"][1]))
+			if crowd_spread != 1.0 and (crowd_rid == "" or crowd_rid == rid):
+				r_day *= crowd_spread
+			var collapsed_now_r: float = collapsed / pop
+			# Society-wide chaos: collapsed nations can no longer enforce Cure programmes or quarantine
+			var chaos: float = clampf(collapsed_now_r * 1.6 + (0.35 if int(rs.get("govt_stage", 0)) >= 7 else 0.0), 0.0, 1.0)
+			if state.research_deployed:
+				# The deployed Cure halts new spread where societies still function; chaos lets it keep burning
+				r_day *= lerpf(0.03, 0.55, chaos)
+			var growth_rate: float = r_day / 6.0
 
-		# Necrotic halo lets collapsed hosts contribute slight transmission
-		var effective_spreaders: float = active + collapsed * burnout_shield * 0.35
-		# District front: only people inside the front can be infected; the front advances as its
-		# interior saturates. Quarantines stall it mid-country, anarchy speeds it up.
-		if (rs.get("pockets", []) as Array).is_empty():
-			rs["pockets"] = [[int(rs.get("entry_district", 0)), maxf(0.012, float(rs.get("front", 0.012)))]]
-			_sync_front(rs)
-		# A society that's mostly dead has no safe districts left
-		if collapsed > pop * 0.9 and float(rs.get("front", 0.0)) < 1.0:
-			for p_e in rs["pockets"]:
-				p_e[1] = 1.0
-			_sync_front(rs)
-		var front: float = float(rs.get("front", 1.0))
-		var reach_frac: float = _union_reach(rid, rs)
-		var s_reach: float = maxf(0.0, unexposed - (1.0 - reach_frac) * pop)
-		# Mixing happens inside the front: the susceptible share is relative to the people the front holds
-		var unexp_eff: float = s_reach / maxf(1.0, reach_frac * pop)
-		if front < 1.0:
-			var sat: float = 1.0 - s_reach / maxf(1.0, reach_frac * pop)
-			var g_stage_now: int = int(rs.get("govt_stage", 0))
-			var q_mult: float = 1.0
-			if g_stage_now >= 7: q_mult = 1.25
-			elif g_stage_now >= 6: q_mult = lerpf(1.0, 0.45, comply)
-			elif g_stage_now >= 3: q_mult = lerpf(1.0, 0.60, comply)
-			if state.research_deployed: q_mult *= 0.2
-			var f_speed: float = (0.019 + disp * 0.0008) * maxf(0.35, clim_fit * infra_resist) * q_mult * era_spread
-			var step_f: float = f_speed / 6.0 * (0.10 + clampf(sat, 0.0, 1.0))
-			for p in rs["pockets"]:
-				p[1] = minf(1.0, float(p[1]) + step_f)
-			_sync_front(rs)
-			front = float(rs["front"])
-			rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), step_f * 6.0, 0.15)
-		else:
-			rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), 0.0, 0.15)
-		# Sub-linear susceptible term: the last healthy pockets still get reached (no herd-immunity stall)
-		var expected_new: float = effective_spreaders * growth_rate * pow(unexp_eff, 0.55)
-		# Gentle household/local cluster contact kick when tiny (<60) so 1 -> 2 -> 4 -> 9 -> 18 ticks naturally!
-		if unexposed > 0.0 and active < 60.0 and not state.research_deployed:
-			expected_new += (0.070 + disp * 0.0040) * maxf(0.35, clim_fit * infra_resist) * unexp_eff
-		var newly_exposed: float = expected_new
-		if expected_new > 0.0 and expected_new < 35.0:
-			var whole_n: float = floor(expected_new)
-			newly_exposed = whole_n + (1.0 if rng.chance(expected_new - whole_n) else 0.0)
-		# Endgame stragglers: once a society is overwhelmed, the last healthy holdouts are reached quickly
-		if not state.research_deployed and front >= 0.98 and active >= 1.0 and unexposed > 0.0 and unexposed < pop * 0.05 and (active + collapsed) > pop * 0.5:
-			newly_exposed = maxf(newly_exposed, maxf(1.0, ceil(unexposed * 0.03)))
-		newly_exposed = minf(unexposed, newly_exposed)
+			# Necrotic halo lets collapsed hosts contribute slight transmission
+			var effective_spreaders: float = active + collapsed * burnout_shield * 0.35
+			# District front: only people inside the front can be infected; the front advances as its
+			# interior saturates. Quarantines stall it mid-country, anarchy speeds it up.
+			if (rs.get("pockets", []) as Array).is_empty():
+				rs["pockets"] = [[int(rs.get("entry_district", 0)), maxf(0.012, float(rs.get("front", 0.012)))]]
+				_sync_front(rs)
+			# A society that's mostly dead has no safe districts left
+			if collapsed > pop * 0.9 and float(rs.get("front", 0.0)) < 1.0:
+				for p_e in rs["pockets"]:
+					p_e[1] = 1.0
+				_sync_front(rs)
+			var front: float = float(rs.get("front", 1.0))
+			var reach_frac: float = _union_reach(rid, rs)
+			var s_reach: float = maxf(0.0, unexposed - (1.0 - reach_frac) * pop)
+			# Mixing happens inside the front: the susceptible share is relative to the people the front holds
+			var unexp_eff: float = s_reach / maxf(1.0, reach_frac * pop)
+			if front < 1.0:
+				var sat: float = 1.0 - s_reach / maxf(1.0, reach_frac * pop)
+				var g_stage_now: int = int(rs.get("govt_stage", 0))
+				var q_mult: float = 1.0
+				if g_stage_now >= 7: q_mult = 1.25
+				elif g_stage_now >= 6: q_mult = lerpf(1.0, 0.45, comply)
+				elif g_stage_now >= 3: q_mult = lerpf(1.0, 0.60, comply)
+				if state.research_deployed: q_mult *= 0.2
+				var f_speed: float = (0.019 + disp * 0.0008) * maxf(0.35, clim_fit * infra_resist) * q_mult * era_spread
+				var step_f: float = f_speed / 6.0 * (0.10 + clampf(sat, 0.0, 1.0))
+				for p in rs["pockets"]:
+					p[1] = minf(1.0, float(p[1]) + step_f)
+				_sync_front(rs)
+				front = float(rs["front"])
+				rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), step_f * 6.0, 0.15)
+			else:
+				rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), 0.0, 0.15)
+			# Sub-linear susceptible term: the last healthy pockets still get reached (no herd-immunity stall)
+			var expected_new: float = effective_spreaders * growth_rate * pow(unexp_eff, 0.55)
+			# Gentle household/local cluster contact kick when tiny (<60) so 1 -> 2 -> 4 -> 9 -> 18 ticks naturally!
+			if unexposed > 0.0 and active < 60.0 and not state.research_deployed:
+				expected_new += (0.070 + disp * 0.0040) * maxf(0.35, clim_fit * infra_resist) * unexp_eff
+			var newly_exposed: float = expected_new
+			if expected_new > 0.0 and expected_new < 35.0:
+				var whole_n: float = floor(expected_new)
+				newly_exposed = whole_n + (1.0 if rng.chance(expected_new - whole_n) else 0.0)
+			# Endgame stragglers: once a society is overwhelmed, the last healthy holdouts are reached quickly
+			if not state.research_deployed and front >= 0.98 and active >= 1.0 and unexposed > 0.0 and unexposed < pop * 0.05 and (active + collapsed) > pop * 0.5:
+				newly_exposed = maxf(newly_exposed, maxf(1.0, ceil(unexposed * 0.03)))
+			newly_exposed = minf(unexposed, newly_exposed)
 
-		# 2. Virulence -> Collapsed transition (calibrated for 360-540 day campaigns + discrete early deaths)
-		# Lethality curve: mild symptoms kill slowly; a fully lethal plague kills a large share of hosts per day,
-		# so total extinction is reachable before the Cure if the world is infected first.
-		var collapse_rate: float = 0.0
-		if vir > 1.2:
-			# v5.8: ~3.6% of the infected die per day at full Lethality (was ~15%), so deaths build over months
-			collapse_rate = (0.036 / 6.0) * pow(minf(vir, 130.0) / 100.0, 1.8) * (0.85 + 0.30 * active_ratio)
-		# Beds and staff die with the population: collapsed countries can't care for anyone
-		var beds: float = maxf(0.0, pop - collapsed) * (0.0015 + 0.006 * infra)
-		var severe: float = active * clampf(0.02 + (sal + vir) * 0.004, 0.02, 0.6)
-		var overflow: float = clampf(severe / maxf(1.0, beds) - 1.0, 0.0, 3.0)
-		rs["overflow"] = overflow
-		collapse_rate *= 1.0 + 0.20 * overflow
-		if vir > 6.0 and collapsed > pop * 0.95:
-			collapse_rate = maxf(collapse_rate, (0.16 / 6.0) * clampf(vir / 30.0, 0.3, 1.0))
-		var expected_dead: float = active * collapse_rate
-		var newly_collapsed: float = expected_dead
-		if expected_dead > 0.0 and expected_dead < 20.0:
-			var whole_d: float = floor(expected_dead)
-			newly_collapsed = whole_d + (1.0 if rng.chance(expected_dead - whole_d) else 0.0)
-		newly_collapsed = minf(active, newly_collapsed)
+			# 2. Virulence -> Collapsed transition (calibrated for 360-540 day campaigns + discrete early deaths)
+			var collapse_rate: float = 0.0
+			if vir > 1.2:
+				collapse_rate = (0.036 / 6.0) * pow(minf(vir, 130.0) / 100.0, 1.8) * (0.85 + 0.30 * active_ratio)
+			var beds: float = maxf(0.0, pop - collapsed) * (0.0015 + 0.006 * infra)
+			var severe: float = active * clampf(0.02 + (sal + vir) * 0.004, 0.02, 0.6)
+			var overflow: float = clampf(severe / maxf(1.0, beds) - 1.0, 0.0, 3.0)
+			rs["overflow"] = overflow
+			collapse_rate *= 1.0 + 0.20 * overflow
+			if vir > 6.0 and collapsed > pop * 0.95:
+				collapse_rate = maxf(collapse_rate, (0.16 / 6.0) * clampf(vir / 30.0, 0.3, 1.0))
+			var expected_dead: float = active * collapse_rate
+			var newly_collapsed: float = expected_dead
+			if expected_dead > 0.0 and expected_dead < 20.0:
+				var whole_d: float = floor(expected_dead)
+				newly_collapsed = whole_d + (1.0 if rng.chance(expected_dead - whole_d) else 0.0)
+			newly_collapsed = minf(active, newly_collapsed)
 
-		# 3. Deployed Cure: delivery is paced by surviving infrastructure. Functioning states are swept in
-		# a few weeks; collapsed / anarchic nations are cured slowly or not at all (late comeback window).
-		var newly_recovered: float = 0.0
-		if state.research_deployed:
-			var cure_ramp: float = clampf(0.30 + float(state.cure_deploy_ticks) / 72.0, 0.30, 1.8)
-			var alive_frac_r: float = clampf(1.0 - collapsed_now_r, 0.0, 1.0)
-			var delivery: float = (0.25 + 0.75 * infra) * pow(alive_frac_r, 1.6) * (1.0 - chaos * 0.85)
-			var recovery_rate: float = (0.030 + 0.030 * infra) * (1.0 - rec_dampen * 0.22) * cure_ramp * delivery
-			var mass_vax_floor: float = pop * (0.0026 + 0.0024 * infra) * cure_ramp * (1.0 - rec_dampen * 0.18) * delivery
-			var raw_rec: float = maxf(active * recovery_rate, mass_vax_floor)
-			newly_recovered = minf(active - newly_collapsed, raw_rec)
+			# 3. Deployed Cure: delivery is paced by surviving infrastructure.
+			var newly_recovered: float = 0.0
+			if state.research_deployed:
+				var loc_mult: float = float(diff.get("local_recovery_mult", 1.0))
+				var cure_ramp: float = clampf(0.30 + float(state.cure_deploy_ticks) / 72.0, 0.30, 1.8)
+				var alive_frac_r: float = clampf(1.0 - collapsed_now_r, 0.0, 1.0)
+				var delivery: float = (0.25 + 0.75 * infra) * pow(alive_frac_r, 1.6) * (1.0 - chaos * 0.85)
+				var recovery_rate: float = (0.030 + 0.030 * infra) * (1.0 - rec_dampen * 0.22) * cure_ramp * delivery * loc_mult
+				var mass_vax_floor: float = pop * (0.0026 + 0.0024 * infra) * cure_ramp * (1.0 - rec_dampen * 0.18) * delivery * loc_mult
+				var raw_rec: float = maxf(active * recovery_rate, mass_vax_floor)
+				newly_recovered = minf(active - newly_collapsed, raw_rec)
 
-		# No natural recovery: until the Cure is out, the infected stay sick until they die
-		unexposed -= newly_exposed
-		active = active + newly_exposed - newly_collapsed - newly_recovered
-		collapsed += newly_collapsed
-		recovered += newly_recovered
-		if not state.research_deployed and recovered > 0.0:
-			# Natural immunity fades; a lethal plague strips it quickly so survivors can't wall off the endgame
-			# A lethal, heavily mutated strain is effectively a new disease to people who caught the mild one
-			var wane_day: float = (1.0 / 150.0) if vir < 6.0 else lerpf(1.0 / 20.0, 1.0 / 2.0, clampf((vir - 6.0) / 40.0, 0.0, 1.0))
-			var wane: float = recovered * wane_day / 6.0
-			if recovered - wane < 1.0:
-				wane = recovered
-			recovered -= wane
-			unexposed += wane
+			# No natural recovery: until the Cure is out, the infected stay sick until they die
+			unexposed -= newly_exposed
+			active = active + newly_exposed - newly_collapsed - newly_recovered
+			collapsed += newly_collapsed
+			recovered += newly_recovered
+			if not state.research_deployed and recovered > 0.0:
+				var wane_day: float = (1.0 / 150.0) if vir < 6.0 else lerpf(1.0 / 20.0, 1.0 / 2.0, clampf((vir - 6.0) / 40.0, 0.0, 1.0))
+				var wane: float = recovered * wane_day / 6.0
+				if recovered - wane < 1.0:
+					wane = recovered
+				recovered -= wane
+				unexposed += wane
 
-		# Snap tiny trailing active counts ONLY under deployed Cure or full burnout (never snap Patient Zero!)
-		if state.research_deployed:
-			var cure_snap: float = maxf(18.0, pop * (0.0022 if state.cure_deploy_ticks >= 90 else 0.0004)) * (1.0 - chaos)
-			if active < cure_snap:
-				recovered += active
+			# Snap tiny trailing active counts ONLY under deployed Cure or full burnout (never snap Patient Zero!)
+			if state.research_deployed:
+				var cure_snap: float = maxf(18.0, pop * (0.0022 if state.cure_deploy_ticks >= 90 else 0.0004)) * (1.0 - chaos)
+				if active < cure_snap:
+					recovered += active
+					active = 0.0
+			elif active < 1.0 and unexposed < 1.0 and vir > 8.0:
+				collapsed += active
 				active = 0.0
-		elif active < 1.0 and unexposed < 1.0 and vir > 8.0:
-			collapsed += active
-			active = 0.0
 
-		if unexposed < 0.5:
-			unexposed = 0.0
-		rs["unexposed"] = maxf(0.0, unexposed)
-		rs["active"] = maxf(0.0, active)
-		rs["collapsed"] = maxf(0.0, collapsed)
-		rs["recovered"] = maxf(0.0, recovered)
+			if unexposed > 0.0 and unexposed < 0.5:
+				if active > 0.0:
+					active += unexposed
+					unexposed = 0.0
+				elif collapsed > 0.0:
+					collapsed += unexposed
+					unexposed = 0.0
+			rs["unexposed"] = maxf(0.0, unexposed)
+			rs["active"] = maxf(0.0, active)
+			rs["collapsed"] = maxf(0.0, collapsed)
+			rs["recovered"] = maxf(0.0, recovered)
+
+			# Passive DNA for per-country thresholds, weighted by population so many small countries don't flood the economy
+			_award_country_dna(rs, r_def, sal)
+		else:
+			rs["overflow"] = 0.0
+			rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), 0.0, 0.15)
 
 		var new_active_ratio: float = float(rs["active"]) / pop
 		var reach_ratio: float = (float(rs["active"]) + float(rs["collapsed"]) + float(rs["recovered"])) / pop
@@ -1101,14 +1130,12 @@ func _step_regions() -> void:
 				dist_target = local_share * maxf(live_scale, 0.14 if new_active_ratio > 0.000001 else 0.0)
 			dh[di] = lerpf(float(dh[di]), dist_target, 0.15)
 
-		# Passive DNA for per-country thresholds, weighted by population so many small countries don't flood the economy
-		_award_country_dna(rs, r_def, sal)
-
 		# Local Bio-Response escalation & dynamic corridor availability (governments only shut borders AFTER discovery!)
 		var local_alarm: float = (new_active_ratio * 2.2 + (float(rs["collapsed"]) / pop) * 4.2) * (0.45 + sal * 0.032)
 		var target_resp: float = 0.0
 		if state.research_discovered:
 			local_alarm += 0.14 * float(r_def["response_capacity"])
+			local_alarm += global_dead_r * 1.8 + global_act_r * 0.25 * clampf((sal + vir) / 30.0, 0.0, 1.5)
 			var nb_max: float = 0.0
 			for lid in r_def["land_links"]:
 				var ns: Dictionary = state.regions[str(lid)]
@@ -1116,8 +1143,11 @@ func _step_regions() -> void:
 			local_alarm += 0.6 * nb_max
 			var bloc: Dictionary = data.bloc_of.get(rid, {})
 			if not bloc.is_empty() and _bloc_intact(bloc):
-				var lead_rs: Dictionary = state.regions[str(bloc["lead"])]
-				if not bool(lead_rs["air_open"]):
+				var lead_id: String = str(bloc["lead"])
+				var lead_def: Dictionary = data.region_by_id.get(lead_id, {})
+				var lead_rs: Dictionary = state.regions[lead_id]
+				var lead_closed: bool = (bool(lead_def.get("has_air_hub", false)) and not bool(lead_rs["air_open"])) or (not bool(lead_def.get("has_air_hub", false)) and bool(lead_def.get("has_sea_hub", false)) and not bool(lead_rs["sea_open"]))
+				if lead_closed:
 					local_alarm += 0.10
 			target_resp = clampf(local_alarm * float(r_def["response_capacity"]), 0.0, 1.0)
 		else:
@@ -1149,7 +1179,7 @@ func _step_regions() -> void:
 				rs["sea_open"] = true
 				newly_open_modes.append("ports")
 
-		if not bool(r_def["is_island"]):
+		if has_land:
 			var land_thresh: float = lock_thresh + 0.18
 			if bool(rs["land_open"]) and (resp_now >= land_thresh or collapsed_ratio >= 0.65):
 				rs["land_open"] = false
@@ -1159,28 +1189,31 @@ func _step_regions() -> void:
 				newly_open_modes.append("borders")
 
 		# Economic pressure: long closures push governments to reopen while things look calm
-		var any_closed: bool = (bool(r_def["has_air_hub"]) and not bool(rs["air_open"])) or (bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"])) or (not bool(r_def["is_island"]) and not bool(rs["land_open"]))
+		var any_closed: bool = (bool(r_def["has_air_hub"]) and not bool(rs["air_open"])) or (bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"])) or (has_land and not bool(rs["land_open"]))
 		rs["econ"] = float(rs.get("econ", 0.0)) + (1.0 / 6.0 if any_closed else -2.0 / 6.0)
 		rs["econ"] = maxf(0.0, float(rs["econ"]))
 		if any_closed and not state.research_deployed and float(rs["econ"]) > 45.0 + 90.0 * comply and new_active_ratio < 0.12 and collapsed_ratio < 0.25:
 			rs["air_open"] = bool(r_def["has_air_hub"])
 			rs["sea_open"] = bool(r_def["has_sea_hub"])
-			rs["land_open"] = not bool(r_def["is_island"])
+			rs["land_open"] = has_land
 			rs["econ"] = 0.0
 			rs["response_level"] = float(rs["response_level"]) * 0.55
 			if int(r_def["label_tier"]) == 1:
 				_add_news("response", "REOPENING", _fmt_template("reopening", {"region": data.news_name(rid)}), rid)
 
 		# Seven-stage government measures, ending in anarchy
+		var has_air: bool = bool(r_def["has_air_hub"])
+		var has_sea: bool = bool(r_def["has_sea_hub"])
+		var all_hubs_shut: bool = (has_air or has_sea or has_land) and (not has_air or not bool(rs["air_open"])) and (not has_sea or not bool(rs["sea_open"])) and (not has_land or not bool(rs["land_open"]))
 		var g_stage: int = 0
 		if collapsed_ratio >= 0.55:
 			g_stage = 7  # Anarchy
-		elif (not bool(r_def["is_island"]) and not bool(rs["land_open"])) or (bool(r_def["has_air_hub"]) and not bool(rs["air_open"]) and bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"])):
+		elif (has_land and not bool(rs["land_open"])) or all_hubs_shut:
 			g_stage = 6  # Borders Sealed
-		elif bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]):
+		elif has_sea and not bool(rs["sea_open"]):
 			g_stage = 5  # Ports Shut
-		elif bool(r_def["has_air_hub"]) and not bool(rs["air_open"]):
-			g_stage = 4  # Airports Shut
+		elif (has_air and not bool(rs["air_open"])) or (not bool(data.era.get("flights", true)) and resp_now >= 0.56):
+			g_stage = 4  # Airports Shut (1919: Theatres Shut)
 		elif resp_now >= 0.44:
 			g_stage = 3  # Quarantines
 		elif resp_now >= 0.26:
@@ -1354,8 +1387,8 @@ func _step_corridor_launches() -> void:
 					_queue_arrival(rid, target_id, "land", land_ticks)
 					pending_targets[target_id] = true
 
-		# Airports & Seaports require a meaningful cluster before launching international carriers
-		if active_ratio < 0.0012 and active_abs < 2000.0:
+		# Airports & Seaports require a meaningful cluster before launching international carriers (and collapse stops outbound transit)
+		if (active_ratio < 0.0012 and active_abs < 2000.0) or int(rs.get("govt_stage", 0)) >= 7 or float(rs["collapsed"]) / float(rs["pop"]) >= 0.72:
 			continue
 
 		# Sea maritime corridors (red cargo ships crossing oceans!)
@@ -1458,7 +1491,12 @@ func _step_stray_carriers(pending_targets: Dictionary) -> void:
 					src = str(r2["id"])
 					break
 		if src != "":
-			_queue_arrival(src, rid, "sea", int(data.era.get("stray_ticks", 30)))
+			var mode: String = "sea"
+			if (r_def["land_links"] as Array).has(src) or not bool(r_def["has_sea_hub"]) or not bool(data.region_by_id[src]["has_sea_hub"]):
+				mode = "land"
+			elif bool(data.era.get("flights", true)) and (r_def["air_links"] as Array).has(src):
+				mode = "air"
+			_queue_arrival(src, rid, mode, int(data.era.get("stray_ticks", 30)))
 			pending_targets[rid] = true
 
 
@@ -1595,6 +1633,7 @@ static func explain_blockers(d: SimData, st: SimState, rid: String) -> Array:
 	if r_def.is_empty() or rs.is_empty():
 		return out
 	var s: Dictionary = st.stats
+	var pn: float = d.ref_world_pop / maxf(1.0, st.total_pop)
 	var reached: bool = int(rs["first_exposed_tick"]) >= 0
 	if not reached:
 		var any_land: bool = false
@@ -1604,17 +1643,17 @@ static func explain_blockers(d: SimData, st: SimState, rid: String) -> Array:
 				break
 		var any_air: bool = false
 		for lid in r_def["air_links"]:
-			if float(st.regions[str(lid)]["active"]) >= 2000.0:
+			if float(st.regions[str(lid)]["active"]) * pn >= 2000.0:
 				any_air = true
 				break
 		var any_sea: bool = false
 		for lid in r_def["sea_links"]:
-			if float(st.regions[str(lid)]["active"]) >= 2000.0:
+			if float(st.regions[str(lid)]["active"]) * pn >= 2000.0:
 				any_sea = true
 				break
 		if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): out.append("Airports closed")
 		if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): out.append("Ports closed")
-		if not bool(r_def["is_island"]) and not bool(rs["land_open"]): out.append("Borders closed")
+		if not (r_def["land_links"] as Array).is_empty() and not bool(rs["land_open"]): out.append("Borders closed")
 		if (r_def["land_links"] as Array).is_empty() and not any_air and not any_sea:
 			out.append("Island with no infected ships yet" if not bool(d.era.get("flights", true)) else "Island with no infected flights or ships yet")
 		elif not any_land and not any_air and not any_sea:
@@ -1631,6 +1670,9 @@ static func explain_blockers(d: SimData, st: SimState, rid: String) -> Array:
 	elif clim == "tropical":
 		fit = clampf(0.45 + float(s.get("tropical_adapt", 0.4)) * 0.72, 0.38, 1.25)
 		clim_lbl = "Humid climate"
+	elif clim == "maritime":
+		fit = clampf(0.54 + float(s.get("sea_affinity", 1.0)) * 0.35, 0.45, 1.25)
+		clim_lbl = "Maritime climate"
 	if clim_lbl != "" and fit < 0.85:
 		out.append("%s: spreads %d%% slower" % [clim_lbl, int(round((1.0 - fit) * 100.0))])
 	var infra: float = float(r_def["infrastructure"])
@@ -2237,7 +2279,7 @@ func _step_economy() -> void:
 		if g >= 3: hit += 0.06
 		if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): hit += 0.04
 		if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): hit += 0.06
-		if not bool(r_def["is_island"]) and not bool(rs["land_open"]): hit += 0.03
+		if not (r_def["land_links"] as Array).is_empty() and not bool(rs["land_open"]): hit += 0.03
 		hit += 0.03 * minf(float(rs.get("overflow", 0.0)), 2.0)
 		hit += 0.08 * fear
 		var partners: float = 0.0
@@ -2348,7 +2390,7 @@ func _evaluate_outcome() -> void:
 		# not 99%, next to "Total extinction"
 		for rid in state.regions.keys():
 			var rs: Dictionary = state.regions[rid]
-			rs["collapsed"] = float(rs["collapsed"]) + float(rs["unexposed"]) + float(rs["active"]) + float(rs["recovered"])
+			rs["collapsed"] = float(rs["pop"])
 			rs["unexposed"] = 0.0
 			rs["active"] = 0.0
 			rs["recovered"] = 0.0

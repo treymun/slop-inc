@@ -60,6 +60,8 @@ static func stage_name(stage: int) -> String:
 ## 1919 telegrams: capitals, no full stops, STOP between sentences. Abbreviations (DR, ST, MR, NO) keep
 ## their place, percentages are spelled out and quotes and ellipses are dropped, as a telegraph clerk would.
 static func telegram(text: String) -> String:
+	if text.strip_edges() == "":
+		return ""
 	var s: String = " " + text.strip_edges().to_upper() + " "
 	s = s.replace("…", "...").replace("...", " ").replace("\"", "").replace("“", "").replace("”", "")
 	s = s.replace("‘", "'").replace("’", "'")   # apostrophes stay: GERMANY'S reads better than GERMANYS

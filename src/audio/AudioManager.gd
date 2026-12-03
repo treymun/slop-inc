@@ -60,6 +60,8 @@ var _voice_player: AudioStreamPlayer
 var _voice_queue: Array[String] = []
 var _voice_cache: Dictionary = {}
 var _duck_tween: Tween
+var _voice_duck: bool = false
+var _duck_count: int = 0
 # 1919: music on its own bus through a gramophone horn (band-limited, a little grit) with record crackle
 var _music_bus: int = -1
 var _crackle: AudioStreamPlayer
@@ -117,13 +119,19 @@ func _ready() -> void:
 func apply_volumes() -> void:
 	if DisplayServer.get_name() == "headless" or _music_player == null:
 		return
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
+		_amb_duck_tween.kill()
 	var muted_bg: bool = (not _window_focused) and bool(GameState.settings.get("mute_unfocused", false))
 	var master: float = 0.0 if muted_bg else float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
 	var sfx: float = float(GameState.settings.get("sfx_volume", 0.85))
-	_music_player.volume_db = linear_to_db(maxf(0.0001, master * music))
+	var duck_db: float = -9.0 if _is_ducked() else 0.0
+	_music_player.volume_db = linear_to_db(maxf(0.0001, master * music)) + duck_db
 	if _crackle != null:
-		_crackle.volume_db = linear_to_db(maxf(0.0001, master * music * 0.30))
+		_crackle.volume_db = linear_to_db(maxf(0.0001, master * music * 0.30)) + duck_db
+	_amb_duck_db = AMBIENCE_DUCK_DB if _is_ducked() else 0.0
 	_sfx_db = linear_to_db(maxf(0.0001, master * sfx))
 	for i in range(_sfx_players.size()):
 		_sfx_players[i].volume_db = _sfx_db + _sfx_gain_db[i]
@@ -156,20 +164,32 @@ func play_voice(line: String) -> void:
 		return
 	_voice_player.stream = stream
 	_voice_player.play()
-	_duck_music(true)
+	_voice_duck = true
+	_update_duck(true)
 
 
 func _on_voice_finished() -> void:
 	if not _voice_queue.is_empty():
 		play_voice(_voice_queue.pop_front())
 	else:
-		_duck_music(false)
+		_voice_duck = false
+		_update_duck(false)
+
+
+func _is_ducked() -> bool:
+	return _voice_duck or _duck_count > 0
 
 
 ## Pull the game music down (e.g. while a symptom tape plays its own score) or bring it back.
-## The era soundscape dips with it.
+## Reference-counted so overlapping voice lines and tapes don't cut each other off.
 func duck_music(on: bool) -> void:
-	_duck_music(on)
+	_duck_count = maxi(0, _duck_count + (1 if on else -1))
+	_update_duck(on)
+
+
+func _update_duck(fast: bool) -> void:
+	var on: bool = _is_ducked()
+	_duck_music(on, fast)
 	if _amb_player == null:
 		return
 	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
@@ -183,16 +203,22 @@ func _set_ambience_duck(v: float) -> void:
 	_apply_ambience_volume()
 
 
-func _duck_music(on: bool) -> void:
+func _duck_music(on: bool, fast: bool = true) -> void:
 	if _music_player == null:
 		return
 	if _duck_tween != null and _duck_tween.is_valid():
 		_duck_tween.kill()
-	var master: float = float(GameState.settings.get("master_volume", 0.85))
+	var muted_bg: bool = (not _window_focused) and bool(GameState.settings.get("mute_unfocused", false))
+	var master: float = 0.0 if muted_bg else float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
-	var target: float = linear_to_db(maxf(0.0001, master * music)) - (9.0 if on else 0.0)
+	var duck_db: float = -9.0 if on else 0.0
+	var target: float = linear_to_db(maxf(0.0001, master * music)) + duck_db
+	var dur: float = 0.35 if (on and fast) else 1.2
 	_duck_tween = create_tween()
-	_duck_tween.tween_property(_music_player, "volume_db", target, 0.35 if on else 1.2)
+	_duck_tween.tween_property(_music_player, "volume_db", target, dur)
+	if _crackle != null:
+		var c_target: float = linear_to_db(maxf(0.0001, master * music * 0.30)) + duck_db
+		_duck_tween.parallel().tween_property(_crackle, "volume_db", c_target, dur)
 
 
 func _setup_music_bus() -> void:

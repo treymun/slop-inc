@@ -40,6 +40,7 @@ const RANDOM_NAMES: Array[String] = [
 
 func _ready() -> void:
 	sim_data = SimData.get_shared()
+	AudioManager.play_music("menu_ambient")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var last_era: String = str(GameState.career.get("last_era", sim_data.default_era_id()))
 	if not (sim_data.balance.get("eras", {}) as Dictionary).has(last_era):
@@ -550,8 +551,8 @@ func _build_era_tile(eid: String) -> Control:
 			selected_era = eid
 			_rebuild.call_deferred(true)
 	)
-	tile.mouse_entered.connect(func(): create_tween().tween_property(tile, "self_modulate", Color(1.10, 1.10, 1.10), 0.12))
-	tile.mouse_exited.connect(func(): create_tween().tween_property(tile, "self_modulate", Color.WHITE, 0.18))
+	tile.mouse_entered.connect(func(): tile.create_tween().tween_property(tile, "self_modulate", Color(1.10, 1.10, 1.10), 0.12))
+	tile.mouse_exited.connect(func(): tile.create_tween().tween_property(tile, "self_modulate", Color.WHITE, 0.18))
 
 	# Faint moving picture of how the era travels: steamers and smoke, packed flight paths, orbits and links
 	var art := _EraArt.new()
@@ -636,7 +637,7 @@ func _select_era(eid: String) -> void:
 		var ec: Color = _era_col(eid)
 		var target := Color(ec.r * 0.5, ec.g * 0.35, ec.b * 0.3, 0.13)
 		var mat: ShaderMaterial = _backdrop.material
-		create_tween().tween_method(func(c: Color): mat.set_shader_parameter("accent_glow", c), mat.get_shader_parameter("accent_glow"), target, 0.4)
+		_backdrop.create_tween().tween_method(func(c: Color): mat.set_shader_parameter("accent_glow", c), mat.get_shader_parameter("accent_glow"), target, 0.4)
 	if _diff_desc != null:
 		_select_difficulty(selected_difficulty)
 

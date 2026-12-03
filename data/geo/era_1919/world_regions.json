@@ -804,8 +804,7 @@
         "aut",
         "che",
         "fra",
-        "srb",
-        "tur"
+        "srb"
       ],
       "sea_links": [
         "egy",
@@ -1996,11 +1995,11 @@
       "land_links": [
         "arm",
         "aze",
+        "bgr",
         "geo",
         "grc",
         "irn",
         "irq",
-        "ita",
         "syr"
       ],
       "sea_links": [
@@ -3896,7 +3895,8 @@
       "land_links": [
         "grc",
         "rou",
-        "srb"
+        "srb",
+        "tur"
       ],
       "sea_links": [
         "grc",

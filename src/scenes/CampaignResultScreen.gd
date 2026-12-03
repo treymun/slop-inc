@@ -629,7 +629,11 @@ func _save_card() -> void:
 	_playback_map.selected_region_id = ""
 	_playback_map.refresh_gpu_state()
 	await get_tree().create_timer(1.4).timeout   # displayed coverage eases toward the frame (~1 s)
+	if not is_inside_tree():
+		return
 	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
 	var vp: Viewport = get_viewport()
 	var shot: Image = vp.get_texture().get_image()
 	_playback_map.mouse_filter = old_filter
@@ -650,6 +654,8 @@ func _save_card() -> void:
 		map_img = shot.get_region(Rect2i(r))
 	var linear: bool = bool(ProjectSettings.get_setting("rendering/viewport/hdr_2d", false))
 	_card_path = await OutbreakCard.save(self, sim_state, map_img, linear)
+	if not is_inside_tree():
+		return
 	_btn_card.disabled = false
 	_btn_card.text = "SAVE CARD"
 	_playing = was_playing

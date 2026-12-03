@@ -243,7 +243,16 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.3.1 (this hand-off): the tapes fixed up
+## 9. Version 6.3.2 (this hand-off): bug-fix release
+
+A broad review and bug-fix pass across simulation data, gameplay logic, audio/session wiring, HDR 2D shaders, map/globe overlays, and responsive UI:
+
+- **Geo data & simulation (`data/geo/`, `SimEngine.gd`)**: Removed bogus cross-ocean `land_links` in modern (`jpn<->rus`, `twn<->chn`, `cbn<->ven`, `pac<->png`) and 1919 (`ita<->tur`), added `bgr<->tur` in 1919, cleared sea hubs on `geo` and `ken`, switched `land_open` checks to `land_links`, fixed Bacteria Adaptive Resonance pre-combo salience clamp, set mutated devolve delta to `+2` DNA, blocked removing prerequisite nodes required by owned children, gated late-symptom Cure rollback (`sym_rb_`), emitted `collected` events for `collect_all_bubbles()`, allowed post-cure Fungus spores in `_step_arrivals()`, preserved response/closure/heat updates on zero-active countries, halted collapsed-country corridor launches, scaled `explain_blockers()`, and synced victory 100% collapsed counts.
+- **Session, audio & save/load (`AudioManager.gd`, `GameState.gd`, `GameSession.gd`, `MainMenu.gd`, `CampaignSetup.gd`, `FormatUtil.gd`, `EraStyle.gd`, `EraIntro.gd`)**: Added ref-counted music/crackle ducking and volume preservation; fixed borderless monitor offset & windowed resize; restored `ui_state` on load (`selected_region_id`, `map_mode`, tutorial progress) with Resume error modals and Cure-100 crisis music; fixed 1919 scenario thumbnails, copy, ASCII minus signs, serum cinematic, Cure 50/90 toasts, clipped date label (`_date_clip`), compact top bar, era-aware history tapes, globe `KEY_R` reset, and photo-mode PiP suppression.
+- **Shaders, map & globe (`old_film.gdshader`, `sepia_photo.gdshader`, `ui_backdrop.gdshader`, `world_map.gdshader`, `WorldMapView.gd`, `GlobeView.gd`)**: Added linear↔sRGB conversion and black gating to HDR 2D film/photo shaders, gated `ui_backdrop` margin rule, scaled `world_map` restored lights uniformly by `light_gain`; fixed `dead_cov` double division, antimeridian route math, 1919 Cure steamers using `sea_links`, horizontal wrap overlay/label replication, colourblind token tints, `GlobeView` WASD/reset camera, horizon-split arcs, Tier 2 labels, edge token pips, and pop FX.
+- **UI & accessibility (`ThemeFactory.gd`, `TapeMonitor.gd`, `OptionsModal.gd`, `EvolutionScreen.gd`, `CountryInspector.gd`, `WorldStatsOverlay.gd`, `TimelineChart.gd`, `NewsTicker.gd`, `NewsBroadcast.gd`, `OutbreakCard.gd`)**: Decoupled `TapeMonitor` archive skin/static/ducking; fitted modals, Overview/Evolve screens, `CountryInspector` (era wealth tiers), `WorldStatsOverlay` columns, `TimelineChart` hover/`0%` labels/colourblind palette, `NewsTicker` reduced-motion/telegraph hold, `NewsBroadcast` single film pass & tape bounds, `OutbreakCard` wrapped feats, and `ThemeFactory` compact ornaments & tween races.
+
+## 9a. Version 6.3.1: the tapes fixed up
 
 A quality pass over all 47 event and history tapes.
 

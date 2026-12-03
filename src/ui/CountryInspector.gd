@@ -68,7 +68,7 @@ func _build_ui() -> void:
 	frame_sb.bg_color = Color(0, 0, 0, 0)
 	frame_sb.border_color = Color(0.925, 0.900, 0.855, 0.14)
 	frame_sb.set_border_width_all(0)   # the picture bleeds to the panel edge; no box around it
-	if ThemeFactory.skin == "e1919":
+	if ThemeFactory._skin() == "e1919":
 		frame_sb.set_border_width_all(1)
 		frame_sb.border_color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.5)
 	frame.add_theme_stylebox_override("panel", frame_sb)
@@ -88,10 +88,10 @@ func _build_ui() -> void:
 	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stamp_sb := StyleBoxFlat.new()
 	stamp_sb.bg_color = Color(0.03, 0.03, 0.035, 0.70)
-	stamp_sb.set_border_width_all(1 if ThemeFactory.skin == "e1919" else 0)
+	stamp_sb.set_border_width_all(1 if ThemeFactory._skin() == "e1919" else 0)
 	stamp_sb.content_margin_left = 6
 	stamp_sb.content_margin_right = 6
-	if ThemeFactory.skin == "modern":
+	if ThemeFactory._skin() == "modern":
 		stamp_sb.set_corner_radius_all(999)
 		stamp_sb.content_margin_left = 9
 		stamp_sb.content_margin_right = 9
@@ -115,6 +115,8 @@ func _build_ui() -> void:
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title = Label.new()
 	_title.text = "COUNTRY"
+	_title.clip_text = true
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_title.add_theme_font_size_override("font_size", 26)
 	_title.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
@@ -341,9 +343,17 @@ func refresh(sim_state: SimState) -> void:
 		return
 
 	_title.text = str(r_def["name"]).to_upper()
+	var f_t: Font = ThemeFactory.font_display_bold()
+	var fs_t: int = 26
+	var max_tw: float = maxf(200.0, custom_minimum_size.x - 56.0)
+	while fs_t > 16 and f_t.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs_t).x > max_tw:
+		fs_t -= 1
+	_title.add_theme_font_size_override("font_size", fs_t)
 	var isl_tag: String = "  ·  ISLAND" if bool(r_def["is_island"]) else ""
 	var infra_pct: int = int(round(float(r_def["infrastructure"]) * 100.0))
-	var tier_s: String = "WEALTHY" if infra_pct >= 72 else ("BALANCED" if infra_pct >= 42 else "DEVELOPING")
+	var tiers: Array = EraStyle.get_a("tiers", ["Wealthy", "Balanced", "Developing"])
+	var cuts: Array = EraStyle.get_a("tier_cut", [72, 42])
+	var tier_s: String = (str(tiers[0]) if infra_pct >= int(cuts[0]) else (str(tiers[1]) if infra_pct >= int(cuts[1]) else str(tiers[2]))).to_upper()
 	var bloc: Dictionary = SimData.get_shared().bloc_of.get(current_region_id, {})
 	var bloc_s: String = ("  ·  " + str(bloc["name"]).to_upper()) if not bloc.is_empty() else ""
 	_meta.text = "%s  ·  %s  ·  %s%s%s" % [
@@ -386,10 +396,10 @@ func refresh(sim_state: SimState) -> void:
 		st_c = Color(0.62, 0.65, 0.70)
 	elif sim_state.research_deployed and rec > act and rec > 0.0:
 		st_s = "RECOVERING"
-		st_c = ThemeFactory.COL_CYAN
+		st_c = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0))
 	elif act >= 1.0:
 		st_s = "OUTBREAK"
-		st_c = ThemeFactory.COL_CRIMSON_HOT
+		st_c = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
 	_stamp.text = st_s
 	_stamp.add_theme_color_override("font_color", st_c)
 	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Color(st_c.r, st_c.g, st_c.b, 0.55)
@@ -466,17 +476,21 @@ func refresh(sim_state: SimState) -> void:
 
 
 
-## Short windows / large Interface Size: fold away the small chart so the panel fits above the bottom HUD.
+## Short windows / large Interface Size: shrink the portrait first, then fold away the chart so the panel fits.
 func fit_height(avail: float) -> void:
 	if _sparkline == null:
 		return
-	var show_chart: bool = true
+	if _portrait != null:
+		_portrait.custom_minimum_size.y = 158.0
 	_sparkline.visible = true
 	_spark_hdr.visible = true
+	if get_combined_minimum_size().y > avail and _portrait != null:
+		_portrait.custom_minimum_size.y = 112.0
 	if get_combined_minimum_size().y > avail:
-		show_chart = false
-	_sparkline.visible = show_chart
-	_spark_hdr.visible = show_chart
+		_sparkline.visible = false
+		_spark_hdr.visible = false
+	if get_combined_minimum_size().y > avail and _portrait != null:
+		_portrait.custom_minimum_size.y = 92.0
 
 
 class _StackedPopBar extends Control:
@@ -493,17 +507,18 @@ class _StackedPopBar extends Control:
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.12), true)
 		var x: float = 0.0
-		var w_c: float = size.x * c_r
+		var w_c: float = minf(size.x - x, size.x * c_r)
 		if w_c > 0.5:
 			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.50, 0.52, 0.55, 1.0), true)
 			x += w_c
 		var w_a: float = size.x * a_r
-		if a_r > 0.0:
-			draw_rect(Rect2(x, 0, maxf(2.0, w_a), size.y), ThemeFactory.COL_CRIMSON_HOT, true)
-			x += w_a
+		if a_r > 0.0 and size.x - x > 0.5:
+			var w_draw: float = minf(size.x - x, maxf(2.0, w_a))
+			draw_rect(Rect2(x, 0, w_draw, size.y), ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16)), true)
+			x += w_draw
 		var w_r: float = size.x * r_r
-		if w_r > 0.5:
-			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
+		if w_r > 0.5 and size.x - x > 0.5:
+			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0)), true)
 
 
 class _SparklineControl extends Control:

@@ -87,6 +87,10 @@ var _history_day: int = -1
 var _history_hold_ms: int = 0   # until when a real-event headline holds the ticker against routine filler
 const HISTORY_HOLD_MS: int = 10000
 var _top_bar: Control
+var _top_bar_box: HBoxContainer
+var _date_clip: Control
+var _btn_menu: Button
+var _era_intro: EraIntro = null
 var _console: Control
 var _cure_section: Control
 var _console_w: float = -1.0
@@ -101,6 +105,8 @@ var _tutorial_panel: PanelContainer
 var _tutorial_title: Label
 var _tutorial_body: Label
 var _tutorial_step: int = 0
+var _tutorial_start_mp: int = 0
+var _tutorial_hidden: bool = false
 
 
 func _ready() -> void:
@@ -142,11 +148,16 @@ func _ready() -> void:
 		else:
 			_enter_origin_selection()
 
-	AudioManager.play_music("gameplay_tension")
+	if engine != null and engine.state.research_deployed:
+		AudioManager.play_music("endgame_crisis")
+	else:
+		AudioManager.play_music("gameplay_tension")
 	set_process(true)
 	# A new campaign opens with its era's title card (an intertitle, an SNN lower third or a phone notification)
-	if is_new_campaign and not engine.state.is_tutorial and not bool(GameState.pending_campaign_config.get("is_tutorial", false)) 			and DisplayServer.get_name() != "headless" and bool(GameState.settings.get("era_intro", true)) and not GameState.suppress_era_intro:
-		add_child(EraIntro.new())
+	if is_new_campaign and not engine.state.is_tutorial and not bool(GameState.pending_campaign_config.get("is_tutorial", false)) \
+			and DisplayServer.get_name() != "headless" and bool(GameState.settings.get("era_intro", true)) and not GameState.suppress_era_intro:
+		_era_intro = EraIntro.new()
+		add_child(_era_intro)
 
 
 func _build_world_and_ui() -> void:
@@ -200,6 +211,7 @@ func _build_world_and_ui() -> void:
 
 	evolution_screen = EvolutionScreen.new()
 	evolution_screen.state_changed.connect(func():
+		_handle_sim_events(engine.last_events)
 		_refresh_hud()
 		map_view.refresh_gpu_state()
 		_advance_tutorial_check()
@@ -247,6 +259,7 @@ func _build_top_bar() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	top_bar.add_child(h)
+	_top_bar_box = h
 
 	# News Ticker Button with live pulsing status pip
 	var news_btn := Button.new()
@@ -323,14 +336,21 @@ func _build_top_bar() -> void:
 	_hud_idle_nodes.append(_btn_globe)
 	h.add_child(ThemeFactory.make_divider(true))
 
-	# Date & Day
+	# Date & Day (wrapped in a clipping container so calendar flips stay inside the top bar)
+	_date_clip = Control.new()
+	_date_clip.clip_contents = true
+	_date_clip.custom_minimum_size = Vector2(160, 36)
+	_date_clip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_date_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_date_lbl = Label.new()
+	_date_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_date_lbl.text = "MAR 14, 2028"
-	_date_lbl.custom_minimum_size = Vector2(114, 0)
 	_date_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_date_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_date_lbl.add_theme_font_override("font", ThemeFactory.font_mono())
 	_date_lbl.add_theme_font_size_override("font_size", 12)
-	h.add_child(_date_lbl)
+	_date_clip.add_child(_date_lbl)
+	h.add_child(_date_clip)
 
 	# Speed buttons
 	var spd_h := HBoxContainer.new()
@@ -363,6 +383,7 @@ func _build_top_bar() -> void:
 	ThemeFactory.style_ghost_button(btn_menu, 12)
 	btn_menu.pressed.connect(_toggle_pause_modal)
 	h.add_child(btn_menu)
+	_btn_menu = btn_menu
 
 
 func _build_bottom_hud() -> void:
@@ -699,7 +720,10 @@ func _build_tutorial_coach() -> void:
 	var skip_b := Button.new()
 	skip_b.text = "HIDE"
 	ThemeFactory.style_ghost_button(skip_b, 10)
-	skip_b.pressed.connect(func(): _tutorial_panel.visible = false)
+	skip_b.pressed.connect(func():
+		_tutorial_hidden = true
+		_tutorial_panel.visible = false
+	)
 	h.add_child(skip_b)
 	v.add_child(h)
 	_tutorial_body = Label.new()
@@ -1224,20 +1248,54 @@ func _update_map_insets() -> void:
 		map_view.view_insets = ins
 
 
+func _fit_top_bar() -> void:
+	if _top_bar == null or _top_bar_box == null:
+		return
+	var vw: float = _console_w if _console_w > 0.0 else get_viewport_rect().size.x
+	var compact: bool = vw < 1180.0
+	var tight: bool = vw < 1040.0
+	_top_bar_box.add_theme_constant_override("separation", 6 if tight else (8 if compact else 12))
+	var sb: StyleBoxFlat = _top_bar.get_theme_stylebox("panel") as StyleBoxFlat
+	if sb != null:
+		var pad: int = 8 if tight else (12 if compact else 16)
+		sb.content_margin_left = pad
+		sb.content_margin_right = pad
+	for b in _mode_btns:
+		b.custom_minimum_size.x = 52.0 if tight else (58.0 if compact else 64.0)
+	if _btn_globe != null:
+		_btn_globe.custom_minimum_size.x = 50.0 if tight else (54.0 if compact else 60.0)
+	for sb_btn in _speed_btns:
+		sb_btn.custom_minimum_size.x = 28.0 if tight else (32.0 if compact else 36.0)
+	if _date_clip != null:
+		_date_clip.custom_minimum_size.x = 96.0 if tight else (130.0 if compact else 160.0)
+	if _btn_menu != null:
+		_btn_menu.custom_minimum_size.x = 54.0 if tight else 64.0
+
+
 func _enter_live_campaign() -> void:
 	_in_origin_pick = false
 	_origin_panel.visible = false
 	_hud_layer.visible = true
 	map_view.origin_selection_mode = false
 	map_view.bind_state(engine.state)
-	map_view.selected_region_id = "" # Default to clear WORLD infected counter!
+	var ui_st: Dictionary = GameState.pending_loaded_ui_state
+	GameState.pending_loaded_ui_state = {}
+	var saved_rid: String = str(ui_st.get("selected_region_id", ""))
+	map_view.selected_region_id = saved_rid if (saved_rid != "" and engine.state.regions.has(saved_rid)) else ""
 	map_view.refresh_gpu_state()
-	_set_map_mode(0)
+	_set_map_mode(int(ui_st.get("map_mode", 0)))
 	_set_speed(1)
+	if map_view.selected_region_id != "":
+		country_inspector.show_region(map_view.selected_region_id, engine.state)
 	_refresh_hud()
 	if engine.state.is_tutorial:
-		_tutorial_step = 1
-		_show_tutorial_step()
+		_tutorial_hidden = bool(ui_st.get("tutorial_hidden", false))
+		_tutorial_start_mp = int(ui_st.get("tutorial_start_mp", engine.state.total_mp_earned))
+		_tutorial_step = int(ui_st.get("tutorial_step", 1))
+		if not _tutorial_hidden and _tutorial_step >= 1 and _tutorial_step <= 4:
+			_show_tutorial_step()
+		else:
+			_tutorial_panel.visible = false
 
 
 func _process(delta: float) -> void:
@@ -1264,6 +1322,7 @@ func _process(delta: float) -> void:
 	if absf(vw - _console_w) > 0.5:
 		_console_w = vw
 		_fit_console()
+		_fit_top_bar()
 	if _in_origin_pick or engine == null: return
 	_update_event_tapes()
 	if map_view != null and _tutorial_panel != null:
@@ -1275,7 +1334,7 @@ func _process(delta: float) -> void:
 
 	var mults: Array = sim_data.balance.get("speed_multipliers", [0.0, 1.0, 2.2, 4.5, 9.0])
 	var spd: float = float(mults[clampi(speed_index, 0, mults.size() - 1)])
-	var halted: bool = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible or engine.state.status != "ongoing"
+	var halted: bool = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible or is_instance_valid(_era_intro) or engine.state.status != "ongoing"
 	# Planes, ships and Cure flights move on game time: frozen while paused, faster at 2x, 5x, 10x
 	map_view.world_speed = 0.0 if halted else spd
 	if halted:
@@ -1359,7 +1418,7 @@ func _handle_sim_events(events: Array) -> void:
 				# Top news ticker announces Cure mobilization cleanly; avoid double popup right after Discovery
 			"research_milestone":
 				var pct: int = int(ev.get("percent", 0))
-				if pct == 50 or pct >= 90:
+				if pct == 50 or pct == 90:
 					AudioManager.play_sfx("alert_alarm")
 					var c_body: String = EraStyle.get_s("cure_half_toast", "The Cure is half finished.") if pct == 50 else EraStyle.get_s("cure_late_toast", "The Cure is %d%% done. Time is running out.") % pct
 					_push_toast(EraStyle.get_s("cure_toast_title", "CURE %d%%") % pct, c_body, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
@@ -1372,7 +1431,7 @@ func _handle_sim_events(events: Array) -> void:
 				if pct == 100:
 					var lab_id: String = _top_lab_region()
 					if lab_id != "":
-						map_view.play_cinematic(lab_id, "THE CURE IS OUT", "Doses are leaving labs in %s for every country" % sim_data.news_name(lab_id), ThemeFactory.COL_CYAN)
+						map_view.play_cinematic(lab_id, "THE SERUM IS READY" if EraStyle.is_1919() else "THE CURE IS OUT", "Doses are leaving labs in %s for every country" % sim_data.news_name(lab_id), ThemeFactory.COL_CYAN)
 			"milestone_reward":
 				AudioManager.play_sfx("collect_mp")
 			"campaign_ended":
@@ -1436,16 +1495,25 @@ func _check_history_tapes() -> void:
 				var e: Dictionary = tapes[id]
 				var p: PackedStringArray = str(e.get("date", "")).split("-")
 				if p.size() == 3:
-					_history.append({"id": str(id), "dn": EventTapeFeed.day_number(int(p[0]), int(p[1]), int(p[2])),
+					_history.append({"id": str(id), "year": int(p[0]), "month": int(p[1]), "day": int(p[2]),
+						"dn": EventTapeFeed.day_number(int(p[0]), int(p[1]), int(p[2])),
 						"title": str(e.get("title", "NEWS")), "text": str(e.get("text", "")), "headline": str(e.get("headline", ""))})
 	if _history.is_empty():
 		return
 	var bal: Dictionary = sim_data.balance
-	var start_dn: int = EventTapeFeed.day_number(st.start_year if st.start_year > 0 else int(bal.get("start_year", 2028)),
-		int(bal.get("start_month", 3)), int(bal.get("start_day", 14)))
+	var sy: int = st.start_year if st.start_year > 0 else int(bal.get("start_year", 2028))
+	var start_dn: int = EventTapeFeed.day_number(sy, int(bal.get("start_month", 3)), int(bal.get("start_day", 14)))
 	var cur: int = start_dn + day
+	var shift_y: int = maxi(0, sy - 2026) if st.era_id == "modern" else 0
 	for h in _history:
-		var dn: int = int(h["dn"])
+		var hy: int = int(h.get("year", 0))
+		if st.era_id == "e1919" and hy >= 1930:
+			continue
+		elif st.era_id == "e2019" and (hy < 2019 or hy >= 2026):
+			continue
+		elif st.era_id == "modern" and hy < 2026:
+			continue
+		var dn: int = int(h["dn"]) if shift_y == 0 else EventTapeFeed.day_number(hy + shift_y, int(h["month"]), int(h["day"]))
 		if dn <= start_dn or dn > cur or cur - dn > 3:
 			continue
 		var seen: Dictionary = st.flavor.get("history_seen", {})
@@ -1470,7 +1538,8 @@ func _update_event_tapes() -> void:
 	if _event_tapes.st != engine.state:
 		_event_tapes.st = engine.state
 		_dead_frac_seen = engine.state.global_collapsed / maxf(1.0, engine.state.total_pop)   # a resumed game doesn't replay past thresholds
-	_event_tapes.blocked = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible 		or engine.state.status != "ongoing" or _photo_mode or not _hud_layer.visible
+	_event_tapes.blocked = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible \
+		or is_instance_valid(_era_intro) or engine.state.status != "ongoing" or _photo_mode or not _hud_layer.visible
 	var y: float = (_top_bar.global_position.y + _top_bar.size.y + 10.0) if _top_bar != null else 58.0
 	if _tutorial_panel != null and _tutorial_panel.visible:
 		y = maxf(y, _tutorial_panel.global_position.y + _tutorial_panel.size.y + 10.0)
@@ -1500,6 +1569,8 @@ func _most_infected_region() -> String:
 
 
 func _on_cinematic_changed(active: bool) -> void:
+	if _photo_mode:
+		return
 	# Step the HUD back while the camera tells the story
 	var tw := create_tween()
 	tw.tween_property(_hud_layer, "modulate:a", 0.18 if active else 1.0, 0.45)
@@ -1761,7 +1832,8 @@ func _refresh_hud() -> void:
 				create_tween().tween_property(_news_tag, "modulate:a", 1.0, 0.18)
 	var doy: int = (72 + st.get_day()) % 365
 	var season_s: String = "WINTER" if (doy <= 59 or doy >= 335) else ("SPRING" if doy <= 151 else ("SUMMER" if doy <= 243 else "AUTUMN"))
-	var date_s: String = "%s  ·  %s" % [st.get_date_string(sim_data.balance), season_s]
+	var vw_d: float = _console_w if _console_w > 0.0 else get_viewport_rect().size.x
+	var date_s: String = st.get_date_string(sim_data.balance) if vw_d < 1040.0 else ("%s  ·  %s" % [st.get_date_string(sim_data.balance), season_s])
 	var month_s: String = date_s.left(3)
 	if _date_month != "" and month_s != _date_month and _date_lbl.text != "":
 		_flip_calendar(_date_lbl.text)
@@ -1788,7 +1860,7 @@ func _refresh_hud() -> void:
 		var closed: Array[String] = []
 		if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): closed.append("airports")
 		if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): closed.append("ports")
-		if not bool(r_def["is_island"]) and not bool(rs["land_open"]): closed.append("borders")
+		if not (r_def["land_links"] as Array).is_empty() and not bool(rs["land_open"]): closed.append("borders")
 		var shut_s: String = ("%s closed" % ", ".join(closed)) if not closed.is_empty() else "open to travel"
 		_scope_sub.text = "%s  ·  %s" % [FormatUtil.climate_label(str(r_def["climate"])).to_upper(), shut_s.to_upper()]
 		_btn_world_scope.visible = true
@@ -1811,7 +1883,8 @@ func _refresh_hud() -> void:
 			_pop_bar.set_ratios(st.global_active / tot, st.global_collapsed / tot, (st.global_recovered / tot) if st.research_deployed else 0.0)
 
 	# --- UPDATE BOTTOM-RIGHT BLUE CURE PANEL ---
-	_lbl_cure_pct.text = "CURE %d%%" % int(round(st.research_progress))
+	var disp_cure: int = 100 if st.research_deployed else int(floor(st.research_progress))
+	_lbl_cure_pct.text = "CURE %d%%" % disp_cure
 	_bar_cure.value = st.research_progress
 	if st.research_deployed:
 		_lbl_cure_sub.text = "Released. Curing the world."
@@ -2074,7 +2147,7 @@ func _show_tutorial_step() -> void:
 
 func _advance_tutorial_check() -> void:
 	if not engine.state.is_tutorial or not _tutorial_panel.visible: return
-	if _tutorial_step == 1 and engine.state.total_mp_earned > 20:
+	if _tutorial_step == 1 and engine.state.total_mp_earned > _tutorial_start_mp:
 		_tutorial_step = 2; _show_tutorial_step()
 	elif _tutorial_step == 2 and engine.state.owned_upgrades.size() >= 1:
 		_tutorial_step = 3; _show_tutorial_step()
@@ -2103,6 +2176,9 @@ func _save_autosave() -> void:
 		SaveManager.save_campaign(GameState.AUTOSAVE_PATH, engine.state, {
 			"selected_region_id": map_view.selected_region_id,
 			"map_mode": map_view.map_mode,
+			"tutorial_step": _tutorial_step,
+			"tutorial_hidden": _tutorial_hidden,
+			"tutorial_start_mp": _tutorial_start_mp,
 		})
 
 
@@ -2124,12 +2200,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _in_origin_pick: return
+	if _in_origin_pick or is_instance_valid(_era_intro): return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: int = (event as InputEventKey).keycode
+		var modal_open: bool = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible
 		if k == KEY_ESCAPE and _photo_mode:
 			_set_photo_mode(false)
-		elif k == KEY_H and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible and not _options_modal.visible:
+		elif k == KEY_H and not modal_open:
 			_set_photo_mode(not _photo_mode)
 		elif k == KEY_F12 and _photo_mode:
 			_save_photo()
@@ -2141,16 +2218,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif (k == KEY_Q or k == KEY_E) and not _pause_modal.visible and not _options_modal.visible and not stats_overlay.visible:
 			if evolution_screen.visible: evolution_screen.close()
 			else: evolution_screen.open(engine)
-		elif k == KEY_SPACE and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible and not _options_modal.visible:
+		elif k == KEY_SPACE and not modal_open:
 			_set_speed(0 if speed_index > 0 else 1)
-		elif k == KEY_1: _set_speed(1)
-		elif k == KEY_2: _set_speed(2)
-		elif k == KEY_3: _set_speed(3)
-		elif k == KEY_4: _set_speed(4)
-		elif k == KEY_G and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible:
+		elif k == KEY_1 and not modal_open: _set_speed(1)
+		elif k == KEY_2 and not modal_open: _set_speed(2)
+		elif k == KEY_3 and not modal_open: _set_speed(3)
+		elif k == KEY_4 and not modal_open: _set_speed(4)
+		elif k == KEY_G and not modal_open:
 			_toggle_globe()
-		elif k == KEY_R and not evolution_screen.visible:
-			map_view.reset_camera()
+		elif k == KEY_R and not modal_open:
+			if globe_view != null and globe_view.active:
+				globe_view.reset_camera()
+			else:
+				map_view.reset_camera()
 
 
 ## Photo mode (H): the interface fades away and leaves the map, which still pans, zooms and plays on. F12 saves a
@@ -2159,6 +2239,8 @@ func _set_photo_mode(on: bool) -> void:
 	if on == _photo_mode:
 		return
 	_photo_mode = on
+	if map_view != null:
+		map_view.pip_suppressed = on
 	AudioManager.play_sfx("ui_open" if on else "ui_close")
 	var rm: bool = bool(GameState.settings.get("reduced_motion", false))
 	if on:
@@ -2204,12 +2286,19 @@ func _show_photo_hint(text: String) -> void:
 	var tw := l.create_tween()
 	tw.tween_interval(2.6)
 	tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(func():
+		if is_instance_valid(l):
+			if _photo_hint == l:
+				_photo_hint = null
+			l.queue_free())
 
 
 func _save_photo() -> void:
 	if _photo_hint != null:
 		_photo_hint.visible = false
 	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
 	var img: Image = get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
 	img.linear_to_srgb()
@@ -2261,10 +2350,11 @@ func _flip_calendar(old_text: String) -> void:
 	gl.add_theme_font_size_override("font_size", 12)
 	gl.add_theme_color_override("font_color", _date_lbl.get_theme_color("font_color"))
 	ghost.add_child(gl)
-	_hud_layer.add_child(ghost)
+	var holder: Control = _date_clip if is_instance_valid(_date_clip) else _hud_layer
+	holder.add_child(ghost)
 	var pad := Vector2(6, 3)
 	ghost.size = _date_lbl.size + pad * 2.0
-	ghost.global_position = _date_lbl.global_position - pad
+	ghost.position = (_date_lbl.global_position - holder.global_position) - pad
 	_date_lbl.pivot_offset = _date_lbl.size * 0.5
 	var tw := ghost.create_tween()
 	if sk == "e1919":

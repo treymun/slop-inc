@@ -11,6 +11,7 @@ var _tab_btns: Dictionary = {}
 var _body_box: VBoxContainer
 var _tab_title: Label
 var _tab_sub: Label
+var _win: PanelContainer
 
 
 func _ready() -> void:
@@ -18,10 +19,19 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_ui()
+	get_viewport().size_changed.connect(_fit_window)
 	visible = false
 
 
+func _fit_window() -> void:
+	if _win == null or not is_inside_tree():
+		return
+	var vp: Vector2 = size if size.x > 1.0 else get_viewport_rect().size
+	_win.custom_minimum_size = Vector2(minf(940.0, maxf(320.0, vp.x - 32.0)), minf(640.0, maxf(260.0, vp.y - 32.0)))
+
+
 func open(initial_tab: String = "display") -> void:
+	_fit_window()
 	visible = true
 	ThemeFactory.pop_in(self)
 	AudioManager.play_sfx("ui_open")
@@ -44,6 +54,7 @@ func _build_ui() -> void:
 	add_child(ctr)
 
 	var win := PanelContainer.new()
+	_win = win
 	win.custom_minimum_size = Vector2(940, 640)
 	win.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
 	ctr.add_child(win)
@@ -302,6 +313,7 @@ func _populate_graphics() -> void:
 		func(val: String):
 			GameState.settings["traffic"] = val
 			GameState.save_profile()
+			_select_tab.call_deferred("graphics")
 	)
 	_add_switch_row("Event Cam", "A small live inset shows turning points, like a nation falling. Click it to fly there.", "cinematics", ThemeFactory.COL_BONE)
 
