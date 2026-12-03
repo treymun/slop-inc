@@ -32,7 +32,7 @@ It needs 64-bit Windows 10 or 11 and a graphics card that supports Vulkan or Dir
 
 Each era has its own world, rules and look.
 
-| | |
+| Era | What changes |
 |---|---|
 | **1919** | After the Great War. Steamships and railways, no flights. News comes by telegram and the map is sepia. |
 | **2019** | Before the pandemic. The busiest skies there have ever been, and rolling-news chyrons. |
@@ -125,7 +125,7 @@ godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopIn
 
 The preset embeds the game data in the exe.
 
-| | |
+| Task | Command |
 |---|---|
 | Smoke tests | `godot --headless --path . --script res://tests/test_sim_smoke.gd` |
 | Every screen in one era | `godot --path . res://tools/CaptureScreenshots.tscn -- era=<e1919\|e2019\|modern>` |
