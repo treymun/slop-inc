@@ -1,0 +1,300 @@
+{
+ "sy_nausea": {
+  "no": 1,
+  "date": "MAR 1919",
+  "music": "trench_lament"
+ },
+ "sy_coughing": {
+  "no": 2,
+  "date": "APR 1919",
+  "music": "trench_lament"
+ },
+ "sy_rash": {
+  "no": 3,
+  "date": "APR 1919",
+  "music": "trench_lament"
+ },
+ "sy_insomnia": {
+  "no": 4,
+  "date": "APR 1919",
+  "music": "trench_lament"
+ },
+ "sy_cysts": {
+  "no": 5,
+  "date": "APR 1919",
+  "music": "trench_lament"
+ },
+ "sy_anaemia": {
+  "no": 6,
+  "date": "MAY 1919",
+  "music": "trench_lament"
+ },
+ "sy_vomiting": {
+  "no": 7,
+  "date": "MAY 1919",
+  "music": "trench_lament"
+ },
+ "sy_pneumonia": {
+  "no": 8,
+  "date": "MAY 1919",
+  "music": "trench_lament"
+ },
+ "sy_sneezing": {
+  "no": 9,
+  "date": "MAY 1919",
+  "music": "trench_lament"
+ },
+ "sy_sweating": {
+  "no": 10,
+  "date": "JUN 1919",
+  "music": "trench_lament"
+ },
+ "sy_skin_lesions": {
+  "no": 11,
+  "date": "JUN 1919",
+  "music": "trench_lament"
+ },
+ "sy_paranoia": {
+  "no": 12,
+  "date": "JUN 1919",
+  "music": "trench_lament"
+ },
+ "sy_seizures": {
+  "no": 13,
+  "date": "JUL 1919",
+  "music": "trench_lament"
+ },
+ "sy_hypersens": {
+  "no": 14,
+  "date": "JUL 1919",
+  "music": "trench_lament"
+ },
+ "sy_abscesses": {
+  "no": 15,
+  "date": "JUL 1919",
+  "music": "trench_lament"
+ },
+ "sy_haemophilia": {
+  "no": 16,
+  "date": "AUG 1919",
+  "music": "trench_dread"
+ },
+ "sy_tumours": {
+  "no": 17,
+  "date": "AUG 1919",
+  "music": "trench_dread"
+ },
+ "sy_fever": {
+  "no": 18,
+  "date": "SEP 1919",
+  "music": "trench_dread"
+ },
+ "sy_pulm_fibrosis": {
+  "no": 19,
+  "date": "SEP 1919",
+  "music": "trench_dread"
+ },
+ "sy_pulm_oedema": {
+  "no": 20,
+  "date": "SEP 1919",
+  "music": "trench_dread"
+ },
+ "sy_diarrhoea": {
+  "no": 21,
+  "date": "OCT 1919",
+  "music": "trench_dread"
+ },
+ "sy_immune_supp": {
+  "no": 22,
+  "date": "OCT 1919",
+  "music": "trench_dread"
+ },
+ "sy_insanity": {
+  "no": 23,
+  "date": "NOV 1919",
+  "music": "trench_dread"
+ },
+ "sy_paralysis": {
+  "no": 24,
+  "date": "NOV 1919",
+  "music": "trench_dread"
+ },
+ "sy_internal_haem": {
+  "no": 25,
+  "date": "DEC 1919",
+  "music": "trench_dread"
+ },
+ "sy_systemic_inf": {
+  "no": 26,
+  "date": "DEC 1919",
+  "music": "trench_dread"
+ },
+ "sy_necrosis": {
+  "no": 27,
+  "date": "JAN 1919",
+  "music": "trench_dread"
+ },
+ "sy_haem_shock": {
+  "no": 28,
+  "date": "JAN 1919",
+  "music": "trench_dread"
+ },
+ "sy_coma": {
+  "no": 29,
+  "date": "FEB 1919",
+  "music": "trench_dread"
+ },
+ "sy_organ_failure": {
+  "no": 30,
+  "date": "FEB 1919",
+  "music": "trench_dread"
+ },
+ "tx_air": {
+  "no": 31,
+  "date": "MAR 1919",
+  "music": "trench_dread",
+  "label": "DUGOUT",
+  "for": [
+   "tr_air_1",
+   "tr_air_2",
+   "tr_bioaerosol"
+  ]
+ },
+ "tx_water": {
+  "no": 32,
+  "date": "JUN 1919",
+  "music": "trench_dread",
+  "label": "WATER BUTT",
+  "for": [
+   "tr_water_1",
+   "tr_water_2"
+  ]
+ },
+ "tx_rodent": {
+  "no": 33,
+  "date": "MAY 1919",
+  "music": "trench_dread",
+  "label": "TRENCH RATS",
+  "for": [
+   "tr_rodent_1",
+   "tr_rodent_2",
+   "tr_zoonosis"
+  ]
+ },
+ "tx_insect": {
+  "no": 34,
+  "date": "FEB 1919",
+  "music": "trench_lament",
+  "label": "LICE",
+  "for": [
+   "tr_insect_1",
+   "tr_insect_2",
+   "tr_hematophagy"
+  ]
+ },
+ "tx_barn": {
+  "no": 35,
+  "date": "APR 1919",
+  "music": "trench_lament",
+  "label": "PIGEON LOFT",
+  "for": [
+   "tr_bird_1",
+   "tr_bird_2",
+   "tr_livestock_1",
+   "tr_livestock_2"
+  ]
+ },
+ "tx_blood": {
+  "no": 36,
+  "date": "AUG 1919",
+  "music": "trench_dread",
+  "label": "TRANSFUSION",
+  "for": [
+   "tr_blood_1",
+   "tr_blood_2"
+  ]
+ },
+ "ab_cold": {
+  "no": 37,
+  "date": "JAN 1919",
+  "music": "trench_lament",
+  "label": "WINTER LINE",
+  "for": [
+   "ab_cold_1",
+   "ab_cold_2"
+  ]
+ },
+ "ab_heat": {
+  "no": 38,
+  "date": "AUG 1919",
+  "music": "trench_lament",
+  "label": "MESOPOTAMIA",
+  "for": [
+   "ab_heat_1",
+   "ab_heat_2"
+  ]
+ },
+ "ab_lab": {
+  "no": 39,
+  "date": "OCT 1919",
+  "music": "trench_dread",
+  "label": "FIELD LAB",
+  "for": [
+   "ab_hardening_1",
+   "ab_hardening_2",
+   "ab_reshuffle_1",
+   "ab_reshuffle_2",
+   "ab_reshuffle_3",
+   "ab_vir_flux_1",
+   "ab_vir_flux_2",
+   "ab_vir_flux_3",
+   "ab_bac_shell_1",
+   "ab_bac_shell_2",
+   "ab_bac_shell_3",
+   "ab_pri_shell"
+  ]
+ },
+ "ab_drug": {
+  "no": 40,
+  "date": "SEP 1919",
+  "music": "trench_dread",
+  "label": "QUININE",
+  "for": [
+   "ab_drug_1",
+   "ab_drug_2"
+  ]
+ },
+ "ab_spore": {
+  "no": 41,
+  "date": "NOV 1919",
+  "music": "trench_dread",
+  "label": "MOULDY DUGOUT",
+  "for": [
+   "ab_fun_spore_1",
+   "ab_fun_spore_2",
+   "ab_fun_eruption",
+   "ab_fun_hardening"
+  ]
+ },
+ "ab_hive": {
+  "no": 42,
+  "date": "NOV 1919",
+  "music": "trench_dread",
+  "label": "IN STEP",
+  "for": [
+   "ab_par_hook_1",
+   "ab_par_hook_2",
+   "ab_par_hive"
+  ]
+ },
+ "ab_prion": {
+  "no": 43,
+  "date": "DEC 1919",
+  "music": "trench_dread",
+  "label": "TREMORS",
+  "for": [
+   "ab_pri_fold_1",
+   "ab_pri_fold_2"
+  ]
+ }
+}

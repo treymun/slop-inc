@@ -1,0 +1,1 @@
+sy_nausea,sy_cysts,sy_pneumonia,sy_skin_lesions,sy_abscesses,sy_fever,sy_diarrhoea,sy_paralysis,sy_necrosis,sy_organ_failure

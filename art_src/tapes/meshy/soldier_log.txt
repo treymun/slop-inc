@@ -1,0 +1,16 @@
+soldier: preview 01a236cd-a460-71f5-9ee6-29260886244d
+  soldier preview: IN_PROGRESS 1%
+  soldier preview: IN_PROGRESS 5%
+  soldier preview: IN_PROGRESS 15%
+  soldier preview: IN_PROGRESS 99%
+  soldier preview: SUCCEEDED 100%
+soldier: refine 01a236ce-4f23-709f-a41c-0994cc7ad138
+  soldier refine: IN_PROGRESS 0%
+  soldier refine: IN_PROGRESS 34%
+  soldier refine: IN_PROGRESS 69%
+  soldier refine: SUCCEEDED 100%
+soldier: rig 01a236ce-fcf3-719e-b0bc-9460f870fac1
+  soldier rig: IN_PROGRESS 0%
+  soldier rig: SUCCEEDED 100%
+soldier: rigged, downloaded
+PATIENTS DONE

@@ -1,0 +1,23 @@
+=== TAPE sy_insanity
+08:50:05 | INFO: Data are loaded, start creating Blender stuff
+08:50:05 | INFO: Blender create Mesh node char1
+08:50:05 | INFO: glTF import finished in 0.29s
+08:50:05 | INFO: Data are loaded, start creating Blender stuff
+08:50:05 | INFO: Blender create Mesh node char1
+08:50:06 | INFO: glTF import finished in 0.16s
+C:\CladeZero\tools\tapes\tape_scene.py:266: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+C:\CladeZero\tools\tapes\tape_scene.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:07.672  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_0.png'
+00:08.000  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_1.png'
+00:08.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_2.png'
+00:08.641  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_3.png'
+00:08.969  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_4.png'
+00:09.344  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_5.png'
+00:09.703  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_6.png'
+00:10.047  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_insanity\preview_7.png'
+PREVIEW sy_insanity frames [1, 26, 52, 77, 103, 128, 154, 180] events [30, 61, 97, 128, 164]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

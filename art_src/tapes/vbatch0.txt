@@ -1,0 +1,1 @@
+sy_nausea,sy_insomnia,sy_vomiting,sy_sweating,sy_seizures,sy_haemophilia,sy_pulm_fibrosis,sy_immune_supp,sy_internal_haem,sy_haem_shock

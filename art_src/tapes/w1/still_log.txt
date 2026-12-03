@@ -1,0 +1,13 @@
+=== TAPE sy_paranoia
+07:08:33 | INFO: Data are loaded, start creating Blender stuff
+07:08:33 | INFO: Blender create Mesh node char1
+07:08:33 | INFO: glTF import finished in 0.23s
+07:08:33 | INFO: Data are loaded, start creating Blender stuff
+07:08:33 | INFO: Blender create Mesh node char1
+07:08:33 | INFO: glTF import finished in 0.10s
+C:\CladeZero\tools\tapes\tape_scene.py:217: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:02.312  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_paranoia\still_0120.png'
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

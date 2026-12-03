@@ -1,0 +1,25 @@
+=== TAPE sy_immune_supp
+08:48:46 | INFO: Data are loaded, start creating Blender stuff
+08:48:46 | INFO: Blender create Mesh node char1
+08:48:46 | INFO: glTF import finished in 0.28s
+08:48:46 | INFO: Data are loaded, start creating Blender stuff
+08:48:46 | INFO: Blender create Mesh node char1
+08:48:46 | INFO: glTF import finished in 0.20s
+C:\CladeZero\tools\tapes\tape_scene.py:266: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+C:\CladeZero\tools\tapes\tape_scene.py:346: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\CladeZero\tools\tapes\tape_scene.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:26.250  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_0.png'
+00:26.672  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_1.png'
+00:26.985  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_2.png'
+00:27.282  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_3.png'
+00:27.578  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_4.png'
+00:27.891  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_5.png'
+00:28.172  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_6.png'
+00:28.407  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_immune_supp\preview_7.png'
+PREVIEW sy_immune_supp frames [1, 26, 52, 77, 103, 128, 154, 180] events [2, 65, 76, 90, 113, 130, 141, 158, 170]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

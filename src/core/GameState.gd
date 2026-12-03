@@ -15,7 +15,19 @@ var settings: Dictionary = {
 	"auto_pause_alerts": false,
 	"auto_pause_mutations": false,
 	"show_hover_tooltip": true,
+	"announcer": true,
+	"daynight": true,
+	"bloom": true, "ambience": true,
+	"weather": true,
+	"cinematics": true,
+	"era_intro": true,
+	"film_grain": true,
+	"traffic": "full",
+	"graphics_quality": "high",
 	"show_port_badges": true,
+	"symptom_tapes": true,
+	"tape_sound": true,
+	"end_broadcast": true,
 	"camera_pan_speed": 1.0,
 	"display_mode": "windowed", # "windowed", "borderless", "fullscreen"
 	"resolution": "1600x900",   # "1280x720", "1600x900", "1920x1080", "2560x1440"
@@ -30,26 +42,44 @@ var career: Dictionary = {
 	"victories": 0,
 	"defeats": 0,
 	"best_score": 0,
-	"victories_by_archetype": {"bacteria": 0, "virus": 0, "fungus": 0},
+	"victories_by_archetype": {"bacteria": 0, "virus": 0, "fungus": 0, "parasite": 0, "prion": 0},
 	"victories_by_difficulty": {"casual": 0, "standard": 0, "tactical": 0, "apex": 0},
 	"max_regions_reached": 0,
 	"total_mp_collected": 0,
 	"best_records": {}, # key "<arch>_<diff>" -> {score, rating, days}
 	"unlocked_modifiers": ["cat_metabolic", "vec_maritime", "adp_cryophile"],
 	"tutorial_completed": false,
+	"feats": {}, # title -> times earned (SimFlavor.feats); older profiles simply lack it
 }
 
 # Transient handoff for scene transitions
 var pending_campaign_config: Dictionary = {}
 var pending_loaded_state: SimState = null
+var suppress_era_intro: bool = false   # probes and screenshot runs skip the era title card
 var last_completed_state: SimState = null
 var newly_unlocked_modifiers: Array[String] = []
+var last_feats: Array = []   # titles the last finished campaign earned: [{id, title, desc}]
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://saves"))
+	_migrate_old_user_dir()
 	load_profile()
 	apply_settings()
+
+
+## The game was called Clade Zero before; its profile and autosave lived in a folder of that name.
+## Copy them across once so career progress and an unfinished campaign survive the rename.
+func _migrate_old_user_dir() -> void:
+	var new_dir: String = OS.get_user_data_dir()
+	var old_dir: String = new_dir.get_base_dir().path_join("Clade Zero")
+	if not DirAccess.dir_exists_absolute(old_dir):
+		return
+	for rel in ["profile.json", "saves/autosave.json"]:
+		var src: String = old_dir.path_join(rel)
+		var dst: String = new_dir.path_join(rel)
+		if FileAccess.file_exists(src) and not FileAccess.file_exists(dst):
+			DirAccess.copy_absolute(src, dst)
 
 
 func load_profile() -> void:
@@ -91,7 +121,19 @@ func reset_settings_to_defaults() -> void:
 		"auto_pause_alerts": false,
 		"auto_pause_mutations": false,
 		"show_hover_tooltip": true,
+		"announcer": true,
+		"daynight": true,
+		"bloom": true, "ambience": true,
+		"weather": true,
+		"cinematics": true,
+		"era_intro": true,
+		"film_grain": true,
+		"traffic": "full",
+		"graphics_quality": "high",
 		"show_port_badges": true,
+		"symptom_tapes": true,
+		"tape_sound": true,
+		"end_broadcast": true,
 		"camera_pan_speed": 1.0,
 		"display_mode": "windowed",
 		"resolution": "1600x900",
@@ -127,6 +169,140 @@ func apply_settings() -> void:
 
 	if has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").apply_volumes()
+	_apply_bloom()
+	_apply_grain()
+	get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale", 1.0)), 0.8, 1.3)
+
+
+var _world_env: WorldEnvironment = null
+
+## Real bloom: 2D renders in HDR (project setting), and this environment makes anything brighter
+## than white glow. Only the map shader goes past white (lights, fronts), so the UI stays crisp.
+func _apply_bloom() -> void:
+	if _world_env == null:
+		_world_env = WorldEnvironment.new()
+		_world_env.name = "BloomEnvironment"
+		var env := Environment.new()
+		env.background_mode = Environment.BG_CANVAS
+		env.glow_enabled = true
+		env.glow_normalized = false
+		env.glow_intensity = 0.65
+		env.glow_strength = 1.0
+		env.glow_bloom = 0.0
+		env.glow_hdr_threshold = 1.0
+		env.glow_hdr_scale = 2.0
+		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+		env.set_glow_level(0, 0.0)
+		env.set_glow_level(1, 0.6)
+		env.set_glow_level(2, 1.0)
+		env.set_glow_level(3, 0.8)
+		env.set_glow_level(4, 0.3)
+		env.set_glow_level(5, 0.0)
+		_world_env.environment = env
+		get_tree().root.add_child.call_deferred(_world_env)
+	_world_env.environment.glow_enabled = bool(settings.get("bloom", true))
+
+
+var _grain_layer: CanvasLayer = null
+var _grain_rect: ColorRect = null
+
+func _apply_grain() -> void:
+	if _grain_layer == null:
+		_grain_layer = CanvasLayer.new()
+		_grain_layer.name = "FilmGrain"
+		_grain_layer.layer = 100
+		_grain_rect = ColorRect.new()
+		_grain_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_grain_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://assets/shaders/film_grain.gdshader")
+		_grain_rect.material = mat
+		_grain_layer.add_child(_grain_rect)
+		get_tree().root.add_child.call_deferred(_grain_layer)
+		# Every shadowed panel built anywhere gets dossier corner ticks
+		get_tree().node_added.connect(func(n: Node):
+			if n is PanelContainer:
+				ThemeFactory.decorate_panel.call_deferred(n)
+			elif n is BaseButton:
+				ThemeFactory.add_button_feel.call_deferred(n)
+		)
+	_grain_layer.visible = bool(settings.get("film_grain", true))
+	(_grain_rect.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if bool(settings.get("reduced_motion", false)) else 1.0)
+
+
+var _fade_layer: CanvasLayer = null
+var _fade_rect: ColorRect = null
+var _fading: bool = false
+
+## Change scene behind a short fade to ink, then fade the new screen up. Every screen change in the
+## game goes through here so moving between menus feels like one continuous piece.
+func goto_scene(path: String) -> void:
+	if _fading:
+		return
+	if DisplayServer.get_name() == "headless" or bool(settings.get("reduced_motion", false)):
+		get_tree().change_scene_to_file(path)
+		return
+	_fading = true
+	if _fade_layer == null:
+		_fade_layer = CanvasLayer.new()
+		_fade_layer.layer = 90
+		_fade_rect = ColorRect.new()
+		_fade_rect.color = Color(0.020, 0.020, 0.024, 1.0)
+		_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade_layer.add_child(_fade_rect)
+		get_tree().root.add_child(_fade_layer)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Each era moves between screens its own way (scene_transition.gdshader): an iris in 1919, a chyron wipe
+	# in 2019, a blur into ink today. Without the shader it is a plain fade to ink.
+	var mat: ShaderMaterial = _transition_material()
+	var t := create_tween()
+	if mat == null:
+		_fade_rect.material = null
+		_fade_rect.modulate.a = 0.0
+		t.tween_property(_fade_rect, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_callback(func(): get_tree().change_scene_to_file(path))
+		t.tween_interval(0.08)
+		t.tween_property(_fade_rect, "modulate:a", 0.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_fade_rect.material = mat
+		_fade_rect.modulate.a = 1.0
+		var mode: int = int(mat.get_shader_parameter("mode"))
+		var t_out: float = [0.30, 0.34, 0.46][mode]
+		var t_in: float = [0.42, 0.40, 0.62][mode]
+		mat.set_shader_parameter("leaving", true)
+		mat.set_shader_parameter("progress", 0.0)
+		t.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, t_out)
+		t.tween_callback(func():
+			mat.set_shader_parameter("leaving", false)
+			get_tree().change_scene_to_file(path))
+		t.tween_interval(0.10)
+		t.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 1.0, 0.0, t_in)
+	t.tween_callback(func():
+		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fading = false)
+
+
+var _transition_mat: ShaderMaterial = null
+
+func _transition_material() -> ShaderMaterial:
+	if not ResourceLoader.exists("res://assets/shaders/scene_transition.gdshader"):
+		return null
+	if _transition_mat == null:
+		_transition_mat = ShaderMaterial.new()
+		_transition_mat.shader = load("res://assets/shaders/scene_transition.gdshader")
+	var sk: String = ThemeFactory.skin
+	var mode: int = 2 if sk == "e1919" else (1 if sk == "e2019" else 0)
+	_transition_mat.set_shader_parameter("mode", mode)
+	_transition_mat.set_shader_parameter("ink", [Color(0.020, 0.020, 0.024), Color(0.018, 0.024, 0.050), Color(0.045, 0.034, 0.024)][mode])
+	_transition_mat.set_shader_parameter("edge_col", ThemeFactory.COL_CRIMSON)
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	_transition_mat.set_shader_parameter("aspect", Vector2(vs.x / maxf(1.0, vs.y), 1.0))
+	return _transition_mat
+
+
+func emissive_gain() -> float:
+	return 1.5 if bool(settings.get("bloom", true)) else 1.0
 
 
 func apply_window_resolution(res_str: String) -> void:
@@ -163,7 +339,13 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 	if sim_state.is_tutorial:
 		career["tutorial_completed"] = true
 
+	var pe: Dictionary = career.get("played_by_era", {})
+	pe[sim_state.era_id] = int(pe.get(sim_state.era_id, 0)) + 1
+	career["played_by_era"] = pe
 	if sim_state.status == "victory":
+		var ve: Dictionary = career.get("victories_by_era", {})
+		ve[sim_state.era_id] = int(ve.get(sim_state.era_id, 0)) + 1
+		career["victories_by_era"] = ve
 		career["victories"] = int(career.get("victories", 0)) + 1
 		var va: Dictionary = career.get("victories_by_archetype", {})
 		va[sim_state.archetype_id] = int(va.get(sim_state.archetype_id, 0)) + 1
@@ -197,8 +379,28 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 			unlocked.append(mid)
 			newly_unlocked_modifiers.append(mid)
 	career["unlocked_modifiers"] = unlocked
+
+	# Titles earned this campaign ("Nobody Noticed", "Blitz"...), counted by title in the career record
+	last_feats = SimFlavor.feats(sim_state, sdata)
+	var fc: Dictionary = career.get("feats", {}) if typeof(career.get("feats", {})) == TYPE_DICTIONARY else {}
+	for ft in last_feats:
+		var t: String = str(ft.get("title", ""))
+		fc[t] = int(fc.get(t, 0)) + 1
+	career["feats"] = fc
 	save_profile()
 	return newly_unlocked_modifiers
+
+
+## Every title the game awards, in catalogue order, with how often this profile has earned it:
+## [{id, title, desc, era, count}]. `desc` says how to earn it; `era` is "" or the era it belongs to.
+## For the main menu's career panel; titles never earned have count 0.
+func career_feats() -> Array:
+	var fc: Dictionary = career.get("feats", {}) if typeof(career.get("feats", {})) == TYPE_DICTIONARY else {}
+	var out: Array = []
+	for fd in SimFlavor.catalogue(SimData.get_shared()):
+		var t: String = str(fd.get("title", ""))
+		out.append({"id": str(fd.get("id", "")), "title": t, "desc": str(fd.get("about", "")), "era": str(fd.get("era", "")), "count": int(fc.get(t, 0))})
+	return out
 
 
 func _check_unlock(cond: String) -> bool:

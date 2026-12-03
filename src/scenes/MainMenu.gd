@@ -1,7 +1,7 @@
 extends Control
 
-## Atmospheric Open-Globe Main Menu for CLADE ZERO.
-## Full-bleed live 182-country Earth with active arterial outbreak & flight radar,
+## Main menu for Slop Inc.
+## Full-bleed live world map with active arterial outbreak & flight radar,
 ## editorial left-accented typographic command rail (zero stacked grey HTML boxes),
 ## handcrafted modals for Scenarios, Genetic Modifiers, Career Stats, Credits, and tabbed Options.
 
@@ -15,19 +15,50 @@ var _options_modal: OptionsModal
 var _btn_continue: Button
 var _continue_card: PanelContainer
 var _continue_info: Label
+var _bulletin: VBoxContainer
+var _bulletin_lines: Array[Label] = []
+var _bulletin_items: Array[String] = []
+var _bulletin_pos: int = 0
+var _bulletin_t: float = 0.0
 var _drift_t: float = 0.0
 
 
 func _ready() -> void:
-	theme = ThemeFactory.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The menu's live demo runs in the era you last chose: 1919's empires on old film, 2019, or today
+	var sd: SimData = SimData.get_shared()
+	var menu_era: String = str(GameState.career.get("last_era", sd.default_era_id()))
+	if not (sd.balance.get("eras", {}) as Dictionary).has(menu_era):
+		menu_era = sd.default_era_id()
+	sd.apply_era(menu_era)
+	theme = ThemeFactory.get_theme()   # after the era switch, so plain labels and buttons wear the era's skin too
+	AudioManager.set_gramophone(str(sd.era.get("music", "")) == "gramophone")
 	_build_ui()
+	_intro()
 	AudioManager.play_music("menu_ambient")
 	set_process(true)
 
 
+var _left_col: VBoxContainer = null
+
+## The menu column eases in item by item on arrival.
+func _intro() -> void:
+	if _left_col == null or bool(GameState.settings.get("reduced_motion", false)) or DisplayServer.get_name() == "headless":
+		return
+	var i: int = 0
+	for ch in _left_col.get_children():
+		if not (ch is CanvasItem):
+			continue
+		var c := ch as CanvasItem
+		c.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(0.08 + 0.045 * float(i))
+		tw.tween_property(c, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		i += 1
+
+
 func _build_ui() -> void:
-	# 1. Full-bleed live animated 182-country Earth with ambient vascular outbreak preview!
+	# 1. Full-bleed live animated world map with ambient vascular outbreak preview!
 	_bg_map = WorldMapView.new()
 	_bg_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -35,15 +66,18 @@ func _build_ui() -> void:
 	_bg_map.target_zoom = 1.24
 	_bg_map.cam_center = Vector2(0.56, 0.42)
 	_bg_map.target_cam_center = Vector2(0.56, 0.42)
+	_bg_map.hover_card_enabled = false
+	_bg_map.label_clip_left = 440.0
 	add_child(_bg_map)
 
 	_demo_engine = SimEngine.new(SimData.get_shared())
 	_demo_engine.start_new_campaign({
-		"strain_name": "Preview",
+		"strain_name": "Blight-9",
 		"archetype_id": "bacteria",
 		"difficulty_id": "standard",
 		"starting_region_id": "egy",
 		"seed": 9901,
+		"era": SimData.get_shared().era_id,
 	})
 	_demo_engine.state.mp = 140
 	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
@@ -52,15 +86,26 @@ func _build_ui() -> void:
 		_demo_engine.step_tick()
 	_demo_engine.state.collectibles.clear()
 	_bg_map.bind_state(_demo_engine.state)
+	# Shown through the 3D globe: it turns slowly on the right, clear of the menu column, with the night side
+	# kept toward you so the outbreak glows (the flat map keeps running underneath as the globe's texture)
+	var globe := GlobeView.new()
+	globe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(globe)
+	globe.setup(_bg_map)
+	_bg_map.globe = globe
+	var origin_uv: Array = SimData.get_shared().region_by_id["egy"]["uv_center"]
+	globe.set_cinematic(0.15, Vector2(float(origin_uv[0]) + 15.0 / 360.0, float(origin_uv[1])))
 
 	# Silky-smooth GPU left-side gradient scrim (rich obsidian falloff, zero banding)
+	var ink: Color = ThemeFactory.COL_BG_DEEP
 	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.25, 0.50, 1.0])
+	grad.offsets = PackedFloat32Array([0.0, 0.25, 0.37, 0.55, 1.0])
 	grad.colors = PackedColorArray([
-		Color(0.032, 0.038, 0.048, 0.94),
-		Color(0.032, 0.038, 0.048, 0.72),
-		Color(0.032, 0.038, 0.048, 0.0),
-		Color(0.032, 0.038, 0.048, 0.0),
+		Color(ink, 1.0),
+		Color(ink, 0.985),
+		Color(ink, 0.55),
+		Color(ink, 0.0),
+		Color(ink, 0.0),
 	])
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
@@ -75,6 +120,23 @@ func _build_ui() -> void:
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(scrim)
+	# A low fade along the bottom edge so the career strip sits on ink, not on the map
+	var g2 := Gradient.new()
+	g2.offsets = PackedFloat32Array([0.0, 0.78, 1.0])
+	g2.colors = PackedColorArray([Color(ink, 0.0), Color(ink, 0.0), Color(ink, 0.85)])
+	var gt2 := GradientTexture2D.new()
+	gt2.gradient = g2
+	gt2.width = 16
+	gt2.height = 256
+	gt2.fill_from = Vector2(0.5, 0.0)
+	gt2.fill_to = Vector2(0.5, 1.0)
+	var scrim_b := TextureRect.new()
+	scrim_b.texture = gt2
+	scrim_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scrim_b.stretch_mode = TextureRect.STRETCH_SCALE
+	scrim_b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(scrim_b)
 
 	# --- LEFT EDITORIAL COMMAND RAIL ---
 	var m := MarginContainer.new()
@@ -91,11 +153,12 @@ func _build_ui() -> void:
 	m.add_child(hbox)
 
 	var left_v := VBoxContainer.new()
+	_left_col = left_v
 	left_v.custom_minimum_size = Vector2(318, 0)
 	left_v.add_theme_constant_override("separation", 6)
 	hbox.add_child(left_v)
 
-	# Handcrafted Brand Lockup: Custom Vector Bio-Mark + CLADE ZERO Typography
+	# Brand lockup: hex emblem + SLOP INC wordmark
 	var brand_h := HBoxContainer.new()
 	brand_h.add_theme_constant_override("separation", 14)
 	var emblem := _CladeEmblem.new()
@@ -103,28 +166,30 @@ func _build_ui() -> void:
 	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	brand_h.add_child(emblem)
 
+	var sk: String = ThemeFactory.skin
 	var brand_v := VBoxContainer.new()
-	brand_v.add_theme_constant_override("separation", -4)
+	brand_v.add_theme_constant_override("separation", -4 if sk != "e1919" else 0)
 	var title_h := HBoxContainer.new()
 	title_h.add_theme_constant_override("separation", 8)
 	var t1 := Label.new()
-	t1.text = "CLADE"
+	t1.text = "SLOP" if sk != "e1919" else "Slop,"
 	t1.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	t1.add_theme_font_size_override("font_size", 46)
-	t1.add_theme_color_override("font_color", Color.WHITE)
+	t1.add_theme_font_size_override("font_size", 46 if sk != "modern" else 44)
+	t1.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	var t2 := Label.new()
-	t2.text = "ZERO"
+	t2.text = "INC" if sk != "e1919" else "Inc."
 	t2.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	t2.add_theme_font_size_override("font_size", 46)
-	t2.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+	t2.add_theme_font_size_override("font_size", 46 if sk != "modern" else 44)
+	t2.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT if sk != "e1919" else ThemeFactory.COL_AMBER)
 	title_h.add_child(t1)
 	title_h.add_child(t2)
 	brand_v.add_child(title_h)
 
 	var sub := Label.new()
-	sub.text = "GLOBAL OUTBREAK STRATEGY"
-	sub.add_theme_font_override("font", ThemeFactory.font_mono())
-	sub.add_theme_font_size_override("font_size", 11)
+	# 1919: a period company line; 2019: the network's slogan; modern: the plain description
+	sub.text = {"e1919": "PURVEYORS OF PESTILENCE  ·  EST. MCMXIX", "e2019": "A  GLOBAL  OUTBREAK  STRATEGY"}.get(sk, "A global outbreak strategy")
+	sub.add_theme_font_override("font", ThemeFactory.font_caps())
+	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	brand_v.add_child(sub)
 	brand_h.add_child(brand_v)
@@ -149,26 +214,41 @@ func _build_ui() -> void:
 	btn_new.pressed.connect(func():
 		AudioManager.play_sfx("ui_click")
 		GameState.pending_loaded_state = null
-		get_tree().change_scene_to_file("res://src/scenes/CampaignSetup.tscn")
+		GameState.goto_scene("res://src/scenes/CampaignSetup.tscn")
 	)
 	left_v.add_child(btn_new)
 
 	# Compact Resume Card (cleanly tucked right under New Campaign when an autosave exists)
 	_continue_card = PanelContainer.new()
 	_continue_card.custom_minimum_size = Vector2(290, 0)
-	_continue_card.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(0, 0))
+	# the saved game reads as a menu entry with its details under it, marked by a thin rule, not a box
+	var cc_sb := StyleBoxFlat.new()
+	cc_sb.bg_color = Color(0, 0, 0, 0)
+	cc_sb.border_color = Color(ThemeFactory.COL_CRIMSON, 0.6)
+	cc_sb.border_width_left = 2
+	cc_sb.content_margin_top = 2
+	cc_sb.content_margin_bottom = 2
+	_continue_card.add_theme_stylebox_override("panel", cc_sb)
 	var cont_v := VBoxContainer.new()
 	cont_v.add_theme_constant_override("separation", 0)
 	_btn_continue = Button.new()
 	_btn_continue.text = "RESUME CAMPAIGN"
 	_btn_continue.custom_minimum_size = Vector2(290, 36)
-	ThemeFactory.style_nav_item(_btn_continue, ThemeFactory.COL_CYAN, 15)
+	ThemeFactory.style_nav_item(_btn_continue, ThemeFactory.COL_CRIMSON, 15)
+	# Inside its card the entry needs the same inset as the save details below it
+	var cn := (_btn_continue.get_theme_stylebox("normal") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	cn.content_margin_left = 14
+	cn.border_width_bottom = 0
+	_btn_continue.add_theme_stylebox_override("normal", cn)
 	_btn_continue.pressed.connect(_on_continue_pressed)
 	cont_v.add_child(_btn_continue)
 	_continue_info = Label.new()
+	_continue_info.clip_text = true
+	_continue_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_continue_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_continue_info.add_theme_font_override("font", ThemeFactory.font_mono())
 	_continue_info.add_theme_font_size_override("font_size", 11)
-	_continue_info.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
+	_continue_info.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	var ci_m := MarginContainer.new()
 	ci_m.add_theme_constant_override("margin_left", 14)
 	ci_m.add_theme_constant_override("margin_bottom", 7)
@@ -183,24 +263,81 @@ func _build_ui() -> void:
 	left_v.add_child(gap2)
 
 	# Editorial Borderless Navigation Entries (left accent indicator on hover!)
+	var nav_i: int = 0
 	for nav in [
-		["SCENARIOS", ThemeFactory.COL_AMBER, _show_scenarios_modal],
-		["TUTORIAL", ThemeFactory.COL_CYAN, _on_tutorial_pressed],
-		["GENETIC MODIFIERS", ThemeFactory.COL_EMERALD, _show_unlocks_modal],
-		["CAREER STATISTICS", ThemeFactory.COL_TEXT, _show_stats_modal],
-		["OPTIONS", ThemeFactory.COL_CYAN, _show_options_modal],
-		["CREDITS", ThemeFactory.COL_TEXT_MUTED, _show_credits_modal],
+		["Scenarios", ThemeFactory.COL_CRIMSON, _show_scenarios_modal],
+		["Tutorial", ThemeFactory.COL_CRIMSON, _on_tutorial_pressed],
+		["Genes", ThemeFactory.COL_CRIMSON, _show_unlocks_modal],
+		["Career record", ThemeFactory.COL_CRIMSON, _show_stats_modal],
+		["Tape archive", ThemeFactory.COL_CRIMSON, _show_tape_archive],
+		["Options", ThemeFactory.COL_CRIMSON, _show_options_modal],
+		["Credits", ThemeFactory.COL_CRIMSON, _show_credits_modal],
 	]:
+		nav_i += 1
 		var b := Button.new()
-		b.text = str(nav[0])
+		# Each era lists its menu its own way: a 1919 table of contents with roman numerals, 2019 broadcast
+		# index numbers, a plain modern list with a chevron
+		match sk:
+			"e1919":
+				b.text = "%s.   %s" % [["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][nav_i - 1], str(nav[0])]
+			"e2019":
+				b.text = "%02d   %s" % [nav_i, str(nav[0]).to_upper()]
+			_:
+				b.text = "%s" % str(nav[0])
 		b.custom_minimum_size = Vector2(290, 36)
-		ThemeFactory.style_nav_item(b, nav[1], 15)
+		ThemeFactory.style_nav_item(b, nav[1], 15 if sk != "modern" else 18)
+		if sk == "e1919":
+			b.add_theme_font_override("font", ThemeFactory.font_display())
+			b.add_theme_font_size_override("font_size", 18)
 		b.pressed.connect(nav[2])
 		left_v.add_child(b)
 
 	var sp_bot := Control.new()
 	sp_bot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_v.add_child(sp_bot)
+
+	# A quiet wire feed from the outbreak running behind the menu (the SNN bulletin)
+	_bulletin = VBoxContainer.new()
+	_bulletin.custom_minimum_size = Vector2(300, 0)
+	_bulletin.add_theme_constant_override("separation", 6)
+	var bh := HBoxContainer.new()
+	bh.add_theme_constant_override("separation", 8)
+	var tag := Label.new()
+	tag.text = " WIRE " if EraStyle.is_1919() else " SNN "
+	tag.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	tag.add_theme_font_size_override("font_size", 11)
+	tag.add_theme_color_override("font_color", Color.WHITE)
+	var tag_bg := StyleBoxFlat.new()
+	tag_bg.bg_color = Color(0.52, 0.38, 0.20) if EraStyle.is_1919() else Color(0.78, 0.10, 0.10)
+	tag.add_theme_stylebox_override("normal", tag_bg)
+	bh.add_child(tag)
+	var bt := Label.new()
+	bt.text = "TELEGRAMS FROM ABROAD" if EraStyle.is_1919() else ("WORLD BULLETIN  ·  2019" if EraStyle.era_id() == "e2019" else "WORLD BULLETIN")
+	bt.add_theme_font_override("font", ThemeFactory.font_caps())
+	bt.add_theme_font_size_override("font_size", 11)
+	bt.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	bh.add_child(bt)
+	_bulletin.add_child(bh)
+	for _k in range(3):
+		var l := Label.new()
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(300, 0)
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", Color(0.70, 0.68, 0.64))
+		if EraStyle.get_b("telegram"):
+			l.add_theme_font_override("font", ThemeFactory.font_mono())
+			l.add_theme_font_size_override("font_size", 11)
+		_bulletin.add_child(l)
+		_bulletin_lines.append(l)
+	left_v.add_child(_bulletin)
+	var sp_bot2 := Control.new()
+	sp_bot2.custom_minimum_size = Vector2(0, 18)
+	left_v.add_child(sp_bot2)
+	_bulletin_items.clear()
+	for ev in _demo_engine.state.event_log:
+		if str(ev.get("kind", "")) in ["milestone", "collapse", "alert", "research", "economy", "response", "world_event"]:
+			_bulletin_items.append(EraStyle.voice(str(ev.get("text", ""))))
+	_rotate_bulletin()
 
 	var btn_exit := Button.new()
 	btn_exit.text = "QUIT TO DESKTOP"
@@ -226,16 +363,22 @@ func _build_ui() -> void:
 	stamp_h.alignment = BoxContainer.ALIGNMENT_END
 	stamp_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stamp := PanelContainer.new()
-	stamp.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.055, 0.064, 0.078, 0.88), ThemeFactory.COL_BORDER, 2, 1, 16, 8))
+	var stamp_sb := StyleBoxFlat.new()
+	stamp_sb.bg_color = Color(0, 0, 0, 0)
+	stamp_sb.border_color = ThemeFactory.COL_HAIRLINE
+	stamp_sb.border_width_top = 1
+	stamp_sb.content_margin_top = 8
+	stamp_sb.content_margin_left = 4
+	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "182 COUNTRIES   |   VICTORIES %d   |   BEST SCORE %s   |   MODIFIERS %d/12   |   v4.0" % [
-		int(c.get("victories", 0)),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.0" % [SimData.get_shared().regions.size(),
+		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
 	]
-	st_lbl.add_theme_font_override("font", ThemeFactory.font_mono())
-	st_lbl.add_theme_font_size_override("font_size", 11)
+	st_lbl.add_theme_font_override("font", ThemeFactory.font_caps())
+	st_lbl.add_theme_font_size_override("font_size", 12)
 	st_lbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	stamp.add_child(st_lbl)
 	stamp_h.add_child(stamp)
@@ -247,11 +390,45 @@ func _build_ui() -> void:
 	add_child(_options_modal)
 
 
+func _rotate_bulletin() -> void:
+	if _bulletin_items.is_empty():
+		_bulletin.visible = false
+		return
+	var n: int = _bulletin_items.size()
+	for k in range(_bulletin_lines.size()):
+		var item: String = _bulletin_items[(n - 1 - ((_bulletin_pos + k) % n) + n) % n]
+		var l: Label = _bulletin_lines[k]
+		l.text = item
+		l.modulate.a = 1.0 - 0.28 * float(k)
+	if not bool(GameState.settings.get("reduced_motion", false)):
+		var top: Label = _bulletin_lines[0]
+		top.modulate.a = 0.0
+		create_tween().tween_property(top, "modulate:a", 1.0, 0.6)
+	_bulletin_pos += 1
+
+
 func _process(delta: float) -> void:
+	_bulletin_t += delta
+	if _bulletin_t >= 6.0:
+		_bulletin_t = 0.0
+		_rotate_bulletin()
 	if bool(GameState.settings.get("reduced_motion", false)):
 		return
 	_drift_t += delta
-	_bg_map.target_cam_center = Vector2(0.55 + sin(_drift_t * 0.08) * 0.06, 0.42 + cos(_drift_t * 0.06) * 0.025)
+	# The background globe turns by itself (GlobeView.set_cinematic); here its tilt only breathes a little
+	if _bg_map.globe != null:
+		_bg_map.globe._t_pitch = 0.34 + sin(_drift_t * 0.05) * 0.04
+
+
+## An unboxed column marked by a short stroke of its colour along the top.
+func _stroke_style(col: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	sb.border_color = Color(col.r, col.g, col.b, 0.75)
+	sb.border_width_top = 2
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 6
+	return sb
 
 
 func _build_modal() -> void:
@@ -270,7 +447,7 @@ func _build_modal() -> void:
 	_modal_layer.add_child(ctr)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(860, 580)
+	card.custom_minimum_size = Vector2(940, 0)
 	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
 	ctr.add_child(card)
 
@@ -279,14 +456,19 @@ func _build_modal() -> void:
 	card.add_child(v)
 
 	var top_p := PanelContainer.new()
-	top_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.066, 0.074, 0.090, 1.0), Color(0, 0, 0, 0), 0, 0, 24, 16))
+	var top_sb := StyleBoxEmpty.new()   # the title sits on the card itself, not in a band of its own
+	top_sb.content_margin_left = 26
+	top_sb.content_margin_right = 20
+	top_sb.content_margin_top = 20
+	top_sb.content_margin_bottom = 12
+	top_p.add_theme_stylebox_override("panel", top_sb)
 	var hdr := HBoxContainer.new()
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 1)
 	_modal_title = Label.new()
 	_modal_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	_modal_title.add_theme_font_size_override("font_size", 26)
+	_modal_title.add_theme_font_size_override("font_size", 30)
 	tv.add_child(_modal_title)
 	_modal_sub = Label.new()
 	_modal_sub.add_theme_font_override("font", ThemeFactory.font_mono())
@@ -307,18 +489,18 @@ func _build_modal() -> void:
 	hdr.add_child(bx)
 	top_p.add_child(hdr)
 	v.add_child(top_p)
-	v.add_child(ThemeFactory.make_divider(false))
 
 	var body_m := MarginContainer.new()
 	body_m.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_m.add_theme_constant_override("margin_left", 24)
-	body_m.add_theme_constant_override("margin_right", 24)
-	body_m.add_theme_constant_override("margin_top", 18)
+	body_m.add_theme_constant_override("margin_left", 26)
+	body_m.add_theme_constant_override("margin_right", 26)
+	body_m.add_theme_constant_override("margin_top", 6)
 	body_m.add_theme_constant_override("margin_bottom", 20)
 	v.add_child(body_m)
 
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_modal_scroll = sc
 	_modal_content = VBoxContainer.new()
 	_modal_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_content.add_theme_constant_override("separation", 12)
@@ -334,6 +516,19 @@ func _open_modal(title_s: String, sub_s: String = "") -> void:
 	for ch in _modal_content.get_children():
 		ch.queue_free()
 	_modal_layer.visible = true
+	ThemeFactory.pop_in(_modal_layer)
+	_fit_modal()
+
+
+var _modal_scroll: ScrollContainer = null
+
+## The modal fits its content (callers fill it right after opening), up to a comfortable height.
+func _fit_modal() -> void:
+	await get_tree().process_frame
+	if _modal_scroll == null or _modal_content == null:
+		return
+	var h: float = _modal_content.get_combined_minimum_size().y
+	_modal_scroll.custom_minimum_size.y = clampf(h + 4.0, 120.0, 640.0)
 
 
 func _refresh_continue_state() -> void:
@@ -341,12 +536,16 @@ func _refresh_continue_state() -> void:
 		var sum: Dictionary = SaveManager.read_summary(GameState.AUTOSAVE_PATH)
 		_continue_card.visible = true
 		_btn_continue.disabled = false
-		_continue_info.text = "%s (%s)  •  Day %d  •  %d/182  •  Cure %.0f%%" % [
+		var era_s: String = ""
+		if int(sum.get("start_year", 0)) > 0 and str(sum.get("era_id", "modern")) != "modern":
+			era_s = "  ·  %d" % int(sum.get("start_year", 0)) # 1919 / 2019 games say so; today's world needs no tag
+		_continue_info.text = "%s  ·  %s%s\nDay %d  ·  %d countries  ·  Cure %d%%" % [
 			str(sum.get("strain_name", "Clade")),
-			str(sum.get("archetype_id", "bacteria")).to_upper(),
+			str(sum.get("archetype_id", "bacteria")).capitalize(),
+			era_s,
 			int(sum.get("day", 0)),
 			int(sum.get("regions_reached", 1)),
-			float(sum.get("research_progress", 0.0)),
+			int(floor(float(sum.get("research_progress", 0.0)))),
 		]
 	else:
 		_continue_card.visible = false
@@ -357,7 +556,7 @@ func _on_continue_pressed() -> void:
 	var res: Dictionary = SaveManager.load_campaign(GameState.AUTOSAVE_PATH)
 	if bool(res.get("ok", false)):
 		GameState.pending_loaded_state = res["sim_state"]
-		get_tree().change_scene_to_file("res://src/scenes/GameSession.tscn")
+		GameState.goto_scene("res://src/scenes/GameSession.tscn")
 
 
 func _on_tutorial_pressed() -> void:
@@ -372,7 +571,7 @@ func _on_tutorial_pressed() -> void:
 		"is_tutorial": true,
 		"skip_origin_picker": false,
 	}
-	get_tree().change_scene_to_file("res://src/scenes/GameSession.tscn")
+	GameState.goto_scene("res://src/scenes/GameSession.tscn")
 
 
 func _show_options_modal() -> void:
@@ -380,38 +579,66 @@ func _show_options_modal() -> void:
 
 
 func _show_scenarios_modal() -> void:
-	_open_modal("SCENARIOS", "CURATED STARTING CONDITIONS & STRATEGIC CHALLENGES")
+	_open_modal("SCENARIOS", "HANDMADE STARTS WITH THEIR OWN TWIST")
 	var presets := [
 		{
 			"title": "GREENLAND ZERO",
-			"tag": "BACTERIA  •  NORMAL  •  ORIGIN: GREENLAND",
+			"tag": "MODERN DAY  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: GREENLAND",
 			"accent": ThemeFactory.COL_AMBER,
-			"desc": "Infiltrate from isolated Arctic Greenland with Cryophile Core. Breach North Atlantic shipping corridors before sea ports lock down.",
+			"desc": "Start on the ice with cold-hardy bacteria. Greenland has one way out by sea, so you need to reach the North Atlantic before its port closes.",
 			"cfg": {"strain_name": "Borealis-X", "archetype_id": "bacteria", "difficulty_id": "standard", "starting_region_id": "grl", "modifier_ids": ["adp_cryophile"], "seed": 91011, "skip_origin_picker": true},
 		},
 		{
 			"title": "EAST ASIAN DRIFT",
-			"tag": "VIRUS  •  BRUTAL  •  ORIGIN: CHINA",
+			"tag": "MODERN DAY  ·  VIRUS  ·  BRUTAL  ·  ORIGIN: CHINA",
 			"accent": ThemeFactory.COL_CRIMSON,
-			"desc": "Unleash hyper-mutable Virex-9 across densely bordered Eurasia on Brutal difficulty. Ride spontaneous mutations before global labs seal borders.",
+			"desc": "A fast-mutating virus in the most crowded corner of the world, on Brutal. Its free mutations will get it noticed early, so spread before the labs catch up.",
 			"cfg": {"strain_name": "Virex-Delta", "archetype_id": "virus", "difficulty_id": "tactical", "starting_region_id": "chn", "modifier_ids": ["cat_metabolic"], "seed": 54321, "skip_origin_picker": true},
 		},
 		{
 			"title": "MADAGASCAR SPORES",
-			"tag": "FUNGUS  •  NORMAL  •  ORIGIN: MADAGASCAR",
+			"tag": "MODERN DAY  ·  FUNGUS  ·  NORMAL  ·  ORIGIN: MADAGASCAR",
 			"accent": ThemeFactory.COL_EMERALD,
-			"desc": "Begin dormant mycelial colonization on isolated Madagascar. Command targeted Spore Volleys to leapfrog closed sea lanes across every continent.",
+			"desc": "A slow fungus on an island far from everywhere. Ships will not carry it far, so use Spore Burst to jump to other continents.",
 			"cfg": {"strain_name": "Myco-Veil", "archetype_id": "fungus", "difficulty_id": "standard", "starting_region_id": "mdg", "modifier_ids": ["vec_maritime"], "seed": 77889, "skip_origin_picker": true},
+		},
+		{
+			"title": "SILENT PASSENGERS",
+			"tag": "MODERN DAY  ·  PARASITE  ·  NORMAL  ·  ORIGIN: BRAZIL",
+			"accent": Color("#c46cf0"),
+			"desc": "A parasite in the busiest hub of South America. Its hosts keep flying long after the airports close, so use Puppet Hosts to slip through the lockdowns.",
+			"cfg": {"strain_name": "Vermis-Pax", "archetype_id": "parasite", "difficulty_id": "standard", "starting_region_id": "bra", "modifier_ids": [], "seed": 31337, "skip_origin_picker": true},
+		},
+		{
+			"title": "LAYOVER",
+			"tag": "2019  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: GULF STATES",
+			"accent": EraStyle.accent_of("e2019"),
+			"desc": "The busiest transfer hubs on Earth are packed for the holidays and nobody has a pandemic plan. Get onto the long-haul flights while the world is still looking the other way.",
+			"cfg": {"strain_name": "Transit-19", "archetype_id": "bacteria", "difficulty_id": "standard", "starting_region_id": "gul", "modifier_ids": [], "seed": 20191201, "skip_origin_picker": true, "era": "e2019"},
+		},
+		{
+			"title": "HOMEWARD BOUND",
+			"tag": "1919  ·  VIRUS  ·  NORMAL  ·  ORIGIN: FRANCE",
+			"accent": EraStyle.accent_of("e1919"),
+			"desc": "The war is over and millions of soldiers are sailing home from France. There are no passenger flights in 1919, so ride the troopships to every continent before the ports close.",
+			"cfg": {"strain_name": "Armistice-19", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "fra", "modifier_ids": ["vec_maritime"], "seed": 19190311, "skip_origin_picker": true, "era": "e1919"},
+		},
+		{
+			"title": "THE SLOW FOLD",
+			"tag": "MODERN DAY  ·  PRION  ·  BRUTAL  ·  ORIGIN: UNITED KINGDOM",
+			"accent": Color("#8fa8ff"),
+			"desc": "A prion on an island nation with fast doctors. Spread quietly to every continent before its Lethality wakes up, and save Dormancy for when the Cure starts to move.",
+			"cfg": {"strain_name": "Fold-Zero", "archetype_id": "prion", "difficulty_id": "tactical", "starting_region_id": "gbr", "modifier_ids": [], "seed": 27182, "skip_origin_picker": true},
 		},
 	]
 	for p in presets:
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(0, 0))
+		card.add_theme_stylebox_override("panel", ThemeFactory.make_row_style(0, 4))   # a ruled row, not a box
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 0)
 		var stripe := ColorRect.new()
 		stripe.color = p["accent"]
-		stripe.custom_minimum_size = Vector2(4, 0)
+		stripe.custom_minimum_size = Vector2(2, 0)
 		h.add_child(stripe)
 
 		var cm := MarginContainer.new()
@@ -422,6 +649,30 @@ func _show_scenarios_modal() -> void:
 		cm.add_theme_constant_override("margin_bottom", 14)
 		var ih := HBoxContainer.new()
 		ih.add_theme_constant_override("separation", 18)
+
+		# The starting country's night-lights portrait, framed in the scenario's colour
+		var rid_p: String = str((p["cfg"] as Dictionary).get("starting_region_id", ""))
+		var port_path: String = "res://assets/art/countries/%s.jpg" % rid_p
+		if ResourceLoader.exists(port_path):
+			var fr := PanelContainer.new()
+			var fs := StyleBoxFlat.new()
+			fs.bg_color = Color(0.02, 0.02, 0.025)
+			fs.border_color = Color((p["accent"] as Color).r, (p["accent"] as Color).g, (p["accent"] as Color).b, 0.7)
+			fs.set_border_width_all(1)
+			fs.set_content_margin_all(2)
+			fr.add_theme_stylebox_override("panel", fs)
+			fr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var tr := TextureRect.new()
+			tr.texture = load(port_path)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			tr.custom_minimum_size = Vector2(132, 74)
+			if str((p["cfg"] as Dictionary).get("era", "")) == "e1919":
+				var sp := ShaderMaterial.new()
+				sp.shader = load("res://assets/shaders/sepia_photo.gdshader")
+				tr.material = sp # 1919 scenarios: an old photograph
+			fr.add_child(tr)
+			ih.add_child(fr)
 
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -455,7 +706,8 @@ func _show_scenarios_modal() -> void:
 			AudioManager.play_sfx("ui_click")
 			GameState.pending_loaded_state = null
 			GameState.pending_campaign_config = cfg_copy
-			get_tree().change_scene_to_file("res://src/scenes/GameSession.tscn")
+			GameState.career["last_era"] = str(cfg_copy.get("era", SimData.get_shared().default_era_id()))
+			GameState.goto_scene("res://src/scenes/GameSession.tscn")
 		)
 		ih.add_child(btn)
 		cm.add_child(ih)
@@ -467,7 +719,7 @@ func _show_scenarios_modal() -> void:
 func _show_unlocks_modal() -> void:
 	var sdata := SimData.get_shared()
 	var unlocked_cnt: int = (GameState.career.get("unlocked_modifiers", []) as Array).size()
-	_open_modal("GENETIC MODIFIERS", "%d OF %d MODIFIERS UNLOCKED  •  EQUIP UP TO 1 PER SLOT IN CAMPAIGN SETUP" % [unlocked_cnt, sdata.modifiers.size()])
+	_open_modal("GENES", "%d OF %d GENES UNLOCKED  ·  PICK ONE OF EACH KIND WHEN YOU SET UP A CAMPAIGN" % [unlocked_cnt, sdata.modifiers.size()])
 
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 14)
@@ -476,7 +728,7 @@ func _show_unlocks_modal() -> void:
 	var slot_meta := [
 		["catalyst", "CATALYST", ThemeFactory.COL_AMBER],
 		["vector", "VECTOR", ThemeFactory.COL_CRIMSON_HOT],
-		["adaptation", "ADAPTATION", ThemeFactory.COL_CYAN],
+		["adaptation", "ADAPTATION", ThemeFactory.COL_BONE],
 	]
 	for sm in slot_meta:
 		var slot_id: String = str(sm[0])
@@ -487,7 +739,10 @@ func _show_unlocks_modal() -> void:
 		for mod in sdata.modifiers_by_slot.get(slot_id, []):
 			var unl: bool = GameState.is_modifier_unlocked(str(mod["id"]))
 			var card := PanelContainer.new()
-			card.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(12, 10))
+			var cst: StyleBoxFlat = ThemeFactory.make_row_style(2, 9)   # a ruled list under each slot
+			card.add_theme_stylebox_override("panel", cst)
+			if not unl:
+				card.modulate = Color(1, 1, 1, 0.62)
 			var v := VBoxContainer.new()
 			v.add_theme_constant_override("separation", 4)
 			var h := HBoxContainer.new()
@@ -496,7 +751,7 @@ func _show_unlocks_modal() -> void:
 			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			nm.add_theme_font_override("font", ThemeFactory.font_display_bold())
 			nm.add_theme_font_size_override("font_size", 16)
-			nm.add_theme_color_override("font_color", ThemeFactory.COL_TEXT if unl else ThemeFactory.COL_TEXT_MUTED)
+			nm.add_theme_color_override("font_color", (sm[2] as Color).lerp(ThemeFactory.COL_TEXT, 0.25) if unl else ThemeFactory.COL_TEXT_MUTED)
 			h.add_child(nm)
 			var st := Label.new()
 			st.text = "UNLOCKED" if unl else "LOCKED"
@@ -506,7 +761,7 @@ func _show_unlocks_modal() -> void:
 			h.add_child(st)
 			v.add_child(h)
 			var d := Label.new()
-			d.text = str(mod["desc"]) if unl else ("Unlock: " + str(mod["unlock_label"]))
+			d.text = str(mod["desc"]) if unl else ("To unlock: " + str(mod["unlock_label"]).to_lower().left(1) + str(mod["unlock_label"]).substr(1))
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			d.add_theme_font_size_override("font_size", 12)
 			d.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -517,26 +772,26 @@ func _show_unlocks_modal() -> void:
 
 
 func _show_stats_modal() -> void:
-	_open_modal("CAREER STATISTICS", "LIFETIME CAMPAIGN TELEMETRY & ARCHETYPE MASTERY")
+	_open_modal("CAREER RECORD", "EVERY CAMPAIGN YOU HAVE PLAYED")
 	var c: Dictionary = GameState.career
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 10)
 	var kpis := [
 		["VICTORIES", str(int(c.get("victories", 0))), ThemeFactory.COL_EMERALD],
 		["HIGHEST SCORE", FormatUtil.format_commas(float(c.get("best_score", 0))), ThemeFactory.COL_AMBER],
-		["COUNTRIES PEAK", "%d / 182" % int(c.get("max_regions_reached", 0)), ThemeFactory.COL_CRIMSON_HOT],
+		["MOST COUNTRIES REACHED", "%d / %d" % [mini(int(c.get("max_regions_reached", 0)), SimData.get_shared().regions.size()), SimData.get_shared().regions.size()], ThemeFactory.COL_CRIMSON_HOT],
 		["CAMPAIGNS PLAYED", str(int(c.get("campaigns_completed", 0))), ThemeFactory.COL_TEXT],
-		["MUTAGEN HARVESTED", FormatUtil.format_commas(float(c.get("total_mp_collected", 0))), ThemeFactory.COL_CYAN],
-		["MODIFIERS", "%d / 12" % (c.get("unlocked_modifiers", []) as Array).size(), ThemeFactory.COL_EMERALD],
+		["DNA COLLECTED", FormatUtil.format_commas(float(c.get("total_mp_collected", 0))), ThemeFactory.COL_AMBER],
+		["GENES", "%d / 12" % (c.get("unlocked_modifiers", []) as Array).size(), ThemeFactory.COL_EMERALD],
 	]
 	for k in kpis:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(16, 12))
+		tile.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(0, 10))
 		var tv := VBoxContainer.new()
-		tv.add_theme_constant_override("separation", 2)
+		tv.add_theme_constant_override("separation", 2 + ThemeFactory.fig_gap())
 		var kl := Label.new()
 		kl.text = str(k[0])
 		kl.add_theme_font_override("font", ThemeFactory.font_mono())
@@ -546,21 +801,21 @@ func _show_stats_modal() -> void:
 		var vl := Label.new()
 		vl.text = str(k[1])
 		vl.add_theme_font_override("font", ThemeFactory.font_display_bold())
-		vl.add_theme_font_size_override("font_size", 28)
+		vl.add_theme_font_size_override("font_size", 34)
 		vl.add_theme_color_override("font_color", k[2])
 		tv.add_child(vl)
 		tile.add_child(tv)
 		grid.add_child(tile)
 	_modal_content.add_child(grid)
 
-	_modal_content.add_child(ThemeFactory.make_section_header("ARCHETYPE RECORD", ThemeFactory.COL_CRIMSON))
+	_modal_content.add_child(ThemeFactory.make_section_header("BY PATHOGEN", ThemeFactory.COL_CRIMSON))
 	var va: Dictionary = c.get("victories_by_archetype", {})
 	var ah := HBoxContainer.new()
-	ah.add_theme_constant_override("separation", 12)
-	for a_info in [["bacteria", "BACTERIA", ThemeFactory.COL_AMBER], ["virus", "VIRUS", ThemeFactory.COL_CRIMSON_HOT], ["fungus", "FUNGUS", ThemeFactory.COL_EMERALD]]:
+	ah.add_theme_constant_override("separation", 24)
+	for a_info in [["bacteria", "BACTERIA", ThemeFactory.COL_AMBER], ["virus", "VIRUS", ThemeFactory.COL_CRIMSON_HOT], ["fungus", "FUNGUS", ThemeFactory.COL_EMERALD], ["parasite", "PARASITE", Color("#c46cf0")], ["prion", "PRION", Color("#8fa8ff")]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(14, 10))
+		p.add_theme_stylebox_override("panel", _stroke_style(a_info[2]))
 		var pv := VBoxContainer.new()
 		var nl := Label.new()
 		nl.text = str(a_info[1])
@@ -569,7 +824,8 @@ func _show_stats_modal() -> void:
 		nl.add_theme_color_override("font_color", a_info[2])
 		pv.add_child(nl)
 		var wl := Label.new()
-		wl.text = "%d Victories" % int(va.get(a_info[0], 0))
+		var wins_a: int = int(va.get(a_info[0], 0))
+		wl.text = "1 victory" if wins_a == 1 else ("%d victories" % wins_a if wins_a > 0 else "No victories yet")
 		wl.add_theme_font_override("font", ThemeFactory.font_mono())
 		wl.add_theme_font_size_override("font_size", 12)
 		wl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -578,37 +834,122 @@ func _show_stats_modal() -> void:
 		ah.add_child(p)
 	_modal_content.add_child(ah)
 
+	# By era: each start date has its own colour and a one-line reminder of what it was like
+	_modal_content.add_child(ThemeFactory.make_section_header("BY ERA", ThemeFactory.COL_BONE))
+	var ve: Dictionary = c.get("victories_by_era", {})
+	var pe: Dictionary = c.get("played_by_era", {})
+	var eh := HBoxContainer.new()
+	eh.add_theme_constant_override("separation", 24)
+	for e_info in [["e1919", "1919", EraStyle.accent_of("e1919"), "After the Great War"], ["e2019", "2019", EraStyle.accent_of("e2019"), "Before the Pandemic"], ["modern", "MODERN DAY", EraStyle.accent_of("modern"), "Fast labs, tired people"]]:
+		var ep := PanelContainer.new()
+		ep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ep.add_theme_stylebox_override("panel", _stroke_style(e_info[2]))
+		var ev := VBoxContainer.new()
+		var en := Label.new()
+		en.text = str(e_info[1])
+		en.add_theme_font_override("font", ThemeFactory.font_display_bold())
+		en.add_theme_font_size_override("font_size", 18)
+		en.add_theme_color_override("font_color", e_info[2])
+		ev.add_child(en)
+		var et := Label.new()
+		et.text = str(e_info[3])
+		et.add_theme_font_size_override("font_size", 11)
+		et.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		ev.add_child(et)
+		var ew := Label.new()
+		var w_e: int = int(ve.get(e_info[0], 0))
+		var p_e: int = int(pe.get(e_info[0], 0))
+		ew.text = ("%d of %d won" % [w_e, p_e]) if p_e > 0 else "Not played yet"
+		ew.add_theme_font_override("font", ThemeFactory.font_mono())
+		ew.add_theme_font_size_override("font_size", 12)
+		ew.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
+		ev.add_child(ew)
+		ep.add_child(ev)
+		eh.add_child(ep)
+	_modal_content.add_child(eh)
+
+	# Titles: every feat, earned ones lit with their count, the rest as quiet hints
+	var feats: Array = GameState.career_feats()
+	if not feats.is_empty():
+		var n_got: int = 0
+		for f in feats:
+			if int(f.get("count", 0)) > 0:
+				n_got += 1
+		_modal_content.add_child(ThemeFactory.make_section_header("TITLES  ·  %d OF %d EARNED" % [n_got, feats.size()], ThemeFactory.COL_AMBER))
+		var fg := GridContainer.new()
+		fg.columns = 2
+		fg.add_theme_constant_override("h_separation", 28)
+		fg.add_theme_constant_override("v_separation", 2)
+		for f in feats:
+			var got: bool = int(f.get("count", 0)) > 0
+			var row := PanelContainer.new()
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_theme_stylebox_override("panel", ThemeFactory.make_row_style(0, 7))
+			var rv := VBoxContainer.new()
+			rv.add_theme_constant_override("separation", 1)
+			var th := HBoxContainer.new()
+			var tl := Label.new()
+			tl.text = str(f.get("title", "")).to_upper()
+			tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tl.add_theme_font_override("font", ThemeFactory.font_caps())
+			tl.add_theme_font_size_override("font_size", 13)
+			tl.add_theme_color_override("font_color", ThemeFactory.COL_AMBER if got else Color(ThemeFactory.COL_TEXT_MUTED, 0.75))
+			th.add_child(tl)
+			var era_tag: String = str(f.get("era", ""))
+			var cl := Label.new()
+			cl.text = (("×%d" % int(f["count"])) if got else "") + (("   " + {"e1919": "1919", "e2019": "2019", "modern": "TODAY"}.get(era_tag, "")) if era_tag != "" else "")
+			cl.add_theme_font_override("font", ThemeFactory.font_mono())
+			cl.add_theme_font_size_override("font_size", 11)
+			cl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT if got else ThemeFactory.COL_TEXT_MUTED)
+			th.add_child(cl)
+			rv.add_child(th)
+			var dl := Label.new()
+			dl.text = str(f.get("desc", ""))
+			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			dl.add_theme_font_size_override("font_size", 12)
+			dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED if got else Color(ThemeFactory.COL_TEXT_MUTED, 0.6))
+			rv.add_child(dl)
+			row.add_child(rv)
+			fg.add_child(row)
+		_modal_content.add_child(fg)
+
+
+func _show_tape_archive() -> void:
+	AudioManager.play_sfx("ui_open")
+	var a := TapeArchive.new()
+	add_child(a)
+
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS & LICENSES", "CLADE ZERO v4.0  •  BUILT IN GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()
 	left_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_p.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(16, 14))
+	left_p.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(0, 12))
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 8)
-	lv.add_child(ThemeFactory.make_section_header("SIMULATION & GEOGRAPHY", ThemeFactory.COL_CYAN))
+	lv.add_child(ThemeFactory.make_section_header("MAP DATA", ThemeFactory.COL_TEXT_MUTED))
 	var lt := Label.new()
 	lt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lt.add_theme_font_size_override("font_size", 13)
 	lt.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	lt.text = "Real-world boundaries for 182 sovereign countries and territories are derived from Natural Earth 50m vector data (Public Domain / CC0).\n\nAll populations, outbreak mechanics, upgrade trees, transit routes, and Cure dynamics are completely synthetic and fictional."
+	lt.text = "Real-world boundaries for %d countries and territories are derived from Natural Earth 50m vector data (Public Domain / CC0).\n\nEconomic figures are World Bank GDP data (CC BY 4.0), with estimates where no data is published. Night lights and relief are from NASA. The 1919 map's countries and borders come from the historical-basemaps project (A. Ourednik, GPL-3.0). The disease, its traits and the Cure are fictional." % SimData.get_shared().regions.size()
 	lv.add_child(lt)
 	left_p.add_child(lv)
 	cols.add_child(left_p)
 
 	var right_p := PanelContainer.new()
 	right_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_p.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(16, 14))
+	right_p.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(0, 12))
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 8)
-	rv.add_child(ThemeFactory.make_section_header("ARTWORK, AUDIO & TYPOGRAPHY", ThemeFactory.COL_AMBER))
+	rv.add_child(ThemeFactory.make_section_header("ART, SOUND AND TYPE", ThemeFactory.COL_AMBER))
 	var rt := Label.new()
 	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rt.add_theme_font_size_override("font_size", 13)
 	rt.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	rt.text = "3D dark-field scanning electron microscopy renders produced in Blender 5.2 Cycles.\n\nOriginal dark-field ambient soundtrack and synthesized bio-telemetry SFX.\n\nFonts: Rajdhani, Barlow, and IBM Plex Mono (SIL Open Font License 1.1)."
+	rt.text = "Pathogen and result art: models made with Meshy, lit and rendered in Blender (Cycles).\n\nFound tapes: patients and their movements made with Meshy, filmed in Blender (Eevee) and aged into VHS by the game's own tools.\n\nMusic, the tapes' score, sound effects and announcer voice made with ElevenLabs. SNN, The Slop Gazette and their newspapers are fictional. Historical populations for 1919 are rough estimates for today's borders.\n\nFonts: Barlow, IBM Plex Mono, Old Standard TT, Oswald and Inter (SIL Open Font License 1.1); Special Elite (Apache License 2.0)."
 	rv.add_child(rt)
 	right_p.add_child(rv)
 	cols.add_child(right_p)
@@ -622,10 +963,56 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 class _CladeEmblem extends Control:
-	## Crisp custom-drawn hexagonal bio-reticle emblem for the Clade Zero title lockup.
+	## The brand mark, per era: a 1919 brass seal, a 2019 channel bug, a modern app icon, the clade hex inside.
 	func _draw() -> void:
 		var c := size * 0.5
 		var r: float = minf(size.x, size.y) * 0.45
+		match ThemeFactory.skin:
+			"e1919":
+				# A struck brass seal: milled rim, inner ring, the three-lobed clade engraved in the middle
+				var brass := Color(0.80, 0.63, 0.34)
+				draw_circle(c, r * 1.05, Color(0.16, 0.12, 0.08))
+				for k in range(36):
+					var a: float = TAU * float(k) / 36.0
+					draw_line(c + Vector2.from_angle(a) * r * 0.93, c + Vector2.from_angle(a) * r * 1.04, Color(brass, 0.8), 1.2, true)
+				draw_arc(c, r * 0.80, 0.0, TAU, 48, brass, 1.4, true)
+				for i in range(3):
+					var a2: float = -PI * 0.5 + float(i) * (TAU / 3.0)
+					var p2 := c + Vector2.from_angle(a2) * (r * 0.38)
+					draw_line(c, p2, Color(brass, 0.9), 1.6, true)
+					draw_arc(p2, r * 0.16, 0.0, TAU, 16, brass, 1.4, true)
+				draw_arc(c, r * 0.14, 0.0, TAU, 14, brass, 1.4, true)
+				return
+			"e2019":
+				# A broadcast bug: a red square with a white clade mark
+				draw_rect(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), Color(0.80, 0.08, 0.10))
+				draw_rect(Rect2(c - Vector2(r, r), Vector2(r * 2.0, 2.0)), Color(1, 1, 1, 0.35))
+				for i in range(3):
+					var a3: float = -PI * 0.5 + float(i) * (TAU / 3.0)
+					var p3 := c + Vector2.from_angle(a3) * (r * 0.45)
+					draw_line(c, p3, Color.WHITE, 2.0, true)
+					draw_circle(p3, r * 0.18, Color.WHITE)
+				draw_circle(c, r * 0.16, Color(0.80, 0.08, 0.10))
+				draw_arc(c, r * 0.16, 0.0, TAU, 14, Color.WHITE, 1.6, true)
+				return
+			"modern":
+				# An app icon: rounded square, soft gradient, the clade mark in white
+				var sb := StyleBoxFlat.new()
+				sb.bg_color = Color(0.92, 0.27, 0.24)
+				sb.set_corner_radius_all(int(r * 0.5))
+				sb.corner_detail = 8
+				sb.shadow_color = Color(0.9, 0.2, 0.2, 0.25)
+				sb.shadow_size = 8
+				draw_style_box(sb, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+				draw_rect(Rect2(c - Vector2(r * 0.8, r * 0.95), Vector2(r * 1.6, r * 0.6)), Color(1, 1, 1, 0.07))
+				for i in range(3):
+					var a4: float = -PI * 0.5 + float(i) * (TAU / 3.0)
+					var p4 := c + Vector2.from_angle(a4) * (r * 0.42)
+					draw_line(c, p4, Color(1, 1, 1, 0.9), 2.0, true)
+					draw_circle(p4, r * 0.17, Color.WHITE)
+				draw_circle(c, r * 0.15, Color(0.92, 0.27, 0.24))
+				draw_arc(c, r * 0.15, 0.0, TAU, 14, Color.WHITE, 1.6, true)
+				return
 		var pts := PackedVector2Array()
 		for i in range(6):
 			var a: float = -PI * 0.5 + float(i) * (TAU / 6.0)

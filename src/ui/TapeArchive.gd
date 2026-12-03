@@ -1,0 +1,187 @@
+class_name TapeArchive
+extends Control
+
+## The tape archive (main menu): every found-footage tape (1997) and trench film (1919) in one gallery.
+## A tape counts as found once you've watched it in the evolution screen (TapeMonitor.mark_seen); the rest
+## show as unlabelled static. Click a found one to play it large. Thumbnails: assets/tape_thumbs (make_thumbs.py).
+
+signal closed
+
+const THUMB_DIR := "res://assets/tape_thumbs/"
+
+var _film: bool = false
+var _grid: GridContainer
+var _count: Label
+var _player: TapeMonitor
+var _player_box: Control
+var _tabs: Array = []
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(ThemeFactory.make_frosted_backdrop(Color(0.42, 0.06, 0.09, 0.10), 0.80))
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + side, 70)
+	m.add_theme_constant_override("margin_top", 44)
+	m.add_theme_constant_override("margin_bottom", 40)
+	add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	m.add_child(v)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 18)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_theme_constant_override("separation", 2)
+	var t := Label.new()
+	t.text = "TAPE ARCHIVE"
+	t.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	t.add_theme_font_size_override("font_size", 34)
+	tv.add_child(t)
+	_count = Label.new()
+	_count.add_theme_font_override("font", ThemeFactory.font_mono())
+	_count.add_theme_font_size_override("font_size", 12)
+	_count.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	tv.add_child(_count)
+	hdr.add_child(tv)
+	var tabs_h := HBoxContainer.new()
+	tabs_h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for k in [[false, "1997 TAPES"], [true, "1919 FILMS"]]:
+		var b := Button.new()
+		b.text = str(k[1])
+		b.custom_minimum_size = Vector2(130, 32)
+		var f: bool = k[0]
+		b.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			_film = f
+			_rebuild())
+		tabs_h.add_child(b)
+		_tabs.append(b)
+	hdr.add_child(tabs_h)
+	var bx := Button.new()
+	bx.text = "CLOSE"
+	bx.custom_minimum_size = Vector2(96, 34)
+	bx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ThemeFactory.style_ghost_button(bx, 12)
+	bx.pressed.connect(close)
+	hdr.add_child(bx)
+	v.add_child(hdr)
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 26)
+	v.add_child(body)
+	var sc := ScrollContainer.new()
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(sc)
+	_grid = GridContainer.new()
+	_grid.columns = 5
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("h_separation", 14)
+	_grid.add_theme_constant_override("v_separation", 16)
+	sc.add_child(_grid)
+	# the player: a large monitor on the right
+	_player_box = Control.new()
+	_player_box.custom_minimum_size = Vector2(520, 0)
+	body.add_child(_player_box)
+	_player = TapeMonitor.new()
+	_player_box.add_child(_player)
+	_player_box.resized.connect(_place_player)
+	_rebuild()
+
+
+func _place_player() -> void:
+	var w: float = _player_box.size.x
+	_player.size = Vector2(w, TapeMonitor.height_for(w))
+	_player.position = Vector2(0, 26)
+
+
+func close() -> void:
+	AudioManager.play_sfx("ui_close")
+	_player.hide_tape(true)
+	closed.emit()
+	queue_free()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _rebuild() -> void:
+	for i in range(_tabs.size()):
+		ThemeFactory.style_choice(_tabs[i], (i == 1) == _film, ThemeFactory.COL_BONE, 11)
+	for ch in _grid.get_children():
+		_grid.remove_child(ch)
+		ch.queue_free()
+	var idx: Dictionary = TapeMonitor.index_entries(_film)
+	var seen: Dictionary = GameState.career.get("tapes_seen", {})
+	var ids: Array = idx.keys()
+	ids.sort_custom(func(a, b): return int(idx[a].get("no", 0)) < int(idx[b].get("no", 0)))
+	var found: int = 0
+	for id in ids:
+		var key: String = ("film:" if _film else "tape:") + str(id)
+		var got: bool = seen.has(key)
+		if got:
+			found += 1
+		_grid.add_child(_tile(str(id), idx[id], got))
+	_count.text = "%d OF %d FOUND  ·  WATCH A TRAIT'S TAPE IN A CAMPAIGN TO ADD IT HERE" % [found, ids.size()]
+	_player.hide_tape(true)
+
+
+func _tile(id: String, info: Dictionary, got: bool) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	var b := TextureButton.new()
+	b.custom_minimum_size = Vector2(168, 126)
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
+	var path: String = THUMB_DIR + ("film/" if _film else "vhs/") + id + ".jpg"
+	if got and ResourceLoader.exists(path):
+		b.texture_normal = load(path)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var title: String = str(info.get("label", id.trim_prefix("sy_").replace("_", " ")))
+		b.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			_player.show_tape(id, title, 1 if _film else 0))
+		b.mouse_entered.connect(func(): b.modulate = Color(1.12, 1.12, 1.12))
+		b.mouse_exited.connect(func(): b.modulate = Color.WHITE)
+	else:
+		b.texture_normal = _static_tex()
+		b.disabled = true
+	v.add_child(b)
+	var l := Label.new()
+	var no: int = int(info.get("no", 0))
+	var name_s: String = str(info.get("label", "")) if info.has("label") else id.trim_prefix("sy_").replace("_", " ")
+	l.text = ("%s %02d  ·  %s" % ["REEL" if _film else "TAPE", no, name_s.to_upper()]) if got else ("%s %02d  ·  NOT FOUND" % ["REEL" if _film else "TAPE", no])
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size = Vector2(168, 0)
+	l.add_theme_font_override("font", ThemeFactory.font_mono())
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT if got else Color(ThemeFactory.COL_TEXT_MUTED, 0.7))
+	v.add_child(l)
+	return v
+
+
+static var _static: Texture2D = null
+
+
+func _static_tex() -> Texture2D:
+	if _static == null:
+		var img := Image.create(80, 60, false, Image.FORMAT_RGB8)
+		var r := RandomNumberGenerator.new()
+		r.seed = 97
+		for y in range(60):
+			var band: float = 0.08 if r.randf() < 0.15 else 0.0
+			for x in range(80):
+				var g: float = r.randf() * 0.22 + band
+				img.set_pixel(x, y, Color(g, g, g * 1.05))
+		_static = ImageTexture.create_from_image(img)
+	return _static

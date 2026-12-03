@@ -1,0 +1,83 @@
+=== TAPE tx_water
+22:39:06 | INFO: Data are loaded, start creating Blender stuff
+22:39:06 | INFO: Blender create Mesh node Mesh_0
+22:39:06 | INFO: glTF import finished in 0.05s
+C:\CladeZero\tools\tapes\tape_scene.py:215: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:01.907  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_0.png'
+00:02.047  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_1.png'
+00:02.172  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_2.png'
+00:02.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_3.png'
+00:02.438  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_4.png'
+00:02.563  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_5.png'
+00:02.704  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_6.png'
+00:02.829  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_water\preview_7.png'
+PREVIEW tx_water frames [1, 25, 49, 73, 97, 121, 145, 170] events [36, 46, 72, 82, 110, 129, 148]
+=== TAPE tx_rodent
+22:39:08 | INFO: Data are loaded, start creating Blender stuff
+22:39:08 | INFO: Blender create Mesh node char1
+22:39:08 | INFO: glTF import finished in 0.16s
+00:03.500  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_0.png'
+00:03.610  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_1.png'
+00:03.719  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_2.png'
+00:03.829  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_3.png'
+00:03.938  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_4.png'
+00:04.047  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_5.png'
+00:04.157  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_6.png'
+00:04.250  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_rodent\preview_7.png'
+PREVIEW tx_rodent frames [1, 22, 43, 64, 86, 107, 128, 150] events [2, 42, 139]
+=== TAPE tx_insect
+22:39:09 | INFO: Data are loaded, start creating Blender stuff
+22:39:09 | INFO: Blender create Mesh node char1
+22:39:09 | INFO: glTF import finished in 0.15s
+00:04.985  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_0.png'
+00:05.079  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_1.png'
+00:05.188  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_2.png'
+00:05.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_3.png'
+00:05.391  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_4.png'
+00:05.500  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_5.png'
+00:05.594  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_6.png'
+00:05.719  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_insect\preview_7.png'
+PREVIEW tx_insect frames [1, 25, 49, 73, 97, 121, 145, 170] events [57, 100, 152]
+=== TAPE tx_barn
+22:39:11 | INFO: Data are loaded, start creating Blender stuff
+22:39:11 | INFO: Blender create Mesh node Mesh_0
+22:39:11 | INFO: glTF import finished in 0.05s
+00:06.672  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_0.png'
+00:06.875  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_1.png'
+00:07.063  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_2.png'
+00:07.250  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_3.png'
+00:07.407  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_4.png'
+00:07.579  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_5.png'
+00:07.750  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_6.png'
+00:07.922  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\tx_barn\preview_7.png'
+PREVIEW tx_barn frames [1, 20, 40, 60, 80, 100, 120, 140] events [15]
+=== TAPE ab_cold
+22:39:13 | INFO: Data are loaded, start creating Blender stuff
+22:39:13 | INFO: Blender create Mesh node Mesh_0
+22:39:13 | INFO: glTF import finished in 0.05s
+00:08.579  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_0.png'
+00:08.719  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_1.png'
+00:08.844  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_2.png'
+00:08.985  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_3.png'
+00:09.110  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_4.png'
+00:09.235  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_5.png'
+00:09.360  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_6.png'
+00:09.485  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_cold\preview_7.png'
+PREVIEW ab_cold frames [1, 22, 43, 64, 86, 107, 128, 150] events [4, 15, 28, 40, 52, 62, 80, 93, 103, 113, 132, 149]
+=== TAPE ab_heat
+22:39:14 | INFO: Data are loaded, start creating Blender stuff
+22:39:14 | INFO: Blender create Mesh node Mesh_0
+22:39:14 | INFO: glTF import finished in 0.05s
+00:10.094  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_0.png'
+00:10.235  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_1.png'
+00:10.375  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_2.png'
+00:10.516  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_3.png'
+00:10.641  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_4.png'
+00:10.782  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_5.png'
+00:10.922  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_6.png'
+00:11.063  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\ab_heat\preview_7.png'
+PREVIEW ab_heat frames [1, 22, 43, 64, 86, 107, 128, 150] events [10, 21, 110, 128]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

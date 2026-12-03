@@ -1,0 +1,60 @@
+sy_nausea: audio 5.0s
+sy_nausea: 724 KB +audio
+sy_coughing: audio 5.0s
+sy_coughing: 701 KB +audio
+sy_rash: audio 5.0s
+sy_rash: 661 KB +audio
+sy_insomnia: audio 6.0s
+sy_insomnia: 689 KB +audio
+sy_cysts: audio 5.0s
+sy_cysts: 619 KB +audio
+sy_anaemia: audio 6.0s
+sy_anaemia: 812 KB +audio
+sy_vomiting: audio 5.0s
+sy_vomiting: 773 KB +audio
+sy_pneumonia: audio 5.7s
+sy_pneumonia: 683 KB +audio
+sy_sneezing: audio 4.5s
+sy_sneezing: 681 KB +audio
+sy_sweating: audio 5.0s
+sy_sweating: 715 KB +audio
+sy_skin_lesions: audio 5.7s
+sy_skin_lesions: 789 KB +audio
+sy_paranoia: audio 5.8s
+sy_paranoia: 786 KB +audio
+sy_seizures: audio 5.7s
+sy_seizures: 812 KB +audio
+sy_hypersens: audio 6.0s
+sy_hypersens: 875 KB +audio
+sy_abscesses: audio 5.0s
+sy_abscesses: 592 KB +audio
+sy_haemophilia: audio 5.0s
+sy_haemophilia: 778 KB +audio
+sy_tumours: audio 6.0s
+sy_tumours: 810 KB +audio
+sy_fever: audio 5.0s
+sy_fever: 510 KB +audio
+sy_pulm_fibrosis: audio 5.7s
+sy_pulm_fibrosis: 712 KB +audio
+sy_pulm_oedema: audio 5.0s
+sy_pulm_oedema: 626 KB +audio
+sy_diarrhoea: audio 6.0s
+sy_diarrhoea: 801 KB +audio
+sy_immune_supp: audio 6.0s
+sy_immune_supp: 735 KB +audio
+sy_insanity: audio 6.0s
+sy_insanity: 981 KB +audio
+sy_paralysis: audio 6.0s
+sy_paralysis: 639 KB +audio
+sy_internal_haem: audio 5.7s
+sy_internal_haem: 844 KB +audio
+sy_systemic_inf: audio 4.7s
+sy_systemic_inf: 844 KB +audio
+sy_necrosis: audio 5.7s
+sy_necrosis: 717 KB +audio
+sy_haem_shock: audio 5.7s
+sy_haem_shock: 717 KB +audio
+sy_coma: audio 6.0s
+sy_coma: 743 KB +audio
+sy_organ_failure: audio 6.2s
+sy_organ_failure: 760 KB +audio

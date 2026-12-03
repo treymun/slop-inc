@@ -1,0 +1,62 @@
+{
+ "id": "01a23467-8d51-766f-9baf-c79b1ec47c23",
+ "type": "text-to-3d-refine",
+ "mode": "refine",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 921375707,
+ "prompt": "Low poly PS1 style 3D character, gaunt pale adult man wearing a thin pale blue hospital gown that ends at the knees, bare arms and bare shins, white hospital wristband, grey socks, short messy dark hair, tired sunken eyes, standing in A-pose, full body, 1990s game character",
+ "texture_prompt": "faded pale blue cotton hospital gown with a small diamond print, pale sickly skin, dark circles under the eyes, grey wool socks",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796175533319,
+ "progress": 100,
+ "started_at": 1796175533331,
+ "finished_at": 1796175610693,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.glb?Expires=4949769600&Signature=igYMKPjDz4Q1BJS41hVRCdhNzXe~mmRfaS5otNMUbZ3kDaCMfblOse6pGwZpahzSBlwQzLPYh7KhIEAoMoxH1XxKaOl2uOh1muHp2TJ8JOsZHODxhsJMlDAMvPYTMuBOb5FS~bj-aJypADQ~L-fT-cFBhvOe9WHFaMH44aJvEVpycNOleNrtJSPemZ7LIkfKqSOexBH2n5oXGGMjkQvPtXkijUT8UsQWIE2giDCxUaJ2tKWx97NwcNAup99m5rINvRdYmeIDziwlvdCA-wQOwL9dJ5dgaqUDpoplOFjJkL0ggniG9vcXXsSGrW~ltiOg7hVPi7zqK2KgVyn4ZmRWIQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.fbx?Expires=4949769600&Signature=IEMIRf19eEcbnBJBhii7s90EXXZYIA6Ug0UDwoGujYXXEhgvr9~DG9odzm0m3kRKd10YJsur0y49a2IPMbaApGSWcu-Shi2c6p72Q1qkMDAb~EIVat~7nh18PLNOAZefBrGF-3tPuHVpr6EGqZ~J5BsyiD3-Mbv9qmSRpay5271kEHMpJ56HbDC-g6ZmB8PozToW~xsK2uUlr6WyqENwKBDtCbpOhywqprLcjeMvBH6ELPihK7eVfrj1axyRx76uygLBP4mF4JC0yDscYuNJ~BRxCr~b8mcTJZvX2CK9Exxo5AGLYgAzOgDzpqD2~uGjYx7rKv848HVIUnQ96CvlpQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.usdz?Expires=4949769600&Signature=ecH7aypxAY59XMJYF2GH8Nj7sAUi90Un-fjb1LAVXdWCdIElKvYYbkiejNPOHbNegkZtgzJx9l3-PckyoEoPtxfYruX3~J8B3-eks0SiOXzIhyvkb0T2Tf8SOf6OY1-FXEkv46ElJU~KZQ7qQY9SSeZA46vCVW7glRQW7IOl9xZkwFM4hiFFMKVX0zEJUf3rfp0eG1IiniMm9AcX4fu~CTFQ2i9tWioPUH923rPWz4oHOxV3oHa4dlXmnt3wuKwuaJFB7HxIPmEvm4xKxX9JvrJaVkO~wAdqVvD9o4bgj6tZZvR1z7z3RC7-Gwz8UFSsdCdxZja4Dh1DB0AlqJlinw__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.obj?Expires=4949769600&Signature=Eme88iXbZEjeKQwHocEHS7QM9N4DAGFGtocKeqpxeyMqqh~12kbdOGL8M9MzvkWuPbmnWdDEjt-yBYkyLVbamr4IVeAGJWXYR6KnkXHyg4TOWsprf1sUAkJLUjFAhdkLrSu1wM53KUbmoVDzvFuUFjkEoyxHr4aVFCJnTI9AzMwlgi0NOPWcCxql3v924dzXTAZwkl4mCCl8ITgwgwwII9ruxvAARW21IXcvZWTRQ1cFyfJAOoyicFPn--hF-jfXALk4GNZW9egyOPFxjOPwX8CjLM11KOsRdJfnjadnl08KEzZ5W~wqg~enQX~hm6PiXl9pTIMKdWYGds80T1bVpQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "mtl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.mtl?Expires=4949769600&Signature=XKqr8P46SoMA1RZ-t4~yEQUl10bjYNP9wrnO6lNPJ5R0ejHaBT4F-TOkbBVBtLgc4eQqQnxa74OxCpN7i91zbMUTm8W0HDSZFCeVh~U223MTsWfr3H3291R5X4hQDmAmO9js0fyavti4l0VZso~JfuZyElLdKyUMcWWgU05N5o-LzOaLsBHxqba0znNaSE~DczXok3pSbHIU60Jl0ahpTzf9LL98b9iEOxXzDkIhtsZSbDNZlnh866OYR1XaYzdDokDfAhHRmx7tQt~B7tSQcArEYkpWpcGzjn2biJRR5mFXwUubvdb4zjk~SOwxLGAeCuxaWuHEvyoVkwnBy8Bz7A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.stl?Expires=4949769600&Signature=DvpwMpvLTxp7kOUqr5WL0EeoXJKo23qASD9k7pcaI7dw0sz8XIEzU-J1~WbmbGul6mcAFynYGcYKw8qRt-Tc2WhPHAKpmtYcTz5WVAgp7Ty2MdbfSOMOUOFyvQOW1J9jXR~ZjcQSPEIsQw-jHu7XUH4pB3rjeDSnTi9QWuj~gleemVdkQQoRiSRSXXVD~4aCexZHlb8qsvozDtjFIztUAvjrRidW0i1OEDZt8C8UMAUlFFtsGvKG5SWM7EvsrMoTkwt7pmu5Lo6SNDXR0GGANcpT7k3Ie41Qfxga7rsQ9ZNdPvyaLfi7Rw5Z70g~DC3rLUldo-t1Ot8uukbc9qDWbQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/preview.png?Expires=4949769600&Signature=mXnO8M23V6Ow4mgbTJXFbV5HeNZ~ECuUsPMMwKPvCBUjTppW~WZKXXw4ocxbayK2Omo3~VHV7Axs~G05rmKYBPpKEW5XEDNRzYBzVmK4P4edAiTdYUvjYVvsxslt5YJs99APaO3Daz4yNaDq~4VZvEl4Iayw01DMHgml9uR77XX3G-XER2mLLn6xEJIJIT8LRSgLIkD6W3ZT0WavkmQyFk6IS7MexJI66w6qNAuqdGrS~~m4jBdZ4pptlfElSXn4lwQyVKFebIlN9M4IrEKgRCVyVOxFB5tclRDt3ZRfnVSVfHfHUA845d4vjgLACz2Z8H6Hg8oLadIZrFtxgnOzcg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [
+  {
+   "base_color": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/texture_0.png?Expires=4949769600&Signature=mBFIw2mVJdKYuG3-9pqdStmapNCJf3rNtWJLksdRwSLGcKyHmk5~C-XQYIWXumVl59XV2NmFC3YxDfNC90ObLMDELm8yhjgn3FNdxGIRm2MQ8qAB3hhvwYZjDqfjKWZ8YihZQsjNHmdbdmwcueIFB8f0sXFCPEe1OizA3vuyKHK-XB9iSGqk2dwCFZDywtE3NU4LzZUaqovdMRDQPnl4LgbQddd9FBoRBASNrnDOwVy5g5OobaRjnc7-IL~adrqRvqf29paBtmFvxysWlwANRbEH7jb1aeXrBUx6rXt3Y8PGYu1h4VvMZSOmO9GwkJ2PMykDU940hZ17LX380yac~g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  }
+ ],
+ "consumed_credits": 10,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "enable_pbr": false,
+  "mode": "refine",
+  "preview_task_id": "01a23466-0bf6-77c9-969d-a1ea8ebf7458",
+  "texture_prompt": "faded pale blue cotton hospital gown with a small diamond print, pale sickly skin, dark circles under the eyes, grey wool socks"
+ },
+ "output": {
+  "seed": 921375707,
+  "model_urls": {
+   "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.fbx?Expires=4949769600&Signature=IEMIRf19eEcbnBJBhii7s90EXXZYIA6Ug0UDwoGujYXXEhgvr9~DG9odzm0m3kRKd10YJsur0y49a2IPMbaApGSWcu-Shi2c6p72Q1qkMDAb~EIVat~7nh18PLNOAZefBrGF-3tPuHVpr6EGqZ~J5BsyiD3-Mbv9qmSRpay5271kEHMpJ56HbDC-g6ZmB8PozToW~xsK2uUlr6WyqENwKBDtCbpOhywqprLcjeMvBH6ELPihK7eVfrj1axyRx76uygLBP4mF4JC0yDscYuNJ~BRxCr~b8mcTJZvX2CK9Exxo5AGLYgAzOgDzpqD2~uGjYx7rKv848HVIUnQ96CvlpQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.glb?Expires=4949769600&Signature=igYMKPjDz4Q1BJS41hVRCdhNzXe~mmRfaS5otNMUbZ3kDaCMfblOse6pGwZpahzSBlwQzLPYh7KhIEAoMoxH1XxKaOl2uOh1muHp2TJ8JOsZHODxhsJMlDAMvPYTMuBOb5FS~bj-aJypADQ~L-fT-cFBhvOe9WHFaMH44aJvEVpycNOleNrtJSPemZ7LIkfKqSOexBH2n5oXGGMjkQvPtXkijUT8UsQWIE2giDCxUaJ2tKWx97NwcNAup99m5rINvRdYmeIDziwlvdCA-wQOwL9dJ5dgaqUDpoplOFjJkL0ggniG9vcXXsSGrW~ltiOg7hVPi7zqK2KgVyn4ZmRWIQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "mtl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.mtl?Expires=4949769600&Signature=XKqr8P46SoMA1RZ-t4~yEQUl10bjYNP9wrnO6lNPJ5R0ejHaBT4F-TOkbBVBtLgc4eQqQnxa74OxCpN7i91zbMUTm8W0HDSZFCeVh~U223MTsWfr3H3291R5X4hQDmAmO9js0fyavti4l0VZso~JfuZyElLdKyUMcWWgU05N5o-LzOaLsBHxqba0znNaSE~DczXok3pSbHIU60Jl0ahpTzf9LL98b9iEOxXzDkIhtsZSbDNZlnh866OYR1XaYzdDokDfAhHRmx7tQt~B7tSQcArEYkpWpcGzjn2biJRR5mFXwUubvdb4zjk~SOwxLGAeCuxaWuHEvyoVkwnBy8Bz7A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.obj?Expires=4949769600&Signature=Eme88iXbZEjeKQwHocEHS7QM9N4DAGFGtocKeqpxeyMqqh~12kbdOGL8M9MzvkWuPbmnWdDEjt-yBYkyLVbamr4IVeAGJWXYR6KnkXHyg4TOWsprf1sUAkJLUjFAhdkLrSu1wM53KUbmoVDzvFuUFjkEoyxHr4aVFCJnTI9AzMwlgi0NOPWcCxql3v924dzXTAZwkl4mCCl8ITgwgwwII9ruxvAARW21IXcvZWTRQ1cFyfJAOoyicFPn--hF-jfXALk4GNZW9egyOPFxjOPwX8CjLM11KOsRdJfnjadnl08KEzZ5W~wqg~enQX~hm6PiXl9pTIMKdWYGds80T1bVpQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.stl?Expires=4949769600&Signature=DvpwMpvLTxp7kOUqr5WL0EeoXJKo23qASD9k7pcaI7dw0sz8XIEzU-J1~WbmbGul6mcAFynYGcYKw8qRt-Tc2WhPHAKpmtYcTz5WVAgp7Ty2MdbfSOMOUOFyvQOW1J9jXR~ZjcQSPEIsQw-jHu7XUH4pB3rjeDSnTi9QWuj~gleemVdkQQoRiSRSXXVD~4aCexZHlb8qsvozDtjFIztUAvjrRidW0i1OEDZt8C8UMAUlFFtsGvKG5SWM7EvsrMoTkwt7pmu5Lo6SNDXR0GGANcpT7k3Ie41Qfxga7rsQ9ZNdPvyaLfi7Rw5Z70g~DC3rLUldo-t1Ot8uukbc9qDWbQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/model.usdz?Expires=4949769600&Signature=ecH7aypxAY59XMJYF2GH8Nj7sAUi90Un-fjb1LAVXdWCdIElKvYYbkiejNPOHbNegkZtgzJx9l3-PckyoEoPtxfYruX3~J8B3-eks0SiOXzIhyvkb0T2Tf8SOf6OY1-FXEkv46ElJU~KZQ7qQY9SSeZA46vCVW7glRQW7IOl9xZkwFM4hiFFMKVX0zEJUf3rfp0eG1IiniMm9AcX4fu~CTFQ2i9tWioPUH923rPWz4oHOxV3oHa4dlXmnt3wuKwuaJFB7HxIPmEvm4xKxX9JvrJaVkO~wAdqVvD9o4bgj6tZZvR1z7z3RC7-Gwz8UFSsdCdxZja4Dh1DB0AlqJlinw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/preview.png?Expires=4949769600&Signature=mXnO8M23V6Ow4mgbTJXFbV5HeNZ~ECuUsPMMwKPvCBUjTppW~WZKXXw4ocxbayK2Omo3~VHV7Axs~G05rmKYBPpKEW5XEDNRzYBzVmK4P4edAiTdYUvjYVvsxslt5YJs99APaO3Daz4yNaDq~4VZvEl4Iayw01DMHgml9uR77XX3G-XER2mLLn6xEJIJIT8LRSgLIkD6W3ZT0WavkmQyFk6IS7MexJI66w6qNAuqdGrS~~m4jBdZ4pptlfElSXn4lwQyVKFebIlN9M4IrEKgRCVyVOxFB5tclRDt3ZRfnVSVfHfHUA845d4vjgLACz2Z8H6Hg8oLadIZrFtxgnOzcg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": [
+   {
+    "base_color": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23467-8d51-766f-9baf-c79b1ec47c23/output/texture_0.png?Expires=4949769600&Signature=mBFIw2mVJdKYuG3-9pqdStmapNCJf3rNtWJLksdRwSLGcKyHmk5~C-XQYIWXumVl59XV2NmFC3YxDfNC90ObLMDELm8yhjgn3FNdxGIRm2MQ8qAB3hhvwYZjDqfjKWZ8YihZQsjNHmdbdmwcueIFB8f0sXFCPEe1OizA3vuyKHK-XB9iSGqk2dwCFZDywtE3NU4LzZUaqovdMRDQPnl4LgbQddd9FBoRBASNrnDOwVy5g5OobaRjnc7-IL~adrqRvqf29paBtmFvxysWlwANRbEH7jb1aeXrBUx6rXt3Y8PGYu1h4VvMZSOmO9GwkJ2PMykDU940hZ17LX380yac~g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic": null,
+    "roughness": null,
+    "normal": null,
+    "metallic_roughness": null,
+    "emission": null
+   }
+  ]
+ }
+}

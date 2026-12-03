@@ -1,0 +1,5 @@
+trench_lament: generated
+  trimmed 18.8s of silence
+trench_lament: 715 KB, 49.2s loop
+trench_dread: generated
+trench_dread: 980 KB, 68.1s loop

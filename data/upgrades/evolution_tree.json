@@ -7,12 +7,19 @@
       "name": "Air 1",
       "short": "Air 1",
       "cost": 9,
-      "pos": [0.36, 0.22],
+      "pos": [
+        0.36,
+        0.22
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "air",
-      "desc": "Pathogen travels on microscopic dust particles, increasing infectivity in arid climates and aboard international airplanes.",
-      "effects": { "dispersal": 5.5, "air_affinity": 0.45, "arid_adapt": 0.14 }
+      "icon": "air_1",
+      "desc": "Rides on dust in dry air. Spreads better by plane and in hot, dry countries.",
+      "effects": {
+        "dispersal": 5.5,
+        "air_affinity": 0.45,
+        "arid_adapt": 0.14
+      }
     },
     {
       "id": "tr_air_2",
@@ -20,12 +27,21 @@
       "name": "Air 2",
       "short": "Air 2",
       "cost": 14,
-      "pos": [0.22, 0.14],
-      "prereqs": ["tr_air_1"],
+      "pos": [
+        0.22,
+        0.14
+      ],
+      "prereqs": [
+        "tr_air_1"
+      ],
       "archetype_only": "",
-      "icon": "air",
-      "desc": "Survives inside pressurized aircraft filtration systems, sharply boosting long-haul flights and dry-zone spread.",
-      "effects": { "dispersal": 8.0, "air_affinity": 0.80, "arid_adapt": 0.20 }
+      "icon": "air_2",
+      "desc": "Survives aircraft air filters. Much better on long flights and in dry countries.",
+      "effects": {
+        "dispersal": 8.0,
+        "air_affinity": 0.8,
+        "arid_adapt": 0.2
+      }
     },
     {
       "id": "tr_water_1",
@@ -33,12 +49,19 @@
       "name": "Water 1",
       "short": "Water 1",
       "cost": 9,
-      "pos": [0.64, 0.22],
+      "pos": [
+        0.64,
+        0.22
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "sea",
-      "desc": "Survives outside hosts in fresh and coastal water, accelerating humid spread and maritime ship transmission.",
-      "effects": { "dispersal": 5.5, "sea_affinity": 0.50, "tropical_adapt": 0.16 }
+      "icon": "water_1",
+      "desc": "Lives in fresh and coastal water. Spreads better by ship and in humid countries.",
+      "effects": {
+        "dispersal": 5.5,
+        "sea_affinity": 0.5,
+        "tropical_adapt": 0.16
+      }
     },
     {
       "id": "tr_water_2",
@@ -46,12 +69,21 @@
       "name": "Water 2",
       "short": "Water 2",
       "cost": 15,
-      "pos": [0.78, 0.14],
-      "prereqs": ["tr_water_1"],
+      "pos": [
+        0.78,
+        0.14
+      ],
+      "prereqs": [
+        "tr_water_1"
+      ],
       "archetype_only": "",
-      "icon": "sea",
-      "desc": "Resists chemical ballast treatments, allowing reliable ship crossings into isolated islands like Greenland and Madagascar.",
-      "effects": { "dispersal": 8.0, "sea_affinity": 0.88, "tropical_adapt": 0.22 }
+      "icon": "water_2",
+      "desc": "Survives ballast-water treatment, so ships carry it reliably, even to remote islands.",
+      "effects": {
+        "dispersal": 8.0,
+        "sea_affinity": 0.88,
+        "tropical_adapt": 0.22
+      }
     },
     {
       "id": "tr_bioaerosol",
@@ -59,13 +91,24 @@
       "name": "Extreme Bioaerosol",
       "short": "Bioaerosol",
       "cost": 20,
-      "pos": [0.50, 0.10],
-      "prereqs": ["tr_air_2", "tr_water_2"],
+      "pos": [
+        0.5,
+        0.1
+      ],
+      "prereqs": [
+        "tr_air_2",
+        "tr_water_2"
+      ],
       "require_all_prereqs": true,
       "archetype_only": "",
       "icon": "bio_wave",
-      "desc": "Cell envelope bypasses both air and water filtration simultaneously, massively boosting plane, ship, and humid/arid transmission.",
-      "effects": { "dispersal": 14.0, "air_affinity": 0.65, "sea_affinity": 0.70, "corridor_bypass": 0.22 }
+      "desc": "Beats air and water filters alike. Much better by plane and ship, and leaks past closed borders.",
+      "effects": {
+        "dispersal": 14.0,
+        "air_affinity": 0.65,
+        "sea_affinity": 0.7,
+        "corridor_bypass": 0.22
+      }
     },
     {
       "id": "tr_bird_1",
@@ -73,12 +116,19 @@
       "name": "Bird 1",
       "short": "Bird 1",
       "cost": 10,
-      "pos": [0.28, 0.48],
+      "pos": [
+        0.28,
+        0.48
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "land",
-      "desc": "Avian hosts carry the pathogen rapidly across land frontiers and increase spontaneous mutation chance.",
-      "effects": { "dispersal": 6.0, "land_affinity": 0.58, "plasticity": 3.5 }
+      "icon": "bird_1",
+      "desc": "Wild birds carry it across land borders. Also raises the chance of mutation.",
+      "effects": {
+        "dispersal": 6.0,
+        "land_affinity": 0.58,
+        "plasticity": 3.5
+      }
     },
     {
       "id": "tr_bird_2",
@@ -86,12 +136,22 @@
       "name": "Bird 2",
       "short": "Bird 2",
       "cost": 16,
-      "pos": [0.14, 0.44],
-      "prereqs": ["tr_bird_1"],
+      "pos": [
+        0.14,
+        0.44
+      ],
+      "prereqs": [
+        "tr_bird_1"
+      ],
       "archetype_only": "",
-      "icon": "land",
-      "desc": "Migratory flocks bypass closed land borders and drive aggressive continental expansion.",
-      "effects": { "dispersal": 9.0, "land_affinity": 0.90, "corridor_bypass": 0.18, "plasticity": 5.0 }
+      "icon": "bird_2",
+      "desc": "Migrating flocks fly over closed borders and carry it across whole continents.",
+      "effects": {
+        "dispersal": 9.0,
+        "land_affinity": 0.9,
+        "corridor_bypass": 0.18,
+        "plasticity": 5.0
+      }
     },
     {
       "id": "tr_livestock_1",
@@ -99,12 +159,19 @@
       "name": "Livestock 1",
       "short": "Livestock 1",
       "cost": 8,
-      "pos": [0.34, 0.72],
+      "pos": [
+        0.34,
+        0.72
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "livestock",
-      "desc": "Domesticated herds accelerate spread across rural nations and boost mutation flux.",
-      "effects": { "dispersal": 5.5, "rural_bonus": 0.40, "plasticity": 2.5 }
+      "icon": "livestock_1",
+      "desc": "Spreads through farm animals. Better in rural countries, and mutates more often.",
+      "effects": {
+        "dispersal": 5.5,
+        "rural_bonus": 0.4,
+        "plasticity": 2.5
+      }
     },
     {
       "id": "tr_livestock_2",
@@ -112,12 +179,22 @@
       "name": "Livestock 2",
       "short": "Livestock 2",
       "cost": 13,
-      "pos": [0.20, 0.80],
-      "prereqs": ["tr_livestock_1"],
+      "pos": [
+        0.2,
+        0.8
+      ],
+      "prereqs": [
+        "tr_livestock_1"
+      ],
       "archetype_only": "",
-      "icon": "livestock",
-      "desc": "Agricultural supply lines saturate rural interiors and amplify cross-border overland spread.",
-      "effects": { "dispersal": 8.0, "rural_bonus": 0.55, "land_affinity": 0.35, "plasticity": 4.0 }
+      "icon": "livestock_2",
+      "desc": "Rides the farm supply chain deep into the countryside and across land borders.",
+      "effects": {
+        "dispersal": 8.0,
+        "rural_bonus": 0.55,
+        "land_affinity": 0.35,
+        "plasticity": 4.0
+      }
     },
     {
       "id": "tr_rodent_1",
@@ -125,12 +202,19 @@
       "name": "Rodent 1",
       "short": "Rodent 1",
       "cost": 9,
-      "pos": [0.50, 0.78],
+      "pos": [
+        0.5,
+        0.78
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "urban",
-      "desc": "Common urban carriers rapidly accelerate spread inside dense metropolitan populations.",
-      "effects": { "dispersal": 6.5, "urban_bonus": 0.42, "plasticity": 2.0 }
+      "icon": "rodent_1",
+      "desc": "Rats carry it through crowded cities. Spreads faster in densely populated countries.",
+      "effects": {
+        "dispersal": 6.5,
+        "urban_bonus": 0.42,
+        "plasticity": 2.0
+      }
     },
     {
       "id": "tr_rodent_2",
@@ -138,12 +222,22 @@
       "name": "Rodent 2",
       "short": "Rodent 2",
       "cost": 15,
-      "pos": [0.50, 0.92],
-      "prereqs": ["tr_rodent_1"],
+      "pos": [
+        0.5,
+        0.92
+      ],
+      "prereqs": [
+        "tr_rodent_1"
+      ],
       "archetype_only": "",
-      "icon": "urban",
-      "desc": "Dense megacity reservoirs boost Mutagen drops and explode infection speed in populous countries.",
-      "effects": { "dispersal": 9.5, "urban_bonus": 0.62, "mp_bonus_mult": 0.16, "plasticity": 3.5 }
+      "icon": "rodent_2",
+      "desc": "Rats breed it in the megacities. Faster in crowded countries, and more DNA from tokens.",
+      "effects": {
+        "dispersal": 9.5,
+        "urban_bonus": 0.62,
+        "mp_bonus_mult": 0.16,
+        "plasticity": 3.5
+      }
     },
     {
       "id": "tr_zoonosis",
@@ -151,13 +245,25 @@
       "name": "Extreme Zoonosis",
       "short": "Zoonosis",
       "cost": 21,
-      "pos": [0.12, 0.64],
-      "prereqs": ["tr_bird_2", "tr_livestock_2"],
+      "pos": [
+        0.12,
+        0.64
+      ],
+      "prereqs": [
+        "tr_bird_2",
+        "tr_livestock_2"
+      ],
       "require_all_prereqs": true,
       "archetype_only": "",
-      "icon": "dna",
-      "desc": "Cross-species adaptation breaches land quarantines and establishes resilient wild reservoirs worldwide.",
-      "effects": { "dispersal": 13.0, "land_affinity": 0.75, "corridor_bypass": 0.22, "resilience": 6.0, "plasticity": 7.0 }
+      "icon": "zoonosis",
+      "desc": "Jumps between species and hides in wild animals. Crosses closed borders and is hard to stamp out.",
+      "effects": {
+        "dispersal": 13.0,
+        "land_affinity": 0.75,
+        "corridor_bypass": 0.22,
+        "resilience": 6.0,
+        "plasticity": 7.0
+      }
     },
     {
       "id": "tr_insect_1",
@@ -165,12 +271,20 @@
       "name": "Insect 1",
       "short": "Insect 1",
       "cost": 9,
-      "pos": [0.72, 0.48],
+      "pos": [
+        0.72,
+        0.48
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "insect",
-      "desc": "Insects accelerate infection dramatically in hot and tropical countries while nudging mutation rates.",
-      "effects": { "dispersal": 6.0, "tropical_adapt": 0.28, "arid_adapt": 0.18, "plasticity": 3.0 }
+      "icon": "insect_1",
+      "desc": "Insects carry it. Spreads much faster in hot and humid countries.",
+      "effects": {
+        "dispersal": 6.0,
+        "tropical_adapt": 0.28,
+        "arid_adapt": 0.18,
+        "plasticity": 3.0
+      }
     },
     {
       "id": "tr_insect_2",
@@ -178,12 +292,22 @@
       "name": "Insect 2",
       "short": "Insect 2",
       "cost": 15,
-      "pos": [0.86, 0.44],
-      "prereqs": ["tr_insect_1"],
+      "pos": [
+        0.86,
+        0.44
+      ],
+      "prereqs": [
+        "tr_insect_1"
+      ],
       "archetype_only": "",
-      "icon": "insect",
-      "desc": "Swarming vector populations saturate equatorial regions and resist local containment.",
-      "effects": { "dispersal": 9.0, "tropical_adapt": 0.36, "arid_adapt": 0.24, "plasticity": 4.5 }
+      "icon": "insect_2",
+      "desc": "Bigger swarms. Even faster in hot and humid countries, and mutates more often.",
+      "effects": {
+        "dispersal": 9.0,
+        "tropical_adapt": 0.36,
+        "arid_adapt": 0.24,
+        "plasticity": 4.5
+      }
     },
     {
       "id": "tr_blood_1",
@@ -191,12 +315,19 @@
       "name": "Blood 1",
       "short": "Blood 1",
       "cost": 8,
-      "pos": [0.66, 0.72],
+      "pos": [
+        0.66,
+        0.72
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Direct fluid contact accelerates spread in lower-infrastructure nations and raises mutation chance.",
-      "effects": { "dispersal": 5.5, "rural_bonus": 0.30, "plasticity": 3.5 }
+      "icon": "blood_1",
+      "desc": "Spreads through blood and bodily fluids. Better in rural countries, and mutates more.",
+      "effects": {
+        "dispersal": 5.5,
+        "rural_bonus": 0.3,
+        "plasticity": 3.5
+      }
     },
     {
       "id": "tr_blood_2",
@@ -204,40 +335,67 @@
       "name": "Blood 2",
       "short": "Blood 2",
       "cost": 13,
-      "pos": [0.80, 0.80],
-      "prereqs": ["tr_blood_1"],
+      "pos": [
+        0.8,
+        0.8
+      ],
+      "prereqs": [
+        "tr_blood_1"
+      ],
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Heightened persistence makes contact spread harder to suppress and drives genetic drift.",
-      "effects": { "dispersal": 8.0, "resilience": 5.0, "recovery_dampen": 0.12, "plasticity": 5.0 }
+      "icon": "blood_2",
+      "desc": "Lingers in the blood. Tougher, mutates more, and the Cure works more slowly once it is out.",
+      "effects": {
+        "dispersal": 8.0,
+        "resilience": 5.0,
+        "recovery_dampen": 0.12,
+        "plasticity": 5.0
+      }
     },
     {
       "id": "tr_hematophagy",
       "category": "transmission",
-      "name": "Extreme Hematophagy",
-      "short": "Hematophagy",
+      "name": "Extreme Haematophagy",
+      "short": "Haematophagy",
       "cost": 20,
-      "pos": [0.88, 0.64],
-      "prereqs": ["tr_insect_2", "tr_blood_2"],
+      "pos": [
+        0.88,
+        0.64
+      ],
+      "prereqs": [
+        "tr_insect_2",
+        "tr_blood_2"
+      ],
       "require_all_prereqs": true,
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Synergistic blood-vector mutation supercharges infectivity across developing and tropical nations.",
-      "effects": { "dispersal": 14.0, "tropical_adapt": 0.32, "recovery_dampen": 0.15, "plasticity": 7.0 }
+      "icon": "hematophagy",
+      "desc": "Blood-sucking insects pass it between hosts. Much faster in the tropics, and the Cure works more slowly.",
+      "effects": {
+        "dispersal": 14.0,
+        "tropical_adapt": 0.32,
+        "recovery_dampen": 0.15,
+        "plasticity": 7.0
+      }
     },
-
     {
       "id": "sy_nausea",
       "category": "symptoms",
       "name": "Nausea",
       "short": "Nausea",
       "cost": 2,
-      "pos": [0.12, 0.24],
+      "pos": [
+        0.12,
+        0.24
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "stomach",
-      "desc": "Irritated stomach lining causes mild discomfort. Slight infectivity boost with very low notice.",
-      "effects": { "dispersal": 2.0, "salience": 1.0, "virulence": 0.0 }
+      "icon": "nausea",
+      "desc": "An upset stomach. Slightly more infectious, and hardly anyone notices.",
+      "effects": {
+        "dispersal": 2.0,
+        "salience": 1.0,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_coughing",
@@ -245,12 +403,20 @@
       "name": "Coughing",
       "short": "Coughing",
       "cost": 4,
-      "pos": [0.50, 0.09],
+      "pos": [
+        0.5,
+        0.09
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "lungs",
-      "desc": "Chance of spreading pathogen via droplets, especially effective in high-density urban areas.",
-      "effects": { "dispersal": 3.5, "urban_bonus": 0.15, "salience": 1.2, "virulence": 0.0 }
+      "icon": "coughing",
+      "desc": "Spreads the pathogen in droplets. Works best in crowded cities.",
+      "effects": {
+        "dispersal": 3.5,
+        "urban_bonus": 0.15,
+        "salience": 1.2,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_rash",
@@ -258,12 +424,19 @@
       "name": "Rash",
       "short": "Rash",
       "cost": 3,
-      "pos": [0.88, 0.24],
+      "pos": [
+        0.88,
+        0.24
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "symptom_mild",
-      "desc": "Skin becomes blistered and irritated, modestly boosting infectivity.",
-      "effects": { "dispersal": 2.8, "salience": 1.1, "virulence": 0.0 }
+      "icon": "rash",
+      "desc": "Blistered, itchy skin. A small boost to infectivity.",
+      "effects": {
+        "dispersal": 2.8,
+        "salience": 1.1,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_insomnia",
@@ -271,12 +444,20 @@
       "name": "Insomnia",
       "short": "Insomnia",
       "cost": 2,
-      "pos": [0.88, 0.76],
+      "pos": [
+        0.88,
+        0.76
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "eye",
-      "desc": "Inability to sleep makes hosts irritable and slightly slows Cure research productivity.",
-      "effects": { "dispersal": 0.8, "salience": 2.2, "research_dampen": 0.07, "virulence": 0.0 }
+      "icon": "insomnia",
+      "desc": "Hosts can't sleep and get irritable. The Cure is 7% slower.",
+      "effects": {
+        "dispersal": 0.8,
+        "salience": 2.2,
+        "research_dampen": 0.07,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_cysts",
@@ -284,12 +465,19 @@
       "name": "Cysts",
       "short": "Cysts",
       "cost": 2,
-      "pos": [0.50, 0.91],
+      "pos": [
+        0.5,
+        0.91
+      ],
       "prereqs": [],
       "archetype_only": "",
       "icon": "symptom_mild",
-      "desc": "Painful pockets containing dense pathogen clusters that occasionally burst to aid spread.",
-      "effects": { "dispersal": 2.6, "salience": 1.8, "virulence": 0.2 }
+      "desc": "Painful pockets packed with the pathogen. Now and then they burst and spread it.",
+      "effects": {
+        "dispersal": 2.6,
+        "salience": 1.8,
+        "virulence": 0.2
+      }
     },
     {
       "id": "sy_anaemia",
@@ -297,26 +485,41 @@
       "name": "Anaemia",
       "short": "Anaemia",
       "cost": 2,
-      "pos": [0.12, 0.76],
+      "pos": [
+        0.12,
+        0.76
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Reduced red-cell capacity causes mild organ fatigue and opens the circulatory branch.",
-      "effects": { "dispersal": 1.5, "salience": 1.4, "virulence": 0.3 }
+      "icon": "anaemia",
+      "desc": "Fewer red blood cells leave hosts tired. Leads on to the blood symptoms.",
+      "effects": {
+        "dispersal": 1.5,
+        "salience": 1.4,
+        "virulence": 0.3
+      }
     },
-
     {
       "id": "sy_vomiting",
       "category": "symptoms",
       "name": "Vomiting",
       "short": "Vomiting",
       "cost": 4,
-      "pos": [0.22, 0.34],
-      "prereqs": ["sy_nausea"],
+      "pos": [
+        0.22,
+        0.34
+      ],
+      "prereqs": [
+        "sy_nausea"
+      ],
       "archetype_only": "",
-      "icon": "stomach",
-      "desc": "Expulsion of infected material increases regional infectivity noticeably.",
-      "effects": { "dispersal": 4.2, "salience": 2.0, "virulence": 0.2 }
+      "icon": "vomiting",
+      "desc": "Infected material ends up everywhere. A clear boost to infectivity.",
+      "effects": {
+        "dispersal": 4.2,
+        "salience": 2.0,
+        "virulence": 0.2
+      }
     },
     {
       "id": "sy_pneumonia",
@@ -324,12 +527,22 @@
       "name": "Pneumonia",
       "short": "Pneumonia",
       "cost": 5,
-      "pos": [0.40, 0.21],
-      "prereqs": ["sy_coughing"],
+      "pos": [
+        0.4,
+        0.21
+      ],
+      "prereqs": [
+        "sy_coughing"
+      ],
       "archetype_only": "",
-      "icon": "lungs",
-      "desc": "Serious fluid buildup in lungs — especially effective at spreading inside cold climates.",
-      "effects": { "dispersal": 4.8, "polar_adapt": 0.18, "salience": 3.0, "virulence": 0.8 }
+      "icon": "pneumonia",
+      "desc": "Fluid builds up in the lungs. Spreads especially well in cold countries.",
+      "effects": {
+        "dispersal": 4.8,
+        "polar_adapt": 0.18,
+        "salience": 3.0,
+        "virulence": 0.8
+      }
     },
     {
       "id": "sy_sneezing",
@@ -337,12 +550,21 @@
       "name": "Sneezing",
       "short": "Sneezing",
       "cost": 5,
-      "pos": [0.60, 0.21],
-      "prereqs": ["sy_coughing"],
+      "pos": [
+        0.6,
+        0.21
+      ],
+      "prereqs": [
+        "sy_coughing"
+      ],
       "archetype_only": "",
-      "icon": "lungs",
-      "desc": "Forceful nasal discharge strongly boosts infectivity across crowded hubs.",
-      "effects": { "dispersal": 6.0, "salience": 2.4, "virulence": 0.0 }
+      "icon": "sneezing",
+      "desc": "Violent sneezing. A strong boost to infectivity.",
+      "effects": {
+        "dispersal": 6.0,
+        "salience": 2.4,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_sweating",
@@ -350,12 +572,22 @@
       "name": "Sweating",
       "short": "Sweating",
       "cost": 4,
-      "pos": [0.78, 0.34],
-      "prereqs": ["sy_rash"],
+      "pos": [
+        0.78,
+        0.34
+      ],
+      "prereqs": [
+        "sy_rash"
+      ],
       "archetype_only": "",
-      "icon": "symptom_mid",
-      "desc": "Fluid loss through skin elevates infectivity, particularly effective in cold countries.",
-      "effects": { "dispersal": 4.2, "polar_adapt": 0.14, "salience": 2.0, "virulence": 0.0 }
+      "icon": "sweating",
+      "desc": "Fluid loss through the skin. More infectious, especially in cold countries.",
+      "effects": {
+        "dispersal": 4.2,
+        "polar_adapt": 0.14,
+        "salience": 2.0,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_skin_lesions",
@@ -363,12 +595,23 @@
       "name": "Skin Lesions",
       "short": "Lesions",
       "cost": 8,
-      "pos": [0.80, 0.50],
-      "prereqs": ["sy_sweating", "sy_rash"],
+      "pos": [
+        0.8,
+        0.5
+      ],
+      "prereqs": [
+        "sy_sweating",
+        "sy_rash"
+      ],
       "archetype_only": "",
-      "icon": "symptom_mid",
-      "desc": "Widespread breakdown in epidermis delivers a massive infectivity boost and Mutagen surge.",
-      "effects": { "dispersal": 9.5, "salience": 5.2, "virulence": 1.0, "mp_bonus_mult": 0.10 }
+      "icon": "skin_lesions",
+      "desc": "Open sores all over the body. A big boost to infectivity, and more DNA from tokens.",
+      "effects": {
+        "dispersal": 9.5,
+        "salience": 5.2,
+        "virulence": 1.0,
+        "mp_bonus_mult": 0.1
+      }
     },
     {
       "id": "sy_paranoia",
@@ -376,12 +619,22 @@
       "name": "Paranoia",
       "short": "Paranoia",
       "cost": 5,
-      "pos": [0.78, 0.66],
-      "prereqs": ["sy_insomnia"],
+      "pos": [
+        0.78,
+        0.66
+      ],
+      "prereqs": [
+        "sy_insomnia"
+      ],
       "archetype_only": "",
-      "icon": "eye",
-      "desc": "Irrational distrust makes hosts avoid treatment and slows Cure coordination.",
-      "effects": { "dispersal": 1.5, "salience": 4.2, "research_dampen": 0.14, "virulence": 0.0 }
+      "icon": "paranoia",
+      "desc": "Hosts distrust doctors and avoid treatment. The Cure is 14% slower.",
+      "effects": {
+        "dispersal": 1.5,
+        "salience": 4.2,
+        "research_dampen": 0.14,
+        "virulence": 0.0
+      }
     },
     {
       "id": "sy_seizures",
@@ -389,25 +642,46 @@
       "name": "Seizures",
       "short": "Seizures",
       "cost": 6,
-      "pos": [0.68, 0.77],
-      "prereqs": ["sy_paranoia", "sy_insomnia"],
+      "pos": [
+        0.68,
+        0.77
+      ],
+      "prereqs": [
+        "sy_paranoia",
+        "sy_insomnia"
+      ],
       "archetype_only": "",
-      "icon": "neural",
-      "desc": "Sudden blackouts impair regional productivity and begin driving moderate lethality.",
-      "effects": { "dispersal": 1.5, "salience": 5.5, "virulence": 3.5, "research_dampen": 0.10 }
+      "icon": "seizures",
+      "desc": "Sudden fits and blackouts. Some deaths, and the Cure is 10% slower.",
+      "effects": {
+        "dispersal": 1.5,
+        "salience": 5.5,
+        "virulence": 3.5,
+        "research_dampen": 0.1
+      }
     },
     {
       "id": "sy_hypersens",
       "category": "symptoms",
-      "name": "Hyper Sensitivity",
+      "name": "Hypersensitivity",
       "short": "Hypersens",
       "cost": 4,
-      "pos": [0.58, 0.81],
-      "prereqs": ["sy_cysts"],
+      "pos": [
+        0.58,
+        0.81
+      ],
+      "prereqs": [
+        "sy_cysts"
+      ],
       "archetype_only": "",
       "icon": "symptom_mid",
-      "desc": "Overactive immune reactions aid spread in wealthy, high-infrastructure countries.",
-      "effects": { "dispersal": 3.8, "infra_pierce": 0.14, "salience": 2.8, "virulence": 0.4 }
+      "desc": "Overactive immune reactions. Spreads better in rich countries with good healthcare.",
+      "effects": {
+        "dispersal": 3.8,
+        "infra_pierce": 0.14,
+        "salience": 2.8,
+        "virulence": 0.4
+      }
     },
     {
       "id": "sy_abscesses",
@@ -415,12 +689,21 @@
       "name": "Abscesses",
       "short": "Abscesses",
       "cost": 4,
-      "pos": [0.42, 0.81],
-      "prereqs": ["sy_cysts"],
+      "pos": [
+        0.42,
+        0.81
+      ],
+      "prereqs": [
+        "sy_cysts"
+      ],
       "archetype_only": "",
-      "icon": "symptom_mid",
-      "desc": "Painful inflamed pockets burst easily, sharply increasing direct infectivity.",
-      "effects": { "dispersal": 5.0, "salience": 3.4, "virulence": 0.8 }
+      "icon": "abscesses",
+      "desc": "Inflamed pockets that burst easily. A sharp boost to infectivity.",
+      "effects": {
+        "dispersal": 5.0,
+        "salience": 3.4,
+        "virulence": 0.8
+      }
     },
     {
       "id": "sy_haemophilia",
@@ -428,12 +711,21 @@
       "name": "Haemophilia",
       "short": "Haemo",
       "cost": 5,
-      "pos": [0.22, 0.66],
-      "prereqs": ["sy_anaemia"],
+      "pos": [
+        0.22,
+        0.66
+      ],
+      "prereqs": [
+        "sy_anaemia"
+      ],
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Impaired clotting prevents wounds from closing, raising infectivity and unlocking severe blood traits.",
-      "effects": { "dispersal": 4.5, "salience": 3.2, "virulence": 1.0 }
+      "icon": "haemophilia",
+      "desc": "Blood stops clotting and wounds stay open. More infectious, and leads on to deadly bleeding.",
+      "effects": {
+        "dispersal": 4.5,
+        "salience": 3.2,
+        "virulence": 1.0
+      }
     },
     {
       "id": "sy_tumours",
@@ -441,12 +733,23 @@
       "name": "Tumours",
       "short": "Tumours",
       "cost": 9,
-      "pos": [0.20, 0.50],
-      "prereqs": ["sy_haemophilia", "sy_abscesses"],
+      "pos": [
+        0.2,
+        0.5
+      ],
+      "prereqs": [
+        "sy_haemophilia",
+        "sy_abscesses"
+      ],
       "archetype_only": "",
-      "icon": "heart",
-      "desc": "Uncontrolled cellular growth drives steady lethality and resists local recovery.",
-      "effects": { "dispersal": 2.5, "salience": 5.5, "virulence": 6.0, "recovery_dampen": 0.10 }
+      "icon": "tumours",
+      "desc": "Uncontrolled growths. Steady deaths, and the Cure works more slowly once it is out.",
+      "effects": {
+        "dispersal": 2.5,
+        "salience": 5.5,
+        "virulence": 6.0,
+        "recovery_dampen": 0.1
+      }
     },
     {
       "id": "sy_fever",
@@ -454,26 +757,45 @@
       "name": "Fever",
       "short": "Fever",
       "cost": 9,
-      "pos": [0.68, 0.34],
-      "prereqs": ["sy_sweating", "sy_sneezing"],
+      "pos": [
+        0.68,
+        0.34
+      ],
+      "prereqs": [
+        "sy_sweating",
+        "sy_sneezing"
+      ],
       "archetype_only": "",
-      "icon": "fire",
-      "desc": "Sustained temperature spike increases infectivity, hot-climate adaptation, and early lethality.",
-      "effects": { "dispersal": 5.2, "arid_adapt": 0.16, "salience": 5.0, "virulence": 4.2 }
+      "icon": "fever",
+      "desc": "A high temperature. More infectious, better in hot countries, and deadlier.",
+      "effects": {
+        "dispersal": 5.2,
+        "arid_adapt": 0.16,
+        "salience": 5.0,
+        "virulence": 4.2
+      }
     },
-
     {
       "id": "sy_pulm_fibrosis",
       "category": "symptoms",
       "name": "Pulmonary Fibrosis",
       "short": "Fibrosis",
       "cost": 8,
-      "pos": [0.38, 0.34],
-      "prereqs": ["sy_pneumonia"],
+      "pos": [
+        0.38,
+        0.34
+      ],
+      "prereqs": [
+        "sy_pneumonia"
+      ],
       "archetype_only": "",
-      "icon": "lungs",
-      "desc": "Scarring of lung tissue causes severe breathing distress and escalating lethality.",
-      "effects": { "dispersal": 3.5, "salience": 5.8, "virulence": 6.5 }
+      "icon": "pulm_fibrosis",
+      "desc": "Scarred lungs make every breath a struggle. Lethality climbs.",
+      "effects": {
+        "dispersal": 3.5,
+        "salience": 5.8,
+        "virulence": 6.5
+      }
     },
     {
       "id": "sy_pulm_oedema",
@@ -481,12 +803,22 @@
       "name": "Pulmonary Oedema",
       "short": "Oedema",
       "cost": 10,
-      "pos": [0.50, 0.28],
-      "prereqs": ["sy_pneumonia", "sy_sneezing"],
+      "pos": [
+        0.5,
+        0.28
+      ],
+      "prereqs": [
+        "sy_pneumonia",
+        "sy_sneezing"
+      ],
       "archetype_only": "",
-      "icon": "lungs",
-      "desc": "Potentially fatal heart-lung fluid collapse releases airborne pathogen bursts.",
-      "effects": { "dispersal": 6.0, "salience": 6.2, "virulence": 8.0 }
+      "icon": "pulm_oedema",
+      "desc": "Fluid floods the heart and lungs. Often fatal, and every cough sprays the pathogen.",
+      "effects": {
+        "dispersal": 6.0,
+        "salience": 6.2,
+        "virulence": 8.0
+      }
     },
     {
       "id": "sy_diarrhoea",
@@ -494,12 +826,22 @@
       "name": "Diarrhoea",
       "short": "Diarrhoea",
       "cost": 7,
-      "pos": [0.31, 0.44],
-      "prereqs": ["sy_vomiting"],
+      "pos": [
+        0.31,
+        0.44
+      ],
+      "prereqs": [
+        "sy_vomiting"
+      ],
       "archetype_only": "",
-      "icon": "stomach",
-      "desc": "Severe dehydration rapidly amplifies spread in lower-infrastructure nations.",
-      "effects": { "dispersal": 6.8, "rural_bonus": 0.25, "salience": 5.0, "virulence": 4.0 }
+      "icon": "diarrhoea",
+      "desc": "Severe dehydration. Spreads fast in rural countries, and starts to kill.",
+      "effects": {
+        "dispersal": 6.8,
+        "rural_bonus": 0.25,
+        "salience": 5.0,
+        "virulence": 4.0
+      }
     },
     {
       "id": "sy_immune_supp",
@@ -507,12 +849,25 @@
       "name": "Immune Suppression",
       "short": "Imm. Supp",
       "cost": 12,
-      "pos": [0.66, 0.48],
-      "prereqs": ["sy_fever", "sy_skin_lesions", "sy_sneezing"],
+      "pos": [
+        0.66,
+        0.48
+      ],
+      "prereqs": [
+        "sy_fever",
+        "sy_skin_lesions",
+        "sy_sneezing"
+      ],
       "archetype_only": "",
-      "icon": "shield",
-      "desc": "Disables host defences, sharply increasing mutation chance and blocking local recovery.",
-      "effects": { "dispersal": 4.0, "salience": 7.5, "virulence": 7.0, "plasticity": 6.0, "recovery_dampen": 0.16 }
+      "icon": "immune_supp",
+      "desc": "Shuts down the body's defences. More mutations, more deaths, and the Cure works more slowly.",
+      "effects": {
+        "dispersal": 4.0,
+        "salience": 7.5,
+        "virulence": 7.0,
+        "plasticity": 6.0,
+        "recovery_dampen": 0.16
+      }
     },
     {
       "id": "sy_insanity",
@@ -520,12 +875,23 @@
       "name": "Insanity",
       "short": "Insanity",
       "cost": 18,
-      "pos": [0.64, 0.65],
-      "prereqs": ["sy_seizures", "sy_paranoia"],
+      "pos": [
+        0.64,
+        0.65
+      ],
+      "prereqs": [
+        "sy_seizures",
+        "sy_paranoia"
+      ],
       "archetype_only": "",
-      "icon": "neural",
-      "desc": "Extreme neuropathic breakdown makes global Cure coordination vastly harder.",
-      "effects": { "dispersal": 3.0, "salience": 10.5, "virulence": 4.0, "research_dampen": 0.26 }
+      "icon": "insanity",
+      "desc": "Hosts lose their minds, doctors included. The Cure is 26% slower.",
+      "effects": {
+        "dispersal": 3.0,
+        "salience": 10.5,
+        "virulence": 4.0,
+        "research_dampen": 0.26
+      }
     },
     {
       "id": "sy_paralysis",
@@ -533,12 +899,23 @@
       "name": "Paralysis",
       "short": "Paralysis",
       "cost": 11,
-      "pos": [0.54, 0.70],
-      "prereqs": ["sy_seizures", "sy_hypersens"],
+      "pos": [
+        0.54,
+        0.7
+      ],
+      "prereqs": [
+        "sy_seizures",
+        "sy_hypersens"
+      ],
       "archetype_only": "",
-      "icon": "neural",
-      "desc": "Destroys motor neurons, slowing Cure labs significantly while raising lethality.",
-      "effects": { "dispersal": 1.0, "salience": 7.5, "virulence": 6.5, "research_dampen": 0.18 }
+      "icon": "paralysis",
+      "desc": "Destroys the nerves that move the body. More deaths, and the Cure is 18% slower.",
+      "effects": {
+        "dispersal": 1.0,
+        "salience": 7.5,
+        "virulence": 6.5,
+        "research_dampen": 0.18
+      }
     },
     {
       "id": "sy_internal_haem",
@@ -546,12 +923,22 @@
       "name": "Internal Haemorrhaging",
       "short": "Int. Haem",
       "cost": 13,
-      "pos": [0.33, 0.62],
-      "prereqs": ["sy_haemophilia", "sy_tumours"],
+      "pos": [
+        0.33,
+        0.62
+      ],
+      "prereqs": [
+        "sy_haemophilia",
+        "sy_tumours"
+      ],
       "archetype_only": "",
-      "icon": "blood",
-      "desc": "Arterial membranes rupture internally, driving rapid casualties across infected nations.",
-      "effects": { "dispersal": 2.5, "salience": 8.8, "virulence": 13.5 }
+      "icon": "internal_haem",
+      "desc": "Bleeding inside the body. Deaths rise fast.",
+      "effects": {
+        "dispersal": 2.5,
+        "salience": 8.8,
+        "virulence": 13.5
+      }
     },
     {
       "id": "sy_systemic_inf",
@@ -559,39 +946,72 @@
       "name": "Systemic Infection",
       "short": "Systemic",
       "cost": 15,
-      "pos": [0.43, 0.68],
-      "prereqs": ["sy_abscesses", "sy_tumours", "sy_internal_haem"],
+      "pos": [
+        0.43,
+        0.68
+      ],
+      "prereqs": [
+        "sy_abscesses",
+        "sy_tumours",
+        "sy_internal_haem"
+      ],
       "archetype_only": "",
-      "icon": "heart",
-      "desc": "Pathogen floods multiple tissues simultaneously, driving fast widespread spread and lethality.",
-      "effects": { "dispersal": 6.5, "salience": 8.5, "virulence": 11.0 }
+      "icon": "systemic_inf",
+      "desc": "The pathogen floods every tissue at once. Spreads faster and kills faster.",
+      "effects": {
+        "dispersal": 6.5,
+        "salience": 8.5,
+        "virulence": 11.0
+      }
     },
-
     {
       "id": "sy_necrosis",
       "category": "symptoms",
       "name": "Necrosis",
       "short": "Necrosis",
       "cost": 22,
-      "pos": [0.57, 0.42],
-      "prereqs": ["sy_skin_lesions", "sy_immune_supp", "sy_pulm_oedema"],
+      "pos": [
+        0.57,
+        0.42
+      ],
+      "prereqs": [
+        "sy_skin_lesions",
+        "sy_immune_supp",
+        "sy_pulm_oedema"
+      ],
       "archetype_only": "",
       "icon": "skull",
-      "desc": "Collapsed corpses remain an active vector of infection, preventing burnout during lethal sweeps.",
-      "effects": { "dispersal": 10.0, "salience": 11.0, "virulence": 18.0, "burnout_shield": 0.42 }
+      "desc": "Flesh rots on living hosts. The dead stay infectious, so a deadly plague burns out more slowly.",
+      "effects": {
+        "dispersal": 10.0,
+        "salience": 11.0,
+        "virulence": 18.0,
+        "burnout_shield": 0.42
+      }
     },
     {
       "id": "sy_haem_shock",
       "category": "symptoms",
-      "name": "Hemorrhagic Shock",
-      "short": "Hemo Shock",
+      "name": "Haemorrhagic Shock",
+      "short": "Haem. Shock",
       "cost": 20,
-      "pos": [0.42, 0.56],
-      "prereqs": ["sy_internal_haem", "sy_diarrhoea", "sy_systemic_inf"],
+      "pos": [
+        0.42,
+        0.56
+      ],
+      "prereqs": [
+        "sy_internal_haem",
+        "sy_diarrhoea",
+        "sy_systemic_inf"
+      ],
       "archetype_only": "",
-      "icon": "skull",
-      "desc": "Catastrophic loss of blood volume triggers swift collapse across entire continents.",
-      "effects": { "dispersal": 2.0, "salience": 11.5, "virulence": 22.0 }
+      "icon": "haem_shock",
+      "desc": "Catastrophic blood loss. Whole countries die off fast.",
+      "effects": {
+        "dispersal": 2.0,
+        "salience": 11.5,
+        "virulence": 22.0
+      }
     },
     {
       "id": "sy_coma",
@@ -599,12 +1019,25 @@
       "name": "Coma",
       "short": "Coma",
       "cost": 21,
-      "pos": [0.57, 0.58],
-      "prereqs": ["sy_insanity", "sy_paralysis", "sy_immune_supp"],
+      "pos": [
+        0.57,
+        0.58
+      ],
+      "prereqs": [
+        "sy_insanity",
+        "sy_paralysis",
+        "sy_immune_supp"
+      ],
       "archetype_only": "",
-      "icon": "neural",
-      "desc": "Neuropathic shutdown induces deep unconsciousness, crippling Cure efforts and pushing high lethality.",
-      "effects": { "dispersal": 0.0, "salience": 10.5, "virulence": 14.0, "research_dampen": 0.28, "recovery_dampen": 0.16 }
+      "icon": "coma",
+      "desc": "Hosts sink into a deep coma. Very deadly, and the Cure is 28% slower.",
+      "effects": {
+        "dispersal": 0.0,
+        "salience": 10.5,
+        "virulence": 14.0,
+        "research_dampen": 0.28,
+        "recovery_dampen": 0.16
+      }
     },
     {
       "id": "sy_organ_failure",
@@ -612,26 +1045,47 @@
       "name": "Total Organ Failure",
       "short": "Organ Fail",
       "cost": 28,
-      "pos": [0.48, 0.47],
-      "prereqs": ["sy_pulm_fibrosis", "sy_pulm_oedema", "sy_immune_supp", "sy_internal_haem", "sy_necrosis", "sy_coma", "sy_haem_shock"],
+      "pos": [
+        0.48,
+        0.47
+      ],
+      "prereqs": [
+        "sy_pulm_fibrosis",
+        "sy_pulm_oedema",
+        "sy_immune_supp",
+        "sy_internal_haem",
+        "sy_necrosis",
+        "sy_coma",
+        "sy_haem_shock"
+      ],
       "archetype_only": "",
       "icon": "apex",
-      "desc": "Catastrophic multi-organ collapse — the iconic endgame finisher once global infection is secured.",
-      "effects": { "dispersal": 1.5, "salience": 15.0, "virulence": 34.0, "burnout_shield": 0.20 }
+      "desc": "Every organ shuts down at once. The finisher: save it until the whole world is infected.",
+      "effects": {
+        "dispersal": 1.5,
+        "salience": 15.0,
+        "virulence": 34.0,
+        "burnout_shield": 0.2
+      }
     },
-
     {
       "id": "ab_cold_1",
       "category": "abilities",
       "name": "Cold Resistance 1",
       "short": "Cold 1",
       "cost": 8,
-      "pos": [0.16, 0.24],
+      "pos": [
+        0.16,
+        0.24
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "cold",
-      "desc": "Pathogen evolves to withstand low temperatures across polar and sub-arctic countries.",
-      "effects": { "polar_adapt": 0.34, "resilience": 4.0 }
+      "icon": "cold_1",
+      "desc": "Withstands low temperatures. Spreads better in cold countries.",
+      "effects": {
+        "polar_adapt": 0.34,
+        "resilience": 4.0
+      }
     },
     {
       "id": "ab_cold_2",
@@ -639,12 +1093,21 @@
       "name": "Cold Resistance 2",
       "short": "Cold 2",
       "cost": 14,
-      "pos": [0.30, 0.18],
-      "prereqs": ["ab_cold_1"],
+      "pos": [
+        0.3,
+        0.18
+      ],
+      "prereqs": [
+        "ab_cold_1"
+      ],
       "archetype_only": "",
-      "icon": "cold",
-      "desc": "Complete cold mastery unlocks rapid spread through Greenland, Iceland, Canada, Norway, Sweden, and Russia.",
-      "effects": { "polar_adapt": 0.46, "resilience": 6.0, "dispersal": 3.0 }
+      "icon": "cold_2",
+      "desc": "Thrives in the cold. Fast spread in places like Canada, Russia, Iceland and Greenland.",
+      "effects": {
+        "polar_adapt": 0.46,
+        "resilience": 6.0,
+        "dispersal": 3.0
+      }
     },
     {
       "id": "ab_heat_1",
@@ -652,12 +1115,18 @@
       "name": "Heat Resistance 1",
       "short": "Heat 1",
       "cost": 8,
-      "pos": [0.16, 0.52],
+      "pos": [
+        0.16,
+        0.52
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "fire",
-      "desc": "Heat-stable proteins let the pathogen thrive in hot and arid countries.",
-      "effects": { "arid_adapt": 0.34, "resilience": 4.0 }
+      "icon": "heat_1",
+      "desc": "Heat-stable proteins. Spreads better in hot, dry countries.",
+      "effects": {
+        "arid_adapt": 0.34,
+        "resilience": 4.0
+      }
     },
     {
       "id": "ab_heat_2",
@@ -665,12 +1134,22 @@
       "name": "Heat Resistance 2",
       "short": "Heat 2",
       "cost": 14,
-      "pos": [0.30, 0.52],
-      "prereqs": ["ab_heat_1"],
+      "pos": [
+        0.3,
+        0.52
+      ],
+      "prereqs": [
+        "ab_heat_1"
+      ],
       "archetype_only": "",
-      "icon": "fire",
-      "desc": "Complete heat immunity drives rapid expansion across Africa, the Middle East, Australia, and India.",
-      "effects": { "arid_adapt": 0.46, "tropical_adapt": 0.22, "resilience": 6.0, "dispersal": 3.0 }
+      "icon": "heat_2",
+      "desc": "Thrives in the heat. Fast spread across Africa, the Middle East, India and Australia.",
+      "effects": {
+        "arid_adapt": 0.46,
+        "tropical_adapt": 0.22,
+        "resilience": 6.0,
+        "dispersal": 3.0
+      }
     },
     {
       "id": "ab_drug_1",
@@ -678,12 +1157,19 @@
       "name": "Drug Resistance 1",
       "short": "Drug 1",
       "cost": 11,
-      "pos": [0.16, 0.80],
+      "pos": [
+        0.16,
+        0.8
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "shield",
-      "desc": "Pathogen becomes resistant to standard Level 1 treatments, sharply improving spread in wealthy countries.",
-      "effects": { "resilience": 11.0, "infra_pierce": 0.38, "recovery_dampen": 0.12 }
+      "icon": "drug_1",
+      "desc": "Shrugs off common medicines. Much better in rich countries, and the Cure works more slowly.",
+      "effects": {
+        "resilience": 11.0,
+        "infra_pierce": 0.38,
+        "recovery_dampen": 0.12
+      }
     },
     {
       "id": "ab_drug_2",
@@ -691,12 +1177,21 @@
       "name": "Drug Resistance 2",
       "short": "Drug 2",
       "cost": 19,
-      "pos": [0.32, 0.80],
-      "prereqs": ["ab_drug_1"],
+      "pos": [
+        0.32,
+        0.8
+      ],
+      "prereqs": [
+        "ab_drug_1"
+      ],
       "archetype_only": "",
-      "icon": "shield",
-      "desc": "Neutralizes advanced medical shields, allowing explosive spread in wealthy nations like USA, Japan, and Europe.",
-      "effects": { "resilience": 16.0, "infra_pierce": 0.48, "recovery_dampen": 0.18 }
+      "icon": "drug_2",
+      "desc": "Beats even the best hospitals. Spreads fast in the richest countries, like the USA and Japan.",
+      "effects": {
+        "resilience": 16.0,
+        "infra_pierce": 0.48,
+        "recovery_dampen": 0.18
+      }
     },
     {
       "id": "ab_hardening_1",
@@ -704,12 +1199,18 @@
       "name": "Genetic Hardening 1",
       "short": "Harden 1",
       "cost": 14,
-      "pos": [0.68, 0.28],
+      "pos": [
+        0.68,
+        0.28
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "dna",
-      "desc": "Pathogen becomes harder to analyze in labs, slowing global Cure research by 22%.",
-      "effects": { "research_dampen": 0.22, "resilience": 5.0 }
+      "icon": "hardening_1",
+      "desc": "Harder for labs to study. The Cure is 22% slower.",
+      "effects": {
+        "research_dampen": 0.22,
+        "resilience": 5.0
+      }
     },
     {
       "id": "ab_hardening_2",
@@ -717,12 +1218,20 @@
       "name": "Genetic Hardening 2",
       "short": "Harden 2",
       "cost": 22,
-      "pos": [0.84, 0.28],
-      "prereqs": ["ab_hardening_1"],
+      "pos": [
+        0.84,
+        0.28
+      ],
+      "prereqs": [
+        "ab_hardening_1"
+      ],
       "archetype_only": "",
-      "icon": "dna",
-      "desc": "Complex genetic redundancy stalls international Cure teams by an additional 28%.",
-      "effects": { "research_dampen": 0.28, "resilience": 8.0 }
+      "icon": "hardening_2",
+      "desc": "Layers of genetic redundancy. The Cure is a further 28% slower.",
+      "effects": {
+        "research_dampen": 0.28,
+        "resilience": 8.0
+      }
     },
     {
       "id": "ab_reshuffle_1",
@@ -730,12 +1239,18 @@
       "name": "Genetic Reshuffle 1",
       "short": "Reshuffle 1",
       "cost": 17,
-      "pos": [0.64, 0.72],
+      "pos": [
+        0.64,
+        0.72
+      ],
       "prereqs": [],
       "archetype_only": "",
-      "icon": "scramble",
-      "desc": "DNA strands reassemble immediately — rolls back global Cure progress by 10%!",
-      "effects": { "instant_research_rollback": 10.0, "plasticity": 2.0 }
+      "icon": "reshuffle_1",
+      "desc": "Shuffles its genes at once, setting the Cure back 10%. Wasted if no one is working on a Cure yet.",
+      "effects": {
+        "instant_research_rollback": 10.0,
+        "plasticity": 2.0
+      }
     },
     {
       "id": "ab_reshuffle_2",
@@ -743,12 +1258,20 @@
       "name": "Genetic Reshuffle 2",
       "short": "Reshuffle 2",
       "cost": 23,
-      "pos": [0.76, 0.72],
-      "prereqs": ["ab_reshuffle_1"],
+      "pos": [
+        0.76,
+        0.72
+      ],
+      "prereqs": [
+        "ab_reshuffle_1"
+      ],
       "archetype_only": "",
-      "icon": "scramble",
-      "desc": "Secondary structural shift invalidates 13% of active Cure work!",
-      "effects": { "instant_research_rollback": 13.0, "research_dampen": 0.08 }
+      "icon": "reshuffle_2",
+      "desc": "Rewrites itself again: the Cure loses 13% and runs 8% slower from then on.",
+      "effects": {
+        "instant_research_rollback": 13.0,
+        "research_dampen": 0.08
+      }
     },
     {
       "id": "ab_reshuffle_3",
@@ -756,26 +1279,41 @@
       "name": "Genetic Reshuffle 3",
       "short": "Reshuffle 3",
       "cost": 29,
-      "pos": [0.88, 0.72],
-      "prereqs": ["ab_reshuffle_2"],
+      "pos": [
+        0.88,
+        0.72
+      ],
+      "prereqs": [
+        "ab_reshuffle_2"
+      ],
       "archetype_only": "",
-      "icon": "scramble",
-      "desc": "Extreme genome rewrite forces scientists back by 16% on the Cure!",
-      "effects": { "instant_research_rollback": 16.0, "research_dampen": 0.10 }
+      "icon": "reshuffle_3",
+      "desc": "A complete genome rewrite: the Cure loses 16% and runs 10% slower from then on.",
+      "effects": {
+        "instant_research_rollback": 16.0,
+        "research_dampen": 0.1
+      }
     },
-
     {
       "id": "ab_bac_shell_1",
       "category": "abilities",
       "name": "Bacterial Resilience 1",
       "short": "Bact. Res 1",
       "cost": 7,
-      "pos": [0.43, 0.46],
+      "pos": [
+        0.43,
+        0.46
+      ],
       "prereqs": [],
       "archetype_only": "bacteria",
-      "icon": "bacteria",
-      "desc": "[Bacteria] Creates a protective bacterial shell protecting against all climates simultaneously.",
-      "effects": { "polar_adapt": 0.22, "arid_adapt": 0.22, "tropical_adapt": 0.18, "resilience": 6.0 }
+      "icon": "bac_shell_1",
+      "desc": "[Bacteria] A protective shell. Better in every climate at once.",
+      "effects": {
+        "polar_adapt": 0.22,
+        "arid_adapt": 0.22,
+        "tropical_adapt": 0.18,
+        "resilience": 6.0
+      }
     },
     {
       "id": "ab_bac_shell_2",
@@ -783,12 +1321,22 @@
       "name": "Bacterial Resilience 2",
       "short": "Bact. Res 2",
       "cost": 12,
-      "pos": [0.51, 0.34],
-      "prereqs": ["ab_bac_shell_1"],
+      "pos": [
+        0.51,
+        0.34
+      ],
+      "prereqs": [
+        "ab_bac_shell_1"
+      ],
       "archetype_only": "bacteria",
-      "icon": "bacteria",
-      "desc": "[Bacteria] Thickened peptidoglycan wall bolsters all-climate survival and penetrates quarantine screening.",
-      "effects": { "polar_adapt": 0.24, "arid_adapt": 0.24, "resilience": 9.0, "corridor_bypass": 0.16 }
+      "icon": "bac_shell_2",
+      "desc": "[Bacteria] A thicker cell wall. Even better in cold and heat, and slips past border checks.",
+      "effects": {
+        "polar_adapt": 0.24,
+        "arid_adapt": 0.24,
+        "resilience": 9.0,
+        "corridor_bypass": 0.16
+      }
     },
     {
       "id": "ab_bac_shell_3",
@@ -796,26 +1344,43 @@
       "name": "Bacterial Resilience 3",
       "short": "Bact. Res 3",
       "cost": 18,
-      "pos": [0.57, 0.54],
-      "prereqs": ["ab_bac_shell_2"],
+      "pos": [
+        0.57,
+        0.54
+      ],
+      "prereqs": [
+        "ab_bac_shell_2"
+      ],
       "archetype_only": "bacteria",
-      "icon": "bacteria",
-      "desc": "[Bacteria] Peak armored shell doubles Adaptive Resonance synergy bonuses across every branch.",
-      "effects": { "polar_adapt": 0.26, "arid_adapt": 0.26, "resilience": 12.0, "resonance_amp": 1.0, "corridor_bypass": 0.14 }
+      "icon": "bac_shell_3",
+      "desc": "[Bacteria] An armoured shell. Doubles the Balance bonus from every full set of traits.",
+      "effects": {
+        "polar_adapt": 0.26,
+        "arid_adapt": 0.26,
+        "resilience": 12.0,
+        "resonance_amp": 1.0,
+        "corridor_bypass": 0.14
+      }
     },
-
     {
       "id": "ab_vir_flux_1",
       "category": "abilities",
       "name": "Viral Instability 1",
       "short": "Instability 1",
       "cost": 6,
-      "pos": [0.43, 0.46],
+      "pos": [
+        0.43,
+        0.46
+      ],
       "prereqs": [],
       "archetype_only": "virus",
-      "icon": "virus",
-      "desc": "[Virus] Accelerates viral mutation rate and grants +2 Mutagen whenever a spontaneous mutation occurs.",
-      "effects": { "plasticity": 10.0, "mutation_mp_bonus": 2.0, "dispersal": 3.5 }
+      "icon": "vir_flux_1",
+      "desc": "[Virus] Mutates faster and gains 2 DNA every time it mutates on its own.",
+      "effects": {
+        "plasticity": 10.0,
+        "mutation_mp_bonus": 2.0,
+        "dispersal": 3.5
+      }
     },
     {
       "id": "ab_vir_flux_2",
@@ -823,12 +1388,22 @@
       "name": "Viral Instability 2",
       "short": "Instability 2",
       "cost": 11,
-      "pos": [0.51, 0.34],
-      "prereqs": ["ab_vir_flux_1"],
+      "pos": [
+        0.51,
+        0.34
+      ],
+      "prereqs": [
+        "ab_vir_flux_1"
+      ],
       "archetype_only": "virus",
-      "icon": "virus",
-      "desc": "[Virus] Rapid genetic shifts confuse Cure scientists (-1.5% Cure per mutation) and yield +3 Mutagen.",
-      "effects": { "plasticity": 12.0, "mutation_mp_bonus": 3.0, "mutation_research_rollback": 1.5, "salience": -1.5 }
+      "icon": "vir_flux_2",
+      "desc": "[Virus] Each mutation sets the Cure back 1.5% and gives 3 more DNA. A little harder to notice.",
+      "effects": {
+        "plasticity": 12.0,
+        "mutation_mp_bonus": 3.0,
+        "mutation_research_rollback": 1.5,
+        "salience": -1.5
+      }
     },
     {
       "id": "ab_vir_flux_3",
@@ -836,26 +1411,42 @@
       "name": "Viral Instability 3",
       "short": "Instability 3",
       "cost": 16,
-      "pos": [0.57, 0.54],
-      "prereqs": ["ab_vir_flux_2"],
+      "pos": [
+        0.57,
+        0.54
+      ],
+      "prereqs": [
+        "ab_vir_flux_2"
+      ],
       "archetype_only": "virus",
-      "icon": "virus",
-      "desc": "[Virus] Hyper-mutable clade cascades through symptom trees while actively disrupting Cure labs.",
-      "effects": { "plasticity": 14.0, "mutation_mp_bonus": 3.0, "mutation_research_rollback": 2.0, "dispersal": 6.0 }
+      "icon": "vir_flux_3",
+      "desc": "[Virus] Mutates constantly. Each mutation sets the Cure back a further 2% and gives 3 more DNA.",
+      "effects": {
+        "plasticity": 14.0,
+        "mutation_mp_bonus": 3.0,
+        "mutation_research_rollback": 2.0,
+        "dispersal": 6.0
+      }
     },
-
     {
       "id": "ab_fun_spore_1",
       "category": "abilities",
       "name": "Spore Burst 1",
       "short": "Spore 1",
       "cost": 6,
-      "pos": [0.42, 0.36],
+      "pos": [
+        0.42,
+        0.36
+      ],
       "prereqs": [],
       "archetype_only": "fungus",
-      "icon": "fungus",
-      "desc": "[Fungus] Immediately releases fungal spores to infect 4 new uninfected countries worldwide!",
-      "effects": { "instant_spore_targets": 4, "spore_volley_power": 2, "dispersal": 2.5 }
+      "icon": "fun_spore_1",
+      "desc": "[Fungus] Fires spores into 4 uninfected countries at once, and the Spore Burst ability hits 2 more.",
+      "effects": {
+        "instant_spore_targets": 4,
+        "spore_volley_power": 2,
+        "dispersal": 2.5
+      }
     },
     {
       "id": "ab_fun_spore_2",
@@ -863,12 +1454,22 @@
       "name": "Spore Burst 2",
       "short": "Spore 2",
       "cost": 10,
-      "pos": [0.56, 0.36],
-      "prereqs": ["ab_fun_spore_1"],
+      "pos": [
+        0.56,
+        0.36
+      ],
+      "prereqs": [
+        "ab_fun_spore_1"
+      ],
       "archetype_only": "fungus",
-      "icon": "fungus",
-      "desc": "[Fungus] Launches 7 spores prioritizing isolated islands (Greenland, Iceland, Madagascar, New Zealand, Japan)!",
-      "effects": { "instant_spore_targets": 7, "spore_prefer_islands": 1, "spore_volley_power": 2, "salience": -1.0 }
+      "icon": "fun_spore_2",
+      "desc": "[Fungus] Fires spores into 7 uninfected countries, islands first. Spore Burst hits 2 more and aims for islands too.",
+      "effects": {
+        "instant_spore_targets": 7,
+        "spore_prefer_islands": 1,
+        "spore_volley_power": 2,
+        "salience": -1.0
+      }
     },
     {
       "id": "ab_fun_eruption",
@@ -876,12 +1477,21 @@
       "name": "Spore Eruption",
       "short": "Eruption",
       "cost": 16,
-      "pos": [0.45, 0.60],
-      "prereqs": ["ab_fun_spore_2"],
+      "pos": [
+        0.45,
+        0.6
+      ],
+      "prereqs": [
+        "ab_fun_spore_2"
+      ],
       "archetype_only": "fungus",
-      "icon": "fungus",
-      "desc": "[Fungus] Massive atmospheric spore wave simultaneously infects up to 14 uninfected countries across Earth!",
-      "effects": { "instant_spore_targets": 14, "mp_bonus_mult": 0.22, "dispersal": 7.0 }
+      "icon": "fun_eruption",
+      "desc": "[Fungus] A huge spore cloud infects up to 14 uninfected countries at once. More DNA from tokens.",
+      "effects": {
+        "instant_spore_targets": 14,
+        "mp_bonus_mult": 0.22,
+        "dispersal": 7.0
+      }
     },
     {
       "id": "ab_fun_hardening",
@@ -889,12 +1499,150 @@
       "name": "Spore Hardening",
       "short": "Hardening",
       "cost": 18,
-      "pos": [0.58, 0.60],
-      "prereqs": ["ab_fun_eruption"],
+      "pos": [
+        0.58,
+        0.6
+      ],
+      "prereqs": [
+        "ab_fun_eruption"
+      ],
       "archetype_only": "fungus",
-      "icon": "fungus",
-      "desc": "[Fungus] Hardened airborne spores continuously cross closed borders and boost passive air/sea spread.",
-      "effects": { "air_affinity": 0.45, "sea_affinity": 0.45, "corridor_bypass": 0.24, "dispersal": 8.0 }
+      "icon": "fun_hardening",
+      "desc": "[Fungus] Tough spores slip past closed borders and travel much better by plane and ship.",
+      "effects": {
+        "air_affinity": 0.45,
+        "sea_affinity": 0.45,
+        "corridor_bypass": 0.24,
+        "dispersal": 8.0
+      }
+    },
+    {
+      "id": "ab_par_hook_1",
+      "category": "abilities",
+      "name": "Neural Hooks 1",
+      "short": "Hooks 1",
+      "cost": 7,
+      "pos": [
+        0.43,
+        0.46
+      ],
+      "prereqs": [],
+      "archetype_only": "parasite",
+      "icon": "par_hook_1",
+      "desc": "[Parasite] Hosts feel well enough to keep travelling. Closed borders leak more and symptoms show less.",
+      "effects": {
+        "corridor_bypass": 0.1,
+        "salience": -2.0,
+        "dispersal": 2.0
+      }
+    },
+    {
+      "id": "ab_par_hook_2",
+      "category": "abilities",
+      "name": "Neural Hooks 2",
+      "short": "Hooks 2",
+      "cost": 12,
+      "pos": [
+        0.51,
+        0.34
+      ],
+      "prereqs": [
+        "ab_par_hook_1"
+      ],
+      "archetype_only": "parasite",
+      "icon": "par_hook_2",
+      "desc": "[Parasite] Hosts avoid doctors. Harder to notice, and the Cure is 6% slower.",
+      "effects": {
+        "corridor_bypass": 0.12,
+        "detection_mult": 0.25,
+        "research_dampen": 0.06
+      }
+    },
+    {
+      "id": "ab_par_hive",
+      "category": "abilities",
+      "name": "Hive Mind",
+      "short": "Hive Mind",
+      "cost": 17,
+      "pos": [
+        0.57,
+        0.54
+      ],
+      "prereqs": [
+        "ab_par_hook_2"
+      ],
+      "archetype_only": "parasite",
+      "icon": "par_hive",
+      "desc": "[Parasite] Hosts move together. Big boost to spread and toughness, and borders leak further.",
+      "effects": {
+        "corridor_bypass": 0.12,
+        "dispersal": 5.0,
+        "resilience": 6.0
+      }
+    },
+    {
+      "id": "ab_pri_fold_1",
+      "category": "abilities",
+      "name": "Misfold Cascade 1",
+      "short": "Misfold 1",
+      "cost": 7,
+      "pos": [
+        0.43,
+        0.46
+      ],
+      "prereqs": [],
+      "archetype_only": "prion",
+      "icon": "pri_fold_1",
+      "desc": "[Prion] Each misfolded protein converts its neighbours faster, so Lethality builds up more quickly.",
+      "effects": {
+        "prion_creep_rate": 0.05,
+        "dispersal": 2.0
+      }
+    },
+    {
+      "id": "ab_pri_fold_2",
+      "category": "abilities",
+      "name": "Misfold Cascade 2",
+      "short": "Misfold 2",
+      "cost": 12,
+      "pos": [
+        0.51,
+        0.34
+      ],
+      "prereqs": [
+        "ab_pri_fold_1"
+      ],
+      "archetype_only": "prion",
+      "icon": "pri_fold_2",
+      "desc": "[Prion] Runaway misfolding. Lethality builds up faster still, and the prion spreads better.",
+      "effects": {
+        "prion_creep_rate": 0.07,
+        "dispersal": 3.5
+      }
+    },
+    {
+      "id": "ab_pri_shell",
+      "category": "abilities",
+      "name": "Protein Armour",
+      "short": "Armour",
+      "cost": 15,
+      "pos": [
+        0.57,
+        0.54
+      ],
+      "prereqs": [
+        "ab_pri_fold_1"
+      ],
+      "archetype_only": "prion",
+      "icon": "pri_shell",
+      "desc": "[Prion] Survives heat, cold and disinfectant alike. Better in every climate, and the Cure is 8% slower.",
+      "effects": {
+        "polar_adapt": 0.25,
+        "arid_adapt": 0.25,
+        "tropical_adapt": 0.2,
+        "research_dampen": 0.08,
+        "resilience": 8.0
+      }
     }
   ]
 }

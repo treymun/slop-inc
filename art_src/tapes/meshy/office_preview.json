@@ -1,0 +1,49 @@
+{
+ "id": "01a23466-1cc6-7622-b9d6-e3ed1e9f2f33",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 3937563257,
+ "prompt": "Low poly PS1 style 3D character, balding middle-aged office worker man with a moustache, short-sleeved white shirt, loose brown tie, grey slacks, black shoes, standing in A-pose, full body, 1990s game character",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796175439175,
+ "progress": 100,
+ "started_at": 1796175449330,
+ "finished_at": 1796175530121,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.glb?Expires=4949769600&Signature=mpRk~j5YTSVpw-6AEnvB1GV0fAJDLQU91i89mYt0eaj37494U~Ch0WDS52JeJVsMogMQfZRMpph28Hp0n4FnOpD7UHZ541mdJF7Vui8~lJcd6m5RU6x87O3NO-QHGCdLzvVm2C0uq6KiyKToKXyuf7WrC5U1DkT29~H4hWbVhjy~u6QiijxGeK6Ap9h~93TPcv-HBLnGk2dNnbWryAb7Ab7BWa2DsEFk~9B3p7lr~Gd-U-~qNOfjEbIWssAhCIilGCIGkwbGwYtrNabnQPjHvWS59hyJx1dB5EkH5M3StMZyLTbmI5qlZh3doJ-9HG1aL3QNjGpf7Pj49gkGsPTbKQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.fbx?Expires=4949769600&Signature=WnTgrfvQ0w92rbX9D0IwWNTWiXS3cteBEQfyF5J5~DPXOV5DB0KRDyih982IyNjncMLsJQAidLJblcRcGPgcEtBoZBQBJHlTIE3YOUKcXtqvdT7KBgee98vyAFJ1iZEieNV5OMpIVtWW2Xml2B55HcqY0fBNgL4Xqpbl0P-7Ic7r~MhjBdb2Xr3anc6CWQFU7aGj5erMQEwOHwuDeE9B-E-7s9tStStn2grQxXAR8bSJRYk2RAJXsBni7HaN99bqfQ8G0QILWyA9z1ea5W98fyEex59Gzc3Q8PwnXsE8Fk0D-1NuvO1pXJ4ctzjYmLkb24sztFLL2pvBJY5uQcX45g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.usdz?Expires=4949769600&Signature=e5ZVkE0DvdU2mkSy7ULh8hcQB7XQ1SLutTRMVizqM01pYzJnASKV2F7Alg~~iMP~H9yspbodoW2F9fOqx5cp5r~w2FacESIiJhjM6QwihLD7unwX62g6Tg8hhCD6DyKk5kuS8SortmSVRBSBetxBx19wEKwZ6VEOdIPV9pO2IIMBii8deDvEHppVsh1SgscyKcQxoIorRPNzEnceKbW-QwzgUXwQs1vXHE~jlRgJf-LSvZ97KNgDG~PSZ3UbufiGfJF-IWrMp7ebVMOWkKQr8G220IJP5ADLkdmX6UF6gV3L-zMrNciUqRrT8g3vjY0TEZGSpu9QY-XI41~cRwyR5g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.obj?Expires=4949769600&Signature=FWbcdj07aVG5iOvbICSxfxmGxkgyaMINnGOoUnk4c2jSqx3OP3iqlQ1JoATl8d-haKB6wDdhlQr2xTQUI-ddm0xCPhTIAuO~By63pV7Mebt4u1PwC0~rhX0MemhYBGLiGnNL3JkjeWFvZ3w39sfoXz0cObcA2s9IW8gJTqkkJNgoUeJa3zbGssaocszi6vKHnD1uyJ1pD28oaSu5BBuv8YyHoWOYh3geZxg8TuUjmxFljVcs4umitv4zpK1-mZXv6yhCIkktYTY7XBswpOeCHPlDxToMVoJpXBtTqHC~7k0FhPkmCEsQ-WKpeKtF-U8XsfO0dR9PQcOfyXq-h2LlZg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.stl?Expires=4949769600&Signature=drLD7NiaDWS1MO8dPUcpyGda1cTBe7GHs1HJgJpy5f~Evqwy1HlGrFqc3RtCRTeXAvOgfSHfN72m76pUPGSg-m7GsV6TtUMCIsCKsmpv4LTuZ-Wmxl9f4sya5Y219hTk2Bf1o~YKob9Wj~Ul61x4FQPimzQBiNmlmR~u0nJC1uGuII1rWpGj6MowkZRxX4XLlhbkTYo4zhzr59VSbU1EId3ilb4hkyNqZw3rR-Onlaqx3JpDZgUHlFcc4W2RWPRoQbo0W308IfBmP9f-9tjmIXQ6eYVXY5XMeA~O2i~AqpK77rbTv5fP5CFVqe38wGbQekY2RRdfxA-0~LYq7PCE~g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/preview.png?Expires=4949769600&Signature=kdEiOvaK~KbJhEQaoxD~nucGE3LIGj4QW437OIAz44iQyrBrjumvbqLeRUddFJntdS0ETsVW3yqAM9aWk5tqNRoGN-6toX~x1keu~YbYR5JEA0-vnFKBYnMEUWD2Ls~q2PuD9THZuCDQAIc3~zTXnYbeUZbTHQTvGC1zAnGxA8Fgsb4wPZw3NK2ocCcwz-1gj5tkNGFPfO9Ov4UGgfotnwEPDlkgEvTrf8jM5CzMlsZSdLuOvd8x6N24ES4lrCI1RQY1Wlj7vEtnnM5s3u4vgV9SaAwHEirUDicVTtdczwNDBjoXi1ifgWSk4m6CmlcEciQFbRLhcaf8uTcHTCz5fA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "pose_mode": "a-pose",
+  "prompt": "Low poly PS1 style 3D character, balding middle-aged office worker man with a moustache, short-sleeved white shirt, loose brown tie, grey slacks, black shoes, standing in A-pose, full body, 1990s game character",
+  "target_polycount": 7000
+ },
+ "output": {
+  "seed": 3937563257,
+  "model_urls": {
+   "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.fbx?Expires=4949769600&Signature=WnTgrfvQ0w92rbX9D0IwWNTWiXS3cteBEQfyF5J5~DPXOV5DB0KRDyih982IyNjncMLsJQAidLJblcRcGPgcEtBoZBQBJHlTIE3YOUKcXtqvdT7KBgee98vyAFJ1iZEieNV5OMpIVtWW2Xml2B55HcqY0fBNgL4Xqpbl0P-7Ic7r~MhjBdb2Xr3anc6CWQFU7aGj5erMQEwOHwuDeE9B-E-7s9tStStn2grQxXAR8bSJRYk2RAJXsBni7HaN99bqfQ8G0QILWyA9z1ea5W98fyEex59Gzc3Q8PwnXsE8Fk0D-1NuvO1pXJ4ctzjYmLkb24sztFLL2pvBJY5uQcX45g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.glb?Expires=4949769600&Signature=mpRk~j5YTSVpw-6AEnvB1GV0fAJDLQU91i89mYt0eaj37494U~Ch0WDS52JeJVsMogMQfZRMpph28Hp0n4FnOpD7UHZ541mdJF7Vui8~lJcd6m5RU6x87O3NO-QHGCdLzvVm2C0uq6KiyKToKXyuf7WrC5U1DkT29~H4hWbVhjy~u6QiijxGeK6Ap9h~93TPcv-HBLnGk2dNnbWryAb7Ab7BWa2DsEFk~9B3p7lr~Gd-U-~qNOfjEbIWssAhCIilGCIGkwbGwYtrNabnQPjHvWS59hyJx1dB5EkH5M3StMZyLTbmI5qlZh3doJ-9HG1aL3QNjGpf7Pj49gkGsPTbKQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.obj?Expires=4949769600&Signature=FWbcdj07aVG5iOvbICSxfxmGxkgyaMINnGOoUnk4c2jSqx3OP3iqlQ1JoATl8d-haKB6wDdhlQr2xTQUI-ddm0xCPhTIAuO~By63pV7Mebt4u1PwC0~rhX0MemhYBGLiGnNL3JkjeWFvZ3w39sfoXz0cObcA2s9IW8gJTqkkJNgoUeJa3zbGssaocszi6vKHnD1uyJ1pD28oaSu5BBuv8YyHoWOYh3geZxg8TuUjmxFljVcs4umitv4zpK1-mZXv6yhCIkktYTY7XBswpOeCHPlDxToMVoJpXBtTqHC~7k0FhPkmCEsQ-WKpeKtF-U8XsfO0dR9PQcOfyXq-h2LlZg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.stl?Expires=4949769600&Signature=drLD7NiaDWS1MO8dPUcpyGda1cTBe7GHs1HJgJpy5f~Evqwy1HlGrFqc3RtCRTeXAvOgfSHfN72m76pUPGSg-m7GsV6TtUMCIsCKsmpv4LTuZ-Wmxl9f4sya5Y219hTk2Bf1o~YKob9Wj~Ul61x4FQPimzQBiNmlmR~u0nJC1uGuII1rWpGj6MowkZRxX4XLlhbkTYo4zhzr59VSbU1EId3ilb4hkyNqZw3rR-Onlaqx3JpDZgUHlFcc4W2RWPRoQbo0W308IfBmP9f-9tjmIXQ6eYVXY5XMeA~O2i~AqpK77rbTv5fP5CFVqe38wGbQekY2RRdfxA-0~LYq7PCE~g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/model.usdz?Expires=4949769600&Signature=e5ZVkE0DvdU2mkSy7ULh8hcQB7XQ1SLutTRMVizqM01pYzJnASKV2F7Alg~~iMP~H9yspbodoW2F9fOqx5cp5r~w2FacESIiJhjM6QwihLD7unwX62g6Tg8hhCD6DyKk5kuS8SortmSVRBSBetxBx19wEKwZ6VEOdIPV9pO2IIMBii8deDvEHppVsh1SgscyKcQxoIorRPNzEnceKbW-QwzgUXwQs1vXHE~jlRgJf-LSvZ97KNgDG~PSZ3UbufiGfJF-IWrMp7ebVMOWkKQr8G220IJP5ADLkdmX6UF6gV3L-zMrNciUqRrT8g3vjY0TEZGSpu9QY-XI41~cRwyR5g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a23466-1cc6-7622-b9d6-e3ed1e9f2f33/output/preview.png?Expires=4949769600&Signature=kdEiOvaK~KbJhEQaoxD~nucGE3LIGj4QW437OIAz44iQyrBrjumvbqLeRUddFJntdS0ETsVW3yqAM9aWk5tqNRoGN-6toX~x1keu~YbYR5JEA0-vnFKBYnMEUWD2Ls~q2PuD9THZuCDQAIc3~zTXnYbeUZbTHQTvGC1zAnGxA8Fgsb4wPZw3NK2ocCcwz-1gj5tkNGFPfO9Ov4UGgfotnwEPDlkgEvTrf8jM5CzMlsZSdLuOvd8x6N24ES4lrCI1RQY1Wlj7vEtnnM5s3u4vgV9SaAwHEirUDicVTtdczwNDBjoXi1ifgWSk4m6CmlcEciQFbRLhcaf8uTcHTCz5fA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

@@ -1,0 +1,20 @@
+sy_coughing: audio 5.0s
+sy_coughing: 822 KB +audio
+sy_cysts: audio 5.0s
+sy_cysts: 653 KB +audio
+sy_pneumonia: audio 5.7s
+sy_pneumonia: 726 KB +audio
+sy_skin_lesions: audio 5.7s
+sy_skin_lesions: 696 KB +audio
+sy_hypersens: audio 6.0s
+sy_hypersens: 859 KB +audio
+sy_tumours: audio 6.0s
+sy_tumours: 826 KB +audio
+sy_pulm_oedema: audio 5.0s
+sy_pulm_oedema: 672 KB +audio
+sy_insanity: audio 6.0s
+sy_insanity: 1458 KB +audio
+sy_systemic_inf: audio 4.7s
+sy_systemic_inf: 1473 KB +audio
+sy_coma: audio 6.0s
+sy_coma: 1396 KB +audio

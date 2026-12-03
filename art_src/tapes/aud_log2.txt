@@ -1,0 +1,20 @@
+sy_rash: audio 5.0s
+sy_rash: 632 KB +audio
+sy_anaemia: audio 6.0s
+sy_anaemia: 634 KB +audio
+sy_sneezing: audio 4.5s
+sy_sneezing: 679 KB +audio
+sy_paranoia: audio 5.8s
+sy_paranoia: 1114 KB +audio
+sy_abscesses: audio 5.0s
+sy_abscesses: 657 KB +audio
+sy_fever: audio 5.0s
+sy_fever: 568 KB +audio
+sy_diarrhoea: audio 6.0s
+sy_diarrhoea: 803 KB +audio
+sy_paralysis: audio 6.0s
+sy_paralysis: 647 KB +audio
+sy_necrosis: audio 5.7s
+sy_necrosis: 829 KB +audio
+sy_organ_failure: audio 6.2s
+sy_organ_failure: 1053 KB +audio

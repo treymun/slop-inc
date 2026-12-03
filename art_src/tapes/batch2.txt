@@ -1,0 +1,1 @@
+sy_insomnia,sy_vomiting,sy_sweating,sy_hypersens,sy_tumours,sy_pulm_oedema,sy_insanity,sy_systemic_inf,sy_coma

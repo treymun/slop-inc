@@ -1,0 +1,710 @@
+class_name NewsBroadcast
+extends Control
+
+## The end of a campaign told as a TV special report on SNN (the fictional Slop News Network), shown
+## before the results screen:
+##   1. a channel sting,
+##   2. the whole pandemic replayed on the map with a lower third and live counters,
+##   3. three newspaper front pages spinning in for its turning points,
+##   4. one last found tape (the latest symptom the player evolved), when tapes are on,
+##   5. a sign-off: "SIGNAL LOST" after an extinction, back to regular programming otherwise.
+## Each era has its own show: 1919 is a cinema newsreel from THE SLOP GAZETTE through an old-film filter,
+## 2019 is cable TV, and modern day is a live stream with a viewer count that falls as people die.
+## Click, Space, Enter or Esc skips. Emits `finished` on a black frame; the owner fades it away.
+
+signal finished
+
+const MONTHS: Array[String] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+const INTRO_END: float = 1.4
+const REPLAY_END: float = 8.4
+const PAPER_DUR: float = 2.2
+const TAPE_DUR: float = 6.5
+const SIGN_DUR: float = 2.4
+
+const RED := Color(0.78, 0.10, 0.10)
+const INK := Color(0.10, 0.09, 0.08)
+const PAPER := Color(0.92, 0.90, 0.84)
+
+var st: SimState
+var sd: SimData
+
+var _t: float = 0.0
+var _ended: bool = false
+var _skipping: bool = false
+var _skip_t: float = 0.0
+var _map: WorldMapView
+var _fx: Control
+var _dim: ColorRect               # between the map and the tape: darkens the map under the papers and the tape
+var _tape: TapeMonitor
+var _tape_id: String = ""
+var _tape_title: String = ""
+var _tape_started: bool = false
+var _tape_hidden: bool = false
+var _papers: Array = []          # {mast, head, sub, date, rot, off}
+var _papers_end: float = 0.0
+var _tape_end: float = 0.0
+var _sign_end: float = 0.0
+var _head: String = ""
+var _sub: String = ""
+var _crawl: String = ""
+var _crawl_w: float = 0.0
+var _snap_idx: int = -1
+var _snap_line: String = ""
+var _snap_day: int = 0
+var _noise: Array[ImageTexture] = []
+var _played: Dictionary = {}
+var _reduced: bool = false
+var _origin_uv: Vector2 = Vector2(0.51, 0.44)
+var _old: bool = false            # 1919: newsreel, not television
+var _stream: bool = false         # modern day: a live stream
+var _brand: String = "SNN"
+var _film: ColorRect = null
+
+
+## True when the broadcast should play before the results (not in tests, not switched off).
+static func wanted() -> bool:
+	return DisplayServer.get_name() != "headless" and bool(GameState.settings.get("end_broadcast", true))
+
+
+func setup(state: SimState) -> void:
+	st = state
+
+
+func _ready() -> void:
+	sd = SimData.get_shared()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	_reduced = bool(GameState.settings.get("reduced_motion", false))
+	_old = float(sd.get_era(st.era_id).get("old_world", 0.0)) > 0.5
+	_brand = "GAZETTE" if _old else "SNN"
+	_stream = str(sd.get_era(st.era_id).get("broadcast", "cable")) == "stream"
+	_build_story()
+
+	_map = WorldMapView.new()
+	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_map)
+	_map.target_cam_center = _origin_uv
+	_map.target_zoom = 2.8
+	_map.cam_center = _origin_uv
+	_map.zoom = 2.8
+	if not st.snapshots.is_empty():
+		_map.set_playback_snapshot(st.snapshots[0])
+
+	_dim = ColorRect.new()
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.color = Color(0, 0, 0, 0)
+	add_child(_dim)
+
+	if _tape_id != "":
+		_tape = TapeMonitor.new()
+		add_child(_tape)
+
+	_fx = Control.new()
+	_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_fx)
+	_fx.draw.connect(_paint)
+	if _old:
+		_film = ColorRect.new()
+		_film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fm := ShaderMaterial.new()
+		fm.shader = load("res://assets/shaders/old_film.gdshader")
+		fm.set_shader_parameter("motion", 0.0 if _reduced else 1.0)
+		_film.material = fm
+		add_child(_film)
+
+	_make_noise()
+	_papers_end = REPLAY_END + PAPER_DUR * float(_papers.size())
+	_tape_end = _papers_end + (TAPE_DUR if _tape_id != "" else 0.0)
+	_sign_end = _tape_end + SIGN_DUR
+	AudioManager.duck_music(true)
+	_sfx_once("sting", "news_sting")
+	grab_focus.call_deferred()
+
+
+# ---------------------------------------------------------------------------------------------- story
+
+func _build_story() -> void:
+	var strain: String = st.strain_name
+	var days: int = st.get_day()
+	var dead_s: String = FormatUtil.format_exact_short(st.global_collapsed)
+	if sd.region_by_id.has(st.starting_region_id):
+		var od: Dictionary = sd.region_by_id[st.starting_region_id]
+		_origin_uv = Vector2(float(od["uv_center"][0]), float(od["uv_center"][1]))
+	# as it reads in a headline: "MYSTERY ILLNESS IN THE REPUBLIC OF CHINA"
+	var origin_name: String = sd.news_name(st.starting_region_id) if sd.region_by_id.has(st.starting_region_id) else "a small town"
+	match st.status:
+		"victory":
+			_head = "HUMANITY IS GONE"
+			_sub = "%s has killed every last person on Earth after %d days." % [strain, days]
+		"defeat_countermeasure":
+			_head = "THE CURE WORKS"
+			_sub = "%s is wiped out after %d days. %s dead. The world starts to rebuild." % [strain, days, dead_s]
+		_:
+			_head = "%s BURNS OUT" % strain.to_upper()
+			_sub = "The plague died out on its own after %d days. %s dead." % [days, dead_s]
+	# Each era words its own report, by the press nickname (flavor_text.json "broadcast"); the lines above are the fallback
+	var press: String = st.press_name if st.press_name != "" else strain
+	var grp: String = st.status if st.status in ["victory", "defeat_countermeasure"] else "defeat_burnout"
+	var bv: Dictionary = {"strain": strain, "STRAIN": strain.to_upper(), "press": press, "Press": press.left(1).to_upper() + press.substr(1),
+		"PRESS": press.to_upper(), "days": days, "dead": dead_s, "origin": origin_name, "ORIGIN": origin_name.to_upper()}
+	_head = SimFlavor.broadcast_line(st, sd, grp, "head", bv, _head)
+	_sub = SimFlavor.broadcast_line(st, sd, grp, "sub", bv, _sub)
+
+	# Front pages: the outbreak, the turning point, the ending
+	var first_day: int = 0
+	for ev in st.event_log:
+		if str(ev.get("title", "")) == "PATIENT ZERO":
+			first_day = int(ev.get("day", 0))
+			break
+	# the first front page tells who caught it first (SimFlavor's patient-zero story)
+	var pz: String = str(st.flavor.get("pz", ""))
+	_papers.append({"mast": "THE DAILY SLOP", "head": SimFlavor.broadcast_line(st, sd, "first", "head", bv, "MYSTERY ILLNESS IN %s" % origin_name.to_upper()),
+		"sub": pz if pz != "" else SimFlavor.broadcast_line(st, sd, "first", "sub", bv, "Doctors are puzzled by a cluster of strange cases. Officials say there is no cause for alarm."),
+		"day": first_day, "rot": -0.09, "off": Vector2(-250, 20), "photo": "ill"})
+	var mid: Dictionary = {}
+	for want in ["GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED"]:
+		for ev in st.event_log:
+			if str(ev.get("title", "")) == want:
+				mid = ev
+				break
+		if not mid.is_empty():
+			break
+	if not mid.is_empty():
+		var rname: String = str(sd.region_by_id.get(str(mid.get("region_id", "")), {}).get("name", "")).to_upper()
+		var mh: String = {"GLOBAL ANARCHY": "WORLD IN CHAOS", "NATION COLLAPSED": ("%s FALLS" % rname) if rname != "" else "A NATION FALLS",
+			"CURE MOBILIZED": "RACE FOR A CURE", "DISEASE DISCOVERED": "%s IDENTIFIED" % strain.to_upper()}.get(str(mid["title"]), str(mid["title"]))
+		if rname != "" or str(mid["title"]) != "NATION COLLAPSED":
+			var mv: Dictionary = bv.duplicate()
+			mv["REGION"] = rname
+			mh = SimFlavor.broadcast_line(st, sd, "mid", str(mid["title"]), mv, mh)
+		_papers.append({"mast": "SLOP CITY CHRONICLE", "head": mh, "sub": str(mid.get("text", "")),
+			"day": int(mid.get("day", 0)), "rot": 0.07, "off": Vector2(250, -10),
+			"photo": "lab" if str(mid["title"]) in ["CURE MOBILIZED", "DISEASE DISCOVERED"] else "chaos"})
+	# the papers call it by its nickname by the end; after an extinction the last edition names who died last
+	var last_head: String = "THE LAST EDITION" if st.status == "victory" else ("CURE ENDS %s" % press.to_upper() if st.status == "defeat_countermeasure" else "IT'S OVER")
+	var last_sub: String = "There is no one left to read this." if st.status == "victory" else ("%s dead. Survivors pour into the streets." % dead_s if st.status == "defeat_countermeasure" else "%s has burned itself out. %s dead." % [strain, dead_s])
+	if st.status == "victory":
+		bv["last_line"] = str(SimFlavor.last_human(st, sd).get("line", ""))
+		last_sub = "%s No one is left to read this." % str(bv["last_line"])
+	last_head = SimFlavor.broadcast_line(st, sd, grp, "last_head", bv, last_head)
+	last_sub = SimFlavor.broadcast_line(st, sd, grp, "last_sub", bv, last_sub)
+	_papers.append({"mast": "THE SLOP GAZETTE" if _old else "THE GLOBAL SLOP", "head": last_head, "sub": last_sub, "day": days, "rot": -0.015, "off": Vector2(0, 30),
+		"photo": "dead" if st.status == "victory" else ("cure" if st.status == "defeat_countermeasure" else "chaos")})
+
+	# Bottom crawl: the story's own headlines
+	var parts: Array[String] = []
+	for ev in st.event_log:
+		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "recovery", "mutation"] or str(ev.get("tag", "")) in ["official", "joke", "border"]:
+			parts.append("%s  %s" % [EraStyle.title(str(ev.get("title", ""))), EraStyle.voice(str(ev.get("text", "")))])
+	if parts.size() > 14:
+		parts = parts.slice(parts.size() - 14)
+	if parts.is_empty():
+		parts.append(_sub)
+	if _stream:
+		parts.insert(0, "TRENDING  #%s" % (SimFlavor.hashtag(st.press_name).to_upper() if st.press_name != "" else strain.to_upper().replace(" ", "").replace("-", "")))
+	_crawl = "      ■      ".join(parts) + "      ■      "
+	_crawl_w = ThemeFactory.font_caps().get_string_size(_crawl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+
+	# The last tape: the newest symptom the player evolved that has footage
+	if bool(GameState.settings.get("symptom_tapes", true)):
+		var best_tick: int = -1
+		for nid in st.owned_upgrades.keys():
+			var n_id: String = str(nid)
+			if not TapeMonitor.has_tape(n_id):
+				continue
+			# symptoms first (they show the disease itself), then the newest trait
+			var tk: int = int((st.owned_upgrades[nid] as Dictionary).get("tick", 0)) + (100000000 if n_id.begins_with("sy_") else 0)
+			if tk >= best_tick:
+				best_tick = tk
+				_tape_id = n_id
+		if _tape_id != "":
+			_tape_title = str(sd.upgrade_by_id.get(_tape_id, {}).get("name", _tape_id))
+
+
+## Live-stream viewers: millions while the world is alive, falling with the dead, zero once nobody is left.
+func _viewers(t: float) -> String:
+	var dead: float = float(st.snapshots[_snap_idx].get("collapsed_pct", 0.0)) if (t < REPLAY_END and _snap_idx >= 0 and _snap_idx < st.snapshots.size()) else st.global_collapsed / maxf(1.0, st.total_pop)
+	var v: float = 4.2e6 * clampf(1.0 - dead, 0.0, 1.0) * (1.0 + 0.04 * sin(t * 1.3))
+	if st.status == "victory" and t >= REPLAY_END:
+		v = maxf(1.0, 14.0 * exp(-(t - REPLAY_END) / 5.0)) # the last few watching, alone
+	if v >= 1.0e6:
+		return "%.1fM WATCHING" % (v / 1.0e6)
+	if v >= 1.0e3:
+		return "%dK WATCHING" % int(v / 1.0e3)
+	return "%d WATCHING" % int(v)
+
+
+func _date_for_day(day: int) -> String:
+	var b: Dictionary = sd.balance
+	var y: int = st.start_year if st != null and st.start_year > 0 else int(b.get("start_year", 2028))
+	var m: int = int(b.get("start_month", 3)) - 1
+	var d: int = int(b.get("start_day", 14)) + day
+	var ml: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	while true:
+		var l: int = ml[m] + (1 if (m == 1 and ((y % 4 == 0 and y % 100 != 0) or y % 400 == 0)) else 0)
+		if d <= l:
+			break
+		d -= l
+		m += 1
+		if m >= 12:
+			m = 0
+			y += 1
+	return "%s %d, %d" % [MONTHS[m], d, y]
+
+
+func _make_noise() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	# Fine-grained analogue snow: 400x225, horizontal smear, a few brighter bands per frame
+	var w: int = 400
+	var h: int = 225
+	for _k in range(4):
+		var img := Image.create(w, h, false, Image.FORMAT_L8)
+		var data := PackedByteArray()
+		data.resize(w * h)
+		for y in range(h):
+			var band: int = 55 if rng.randf() < 0.05 else 0
+			var prev: int = 0
+			for x in range(w):
+				var v: int = rng.randi_range(0, 210)
+				v = (v * 2 + prev) / 3        # analogue smear along the scan line
+				prev = v
+				data[y * w + x] = clampi(v + band, 0, 255)
+		img.set_data(w, h, false, Image.FORMAT_L8, data)
+		_noise.append(ImageTexture.create_from_image(img))
+
+
+func _sfx_once(key: String, sfx: String) -> void:
+	if _played.has(key):
+		return
+	_played[key] = true
+	AudioManager.play_sfx(sfx, 0.0)
+
+
+# ------------------------------------------------------------------------------------------- timeline
+
+func _process(delta: float) -> void:
+	if _ended:
+		return
+	_t += delta
+	if _film != null:
+		(_film.material as ShaderMaterial).set_shader_parameter("time_sec", _t)
+	if _skipping:
+		_skip_t += delta
+		if _skip_t >= 0.35:
+			_end()
+		_fx.queue_redraw()
+		return
+	# Replay: the snapshots play from patient zero to the end while the camera pulls back to the world
+	if _t >= INTRO_END * 0.6 and not st.snapshots.is_empty():
+		var u: float = clampf((_t - INTRO_END) / (REPLAY_END - INTRO_END - 0.8), 0.0, 1.0)
+		var e: float = u * u * (3.0 - 2.0 * u)
+		var idx: int = int(round(e * float(st.snapshots.size() - 1)))
+		if idx != _snap_idx:
+			_snap_idx = idx
+			var snap: Dictionary = st.snapshots[idx]
+			_map.set_playback_snapshot(snap)
+			var tot: float = maxf(1.0, st.total_pop)
+			_snap_day = int(snap.get("day", 0))
+			_snap_line = "DAY %d   ·   %s INFECTED   ·   %s DEAD   ·   %d COUNTRIES" % [_snap_day,
+				FormatUtil.format_exact_short(float(snap.get("active_pct", 0.0)) * tot),
+				FormatUtil.format_exact_short(float(snap.get("collapsed_pct", 0.0)) * tot), int(snap.get("regions_reached", 0))]
+		var pull: float = clampf((_t - INTRO_END) / (REPLAY_END - INTRO_END), 0.0, 1.0)
+		pull = 1.0 - pow(1.0 - pull, 2.0)
+		_map.target_cam_center = _origin_uv.lerp(Vector2(0.51, 0.45), pull)
+		_map.target_zoom = lerpf(2.8, 1.05, pull)
+	# Newspapers
+	for i in range(_papers.size()):
+		if _t >= REPLAY_END + PAPER_DUR * float(i) + 0.45:
+			_sfx_once("paper%d" % i, "news_paper")
+	# The tape
+	if _tape != null:
+		if not _tape_started and _t >= _papers_end + 0.3:
+			_tape_started = true
+			var w: float = minf(560.0, size.x * 0.40)
+			var h: float = TapeMonitor.height_for(w)
+			_tape.size = Vector2(w, h)
+			_tape.position = Vector2((size.x - w) * 0.5, size.y * 0.47 - h * 0.5)
+			_tape.show_tape(_tape_id, _tape_title)
+		if _tape_started and not _tape_hidden and _t >= _tape_end - 0.4:
+			_tape_hidden = true
+			_tape.hide_tape()
+	# Sign-off
+	if _t >= _tape_end:
+		_sfx_once("static", "news_static" if (st.status == "victory" and not _old and not _stream) else "news_sting")
+	if _t >= _sign_end:
+		_end()
+	_fx.queue_redraw()
+
+
+func _end() -> void:
+	if _ended:
+		return
+	_ended = true
+	if _tape != null:
+		_tape.hide_tape(true)
+	AudioManager.duck_music(false)
+	_fx.queue_redraw()
+	finished.emit()
+
+
+func _skip() -> void:
+	if _ended or _skipping:
+		return
+	_skipping = true
+	_skip_t = 0.0
+	if _tape != null:
+		_tape.hide_tape()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		_skip()
+		accept_event()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var k: int = (event as InputEventKey).keycode
+		if k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+			_skip()
+			get_viewport().set_input_as_handled()
+
+
+# -------------------------------------------------------------------------------------------- drawing
+
+func _paint() -> void:
+	var ci: Control = _fx
+	var sz: Vector2 = ci.size
+	if _ended:
+		_dim.color = Color.BLACK
+		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color.BLACK)
+		return
+	var t: float = _t
+	# Dim the map under the papers and the tape (deeper for the tape), black for the sign-off
+	var dim: float = 0.0
+	if t >= REPLAY_END - 0.3:
+		dim = smoothstep(REPLAY_END - 0.3, REPLAY_END + 0.4, t) * 0.62
+	if _tape != null and t >= _papers_end:
+		dim = maxf(dim, 0.62 + 0.24 * smoothstep(_papers_end, _papers_end + 0.5, t))
+	if t >= _tape_end:
+		dim = maxf(dim, lerpf(0.86 if _tape != null else 0.62, 1.0, smoothstep(_tape_end, _tape_end + 0.5, t)))
+	_dim.color = Color(0, 0, 0, dim)
+
+	if t < _tape_end:
+		if t < _papers_end + 0.45:
+			_paint_papers(ci, sz, t)
+		if _tape_started and not _tape_hidden:
+			# the tapes are dated 1997: today's broadcasts present them as old footage of the same thing, not live
+			var cap: String
+			if _old:
+				cap = "THE LAST FILM EVER SHOT" if st.status == "victory" else "FILM FROM THE FRONT"
+			else:
+				cap = "THE TAPE NOBODY WATCHED" if st.status == "victory" else "ARCHIVE TAPE  ·  IT HAPPENED BEFORE"
+			var ca: float = smoothstep(_papers_end + 0.6, _papers_end + 1.2, t)
+			var f_caps: Font = ThemeFactory.font_caps()
+			var cw: float = f_caps.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			ci.draw_string(f_caps, Vector2((sz.x - cw) * 0.5, _tape.position.y - 34.0), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.92, 0.90, 0.84, ca))
+		_paint_chrome(ci, sz, t)
+	else:
+		_paint_signoff(ci, sz, t)
+
+	# Intro sting on top of everything
+	if t < INTRO_END:
+		_paint_intro(ci, sz, t)
+	if t < _sign_end - 0.8:
+		var hint_a: float = smoothstep(1.5, 2.5, t) * 0.55
+		ci.draw_string(ThemeFactory.font_caps(), Vector2(sz.x - 150.0, 30.0), "CLICK TO SKIP  ▸", HORIZONTAL_ALIGNMENT_RIGHT, 124, 11, Color(1, 1, 1, hint_a))
+	if _skipping:
+		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, clampf(_skip_t / 0.35, 0.0, 1.0)))
+
+
+func _paint_intro(ci: Control, sz: Vector2, t: float) -> void:
+	var a: float = 1.0 - smoothstep(INTRO_END - 0.45, INTRO_END, t)
+	ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.02, 0.02, 0.03, a))
+	var c: Vector2 = sz * 0.5
+	var f_big: Font = ThemeFactory.font_display_bold()
+	var s_in: float = 1.0 if _reduced else 1.0 - pow(1.0 - clampf(t / 0.45, 0.0, 1.0), 3.0)
+	var fs: int = int(96.0 * lerpf(1.6, 1.0, s_in))
+	var lw: float = f_big.get_string_size(_brand, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var box := Rect2(c.x - lw * 0.5 - 22.0, c.y - fs * 0.78, lw + 44.0, fs * 1.05)
+	ci.draw_rect(box, Color(RED, a * s_in))
+	ci.draw_string(f_big, Vector2(c.x - lw * 0.5, c.y + fs * 0.12), _brand, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, a * s_in))
+	var wipe: float = smoothstep(0.3, 0.75, t)
+	var bar_w: float = 420.0 * wipe
+	ci.draw_rect(Rect2(c.x - bar_w * 0.5, c.y + fs * 0.42, bar_w, 34.0), Color(0.96, 0.95, 0.92, a))
+	if wipe > 0.6:
+		var f_caps: Font = ThemeFactory.font_caps()
+		var tx: String = "NEWSREEL" if _old else ("LIVE STREAM" if _stream else "SPECIAL REPORT")
+		var tw: float = f_caps.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		ci.draw_string(f_caps, Vector2(c.x - tw * 0.5, c.y + fs * 0.42 + 24.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, a * smoothstep(0.6, 1.0, wipe)))
+	ci.draw_string(ThemeFactory.font_caps(), Vector2(c.x - 120.0, c.y + fs * 0.42 + 64.0), "THE SLOP GAZETTE  ·  PICTURE NEWS" if _old else ("SNN  ·  STREAMING NOW" if _stream else "SLOP NEWS NETWORK"), HORIZONTAL_ALIGNMENT_CENTER, 240, 12, Color(1, 1, 1, 0.6 * a * wipe))
+
+
+## Channel bug, clock, lower third and the bottom crawl
+func _paint_chrome(ci: Control, sz: Vector2, t: float) -> void:
+	var a: float = smoothstep(INTRO_END - 0.2, INTRO_END + 0.4, t)
+	if a <= 0.0:
+		return
+	var f_caps: Font = ThemeFactory.font_caps()
+	var f_big: Font = ThemeFactory.font_display_bold()
+	var f_mono: Font = ThemeFactory.font_mono()
+	# Bug: SNN ● LIVE
+	var bug_w: float = f_big.get_string_size(_brand, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 16.0
+	ci.draw_rect(Rect2(26, 22, bug_w, 32), Color(RED, 0.95 * a))
+	ci.draw_string(f_big, Vector2(34, 47), _brand, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1, 1, 1, a))
+	if _old:
+		ci.draw_string(f_caps, Vector2(26 + bug_w + 12.0, 43.5), "NEWSREEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.92 * a))
+	else:
+		var blink: float = 1.0 if fposmod(t, 1.2) < 0.8 else 0.3
+		ci.draw_circle(Vector2(26 + bug_w + 14.0, 38), 5.0, Color(1.0, 0.18, 0.15, blink * a))
+		ci.draw_string(f_caps, Vector2(26 + bug_w + 25.0, 43.5), "LIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.92 * a))
+		if _stream:
+			# A pill with the viewer count, like a streaming player
+			var vs: String = _viewers(t)
+			var vx: float = 26 + bug_w + 68.0
+			var vw: float = f_caps.get_string_size(vs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 22.0
+			ci.draw_rect(Rect2(vx, 26, vw, 24), Color(0, 0, 0, 0.55 * a))
+			ci.draw_string(f_caps, Vector2(vx + 11.0, 42.5), vs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 * a))
+	var day: int = _snap_day if t < REPLAY_END else st.get_day()
+	ci.draw_string(f_mono, Vector2(26, 76), "DAY %d  ·  %s" % [day, _date_for_day(day)], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.75 * a))
+
+	# Lower third: red tag, the headline on a white bar, the live line under it
+	var slide: float = 0.0 if _reduced else (1.0 - smoothstep(INTRO_END, INTRO_END + 0.5, t)) * 60.0
+	var y0: float = sz.y - 176.0 + slide
+	var tag: String = "NEWSREEL" if _old else ("BREAKING" if _stream else "SPECIAL REPORT")
+	var tag_w: float = f_caps.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 30.0
+	var hs: int = 38
+	var hw: float = f_big.get_string_size(_head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
+	var bar_w: float = minf(sz.x - 52.0 - tag_w, hw + 48.0)
+	ci.draw_rect(Rect2(26, y0, tag_w, 56), Color(RED, a))
+	ci.draw_string(f_caps, Vector2(41, y0 + 34), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, a))
+	ci.draw_rect(Rect2(26 + tag_w, y0, bar_w * smoothstep(INTRO_END, INTRO_END + 0.6, t), 56), Color(0.96, 0.95, 0.92, a))
+	ci.draw_string(f_big, Vector2(26 + tag_w + 22, y0 + 43), _head, HORIZONTAL_ALIGNMENT_LEFT, bar_w - 30.0, hs, Color(INK, a * smoothstep(INTRO_END + 0.3, INTRO_END + 0.7, t)))
+	var line: String = _snap_line if t < REPLAY_END else _sub
+	var lw: float = minf(sz.x - 52.0, maxf(tag_w + bar_w, f_mono.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 36.0))
+	ci.draw_rect(Rect2(26, y0 + 56, lw, 36), Color(0.05, 0.06, 0.08, 0.92 * a))
+	ci.draw_string(f_mono, Vector2(44, y0 + 80), line, HORIZONTAL_ALIGNMENT_LEFT, lw - 30.0, 15, Color(0.93, 0.92, 0.88, a))
+
+	# Crawl along the bottom
+	var cy: float = sz.y - 48.0
+	ci.draw_rect(Rect2(0, cy, sz.x, 36), Color(0.03, 0.035, 0.05, 0.94 * a))
+	var speed: float = 120.0
+	var x0: float = sz.x - fposmod((t - INTRO_END) * speed, _crawl_w + sz.x)
+	ci.draw_string(f_caps, Vector2(x0, cy + 24), _crawl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.92, 0.90, 0.84, a))
+	ci.draw_rect(Rect2(0, cy, 96, 36), Color(RED, a))
+	ci.draw_string(f_caps, Vector2(18, cy + 24), _brand, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, a))
+
+
+func _paint_papers(ci: Control, sz: Vector2, t: float) -> void:
+	var base_sc: float = clampf(sz.y * 0.40 / 360.0, 0.55, 1.15)
+	var center := Vector2(sz.x * 0.5, sz.y * 0.40)
+	for i in range(_papers.size()):
+		var t0: float = REPLAY_END + PAPER_DUR * float(i)
+		if t < t0:
+			break
+		var pp: Dictionary = _papers[i]
+		var u: float = clampf((t - t0) / 0.55, 0.0, 1.0)
+		var e: float = 1.0 - pow(1.0 - u, 3.0)
+		var rot: float = float(pp["rot"]) + (0.0 if _reduced else (1.0 - e) * TAU * 2.0)
+		var sc: float = base_sc * (1.0 if _reduced else lerpf(0.08, 1.0, e))
+		var alpha: float = smoothstep(0.0, 0.25, u) if _reduced else 1.0
+		# Older papers sink back as new ones land on top
+		var age: float = clampf((t - t0 - PAPER_DUR) / 0.6, 0.0, 1.0) if i < _papers.size() - 1 else 0.0
+		var pos: Vector2 = center + (pp["off"] as Vector2) * base_sc
+		# The whole stack is swept off the desk when the tape comes on
+		var gone: float = smoothstep(_papers_end, _papers_end + 0.45, t)
+		pos += Vector2(0.0, gone * gone * sz.y * 0.9)
+		alpha *= 1.0 - gone
+		_paint_paper(ci, pos, rot + gone * 0.2, sc, pp, alpha, 1.0 - 0.35 * age)
+
+
+static var _photos: Dictionary = {}
+
+
+## Front-page photo for a story kind, the 1919 print in 1919 (falls back to another 1919 picture, never a modern one).
+func _news_photo(kind: String) -> Texture2D:
+	if kind == "":
+		return null
+	var tries: Array = [kind + "_1919", "cure_1919", "ill_1919"] if _old else [kind]
+	for k in tries:
+		var path: String = "res://assets/news/photo_%s.png" % k
+		if not _photos.has(path):
+			_photos[path] = load(path) if ResourceLoader.exists(path) else null
+		if _photos[path] != null:
+			return _photos[path]
+	return null
+
+
+func _photo_caption(kind: String) -> String:
+	var c: Dictionary = {"ill": "One of the first cases.", "lab": "Scientists at work on a cure.", "chaos": "Panic spreads.",
+		"dead": "The last picture.", "cure": "The first patients recover."}
+	if _old:
+		c = {"ill": "One of the first cases.", "lab": "Doctors at work on a serum.", "chaos": "Panic spreads.",
+			"dead": "The last photograph.", "cure": "The first men recover."}
+	return str(c.get(kind, "")).to_upper()
+
+
+func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictionary, alpha: float, bright: float) -> void:
+	var W: float = 560.0
+	var H: float = 360.0
+	var f_big: Font = ThemeFactory.font_display_bold()
+	var f_caps: Font = ThemeFactory.font_caps()
+	var f_body: Font = ThemeFactory.font_body()
+	var ink := Color(INK.r, INK.g, INK.b, alpha)
+	# Shadow first (unrotated offset so it reads as height above the desk)
+	ci.draw_set_transform(pos + Vector2(10, 14) * sc, rot, Vector2(sc, sc))
+	ci.draw_rect(Rect2(-W * 0.5, -H * 0.5, W, H), Color(0, 0, 0, 0.45 * alpha))
+	ci.draw_set_transform(pos, rot, Vector2(sc, sc))
+	# Paper stock by era: yellowed newsprint in 1919, bright white today
+	var paper: Color = Color(EraStyle.get_s("paper_tint", "#ebe6d6"))
+	var pc := Color(paper.r * bright, paper.g * bright, paper.b * 0.97 * bright, alpha)
+	var pe := Color(paper.r * 0.86 * bright, paper.g * 0.83 * bright, paper.b * 0.74 * bright, alpha)
+	ci.draw_polygon(PackedVector2Array([Vector2(-W * 0.5, -H * 0.5), Vector2(W * 0.5, -H * 0.5), Vector2(W * 0.5, H * 0.5), Vector2(-W * 0.5, H * 0.5)]),
+		PackedColorArray([pc, pe, pc, pe]))
+	var x0: float = -W * 0.5 + 22.0
+	var inner: float = W - 44.0
+	# Masthead and its rules
+	var mast: String = str(pp["mast"])
+	var mw: float = f_big.get_string_size(mast, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	ci.draw_string(f_big, Vector2(-mw * 0.5, -H * 0.5 + 46.0), mast, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
+	ci.draw_line(Vector2(x0, -H * 0.5 + 58.0), Vector2(x0 + inner, -H * 0.5 + 58.0), ink, 2.0)
+	var dline: String = "DAY %d  ·  %s  ·  FINAL EDITION  ·  %s" % [int(pp["day"]), _date_for_day(int(pp["day"])).to_upper(), EraStyle.get_s("paper_price", "50¢")]
+	ci.draw_string(f_caps, Vector2(x0, -H * 0.5 + 72.0), dline, HORIZONTAL_ALIGNMENT_CENTER, inner, 10, Color(ink, 0.85 * alpha))
+	ci.draw_line(Vector2(x0, -H * 0.5 + 78.0), Vector2(x0 + inner, -H * 0.5 + 78.0), ink, 1.0)
+	# Headline (one or two lines, as big as fits)
+	var head: String = str(pp["head"])
+	var hs: int = 52
+	while hs > 30 and f_big.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x > inner:
+		hs -= 2
+	var two: bool = f_big.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x > inner
+	ci.draw_multiline_string(f_big, Vector2(x0, -H * 0.5 + 86.0 + hs * 0.95), head, HORIZONTAL_ALIGNMENT_CENTER, inner, hs, 2, ink)
+	var y_body: float = -H * 0.5 + 100.0 + hs * (2.0 if two else 1.0)
+	# Photo with a halftone, and its caption
+	var ph := Rect2(x0, y_body, inner * 0.46, H * 0.5 - 18.0 - y_body)
+	var photo: Texture2D = _news_photo(str(pp.get("photo", "")))
+	if photo != null:
+		# a real picture from the outbreak, printed as newsprint halftone (tools/make_news_photos.py), cropped to fit
+		var tw0: float = float(photo.get_width())
+		var th0: float = float(photo.get_height())
+		var src := Rect2(0, 0, tw0, th0)
+		if tw0 / th0 > ph.size.x / ph.size.y:
+			src.size.x = th0 * ph.size.x / ph.size.y
+			src.position.x = (tw0 - src.size.x) * 0.5
+		else:
+			src.size.y = tw0 * ph.size.y / ph.size.x
+			src.position.y = (th0 - src.size.y) * 0.5
+		ci.draw_texture_rect_region(photo, ph, src, Color(pc.r, pc.g, pc.b, alpha))
+		ci.draw_rect(ph, Color(ink, 0.75 * alpha), false, 1.0)
+		ci.draw_string(f_caps, Vector2(ph.position.x, ph.end.y + 11.0), _photo_caption(str(pp.get("photo", ""))), HORIZONTAL_ALIGNMENT_LEFT, ph.size.x, 8, Color(ink, 0.6 * alpha))
+	var step: float = 7.0 if photo == null else 1.0e9
+	if photo == null:
+		ci.draw_rect(ph, Color(0.30 * bright, 0.29 * bright, 0.28 * bright, alpha))
+	var yy: float = ph.position.y + step * 0.5
+	var k: int = 0
+	while yy < ph.end.y - 2.0:
+		var xx: float = ph.position.x + step * 0.5 + (step * 0.5 if k % 2 == 1 else 0.0)
+		while xx < ph.end.x - 2.0:
+			var v: float = 0.5 + 0.5 * sin(xx * 0.045 + float(int(pp["day"])) * 0.3) * cos(yy * 0.06 - xx * 0.01)
+			ci.draw_circle(Vector2(xx, yy), 0.6 + 2.4 * v, Color(0.80 * bright, 0.78 * bright, 0.72 * bright, 0.55 * alpha))
+			xx += step
+		yy += step
+		k += 1
+	# Sub-head and a column of text lines beside the photo
+	var tx: float = ph.end.x + 14.0
+	var tw: float = x0 + inner - tx
+	# longer stories (patient zero, the last human) get a smaller size and more lines; the column fills in below
+	var sub_s: String = str(pp["sub"])
+	var sub_fs: int = 14
+	var sub_h: float = f_body.get_multiline_string_size(sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7).y
+	if sub_h > (H * 0.5 - 34.0) - y_body:
+		sub_fs = 12
+		sub_h = f_body.get_multiline_string_size(sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7).y
+	ci.draw_multiline_string(f_body, Vector2(tx, y_body + 14.0), sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7, Color(ink, 0.9 * alpha))
+	var ly: float = maxf(y_body + 82.0, y_body + 8.0 + sub_h)
+	var n: int = 0
+	while ly < H * 0.5 - 20.0:
+		var lw: float = tw * (0.62 if n % 5 == 4 else 0.97)
+		ci.draw_rect(Rect2(tx, ly, lw, 2.2), Color(ink, 0.28 * alpha))
+		ly += 7.0
+		n += 1
+	# 1919 papers shout EXTRA! across the corner; today's print the website along the foot
+	var banner: String = EraStyle.get_s("paper_banner", "")
+	if banner != "":
+		ci.draw_set_transform(pos + Vector2(W * 0.5 - 40.0, -H * 0.5 + 20.0).rotated(rot) * sc, rot + 0.62, Vector2(sc, sc))
+		ci.draw_rect(Rect2(-52, -11, 104, 22), Color(0.72, 0.10, 0.08, 0.92 * alpha))
+		ci.draw_string(f_big, Vector2(-52, 7), banner, HORIZONTAL_ALIGNMENT_CENTER, 104, 17, Color(0.98, 0.95, 0.88, alpha))
+	var footer: String = EraStyle.get_s("paper_footer", "")
+	if footer != "":
+		ci.draw_set_transform(pos, rot, Vector2(sc, sc))
+		ci.draw_string(f_caps, Vector2(x0, H * 0.5 - 7.0), footer + "  ·  SCAN FOR LIVE UPDATES", HORIZONTAL_ALIGNMENT_RIGHT, inner - 34.0, 9, Color(ink, 0.6 * alpha))
+		var qr := Vector2(x0 + inner - 18.0, H * 0.5 - 40.0)
+		ci.draw_rect(Rect2(qr - Vector2(4, 4), Vector2(26, 26)), pc)
+		for qy in range(5):
+			for qx in range(5):
+				if (qx * 7 + qy * 3 + qx * qy) % 3 != 0 or (qx == 0 and qy == 0) or (qx == 4 and qy == 0) or (qx == 0 and qy == 4):
+					ci.draw_rect(Rect2(qr + Vector2(qx, qy) * 3.6, Vector2(3.4, 3.4)), Color(ink, 0.8 * alpha))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _paint_signoff(ci: Control, sz: Vector2, t: float) -> void:
+	var u: float = clampf((t - _tape_end) / SIGN_DUR, 0.0, 1.0)
+	var f_big: Font = ThemeFactory.font_display_bold()
+	var f_caps: Font = ThemeFactory.font_caps()
+	if _old:
+		# 1919: the reel runs out. Dark leader, a ruled intertitle card, then black
+		var ka: float = smoothstep(0.0, 0.18, u)
+		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.03, 0.025, 0.02, ka))
+		var ca: float = smoothstep(0.12, 0.32, u) * (1.0 - smoothstep(0.80, 0.95, u))
+		var tx: String = "THE END"
+		var tw: float = f_big.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 76).x
+		var card := Rect2((sz.x - tw) * 0.5 - 70.0, sz.y * 0.5 - 92.0, tw + 140.0, 170.0)
+		var ink := Color(0.93, 0.89, 0.80, ca)
+		ci.draw_rect(card, Color(ink, 0.9 * ca), false, 2.0)
+		ci.draw_rect(card.grow(-7.0), Color(ink, 0.55 * ca), false, 1.0)
+		ci.draw_string(f_big, Vector2((sz.x - tw) * 0.5, sz.y * 0.5 + 6.0), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 76, ink)
+		var sub_s: String = "NO ONE IS LEFT TO PRINT THE GAZETTE" if st.status == "victory" else "A SLOP GAZETTE NEWSREEL"
+		ci.draw_line(Vector2(sz.x * 0.5 - 90.0, sz.y * 0.5 + 26.0), Vector2(sz.x * 0.5 + 90.0, sz.y * 0.5 + 26.0), Color(ink, 0.6 * ca), 1.0)
+		ci.draw_string(f_caps, Vector2(0, sz.y * 0.5 + 54.0), sub_s, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 14, Color(ink, 0.85 * ca))
+	elif _stream and st.status == "victory":
+		# The stream dies: it buffers, then ends with nobody watching
+		var ba: float = smoothstep(0.0, 0.12, u)
+		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.0, 0.0, 0.0, 0.88 * ba))
+		var c := Vector2(sz.x * 0.5, sz.y * 0.5 - 60.0)
+		var spin: float = 0.0 if _reduced else t * 5.0
+		var sa: float = ba * (1.0 - smoothstep(0.35, 0.5, u))
+		ci.draw_arc(c, 26.0, spin, spin + TAU * 0.72, 40, Color(1, 1, 1, 0.85 * sa), 4.0, true)
+		ci.draw_string(f_caps, Vector2(0, c.y + 62.0), "RECONNECTING...", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 14, Color(1, 1, 1, 0.7 * sa))
+		var ca: float = smoothstep(0.42, 0.55, u) * (1.0 - smoothstep(0.80, 0.95, u))
+		var tx: String = "STREAM ENDED"
+		var tw: float = f_big.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x
+		ci.draw_string(f_big, Vector2((sz.x - tw) * 0.5, sz.y * 0.5), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 60, Color(0.95, 0.95, 0.95, ca))
+		ci.draw_string(f_caps, Vector2(0, sz.y * 0.5 + 40.0), "SNN  ·  0 WATCHING", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 14, Color(1, 1, 1, 0.75 * ca))
+	elif st.status == "victory":
+		# The feed dies: static, a dead-air card, then black
+		var na: float = (1.0 - smoothstep(0.55, 0.9, u)) * (0.0 if _reduced else 1.0)
+		if na > 0.0 and not _noise.is_empty():
+			var tex: ImageTexture = _noise[int(t * 30.0) % _noise.size()]
+			ci.draw_texture_rect(tex, Rect2(Vector2.ZERO, sz), false, Color(1, 1, 1, na))
+		var ca: float = smoothstep(0.1, 0.3, u) * (1.0 - smoothstep(0.78, 0.95, u))
+		var tx: String = "THE END" if _old else "SIGNAL LOST"
+		var tw: float = f_big.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+		ci.draw_rect(Rect2((sz.x - tw) * 0.5 - 28.0, sz.y * 0.5 - 62.0, tw + 56.0, 88.0), Color(0, 0, 0, 0.85 * ca))
+		ci.draw_string(f_big, Vector2((sz.x - tw) * 0.5, sz.y * 0.5), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color(0.95, 0.95, 0.95, ca))
+		ci.draw_rect(Rect2((sz.x - 300.0) * 0.5, sz.y * 0.5 + 24.0, 300.0, 26.0), Color(0, 0, 0, 0.85 * ca))
+		ci.draw_string(f_caps, Vector2(0, sz.y * 0.5 + 42.0), "THE GAZETTE  ·  NO ONE IS LEFT TO PRINT IT" if _old else "SNN  ·  NO ONE IS BROADCASTING", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 13, Color(1, 1, 1, 0.85 * ca))
+	else:
+		# Back to regular programming, which there is again
+		var ca: float = smoothstep(0.05, 0.25, u) * (1.0 - smoothstep(0.75, 0.95, u))
+		var lw: float = f_big.get_string_size(_brand, HORIZONTAL_ALIGNMENT_LEFT, -1, 50).x
+		ci.draw_rect(Rect2((sz.x - lw) * 0.5 - 26.0, sz.y * 0.5 - 92.0, lw + 52.0, 64.0), Color(RED, ca))
+		ci.draw_string(f_big, Vector2((sz.x - lw) * 0.5, sz.y * 0.5 - 42.0), _brand, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, Color(1, 1, 1, ca))
+		var bye: String = "THE END  ·  NOW, ON WITH THE PICTURE" if _old else ("THANKS FOR WATCHING  ·  BACK TO YOUR FEED" if _stream else "WE NOW RETURN YOU TO YOUR REGULAR PROGRAMMING")
+		ci.draw_string(f_caps, Vector2(0, sz.y * 0.5 + 10.0), bye, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 18, Color(0.95, 0.94, 0.90, ca))
+	ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, smoothstep(0.82, 1.0, u)))

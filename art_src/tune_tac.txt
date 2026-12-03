@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bacteria_stealth   W 0/4  Rx-loss 4  Burn 0 | day  474  disc  345  rx 100.0%  reach 124.3  DNA  236  survivors 6744799867
+bacteria_resonance W 0/4  Rx-loss 4  Burn 0 | day  394  disc  105  rx 100.0%  reach  95.8  DNA  210  survivors 7690534768
+virus_chaos        W 4/4  Rx-loss 0  Burn 0 | day  538  disc  224  rx  8.0%  reach 156.0  DNA  584  survivors 0

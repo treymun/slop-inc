@@ -1,0 +1,22 @@
+=== TAPE sy_skin_lesions
+08:48:46 | INFO: Data are loaded, start creating Blender stuff
+08:48:46 | INFO: Blender create Mesh node char1
+08:48:46 | INFO: glTF import finished in 0.30s
+C:\CladeZero\tools\tapes\tape_scene.py:266: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+C:\CladeZero\tools\tapes\tape_scene.py:346: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\CladeZero\tools\tapes\tape_scene.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:07.843  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_0.png'
+00:08.265  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_1.png'
+00:08.656  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_2.png'
+00:09.062  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_3.png'
+00:09.422  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_4.png'
+00:09.797  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_5.png'
+00:10.140  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_6.png'
+00:10.437  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_skin_lesions\preview_7.png'
+PREVIEW sy_skin_lesions frames [1, 25, 49, 73, 97, 121, 145, 170] events [17, 49, 76, 111, 136]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

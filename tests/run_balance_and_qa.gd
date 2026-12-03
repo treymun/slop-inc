@@ -88,8 +88,10 @@ func _test_save_resume_exactness() -> void:
 		eng_res.step_tick()
 
 		if t % 30 == 0:
-			_bot_act(eng_ref, "fungus_dormant")
-			_bot_act(eng_res, "fungus_dormant")
+			BalanceBot.click_all(eng_ref)
+			BalanceBot.click_all(eng_res)
+			BalanceBot.act(eng_ref, "fungus_dormant")
+			BalanceBot.act(eng_res, "fungus_dormant")
 
 		# Save right when we have active research, pending collectibles, AND in-transit arrivals!
 		if not saved_mid and t >= 220 and not eng_res.state.collectibles.is_empty():
@@ -150,7 +152,8 @@ func _test_victory_campaign() -> void:
 	while e.state.status == "ongoing" and e.state.get_day() < 2200:
 		e.step_tick()
 		if e.state.tick % 12 == 0:
-			_bot_act(e, "bacteria_stealth")
+			BalanceBot.click_all(e)
+			BalanceBot.act(e, "bacteria_stealth")
 	print("[PASS] Test 1: Valid Victory campaign verified -> status:", e.state.status, " Day:", e.state.get_day(), " Reached:", e.state.regions_reached, "/", sdata.regions.size(), " Col:", snappedf(e.state.global_collapsed / e.state.total_pop * 100.0, 0.1), "% Rx:", snappedf(e.state.research_progress, 0.1), "%")
 	assert(e.state.status == "victory", "Test 1 must achieve valid victory! Got: " + e.state.status)
 
@@ -163,9 +166,11 @@ func _run_balance_sweep() -> Dictionary:
 		["virus", "virus_controlled"],
 		["fungus", "fungus_dormant"],
 		["fungus", "fungus_fortress"],
+		["parasite", "parasite_puppet"],
+		["prion", "prion_slowburn"],
 	]
 	var origins := ["egy", "chn", "usa", "bra", "fra", "ind", "grl", "mdg"]
-	var diffs := ["casual", "standard", "tactical", "standard", "standard"] # Weighted around Standard
+	var diffs := ["casual", "standard", "tactical", "standard", "apex", "standard", "tactical", "standard"] # Weighted around Normal, all 4 difficulties
 
 	var by_strat: Dictionary = {}
 	var by_diff: Dictionary = {}
@@ -174,6 +179,7 @@ func _run_balance_sweep() -> Dictionary:
 	var durations: Array[int] = []
 	var first_intl_days: Array[int] = []
 	var upgrade_counts: Dictionary = {}
+	var timeouts: int = 0
 
 	for s_pair in strategies:
 		var arch: String = s_pair[0]
@@ -198,12 +204,16 @@ func _run_balance_sweep() -> Dictionary:
 				"seed": seed_val,
 			})
 			var first_intl: int = -1
+			var bot_rng := RandomNumberGenerator.new()
+			bot_rng.seed = seed_val
 			while e.state.status == "ongoing" and e.state.get_day() < 2200:
 				e.step_tick()
 				if first_intl < 0 and e.state.regions_reached >= 2:
 					first_intl = e.state.get_day()
+				if e.state.tick % 6 == 0:
+					BalanceBot.click_bubbles(e, bot_rng)
 				if e.state.tick % 12 == 0:
-					_bot_act(e, strat)
+					BalanceBot.act(e, strat)
 
 			total_runs += 1
 			var rec: Dictionary = by_strat[strat]
@@ -213,6 +223,9 @@ func _run_balance_sweep() -> Dictionary:
 			rec["avg_rx"] += float(e.state.research_progress)
 			rec["avg_upgrades"] += float(e.state.owned_upgrades.size())
 			rec["avg_mutations"] += float(e.state.mutation_count)
+			rec["avg_dna"] = float(rec.get("avg_dna", 0.0)) + float(e.state.total_mp_earned)
+			if e.state.get_day() >= 2200:
+				timeouts += 1
 			if e.state.status == "victory":
 				rec["wins"] += 1
 				total_wins += 1
@@ -248,8 +261,9 @@ func _run_balance_sweep() -> Dictionary:
 		r["avg_rx"] = snappedf(float(r["avg_rx"]) / n, 1.0)
 		r["avg_upgrades"] = snappedf(float(r["avg_upgrades"]) / n, 1.0)
 		r["avg_mutations"] = snappedf(float(r["avg_mutations"]) / n, 1.0)
-		print("  %-20s | Win: %5.1f%% (%2d/%2d) | Days: %5.1f | Reach: %5.1f/%d | Rx: %5.1f%% | Upg: %4.1f | Mut: %4.1f" % [
-			strat, r["win_rate"], r["wins"], r["runs"], r["avg_days"], r["avg_reached"], sdata.regions.size(), r["avg_rx"], r["avg_upgrades"], r["avg_mutations"]
+		r["avg_dna"] = snappedf(float(r.get("avg_dna", 0.0)) / n, 1.0)
+		print("  %-20s | Win: %5.1f%% (%2d/%2d) | Days: %5.1f | Reach: %5.1f/%d | Rx: %5.1f%% | Upg: %4.1f | Mut: %4.1f | DNA: %5.1f | Rx-loss: %d Burn: %d" % [
+			strat, r["win_rate"], r["wins"], r["runs"], r["avg_days"], r["avg_reached"], sdata.regions.size(), r["avg_rx"], r["avg_upgrades"], r["avg_mutations"], r["avg_dna"], r["defeat_rx"], r["defeat_burn"]
 		])
 
 	print("\n--- DIFFICULTY WIN RATES ---")
@@ -263,79 +277,16 @@ func _run_balance_sweep() -> Dictionary:
 	for d in first_intl_days:
 		avg_first_intl += float(d)
 	avg_first_intl = avg_first_intl / maxf(1.0, float(first_intl_days.size()))
-	print("\nAvg First International Arrival: Day %.1f | Distinct Upgrades Used: %d / %d" % [avg_first_intl, upgrade_counts.size(), sdata.upgrade_nodes.size()])
+	print("\nAvg First International Arrival: Day %.1f | Distinct Upgrades Used: %d / %d | Timeouts: %d" % [avg_first_intl, upgrade_counts.size(), sdata.upgrade_nodes.size(), timeouts])
 
 	return {
 		"total_runs": total_runs,
 		"overall_win_rate": snappedf(float(total_wins) / maxf(1.0, float(total_runs)) * 100.0, 0.1),
 		"avg_first_international_day": snappedf(avg_first_intl, 1.0),
 		"distinct_upgrades_used": upgrade_counts.size(),
+		"timeouts": timeouts,
 		"by_strategy": by_strat,
 		"by_difficulty": by_diff,
 	}
 
 
-func _bot_act(e: SimEngine, strat: String) -> void:
-	# Always collect bubbles cleanly
-	e.collect_all_bubbles()
-	var st: SimState = e.state
-	var tot_n: int = sdata.regions.size()
-	var reached: int = st.regions_reached
-	var reached_r: float = float(reached) / maxf(1.0, float(tot_n))
-	var aff_r: float = (st.global_active + st.global_collapsed) / maxf(1.0, st.total_pop)
-
-	# Emergency research counterplay when Cure rises
-	if st.research_progress >= 55.0:
-		if e.can_evolve("ab_reshuffle_1")["ok"]: e.evolve("ab_reshuffle_1")
-		elif e.can_evolve("ab_reshuffle_2")["ok"]: e.evolve("ab_reshuffle_2")
-		elif e.can_evolve("ab_reshuffle_3")["ok"]: e.evolve("ab_reshuffle_3")
-	if st.research_progress >= 30.0:
-		if e.can_evolve("ab_hardening_1")["ok"]: e.evolve("ab_hardening_1")
-		elif e.can_evolve("ab_hardening_2")["ok"]: e.evolve("ab_hardening_2")
-
-	var queue: Array[String] = []
-	var day: int = st.get_day()
-	match strat:
-		"bacteria_stealth":
-			if (reached_r < 0.86 or aff_r < 0.72) and day < 340:
-				queue = ["tr_water_1", "tr_air_1", "ab_bac_shell_1", "ab_drug_1", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_cold_2", "ab_bac_shell_2"]
-			else:
-				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_rash", "sy_sweating", "sy_fever", "sy_immune_supp", "sy_coma", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]
-		"bacteria_resonance":
-			if e.can_use_active_ability()["ok"] and reached >= 15:
-				e.use_active_ability()
-			queue = ["tr_air_1", "sy_coughing", "ab_bac_shell_1", "tr_water_1", "sy_rash", "ab_drug_1", "tr_water_2", "sy_insomnia", "ab_hardening_1", "tr_air_2", "sy_paranoia", "ab_bac_shell_2", "tr_bioaerosol", "ab_drug_2", "sy_pneumonia", "sy_pulm_oedema", "sy_seizures", "sy_insanity", "sy_coma", "sy_organ_failure", "ab_bac_shell_3"]
-		"virus_chaos":
-			if e.can_use_active_ability()["ok"] and st.drift_meter >= 55.0:
-				e.use_active_ability()
-			if reached_r < 0.80 and day < 300:
-				queue = ["ab_vir_flux_1", "tr_water_1", "tr_air_1", "ab_drug_1", "ab_vir_flux_2", "tr_water_2", "tr_air_2", "ab_cold_1", "tr_bioaerosol", "ab_drug_2", "tr_bird_1", "ab_vir_flux_3"]
-			else:
-				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock", "ab_hardening_1", "ab_reshuffle_1"]
-		"virus_controlled":
-			if e.can_use_active_ability()["ok"] and st.research_progress >= 25.0:
-				e.use_active_ability()
-			if reached_r < 0.55:
-				for bad in ["sy_organ_failure", "sy_haem_shock", "sy_necrosis", "sy_internal_haem"]:
-					if st.owned_upgrades.has(bad) and e.can_devolve(bad)["ok"]:
-						e.devolve(bad)
-			if reached_r < 0.82 and day < 320:
-				queue = ["tr_water_1", "tr_air_1", "ab_drug_1", "ab_cold_1", "tr_water_2", "tr_air_2", "ab_hardening_1", "tr_bioaerosol", "ab_drug_2", "ab_cold_2"]
-			else:
-				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_insomnia", "sy_paranoia", "sy_seizures", "sy_coma", "ab_reshuffle_1"]
-		"fungus_dormant":
-			if e.can_use_active_ability()["ok"] and reached < tot_n:
-				e.use_active_ability()
-			if (reached_r < 0.88 or aff_r < 0.70) and day < 360:
-				queue = ["ab_fun_spore_1", "ab_drug_1", "ab_fun_spore_2", "tr_rodent_1", "ab_cold_1", "tr_water_1", "ab_fun_eruption", "ab_drug_2", "tr_air_1", "ab_heat_1", "tr_rodent_2", "tr_water_2", "ab_fun_hardening"]
-			else:
-				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_anaemia", "sy_haemophilia", "sy_internal_haem", "sy_haem_shock"]
-		"fungus_fortress":
-			if e.can_use_active_ability()["ok"] and reached < tot_n:
-				e.use_active_ability()
-			queue = ["tr_rodent_1", "ab_fun_spore_1", "ab_drug_1", "tr_rodent_2", "ab_fun_spore_2", "ab_hardening_1", "ab_cold_1", "ab_heat_1", "ab_fun_eruption", "ab_drug_2", "ab_fun_hardening", "sy_coughing", "sy_insomnia", "sy_paranoia", "sy_pneumonia", "sy_pulm_oedema", "sy_seizures", "sy_coma", "sy_necrosis", "sy_organ_failure"]
-
-	for nid in queue:
-		if e.can_evolve(nid)["ok"]:
-			e.evolve(nid)
-			return

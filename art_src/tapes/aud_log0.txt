@@ -1,0 +1,20 @@
+sy_nausea: audio 5.0s
+sy_nausea: 686 KB +audio
+sy_insomnia: audio 6.0s
+sy_insomnia: 816 KB +audio
+sy_vomiting: audio 5.0s
+sy_vomiting: 804 KB +audio
+sy_sweating: audio 5.0s
+sy_sweating: 724 KB +audio
+sy_seizures: audio 5.7s
+sy_seizures: 827 KB +audio
+sy_haemophilia: audio 5.0s
+sy_haemophilia: 601 KB +audio
+sy_pulm_fibrosis: audio 5.7s
+sy_pulm_fibrosis: 766 KB +audio
+sy_immune_supp: audio 6.0s
+sy_immune_supp: 707 KB +audio
+sy_internal_haem: audio 5.7s
+sy_internal_haem: 867 KB +audio
+sy_haem_shock: audio 5.7s
+sy_haem_shock: 910 KB +audio

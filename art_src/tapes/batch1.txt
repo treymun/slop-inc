@@ -1,0 +1,1 @@
+sy_rash,sy_anaemia,sy_sneezing,sy_paranoia,sy_haemophilia,sy_pulm_fibrosis,sy_immune_supp,sy_internal_haem,sy_haem_shock

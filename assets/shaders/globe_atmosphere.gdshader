@@ -1,0 +1,25 @@
+shader_type spatial;
+render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
+
+// Additive band of air just inside the globe's limb. The shell is 5.5% bigger than the globe, so the globe's
+// silhouette sits at ndv ~0.32 on it. The normal is rebuilt exactly per pixel from the shell's centre (the
+// mesh's interpolated normals drew concentric steps).
+// Out in space (past the silhouette) the shell draws nothing: the 3D view's background is transparent, and an
+// additive pass there still wrote full alpha, so the shell covered the star layer's own halo with an opaque
+// ring that faded to a black seam at its rim (the "thick ring" round the globe). The star layer (GlobeView)
+// draws the glow out in space.
+
+uniform vec3 glow_color : source_color = vec3(0.30, 0.48, 0.70);
+uniform float strength = 0.9;
+
+void fragment() {
+	vec3 centre = (VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	vec3 n = normalize(VERTEX - centre);
+	float ndv = clamp(dot(n, normalize(-VERTEX)), 0.0, 1.0);
+	const float SIL = 0.318;
+	if (ndv < SIL) {
+		discard;
+	}
+	float g = 1.0 - smoothstep(SIL, 0.42, ndv);          // over the planet: a thin band of air at the edge
+	ALBEDO = glow_color * g * strength * 0.5;
+}

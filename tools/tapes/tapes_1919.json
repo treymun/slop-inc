@@ -1,0 +1,6711 @@
+{
+ "fps": 30,
+ "res": [
+  320,
+  240
+ ],
+ "frames_dir": "frames_1919",
+ "tapes": {
+  "sy_nausea": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.85
+    }
+   ],
+   "retarget_from": "home_nausea.glb",
+   "sway": 0.02,
+   "skin": {
+    "tint": "green",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 1400,
+    "mist": {
+     "h": 0.7,
+     "d": 0.03
+    },
+    "shells": 1
+   },
+   "pos": [
+    0.0,
+    0.85,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.4,
+     -1.15,
+     1.55
+    ],
+    "target": [
+     0.0,
+     0.9,
+     1.25
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      5,
+      36
+     ]
+    ],
+    "shake": 0.012,
+    "seed": 3
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "nausea_m",
+      18,
+      -2
+     ],
+     [
+      "nausea_m",
+      95,
+      -5,
+      "start",
+      0.05
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAR 1919",
+    "mode": "nausea",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_coughing": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119
+    }
+   ],
+   "retarget_from": "office_coughing.glb",
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.2,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "droplets": {
+     "count": 30,
+     "speed": 2.4,
+     "mist": 10
+    },
+    "event_thresh": 0.55,
+    "event_gap": 12,
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "mist": {
+     "h": 1.4,
+     "d": 0.11,
+     "c": [
+      0.86,
+      0.88,
+      0.62
+     ]
+    },
+    "shells": 1,
+    "sign": "sign_gas.png",
+    "sign_x": 0.3
+   },
+   "pos": [
+    0.1,
+    0.7,
+    0.05
+   ],
+   "yaw": 5,
+   "cam": {
+    "pos": [
+     -0.4,
+     -1.3,
+     1.55
+    ],
+    "target": [
+     0.1,
+     0.7,
+     1.3
+    ],
+    "lens": 30,
+    "flinch": 0.025,
+    "seed": 5
+   },
+   "audio": {
+    "bed": "bed_trench_gas",
+    "cues": [
+     [
+      "cough_m1|cough_m2",
+      "events",
+      0,
+      "peak",
+      0.06
+     ],
+     [
+      "gong",
+      4,
+      -10
+     ]
+    ]
+   },
+   "film": {
+    "date": "APR 1919",
+    "violence": 0.35
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_rash": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "Confused_Scratch",
+     "from": 20,
+     "to": 170
+    }
+   ],
+   "skin": {
+    "pattern": "rash",
+    "pattern_edge": [
+     0.6,
+     [
+      150,
+      0.18
+     ]
+    ],
+    "tint": "flush",
+    "tint_amt": 0.15,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "dugout",
+   "set_opts": {
+    "bunk": [
+     0.6,
+     1.45
+    ],
+    "lantern": [
+     0.75,
+     0.2,
+     1.7
+    ],
+    "lantern_e": 160
+   },
+   "pos": [
+    -0.1,
+    0.55,
+    0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.45,
+     -1.35,
+     1.55
+    ],
+    "target": [
+     -0.1,
+     0.55,
+     1.3
+    ],
+    "lens": [
+     [
+      0,
+      26
+     ],
+     [
+      2.5,
+      26
+     ],
+     [
+      4.2,
+      38
+     ]
+    ],
+    "seed": 7
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "cues": [
+     [
+      "scratch",
+      25,
+      -4
+     ],
+     [
+      "scratch",
+      95,
+      -4,
+      "start",
+      0.05
+     ],
+     [
+      "breath_m_nervous",
+      60,
+      -14,
+      "start",
+      0.25
+     ]
+    ]
+   },
+   "film": {
+    "date": "APR 1919",
+    "violence": 0.1
+   },
+   "props": {
+    "dust": {
+     "count": 30,
+     "box": [
+      -1.5,
+      1.5,
+      -1,
+      2,
+      0.2,
+      2.0
+     ]
+    }
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_insomnia": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "set": "dugout",
+   "frames": 180,
+   "set_opts": {
+    "bunk": [
+     0.4,
+     1.45
+    ],
+    "table": [
+     0.95,
+     0.45
+    ],
+    "lantern_e": 0.0,
+    "candle_e": 26.0,
+    "candle_flicker": 0.95,
+    "shells": 0,
+    "door_flash": [
+     40,
+     128
+    ],
+    "door_flash_e": 2400.0,
+    "upper_bunk": true,
+    "groundsheet": [
+     -1.0,
+     0.25
+    ],
+    "fill": 12.0,
+    "day_e": 3.0,
+    "pack": false,
+    "lights": [
+     [
+      0.6,
+      0.2,
+      1.2,
+      14
+     ]
+    ]
+   },
+   "clips": [
+    {
+     "clip": "Dozing_Elderly",
+     "src": "gown_lib0.glb",
+     "from": 0,
+     "to": 60,
+     "speed": 0.6
+    },
+    {
+     "clip": "Dozing_Elderly",
+     "src": "gown_lib0.glb",
+     "from": 60,
+     "to": 110,
+     "speed": 0.62
+    }
+   ],
+   "pos": [
+    -0.01,
+    0.83,
+    0.08
+   ],
+   "yaw": 0,
+   "pose_add": [
+    {
+     "bones": [
+      "Head"
+     ],
+     "axis": "y",
+     "keys": [
+      [
+       38,
+       0
+      ],
+      [
+       48,
+       -35
+      ],
+      [
+       64,
+       -35
+      ],
+      [
+       76,
+       0
+      ],
+      [
+       126,
+       0
+      ],
+      [
+       136,
+       -40
+      ],
+      [
+       160,
+       -40
+      ],
+      [
+       172,
+       -10
+      ]
+     ]
+    }
+   ],
+   "reach": [
+    {
+     "keys": [
+      [
+       60,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.15,
+         -0.2,
+         0.0
+        ]
+       },
+       0.0
+      ],
+      [
+       76,
+       {
+        "mouth": 1,
+        "off": [
+         -0.03,
+         0.05,
+         0.02
+        ]
+       },
+       1.0
+      ],
+      [
+       112,
+       {
+        "mouth": 1,
+        "off": [
+         -0.03,
+         0.05,
+         0.02
+        ]
+       },
+       1.0
+      ],
+      [
+       124,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.15,
+         -0.2,
+         0.0
+        ]
+       },
+       0.0
+      ]
+     ],
+     "jitter": 0.012
+    },
+    {
+     "bone": "LeftForeArm",
+     "keys": [
+      [
+       60,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.15,
+         -0.2,
+         0.0
+        ]
+       },
+       0.0
+      ],
+      [
+       78,
+       {
+        "mouth": 1,
+        "off": [
+         0.03,
+         0.05,
+         0.02
+        ]
+       },
+       1.0
+      ],
+      [
+       110,
+       {
+        "mouth": 1,
+        "off": [
+         0.03,
+         0.05,
+         0.02
+        ]
+       },
+       1.0
+      ],
+      [
+       124,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.15,
+         -0.2,
+         0.0
+        ]
+       },
+       0.0
+      ]
+     ],
+     "jitter": 0.012
+    }
+   ],
+   "extras": [
+    {
+     "clips": [
+      {
+       "clip": "Sleep_Normally",
+       "src": "gown_lib1.glb",
+       "from": 1,
+       "to": 41,
+       "speed": 0.25
+      }
+     ],
+     "pos": [
+      0.25,
+      1.45,
+      1.34
+     ],
+     "yaw": -90
+    },
+    {
+     "clips": [
+      {
+       "clip": "Sleep_Normally",
+       "src": "gown_lib1.glb",
+       "from": 1,
+       "to": 41,
+       "speed": 0.25
+      }
+     ],
+     "pos": [
+      -0.75,
+      0.25,
+      0.0
+     ],
+     "yaw": 90
+    }
+   ],
+   "cam": {
+    "pos": [
+     1.4,
+     -1.6,
+     1.4
+    ],
+    "target": [
+     -0.3,
+     0.8,
+     0.8
+    ],
+    "lens": [
+     [
+      0,
+      24
+     ],
+     [
+      6,
+      28
+     ]
+    ],
+    "shake": 0.004,
+    "rshake": 0.008,
+    "seed": 9
+   },
+   "audio": {
+    "bed": "bed_dugout_night",
+    "bed_db": -12,
+    "cues": [
+     [
+      "doze_m",
+      0,
+      -10
+     ],
+     [
+      "shell_whistle",
+      40,
+      -8,
+      "peak"
+     ],
+     [
+      "breath_m_nervous",
+      76,
+      -8
+     ],
+     [
+      "doze_m",
+      100,
+      -10
+     ],
+     [
+      "shell_whistle",
+      128,
+      -10,
+      "peak"
+     ],
+     [
+      "cough_bed",
+      152,
+      -14
+     ]
+    ]
+   },
+   "film": {
+    "date": "APR 1919",
+    "violence": 0.15,
+    "dark": true
+   },
+   "light_scale": 1.0,
+   "ambient_scale": 0.7
+  },
+  "sy_cysts": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "Chair_Sit_Idle_M",
+     "from": 0,
+     "to": 150
+    }
+   ],
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.15,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "lumps": [
+     {
+      "bone": "neck",
+      "t": 0.4,
+      "off": [
+       1,
+       0.4,
+       0
+      ],
+      "depth": 0.055,
+      "r": 0.05,
+      "pulse": 0.14,
+      "col": [
+       0.72,
+       0.36,
+       0.36
+      ]
+     },
+     {
+      "bone": "LeftForeArm",
+      "t": 0.5,
+      "off": [
+       0,
+       1,
+       0.5
+      ],
+      "depth": 0.04,
+      "r": 0.042,
+      "pulse": 0.12,
+      "hz": 0.8,
+      "col": [
+       0.7,
+       0.34,
+       0.34
+      ]
+     },
+     {
+      "bone": "RightArm",
+      "t": 0.55,
+      "off": [
+       -1,
+       0.4,
+       0
+      ],
+      "depth": 0.05,
+      "r": 0.045,
+      "pulse": 0.1,
+      "hz": 1.3,
+      "col": [
+       0.72,
+       0.36,
+       0.36
+      ]
+     },
+     {
+      "bone": "Head",
+      "t": 0.25,
+      "off": [
+       -1,
+       0.6,
+       0
+      ],
+      "depth": 0.065,
+      "r": 0.03,
+      "pulse": 0.12,
+      "col": [
+       0.74,
+       0.4,
+       0.38
+      ]
+     },
+     {
+      "bone": "LeftArm",
+      "t": 0.4,
+      "off": [
+       1,
+       0.5,
+       0.3
+      ],
+      "depth": 0.05,
+      "r": 0.035,
+      "pulse": 0.1,
+      "hz": 0.6,
+      "col": [
+       0.7,
+       0.34,
+       0.34
+      ]
+     }
+    ]
+   },
+   "set": "dugout",
+   "set_opts": {
+    "table": [
+     -1.2,
+     0.9
+    ],
+    "lantern": [
+     -0.2,
+     0.3,
+     1.6
+    ],
+    "lantern_e": 150,
+    "day_e": 4,
+    "lights": [
+     [
+      -0.3,
+      -0.7,
+      0.85,
+      16
+     ]
+    ]
+   },
+   "pos": [
+    -1.1,
+    0.25,
+    0.0
+   ],
+   "yaw": 10,
+   "cam": {
+    "pos": [
+     0.05,
+     -1.0,
+     1.45
+    ],
+    "target": [
+     -1.1,
+     0.35,
+     0.95
+    ],
+    "lens": 32,
+    "seed": 11
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "cues": [
+     [
+      "groan_m",
+      55,
+      -8
+     ],
+     [
+      "breath_m_nervous",
+      100,
+      -10,
+      "start",
+      0.2
+     ]
+    ]
+   },
+   "film": {
+    "date": "APR 1919",
+    "violence": 0.1
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_anaemia": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Sit_and_Doze_Off",
+     "from": 0,
+     "to": 270,
+     "speed": 1.5
+    }
+   ],
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.42,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "dusk",
+    "shells": 1,
+    "mist": {
+     "h": 0.6,
+     "d": 0.03
+    },
+    "lantern": [
+     0.75,
+     1.1,
+     1.3
+    ]
+   },
+   "pos": [
+    0.62,
+    1.55,
+    0.03
+   ],
+   "yaw": -70,
+   "cam": {
+    "pos": [
+     -0.35,
+     -0.2,
+     1.2
+    ],
+    "target": [
+     0.55,
+     1.5,
+     0.8
+    ],
+    "lens": [
+     [
+      0,
+      32
+     ],
+     [
+      6,
+      40
+     ]
+    ],
+    "shake": 0.005,
+    "seed": 13
+   },
+   "audio": {
+    "bed": "bed_trench_dusk",
+    "bed_db": -14,
+    "cues": [
+     [
+      "doze_m",
+      10,
+      -4
+     ],
+     [
+      "doze_m",
+      100,
+      -6,
+      "start",
+      0.04
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAY 1919",
+    "violence": 0.05
+   },
+   "light_scale": 0.9,
+   "ambient_scale": 0.7
+  },
+  "sy_vomiting": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.9
+    }
+   ],
+   "retarget_from": "office_vomiting.glb",
+   "skin": {
+    "tint": "green",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "vomit": {
+     "count": 80,
+     "speed": 1.8,
+     "down": 0.5,
+     "dur": 14,
+     "pool": 1.0
+    },
+    "event_thresh": 0.5,
+    "event_gap": 20,
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 1400,
+    "mist": {
+     "h": 0.7,
+     "d": 0.03
+    },
+    "shells": 2
+   },
+   "pos": [
+    0.0,
+    1.0,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.5,
+     -0.9,
+     1.5
+    ],
+    "target": [
+     0.0,
+     1.0,
+     1.0
+    ],
+    "lens": 30,
+    "flinch": 0.03,
+    "seed": 15
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "stomach_m",
+      4,
+      -6
+     ],
+     [
+      "retch_m",
+      "ev0",
+      0,
+      "peak"
+     ],
+     [
+      "cam_knock",
+      "ev0",
+      -10,
+      "start"
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAY 1919",
+    "violence": 0.6
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_pneumonia": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Cough_While_Sleeping",
+     "from": 0,
+     "to": 40,
+     "loops": 5,
+     "speed": 0.9
+    }
+   ],
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "droplets": {
+     "count": 18,
+     "speed": 1.4,
+     "mist": 6,
+     "r": 0.006
+    },
+    "event_thresh": 0.5,
+    "event_gap": 14,
+    "floor_z": 0.0
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.35,
+     0.95
+    ]
+   },
+   "pos": [
+    0.35,
+    1.05,
+    0.6
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.55,
+     -0.35,
+     1.6
+    ],
+    "target": [
+     0.35,
+     1.35,
+     0.75
+    ],
+    "lens": 28,
+    "seed": 17
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "cues": [
+     [
+      "cough_bed",
+      "events",
+      -2,
+      "peak",
+      0.08
+     ],
+     [
+      "wheeze_m",
+      20,
+      -12
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAY 1919",
+    "violence": 0.25
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_sneezing": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 135,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 95
+    }
+   ],
+   "retarget_from": "office_sneezing.glb",
+   "fx": {
+    "droplets": {
+     "count": 70,
+     "speed": 3.2,
+     "spread": 0.45,
+     "mist": 30,
+     "r": 0.007
+    },
+    "event_thresh": 0.85,
+    "event_gap": 30,
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 1400,
+    "mist": {
+     "h": 0.7,
+     "d": 0.03
+    },
+    "shells": 1
+   },
+   "pos": [
+    0.25,
+    0.9,
+    0.05
+   ],
+   "yaw": -20,
+   "cam": {
+    "pos": [
+     -0.4,
+     -1.2,
+     1.55
+    ],
+    "target": [
+     0.2,
+     0.9,
+     1.35
+    ],
+    "lens": 30,
+    "flinch": 0.035,
+    "seed": 19
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "sneeze_m",
+      "ev0",
+      0,
+      "peak"
+     ],
+     [
+      "cam_knock",
+      "ev0",
+      -6,
+      "start"
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAY 1919",
+    "violence": 0.45
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_sweating": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.9
+    }
+   ],
+   "retarget_from": "home_sweating.glb",
+   "skin": {
+    "tint": "flush",
+    "tint_amt": 0.25,
+    "sweat": 1.0,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "sweat": {
+     "every": 4
+    },
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "sun": 3.0,
+    "sky_light": 360,
+    "mist": false,
+    "shells": 0
+   },
+   "pos": [
+    0.1,
+    0.6,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.45,
+     -1.45,
+     1.55
+    ],
+    "target": [
+     0.1,
+     0.6,
+     1.25
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      5,
+      34
+     ]
+    ],
+    "seed": 21
+   },
+   "audio": {
+    "bed": "bed_trench_hot",
+    "cues": [
+     [
+      "hot_m",
+      8,
+      -3
+     ],
+     [
+      "hot_m",
+      85,
+      -5,
+      "start",
+      0.05
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUN 1919",
+    "mode": "heat",
+    "violence": 0.1
+   },
+   "props": {
+    "swarm": {
+     "centers": [
+      [
+       0.1,
+       0.6,
+       1.5
+      ]
+     ],
+     "count": 25,
+     "radius": 0.4
+    }
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_skin_lesions": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Mirror_Viewing",
+     "from": 0,
+     "to": 176
+    }
+   ],
+   "skin": {
+    "pattern": "lesion",
+    "pattern_edge": [
+     0.55,
+     [
+      170,
+      0.4
+     ]
+    ],
+    "tint": "grey",
+    "tint_amt": 0.15,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "dugout",
+   "set_opts": {
+    "lantern": [
+     0.15,
+     0.75,
+     1.75
+    ],
+    "lantern_e": 170,
+    "mirror": true
+   },
+   "pos": [
+    -0.65,
+    0.2,
+    0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.25,
+     -1.35,
+     1.5
+    ],
+    "target": [
+     -0.65,
+     0.2,
+     1.3
+    ],
+    "lens": [
+     [
+      0,
+      32
+     ],
+     [
+      5.5,
+      38
+     ]
+    ],
+    "seed": 23
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "cues": [
+     [
+      "breath_m_nervous",
+      8,
+      -6
+     ],
+     [
+      "breath_m_nervous",
+      95,
+      -7,
+      "start",
+      0.05
+     ],
+     [
+      "groan_m",
+      140,
+      -10
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUN 1919",
+    "violence": 0.1
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_paranoia": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 175,
+   "clips": [
+    {
+     "clip": "Walking_Scan_with_Sudden_Look_Back",
+     "from": 0,
+     "to": 160,
+     "speed": 0.9
+    }
+   ],
+   "retarget_from": "office_lib0.glb",
+   "set": "trench",
+   "set_opts": {
+    "time": "night",
+    "length": 9.5,
+    "flare_at": 30,
+    "flare_y": 2.0,
+    "flare_e": 11000,
+    "moon": 0.7,
+    "lantern": [
+     -0.55,
+     6.5,
+     1.4
+    ],
+    "lantern_e": 70,
+    "shells": 1
+   },
+   "pos": [
+    0.05,
+    6.8,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.4,
+     -0.7,
+     1.6
+    ],
+    "target": [
+     0.0,
+     5.0,
+     1.3
+    ],
+    "lens": [
+     [
+      0,
+      40
+     ],
+     [
+      4.2,
+      40
+     ],
+     [
+      5.4,
+      58
+     ]
+    ],
+    "follow": 0.5,
+    "shake": 0.008,
+    "seed": 25
+   },
+   "audio": {
+    "bed": "bed_trench_night",
+    "bed_db": -12,
+    "cues": [
+     [
+      "steps_duck_creep",
+      0,
+      -2
+     ],
+     [
+      "steps_duck_creep",
+      85,
+      -3,
+      "start",
+      0.03
+     ],
+     [
+      "flare_pop",
+      26,
+      -6
+     ],
+     [
+      "breath_m_nervous",
+      120,
+      -4
+     ],
+     [
+      "cam_knock",
+      162,
+      -2
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUN 1919",
+    "violence": 0.3,
+    "end_burn": true
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_seizures": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Electrocuted_Fall",
+     "from": 0,
+     "to": 152
+    }
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 1400,
+    "mist": {
+     "h": 0.7,
+     "d": 0.03
+    },
+    "shells": 1
+   },
+   "pos": [
+    0.0,
+    2.4,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.5,
+     -0.9,
+     1.55
+    ],
+    "target": [
+     0.0,
+     2.3,
+     1.1
+    ],
+    "lens": 30,
+    "follow": 0.55,
+    "follow_lag": 0.15,
+    "flinch": 0.04,
+    "seed": 27
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "seizure_mud",
+      18,
+      -2
+     ],
+     [
+      "seizure_mud",
+      70,
+      -2,
+      "start",
+      0.05
+     ],
+     [
+      "fall_mud",
+      "ev0",
+      0,
+      "peak"
+     ],
+     [
+      "cam_knock",
+      "ev0",
+      -6
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUL 1919",
+    "violence": 0.9
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_hypersens": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Head_Hold_in_Pain",
+     "from": 0,
+     "to": 88,
+     "loops": 3,
+     "speed": 0.9
+    }
+   ],
+   "inplace": 0.7,
+   "skin": {
+    "tint": "flush",
+    "tint_amt": 0.2,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "night",
+    "flare_at": 8,
+    "flare_e": 8000,
+    "flare_y": -1.2,
+    "flare_z": 6.0,
+    "moon": 0.7,
+    "shells": 5,
+    "lantern": [
+     -0.6,
+     0.9,
+     1.35
+    ]
+   },
+   "pos": [
+    0.15,
+    0.7,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.35,
+     -1.45,
+     1.5
+    ],
+    "target": [
+     0.15,
+     0.7,
+     1.3
+    ],
+    "lens": 30,
+    "seed": 29
+   },
+   "audio": {
+    "bed": "bed_trench_night",
+    "cues": [
+     [
+      "whimper_m",
+      15,
+      -2
+     ],
+     [
+      "shell_whistle",
+      40,
+      -4
+     ],
+     [
+      "whimper_m",
+      100,
+      -3,
+      "start",
+      0.05
+     ],
+     [
+      "shell_whistle",
+      120,
+      -6
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUL 1919",
+    "mode": "flash",
+    "violence": 0.3
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_abscesses": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "Left_Hand_Bitten_Step_Back",
+     "from": 0,
+     "to": 96,
+     "speed": 0.8
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "inplace": 1.0,
+   "skin": {
+    "tint": "flush",
+    "tint_amt": 0.12,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "lumps": [
+     {
+      "bone": "LeftForeArm",
+      "t": 0.55,
+      "off": [
+       0,
+       1,
+       0.4
+      ],
+      "depth": 0.035,
+      "r": 0.0435,
+      "pulse": 0.12,
+      "col": [
+       0.8,
+       0.32,
+       0.28
+      ],
+      "head_col": [
+       0.92,
+       0.86,
+       0.5
+      ],
+      "burst": 38
+     },
+     {
+      "bone": "neck",
+      "t": 0.5,
+      "off": [
+       1,
+       0.5,
+       0
+      ],
+      "depth": 0.05,
+      "r": 0.0406,
+      "pulse": 0.15,
+      "hz": 1.4,
+      "col": [
+       0.82,
+       0.34,
+       0.3
+      ],
+      "head_col": [
+       0.92,
+       0.86,
+       0.5
+      ]
+     },
+     {
+      "bone": "RightArm",
+      "t": 0.5,
+      "off": [
+       -1,
+       0.3,
+       0
+      ],
+      "depth": 0.045,
+      "r": 0.0464,
+      "pulse": 0.1,
+      "hz": 0.9,
+      "col": [
+       0.8,
+       0.32,
+       0.28
+      ],
+      "head_col": [
+       0.92,
+       0.86,
+       0.5
+      ]
+     }
+    ]
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.8,
+     1.1
+    ]
+   },
+   "pos": [
+    -0.5,
+    0.25,
+    0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.4,
+     -1.3,
+     1.5
+    ],
+    "target": [
+     -0.5,
+     0.25,
+     1.3
+    ],
+    "lens": 30,
+    "seed": 31
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "cues": [
+     [
+      "pain_m",
+      38,
+      0,
+      "peak"
+     ],
+     [
+      "squelch",
+      38,
+      -4,
+      "peak"
+     ],
+     [
+      "groan_m",
+      80,
+      -6
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUL 1919",
+    "violence": 0.45
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_haemophilia": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.9
+    }
+   ],
+   "retarget_from": "home_haemophilia.glb",
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.25,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "nosebleed": {
+     "start": 12,
+     "every": 5,
+     "pool": 0.6,
+     "r": 0.012
+    },
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 900,
+    "shells": 1,
+    "mist": {
+     "h": 0.6,
+     "d": 0.03
+    }
+   },
+   "pos": [
+    0.05,
+    0.5,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.45,
+     -1.55,
+     1.6
+    ],
+    "target": [
+     0.05,
+     0.55,
+     1.2
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      5,
+      34
+     ]
+    ],
+    "seed": 33
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "drip_wood",
+      20,
+      -8
+     ],
+     [
+      "drip_wood",
+      75,
+      -8,
+      "start",
+      0.05
+     ],
+     [
+      "pain_m",
+      60,
+      -10,
+      "peak"
+     ]
+    ]
+   },
+   "film": {
+    "date": "AUG 1919",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_tumours": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Elderly_Shaky_Walk",
+     "from": 0,
+     "to": 68,
+     "loops": 4,
+     "speed": 0.85,
+     "accumulate": true
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.25,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "lumps": [
+     {
+      "bone": "neck",
+      "t": 0.3,
+      "off": [
+       1,
+       0.2,
+       0.2
+      ],
+      "depth": 0.06,
+      "r": 0.081,
+      "pulse": 0.03,
+      "col": [
+       0.66,
+       0.42,
+       0.4
+      ],
+      "scale": [
+       1,
+       1,
+       1.2
+      ]
+     },
+     {
+      "bone": "RightArm",
+      "t": 0.12,
+      "off": [
+       -0.6,
+       0.2,
+       1
+      ],
+      "depth": 0.06,
+      "r": 0.09450000000000001,
+      "pulse": 0.02,
+      "col": [
+       0.66,
+       0.42,
+       0.4
+      ]
+     },
+     {
+      "bone": "Head",
+      "t": 0.3,
+      "off": [
+       -1,
+       0.4,
+       0
+      ],
+      "depth": 0.07,
+      "r": 0.054000000000000006,
+      "pulse": 0.03,
+      "col": [
+       0.66,
+       0.42,
+       0.4
+      ]
+     },
+     {
+      "bone": "LeftForeArm",
+      "t": 0.3,
+      "off": [
+       0.6,
+       1,
+       0
+      ],
+      "depth": 0.04,
+      "r": 0.054000000000000006,
+      "pulse": 0.02,
+      "col": [
+       0.66,
+       0.42,
+       0.4
+      ]
+     }
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "length": 8.5,
+    "shells": 1,
+    "mist": {
+     "h": 0.8,
+     "d": 0.035
+    },
+    "firestep": false,
+    "iron": false
+   },
+   "pos": [
+    0.1,
+    2.6,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.3,
+     -0.7,
+     1.55
+    ],
+    "target": [
+     0.0,
+     1.6,
+     1.2
+    ],
+    "lens": 36,
+    "follow": 0.5,
+    "seed": 35
+   },
+   "audio": {
+    "bed": "bed_trench",
+    "cues": [
+     [
+      "steps_duck_shuffle",
+      0,
+      -4
+     ],
+     [
+      "steps_duck_shuffle",
+      110,
+      -4,
+      "start",
+      0.04
+     ]
+    ]
+   },
+   "film": {
+    "date": "AUG 1919",
+    "violence": 0.1
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_fever": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.8
+    }
+   ],
+   "retarget_from": "home_fever.glb",
+   "shiver": 0.004,
+   "skin": {
+    "tint": "flush",
+    "tint_amt": 0.35,
+    "sweat": 0.6,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "sweat": {
+     "every": 6
+    }
+   },
+   "set": "dugout",
+   "set_opts": {
+    "bunk": [
+     0.6,
+     1.45
+    ],
+    "lantern": [
+     0.2,
+     0.5,
+     1.6
+    ],
+    "lantern_e": 140,
+    "shells": 1
+   },
+   "pos": [
+    0.65,
+    0.85,
+    0.0
+   ],
+   "yaw": -20,
+   "cam": {
+    "pos": [
+     0.0,
+     -0.75,
+     1.05
+    ],
+    "target": [
+     0.62,
+     0.9,
+     0.6
+    ],
+    "lens": [
+     [
+      0,
+      33
+     ],
+     [
+      4.5,
+      38
+     ]
+    ],
+    "seed": 37
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "cues": [
+     [
+      "shiver_m",
+      2,
+      -2
+     ],
+     [
+      "shiver_m",
+      80,
+      -2,
+      "start",
+      0.04
+     ]
+    ]
+   },
+   "film": {
+    "date": "SEP 1919",
+    "mode": "heat",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_pulm_fibrosis": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Catching_Breath",
+     "from": 0,
+     "to": 168
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "length": 8.0,
+    "mist": {
+     "h": 1.4,
+     "d": 0.07,
+     "c": [
+      0.86,
+      0.88,
+      0.62
+     ]
+    },
+    "shells": 1,
+    "firestep": false
+   },
+   "pos": [
+    0.0,
+    5.4,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.35,
+     -1.6,
+     1.5
+    ],
+    "target": [
+     0.0,
+     3.0,
+     1.2
+    ],
+    "lens": [
+     [
+      0,
+      48
+     ],
+     [
+      3.5,
+      38
+     ]
+    ],
+    "follow": 0.6,
+    "seed": 39
+   },
+   "audio": {
+    "bed": "bed_trench_gas",
+    "cues": [
+     [
+      "steps_duck_shuffle",
+      0,
+      -8
+     ],
+     [
+      "wheeze_m",
+      85,
+      -1
+     ],
+     [
+      "gasp_m",
+      125,
+      -4
+     ]
+    ]
+   },
+   "film": {
+    "date": "SEP 1919",
+    "violence": 0.2
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_pulm_oedema": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.85
+    }
+   ],
+   "retarget_from": "gown_pulm_oedema.glb",
+   "skin": {
+    "tint": [
+     0.55,
+     0.6,
+     0.78
+    ],
+    "tint_amt": 0.35,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.1,
+     1.1
+    ]
+   },
+   "pos": [
+    0.1,
+    0.95,
+    0.6
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.5,
+     -0.95,
+     1.4
+    ],
+    "target": [
+     0.1,
+     1.0,
+     0.95
+    ],
+    "lens": 30,
+    "flinch": 0.03,
+    "seed": 41
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "cues": [
+     [
+      "gasp_m",
+      0,
+      -1
+     ],
+     [
+      "gasp_m",
+      70,
+      -1,
+      "start",
+      0.05
+     ]
+    ]
+   },
+   "film": {
+    "date": "SEP 1919",
+    "violence": 0.5
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_diarrhoea": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 95,
+     "speed": 0.5
+    }
+   ],
+   "retarget_from": "office_diarrhoea.glb",
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "length": 8.0,
+    "sign": "sign_latrine.png",
+    "sign_x": 0.0,
+    "shells": 1,
+    "rain": true,
+    "rain_n": 900
+   },
+   "pos": [
+    0.05,
+    -0.8,
+    0.05
+   ],
+   "yaw": 180,
+   "cam": {
+    "pos": [
+     0.3,
+     -3.3,
+     1.55
+    ],
+    "target": [
+     0.0,
+     3.0,
+     1.2
+    ],
+    "lens": [
+     [
+      0,
+      32
+     ],
+     [
+      6,
+      42
+     ]
+    ],
+    "follow": 0.7,
+    "seed": 43
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "steps_duck_hurry",
+      0,
+      -2
+     ],
+     [
+      "stomach_m",
+      20,
+      -3
+     ],
+     [
+      "groan_m",
+      90,
+      -9
+     ]
+    ]
+   },
+   "film": {
+    "date": "OCT 1919",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_immune_supp": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Dozing_Elderly",
+     "from": 0,
+     "to": 260,
+     "speed": 1.4
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.4,
+    "pattern": "lesion",
+    "pattern_edge": [
+     0.78
+    ],
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     1.05,
+     1.2
+    ],
+    "crate_seat": [
+     -0.21,
+     0.72
+    ],
+    "seat_h": 0.44,
+    "lantern": [
+     -1.1,
+     1.3,
+     1.95
+    ],
+    "lantern_e": 140
+   },
+   "pos": [
+    -0.21,
+    0.6,
+    0.0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.6,
+     -1.35,
+     1.5
+    ],
+    "target": [
+     -0.2,
+     0.6,
+     0.85
+    ],
+    "lens": [
+     [
+      0,
+      28
+     ],
+     [
+      6,
+      32
+     ]
+    ],
+    "seed": 45
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "cues": [
+     [
+      "breath_still",
+      10,
+      -10
+     ],
+     [
+      "breath_still",
+      100,
+      -10
+     ]
+    ]
+   },
+   "film": {
+    "date": "OCT 1919",
+    "violence": 0.05
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_insanity": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Zombie_Scream",
+     "from": 0,
+     "to": 67,
+     "loops": 3
+    }
+   ],
+   "retarget_from": "office_lib0.glb",
+   "set": "trench",
+   "set_opts": {
+    "time": "night",
+    "flare_at": 4,
+    "flare_e": 6500,
+    "flare_y": -1.2,
+    "flare_z": 6.0,
+    "moon": 0.7,
+    "shells": 6,
+    "lantern": [
+     0.6,
+     0.8,
+     1.3
+    ],
+    "lantern_e": 80
+   },
+   "pos": [
+    0.0,
+    0.55,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.2,
+     -0.75,
+     1.45
+    ],
+    "target": [
+     0.0,
+     0.55,
+     1.15
+    ],
+    "lens": 26,
+    "shake": 0.02,
+    "flinch": 0.05,
+    "seed": 47
+   },
+   "audio": {
+    "bed": "bed_trench_night",
+    "bed_db": -14,
+    "cues": [
+     [
+      "shell_whistle",
+      2,
+      -4
+     ],
+     [
+      "scream_m",
+      "ev0",
+      0,
+      "start"
+     ],
+     [
+      "laugh_m",
+      110,
+      -2
+     ],
+     [
+      "cam_knock",
+      "events",
+      -8
+     ]
+    ]
+   },
+   "film": {
+    "date": "NOV 1919",
+    "mode": "insanity",
+    "violence": 0.7
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_paralysis": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Prone_Reach_Help",
+     "from": 40,
+     "to": 220
+    }
+   ],
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "nomansland",
+   "set_opts": {
+    "time": "dusk",
+    "shells": 2
+   },
+   "pos": [
+    0.4,
+    0.4,
+    0.0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     1.1,
+     -1.2,
+     1.45
+    ],
+    "target": [
+     0.4,
+     0.2,
+     0.25
+    ],
+    "lens": 30,
+    "seed": 49
+   },
+   "audio": {
+    "bed": "bed_nomansland",
+    "bed_db": -14,
+    "cues": [
+     [
+      "crawl_mud",
+      5,
+      -2
+     ],
+     [
+      "crawl_mud",
+      100,
+      -3,
+      "start",
+      0.05
+     ]
+    ]
+   },
+   "film": {
+    "date": "NOV 1919",
+    "violence": 0.1
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_internal_haem": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Fall_Dead_from_Abdominal_Injury",
+     "from": 0,
+     "to": 84,
+     "hold": 25,
+     "speed": 0.8
+    }
+   ],
+   "retarget_from": "office_lib0.glb",
+   "sway": 0.015,
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.35,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "blood_spray": {
+     "events": [
+      30,
+      44
+     ],
+     "count": 14
+    },
+    "pool": {
+     "frame": 105,
+     "size": 1.3,
+     "grow": 60
+    },
+    "floor_z": 0.05
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "rain": true,
+    "rain_n": 1400,
+    "mist": {
+     "h": 0.7,
+     "d": 0.03
+    },
+    "shells": 2
+   },
+   "pos": [
+    0.1,
+    1.0,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.35,
+     -2.8,
+     1.75
+    ],
+    "target": [
+     0.1,
+     0.4,
+     0.75
+    ],
+    "lens": 30,
+    "follow": 0.3,
+    "flinch": 0.03,
+    "seed": 51
+   },
+   "audio": {
+    "bed": "bed_trench_rain",
+    "cues": [
+     [
+      "pain_m",
+      22,
+      -2,
+      "peak"
+     ],
+     [
+      "cough_m1",
+      30,
+      -2,
+      "peak"
+     ],
+     [
+      "cough_m2",
+      44,
+      -2,
+      "peak"
+     ],
+     [
+      "fall_mud",
+      96,
+      0,
+      "peak"
+     ],
+     [
+      "groan_m",
+      125,
+      -10
+     ]
+    ]
+   },
+   "film": {
+    "date": "DEC 1919",
+    "violence": 0.7
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_systemic_inf": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 140,
+   "clips": [
+    {
+     "clip": "Stumble_Walk",
+     "from": 0,
+     "to": 61,
+     "hold": 30,
+     "speed": 0.7
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "sway": 0.02,
+   "skin": {
+    "pattern": "veins",
+    "pattern_edge": [
+     0.6,
+     [
+      140,
+      0.35
+     ]
+    ],
+    "tint": "grey",
+    "tint_amt": 0.2,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "dusk",
+    "length": 7.0,
+    "shells": 2,
+    "mist": {
+     "h": 0.8,
+     "d": 0.04
+    }
+   },
+   "pos": [
+    -0.1,
+    1.5,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.25,
+     -2.3,
+     1.5
+    ],
+    "target": [
+     -0.1,
+     0.5,
+     1.2
+    ],
+    "lens": 30,
+    "follow": 0.5,
+    "flinch": 0.03,
+    "seed": 53
+   },
+   "audio": {
+    "bed": "bed_trench_dusk",
+    "cues": [
+     [
+      "groan_m",
+      6,
+      -6
+     ],
+     [
+      "steps_mud_stumble",
+      30,
+      -2
+     ],
+     [
+      "cam_grab_film",
+      112,
+      0,
+      "peak"
+     ]
+    ]
+   },
+   "film": {
+    "date": "DEC 1919",
+    "violence": 0.5,
+    "grab": 112
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_necrosis": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "Lie_Down_Hands_Spread",
+     "from": 0,
+     "to": 88,
+     "speed": 0.5
+    }
+   ],
+   "retarget_from": "gown_lib0.glb",
+   "skin": {
+    "pattern": "necro",
+    "pattern_edge": [
+     0.45,
+     [
+      170,
+      0.02
+     ]
+    ],
+    "tint": [
+     0.42,
+     0.4,
+     0.36
+    ],
+    "tint_amt": 0.5,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.05,
+     0.6
+    ],
+    "lantern": [
+     -0.5,
+     1.3,
+     1.6
+    ],
+    "lantern_e": 220
+   },
+   "pos": [
+    0.05,
+    0.55,
+    0.64
+   ],
+   "yaw": 90,
+   "cam": {
+    "pos": [
+     0.8,
+     -1.15,
+     1.75
+    ],
+    "target": [
+     -0.1,
+     0.55,
+     0.85
+    ],
+    "lens": 28,
+    "pos_end": [
+     0.55,
+     -0.85,
+     1.65
+    ],
+    "seed": 55
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "bed_db": -12,
+    "cues": [
+     [
+      "squelch",
+      "events",
+      -12,
+      "peak",
+      0.1
+     ]
+    ]
+   },
+   "film": {
+    "date": "JAN 1919",
+    "violence": 0.15
+   },
+   "light_scale": 1.15,
+   "ambient_scale": 0.7
+  },
+  "sy_haem_shock": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "dying_backwards",
+     "from": 0,
+     "to": 52,
+     "hold": 45,
+     "speed": 0.8
+    }
+   ],
+   "sway": 0.025,
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.55,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "pool": {
+     "frame": 100,
+     "size": 2.0,
+     "grow": 75,
+     "dy": -0.2
+    },
+    "floor_z": 0.0
+   },
+   "set": "nomansland",
+   "set_opts": {
+    "time": "dusk",
+    "shells": 3
+   },
+   "pos": [
+    0.3,
+    -0.3,
+    0.0
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     -0.6,
+     -2.0,
+     1.5
+    ],
+    "target": [
+     0.3,
+     -0.2,
+     1.1
+    ],
+    "lens": 30,
+    "follow": 0.45,
+    "flinch": 0.035,
+    "seed": 57
+   },
+   "audio": {
+    "bed": "bed_nomansland",
+    "cues": [
+     [
+      "pain_m",
+      25,
+      -3,
+      "peak"
+     ],
+     [
+      "fall_mud",
+      "ev0",
+      0,
+      "peak"
+     ]
+    ]
+   },
+   "film": {
+    "date": "JAN 1919",
+    "violence": 0.6
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_coma": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 180,
+   "clips": [
+    {
+     "clip": "Sleep_Normally",
+     "from": 0,
+     "to": 41,
+     "loops": 6,
+     "speed": 0.45
+    }
+   ],
+   "retarget_from": "gown_lib1.glb",
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.4,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.0,
+     1.0
+    ],
+    "lantern": [
+     1.0,
+     0.1,
+     1.9
+    ],
+    "lantern_e": 95
+   },
+   "pos": [
+    0.0,
+    1.0,
+    0.62
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     1.15,
+     0.55,
+     1.45
+    ],
+    "target": [
+     0.0,
+     1.45,
+     0.72
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      6,
+      37
+     ]
+    ],
+    "shake": 0.002,
+    "rshake": 0.004,
+    "roll": 0.2,
+    "seed": 59
+   },
+   "audio": {
+    "bed": "bed_aidpost_night",
+    "cues": [
+     [
+      "breath_still",
+      0,
+      -6
+     ],
+     [
+      "breath_still",
+      45,
+      -6
+     ],
+     [
+      "breath_still",
+      90,
+      -6
+     ],
+     [
+      "breath_still",
+      135,
+      -6
+     ]
+    ]
+   },
+   "film": {
+    "date": "FEB 1919",
+    "mode": "coma",
+    "violence": 0.0
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "sy_organ_failure": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "frames": 185,
+   "clips": [
+    {
+     "clip": "Strangled_and_Fall_Forward",
+     "from": 0,
+     "to": 224,
+     "speed": 1.25
+    }
+   ],
+   "retarget_from": "office_lib0.glb",
+   "skin": {
+    "tint": "jaundice",
+    "tint_amt": 0.45,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "mist": {
+     "h": 1.4,
+     "d": 0.11,
+     "c": [
+      0.86,
+      0.88,
+      0.62
+     ]
+    },
+    "shells": 1,
+    "sign": "sign_gas.png",
+    "sign_x": -0.3
+   },
+   "pos": [
+    0.0,
+    1.2,
+    0.05
+   ],
+   "yaw": 0,
+   "cam": {
+    "pos": [
+     0.6,
+     -1.5,
+     1.55
+    ],
+    "target": [
+     0.0,
+     0.85,
+     1.05
+    ],
+    "lens": 30,
+    "follow": 0.5,
+    "flinch": 0.035,
+    "seed": 61
+   },
+   "audio": {
+    "bed": "bed_trench_gas",
+    "cues": [
+     [
+      "gong",
+      2,
+      -8
+     ],
+     [
+      "choke_m",
+      8,
+      -1
+     ],
+     [
+      "choke_m",
+      70,
+      -2,
+      "start",
+      0.04
+     ],
+     [
+      "fall_mud",
+      132,
+      0,
+      "peak"
+     ]
+    ]
+   },
+   "film": {
+    "date": "FEB 1919",
+    "violence": 0.6,
+    "burnout": 160
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "tx_air": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "DUGOUT",
+   "for": [
+    "tr_air_1",
+    "tr_air_2",
+    "tr_bioaerosol"
+   ],
+   "set": "dugout",
+   "set_opts": {
+    "bunk": [
+     0.4,
+     1.45
+    ],
+    "lantern": [
+     0.0,
+     0.5,
+     1.7
+    ],
+    "lantern_e": 170,
+    "shells": 2,
+    "fill": 40.0
+   },
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_coughing.glb",
+     "from": 0,
+     "to": 119
+    }
+   ],
+   "pos": [
+    0.15,
+    0.35,
+    0
+   ],
+   "yaw": 0,
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.2,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "fx": {
+    "droplets": {
+     "count": 30,
+     "speed": 2.4,
+     "mist": 10
+    },
+    "event_thresh": 0.55,
+    "event_gap": 12
+   },
+   "extras": [
+    {
+     "clips": [
+      {
+       "clip": "retarget_clip",
+       "src": "office_coughing.glb",
+       "from": 0,
+       "to": 119,
+       "hold": 40
+      }
+     ],
+     "pos": [
+      -0.7,
+      0.75,
+      0
+     ],
+     "yaw": 20
+    },
+    {
+     "clips": [
+      {
+       "clip": "Cough_While_Sleeping",
+       "from": 0,
+       "to": 40,
+       "loops": 5,
+       "speed": 0.9
+      }
+     ],
+     "pos": [
+      0.75,
+      1.45,
+      0.53
+     ],
+     "yaw": 90
+    },
+    {
+     "clips": [
+      {
+       "clip": "Chair_Sit_Idle_M",
+       "from": 40,
+       "to": 200,
+       "speed": 1.0
+      }
+     ],
+     "pos": [
+      -1.27,
+      -0.5,
+      -0.06
+     ],
+     "yaw": 0
+    }
+   ],
+   "cam": {
+    "pos": [
+     0.35,
+     -2.0,
+     1.55
+    ],
+    "target": [
+     0.0,
+     0.6,
+     1.0
+    ],
+    "lens": [
+     [
+      0,
+      26
+     ],
+     [
+      5,
+      29
+     ]
+    ],
+    "flinch": 0.025,
+    "seed": 101
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "cues": [
+     [
+      "cough_m1|cough_m2",
+      "events",
+      0,
+      "peak",
+      0.06
+     ],
+     [
+      "cough_bed",
+      28,
+      -3
+     ],
+     [
+      "cough_m2",
+      62,
+      -2
+     ],
+     [
+      "cough_bed",
+      96,
+      -3
+     ],
+     [
+      "cough_m1",
+      128,
+      -2
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAR 1919",
+    "music": "trench_dread",
+    "violence": 0.3
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "tx_water": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "WATER BUTT",
+   "for": [
+    "tr_water_1",
+    "tr_water_2"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "shells": 1,
+    "mist": {
+     "h": 0.6,
+     "d": 0.025
+    },
+    "barrel": [
+     -0.52,
+     1.1,
+     0.3,
+     0.85
+    ],
+    "sign": "sign_alley.png"
+   },
+   "frames": 200,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_vomiting.glb",
+     "from": 0,
+     "to": 17,
+     "speed": 0.14
+    },
+    {
+     "clip": "Fall_Dead_from_Abdominal_Injury",
+     "src": "office_lib0.glb",
+     "from": 3,
+     "to": 40,
+     "speed": 0.8
+    },
+    {
+     "clip": "Fall_Dead_from_Abdominal_Injury",
+     "src": "office_lib0.glb",
+     "from": 38,
+     "to": 44,
+     "speed": 0.2
+    }
+   ],
+   "pos": [
+    0.05,
+    1.05,
+    0.05
+   ],
+   "yaw": -65,
+   "inplace": 1.0,
+   "reach": [
+    {
+     "keys": [
+      [
+       1,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.0,
+         0.1,
+         0.0
+        ]
+       },
+       0.0
+      ],
+      [
+       14,
+       [
+        -0.44,
+        1.08,
+        0.94
+       ],
+       1.0
+      ],
+      [
+       50,
+       [
+        -0.44,
+        1.08,
+        0.94
+       ],
+       1.0
+      ],
+      [
+       64,
+       [
+        -0.3,
+        1.0,
+        1.15
+       ],
+       1.0
+      ],
+      [
+       80,
+       {
+        "mouth": 1,
+        "off": [
+         0.0,
+         0.1,
+         -0.1
+        ]
+       },
+       1.0
+      ],
+      [
+       112,
+       {
+        "mouth": 1,
+        "off": [
+         0.0,
+         0.08,
+         -0.08
+        ]
+       },
+       1.0
+      ],
+      [
+       126,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.25,
+         -0.1,
+         0.22
+        ]
+       },
+       1.0
+      ],
+      [
+       133,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.25,
+         -0.1,
+         0.22
+        ]
+       },
+       1.0
+      ],
+      [
+       142,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.25,
+         -0.1,
+         0.22
+        ]
+       },
+       0.0
+      ]
+     ],
+     "jitter": 0.004
+    }
+   ],
+   "pose_add": [
+    {
+     "bones": [
+      "Head"
+     ],
+     "axis": "x",
+     "keys": [
+      [
+       80,
+       0
+      ],
+      [
+       94,
+       -18
+      ],
+      [
+       110,
+       -18
+      ],
+      [
+       120,
+       0
+      ]
+     ]
+    }
+   ],
+   "props": {
+    "held": [
+     {
+      "kind": "canteen",
+      "bone": "RightHand",
+      "from": 1,
+      "to": 133,
+      "off": [
+       0.0,
+       0.1,
+       0.02
+      ],
+      "tilt": [
+       [
+        78,
+        0
+       ],
+       [
+        90,
+        75
+       ],
+       [
+        110,
+        75
+       ],
+       [
+        120,
+        0
+       ]
+      ],
+      "after": "drop",
+      "splash_n": 14
+     }
+    ],
+    "floor": 0.05
+   },
+   "fx": {
+    "floor_z": 0.05
+   },
+   "cam": {
+    "pos": [
+     -0.5,
+     -0.7,
+     1.55
+    ],
+    "target": [
+     -0.3,
+     1.0,
+     1.1
+    ],
+    "lens": [
+     [
+      0,
+      34
+     ],
+     [
+      1.8,
+      34
+     ],
+     [
+      2.8,
+      30
+     ],
+     [
+      5,
+      28
+     ]
+    ],
+    "target_keys": [
+     [
+      0,
+      [
+       -0.48,
+       1.25,
+       1.05
+      ]
+     ],
+     [
+      1.6,
+      [
+       -0.45,
+       1.15,
+       1.0
+      ]
+     ],
+     [
+      2.8,
+      [
+       0.0,
+       1.0,
+       1.45
+      ]
+     ],
+     [
+      4.0,
+      [
+       0.0,
+       1.0,
+       1.4
+      ]
+     ],
+     [
+      5.2,
+      [
+       0.0,
+       0.95,
+       0.8
+      ]
+     ]
+    ],
+    "shake": 0.01,
+    "seed": 103
+   },
+   "audio": {
+    "bed": "bed_trench",
+    "cues": [
+     [
+      "canteen_fill",
+      16,
+      -2
+     ],
+     [
+      "gulp_m",
+      82,
+      -2
+     ],
+     [
+      "stomach_m",
+      120,
+      -4
+     ],
+     [
+      "pain_m",
+      136,
+      -2,
+      "peak"
+     ],
+     [
+      "fall_mud",
+      152,
+      -3,
+      "peak"
+     ],
+     [
+      "groan_m",
+      166,
+      -4
+     ]
+    ]
+   },
+   "film": {
+    "date": "JUN 1919",
+    "music": "trench_dread",
+    "violence": 0.25
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "tx_rodent": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "TRENCH RATS",
+   "for": [
+    "tr_rodent_1",
+    "tr_rodent_2",
+    "tr_zoonosis"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "dusk",
+    "shells": 1,
+    "mist": {
+     "h": 0.5,
+     "d": 0.02
+    },
+    "lantern": [
+     0.3,
+     0.2,
+     1.35
+    ],
+    "lantern_e": 80
+   },
+   "frames": 165,
+   "clips": [
+    {
+     "clip": "Sit_and_Doze_Off",
+     "from": 20,
+     "to": 200,
+     "speed": 1.0
+    }
+   ],
+   "pos": [
+    0.7,
+    1.25,
+    0.02
+   ],
+   "yaw": -90,
+   "props": {
+    "rats": [
+     {
+      "scale": 1.6,
+      "paths": [
+       {
+        "pts": [
+         [
+          0.7,
+          4.0,
+          0.48
+         ],
+         [
+          0.7,
+          1.75,
+          0.48
+         ],
+         [
+          0.58,
+          1.45,
+          0.66
+         ],
+         [
+          0.58,
+          1.0,
+          0.66
+         ],
+         [
+          0.7,
+          0.7,
+          0.48
+         ],
+         [
+          0.7,
+          -1.6,
+          0.48
+         ]
+        ],
+        "start": 14,
+        "speed": 1.3
+       },
+       {
+        "pts": [
+         [
+          -1.05,
+          4.5,
+          2.5
+         ],
+         [
+          -1.05,
+          -1.5,
+          2.5
+         ]
+        ],
+        "start": 55,
+        "speed": 1.1
+       },
+       {
+        "pts": [
+         [
+          -0.9,
+          0.3,
+          0.0
+         ],
+         [
+          -0.2,
+          0.05,
+          0.05
+         ],
+         [
+          0.45,
+          -0.2,
+          0.05
+         ],
+         [
+          0.6,
+          -0.25,
+          0.48
+         ],
+         [
+          0.7,
+          -1.6,
+          0.48
+         ]
+        ],
+        "start": 88,
+        "speed": 1.6
+       },
+       {
+        "pts": [
+         [
+          0.7,
+          -1.6,
+          0.48
+         ],
+         [
+          0.7,
+          0.7,
+          0.48
+         ],
+         [
+          0.58,
+          1.0,
+          0.66
+         ],
+         [
+          0.58,
+          1.45,
+          0.66
+         ],
+         [
+          0.7,
+          1.75,
+          0.48
+         ],
+         [
+          0.7,
+          4.0,
+          0.48
+         ]
+        ],
+        "start": 112,
+        "speed": 1.4
+       }
+      ]
+     },
+     {
+      "count": 3,
+      "area": [
+       -0.3,
+       0.3,
+       0.6,
+       2.8
+      ],
+      "z": 0.05,
+      "speed": 1.1,
+      "seed": 9,
+      "scale": 1.5
+     }
+    ]
+   },
+   "cam": {
+    "pos": [
+     -0.4,
+     -0.95,
+     1.45
+    ],
+    "target": [
+     0.5,
+     1.1,
+     0.8
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      5.5,
+      34
+     ]
+    ],
+    "shake": 0.008,
+    "seed": 105
+   },
+   "audio": {
+    "bed": "bed_trench_dusk",
+    "bed_db": -13,
+    "cues": [
+     [
+      "rats",
+      2,
+      -4
+     ],
+     [
+      "doze_m",
+      10,
+      -6
+     ],
+     [
+      "rats",
+      50,
+      -3,
+      "start",
+      0.05
+     ],
+     [
+      "doze_m",
+      90,
+      -7
+     ],
+     [
+      "rats",
+      108,
+      -3,
+      "start",
+      0.05
+     ]
+    ]
+   },
+   "film": {
+    "date": "MAY 1919",
+    "music": "trench_dread",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "tx_insect": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "LICE",
+   "for": [
+    "tr_insect_1",
+    "tr_insect_2",
+    "tr_hematophagy"
+   ],
+   "set": "dugout",
+   "set_opts": {
+    "lantern": [
+     0.6,
+     -0.4,
+     1.7
+    ],
+    "lantern_e": 30.0,
+    "candle_e": 0.4,
+    "shells": 1,
+    "day_e": 3.0,
+    "fill": 30.0,
+    "table": [
+     -1.15,
+     0.38
+    ],
+    "lights": [
+     [
+      -1.6,
+      -0.9,
+      1.5,
+      30
+     ],
+     [
+      -0.4,
+      1.0,
+      1.1,
+      6
+     ],
+     [
+      -0.62,
+      0.5,
+      0.95,
+      7,
+      [
+       1.0,
+       0.74,
+       0.46
+      ]
+     ]
+    ]
+   },
+   "frames": 165,
+   "clips": [
+    {
+     "clip": "Chair_Sit_Idle_M",
+     "from": 0,
+     "to": 36,
+     "speed": 0.22
+    }
+   ],
+   "pos": [
+    -0.83,
+    0.3,
+    -0.12
+   ],
+   "yaw": 180,
+   "light_scale": 0.9,
+   "pose_add": [
+    {
+     "bones": [
+      "Head"
+     ],
+     "axis": "x",
+     "keys": [
+      [
+       1,
+       40
+      ],
+      [
+       165,
+       40
+      ]
+     ]
+    },
+    {
+     "bones": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "axis": "x",
+     "keys": [
+      [
+       1,
+       -70
+      ],
+      [
+       165,
+       -70
+      ]
+     ]
+    }
+   ],
+   "reach": [
+    {
+     "keys": [
+      [
+       1,
+       [
+        -0.89,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       28,
+       [
+        -0.82,
+        0.27,
+        0.91
+       ],
+       1.0
+      ],
+      [
+       56,
+       [
+        -0.92,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       82,
+       [
+        -0.83,
+        0.27,
+        0.91
+       ],
+       1.0
+      ],
+      [
+       105,
+       [
+        -0.9,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       106,
+       [
+        -0.75,
+        0.05,
+        0.6
+       ],
+       1.0
+      ],
+      [
+       165,
+       [
+        -0.75,
+        0.05,
+        0.6
+       ],
+       1.0
+      ]
+     ],
+     "jitter": 0.005
+    },
+    {
+     "bone": "LeftForeArm",
+     "keys": [
+      [
+       1,
+       [
+        -1.12,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       28,
+       [
+        -1.05,
+        0.27,
+        0.91
+       ],
+       1.0
+      ],
+      [
+       56,
+       [
+        -1.15,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       82,
+       [
+        -1.06,
+        0.27,
+        0.91
+       ],
+       1.0
+      ],
+      [
+       105,
+       [
+        -1.13,
+        0.27,
+        0.92
+       ],
+       1.0
+      ],
+      [
+       106,
+       [
+        -0.95,
+        0.05,
+        0.6
+       ],
+       1.0
+      ],
+      [
+       165,
+       [
+        -0.95,
+        0.05,
+        0.6
+       ],
+       1.0
+      ]
+     ],
+     "jitter": 0.004
+    }
+   ],
+   "props": {
+    "span": [
+     {
+      "bones": [
+       "LeftHand",
+       "RightHand"
+      ],
+      "from": 1,
+      "to": 105,
+      "h": 0.15,
+      "lean": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tex": "shirt_seam.png",
+      "reach": 0.075,
+      "color": [
+       0.4,
+       0.36,
+       0.24
+      ]
+     }
+    ],
+    "held": [
+     {
+      "kind": "cloth",
+      "bone": "RightHand",
+      "from": 106,
+      "to": 106,
+      "after": "place",
+      "place": [
+       -1.32,
+       0.42,
+       0.765
+      ],
+      "tex": "shirt_seam.png",
+      "yaw": 80,
+      "color": [
+       0.4,
+       0.36,
+       0.24
+      ]
+     }
+    ],
+    "flare": [
+     {
+      "frame": 72,
+      "at": [
+       -1.0,
+       0.38,
+       0.87
+      ],
+      "fall_from": [
+       -1.0,
+       0.37,
+       0.935
+      ],
+      "fall_frames": 7,
+      "size": 0.02,
+      "energy": 0.8
+     }
+    ],
+    "swarm": [
+     {
+      "centers": [
+       [
+        0.0,
+        0.0,
+        0.1
+       ]
+      ],
+      "on_span": 0,
+      "count": 12,
+      "radius": 0.07,
+      "v_scale": 0.25,
+      "size": 0.003,
+      "color": [
+       0.34,
+       0.3,
+       0.24
+      ],
+      "matte": true,
+      "louse": true,
+      "speed": 0.14,
+      "seed": 3
+     },
+     {
+      "centers": [
+       [
+        -1.31,
+        0.42,
+        0.7755
+       ]
+      ],
+      "flat": true,
+      "count": 9,
+      "radius": 0.06,
+      "size": 0.003,
+      "color": [
+       0.34,
+       0.3,
+       0.24
+      ],
+      "matte": true,
+      "louse": true,
+      "speed": 0.15,
+      "seed": 4,
+      "from": 106
+     }
+    ]
+   },
+   "cam": {
+    "pos": [
+     -0.95,
+     0.72,
+     1.3
+    ],
+    "target": [
+     -1.0,
+     0.33,
+     0.9
+    ],
+    "lens": [
+     [
+      0,
+      46
+     ],
+     [
+      3.5,
+      46
+     ],
+     [
+      3.51,
+      62
+     ],
+     [
+      5.5,
+      62
+     ]
+    ],
+    "target_keys": [
+     [
+      0,
+      [
+       -1.0,
+       0.33,
+       0.9
+      ]
+     ],
+     [
+      3.5,
+      [
+       -1.0,
+       0.33,
+       0.9
+      ]
+     ],
+     [
+      3.51,
+      [
+       -1.26,
+       0.42,
+       0.78
+      ]
+     ],
+     [
+      5.5,
+      [
+       -1.26,
+       0.42,
+       0.78
+      ]
+     ]
+    ],
+    "dof": [
+     0.56,
+     2.8
+    ],
+    "dof_keys": [
+     [
+      0,
+      0.56
+     ],
+     [
+      3.5,
+      0.56
+     ],
+     [
+      3.54,
+      0.7
+     ]
+    ],
+    "shake": 0.004,
+    "seed": 107
+   },
+   "audio": {
+    "bed": "bed_dugout_night",
+    "bed_db": -12,
+    "cues": [
+     [
+      "breath_m_nervous",
+      12,
+      -12
+     ],
+     [
+      "squelch",
+      40,
+      -18
+     ],
+     [
+      "squelch",
+      72,
+      -6,
+      "peak"
+     ],
+     [
+      "breath_m_nervous",
+      112,
+      -13
+     ]
+    ]
+   },
+   "film": {
+    "date": "FEB 1919",
+    "music": "trench_lament",
+    "violence": 0.1,
+    "dark": true
+   },
+   "ambient_scale": 0.7
+  },
+  "tx_barn": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "PIGEON LOFT",
+   "for": [
+    "tr_bird_1",
+    "tr_bird_2",
+    "tr_livestock_1",
+    "tr_livestock_2"
+   ],
+   "set": "loft",
+   "set_opts": {
+    "door_e": 18.0,
+    "sun_e": 200.0,
+    "door_emit": 0.45,
+    "lantern": [
+     -0.9,
+     0.2,
+     2.2
+    ],
+    "lantern_e": 130,
+    "fill": 85.0,
+    "basket": [
+     0.45,
+     -0.3
+    ]
+   },
+   "frames": 150,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_coughing.glb",
+     "from": 0,
+     "to": 119
+    }
+   ],
+   "pos": [
+    -0.75,
+    0.25,
+    0
+   ],
+   "yaw": -5,
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.2,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "props": {
+    "chickens": {
+     "pigeon": true,
+     "sick": 0.2,
+     "seed": 6,
+     "scale": 0.68,
+     "spots": [
+      [
+       -2.45,
+       -1.1,
+       0.45,
+       80
+      ],
+      [
+       -2.45,
+       -0.1,
+       0.45,
+       100
+      ],
+      [
+       -2.45,
+       0.9,
+       0.45,
+       70
+      ],
+      [
+       -2.45,
+       1.9,
+       0.45,
+       95
+      ],
+      [
+       -2.45,
+       -0.1,
+       1.1,
+       110
+      ],
+      [
+       -2.45,
+       0.9,
+       1.1,
+       90
+      ],
+      [
+       -2.6,
+       0.4,
+       1.73,
+       60
+      ],
+      [
+       -2.6,
+       -0.8,
+       1.73,
+       120
+      ],
+      [
+       -1.25,
+       0.9,
+       0.0,
+       40
+      ],
+      [
+       -0.15,
+       0.95,
+       0.0,
+       200
+      ],
+      [
+       0.35,
+       0.3,
+       0.0,
+       130
+      ],
+      [
+       -0.5,
+       -0.5,
+       0.0,
+       250
+      ],
+      [
+       0.05,
+       -0.3,
+       0.0,
+       300
+      ],
+      [
+       1.47,
+       2.78,
+       1.35,
+       270
+      ],
+      [
+       2.15,
+       2.78,
+       1.35,
+       260
+      ],
+      [
+       1.81,
+       2.78,
+       1.65,
+       280
+      ],
+      [
+       2.49,
+       2.78,
+       1.95,
+       265
+      ],
+      [
+       1.3,
+       2.3,
+       0.92,
+       200
+      ],
+      [
+       2.0,
+       2.0,
+       0.92,
+       230
+      ],
+      [
+       0.33,
+       -0.32,
+       0.75,
+       200
+      ],
+      [
+       0.56,
+       -0.24,
+       0.75,
+       160
+      ],
+      [
+       0.12,
+       -0.78,
+       0.0,
+       220
+      ],
+      [
+       0.58,
+       -0.92,
+       0.0,
+       250
+      ],
+      [
+       -0.22,
+       -0.62,
+       0.0,
+       300
+      ]
+     ]
+    },
+    "feathers": {
+     "count": 20,
+     "box": [
+      -2.4,
+      0.4,
+      -1.4,
+      2.2,
+      0.1,
+      2.0
+     ],
+     "seed": 7
+    },
+    "dust": {
+     "count": 70,
+     "box": [
+      -0.4,
+      1.0,
+      1.2,
+      2.9,
+      0.2,
+      2.8
+     ],
+     "seed": 8
+    }
+   },
+   "fx": {
+    "droplets": {
+     "count": 30,
+     "speed": 2.4,
+     "mist": 10
+    },
+    "event_thresh": 0.55,
+    "event_gap": 12
+   },
+   "cam": {
+    "pos": [
+     0.95,
+     -1.65,
+     1.5
+    ],
+    "target": [
+     -0.35,
+     0.6,
+     0.85
+    ],
+    "lens": [
+     [
+      0,
+      24
+     ],
+     [
+      5,
+      26
+     ]
+    ],
+    "flinch": 0.03,
+    "seed": 109
+   },
+   "audio": {
+    "bed": "pigeons",
+    "bed_db": -8,
+    "cues": [
+     [
+      "cough_m1|cough_m2",
+      "events",
+      0,
+      "peak",
+      0.06
+     ]
+    ]
+   },
+   "film": {
+    "date": "APR 1919",
+    "music": "trench_lament",
+    "violence": 0.3
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "tx_blood": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "TRANSFUSION",
+   "for": [
+    "tr_blood_1",
+    "tr_blood_2"
+   ],
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.35,
+     0.95
+    ],
+    "transfusion": [
+     0.95,
+     1.5,
+     1.78,
+     0.56,
+     1.1,
+     0.9,
+     1.35
+    ],
+    "lantern": [
+     -0.7,
+     1.6,
+     1.9
+    ],
+    "lantern_e": 240,
+    "fill": 95.0,
+    "backdrop": [
+     1.0,
+     2.14,
+     1.35,
+     1.4,
+     1.6
+    ],
+    "lights": [
+     [
+      0.8,
+      0.25,
+      1.85,
+      55
+     ],
+     [
+      1.05,
+      1.0,
+      1.95,
+      45
+     ]
+    ]
+   },
+   "frames": 160,
+   "retarget_from": "gown_lib1.glb",
+   "clips": [
+    {
+     "clip": "Sleep_Normally",
+     "from": 1,
+     "to": 41,
+     "speed": 0.3
+    }
+   ],
+   "pos": [
+    0.35,
+    1.0,
+    0.6
+   ],
+   "yaw": 0,
+   "skin": {
+    "tint": "pale",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "light_scale": 1.0,
+   "cam": {
+    "pos": [
+     -0.15,
+     -0.2,
+     1.55
+    ],
+    "target": [
+     0.6,
+     1.2,
+     1.1
+    ],
+    "lens": [
+     [
+      0,
+      34
+     ],
+     [
+      2.4,
+      32
+     ],
+     [
+      4.0,
+      30
+     ]
+    ],
+    "target_keys": [
+     [
+      0,
+      [
+       1.15,
+       1.5,
+       1.55
+      ]
+     ],
+     [
+      1.2,
+      [
+       1.12,
+       1.45,
+       1.45
+      ]
+     ],
+     [
+      2.4,
+      [
+       0.75,
+       1.2,
+       0.95
+      ]
+     ],
+     [
+      3.8,
+      [
+       0.5,
+       1.3,
+       0.85
+      ]
+     ]
+    ],
+    "shake": 0.006,
+    "seed": 111
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "bed_db": -12,
+    "cues": [
+     [
+      "breath_still",
+      0,
+      -6
+     ],
+     [
+      "drip_wood",
+      16,
+      -8
+     ],
+     [
+      "breath_still",
+      70,
+      -6
+     ],
+     [
+      "drip_wood",
+      90,
+      -8
+     ],
+     [
+      "groan_m",
+      120,
+      -8
+     ]
+    ]
+   },
+   "film": {
+    "date": "AUG 1919",
+    "music": "trench_dread",
+    "violence": 0.05
+   },
+   "ambient_scale": 0.7
+  },
+  "ab_cold": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "WINTER LINE",
+   "for": [
+    "ab_cold_1",
+    "ab_cold_2"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "skin": "snow",
+    "snowfall": 1100,
+    "mist": {
+     "h": 1.0,
+     "d": 0.03,
+     "c": [
+      0.92,
+      0.94,
+      0.98
+     ]
+    },
+    "shells": 0,
+    "sky_e": 1.15,
+    "brazier": false
+   },
+   "frames": 150,
+   "retarget_from": "home_fever.glb",
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "from": 0,
+     "to": 119,
+     "speed": 0.8
+    }
+   ],
+   "pos": [
+    -0.45,
+    1.3,
+    0.05
+   ],
+   "yaw": 90,
+   "shiver": 0.006,
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.4,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ]
+   },
+   "props": {
+    "breath": {
+     "every": 26,
+     "count": 22
+    }
+   },
+   "cam": {
+    "pos": [
+     0.45,
+     -0.55,
+     1.4
+    ],
+    "target": [
+     -0.4,
+     1.3,
+     0.45
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      4.5,
+      36
+     ]
+    ],
+    "seed": 113
+   },
+   "audio": {
+    "bed": "bed_trench_dusk",
+    "bed_db": -12,
+    "cues": [
+     [
+      "shiver_m",
+      2,
+      -2
+     ],
+     [
+      "shiver_m",
+      80,
+      -2,
+      "start",
+      0.04
+     ]
+    ]
+   },
+   "film": {
+    "date": "JAN 1919",
+    "music": "trench_lament",
+    "violence": 0.1,
+    "tint": "night"
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_heat": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "MESOPOTAMIA",
+   "for": [
+    "ab_heat_1",
+    "ab_heat_2"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "skin": "sand",
+    "sky_tex": "sky_hot.png",
+    "horizon_tex": "horizon_desert.png",
+    "sun": 3.6,
+    "sky_light": 420,
+    "mist": false,
+    "shells": 0,
+    "iron": false,
+    "brazier": false,
+    "sky_e": 1.3
+   },
+   "frames": 160,
+   "retarget_from": "gown_lib0.glb",
+   "clips": [
+    {
+     "clip": "Catching_Breath",
+     "from": 64,
+     "to": 168,
+     "speed": 0.75
+    }
+   ],
+   "pos": [
+    0.0,
+    5.05,
+    0.05
+   ],
+   "yaw": 0,
+   "inplace": 0.75,
+   "skin": {
+    "tint": "flush",
+    "tint_amt": 0.3,
+    "skin_bones": [
+     "Head",
+     "neck",
+     "LeftHand",
+     "RightHand"
+    ],
+    "sweat": 0.8
+   },
+   "props": {
+    "swarm": {
+     "centers": [
+      [
+       0.0,
+       0.0,
+       0.08
+      ]
+     ],
+     "follow": "Head",
+     "count": 18,
+     "radius": 0.22,
+     "size": 0.005,
+     "seed": 11
+    }
+   },
+   "fx": {
+    "sweat": {
+     "every": 5
+    },
+    "floor_z": 0.05
+   },
+   "cam": {
+    "pos": [
+     0.35,
+     -0.9,
+     1.5
+    ],
+    "target": [
+     0.0,
+     1.2,
+     1.1
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      5,
+      34
+     ]
+    ],
+    "follow": 0.4,
+    "seed": 115
+   },
+   "audio": {
+    "bed": "bed_trench_hot",
+    "bed_db": -12,
+    "cues": [
+     [
+      "steps_duck_shuffle",
+      0,
+      -6
+     ],
+     [
+      "hot_m",
+      30,
+      -2
+     ],
+     [
+      "hot_m",
+      100,
+      -2,
+      "start",
+      0.04
+     ]
+    ]
+   },
+   "film": {
+    "date": "AUG 1919",
+    "music": "trench_lament",
+    "violence": 0.1,
+    "mode": "heat"
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_lab": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "FIELD LAB",
+   "for": [
+    "ab_hardening_1",
+    "ab_hardening_2",
+    "ab_reshuffle_1",
+    "ab_reshuffle_2",
+    "ab_reshuffle_3",
+    "ab_vir_flux_1",
+    "ab_vir_flux_2",
+    "ab_vir_flux_3",
+    "ab_bac_shell_1",
+    "ab_bac_shell_2",
+    "ab_bac_shell_3",
+    "ab_pri_shell"
+   ],
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     1.45,
+     0.4
+    ],
+    "lab": [
+     -1.75,
+     0.6,
+     -90,
+     [
+      -1.5,
+      2.15,
+      1.25,
+      0
+     ]
+    ],
+    "lantern": [
+     -1.3,
+     0.55,
+     1.75
+    ],
+    "lantern_e": 150
+   },
+   "frames": 185,
+   "clips": [
+    {
+     "clip": "Left_Hand_Bitten_Step_Back",
+     "src": "gown_lib0.glb",
+     "from": 6,
+     "to": 22,
+     "speed": 0.213
+    },
+    {
+     "clip": "Head_Hold_in_Pain",
+     "from": 0,
+     "to": 12,
+     "speed": 0.6
+    },
+    {
+     "clip": "Head_Hold_in_Pain",
+     "from": 12,
+     "to": 88,
+     "speed": 0.85
+    }
+   ],
+   "pos": [
+    -1.0,
+    0.5,
+    0
+   ],
+   "yaw": -90,
+   "inplace": 1.0,
+   "reach": [
+    {
+     "bone": "LeftForeArm",
+     "keys": [
+      [
+       92,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.25,
+         -0.2,
+         0.25
+        ]
+       },
+       0.0
+      ],
+      [
+       99,
+       [
+        -1.32,
+        0.25,
+        1.42
+       ],
+       1.0
+      ],
+      [
+       106,
+       [
+        -1.5,
+        0.2,
+        0.88
+       ],
+       1.0
+      ],
+      [
+       112,
+       [
+        -1.48,
+        0.2,
+        0.89
+       ],
+       1.0
+      ],
+      [
+       122,
+       [
+        -1.4,
+        0.25,
+        1.0
+       ],
+       0.0
+      ]
+     ]
+    }
+   ],
+   "cam": {
+    "pos": [
+     -1.4,
+     -1.45,
+     1.55
+    ],
+    "target": [
+     -1.6,
+     0.6,
+     1.15
+    ],
+    "lens": [
+     [
+      0,
+      32
+     ],
+     [
+      3.2,
+      32
+     ],
+     [
+      4.5,
+      30
+     ]
+    ],
+    "target_keys": [
+     [
+      0,
+      [
+       -1.5,
+       0.55,
+       1.1
+      ]
+     ],
+     [
+      1.6,
+      [
+       -1.55,
+       0.7,
+       1.1
+      ]
+     ],
+     [
+      2.4,
+      [
+       -1.55,
+       1.9,
+       1.25
+      ]
+     ],
+     [
+      3.0,
+      [
+       -1.55,
+       1.9,
+       1.25
+      ]
+     ],
+     [
+      3.5,
+      [
+       -1.3,
+       0.5,
+       1.2
+      ]
+     ],
+     [
+      4.6,
+      [
+       -1.2,
+       0.55,
+       1.3
+      ]
+     ]
+    ],
+    "shake": 0.008,
+    "flinch": 0.05,
+    "seed": 117
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "bed_db": -14,
+    "cues": [
+     [
+      "breath_m_nervous",
+      10,
+      -8
+     ],
+     [
+      "slam_desk",
+      106,
+      0,
+      "peak"
+     ],
+     [
+      "groan_m",
+      140,
+      -5
+     ]
+    ]
+   },
+   "film": {
+    "date": "OCT 1919",
+    "music": "trench_dread",
+    "violence": 0.3
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_drug": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "QUININE",
+   "for": [
+    "ab_drug_1",
+    "ab_drug_2"
+   ],
+   "set": "aidpost",
+   "set_opts": {
+    "bed": [
+     0.35,
+     0.95
+    ],
+    "quinine": [
+     1.0,
+     0.45,
+     14
+    ],
+    "lantern": [
+     0.6,
+     0.4,
+     1.9
+    ],
+    "lantern_e": 210,
+    "fill": 60.0
+   },
+   "frames": 170,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_vomiting.glb",
+     "from": 0,
+     "to": 17,
+     "speed": 0.1
+    }
+   ],
+   "pos": [
+    -0.35,
+    1.25,
+    0
+   ],
+   "yaw": 90,
+   "reach": [
+    {
+     "keys": [
+      [
+       1,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.25,
+         0.0,
+         0.22
+        ]
+       },
+       1.0
+      ],
+      [
+       26,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.25,
+         0.0,
+         0.22
+        ]
+       },
+       1.0
+      ],
+      [
+       48,
+       [
+        0.25,
+        1.4,
+        1.02
+       ],
+       1.0
+      ],
+      [
+       80,
+       [
+        0.25,
+        1.4,
+        1.02
+       ],
+       1.0
+      ],
+      [
+       100,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.25,
+         0.0,
+         0.22
+        ]
+       },
+       1.0
+      ],
+      [
+       170,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.25,
+         0.0,
+         0.22
+        ]
+       },
+       1.0
+      ]
+     ],
+     "jitter": 0.003
+    }
+   ],
+   "props": {
+    "held": [
+     {
+      "kind": "medglass",
+      "bone": "RightHand",
+      "from": 1,
+      "to": 170,
+      "off": [
+       0.0,
+       0.07,
+       0.02
+      ],
+      "tilt": [
+       [
+        46,
+        0
+       ],
+       [
+        58,
+        85
+       ],
+       [
+        78,
+        85
+       ],
+       [
+        90,
+        0
+       ]
+      ],
+      "tilt_to": [
+       0.35,
+       1.5,
+       0.8
+      ],
+      "fill": [
+       [
+        1,
+        0.7
+       ],
+       [
+        56,
+        0.7
+       ],
+       [
+        76,
+        0.02
+       ]
+      ],
+      "liquid": [
+       0.75,
+       0.7,
+       0.5
+      ]
+     }
+    ]
+   },
+   "extras": [
+    {
+     "clips": [
+      {
+       "clip": "Cough_While_Sleeping",
+       "from": 0,
+       "to": 40,
+       "loops": 5,
+       "speed": 0.8
+      }
+     ],
+     "pos": [
+      0.35,
+      1.0,
+      0.6
+     ],
+     "yaw": 0,
+     "shiver": 0.007,
+     "skin": {
+      "tint": "jaundice",
+      "tint_amt": 0.35,
+      "skin_bones": [
+       "Head",
+       "neck",
+       "LeftHand",
+       "RightHand"
+      ]
+     }
+    }
+   ],
+   "cam": {
+    "pos": [
+     1.3,
+     -0.95,
+     1.55
+    ],
+    "target": [
+     0.2,
+     1.1,
+     0.95
+    ],
+    "lens": [
+     [
+      0,
+      52
+     ],
+     [
+      1.0,
+      52
+     ],
+     [
+      2.2,
+      30
+     ],
+     [
+      5,
+      34
+     ]
+    ],
+    "target_keys": [
+     [
+      0,
+      [
+       0.92,
+       0.42,
+       0.55
+      ]
+     ],
+     [
+      1.0,
+      [
+       0.9,
+       0.45,
+       0.58
+      ]
+     ],
+     [
+      2.2,
+      [
+       0.1,
+       1.2,
+       1.0
+      ]
+     ],
+     [
+      5.0,
+      [
+       0.2,
+       1.2,
+       0.9
+      ]
+     ]
+    ],
+    "shake": 0.008,
+    "seed": 119
+   },
+   "audio": {
+    "bed": "bed_aidpost",
+    "bed_db": -13,
+    "cues": [
+     [
+      "shiver_m",
+      6,
+      -3
+     ],
+     [
+      "cough_bed",
+      36,
+      -2
+     ],
+     [
+      "shiver_m",
+      92,
+      -3
+     ],
+     [
+      "cough_bed",
+      112,
+      -2
+     ],
+     [
+      "cough_bed",
+      146,
+      -3
+     ]
+    ]
+   },
+   "film": {
+    "date": "SEP 1919",
+    "music": "trench_dread",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_spore": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "MOULDY DUGOUT",
+   "for": [
+    "ab_fun_spore_1",
+    "ab_fun_spore_2",
+    "ab_fun_eruption",
+    "ab_fun_hardening"
+   ],
+   "set": "dugout",
+   "set_opts": {
+    "bunk": [
+     0.4,
+     1.45
+    ],
+    "table": [
+     1.2,
+     0.0
+    ],
+    "lantern": [
+     0.95,
+     1.2,
+     1.75
+    ],
+    "lantern_e": 200,
+    "shells": 1,
+    "fill": 45.0,
+    "lights": [
+     [
+      -0.6,
+      1.05,
+      1.55,
+      75
+     ]
+    ],
+    "mould": [
+     [
+      "back",
+      -1.55,
+      1.3,
+      0.9
+     ],
+     [
+      "back",
+      -0.85,
+      1.6,
+      0.7
+     ],
+     [
+      "back",
+      -1.75,
+      0.6,
+      0.6
+     ],
+     [
+      "ceil",
+      -1.2,
+      1.4,
+      0.9
+     ],
+     [
+      "left",
+      1.2,
+      1.2,
+      0.9
+     ],
+     [
+      "left",
+      0.4,
+      0.8,
+      0.6
+     ],
+     [
+      "bracket",
+      -1.3,
+      0.9,
+      0
+     ],
+     [
+      "bracket",
+      0.0,
+      1.2,
+      0
+     ],
+     [
+      "back",
+      0.6,
+      1.5,
+      0.6
+     ]
+    ]
+   },
+   "frames": 190,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_vomiting.glb",
+     "from": 0,
+     "to": 17,
+     "speed": 0.28
+    },
+    {
+     "clip": "retarget_clip",
+     "src": "office_coughing.glb",
+     "from": 0,
+     "to": 119,
+     "speed": 0.95
+    }
+   ],
+   "pos": [
+    -1.1,
+    1.4,
+    0
+   ],
+   "yaw": 180,
+   "reach": [
+    {
+     "keys": [
+      [
+       1,
+       {
+        "bone": "Spine02",
+        "off": [
+         0.0,
+         0.0,
+         -0.1
+        ]
+       },
+       0.0
+      ],
+      [
+       14,
+       [
+        -1.22,
+        1.84,
+        1.38
+       ],
+       1.0
+      ],
+      [
+       26,
+       [
+        -1.25,
+        1.86,
+        1.36
+       ],
+       1.0
+      ],
+      [
+       40,
+       [
+        -1.05,
+        1.86,
+        1.25
+       ],
+       1.0
+      ],
+      [
+       50,
+       [
+        -1.1,
+        1.75,
+        1.3
+       ],
+       0.6
+      ],
+      [
+       62,
+       [
+        -1.1,
+        1.6,
+        1.2
+       ],
+       0.0
+      ]
+     ]
+    }
+   ],
+   "props": {
+    "puff": [
+     {
+      "frame": 30,
+      "at": [
+       -1.18,
+       1.82,
+       1.32
+      ],
+      "count": 650,
+      "speed": 1.0,
+      "dir": [
+       0.1,
+       -0.9,
+       0.1
+      ],
+      "dur": 16,
+      "r": 0.008,
+      "cloud": 0.5,
+      "density": 11.0,
+      "dark": true,
+      "color": [
+       0.1,
+       0.1,
+       0.08
+      ]
+     }
+    ]
+   },
+   "fx": {
+    "droplets": {
+     "count": 18,
+     "speed": 1.8,
+     "mist": 8
+    },
+    "event_thresh": 0.5,
+    "event_gap": 12
+   },
+   "cam": {
+    "pos": [
+     0.55,
+     1.45,
+     1.45
+    ],
+    "target": [
+     -1.15,
+     1.6,
+     1.25
+    ],
+    "lens": [
+     [
+      0,
+      30
+     ],
+     [
+      1.0,
+      34
+     ],
+     [
+      6,
+      30
+     ]
+    ],
+    "shake": 0.008,
+    "flinch": 0.035,
+    "seed": 121
+   },
+   "audio": {
+    "bed": "bed_dugout",
+    "bed_db": -14,
+    "cues": [
+     [
+      "breath_m_nervous",
+      4,
+      -6
+     ],
+     [
+      "cough_m1|cough_m2",
+      "events",
+      0,
+      "peak",
+      0.06
+     ]
+    ]
+   },
+   "film": {
+    "date": "NOV 1919",
+    "music": "trench_dread",
+    "violence": 0.3
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_hive": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "IN STEP",
+   "for": [
+    "ab_par_hook_1",
+    "ab_par_hook_2",
+    "ab_par_hive"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "dusk",
+    "length": 9.5,
+    "half": 1.15,
+    "shells": 1,
+    "mist": {
+     "h": 1.1,
+     "d": 0.045
+    },
+    "firestep": false
+   },
+   "frames": 200,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_vomiting.glb",
+     "from": 0,
+     "to": 2,
+     "speed": 0.035
+    },
+    {
+     "clip": "walking_man",
+     "src": "../meshy/soldier_walking.glb",
+     "from": 0.8,
+     "to": 25.6,
+     "loops": 6,
+     "speed": 0.6
+    }
+   ],
+   "pos": [
+    -0.7,
+    6.3,
+    0.05
+   ],
+   "yaw": 0,
+   "pose_add": [
+    {
+     "bones": [
+      "Head"
+     ],
+     "axis": "x",
+     "keys": [
+      [
+       1,
+       26
+      ],
+      [
+       40,
+       26
+      ],
+      [
+       46,
+       -4
+      ],
+      [
+       52,
+       0
+      ]
+     ]
+    },
+    {
+     "bones": [
+      "Head"
+     ],
+     "axis": "z",
+     "keys": [
+      [
+       46,
+       0
+      ],
+      [
+       53,
+       30
+      ],
+      [
+       112,
+       30
+      ],
+      [
+       119,
+       -30
+      ],
+      [
+       200,
+       -30
+      ]
+     ]
+    }
+   ],
+   "path": [
+    [
+     58,
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     200,
+     [
+      0.0,
+      -4.69,
+      0.0
+     ]
+    ]
+   ],
+   "path_linear": true,
+   "extras": [
+    {
+     "clips": [
+      {
+       "clip": "retarget_clip",
+       "src": "office_vomiting.glb",
+       "from": 0,
+       "to": 2,
+       "speed": 0.035
+      },
+      {
+       "clip": "walking_man",
+       "src": "../meshy/soldier_walking.glb",
+       "from": 0.8,
+       "to": 25.6,
+       "loops": 6,
+       "speed": 0.6
+      }
+     ],
+     "pos": [
+      0.0,
+      6.3,
+      0.05
+     ],
+     "yaw": 0,
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         26
+        ],
+        [
+         40,
+         26
+        ],
+        [
+         46,
+         -4
+        ],
+        [
+         52,
+         0
+        ]
+       ]
+      },
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "z",
+       "keys": [
+        [
+         46,
+         0
+        ],
+        [
+         53,
+         30
+        ],
+        [
+         112,
+         30
+        ],
+        [
+         119,
+         -30
+        ],
+        [
+         200,
+         -30
+        ]
+       ]
+      }
+     ],
+     "path": [
+      [
+       58,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       200,
+       [
+        0.0,
+        -4.69,
+        0.0
+       ]
+      ]
+     ],
+     "path_linear": true
+    },
+    {
+     "clips": [
+      {
+       "clip": "retarget_clip",
+       "src": "office_vomiting.glb",
+       "from": 0,
+       "to": 2,
+       "speed": 0.035
+      },
+      {
+       "clip": "walking_man",
+       "src": "../meshy/soldier_walking.glb",
+       "from": 0.8,
+       "to": 25.6,
+       "loops": 6,
+       "speed": 0.6
+      }
+     ],
+     "pos": [
+      0.7,
+      6.3,
+      0.05
+     ],
+     "yaw": 0,
+     "pose_add": [
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "x",
+       "keys": [
+        [
+         1,
+         26
+        ],
+        [
+         40,
+         26
+        ],
+        [
+         46,
+         -4
+        ],
+        [
+         52,
+         0
+        ]
+       ]
+      },
+      {
+       "bones": [
+        "Head"
+       ],
+       "axis": "z",
+       "keys": [
+        [
+         46,
+         0
+        ],
+        [
+         53,
+         30
+        ],
+        [
+         112,
+         30
+        ],
+        [
+         119,
+         -30
+        ],
+        [
+         200,
+         -30
+        ]
+       ]
+      }
+     ],
+     "path": [
+      [
+       58,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       200,
+       [
+        0.0,
+        -4.69,
+        0.0
+       ]
+      ]
+     ],
+     "path_linear": true
+    }
+   ],
+   "cam": {
+    "pos": [
+     0.1,
+     -1.6,
+     1.6
+    ],
+    "target": [
+     0.0,
+     5.5,
+     1.3
+    ],
+    "lens": [
+     [
+      0,
+      40
+     ],
+     [
+      6.6,
+      32
+     ]
+    ],
+    "target_end": [
+     0.0,
+     2.2,
+     1.3
+    ],
+    "shake": 0.006,
+    "rshake": 0.012,
+    "seed": 123
+   },
+   "audio": {
+    "bed": "bed_trench_dusk",
+    "bed_db": -14,
+    "cues": [
+     [
+      "breath_still",
+      4,
+      -8
+     ],
+     [
+      "boot_step",
+      72,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      73,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      93,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      94,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      113,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      114,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      134,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      135,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      155,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      156,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      176,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      177,
+      -7,
+      "peak",
+      0.06
+     ],
+     [
+      "boot_step",
+      196,
+      -1,
+      "peak"
+     ],
+     [
+      "boot_step",
+      197,
+      -7,
+      "peak",
+      0.06
+     ]
+    ]
+   },
+   "film": {
+    "date": "NOV 1919",
+    "music": "trench_dread",
+    "violence": 0.15
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  },
+  "ab_prion": {
+   "char": "soldier",
+   "glb": "soldier_lib0.glb",
+   "label": "TREMORS",
+   "for": [
+    "ab_pri_fold_1",
+    "ab_pri_fold_2"
+   ],
+   "set": "trench",
+   "set_opts": {
+    "time": "day",
+    "shells": 1,
+    "mist": {
+     "h": 0.6,
+     "d": 0.025
+    }
+   },
+   "frames": 176,
+   "clips": [
+    {
+     "clip": "retarget_clip",
+     "src": "office_vomiting.glb",
+     "from": 0,
+     "to": 17,
+     "speed": 0.17
+    },
+    {
+     "clip": "Stumble_Walk",
+     "src": "gown_lib0.glb",
+     "from": 0,
+     "to": 61,
+     "speed": 0.8
+    }
+   ],
+   "pos": [
+    0.0,
+    1.4,
+    0.05
+   ],
+   "yaw": 0,
+   "inplace": 0.6,
+   "jerks": {
+    "frames": [
+     28,
+     47,
+     63,
+     80,
+     95,
+     118,
+     140
+    ],
+    "bones": {
+     "Head": 14,
+     "RightArm": 20,
+     "LeftArm": 20,
+     "Spine02": 8
+    },
+    "seed": 9
+   },
+   "tremor": {
+    "bones": {
+     "RightHand": 10,
+     "RightForeArm": 6,
+     "LeftHand": 8,
+     "Head": 2
+    },
+    "hz": 7.0
+   },
+   "reach": [
+    {
+     "keys": [
+      [
+       1,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.12,
+         -0.3,
+         0.2
+        ]
+       },
+       1.0
+      ],
+      [
+       18,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.12,
+         -0.3,
+         0.2
+        ]
+       },
+       1.0
+      ],
+      [
+       40,
+       {
+        "mouth": 1,
+        "off": [
+         0.0,
+         0.16,
+         -0.12
+        ]
+       },
+       1.0
+      ],
+      [
+       74,
+       {
+        "mouth": 1,
+        "off": [
+         0.03,
+         0.17,
+         -0.14
+        ]
+       },
+       1.0
+      ],
+      [
+       86,
+       {
+        "mouth": 1,
+        "off": [
+         0.08,
+         0.2,
+         -0.2
+        ]
+       },
+       1.0
+      ],
+      [
+       96,
+       {
+        "bone": "Spine02",
+        "off": [
+         -0.15,
+         -0.3,
+         0.1
+        ]
+       },
+       0.0
+      ]
+     ],
+     "jitter": 0.03
+    }
+   ],
+   "props": {
+    "held": [
+     {
+      "kind": "mug",
+      "bone": "RightHand",
+      "from": 1,
+      "to": 86,
+      "off": [
+       0.0,
+       0.08,
+       0.03
+      ],
+      "tilt": [
+       [
+        40,
+        0
+       ],
+       [
+        60,
+        20
+       ],
+       [
+        86,
+        35
+       ]
+      ],
+      "after": "drop",
+      "splash_n": 20
+     }
+    ],
+    "floor": 0.05
+   },
+   "fx": {
+    "floor_z": 0.05
+   },
+   "cam": {
+    "pos": [
+     0.45,
+     -1.15,
+     1.55
+    ],
+    "target": [
+     0.0,
+     1.2,
+     1.3
+    ],
+    "lens": [
+     [
+      0,
+      34
+     ],
+     [
+      6,
+      30
+     ]
+    ],
+    "follow": 0.4,
+    "shake": 0.009,
+    "flinch": 0.04,
+    "seed": 125
+   },
+   "audio": {
+    "bed": "bed_trench",
+    "bed_db": -13,
+    "cues": [
+     [
+      "whimper_m",
+      30,
+      -8
+     ],
+     [
+      "breath_m_nervous",
+      60,
+      -6
+     ],
+     [
+      "steps_mud_stumble",
+      100,
+      -2
+     ],
+     [
+      "groan_m",
+      150,
+      -6
+     ]
+    ]
+   },
+   "film": {
+    "date": "DEC 1919",
+    "music": "trench_dread",
+    "violence": 0.4
+   },
+   "light_scale": 0.85,
+   "ambient_scale": 0.7
+  }
+ },
+ "lowpoly": {
+  "ratio": 0.38,
+  "tex": 128,
+  "levels": 16
+ },
+ "particle_emit": 0.0,
+ "dust_emit": 0.35,
+ "tex_sub": {
+  "earth_wall.png": "earth_wall2.png",
+  "earth_snow.png": "earth_snow2.png",
+  "sand_wall.png": "sand_wall2.png",
+  "fungus_timber.png": "mould.png"
+ }
+}

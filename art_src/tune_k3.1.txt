@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cure_points_k override: 3.1
+bacteria_stealth   W 3/5  Rx-loss 2  Burn 0 | day  714  disc  366  rx 81.4%  reach 155.8  DNA  360  survivors 2215148654
+bacteria_resonance W 0/5  Rx-loss 5  Burn 0 | day  589  disc  140  rx 100.0%  reach 156.0  DNA  339  survivors 6787261386
+virus_chaos        W 5/5  Rx-loss 0  Burn 0 | day  595  disc  242  rx  2.0%  reach 156.0  DNA  625  survivors 0
+virus_controlled   W 5/5  Rx-loss 0  Burn 0 | day  726  disc  250  rx 29.8%  reach 156.0  DNA  438  survivors 0
+fungus_dormant     W 1/5  Rx-loss 4  Burn 0 | day  467  disc  247  rx 92.5%  reach 155.8  DNA  286  survivors 5434903306
+fungus_fortress    W 5/5  Rx-loss 0  Burn 0 | day  590  disc   54  rx 57.9%  reach 156.0  DNA  477  survivors 0
+parasite_puppet    W 3/5  Rx-loss 2  Burn 0 | day  849  disc  390  rx 80.7%  reach 155.4  DNA  374  survivors 1184883416
+prion_slowburn     W 5/5  Rx-loss 0  Burn 0 | day  930  disc  333  rx 34.4%  reach 156.0  DNA  471  survivors 0
+TOTAL standard: 27/40 wins (68%) in 252.3s
+DNA per campaign by source: { "bubble_surge": 127, "bubble_bloom": 119, "milestone": 33, "passive": 61, "bubble_disruptor": 18 }

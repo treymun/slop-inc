@@ -1,15 +1,18 @@
 extends Control
 
-## Handcrafted Campaign Configuration screen for Clade Zero.
+## Handcrafted Campaign Configuration screen for Slop Inc.
 ## Features machined dark-field backdrop, framed 3D specimen viewports with instant visual trait bars,
 ## threat-graded Difficulty selector, emoji-free Genetic Modifiers with live preview bar, and Strain Designation.
 
 var sim_data: SimData
 var selected_archetype: String = "bacteria"
 var selected_difficulty: String = "standard"
+var selected_era: String = "modern"
 var selected_modifiers: Dictionary = {"catalyst": "", "vector": "", "adaptation": ""}
 
 var _arch_cards: Dictionary = {}
+var _era_tiles: Dictionary = {}
+var _backdrop: ColorRect = null
 var _diff_buttons: Dictionary = {}
 var _diff_desc: Label
 var _diff_stats: Label
@@ -18,6 +21,14 @@ var _mod_preview_title: Label
 var _mod_preview_desc: Label
 var _name_edit: LineEdit
 var _seed_edit: LineEdit
+var _feat_stage: _SpecimenStage
+var _feat_name: Label
+var _feat_mech: Label
+var _feat_desc: Label
+var _feat_bars: Array = []
+var _feat_ab_rule: ColorRect
+var _feat_ab_title: Label
+var _feat_ab_desc: Label
 
 const RANDOM_NAMES: Array[String] = [
 	"Helix-7", "Strata-Nine", "Noctis Clade", "Aether-04", "Vespera", "Cinder Vector",
@@ -27,26 +38,68 @@ const RANDOM_NAMES: Array[String] = [
 
 func _ready() -> void:
 	sim_data = SimData.get_shared()
-	theme = ThemeFactory.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var last_era: String = str(GameState.career.get("last_era", sim_data.default_era_id()))
+	if not (sim_data.balance.get("eras", {}) as Dictionary).has(last_era):
+		last_era = sim_data.default_era_id()
+	selected_era = last_era
+	_rebuild(false)
+
+
+## Build the screen in the selected era's skin. Picking another era rebuilds it in that era's look
+## (fonts, colours, shapes), keeping every choice made so far.
+func _rebuild(animate: bool) -> void:
+	var keep_name: String = _name_edit.text if _name_edit != null else ""
+	var keep_seed: String = _seed_edit.text if _seed_edit != null else ""
+	sim_data.apply_era(selected_era)
+	AudioManager.set_gramophone(str(sim_data.era.get("music", "")) == "gramophone")
+	for ch in get_children():
+		remove_child(ch)
+		ch.queue_free()
+	_arch_cards.clear()
+	_era_tiles.clear()
+	_diff_buttons.clear()
+	_mod_buttons.clear()
+	_diff_desc = null
+	theme = ThemeFactory.get_theme()
 	_build_ui()
-	_select_archetype("bacteria")
-	_select_difficulty("standard")
+	if keep_name != "":
+		_name_edit.text = keep_name
+	if keep_seed != "":
+		_seed_edit.text = keep_seed
+	_select_archetype(selected_archetype)
+	_select_era(selected_era)
+	_select_difficulty(selected_difficulty)
+	var mods: Dictionary = selected_modifiers.duplicate()
+	selected_modifiers = {"catalyst": "", "vector": "", "adaptation": ""}
+	for slot in mods.keys():
+		if str(mods[slot]) != "":
+			_toggle_modifier(slot, str(mods[slot]))
+	if animate and not bool(GameState.settings.get("reduced_motion", false)):
+		modulate = Color(1, 1, 1, 0.0)
+		create_tween().tween_property(self, "modulate", Color.WHITE, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _build_ui() -> void:
-	add_child(ThemeFactory.make_backdrop(Color(0.45, 0.06, 0.09, 0.12)))
+	_backdrop = ThemeFactory.make_backdrop(Color(0.45, 0.06, 0.09, 0.12))
+	add_child(_backdrop)
 
+	# The page scrolls when it can't fit (large Interface Size); at 100% it fills the window exactly
+	var page := ScrollContainer.new()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	add_child(page)
 	var m := MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.add_theme_constant_override("margin_left", 40)
 	m.add_theme_constant_override("margin_right", 40)
-	m.add_theme_constant_override("margin_top", 26)
-	m.add_theme_constant_override("margin_bottom", 26)
-	add_child(m)
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_theme_constant_override("margin_bottom", 14)
+	page.add_child(m)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 16)
+	root.add_theme_constant_override("separation", 10)
 	m.add_child(root)
 
 	# --- HEADER ---
@@ -60,7 +113,7 @@ func _build_ui() -> void:
 	t.add_theme_font_size_override("font_size", 32)
 	tv.add_child(t)
 	var sub := Label.new()
-	sub.text = "Select pathogen archetype, difficulty protocol, optional genetic modifiers, and strain designation."
+	sub.text = "Pick an era and a pathogen, set the difficulty, and name your strain."
 	sub.add_theme_font_size_override("font_size", 13)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	tv.add_child(sub)
@@ -73,158 +126,62 @@ func _build_ui() -> void:
 	ThemeFactory.style_ghost_button(btn_back, 13)
 	btn_back.pressed.connect(func():
 		AudioManager.play_sfx("ui_close")
-		get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
+		GameState.goto_scene("res://src/scenes/MainMenu.tscn")
 	)
 	hdr.add_child(btn_back)
+	# The way forward sits in the header so it is always on screen, whatever the window height
+	var hgap := Control.new()
+	hgap.custom_minimum_size = Vector2(10, 0)
+	hdr.add_child(hgap)
+	var btn_launch := Button.new()
+	btn_launch.text = "SELECT STARTING COUNTRY  →"
+	btn_launch.custom_minimum_size = Vector2(330, 46)
+	btn_launch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ThemeFactory.style_accent_button(btn_launch, ThemeFactory.COL_CRIMSON, 17)
+	btn_launch.pressed.connect(_on_proceed_pressed)
+	hdr.add_child(btn_launch)
 	root.add_child(hdr)
 
-	# --- 1. ARCHETYPE CARDS ROW ---
-	var arch_row := HBoxContainer.new()
-	arch_row.add_theme_constant_override("separation", 16)
-	root.add_child(arch_row)
+	# --- 0. ERA STRIP: three big years on one line; the chosen one is lit and underlined in its colour ---
+	var era_row := HBoxContainer.new()
+	era_row.add_theme_constant_override("separation", 0)
+	root.add_child(era_row)
+	for eid_v in sim_data.era_order():
+		var eid: String = str(eid_v)
+		era_row.add_child(_build_era_tile(eid))
 
-	var ratings := {
-		"bacteria": [["SPREAD", 0.68], ["MUTATION", 0.32], ["RESILIENCE", 0.78]],
-		"virus":    [["SPREAD", 0.85], ["MUTATION", 0.96], ["RESILIENCE", 0.48]],
-		"fungus":   [["SPREAD", 0.36], ["MUTATION", 0.45], ["RESILIENCE", 0.92]],
-	}
+	# --- 1. BODY: pathogen list | the chosen pathogen, large | settings ---
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 30)
+	root.add_child(body)
 
+	# Left: the five pathogens as a list
+	var list_v := VBoxContainer.new()
+	list_v.custom_minimum_size = Vector2(262, 0)
+	list_v.add_theme_constant_override("separation", 4)
+	body.add_child(list_v)
+	list_v.add_child(ThemeFactory.make_section_header("PATHOGEN", ThemeFactory.COL_CRIMSON))
+	var lgap := Control.new()
+	lgap.custom_minimum_size = Vector2(0, 4)
+	list_v.add_child(lgap)
 	for arch in sim_data.archetypes:
-		var aid: String = str(arch["id"])
-		var acc := Color(str(arch["accent_color"]))
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list_v.add_child(_build_arch_row(arch))
 
-		var outer_v := VBoxContainer.new()
-		outer_v.add_theme_constant_override("separation", 0)
-		card.add_child(outer_v)
+	# Middle: the chosen pathogen
+	body.add_child(_build_feature())
 
-		# Top machined accent stripe (lights up cleanly on selected archetype!)
-		var top_bar := ColorRect.new()
-		top_bar.custom_minimum_size = Vector2(0, 3)
-		top_bar.color = Color(0.20, 0.23, 0.27, 0.60)
-		outer_v.add_child(top_bar)
+	# Right: difficulty, name, genes
+	var rv := VBoxContainer.new()
+	rv.custom_minimum_size = Vector2(500, 0)
+	rv.add_theme_constant_override("separation", 10)
+	body.add_child(rv)
 
-		var cm := MarginContainer.new()
-		cm.add_theme_constant_override("margin_left", 16)
-		cm.add_theme_constant_override("margin_right", 16)
-		cm.add_theme_constant_override("margin_top", 14)
-		cm.add_theme_constant_override("margin_bottom", 14)
-		outer_v.add_child(cm)
-
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 10)
-		cm.add_child(cv)
-
-		# Top: Framed 3D Specimen Viewport + Name/Bars
-		var top_h := HBoxContainer.new()
-		top_h.add_theme_constant_override("separation", 14)
-		var art_frame := PanelContainer.new()
-		art_frame.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(4, 4))
-		var art_path: String = str(arch["specimen_art"])
-		if ResourceLoader.exists(art_path):
-			var tr := TextureRect.new()
-			tr.texture = load(art_path)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.custom_minimum_size = Vector2(98, 98)
-			art_frame.add_child(tr)
-		top_h.add_child(art_frame)
-
-		var nt := VBoxContainer.new()
-		nt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nt.add_theme_constant_override("separation", 4)
-		var nm := Label.new()
-		nm.text = str(arch["name"]).to_upper()
-		nm.add_theme_font_override("font", ThemeFactory.font_display_bold())
-		nm.add_theme_font_size_override("font_size", 24)
-		nm.add_theme_color_override("font_color", acc)
-		nt.add_child(nm)
-
-		var cn := Label.new()
-		cn.text = str(arch["mechanic_title"]).to_upper()
-		cn.add_theme_font_override("font", ThemeFactory.font_mono())
-		cn.add_theme_font_size_override("font_size", 10)
-		cn.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		nt.add_child(cn)
-
-		# 3 Visual Mini Stat Bars for instant archetype differentiation
-		var r_list: Array = ratings.get(aid, [])
-		for r_item in r_list:
-			var rh := HBoxContainer.new()
-			rh.add_theme_constant_override("separation", 8)
-			var rl := Label.new()
-			rl.text = str(r_item[0])
-			rl.custom_minimum_size = Vector2(72, 0)
-			rl.add_theme_font_override("font", ThemeFactory.font_mono())
-			rl.add_theme_font_size_override("font_size", 10)
-			rl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-			rh.add_child(rl)
-			var mb := _MiniTraitBar.new()
-			mb.val = float(r_item[1])
-			mb.bar_col = acc
-			mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			mb.custom_minimum_size = Vector2(0, 8)
-			mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			rh.add_child(mb)
-			nt.add_child(rh)
-
-		top_h.add_child(nt)
-		cv.add_child(top_h)
-
-		var desc := Label.new()
-		desc.text = str(arch["description"])
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.custom_minimum_size = Vector2(0, 56)
-		desc.add_theme_font_size_override("font_size", 12)
-		desc.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		cv.add_child(desc)
-
-		# Active Ability recessed well
-		var ab_well := PanelContainer.new()
-		ab_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(10, 7))
-		var ab_l := Label.new()
-		ab_l.text = "ACTIVE: %s — %s" % [str(arch["active_ability_name"]), str(arch["active_ability_desc"])]
-		ab_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ab_l.add_theme_font_size_override("font_size", 11)
-		ab_l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-		ab_well.add_child(ab_l)
-		cv.add_child(ab_well)
-
-		var sel_btn := Button.new()
-		sel_btn.text = "SELECT " + str(arch["name"]).to_upper()
-		sel_btn.custom_minimum_size = Vector2(0, 36)
-		sel_btn.pressed.connect(func():
-			AudioManager.play_sfx("ui_click")
-			_select_archetype(aid)
-		)
-		cv.add_child(sel_btn)
-
-		_arch_cards[aid] = {"card": card, "top_bar": top_bar, "btn": sel_btn, "acc": acc}
-		arch_row.add_child(card)
-
-	# --- 2. MIDDLE ROW: DIFFICULTY & STRAIN (LEFT) | GENETIC MODIFIERS (RIGHT) ---
-	var mid_h := HBoxContainer.new()
-	mid_h.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mid_h.add_theme_constant_override("separation", 16)
-	root.add_child(mid_h)
-
-	# Left: Difficulty & Designation
-	var left_p := PanelContainer.new()
-	left_p.custom_minimum_size = Vector2(510, 0)
-	left_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 18, 16))
-	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 12)
-	left_p.add_child(lv)
-	mid_h.add_child(left_p)
-
-	lv.add_child(ThemeFactory.make_section_header("DIFFICULTY PROTOCOL", ThemeFactory.COL_CRIMSON))
-
+	rv.add_child(ThemeFactory.make_section_header("DIFFICULTY", ThemeFactory.COL_CRIMSON))
 	var diff_row := HBoxContainer.new()
-	diff_row.add_theme_constant_override("separation", 6)
 	var diff_cols := {
-		"casual": ThemeFactory.COL_EMERALD,
-		"standard": ThemeFactory.COL_CYAN,
+		"casual": Color(0.62, 0.60, 0.56),
+		"standard": ThemeFactory.COL_BONE,
 		"tactical": ThemeFactory.COL_AMBER,
 		"apex": ThemeFactory.COL_CRIMSON,
 	}
@@ -233,106 +190,88 @@ func _build_ui() -> void:
 		var b := Button.new()
 		b.text = str(dinfo.get("name", did)).to_upper()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 36)
+		b.custom_minimum_size = Vector2(0, 34)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
 			_select_difficulty(did)
 		)
 		_diff_buttons[did] = {"btn": b, "col": diff_cols[did]}
 		diff_row.add_child(b)
-	lv.add_child(diff_row)
-
-	var diff_well := PanelContainer.new()
-	diff_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(12, 10))
-	var dwv := VBoxContainer.new()
-	dwv.add_theme_constant_override("separation", 6)
+	rv.add_child(diff_row)
 	_diff_desc = Label.new()
 	_diff_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_diff_desc.add_theme_font_size_override("font_size", 12)
-	_diff_desc.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-	dwv.add_child(_diff_desc)
+	_diff_desc.custom_minimum_size = Vector2(0, 34)
+	_diff_desc.add_theme_font_size_override("font_size", 13)
+	_diff_desc.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 0.86))
+	rv.add_child(_diff_desc)
 	_diff_stats = Label.new()
 	_diff_stats.add_theme_font_override("font", ThemeFactory.font_mono())
 	_diff_stats.add_theme_font_size_override("font_size", 11)
-	_diff_stats.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
-	dwv.add_child(_diff_stats)
-	diff_well.add_child(dwv)
-	lv.add_child(diff_well)
+	_diff_stats.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	rv.add_child(_diff_stats)
 
-	lv.add_child(ThemeFactory.make_section_header("STRAIN DESIGNATION", ThemeFactory.COL_TEXT_MUTED))
-
+	var gap1 := Control.new()
+	gap1.custom_minimum_size = Vector2(0, 6)
+	rv.add_child(gap1)
+	rv.add_child(ThemeFactory.make_section_header("NAME YOUR PLAGUE", ThemeFactory.COL_TEXT_MUTED))
 	var name_h := HBoxContainer.new()
 	name_h.add_theme_constant_override("separation", 8)
 	_name_edit = LineEdit.new()
 	_name_edit.text = RANDOM_NAMES[randi() % RANDOM_NAMES.size()]
-	_name_edit.placeholder_text = "Enter outbreak name..."
+	_name_edit.placeholder_text = "Give it a name"
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_edit.add_theme_font_override("font", ThemeFactory.font_display())
+	_name_edit.add_theme_font_size_override("font_size", 17)
 	name_h.add_child(_name_edit)
-
 	var rnd_btn := Button.new()
 	rnd_btn.text = "RANDOM"
-	rnd_btn.custom_minimum_size = Vector2(96, 34)
-	ThemeFactory.style_ghost_button(rnd_btn, 12)
+	rnd_btn.custom_minimum_size = Vector2(90, 34)
+	ThemeFactory.style_ghost_button(rnd_btn, 11)
 	rnd_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click")
 		_name_edit.text = RANDOM_NAMES[randi() % RANDOM_NAMES.size()]
 	)
 	name_h.add_child(rnd_btn)
-	lv.add_child(name_h)
-
-	var seed_h := HBoxContainer.new()
-	seed_h.add_theme_constant_override("separation", 10)
 	var slbl := Label.new()
-	slbl.text = "CAMPAIGN SEED"
+	slbl.text = "SEED"
 	slbl.add_theme_font_override("font", ThemeFactory.font_mono())
 	slbl.add_theme_font_size_override("font_size", 11)
 	slbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	seed_h.add_child(slbl)
+	slbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_h.add_child(slbl)
 	_seed_edit = LineEdit.new()
 	_seed_edit.text = str(randi_range(100000, 999999))
-	_seed_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seed_edit.custom_minimum_size = Vector2(88, 0)
+	_seed_edit.tooltip_text = "The same seed, settings and choices replay the same outbreak."
 	_seed_edit.add_theme_font_override("font", ThemeFactory.font_mono())
-	seed_h.add_child(_seed_edit)
-	lv.add_child(seed_h)
+	name_h.add_child(_seed_edit)
+	rv.add_child(name_h)
 
-	# Right: Genetic Modifiers (Zero Emojis + Live Hover/Selection Effect Preview!)
-	var right_p := PanelContainer.new()
-	right_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 18, 16))
-	var rv := VBoxContainer.new()
-	rv.add_theme_constant_override("separation", 10)
-	right_p.add_child(rv)
-	mid_h.add_child(right_p)
-
-	rv.add_child(ThemeFactory.make_section_header("GENETIC MODIFIERS (UP TO 1 PER SLOT)", ThemeFactory.COL_EMERALD))
-
-	var mod_scroll := ScrollContainer.new()
-	mod_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var mod_v := VBoxContainer.new()
-	mod_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mod_v.add_theme_constant_override("separation", 10)
-	mod_scroll.add_child(mod_v)
-	rv.add_child(mod_scroll)
-
-	var slot_cols := {"catalyst": ThemeFactory.COL_AMBER, "vector": ThemeFactory.COL_CRIMSON_HOT, "adaptation": ThemeFactory.COL_CYAN}
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0, 6)
+	rv.add_child(gap2)
+	rv.add_child(ThemeFactory.make_section_header("GENES  ·  OPTIONAL, ONE PER ROW", ThemeFactory.COL_EMERALD))
+	var slot_cols := {"catalyst": ThemeFactory.COL_AMBER, "vector": ThemeFactory.COL_CRIMSON_HOT, "adaptation": ThemeFactory.COL_BONE}
 	for slot in ["catalyst", "vector", "adaptation"]:
 		var sh := Label.new()
-		sh.text = slot.to_upper() + " SLOT"
+		sh.text = slot.to_upper()
 		sh.add_theme_font_override("font", ThemeFactory.font_mono())
 		sh.add_theme_font_size_override("font_size", 10)
-		sh.add_theme_color_override("font_color", slot_cols[slot])
-		mod_v.add_child(sh)
-
+		sh.add_theme_color_override("font_color", Color(slot_cols[slot], 0.85))
+		rv.add_child(sh)
 		var row := HFlowContainer.new()
-		row.add_theme_constant_override("h_separation", 8)
+		row.add_theme_constant_override("h_separation", 6)
 		row.add_theme_constant_override("v_separation", 6)
 		for mod in sim_data.modifiers_by_slot[slot]:
 			var mid: String = str(mod["id"])
 			var unlocked: bool = GameState.is_modifier_unlocked(mid)
 			var btn := Button.new()
-			btn.text = str(mod["name"]) if unlocked else (str(mod["name"]) + "  [LOCKED]")
+			btn.text = str(mod["name"]) if unlocked else (str(mod["name"]) + "  ·  locked")
+			if not unlocked:
+				btn.tooltip_text = "Play more campaigns to unlock this gene."
 			btn.disabled = not unlocked
-			ThemeFactory.style_ghost_button(btn, 12)
+			ThemeFactory.style_choice(btn, false, slot_cols[slot], 11)
+			btn.custom_minimum_size = Vector2(0, 32)
 			var m_ref: Dictionary = mod
 			btn.mouse_entered.connect(func(): _show_modifier_preview(m_ref, unlocked))
 			btn.pressed.connect(func():
@@ -342,67 +281,372 @@ func _build_ui() -> void:
 			)
 			_mod_buttons[mid] = {"btn": btn, "slot": slot, "col": slot_cols[slot]}
 			row.add_child(btn)
-		mod_v.add_child(row)
-
-	# Live Modifier Inspection Footer
-	var mp_well := PanelContainer.new()
-	mp_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(12, 8))
+		rv.add_child(row)
+	# What the gene under the pointer does
+	var mp_h := HBoxContainer.new()
+	mp_h.add_theme_constant_override("separation", 12)
+	var mp_rule := ColorRect.new()
+	mp_rule.color = Color(ThemeFactory.COL_EMERALD, 0.7)
+	mp_rule.custom_minimum_size = Vector2(2, 0)
+	mp_h.add_child(mp_rule)
 	var mpv := VBoxContainer.new()
+	mpv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mpv.add_theme_constant_override("separation", 2)
 	_mod_preview_title = Label.new()
-	_mod_preview_title.text = "HOVER OR SELECT A MODIFIER"
-	_mod_preview_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	_mod_preview_title.add_theme_font_size_override("font_size", 14)
+	_mod_preview_title.text = "PICK A GENE"
+	_mod_preview_title.add_theme_font_override("font", ThemeFactory.font_caps())
+	_mod_preview_title.add_theme_font_size_override("font_size", 12)
 	_mod_preview_title.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
 	mpv.add_child(_mod_preview_title)
 	_mod_preview_desc = Label.new()
-	_mod_preview_desc.text = "Equip up to three optional genetic modifiers to tailor Mutagen economy, transit vectors, or environmental resilience."
+	_mod_preview_desc.text = "Genes give your plague a head start. Hover one to see what it does. Play more campaigns to unlock the rest."
 	_mod_preview_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_mod_preview_desc.add_theme_font_size_override("font_size", 12)
 	_mod_preview_desc.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	mpv.add_child(_mod_preview_desc)
-	mp_well.add_child(mpv)
-	rv.add_child(mp_well)
+	mp_h.add_child(mpv)
+	var gap3 := Control.new()
+	gap3.custom_minimum_size = Vector2(0, 2)
+	rv.add_child(gap3)
+	rv.add_child(mp_h)
 
-	# --- 3. BOTTOM CTA BAR ---
-	var bot_h := HBoxContainer.new()
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bot_h.add_child(sp)
 
-	var btn_launch := Button.new()
-	btn_launch.text = "SELECT STARTING COUNTRY  →"
-	btn_launch.custom_minimum_size = Vector2(340, 48)
-	ThemeFactory.style_accent_button(btn_launch, ThemeFactory.COL_CRIMSON, 18)
-	btn_launch.pressed.connect(_on_proceed_pressed)
-	bot_h.add_child(btn_launch)
-	root.add_child(bot_h)
+## The middle of the page: the chosen pathogen, large, on a glow of its own colour.
+func _build_feature() -> Control:
+	var fv := VBoxContainer.new()
+	fv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fv.add_theme_constant_override("separation", 14)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 26)
+	fv.add_child(top)
+	_feat_stage = _SpecimenStage.new()
+	_feat_stage.custom_minimum_size = Vector2(330, 330)
+	top.add_child(_feat_stage)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_theme_constant_override("separation", 6)
+	top.add_child(tv)
+	_feat_mech = Label.new()
+	_feat_mech.add_theme_font_override("font", ThemeFactory.font_caps())
+	_feat_mech.add_theme_font_size_override("font_size", 12)
+	tv.add_child(_feat_mech)
+	_feat_name = Label.new()
+	_feat_name.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	_feat_name.add_theme_font_size_override("font_size", 52)
+	tv.add_child(_feat_name)
+	_feat_desc = Label.new()
+	_feat_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feat_desc.add_theme_font_size_override("font_size", 15)
+	_feat_desc.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 0.82))
+	tv.add_child(_feat_desc)
+	var bars := GridContainer.new()
+	bars.columns = 2
+	bars.add_theme_constant_override("h_separation", 14)
+	bars.add_theme_constant_override("v_separation", 8)
+	var bgap := Control.new()
+	bgap.custom_minimum_size = Vector2(0, 6)
+	tv.add_child(bgap)
+	tv.add_child(bars)
+	_feat_bars.clear()
+	for k in ["SPREAD", "MUTATION", "TOUGHNESS"]:
+		var l := Label.new()
+		l.text = k
+		l.custom_minimum_size = Vector2(92, 0)
+		l.add_theme_font_override("font", ThemeFactory.font_caps())
+		l.add_theme_font_size_override("font_size", 11)
+		l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		bars.add_child(l)
+		var mb := _MiniTraitBar.new()
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mb.custom_minimum_size = Vector2(0, 12)
+		mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bars.add_child(mb)
+		_feat_bars.append(mb)
+
+	# The special ability as a pull quote, halfway down the space left over
+	var mid_fill := Control.new()
+	mid_fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid_fill.size_flags_stretch_ratio = 0.6
+	fv.add_child(mid_fill)
+	var ab := HBoxContainer.new()
+	ab.add_theme_constant_override("separation", 14)
+	_feat_ab_rule = ColorRect.new()
+	_feat_ab_rule.custom_minimum_size = Vector2(3, 0)
+	ab.add_child(_feat_ab_rule)
+	var abv := VBoxContainer.new()
+	abv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	abv.add_theme_constant_override("separation", 3)
+	_feat_ab_title = Label.new()
+	_feat_ab_title.add_theme_font_override("font", ThemeFactory.font_caps())
+	_feat_ab_title.add_theme_font_size_override("font_size", 12)
+	abv.add_child(_feat_ab_title)
+	_feat_ab_desc = Label.new()
+	_feat_ab_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feat_ab_desc.add_theme_font_override("font", ThemeFactory.font_display())
+	_feat_ab_desc.add_theme_font_size_override("font_size", 18)
+	abv.add_child(_feat_ab_desc)
+	ab.add_child(abv)
+	fv.add_child(ab)
+
+	# A three-line primer for first-time players at the foot of the page
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fv.add_child(fill)
+	fv.add_child(ThemeFactory.make_section_header("HOW TO WIN", ThemeFactory.COL_TEXT_MUTED))
+	var steps := HBoxContainer.new()
+	steps.add_theme_constant_override("separation", 22)
+	for st in [
+		["1", "Spread quietly.", "Evolve Transmission first. Symptoms get your plague noticed."],
+		["2", "Reach every country.", "Islands and rich nations close up fast once the world is alarmed."],
+		["3", "Kill everyone before the Cure.", "Lethality wins, but mass deaths alarm the world."],
+	]:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 2)
+		var num := Label.new()
+		num.text = st[0]
+		num.add_theme_font_override("font", ThemeFactory.font_display_bold())
+		num.add_theme_font_size_override("font_size", 26)
+		num.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+		col.add_child(num)
+		var hd := Label.new()
+		hd.text = st[1]
+		hd.add_theme_font_override("font", ThemeFactory.font_body_semi())
+		hd.add_theme_font_size_override("font_size", 13)
+		col.add_child(hd)
+		var tx := Label.new()
+		tx.text = st[2]
+		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tx.add_theme_font_size_override("font_size", 12)
+		tx.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		col.add_child(tx)
+		steps.add_child(col)
+	fv.add_child(steps)
+	return fv
+
+
+## One pathogen in the list: thumbnail, name, what it does. The chosen one is marked with a bar of its colour.
+func _build_arch_row(arch: Dictionary) -> Control:
+	var aid: String = str(arch["id"])
+	var acc := Color(str(arch["accent_color"]))
+	var row := PanelContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	row.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and selected_archetype != aid:
+			AudioManager.play_sfx("ui_click")
+			_select_archetype(aid)
+	)
+	row.mouse_entered.connect(func():
+		if selected_archetype != aid:
+			row.add_theme_stylebox_override("panel", _row_style(acc, false, true)))
+	row.mouse_exited.connect(func():
+		row.add_theme_stylebox_override("panel", _row_style(acc, selected_archetype == aid, false)))
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 12)
+	row.add_child(h)
+	var art_path: String = str(arch["specimen_art"])
+	var tr := TextureRect.new()
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.custom_minimum_size = Vector2(52, 52)
+	if ResourceLoader.exists(art_path):
+		tr.texture = load(art_path)
+	h.add_child(tr)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.add_theme_constant_override("separation", 1)
+	h.add_child(v)
+	var nm := Label.new()
+	nm.text = str(arch["name"]).to_upper()
+	nm.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	nm.add_theme_font_size_override("font_size", 19)
+	v.add_child(nm)
+	var cn := Label.new()
+	cn.text = str(arch["mechanic_title"])
+	cn.add_theme_font_size_override("font_size", 12)
+	cn.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	v.add_child(cn)
+	_arch_cards[aid] = {"card": row, "acc": acc, "name": nm, "art": tr}
+	return row
+
+
+func _row_style(acc: Color, on: bool, hover: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.content_margin_left = 14
+	sb.content_margin_right = 10
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	sb.bg_color = Color(acc.r, acc.g, acc.b, 0.04) if on else (Color(1, 1, 1, 0.03) if hover else Color(0, 0, 0, 0))
+	sb.border_color = acc
+	sb.border_width_left = 3 if on else 0
+	if ThemeFactory.skin == "modern":
+		sb.corner_radius_top_right = 12
+		sb.corner_radius_bottom_right = 12
+		sb.corner_detail = 6
+	elif ThemeFactory.skin == "e2019":
+		sb.skew = Vector2(0.08, 0) if on else Vector2.ZERO
+	return sb
+
+
+func _era_col(eid: String) -> Color:
+	return EraStyle.accent_of(eid)
+
+
+func _build_era_tile(eid: String) -> Control:
+	var e: Dictionary = sim_data.get_era(eid)
+	var acc: Color = _era_col(eid)
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.clip_contents = true
+	tile.mouse_filter = Control.MOUSE_FILTER_STOP
+	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tile.tooltip_text = str(e.get("description", ""))
+	tile.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and selected_era != eid:
+			AudioManager.play_sfx("ui_click")
+			selected_era = eid
+			_rebuild.call_deferred(true)
+	)
+	tile.mouse_entered.connect(func(): create_tween().tween_property(tile, "self_modulate", Color(1.10, 1.10, 1.10), 0.12))
+	tile.mouse_exited.connect(func(): create_tween().tween_property(tile, "self_modulate", Color.WHITE, 0.18))
+
+	# Faint moving picture of how the era travels: steamers and smoke, packed flight paths, orbits and links
+	var art := _EraArt.new()
+	art.kind = eid
+	art.col = acc
+	tile.add_child(art)
+
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(h)
+	var yr := Label.new()
+	yr.text = str(sim_data.era_start_year(eid))
+	yr.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	yr.add_theme_font_size_override("font_size", 46)
+	yr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(yr)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	var tt := Label.new()
+	tt.text = str(e.get("title", eid))
+	tt.add_theme_font_override("font", ThemeFactory.font_caps())
+	tt.add_theme_font_size_override("font_size", 14)
+	v.add_child(tt)
+	var tg := Label.new()
+	tg.text = str(e.get("tagline", ""))
+	tg.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tg.add_theme_font_size_override("font_size", 12)
+	tg.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	v.add_child(tg)
+	var chips: Array = []
+	for c in e.get("chips", []):
+		chips.append(str(c).to_upper())
+	var cl := Label.new()
+	cl.text = "   ·   ".join(chips)
+	cl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	cl.add_theme_font_override("font", ThemeFactory.font_mono())
+	cl.add_theme_font_size_override("font_size", 10)
+	v.add_child(cl)
+
+	for lbl in [tt, tg, cl]:
+		(lbl as Label).add_theme_color_override("font_outline_color", Color(ThemeFactory.COL_BG_DEEP, 0.92))
+		(lbl as Label).add_theme_constant_override("outline_size", 6)
+	_era_tiles[eid] = {"tile": tile, "art": art, "year": yr, "title": tt, "chips": cl, "acc": acc}
+	return tile
+
+
+func _era_style(acc: Color, on: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.content_margin_left = 18
+	sb.content_margin_right = 16
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	sb.bg_color = Color(acc.r, acc.g, acc.b, 0.07) if on else Color(0, 0, 0, 0)
+	sb.border_color = acc if on else Color(ThemeFactory.COL_TEXT, 0.12)
+	sb.border_width_bottom = 3 if on else 1
+	if ThemeFactory.skin == "modern" and on:
+		sb.corner_radius_top_left = 14
+		sb.corner_radius_top_right = 14
+		sb.corner_detail = 6
+	return sb
+
+
+func _select_era(eid: String) -> void:
+	selected_era = eid
+	for k in _era_tiles.keys():
+		var info: Dictionary = _era_tiles[k]
+		var tile: PanelContainer = info["tile"]
+		var acc: Color = info["acc"]
+		var on: bool = k == eid
+		tile.add_theme_stylebox_override("panel", _era_style(acc, on))
+		(info["year"] as Label).add_theme_color_override("font_color", acc if on else Color(ThemeFactory.COL_TEXT, 0.32))
+		(info["title"] as Label).add_theme_color_override("font_color", ThemeFactory.COL_TEXT if on else Color(ThemeFactory.COL_TEXT, 0.55))
+		(info["chips"] as Label).add_theme_color_override("font_color", acc.lerp(ThemeFactory.COL_TEXT, 0.35) if on else Color(ThemeFactory.COL_TEXT_MUTED, 0.6))
+		(info["art"] as _EraArt).strength = 1.0 if on else 0.35
+	# The screen's backdrop glow takes the era's colour
+	if _backdrop != null and _backdrop.material is ShaderMaterial:
+		var ec: Color = _era_col(eid)
+		var target := Color(ec.r * 0.5, ec.g * 0.35, ec.b * 0.3, 0.13)
+		var mat: ShaderMaterial = _backdrop.material
+		create_tween().tween_method(func(c: Color): mat.set_shader_parameter("accent_glow", c), mat.get_shader_parameter("accent_glow"), target, 0.4)
+	if _diff_desc != null:
+		_select_difficulty(selected_difficulty)
 
 
 func _show_modifier_preview(mod: Dictionary, unlocked: bool) -> void:
-	_mod_preview_title.text = "%s  •  %s SLOT" % [str(mod["name"]).to_upper(), str(mod["slot"]).to_upper()]
+	_mod_preview_title.text = "%s  ·  %s" % [str(mod["name"]).to_upper(), str(mod["slot"]).to_upper()]
 	_mod_preview_title.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD if unlocked else ThemeFactory.COL_AMBER)
-	_mod_preview_desc.text = str(mod["desc"]) if unlocked else ("Locked — " + str(mod["unlock_label"]))
+	_mod_preview_desc.text = str(mod["desc"]) if unlocked else ("Locked  ·  " + str(mod["unlock_label"]))
+
+
+const RATINGS := {
+	"bacteria": [0.68, 0.32, 0.78],
+	"virus":    [0.85, 0.96, 0.48],
+	"fungus":   [0.36, 0.45, 0.92],
+	"parasite": [0.55, 0.36, 0.70],
+	"prion":    [0.30, 0.18, 0.96],
+}
 
 
 func _select_archetype(aid: String) -> void:
+	var changed: bool = aid != selected_archetype
 	selected_archetype = aid
 	for k in _arch_cards.keys():
 		var info: Dictionary = _arch_cards[k]
-		var card: PanelContainer = info["card"]
-		var top_bar: ColorRect = info["top_bar"]
-		var btn: Button = info["btn"]
-		var acc: Color = info["acc"]
-		if k == aid:
-			card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
-			top_bar.color = acc
-			ThemeFactory.style_accent_button(btn, acc, 14)
-			btn.text = "ACTIVE ARCHETYPE"
-		else:
-			card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 2, 1, 0, 0))
-			top_bar.color = Color(0.18, 0.21, 0.25, 0.55)
-			ThemeFactory.style_ghost_button(btn, 13)
-			btn.text = "SELECT " + str(sim_data.archetype_by_id[k]["name"]).to_upper()
+		var on: bool = k == aid
+		(info["card"] as PanelContainer).add_theme_stylebox_override("panel", _row_style(info["acc"], on, false))
+		(info["name"] as Label).add_theme_color_override("font_color", info["acc"] if on else Color(ThemeFactory.COL_TEXT, 0.78))
+		(info["art"] as TextureRect).modulate = Color.WHITE if on else Color(1, 1, 1, 0.55)
+	var arch: Dictionary = sim_data.archetype_by_id.get(aid, {})
+	if arch.is_empty() or _feat_name == null:
+		return
+	var acc := Color(str(arch["accent_color"]))
+	_feat_name.text = str(arch["name"]).to_upper()
+	_feat_name.add_theme_color_override("font_color", acc)
+	_feat_mech.text = str(arch["mechanic_title"]).to_upper()
+	_feat_mech.add_theme_color_override("font_color", acc.lerp(ThemeFactory.COL_TEXT, 0.4))
+	_feat_desc.text = str(arch["description"])
+	var r: Array = RATINGS.get(aid, [0.5, 0.5, 0.5])
+	for i in range(_feat_bars.size()):
+		var mb: _MiniTraitBar = _feat_bars[i]
+		mb.bar_col = acc
+		mb.val = float(r[i]) if i < r.size() else 0.5
+		mb.queue_redraw()
+	_feat_ab_rule.color = acc
+	_feat_ab_title.text = "SPECIAL ABILITY  ·  " + str(arch["active_ability_name"]).to_upper()
+	_feat_ab_title.add_theme_color_override("font_color", acc)
+	_feat_ab_desc.text = str(arch["active_ability_desc"])
+	var art_path: String = str(arch["specimen_art"])
+	_feat_stage.set_specimen(load(art_path) if ResourceLoader.exists(art_path) else null, acc, changed)
 
 
 func _select_difficulty(did: String) -> void:
@@ -410,16 +654,14 @@ func _select_difficulty(did: String) -> void:
 	for k in _diff_buttons.keys():
 		var info: Dictionary = _diff_buttons[k]
 		var b: Button = info["btn"]
-		if k == did:
-			ThemeFactory.style_accent_button(b, info["col"], 13)
-		else:
-			ThemeFactory.style_ghost_button(b, 12)
+		ThemeFactory.style_choice(b, k == did, info["col"], 12)
 	var dinfo: Dictionary = sim_data.get_difficulty(did)
-	_diff_desc.text = "%s — %s" % [str(dinfo.get("subtitle", "")), str(dinfo.get("description", ""))]
-	_diff_stats.text = "Cure Speed %.0f%%   •   Starting Bonus +%d MP   •   Score %.2f×" % [
-		float(dinfo.get("research_rate_mult", 1.0)) * 100.0,
+	_diff_desc.text = "%s. %s" % [str(dinfo.get("subtitle", "")), str(dinfo.get("description", ""))]
+	var era: Dictionary = sim_data.get_era(selected_era)
+	_diff_stats.text = "Cure speed %.0f%%   ·   +%d starting DNA   ·   score ×%.2f" % [
+		float(dinfo.get("research_rate_mult", 1.0)) * float(era.get("research_rate_mult", 1.0)) * 100.0,
 		int(dinfo.get("starting_mp_bonus", 0)),
-		float(dinfo.get("score_mult", 1.0)),
+		float(dinfo.get("score_mult", 1.0)) * float(era.get("score_mult", 1.0)),
 	]
 
 
@@ -433,10 +675,7 @@ func _toggle_modifier(slot: String, mid: String) -> void:
 		var btn: Button = info["btn"]
 		if btn.disabled:
 			continue
-		if selected_modifiers[info["slot"]] == k:
-			ThemeFactory.style_accent_button(btn, info["col"], 12)
-		else:
-			ThemeFactory.style_ghost_button(btn, 12)
+		ThemeFactory.style_choice(btn, selected_modifiers[info["slot"]] == k, info["col"], 11)
 
 
 func _on_proceed_pressed() -> void:
@@ -447,7 +686,10 @@ func _on_proceed_pressed() -> void:
 			mods.append(selected_modifiers[s])
 	var seed_val: int = int(_seed_edit.text) if _seed_edit.text.is_valid_int() else randi_range(10000, 9999999)
 	GameState.pending_loaded_state = null
+	GameState.career["last_era"] = selected_era
+	GameState.save_profile()
 	GameState.pending_campaign_config = {
+		"era": selected_era,
 		"strain_name": _name_edit.text.strip_edges(),
 		"archetype_id": selected_archetype,
 		"difficulty_id": selected_difficulty,
@@ -456,7 +698,7 @@ func _on_proceed_pressed() -> void:
 		"is_tutorial": false,
 		"skip_origin_picker": false,
 	}
-	get_tree().change_scene_to_file("res://src/scenes/GameSession.tscn")
+	GameState.goto_scene("res://src/scenes/GameSession.tscn")
 
 
 class _MiniTraitBar extends Control:
@@ -464,11 +706,179 @@ class _MiniTraitBar extends Control:
 	var bar_col: Color = ThemeFactory.COL_AMBER
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.06, 0.075, 1.0), true)
-		var w: float = size.x * clampf(val, 0.0, 1.0)
-		draw_rect(Rect2(0, 0, w, size.y), bar_col, true)
-		# Crisp tactical tick notches at 25%, 50%, 75%
-		for i in range(1, 4):
-			var tx: float = size.x * float(i) * 0.25
-			draw_line(Vector2(tx, 0), Vector2(tx, size.y), Color(0.04, 0.05, 0.06, 0.75), 1.0)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.22, 0.25, 0.30, 0.70), false, 1.0)
+		# Ten ticks, filled up to the rating: reads at a glance and isn't another plain bar
+		var n: int = 10
+		var gap: float = 3.0
+		var w: float = (size.x - gap * float(n - 1)) / float(n)
+		var h: float = minf(size.y, 6.0)
+		var y: float = (size.y - h) * 0.5
+		var lit: float = clampf(val, 0.0, 1.0) * float(n)
+		for i in range(n):
+			var f: float = clampf(lit - float(i), 0.0, 1.0)
+			var r := Rect2(float(i) * (w + gap), y, w, h)
+			draw_rect(r, Color(ThemeFactory.COL_TEXT, 0.09), true)
+			if f > 0.0:
+				draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), bar_col, true)
+
+
+## The chosen pathogen on a soft glow of its colour, with a shadow under it; swaps with a short settle.
+class _SpecimenStage extends Control:
+	var _tex: Texture2D = null
+	var _col: Color = Color.WHITE
+	var _t: float = 0.0
+	var _pop: float = 1.0
+
+	var _img: TextureRect = null
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_img = TextureRect.new()
+		_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_img.material = mat
+		add_child(_img)
+		set_process(true)
+
+	func set_specimen(tex: Texture2D, col: Color, animate: bool) -> void:
+		_tex = tex
+		_col = col
+		_pop = 0.0 if animate and not bool(GameState.settings.get("reduced_motion", false)) else 1.0
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_pop = minf(1.0, _pop + delta * 3.5)
+		if is_visible_in_tree():
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var rad: float = minf(size.x, size.y) * 0.5
+		var calm: bool = bool(GameState.settings.get("reduced_motion", false))
+		var breathe: float = 0.0 if calm else sin(_t * 1.2) * 0.03
+		for i in range(14):
+			var f: float = 1.0 - float(i) / 14.0
+			draw_circle(c, rad * (0.35 + 0.65 * f) * (1.0 + breathe), Color(_col.r, _col.g, _col.b, 0.022))
+		# floor shadow
+		var sh := PackedVector2Array()
+		for k in range(24):
+			var a: float = TAU * float(k) / 24.0
+			sh.append(c + Vector2(cos(a) * rad * 0.55, rad * 0.78 + sin(a) * rad * 0.09))
+		draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+		# the specimen itself is drawn by _img with additive blending, so its black studio backdrop vanishes
+		if _img != null:
+			var e: float = 1.0 - pow(1.0 - _pop, 3.0)
+			var s: float = rad * 1.7 * (0.92 + 0.08 * e)
+			var bob: float = 0.0 if calm else sin(_t * 0.9) * 3.0
+			_img.texture = _tex
+			_img.size = Vector2(s, s)
+			_img.position = c - Vector2(s, s) * 0.5 + Vector2(0, bob - 6.0 * (1.0 - e))
+			_img.modulate = Color(1, 1, 1, e)
+
+
+## Faint animated motif behind an era tile, fading in from the right so the year stays clean.
+## 1919: dashed sea lanes with steamers trailing smoke. 2019: a sky packed with flight arcs.
+## Modern day: fewer arcs, satellites on orbits and a mesh of linked nodes.
+class _EraArt extends Control:
+	var kind: String = "modern"
+	var col: Color = Color.WHITE
+	var strength: float = 0.5:
+		set(v):
+			strength = v
+			queue_redraw()
+	var _routes: Array = []
+	var _nodes: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var r := RandomNumberGenerator.new()
+		r.seed = hash(kind)
+		var n: int = {"e1919": 3, "e2019": 9, "modern": 5}.get(kind, 4)
+		for i in range(n):
+			var a := Vector2(r.randf_range(0.30, 0.62), r.randf_range(0.15, 0.95))
+			var b := Vector2(r.randf_range(0.70, 1.05), r.randf_range(0.05, 0.90))
+			_routes.append({"a": a, "b": b, "lift": r.randf_range(0.10, 0.32) * (0.35 if kind == "e1919" else 1.0), "ph": r.randf(), "spd": r.randf_range(0.6, 1.2)})
+		for i in range(14):
+			_nodes.append(Vector2(r.randf_range(0.45, 1.0), r.randf_range(0.08, 0.92)))
+		set_process(true)
+
+	func _process(_dt: float) -> void:
+		if is_visible_in_tree() and not bool(GameState.settings.get("reduced_motion", false)):
+			queue_redraw()
+
+	# The art lives in the tile's right half and fades out towards the text; the labels carry a dark knock-out
+	# outline (like map labels), so where a line does pass behind a word it stops short of the letters.
+	func _fade(p: Vector2) -> float:
+		return smoothstep(0.52, 0.90, p.x / maxf(1.0, size.x))
+
+	func _bez(rt: Dictionary, t: float) -> Vector2:
+		var a: Vector2 = (rt["a"] as Vector2) * size
+		var b: Vector2 = (rt["b"] as Vector2) * size
+		var mid: Vector2 = (a + b) * 0.5 - Vector2(0, size.y * float(rt["lift"]))
+		return a.lerp(mid, t).lerp(mid.lerp(b, t), t)
+
+	func _draw() -> void:
+		if size.x < 10.0:
+			return
+		var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else Time.get_ticks_msec() / 1000.0
+		var k: float = strength
+		if kind == "modern":
+			# A mesh of linked nodes with a pulse travelling between them
+			for i in range(_nodes.size()):
+				var p: Vector2 = (_nodes[i] as Vector2) * size
+				for j in range(i + 1, _nodes.size()):
+					var q: Vector2 = (_nodes[j] as Vector2) * size
+					if p.distance_to(q) < size.y * 0.75:
+						draw_line(p, q, Color(col.r, col.g, col.b, 0.07 * k * _fade(p.lerp(q, 0.5))), 1.0, true)
+				var pulse: float = 0.5 + 0.5 * sin(t * 1.6 + float(i) * 1.7)
+				draw_circle(p, 1.6 + pulse, Color(col.r, col.g, col.b, (0.10 + 0.20 * pulse) * k * _fade(p)))
+			# Two orbits with a satellite each
+			var c := Vector2(size.x * 0.86, size.y * 0.55)
+			for o in range(2):
+				var rx: float = size.y * (0.95 + 0.45 * float(o))
+				var ry: float = size.y * (0.28 + 0.10 * float(o))
+				var rot: float = -0.35 + 0.55 * float(o)
+				var prev: Vector2 = c + Vector2(rx, 0.0).rotated(rot)
+				for s in range(1, 49):
+					var ang: float = TAU * float(s) / 48.0
+					var cur: Vector2 = c + Vector2(cos(ang) * rx, sin(ang) * ry).rotated(rot)
+					draw_line(prev, cur, Color(col.r, col.g, col.b, 0.10 * k * _fade(prev.lerp(cur, 0.5))), 1.0, true)
+					prev = cur
+				var sa: float = t * (0.35 - 0.12 * float(o)) + float(o) * 2.1
+				var sp: Vector2 = c + Vector2(cos(sa) * rx, sin(sa) * ry).rotated(rot)
+				draw_circle(sp, 2.4, Color(col.r, col.g, col.b, 0.55 * k * _fade(sp)))
+		for rt in _routes:
+			var pts := PackedVector2Array()
+			for s in range(25):
+				pts.append(_bez(rt, float(s) / 24.0))
+			if kind == "e1919":
+				# Dashed shipping lane
+				for s in range(0, 24, 2):
+					var m: Vector2 = pts[s].lerp(pts[s + 1], 0.5)
+					draw_line(pts[s], pts[s + 1], Color(col.r, col.g, col.b, 0.16 * k * _fade(m)), 1.0, true)
+			else:
+				for s in range(24):
+					var m2: Vector2 = pts[s].lerp(pts[s + 1], 0.5)
+					draw_line(pts[s], pts[s + 1], Color(col.r, col.g, col.b, 0.08 * k * _fade(m2)), 1.0, true)
+			var prog: float = fposmod(float(rt["ph"]) + t * (0.018 if kind == "e1919" else 0.07) * float(rt["spd"]), 1.0)
+			var head: Vector2 = _bez(rt, prog)
+			var ahead: Vector2 = _bez(rt, minf(1.0, prog + 0.01))
+			var dir: Vector2 = (ahead - head).normalized() if ahead.distance_to(head) > 0.01 else Vector2.RIGHT
+			var a: float = k * _fade(head) * smoothstep(0.0, 0.08, prog) * (1.0 - smoothstep(0.92, 1.0, prog))
+			if kind == "e1919":
+				# Steamer: slim hull and a funnel, smoke drifting up and back
+				var p := Vector2(-dir.y, dir.x)
+				var hull := PackedVector2Array([head + dir * 7.0, head + p * 2.2 + dir * 2.0, head + p * 2.2 - dir * 6.0, head - p * 2.2 - dir * 6.0, head - p * 2.2 + dir * 2.0])
+				draw_colored_polygon(hull, Color(col.r, col.g, col.b, 0.75 * a))
+				# A thin smoke trail: small puffs that drift back along the wake and rise a little
+				for puff in range(7):
+					var f: float = fposmod(t * 0.45 + float(puff) / 7.0, 1.0)
+					var pp: Vector2 = head - dir * (2.0 + f * 20.0) + Vector2(0, -1.5 - f * 5.0)
+					draw_circle(pp, 0.9 + f * 2.2, Color(col.r * 0.9, col.g * 0.85, col.b * 0.8, 0.26 * a * (1.0 - f)))
+			else:
+				var tail: Vector2 = _bez(rt, maxf(0.0, prog - 0.06))
+				draw_line(tail, head, Color(col.r, col.g, col.b, 0.45 * a), 1.4, true)
+				draw_circle(head, 2.2, Color(col.r, col.g, col.b, 0.85 * a))

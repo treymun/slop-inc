@@ -1,69 +1,60 @@
-# CLADE ZERO — Global Outbreak Strategy
+# Slop Inc.
 
-**Clade Zero** is an original dark-field global outbreak strategy game built from scratch in **Godot 4.7 (Typed GDScript)** for Windows x64, inspired by the strategic pacing, branching evolution mechanics, world map presentation, and replayability of *Plague Inc: Evolved*.
+A global outbreak strategy game for Windows, made in Godot 4.7. You design a plague, pick where it starts, and try to
+reach every person on Earth before the world finishes a Cure. It is a homage to *Plague Inc.*, with slower, longer
+campaigns and its own world, writing and art.
 
-> All populations, clade mechanics, upgrade trees, international corridors, and research dynamics are 100% synthetic and fictional. Real Earth geography (derived from Public Domain Natural Earth 50m polygons) is used exclusively as the visual setting.
+## What's in it
 
-## Features (v4.0)
+- **Three starting eras**, each with its own world, rules and look:
+  - **1919**, after the Great War: steamships and railways, no flights, telegrams for news and a sepia map.
+  - **2019**, before the pandemic: the busiest skies ever and rolling-news chyrons.
+  - **Modern day**: fast labs, tired people and a news feed.
+- **Five pathogens**: bacteria, virus, fungus, parasite and prion, each with its own special ability.
+- **Evolution**: transmission, symptom and ability trees, symptom combos and genes.
+- **Difficulties**: four, from Casual to Mega-Brutal.
+- **The world**: 156 countries on a live night-earth map or a 3D globe. You can watch borders, ports and airports
+  close, and cities go dark.
+- **Found footage**: every trait has a tape. Modern and 2019 tapes are camcorder VHS; 1919 traits get trench films.
+  You can watch them all again in the Tape Archive.
+- **Flavour**:
+  - A press nickname for your plague, a health official who gets it wrong, and a Cure scientist.
+  - Period adverts, letters home and in-character border closures.
+  - An end-of-game news broadcast and a history-book epilogue.
+- **Other**:
+  - Scenarios, career titles and a results screen with a replay.
+  - Photo mode: press H to hide the interface, then F12 to save a picture.
 
-- **182 Real-World Individual Countries & 4K Sculpted Relief Atlas** ([build_world_atlas.py](tools/build_world_atlas.py)): 4096×2048 sculpted silver-slate topographic relief & deep bathymetric oceans with subtle cartographic graticule covering 182 separate real-world countries (with island-friendly click picking), supporting **Infection**, **Historical Reach**, and **Cure & Response** modes, High-Contrast mode, and Reduced Motion mode.
-- **Live `400×200` Weighted Spatial Cellular Contagion Spread (`world_map.gdshader` + `WorldMapView.gd`)**: Every infected nation propagates via an O(N) weighted cellular flood-fill originating right at its exact border/airport/Patient Zero entry pixel—creeping organically along coastlines, urban corridors, and across archipelagos (jumping islands sequentially!) with country-masked 4-tap border-clean GPU sampling, 4K domain-warped ridged arterial capillaries, Voronoi cellular networks, 3-scale crisp sparkling pinpoint red case constellations, live incandescent frontier glow & popping case sparks, charred obsidian dead cores with smoldering fractures, and sweeping bioluminescent cyan Cure fronts.
-- **Deep *Plague Inc* Simulation Mechanics**:
-  - **Patient Zero = `1` infected** ticking organically (`1 → 2 → 4 → 11 → 64 → 273 → 1,191`), ~Day 63 average first international spread, and authentic 230–350 day global arcs.
-  - **True Zero-Symptom Stealth**: Transmission-only strains produce **0.0 Severity & 0.0 Lethality** and stay **100% undetectable (0% Cure)** on Casual & Normal (only Brutal & Mega-Brutal perform late-game routine medical checkups).
-  - **Decisive Cure 100% Sweep**: Once global Cure reaches 100%, blue Cure airlifts & mass vaccination sweep every infected country cleanly in **~15–22 days**—never stalling on a single stubborn nation.
-  - **6 Symptom Combos** (*Projectile Vomiting*, *OOPS*, *Public Defecation*, *Profuse Bleeding*, *Walking Dead*, *Bloody Cough*), **7-Stage Progressive Government Measures & Civil Anarchy**, **5 Dynamic World Events** (*World Aviation Expo*, *Equatorial Heatwave*, *Arctic Polar Vortex*, *Seasonal Bird Migration*, *Global Medical Summit*), **Severity-scaled Mutagen risk/reward**, and **calm restrained map bubbles** (max 4 active on map, financed by authentic passive infection & death Mutagen milestones).
-- **Handcrafted Obsidian-Steel Commercial PC UI & 4-Tab Options Modal**:
-  - Custom hexagonal `CLADE ZERO` emblem lockup, borderless left-accented Main Menu navigation rail over live world spread, framed 3D specimen cards with visual trait bars in Campaign Setup, continent-filtered 182-country Origin Picker, recessed Country Telemetry Drawer with live 7-stage government posture (`NORMAL` → `ANARCHY`), area-shaded outbreak trajectory charts, and aligned 182-nation World Telemetry matrix.
-  - Full **4-Tab PC Options Modal** (`DISPLAY & VIDEO`, `AUDIO MIXER` with SFX preview, `GAMEPLAY & HUD`, `KEYBINDS` + `RESET DEFAULTS`) accessible from both Main Menu and Pause Menu, with Windowed/Borderless/Fullscreen, 720p/900p/1080p/1440p, VSync, Mute on Unfocus, Camera Pan Speed, Auto-Pause toggles, and custom machined `ON`/`OFF` switches.
-- **3 Mechanically Distinct Archetypes & 68-Node Progressive Evolution Matrix**: Bacteria (*Adaptive Resonance*), Virus (*Spontaneous Drift Engine*), and Fungus (*Spore Volley & Eruption*) across 4 tabs (**Disease / Transmission / Symptoms / Abilities**) with outer-to-core progressive path reveal and live **Infectivity / Severity / Lethality** preview bars.
-- **Deterministic Fixed-Tick Simulation & Exact Save/Resume**: Seeded 31-bit JSON-safe PRNG, versioned JSON save format, recorded player action log, and interactive **Post-Game Historical Map Playback**.
-- **Original Production Artwork & Audio**: 3D dark-field scanning-electron microscopy renders generated in Blender 5.2, 26 custom evolution icons, 3 seamless stereo dark-field ambient OGG tracks, and 10 synthesized bio-telemetry SFX.
+## Running it
 
-## Quick Start & Commands
+Open the folder in Godot 4.7 and press Play, or run:
 
-### Launch in Godot 4
-```powershell
-godot --path C:\CladeZero
+```
+godot --path .
 ```
 
-### Run Exported Release Pack (via Godot Runtime)
-```powershell
-godot --main-pack C:\CladeZero\builds\win64\CladeZero.pck
+Controls are listed in Options > Controls.
+
+## Building
+
+```
+godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopInc.exe
 ```
 
-### Run Standalone Native Windows x64 Executable
-```powershell
-C:\CladeZero\builds\win64\CladeZero.exe
-```
-*(Note: On Windows machines with strict Smart App Control / WDAC enabled, unsigned locally-compiled executables may require code signing or running via the `--main-pack` command above.)*
+The preset embeds the game data in the exe.
 
-### Build / Export Windows x64
-```powershell
-godot --headless --path C:\CladeZero --export-release "Windows Desktop" C:\CladeZero\builds\win64\CladeZero.exe
-godot --headless --path C:\CladeZero --export-pack "Windows Desktop" C:\CladeZero\builds\win64\CladeZero.pck
-```
+## Tests and tools
 
-### Run Automated Tests & 240-Campaign Balance Sweep
-```powershell
-godot --headless --path C:\CladeZero --script res://tests/test_sim_smoke.gd
-godot --headless --path C:\CladeZero --script res://tests/run_balance_and_qa.gd
-```
+- Smoke tests: `godot --headless --path . --script res://tests/test_sim_smoke.gd`
+- Every screen in one era: `godot --path . res://tools/CaptureScreenshots.tscn -- era=<e1919|e2019|modern>`
+- Found-footage tapes: Blender scenes and VHS/film passes in `tools/tapes/`.
+- Trailer: `tools/trailer/`.
 
-### Regenerate Production Assets
-```powershell
-python tools/build_world_atlas.py          # Regenerates 4K Earth atlas & world_regions.json
-blender --background --python tools/render_blender_art.py
-python tools/polish_art.py                 # Optical bloom & dark-field vignette
-python tools/generate_node_icons.py        # 26 evolution node icons
-python tools/generate_audio.py             # 3 OGG music loops + 10 WAV SFX
-godot --path C:\CladeZero --windowed --resolution 1600x900 res://tools/CaptureScreenshots.tscn
-```
+`docs/AI_HANDOFF.md` is the running design and engineering log, `docs/ARCHITECTURE.md` explains the map renderer and
+simulation, and `docs/ASSET_CREDITS.md` lists data, font and asset sources.
 
-## Controls
-- **Pan Map**: Left-drag, Right-drag, Middle-drag, or `WASD` / Arrow keys
-- **Zoom Map**: Mouse wheel (cursor-anchored) • `R` to reset camera
-- **Disease / Evolution Screen**: `Q` or `E`
-- **World Telemetry**: `W`
-- **Pause / Speed**: `Space` (toggle pause), `1`–`4` (`1×` / `2.5×` / `5×` / `10×`)
-- **Close Modal / Pause Menu**: `Esc`
+## Notes
+
+- The simulation is deterministic, and saves resume exactly.
+- Populations, the disease, its traits and the Cure are fictional. Country borders come from Natural Earth (public
+  domain). Night lights and relief come from NASA.

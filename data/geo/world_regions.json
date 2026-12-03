@@ -7,8 +7,8 @@
     "width": 4096,
     "height": 2048
   },
-  "total_synthetic_pop": 7441850000,
-  "region_count": 182,
+  "total_synthetic_pop": 8118710000,
+  "region_count": 156,
   "regions": [
     {
       "id": "afg",
@@ -21,7 +21,7 @@
       "density": 0.61,
       "infrastructure": 0.28,
       "response_capacity": 0.51,
-      "synthetic_pop": 45100000,
+      "synthetic_pop": 42647000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -88,9 +88,13 @@
       ],
       "sea_links": [],
       "air_links": [
-        "are",
+        "gul",
         "pak"
-      ]
+      ],
+      "gdp_usd": 17778508876,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ago",
@@ -103,7 +107,7 @@
       "density": 0.51,
       "infrastructure": 0.4,
       "response_capacity": 0.592,
-      "synthetic_pop": 25150000,
+      "synthetic_pop": 37886000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -168,121 +172,151 @@
         "zmb"
       ],
       "sea_links": [
-        "cod",
-        "zmb"
+        "cod"
       ],
       "air_links": [
         "ken",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 103080538044,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
-      "id": "alb",
-      "code": "ALB",
+      "id": "wbk",
+      "code": "WBK",
+      "member_codes": [
+        "ALB",
+        "MKD",
+        "KOS",
+        "MNE"
+      ],
+      "member_names": [
+        "Albania",
+        "North Macedonia",
+        "Kosovo",
+        "Montenegro"
+      ],
       "index": 2,
-      "name": "Albania",
+      "name": "Western Balkans",
       "continent": "Europe",
       "is_island": false,
       "climate": "temperate",
-      "density": 0.58,
-      "infrastructure": 0.83,
-      "response_capacity": 0.884,
-      "synthetic_pop": 1550000,
+      "density": 0.621,
+      "infrastructure": 0.856,
+      "response_capacity": 0.902,
+      "synthetic_pop": 6419000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
       "uv_center": [
-        0.55557,
-        0.29725
+        0.55774,
+        0.29204
       ],
       "uv_bounds": [
-        0.55356,
-        0.28671,
-        0.55842,
+        0.55121,
+        0.28027,
+        0.5639,
         0.30825
       ],
-      "uv_radius": 0.01369,
+      "uv_radius": 0.01399,
       "districts": [
+        [
+          0.56037,
+          0.29432,
+          1.0
+        ],
+        [
+          0.55805,
+          0.28722,
+          0.911
+        ],
+        [
+          0.56166,
+          0.29152,
+          0.821
+        ],
         [
           0.55557,
           0.29725,
-          1.0
+          0.732
+        ],
+        [
+          0.55751,
+          0.29016,
+          0.643
+        ],
+        [
+          0.56142,
+          0.29355,
+          0.554
         ],
         [
           0.55465,
           0.29829,
-          0.911
-        ],
-        [
-          0.55629,
-          0.29291,
-          0.821
-        ],
-        [
-          0.55826,
-          0.30136,
-          0.732
-        ],
-        [
-          0.55497,
-          0.30247,
-          0.643
-        ],
-        [
-          0.55409,
-          0.3038,
-          0.554
-        ],
-        [
-          0.5558,
-          0.29019,
           0.464
         ],
         [
-          0.55605,
-          0.30403,
+          0.55824,
+          0.28362,
           0.375
         ]
       ],
       "land_links": [
         "grc",
-        "kos",
-        "mkd",
-        "mne"
+        "bgr",
+        "srb",
+        "bih",
+        "hrv"
       ],
       "sea_links": [
         "grc",
-        "kos",
-        "mkd"
+        "bgr",
+        "bih"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 63466485322,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
-      "id": "are",
-      "code": "ARE",
+      "id": "gul",
+      "code": "GUL",
+      "member_codes": [
+        "ARE",
+        "KWT",
+        "QAT"
+      ],
+      "member_names": [
+        "United Arab Emirates",
+        "Kuwait",
+        "Qatar"
+      ],
       "index": 3,
-      "name": "United Arab Emirates",
+      "name": "Gulf States",
       "continent": "Asia",
       "is_island": false,
       "climate": "arid",
-      "density": 0.72,
-      "infrastructure": 0.87,
-      "response_capacity": 0.912,
-      "synthetic_pop": 14050000,
+      "density": 0.729,
+      "infrastructure": 0.827,
+      "response_capacity": 0.883,
+      "synthetic_pop": 18741000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
       "uv_center": [
-        0.65313,
-        0.41839
+        0.64649,
+        0.40829
       ],
       "uv_bounds": [
-        0.64325,
-        0.40598,
+        0.62925,
+        0.377,
         0.65663,
         0.43078
       ],
-      "uv_radius": 0.01747,
+      "uv_radius": 0.02689,
       "districts": [
         [
           0.65313,
@@ -310,30 +344,32 @@
           0.643
         ],
         [
-          0.65216,
-          0.41524,
+          0.63168,
+          0.38265,
           0.554
         ],
         [
-          0.64608,
-          0.4239,
+          0.63338,
+          0.38307,
           0.464
         ],
         [
-          0.64326,
-          0.41879,
+          0.65216,
+          0.41524,
           0.375
         ]
       ],
       "land_links": [
         "omn",
-        "sau"
+        "sau",
+        "irn",
+        "irq"
       ],
       "sea_links": [
-        "bhr",
         "ind",
         "omn",
-        "qat"
+        "irn",
+        "sau"
       ],
       "air_links": [
         "afg",
@@ -342,10 +378,16 @@
         "irn",
         "nzl",
         "pak",
-        "qat",
         "sau",
-        "uzb"
-      ]
+        "uzb",
+        "aut",
+        "ken",
+        "tur"
+      ],
+      "gdp_usd": 929522531230,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "arg",
@@ -358,7 +400,7 @@
       "density": 0.46,
       "infrastructure": 0.61,
       "response_capacity": 0.735,
-      "synthetic_pop": 43250000,
+      "synthetic_pop": 45696000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -424,7 +466,6 @@
       ],
       "sea_links": [
         "chl",
-        "sgs",
         "ury",
         "zaf"
       ],
@@ -436,7 +477,11 @@
         "rus",
         "tur",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 638365455340,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "arm",
@@ -449,9 +494,9 @@
       "density": 0.59,
       "infrastructure": 0.6,
       "response_capacity": 0.728,
-      "synthetic_pop": 1900000,
+      "synthetic_pop": 3034000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.62455,
@@ -512,91 +557,17 @@
         "irn",
         "tur"
       ],
-      "sea_links": [
-        "aze",
-        "geo"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "atf",
-      "code": "ATF",
-      "index": 6,
-      "name": "Fr. S. Antarctic Lands",
-      "continent": "Seven seas (open ocean)",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.6,
-      "infrastructure": 0.33,
-      "response_capacity": 0.544,
-      "synthetic_pop": 550000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.69511,
-        0.94739
-      ],
-      "uv_bounds": [
-        0.6435,
-        0.92681,
-        0.69599,
-        0.95115
-      ],
-      "uv_radius": 0.03587,
-      "districts": [
-        [
-          0.69511,
-          0.94739,
-          1.0
-        ],
-        [
-          0.69194,
-          0.94982,
-          0.911
-        ],
-        [
-          0.69233,
-          0.94607,
-          0.821
-        ],
-        [
-          0.64373,
-          0.92717,
-          0.732
-        ],
-        [
-          0.6927,
-          0.94846,
-          0.643
-        ],
-        [
-          0.69163,
-          0.94391,
-          0.554
-        ],
-        [
-          0.69139,
-          0.94774,
-          0.464
-        ],
-        [
-          0.6937,
-          0.9502,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "hmd",
-        "mus"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 25955275380,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "aus",
       "code": "AUS",
-      "index": 7,
+      "index": 6,
       "name": "Australia",
       "continent": "Oceania",
       "is_island": true,
@@ -604,7 +575,7 @@
       "density": 0.31,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 22250000,
+      "synthetic_pop": 27194000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -663,14 +634,12 @@
       ],
       "land_links": [],
       "sea_links": [
-        "fji",
+        "pac",
         "jpn",
         "mdg",
-        "ncl",
         "nzl",
         "png",
-        "sgp",
-        "slb",
+        "mys",
         "tls"
       ],
       "air_links": [
@@ -683,16 +652,19 @@
         "mys",
         "nzl",
         "phl",
-        "sgp",
         "tha",
         "twn",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 1757022451653,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "aut",
       "code": "AUT",
-      "index": 8,
+      "index": 7,
       "name": "Austria",
       "continent": "Europe",
       "is_island": false,
@@ -700,7 +672,7 @@
       "density": 0.66,
       "infrastructure": 0.89,
       "response_capacity": 0.925,
-      "synthetic_pop": 11900000,
+      "synthetic_pop": 9178000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -775,15 +747,19 @@
         "ita",
         "mys",
         "pol",
-        "qat",
+        "gul",
         "rou",
         "tur"
-      ]
+      ],
+      "gdp_usd": 534790720467,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "aze",
       "code": "AZE",
-      "index": 9,
+      "index": 8,
       "name": "Azerbaijan",
       "continent": "Asia",
       "is_island": false,
@@ -791,9 +767,9 @@
       "density": 0.66,
       "infrastructure": 0.71,
       "response_capacity": 0.803,
-      "synthetic_pop": 11150000,
+      "synthetic_pop": 10203000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.63259,
@@ -855,16 +831,17 @@
         "rus",
         "tur"
       ],
-      "sea_links": [
-        "arm",
-        "geo"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 74426000000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bdi",
       "code": "BDI",
-      "index": 10,
+      "index": 9,
       "name": "Burundi",
       "continent": "Africa",
       "is_island": false,
@@ -872,9 +849,9 @@
       "density": 0.81,
       "infrastructure": 0.41,
       "response_capacity": 0.599,
-      "synthetic_pop": 13300000,
+      "synthetic_pop": 14048000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.5831,
@@ -934,39 +911,47 @@
         "rwa",
         "tza"
       ],
-      "sea_links": [
-        "cod",
-        "rwa",
-        "tza"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 3037579858,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bel",
       "code": "BEL",
-      "index": 11,
-      "name": "Belgium",
+      "member_codes": [
+        "BEL",
+        "LUX"
+      ],
+      "member_names": [
+        "Belgium",
+        "Luxembourg"
+      ],
+      "index": 10,
+      "name": "Belgium & Luxembourg",
       "continent": "Europe",
       "is_island": false,
       "climate": "maritime",
-      "density": 0.75,
-      "infrastructure": 0.91,
-      "response_capacity": 0.939,
-      "synthetic_pop": 12100000,
+      "density": 0.748,
+      "infrastructure": 0.906,
+      "response_capacity": 0.936,
+      "synthetic_pop": 12536000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
       "uv_center": [
-        0.51333,
-        0.23019
+        0.5135,
+        0.23043
       ],
       "uv_bounds": [
         0.50701,
         0.22309,
-        0.51768,
-        0.23733
+        0.51804,
+        0.2378
       ],
-      "uv_radius": 0.01103,
+      "uv_radius": 0.00736,
       "districts": [
         [
           0.51333,
@@ -1012,7 +997,6 @@
       "land_links": [
         "deu",
         "fra",
-        "lux",
         "nld"
       ],
       "sea_links": [
@@ -1022,12 +1006,16 @@
         "irl",
         "nld"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 764262982482,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ben",
       "code": "BEN",
-      "index": 12,
+      "index": 11,
       "name": "Benin",
       "continent": "Africa",
       "is_island": false,
@@ -1035,7 +1023,7 @@
       "density": 0.66,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 11850000,
+      "synthetic_pop": 14463000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -1103,12 +1091,16 @@
         "nga",
         "tgo"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 21482643706,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bfa",
       "code": "BFA",
-      "index": 13,
+      "index": 12,
       "name": "Burkina Faso",
       "continent": "Africa",
       "is_island": false,
@@ -1116,7 +1108,7 @@
       "density": 0.65,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 25450000,
+      "synthetic_pop": 23549000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -1185,12 +1177,16 @@
       "air_links": [
         "mar",
         "nga"
-      ]
+      ],
+      "gdp_usd": 23136514856,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bgd",
       "code": "BGD",
-      "index": 14,
+      "index": 13,
       "name": "Bangladesh",
       "continent": "Asia",
       "is_island": false,
@@ -1198,7 +1194,7 @@
       "density": 0.88,
       "infrastructure": 0.68,
       "response_capacity": 0.782,
-      "synthetic_pop": 138000000,
+      "synthetic_pop": 173562000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -1268,12 +1264,16 @@
       "air_links": [
         "ind",
         "tha"
-      ]
+      ],
+      "gdp_usd": 450119432069,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bgr",
       "code": "BGR",
-      "index": 15,
+      "index": 14,
       "name": "Bulgaria",
       "continent": "Europe",
       "is_island": false,
@@ -1281,7 +1281,7 @@
       "density": 0.55,
       "infrastructure": 0.88,
       "response_capacity": 0.918,
-      "synthetic_pop": 4900000,
+      "synthetic_pop": 6441000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -1340,180 +1340,25 @@
       ],
       "land_links": [
         "grc",
-        "mkd",
+        "wbk",
         "rou",
         "srb",
         "tur"
       ],
       "sea_links": [
-        "kos",
-        "mkd",
+        "wbk",
         "rou"
       ],
-      "air_links": []
-    },
-    {
-      "id": "bhr",
-      "code": "BHR",
-      "index": 16,
-      "name": "Bahrain",
-      "continent": "Asia",
-      "is_island": true,
-      "climate": "arid",
-      "density": 0.95,
-      "infrastructure": 0.65,
-      "response_capacity": 0.762,
-      "synthetic_pop": 1950000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.64041,
-        0.40626
-      ],
-      "uv_bounds": [
-        0.64015,
-        0.4047,
-        0.6406,
-        0.40786
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.64041,
-          0.40626,
-          1.0
-        ],
-        [
-          0.64043,
-          0.40515,
-          0.911
-        ],
-        [
-          0.64032,
-          0.40555,
-          0.821
-        ],
-        [
-          0.64028,
-          0.40592,
-          0.732
-        ],
-        [
-          0.64018,
-          0.40535,
-          0.643
-        ],
-        [
-          0.64054,
-          0.40558,
-          0.554
-        ],
-        [
-          0.64026,
-          0.40682,
-          0.464
-        ],
-        [
-          0.6403,
-          0.40583,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "sau"
-      ],
-      "sea_links": [
-        "are",
-        "irn",
-        "kwt",
-        "qat",
-        "sau"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "bhs",
-      "code": "BHS",
-      "index": 17,
-      "name": "Bahamas",
-      "continent": "North America",
-      "is_island": true,
-      "climate": "temperate",
-      "density": 0.58,
-      "infrastructure": 0.82,
-      "response_capacity": 0.878,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.28325,
-        0.41561
-      ],
-      "uv_bounds": [
-        0.2806,
-        0.39971,
-        0.30101,
-        0.4429
-      ],
-      "uv_radius": 0.02962,
-      "districts": [
-        [
-          0.28325,
-          0.41561,
-          1.0
-        ],
-        [
-          0.29601,
-          0.4423,
-          0.911
-        ],
-        [
-          0.28306,
-          0.41269,
-          0.821
-        ],
-        [
-          0.29918,
-          0.43647,
-          0.732
-        ],
-        [
-          0.28451,
-          0.42,
-          0.643
-        ],
-        [
-          0.2836,
-          0.41816,
-          0.554
-        ],
-        [
-          0.28704,
-          0.41044,
-          0.464
-        ],
-        [
-          0.2946,
-          0.43222,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "cub",
-        "dom",
-        "hti",
-        "jam",
-        "usa"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 113349149167,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bih",
       "code": "BIH",
-      "index": 18,
+      "index": 15,
       "name": "Bosnia & Herz.",
       "continent": "Europe",
       "is_island": false,
@@ -1521,7 +1366,7 @@
       "density": 0.63,
       "infrastructure": 0.92,
       "response_capacity": 0.946,
-      "synthetic_pop": 5000000,
+      "synthetic_pop": 3164000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -1580,20 +1425,24 @@
       ],
       "land_links": [
         "hrv",
-        "mne",
+        "wbk",
         "srb"
       ],
       "sea_links": [
         "hrv",
-        "mne",
+        "wbk",
         "svn"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 29737363103,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "blr",
       "code": "BLR",
-      "index": 19,
+      "index": 16,
       "name": "Belarus",
       "continent": "Europe",
       "is_island": false,
@@ -1601,7 +1450,7 @@
       "density": 0.57,
       "infrastructure": 0.85,
       "response_capacity": 0.898,
-      "synthetic_pop": 12750000,
+      "synthetic_pop": 9133000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -1666,12 +1515,16 @@
         "ukr"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 78591839300,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "blz",
       "code": "BLZ",
-      "index": 20,
+      "index": 17,
       "name": "Belize",
       "continent": "North America",
       "is_island": false,
@@ -1679,7 +1532,7 @@
       "density": 0.55,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 700000,
+      "synthetic_pop": 417000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -1745,12 +1598,16 @@
         "hnd",
         "mex"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 3203631800,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bol",
       "code": "BOL",
-      "index": 21,
+      "index": 18,
       "name": "Bolivia",
       "continent": "South America",
       "is_island": false,
@@ -1758,9 +1615,9 @@
       "density": 0.44,
       "infrastructure": 0.59,
       "response_capacity": 0.721,
-      "synthetic_pop": 10900000,
+      "synthetic_pop": 12413000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.32204,
@@ -1822,16 +1679,17 @@
         "per",
         "pry"
       ],
-      "sea_links": [
-        "bra",
-        "per"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 54881327453,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bra",
       "code": "BRA",
-      "index": 22,
+      "index": 19,
       "name": "Brazil",
       "continent": "South America",
       "is_island": false,
@@ -1839,7 +1697,7 @@
       "density": 0.54,
       "infrastructure": 0.56,
       "response_capacity": 0.701,
-      "synthetic_pop": 253300000,
+      "synthetic_pop": 211999000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -1909,7 +1767,6 @@
         "ven"
       ],
       "sea_links": [
-        "bol",
         "prt",
         "sen",
         "sur",
@@ -1925,169 +1782,16 @@
         "nga",
         "per",
         "zaf"
-      ]
-    },
-    {
-      "id": "brb",
-      "code": "BRB",
-      "index": 23,
-      "name": "Barbados",
-      "continent": "North America",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.78,
-      "infrastructure": 0.84,
-      "response_capacity": 0.891,
-      "synthetic_pop": 550000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.32956,
-        0.48228
       ],
-      "uv_bounds": [
-        0.32922,
-        0.48106,
-        0.33492,
-        0.49955
-      ],
-      "uv_radius": 0.012,
-      "districts": [
-        [
-          0.32956,
-          0.48228,
-          1.0
-        ],
-        [
-          0.33461,
-          0.49882,
-          0.911
-        ],
-        [
-          0.33085,
-          0.49376,
-          0.821
-        ],
-        [
-          0.33052,
-          0.49313,
-          0.732
-        ],
-        [
-          0.33447,
-          0.49873,
-          0.643
-        ],
-        [
-          0.33461,
-          0.49906,
-          0.554
-        ],
-        [
-          0.32932,
-          0.48207,
-          0.464
-        ],
-        [
-          0.3306,
-          0.49296,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "dom",
-        "kna",
-        "pri",
-        "tto"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "brn",
-      "code": "BRN",
-      "index": 24,
-      "name": "Brunei",
-      "continent": "Asia",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.67,
-      "infrastructure": 0.59,
-      "response_capacity": 0.721,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.81803,
-        0.56113
-      ],
-      "uv_bounds": [
-        0.81684,
-        0.55739,
-        0.82035,
-        0.56458
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.81803,
-          0.56113,
-          1.0
-        ],
-        [
-          0.81962,
-          0.55889,
-          0.911
-        ],
-        [
-          0.82021,
-          0.56145,
-          0.821
-        ],
-        [
-          0.81855,
-          0.56415,
-          0.732
-        ],
-        [
-          0.81864,
-          0.55954,
-          0.643
-        ],
-        [
-          0.81776,
-          0.56189,
-          0.554
-        ],
-        [
-          0.81853,
-          0.56006,
-          0.464
-        ],
-        [
-          0.81976,
-          0.56157,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "mys"
-      ],
-      "sea_links": [
-        "idn",
-        "khm",
-        "mys",
-        "sgp",
-        "tls"
-      ],
-      "air_links": []
+      "gdp_usd": 2185821610689,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "btn",
       "code": "BTN",
-      "index": 25,
+      "index": 20,
       "name": "Bhutan",
       "continent": "Asia",
       "is_island": false,
@@ -2095,7 +1799,7 @@
       "density": 0.49,
       "infrastructure": 0.6,
       "response_capacity": 0.728,
-      "synthetic_pop": 700000,
+      "synthetic_pop": 792000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 3,
@@ -2157,12 +1861,16 @@
         "ind"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 3346603859,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "bwa",
       "code": "BWA",
-      "index": 26,
+      "index": 21,
       "name": "Botswana",
       "continent": "Africa",
       "is_island": false,
@@ -2170,7 +1878,7 @@
       "density": 0.32,
       "infrastructure": 0.39,
       "response_capacity": 0.585,
-      "synthetic_pop": 1700000,
+      "synthetic_pop": 2521000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -2235,12 +1943,16 @@
         "zwe"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 19286251068,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "caf",
       "code": "CAF",
-      "index": 27,
+      "index": 22,
       "name": "Central African Rep.",
       "continent": "Africa",
       "is_island": false,
@@ -2248,7 +1960,7 @@
       "density": 0.42,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 4750000,
+      "synthetic_pop": 5331000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -2314,12 +2026,16 @@
         "tcd"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 2751494281,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "can",
       "code": "CAN",
-      "index": 28,
+      "index": 23,
       "name": "Canada",
       "continent": "North America",
       "is_island": false,
@@ -2327,7 +2043,7 @@
       "density": 0.29,
       "infrastructure": 0.87,
       "response_capacity": 0.912,
-      "synthetic_pop": 40350000,
+      "synthetic_pop": 41262000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -2399,12 +2115,16 @@
         "isl",
         "mex",
         "usa"
-      ]
+      ],
+      "gdp_usd": 2270076189683,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "che",
       "code": "CHE",
-      "index": 29,
+      "index": 24,
       "name": "Switzerland",
       "continent": "Europe",
       "is_island": false,
@@ -2412,7 +2132,7 @@
       "density": 0.74,
       "infrastructure": 0.83,
       "response_capacity": 0.884,
-      "synthetic_pop": 13050000,
+      "synthetic_pop": 9006000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -2485,12 +2205,16 @@
         "ita",
         "mar",
         "tur"
-      ]
+      ],
+      "gdp_usd": 969919786395,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "chl",
       "code": "CHL",
-      "index": 30,
+      "index": 25,
       "name": "Chile",
       "continent": "South America",
       "is_island": false,
@@ -2498,7 +2222,7 @@
       "density": 0.52,
       "infrastructure": 0.92,
       "response_capacity": 0.946,
-      "synthetic_pop": 21700000,
+      "synthetic_pop": 19765000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -2573,12 +2297,16 @@
         "ind",
         "mex",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 329260633699,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "chn",
       "code": "CHN",
-      "index": 31,
+      "index": 26,
       "name": "China",
       "continent": "Asia",
       "is_island": false,
@@ -2586,7 +2314,7 @@
       "density": 0.68,
       "infrastructure": 0.59,
       "response_capacity": 0.721,
-      "synthetic_pop": 1404250000,
+      "synthetic_pop": 1408975000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -2662,8 +2390,7 @@
       ],
       "sea_links": [
         "bgd",
-        "mng",
-        "sgp"
+        "mys"
       ],
       "air_links": [
         "can",
@@ -2673,12 +2400,16 @@
         "prt",
         "rus",
         "twn"
-      ]
+      ],
+      "gdp_usd": 18729668435848,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "civ",
       "code": "CIV",
-      "index": 32,
+      "index": 27,
       "name": "Ivory Coast",
       "continent": "Africa",
       "is_island": false,
@@ -2686,7 +2417,7 @@
       "density": 0.63,
       "infrastructure": 0.33,
       "response_capacity": 0.544,
-      "synthetic_pop": 22650000,
+      "synthetic_pop": 31934000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -2757,12 +2488,16 @@
       "air_links": [
         "mar",
         "nga"
-      ]
+      ],
+      "gdp_usd": 87113179149,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cmr",
       "code": "CMR",
-      "index": 33,
+      "index": 28,
       "name": "Cameroon",
       "continent": "Africa",
       "is_island": false,
@@ -2770,7 +2505,7 @@
       "density": 0.61,
       "infrastructure": 0.42,
       "response_capacity": 0.606,
-      "synthetic_pop": 26800000,
+      "synthetic_pop": 29124000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -2842,12 +2577,16 @@
       "air_links": [
         "eth",
         "nga"
-      ]
+      ],
+      "gdp_usd": 53296694320,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cod",
       "code": "COD",
-      "index": 34,
+      "index": 29,
       "name": "DR Congo",
       "continent": "Africa",
       "is_island": false,
@@ -2855,7 +2594,7 @@
       "density": 0.57,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 84750000,
+      "synthetic_pop": 109276000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -2925,18 +2664,21 @@
       ],
       "sea_links": [
         "ago",
-        "bdi",
         "cog"
       ],
       "air_links": [
         "ken",
         "nga"
-      ]
+      ],
+      "gdp_usd": 75716176105,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cog",
       "code": "COG",
-      "index": 35,
+      "index": 30,
       "name": "Republic of Congo",
       "continent": "Africa",
       "is_island": false,
@@ -2944,7 +2686,7 @@
       "density": 0.5,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 6050000,
+      "synthetic_pop": 6333000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3013,12 +2755,16 @@
         "gab",
         "gnq"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 15719986077,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "col",
       "code": "COL",
-      "index": 36,
+      "index": 31,
       "name": "Colombia",
       "continent": "South America",
       "is_island": false,
@@ -3026,7 +2772,7 @@
       "density": 0.59,
       "infrastructure": 0.62,
       "response_capacity": 0.742,
-      "synthetic_pop": 50800000,
+      "synthetic_pop": 52886000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -3092,7 +2838,7 @@
       ],
       "sea_links": [
         "ecu",
-        "jam",
+        "cbn",
         "ven"
       ],
       "air_links": [
@@ -3105,12 +2851,16 @@
         "tur",
         "usa",
         "ven"
-      ]
+      ],
+      "gdp_usd": 420504033143,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cri",
       "code": "CRI",
-      "index": 37,
+      "index": 32,
       "name": "Costa Rica",
       "continent": "North America",
       "is_island": false,
@@ -3118,7 +2868,7 @@
       "density": 0.65,
       "infrastructure": 0.8,
       "response_capacity": 0.864,
-      "synthetic_pop": 4700000,
+      "synthetic_pop": 5130000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3183,12 +2933,16 @@
         "nic",
         "pan"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 96715644331,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cub",
       "code": "CUB",
-      "index": 38,
+      "index": 33,
       "name": "Cuba",
       "continent": "North America",
       "is_island": true,
@@ -3196,7 +2950,7 @@
       "density": 0.66,
       "infrastructure": 0.76,
       "response_capacity": 0.837,
-      "synthetic_pop": 11100000,
+      "synthetic_pop": 10980000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3255,19 +3009,22 @@
       ],
       "land_links": [],
       "sea_links": [
-        "bhs",
+        "cbn",
         "dom",
         "hti",
-        "jam",
         "mex",
         "usa"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 107352000000,
+      "gdp_year": 2020,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cyp",
       "code": "CYP",
-      "index": 39,
+      "index": 34,
       "name": "Cyprus",
       "continent": "Asia",
       "is_island": true,
@@ -3275,7 +3032,7 @@
       "density": 0.71,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 1850000,
+      "synthetic_pop": 1358000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3339,12 +3096,16 @@
         "syr",
         "tur"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 37634551821,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "cze",
       "code": "CZE",
-      "index": 40,
+      "index": 35,
       "name": "Czechia",
       "continent": "Europe",
       "is_island": false,
@@ -3352,7 +3113,7 @@
       "density": 0.68,
       "infrastructure": 0.83,
       "response_capacity": 0.884,
-      "synthetic_pop": 13900000,
+      "synthetic_pop": 10905000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -3416,12 +3177,16 @@
         "svk"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 347082562221,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "deu",
       "code": "DEU",
-      "index": 41,
+      "index": 36,
       "name": "Germany",
       "continent": "Europe",
       "is_island": false,
@@ -3429,7 +3194,7 @@
       "density": 0.68,
       "infrastructure": 0.9,
       "response_capacity": 0.932,
-      "synthetic_pop": 70600000,
+      "synthetic_pop": 83517000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -3493,7 +3258,6 @@
         "cze",
         "dnk",
         "fra",
-        "lux",
         "nld",
         "pol"
       ],
@@ -3510,14 +3274,18 @@
         "nld",
         "pak",
         "pol",
-        "sgp",
+        "mys",
         "tur"
-      ]
+      ],
+      "gdp_usd": 4685592577805,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "dji",
       "code": "DJI",
-      "index": 42,
+      "index": 37,
       "name": "Djibouti",
       "continent": "Africa",
       "is_island": false,
@@ -3525,7 +3293,7 @@
       "density": 0.63,
       "infrastructure": 0.42,
       "response_capacity": 0.606,
-      "synthetic_pop": 1600000,
+      "synthetic_pop": 1169000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -3589,16 +3357,19 @@
       ],
       "sea_links": [
         "eri",
-        "eth",
         "som",
         "yem"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 4152145940,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "dnk",
       "code": "DNK",
-      "index": 43,
+      "index": 38,
       "name": "Denmark",
       "continent": "Europe",
       "is_island": false,
@@ -3606,7 +3377,7 @@
       "density": 0.64,
       "infrastructure": 0.91,
       "response_capacity": 0.939,
-      "synthetic_pop": 5850000,
+      "synthetic_pop": 5977000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3682,12 +3453,16 @@
         "nor",
         "swe",
         "tur"
-      ]
+      ],
+      "gdp_usd": 424524722037,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "dom",
       "code": "DOM",
-      "index": 44,
+      "index": 39,
       "name": "Dominican Republic",
       "continent": "North America",
       "is_island": true,
@@ -3695,7 +3470,7 @@
       "density": 0.75,
       "infrastructure": 0.79,
       "response_capacity": 0.857,
-      "synthetic_pop": 13050000,
+      "synthetic_pop": 11428000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3756,20 +3531,20 @@
         "hti"
       ],
       "sea_links": [
-        "bhs",
-        "brb",
+        "cbn",
         "cub",
-        "hti",
-        "jam",
-        "kna",
-        "pri"
+        "hti"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 124282245639,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "dza",
       "code": "DZA",
-      "index": 45,
+      "index": 40,
       "name": "Algeria",
       "continent": "Africa",
       "is_island": false,
@@ -3777,7 +3552,7 @@
       "density": 0.48,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 40000000,
+      "synthetic_pop": 46814000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -3850,12 +3625,16 @@
       "air_links": [
         "esp",
         "mar"
-      ]
+      ],
+      "gdp_usd": 269322281665,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ecu",
       "code": "ECU",
-      "index": 46,
+      "index": 41,
       "name": "Ecuador",
       "continent": "South America",
       "is_island": false,
@@ -3863,7 +3642,7 @@
       "density": 0.61,
       "infrastructure": 0.52,
       "response_capacity": 0.674,
-      "synthetic_pop": 14050000,
+      "synthetic_pop": 18135000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -3931,12 +3710,16 @@
       "air_links": [
         "col",
         "per"
-      ]
+      ],
+      "gdp_usd": 123802374000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "egy",
       "code": "EGY",
-      "index": 47,
+      "index": 42,
       "name": "Egypt",
       "continent": "Africa",
       "is_island": false,
@@ -3944,7 +3727,7 @@
       "density": 0.68,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 133200000,
+      "synthetic_pop": 116538000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -4017,7 +3800,7 @@
         "sau"
       ],
       "air_links": [
-        "are",
+        "gul",
         "aus",
         "aut",
         "chn",
@@ -4033,18 +3816,21 @@
         "pak",
         "pol",
         "prt",
-        "qat",
         "sau",
         "sdn",
         "swe",
         "syr",
         "tur"
-      ]
+      ],
+      "gdp_usd": 389059910593,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "eri",
       "code": "ERI",
-      "index": 48,
+      "index": 43,
       "name": "Eritrea",
       "continent": "Africa",
       "is_island": false,
@@ -4052,7 +3838,7 @@
       "density": 0.59,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 6050000,
+      "synthetic_pop": 3536000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4116,16 +3902,19 @@
       ],
       "sea_links": [
         "dji",
-        "eth",
         "sdn",
         "yem"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 2600000000,
+      "gdp_year": 2023,
+      "gdp_source": "IMF estimate",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "esp",
       "code": "ESP",
-      "index": 49,
+      "index": 44,
       "name": "Spain",
       "continent": "Europe",
       "is_island": false,
@@ -4133,7 +3922,7 @@
       "density": 0.64,
       "infrastructure": 0.89,
       "response_capacity": 0.925,
-      "synthetic_pop": 51250000,
+      "synthetic_pop": 48849000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -4208,12 +3997,16 @@
         "kor",
         "mar",
         "prt"
-      ]
+      ],
+      "gdp_usd": 1725671652742,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "est",
       "code": "EST",
-      "index": 50,
+      "index": 45,
       "name": "Estonia",
       "continent": "Europe",
       "is_island": false,
@@ -4221,7 +4014,7 @@
       "density": 0.51,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 1750000,
+      "synthetic_pop": 1372000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4287,12 +4080,16 @@
         "ltu",
         "lva"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 43130419829,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "eth",
       "code": "ETH",
-      "index": 51,
+      "index": 46,
       "name": "Ethiopia",
       "continent": "Africa",
       "is_island": false,
@@ -4300,9 +4097,9 @@
       "density": 0.67,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 128850000,
+      "synthetic_pop": 132060000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 1,
       "uv_center": [
         0.60816,
@@ -4365,14 +4162,9 @@
         "som",
         "ssd"
       ],
-      "sea_links": [
-        "dji",
-        "eri",
-        "som",
-        "ssd"
-      ],
+      "sea_links": [],
       "air_links": [
-        "are",
+        "gul",
         "cmr",
         "egy",
         "fin",
@@ -4382,21 +4174,23 @@
         "mys",
         "nga",
         "pak",
-        "qat",
         "sau",
         "sdn",
-        "sgp",
         "tha",
         "tza",
         "uga",
         "yem",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 149740297952,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "fin",
       "code": "FIN",
-      "index": 52,
+      "index": 47,
       "name": "Finland",
       "continent": "Europe",
       "is_island": false,
@@ -4404,7 +4198,7 @@
       "density": 0.4,
       "infrastructure": 0.88,
       "response_capacity": 0.918,
-      "synthetic_pop": 5050000,
+      "synthetic_pop": 5620000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4479,34 +4273,52 @@
         "swe",
         "tur",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 298729432712,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
-      "id": "fji",
-      "code": "FJI",
-      "index": 53,
-      "name": "Fiji",
+      "id": "pac",
+      "code": "PAC",
+      "member_codes": [
+        "FJI",
+        "SLB",
+        "VUT",
+        "NCL",
+        "PYF"
+      ],
+      "member_names": [
+        "Fiji",
+        "Solomon Islands",
+        "Vanuatu",
+        "New Caledonia",
+        "French Polynesia"
+      ],
+      "index": 48,
+      "name": "Pacific Islands",
       "continent": "Oceania",
       "is_island": true,
       "climate": "tropical",
-      "density": 0.64,
-      "infrastructure": 0.87,
-      "response_capacity": 0.912,
-      "synthetic_pop": 1650000,
+      "density": 0.624,
+      "infrastructure": 0.843,
+      "response_capacity": 0.894,
+      "synthetic_pop": 2650000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
       "uv_center": [
-        0.99438,
-        0.7216
+        0.97325,
+        0.71068
       ],
       "uv_bounds": [
-        0.99237,
-        0.71808,
+        0.93244,
+        0.64107,
         0.9963,
-        0.72492
+        0.75655
       ],
-      "uv_radius": 0.008,
+      "uv_radius": 0.05774,
       "districts": [
         [
           0.99438,
@@ -4529,43 +4341,44 @@
           0.732
         ],
         [
-          0.99506,
-          0.72443,
+          0.94487,
+          0.66268,
           0.643
         ],
         [
-          0.99611,
-          0.72196,
+          0.96397,
+          0.70243,
           0.554
         ],
         [
-          0.998,
-          0.72282,
+          0.0848,
+          0.72053,
           0.464
         ],
         [
-          0.99852,
-          0.71252,
+          0.95905,
+          0.74629,
           0.375
         ]
       ],
-      "land_links": [],
+      "land_links": [
+        "png"
+      ],
       "sea_links": [
         "aus",
-        "ncl",
         "nzl",
-        "pyf",
-        "slb",
-        "ton",
-        "vut",
-        "wsm"
+        "png"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 23722682970,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "fra",
       "code": "FRA",
-      "index": 54,
+      "index": 49,
       "name": "France",
       "continent": "Europe",
       "is_island": false,
@@ -4573,7 +4386,7 @@
       "density": 0.66,
       "infrastructure": 0.93,
       "response_capacity": 0.952,
-      "synthetic_pop": 81650000,
+      "synthetic_pop": 68552000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -4638,7 +4451,6 @@
         "esp",
         "gbr",
         "ita",
-        "lux",
         "sur"
       ],
       "sea_links": [
@@ -4658,12 +4470,16 @@
         "nld",
         "prt",
         "tur"
-      ]
+      ],
+      "gdp_usd": 3160442622465,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gab",
       "code": "GAB",
-      "index": 55,
+      "index": 50,
       "name": "Gabon",
       "continent": "Africa",
       "is_island": false,
@@ -4671,7 +4487,7 @@
       "density": 0.41,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 1950000,
+      "synthetic_pop": 2539000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4737,12 +4553,16 @@
         "cog",
         "gnq"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 20895684426,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gbr",
       "code": "GBR",
-      "index": 56,
+      "index": 51,
       "name": "United Kingdom",
       "continent": "Europe",
       "is_island": true,
@@ -4750,7 +4570,7 @@
       "density": 0.72,
       "infrastructure": 0.93,
       "response_capacity": 0.952,
-      "synthetic_pop": 76750000,
+      "synthetic_pop": 69281000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -4828,12 +4648,16 @@
         "mys",
         "nld",
         "tur"
-      ]
+      ],
+      "gdp_usd": 3695539513534,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "geo",
       "code": "GEO",
-      "index": 57,
+      "index": 52,
       "name": "Georgia",
       "continent": "Asia",
       "is_island": false,
@@ -4841,7 +4665,7 @@
       "density": 0.6,
       "infrastructure": 0.66,
       "response_capacity": 0.769,
-      "synthetic_pop": 4900000,
+      "synthetic_pop": 3813000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4904,16 +4728,17 @@
         "rus",
         "tur"
       ],
-      "sea_links": [
-        "arm",
-        "aze"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 34189423333,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gha",
       "code": "GHA",
-      "index": 58,
+      "index": 53,
       "name": "Ghana",
       "continent": "Africa",
       "is_island": false,
@@ -4921,7 +4746,7 @@
       "density": 0.65,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 21550000,
+      "synthetic_pop": 34427000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -4991,12 +4816,16 @@
       "air_links": [
         "mar",
         "nga"
-      ]
+      ],
+      "gdp_usd": 83288585604,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gin",
       "code": "GIN",
-      "index": 59,
+      "index": 54,
       "name": "Guinea",
       "continent": "Africa",
       "is_island": false,
@@ -5004,7 +4833,7 @@
       "density": 0.6,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 12950000,
+      "synthetic_pop": 14755000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5073,89 +4902,16 @@
         "lbr",
         "sle"
       ],
-      "air_links": []
-    },
-    {
-      "id": "gmb",
-      "code": "GMB",
-      "index": 60,
-      "name": "Gambia",
-      "continent": "Africa",
-      "is_island": false,
-      "climate": "tropical",
-      "density": 0.71,
-      "infrastructure": 0.34,
-      "response_capacity": 0.551,
-      "synthetic_pop": 1650000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.46011,
-        0.49682
-      ],
-      "uv_bounds": [
-        0.45326,
-        0.49416,
-        0.46159,
-        0.49954
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.46011,
-          0.49682,
-          1.0
-        ],
-        [
-          0.45353,
-          0.498,
-          0.911
-        ],
-        [
-          0.45495,
-          0.49608,
-          0.821
-        ],
-        [
-          0.4573,
-          0.4951,
-          0.732
-        ],
-        [
-          0.45616,
-          0.49614,
-          0.643
-        ],
-        [
-          0.46111,
-          0.49757,
-          0.554
-        ],
-        [
-          0.4582,
-          0.49601,
-          0.464
-        ],
-        [
-          0.45589,
-          0.49848,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "sen"
-      ],
-      "sea_links": [
-        "gnb",
-        "sen"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 25008678293,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gnb",
       "code": "GNB",
-      "index": 61,
+      "index": 55,
       "name": "Guinea-Bissau",
       "continent": "Africa",
       "is_island": false,
@@ -5163,7 +4919,7 @@
       "density": 0.61,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 1950000,
+      "synthetic_pop": 2201000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -5225,15 +4981,18 @@
         "sen"
       ],
       "sea_links": [
-        "gmb",
         "sen"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 2197777210,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gnq",
       "code": "GNQ",
-      "index": 62,
+      "index": 56,
       "name": "Equatorial Guinea",
       "continent": "Africa",
       "is_island": false,
@@ -5241,7 +5000,7 @@
       "density": 0.61,
       "infrastructure": 0.45,
       "response_capacity": 0.626,
-      "synthetic_pop": 1600000,
+      "synthetic_pop": 1893000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -5307,12 +5066,16 @@
         "cog",
         "gab"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 13254388261,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "grc",
       "code": "GRC",
-      "index": 63,
+      "index": 57,
       "name": "Greece",
       "continent": "Europe",
       "is_island": false,
@@ -5320,7 +5083,7 @@
       "density": 0.64,
       "infrastructure": 0.86,
       "response_capacity": 0.905,
-      "synthetic_pop": 12650000,
+      "synthetic_pop": 10405000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5378,14 +5141,12 @@
         ]
       ],
       "land_links": [
-        "alb",
+        "wbk",
         "bgr",
-        "mkd",
         "tur"
       ],
       "sea_links": [
-        "alb",
-        "mkd"
+        "wbk"
       ],
       "air_links": [
         "aut",
@@ -5394,12 +5155,16 @@
         "nga",
         "tur",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 256238371778,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "grl",
       "code": "GRL",
-      "index": 64,
+      "index": 58,
       "name": "Greenland",
       "continent": "North America",
       "is_island": true,
@@ -5407,7 +5172,7 @@
       "density": 0.15,
       "infrastructure": 0.86,
       "response_capacity": 0.905,
-      "synthetic_pop": 650000,
+      "synthetic_pop": 57000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -5472,12 +5237,16 @@
         "isl",
         "nor"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 3326543974,
+      "gdp_year": 2023,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "gtm",
       "code": "GTM",
-      "index": 65,
+      "index": 59,
       "name": "Guatemala",
       "continent": "North America",
       "is_island": false,
@@ -5485,7 +5254,7 @@
       "density": 0.67,
       "infrastructure": 0.79,
       "response_capacity": 0.857,
-      "synthetic_pop": 12700000,
+      "synthetic_pop": 18406000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5553,12 +5322,16 @@
         "mex",
         "slv"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 113215575151,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "guy",
       "code": "GUY",
-      "index": 66,
+      "index": 60,
       "name": "Guyana",
       "continent": "South America",
       "is_island": false,
@@ -5566,7 +5339,7 @@
       "density": 0.33,
       "infrastructure": 0.59,
       "response_capacity": 0.721,
-      "synthetic_pop": 650000,
+      "synthetic_pop": 831000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5630,90 +5403,19 @@
       ],
       "sea_links": [
         "sur",
-        "tto",
+        "cbn",
         "ven"
       ],
-      "air_links": []
-    },
-    {
-      "id": "hmd",
-      "code": "HMD",
-      "index": 67,
-      "name": "Heard I. and McDonald Is.",
-      "continent": "Seven seas (open ocean)",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.88,
-      "infrastructure": 0.34,
-      "response_capacity": 0.551,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.70419,
-        0.97526
-      ],
-      "uv_bounds": [
-        0.70348,
-        0.97458,
-        0.7051,
-        0.97615
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.70419,
-          0.97526,
-          1.0
-        ],
-        [
-          0.70372,
-          0.97498,
-          0.911
-        ],
-        [
-          0.70436,
-          0.97545,
-          0.821
-        ],
-        [
-          0.70407,
-          0.97542,
-          0.732
-        ],
-        [
-          0.70461,
-          0.97539,
-          0.643
-        ],
-        [
-          0.7049,
-          0.97576,
-          0.554
-        ],
-        [
-          0.70406,
-          0.97507,
-          0.464
-        ],
-        [
-          0.70454,
-          0.97557,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "atf",
-        "mus"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 24662714628,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "hnd",
       "code": "HND",
-      "index": 68,
+      "index": 61,
       "name": "Honduras",
       "continent": "North America",
       "is_island": false,
@@ -5721,7 +5423,7 @@
       "density": 0.67,
       "infrastructure": 0.77,
       "response_capacity": 0.844,
-      "synthetic_pop": 13000000,
+      "synthetic_pop": 10826000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5788,12 +5490,16 @@
         "nic",
         "slv"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 36980171442,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "hrv",
       "code": "HRV",
-      "index": 69,
+      "index": 62,
       "name": "Croatia",
       "continent": "Europe",
       "is_island": false,
@@ -5801,7 +5507,7 @@
       "density": 0.64,
       "infrastructure": 0.81,
       "response_capacity": 0.871,
-      "synthetic_pop": 5850000,
+      "synthetic_pop": 3866000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5862,7 +5568,7 @@
         "bih",
         "hun",
         "ita",
-        "mne",
+        "wbk",
         "srb",
         "svn"
       ],
@@ -5871,12 +5577,16 @@
         "ita",
         "svn"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 92981894168,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "hti",
       "code": "HTI",
-      "index": 70,
+      "index": 63,
       "name": "Haiti",
       "continent": "North America",
       "is_island": true,
@@ -5884,7 +5594,7 @@
       "density": 0.8,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 11550000,
+      "synthetic_pop": 11773000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -5945,18 +5655,20 @@
         "dom"
       ],
       "sea_links": [
-        "bhs",
+        "cbn",
         "cub",
-        "dom",
-        "jam",
-        "pri"
+        "dom"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 24255657481,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "hun",
       "code": "HUN",
-      "index": 71,
+      "index": 64,
       "name": "Hungary",
       "continent": "Europe",
       "is_island": false,
@@ -5964,7 +5676,7 @@
       "density": 0.66,
       "infrastructure": 0.8,
       "response_capacity": 0.864,
-      "synthetic_pop": 13950000,
+      "synthetic_pop": 9562000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -6031,12 +5743,16 @@
         "ukr"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 222848211034,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "idn",
       "code": "IDN",
-      "index": 72,
+      "index": 65,
       "name": "Indonesia",
       "continent": "Asia",
       "is_island": true,
@@ -6044,7 +5760,7 @@
       "density": 0.69,
       "infrastructure": 0.68,
       "response_capacity": 0.782,
-      "synthetic_pop": 245700000,
+      "synthetic_pop": 283488000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -6104,13 +5820,10 @@
       "land_links": [
         "mys",
         "png",
-        "sgp",
         "tls"
       ],
       "sea_links": [
-        "brn",
         "mys",
-        "sgp",
         "tls"
       ],
       "air_links": [
@@ -6118,14 +5831,17 @@
         "eth",
         "fra",
         "mys",
-        "nzl",
-        "sgp"
-      ]
+        "nzl"
+      ],
+      "gdp_usd": 1396301788462,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ind",
       "code": "IND",
-      "index": 73,
+      "index": 66,
       "name": "India",
       "continent": "Asia",
       "is_island": false,
@@ -6133,7 +5849,7 @@
       "density": 0.78,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 1159100000,
+      "synthetic_pop": 1450936000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -6199,14 +5915,13 @@
         "pak"
       ],
       "sea_links": [
-        "are",
+        "gul",
         "bgd",
         "egy",
         "lka",
         "mdg",
-        "mus",
         "pak",
-        "sgp"
+        "mys"
       ],
       "air_links": [
         "bgd",
@@ -6218,12 +5933,16 @@
         "npl",
         "pak",
         "tha"
-      ]
+      ],
+      "gdp_usd": 3760813470501,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "irl",
       "code": "IRL",
-      "index": 74,
+      "index": 67,
       "name": "Ireland",
       "continent": "Europe",
       "is_island": true,
@@ -6231,7 +5950,7 @@
       "density": 0.59,
       "infrastructure": 0.93,
       "response_capacity": 0.952,
-      "synthetic_pop": 5400000,
+      "synthetic_pop": 5396000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -6307,12 +6026,16 @@
         "nld",
         "nzl",
         "tur"
-      ]
+      ],
+      "gdp_usd": 609157459747,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "irn",
       "code": "IRN",
-      "index": 75,
+      "index": 68,
       "name": "Iran",
       "continent": "Asia",
       "is_island": false,
@@ -6320,7 +6043,7 @@
       "density": 0.57,
       "infrastructure": 0.58,
       "response_capacity": 0.714,
-      "synthetic_pop": 71750000,
+      "synthetic_pop": 91568000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -6382,25 +6105,26 @@
         "arm",
         "aze",
         "irq",
-        "kwt",
+        "gul",
         "pak",
         "tkm",
         "tur"
       ],
       "sea_links": [
-        "bhr",
-        "kwt",
-        "tkm"
+        "gul"
       ],
       "air_links": [
-        "are",
-        "qat"
-      ]
+        "gul"
+      ],
+      "gdp_usd": 475252089215,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "irq",
       "code": "IRQ",
-      "index": 76,
+      "index": 69,
       "name": "Iraq",
       "continent": "Asia",
       "is_island": false,
@@ -6408,7 +6132,7 @@
       "density": 0.66,
       "infrastructure": 0.58,
       "response_capacity": 0.714,
-      "synthetic_pop": 51050000,
+      "synthetic_pop": 46042000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -6468,7 +6192,7 @@
       "land_links": [
         "irn",
         "jor",
-        "kwt",
+        "gul",
         "sau",
         "syr",
         "tur"
@@ -6480,12 +6204,16 @@
       "air_links": [
         "sau",
         "tur"
-      ]
+      ],
+      "gdp_usd": 279641257615,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "isl",
       "code": "ISL",
-      "index": 77,
+      "index": 70,
       "name": "Iceland",
       "continent": "Europe",
       "is_island": true,
@@ -6493,7 +6221,7 @@
       "density": 0.3,
       "infrastructure": 0.83,
       "response_capacity": 0.884,
-      "synthetic_pop": 550000,
+      "synthetic_pop": 387000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -6565,12 +6293,16 @@
         "irl",
         "mar",
         "tur"
-      ]
+      ],
+      "gdp_usd": 33186621855,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "isr",
       "code": "ISR",
-      "index": 78,
+      "index": 71,
       "name": "Israel",
       "continent": "Asia",
       "is_island": false,
@@ -6578,7 +6310,7 @@
       "density": 0.79,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 12600000,
+      "synthetic_pop": 10002000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -6648,12 +6380,16 @@
         "jor",
         "lbn"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 542284494491,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ita",
       "code": "ITA",
-      "index": 79,
+      "index": 72,
       "name": "Italy",
       "continent": "Europe",
       "is_island": false,
@@ -6661,7 +6397,7 @@
       "density": 0.72,
       "infrastructure": 0.81,
       "response_capacity": 0.871,
-      "synthetic_pop": 76150000,
+      "synthetic_pop": 58953000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -6737,90 +6473,16 @@
         "egy",
         "grc",
         "tur"
-      ]
-    },
-    {
-      "id": "jam",
-      "code": "JAM",
-      "index": 80,
-      "name": "Jamaica",
-      "continent": "North America",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.7,
-      "infrastructure": 0.8,
-      "response_capacity": 0.864,
-      "synthetic_pop": 1700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.28568,
-        0.46331
       ],
-      "uv_bounds": [
-        0.27384,
-        0.45133,
-        0.2883,
-        0.46608
-      ],
-      "uv_radius": 0.01281,
-      "districts": [
-        [
-          0.28568,
-          0.46331,
-          1.0
-        ],
-        [
-          0.28416,
-          0.46343,
-          0.911
-        ],
-        [
-          0.28702,
-          0.46352,
-          0.821
-        ],
-        [
-          0.28821,
-          0.46422,
-          0.732
-        ],
-        [
-          0.28384,
-          0.46076,
-          0.643
-        ],
-        [
-          0.2851,
-          0.46154,
-          0.554
-        ],
-        [
-          0.27402,
-          0.45476,
-          0.464
-        ],
-        [
-          0.28306,
-          0.46209,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "bhs",
-        "col",
-        "cub",
-        "dom",
-        "hti"
-      ],
-      "air_links": []
+      "gdp_usd": 2383435562458,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "jor",
       "code": "JOR",
-      "index": 81,
+      "index": 73,
       "name": "Jordan",
       "continent": "Asia",
       "is_island": false,
@@ -6828,7 +6490,7 @@
       "density": 0.67,
       "infrastructure": 0.6,
       "response_capacity": 0.728,
-      "synthetic_pop": 11100000,
+      "synthetic_pop": 11553000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -6897,12 +6559,16 @@
         "isr",
         "lbn"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 58618380563,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "jpn",
       "code": "JPN",
-      "index": 82,
+      "index": 74,
       "name": "Japan",
       "continent": "Asia",
       "is_island": true,
@@ -6910,7 +6576,7 @@
       "density": 0.75,
       "infrastructure": 0.8,
       "response_capacity": 0.864,
-      "synthetic_pop": 118750000,
+      "synthetic_pop": 123975000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -6987,12 +6653,16 @@
         "rus",
         "twn",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 4190008188359,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "kaz",
       "code": "KAZ",
-      "index": 83,
+      "index": 75,
       "name": "Kazakhstan",
       "continent": "Asia",
       "is_island": false,
@@ -7000,9 +6670,9 @@
       "density": 0.41,
       "infrastructure": 0.68,
       "response_capacity": 0.782,
-      "synthetic_pop": 28400000,
+      "synthetic_pop": 20593000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 1,
       "uv_center": [
         0.68423,
@@ -7064,20 +6734,20 @@
         "tkm",
         "uzb"
       ],
-      "sea_links": [
-        "kgz",
-        "rus",
-        "uzb"
-      ],
+      "sea_links": [],
       "air_links": [
         "pak",
         "rus"
-      ]
+      ],
+      "gdp_usd": 291480274649,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ken",
       "code": "KEN",
-      "index": 84,
+      "index": 76,
       "name": "Kenya",
       "continent": "Africa",
       "is_island": false,
@@ -7085,7 +6755,7 @@
       "density": 0.64,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 48600000,
+      "synthetic_pop": 56433000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -7149,10 +6819,7 @@
         "tza",
         "uga"
       ],
-      "sea_links": [
-        "rwa",
-        "uga"
-      ],
+      "sea_links": [],
       "air_links": [
         "ago",
         "cod",
@@ -7163,19 +6830,23 @@
         "mwi",
         "nga",
         "per",
-        "qat",
+        "gul",
         "sau",
         "tza",
         "uga",
         "vnm",
         "zaf",
         "zwe"
-      ]
+      ],
+      "gdp_usd": 120397537850,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "kgz",
       "code": "KGZ",
-      "index": 85,
+      "index": 77,
       "name": "Kyrgyzstan",
       "continent": "Asia",
       "is_island": false,
@@ -7183,9 +6854,9 @@
       "density": 0.5,
       "infrastructure": 0.69,
       "response_capacity": 0.789,
-      "synthetic_pop": 4800000,
+      "synthetic_pop": 7222000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.70854,
@@ -7246,17 +6917,17 @@
         "tjk",
         "uzb"
       ],
-      "sea_links": [
-        "kaz",
-        "pak",
-        "uzb"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 18161630699,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "khm",
       "code": "KHM",
-      "index": 86,
+      "index": 78,
       "name": "Cambodia",
       "continent": "Asia",
       "is_island": false,
@@ -7264,7 +6935,7 @@
       "density": 0.63,
       "infrastructure": 0.58,
       "response_capacity": 0.714,
-      "synthetic_pop": 13450000,
+      "synthetic_pop": 17639000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -7327,98 +6998,21 @@
         "vnm"
       ],
       "sea_links": [
-        "brn",
+        "mys",
         "phl",
-        "sgp",
         "tha",
         "vnm"
       ],
-      "air_links": []
-    },
-    {
-      "id": "kna",
-      "code": "KNA",
-      "index": 87,
-      "name": "St. Kitts & Antilles",
-      "continent": "North America",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.85,
-      "infrastructure": 0.89,
-      "response_capacity": 0.925,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.32837,
-        0.47062
-      ],
-      "uv_bounds": [
-        0.32456,
-        0.46209,
-        0.32865,
-        0.47352
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.32837,
-          0.47062,
-          1.0
-        ],
-        [
-          0.3283,
-          0.46622,
-          0.911
-        ],
-        [
-          0.32572,
-          0.46884,
-          0.821
-        ],
-        [
-          0.32488,
-          0.46243,
-          0.732
-        ],
-        [
-          0.32731,
-          0.47315,
-          0.643
-        ],
-        [
-          0.32818,
-          0.4706,
-          0.554
-        ],
-        [
-          0.32587,
-          0.469,
-          0.464
-        ],
-        [
-          0.32582,
-          0.46877,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "nld",
-        "pri"
-      ],
-      "sea_links": [
-        "brb",
-        "dom",
-        "pri",
-        "tto"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 46352647037,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "kor",
       "code": "KOR",
-      "index": 88,
+      "index": 79,
       "name": "South Korea",
       "continent": "Asia",
       "is_island": false,
@@ -7426,7 +7020,7 @@
       "density": 0.79,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 44400000,
+      "synthetic_pop": 51751000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -7498,174 +7092,16 @@
         "prk",
         "rus",
         "twn"
-      ]
-    },
-    {
-      "id": "kos",
-      "code": "KOS",
-      "index": 89,
-      "name": "Kosovo",
-      "continent": "Europe",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.69,
-      "infrastructure": 0.81,
-      "response_capacity": 0.871,
-      "synthetic_pop": 1900000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.55805,
-        0.28722
       ],
-      "uv_bounds": [
-        0.55564,
-        0.28229,
-        0.56042,
-        0.29242
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.55805,
-          0.28722,
-          1.0
-        ],
-        [
-          0.55751,
-          0.29016,
-          0.911
-        ],
-        [
-          0.55824,
-          0.28362,
-          0.821
-        ],
-        [
-          0.55735,
-          0.28465,
-          0.732
-        ],
-        [
-          0.56016,
-          0.2867,
-          0.643
-        ],
-        [
-          0.5588,
-          0.28977,
-          0.554
-        ],
-        [
-          0.55621,
-          0.2868,
-          0.464
-        ],
-        [
-          0.5593,
-          0.28543,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "alb",
-        "mkd",
-        "mne",
-        "srb"
-      ],
-      "sea_links": [
-        "alb",
-        "bgr",
-        "mkd",
-        "mne"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "kwt",
-      "code": "KWT",
-      "index": 90,
-      "name": "Kuwait",
-      "continent": "Asia",
-      "is_island": false,
-      "climate": "arid",
-      "density": 0.76,
-      "infrastructure": 0.7,
-      "response_capacity": 0.796,
-      "synthetic_pop": 5750000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.63168,
-        0.38265
-      ],
-      "uv_bounds": [
-        0.62925,
-        0.377,
-        0.63456,
-        0.38825
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.63168,
-          0.38265,
-          1.0
-        ],
-        [
-          0.63338,
-          0.38307,
-          0.911
-        ],
-        [
-          0.63074,
-          0.38014,
-          0.821
-        ],
-        [
-          0.62994,
-          0.38243,
-          0.732
-        ],
-        [
-          0.63203,
-          0.37904,
-          0.643
-        ],
-        [
-          0.63309,
-          0.3863,
-          0.554
-        ],
-        [
-          0.63298,
-          0.38077,
-          0.464
-        ],
-        [
-          0.63217,
-          0.38514,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "irn",
-        "irq",
-        "sau"
-      ],
-      "sea_links": [
-        "bhr",
-        "irn",
-        "qat"
-      ],
-      "air_links": []
+      "gdp_usd": 1875388209407,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lao",
       "code": "LAO",
-      "index": 91,
+      "index": 80,
       "name": "Laos",
       "continent": "Asia",
       "is_island": false,
@@ -7673,9 +7109,9 @@
       "density": 0.52,
       "infrastructure": 0.69,
       "response_capacity": 0.789,
-      "synthetic_pop": 5500000,
+      "synthetic_pop": 7770000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.79078,
@@ -7737,19 +7173,17 @@
         "tha",
         "vnm"
       ],
-      "sea_links": [
-        "mmr",
-        "phl",
-        "tha",
-        "twn",
-        "vnm"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 16502933121,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lbn",
       "code": "LBN",
-      "index": 92,
+      "index": 81,
       "name": "Lebanon",
       "continent": "Asia",
       "is_island": false,
@@ -7757,7 +7191,7 @@
       "density": 0.82,
       "infrastructure": 0.58,
       "response_capacity": 0.714,
-      "synthetic_pop": 5950000,
+      "synthetic_pop": 5806000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -7825,12 +7259,16 @@
         "jor",
         "syr"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 25971643441,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lbr",
       "code": "LBR",
-      "index": 93,
+      "index": 82,
       "name": "Liberia",
       "continent": "Africa",
       "is_island": false,
@@ -7838,7 +7276,7 @@
       "density": 0.6,
       "infrastructure": 0.41,
       "response_capacity": 0.599,
-      "synthetic_pop": 5050000,
+      "synthetic_pop": 5613000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -7905,12 +7343,16 @@
         "gin",
         "sle"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 4779300900,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lby",
       "code": "LBY",
-      "index": 94,
+      "index": 83,
       "name": "Libya",
       "continent": "Africa",
       "is_island": false,
@@ -7918,7 +7360,7 @@
       "density": 0.31,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 4650000,
+      "synthetic_pop": 7381000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -7987,12 +7429,16 @@
         "egy",
         "tun"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 48487151215,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lka",
       "code": "LKA",
-      "index": 95,
+      "index": 84,
       "name": "Sri Lanka",
       "continent": "Asia",
       "is_island": true,
@@ -8000,7 +7446,7 @@
       "density": 0.78,
       "infrastructure": 0.68,
       "response_capacity": 0.782,
-      "synthetic_pop": 22250000,
+      "synthetic_pop": 21916000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -8060,19 +7506,22 @@
       "land_links": [],
       "sea_links": [
         "ind",
-        "mdv",
         "mmr",
         "tha"
       ],
       "air_links": [
         "ind",
         "tha"
-      ]
+      ],
+      "gdp_usd": 99616111266,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lso",
       "code": "LSO",
-      "index": 96,
+      "index": 85,
       "name": "Lesotho",
       "continent": "Africa",
       "is_island": false,
@@ -8080,9 +7529,9 @@
       "density": 0.61,
       "infrastructure": 0.42,
       "response_capacity": 0.606,
-      "synthetic_pop": 1950000,
+      "synthetic_pop": 2337000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.57825,
@@ -8140,16 +7589,17 @@
       "land_links": [
         "zaf"
       ],
-      "sea_links": [
-        "swz",
-        "zaf"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 2391282548,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ltu",
       "code": "LTU",
-      "index": 97,
+      "index": 86,
       "name": "Lithuania",
       "continent": "Europe",
       "is_island": false,
@@ -8157,7 +7607,7 @@
       "density": 0.48,
       "infrastructure": 0.81,
       "response_capacity": 0.871,
-      "synthetic_pop": 1700000,
+      "synthetic_pop": 2888000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -8225,88 +7675,16 @@
         "lva",
         "pol"
       ],
-      "air_links": []
-    },
-    {
-      "id": "lux",
-      "code": "LUX",
-      "index": 98,
-      "name": "Luxembourg",
-      "continent": "Europe",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.7,
-      "infrastructure": 0.83,
-      "response_capacity": 0.884,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": false,
-      "label_tier": 3,
-      "uv_center": [
-        0.51689,
-        0.2352
-      ],
-      "uv_bounds": [
-        0.5159,
-        0.23261,
-        0.51804,
-        0.2378
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.51689,
-          0.2352,
-          1.0
-        ],
-        [
-          0.51698,
-          0.23731,
-          0.911
-        ],
-        [
-          0.51673,
-          0.23267,
-          0.821
-        ],
-        [
-          0.51782,
-          0.2362,
-          0.732
-        ],
-        [
-          0.51619,
-          0.2342,
-          0.643
-        ],
-        [
-          0.51616,
-          0.23403,
-          0.554
-        ],
-        [
-          0.5163,
-          0.23341,
-          0.464
-        ],
-        [
-          0.51651,
-          0.23693,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "bel",
-        "deu",
-        "fra"
-      ],
-      "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 85503938574,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "lva",
       "code": "LVA",
-      "index": 99,
+      "index": 87,
       "name": "Latvia",
       "continent": "Europe",
       "is_island": false,
@@ -8314,7 +7692,7 @@
       "density": 0.49,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 1850000,
+      "synthetic_pop": 1866000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -8383,12 +7761,16 @@
         "ltu",
         "pol"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 44001275013,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mar",
       "code": "MAR",
-      "index": 100,
+      "index": 88,
       "name": "Morocco",
       "continent": "Africa",
       "is_island": false,
@@ -8396,7 +7778,7 @@
       "density": 0.63,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 52300000,
+      "synthetic_pop": 38081000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -8483,12 +7865,16 @@
         "nor",
         "prt",
         "tgo"
-      ]
+      ],
+      "gdp_usd": 160610994055,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mda",
       "code": "MDA",
-      "index": 101,
+      "index": 89,
       "name": "Moldova",
       "continent": "Europe",
       "is_island": false,
@@ -8496,9 +7882,9 @@
       "density": 0.57,
       "infrastructure": 0.88,
       "response_capacity": 0.918,
-      "synthetic_pop": 1900000,
+      "synthetic_pop": 2402000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.58006,
@@ -8557,16 +7943,17 @@
         "rou",
         "ukr"
       ],
-      "sea_links": [
-        "rou",
-        "ukr"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 18206842141,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mdg",
       "code": "MDG",
-      "index": 102,
+      "index": 90,
       "name": "Madagascar",
       "continent": "Africa",
       "is_island": true,
@@ -8574,7 +7961,7 @@
       "density": 0.57,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 23400000,
+      "synthetic_pop": 31965000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -8635,100 +8022,23 @@
       "sea_links": [
         "aus",
         "ind",
-        "mdv",
         "moz",
-        "mus",
-        "mwi",
         "tza",
-        "zaf",
-        "zwe"
+        "zaf"
       ],
       "air_links": [
         "ken",
         "zaf"
-      ]
-    },
-    {
-      "id": "mdv",
-      "code": "MDV",
-      "index": 103,
-      "name": "Maldives",
-      "continent": "Seven seas (open ocean)",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.95,
-      "infrastructure": 0.42,
-      "response_capacity": 0.606,
-      "synthetic_pop": 650000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.70115,
-        0.6462
       ],
-      "uv_bounds": [
-        0.70097,
-        0.56297,
-        0.70425,
-        0.64702
-      ],
-      "uv_radius": 0.05215,
-      "districts": [
-        [
-          0.70115,
-          0.6462,
-          1.0
-        ],
-        [
-          0.70121,
-          0.64687,
-          0.911
-        ],
-        [
-          0.70118,
-          0.64628,
-          0.821
-        ],
-        [
-          0.70131,
-          0.64604,
-          0.732
-        ],
-        [
-          0.70102,
-          0.64579,
-          0.643
-        ],
-        [
-          0.70104,
-          0.64591,
-          0.554
-        ],
-        [
-          0.70132,
-          0.64569,
-          0.464
-        ],
-        [
-          0.70123,
-          0.64695,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "lka",
-        "mdg",
-        "mus",
-        "som"
-      ],
-      "air_links": []
+      "gdp_usd": 17592832696,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mex",
       "code": "MEX",
-      "index": 104,
+      "index": 91,
       "name": "Mexico",
       "continent": "North America",
       "is_island": false,
@@ -8736,7 +8046,7 @@
       "density": 0.62,
       "infrastructure": 0.76,
       "response_capacity": 0.837,
-      "synthetic_pop": 141550000,
+      "synthetic_pop": 130861000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -8813,95 +8123,16 @@
         "per",
         "rus",
         "usa"
-      ]
-    },
-    {
-      "id": "mkd",
-      "code": "MKD",
-      "index": 105,
-      "name": "North Macedonia",
-      "continent": "Europe",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.61,
-      "infrastructure": 0.91,
-      "response_capacity": 0.939,
-      "synthetic_pop": 2000000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.56037,
-        0.29432
       ],
-      "uv_bounds": [
-        0.5568,
-        0.28879,
-        0.5639,
-        0.29964
-      ],
-      "uv_radius": 0.00804,
-      "districts": [
-        [
-          0.56037,
-          0.29432,
-          1.0
-        ],
-        [
-          0.56166,
-          0.29152,
-          0.911
-        ],
-        [
-          0.56142,
-          0.29355,
-          0.821
-        ],
-        [
-          0.55917,
-          0.29571,
-          0.732
-        ],
-        [
-          0.55988,
-          0.29095,
-          0.643
-        ],
-        [
-          0.5577,
-          0.29542,
-          0.554
-        ],
-        [
-          0.56265,
-          0.29118,
-          0.464
-        ],
-        [
-          0.55897,
-          0.29357,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "alb",
-        "bgr",
-        "grc",
-        "kos",
-        "srb"
-      ],
-      "sea_links": [
-        "alb",
-        "bgr",
-        "grc",
-        "kos"
-      ],
-      "air_links": []
+      "gdp_usd": 1830489311089,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mli",
       "code": "MLI",
-      "index": 106,
+      "index": 92,
       "name": "Mali",
       "continent": "Africa",
       "is_island": false,
@@ -8909,7 +8140,7 @@
       "density": 0.51,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 27200000,
+      "synthetic_pop": 24479000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -8979,12 +8210,16 @@
       "air_links": [
         "mar",
         "nga"
-      ]
+      ],
+      "gdp_usd": 26761281077,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mmr",
       "code": "MMR",
-      "index": 107,
+      "index": 93,
       "name": "Myanmar",
       "continent": "Asia",
       "is_island": false,
@@ -8992,7 +8227,7 @@
       "density": 0.63,
       "infrastructure": 0.63,
       "response_capacity": 0.748,
-      "synthetic_pop": 49450000,
+      "synthetic_pop": 54500000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -9058,99 +8293,21 @@
       ],
       "sea_links": [
         "bgd",
-        "lao",
         "lka"
       ],
       "air_links": [
         "tha",
         "vnm"
-      ]
-    },
-    {
-      "id": "mne",
-      "code": "MNE",
-      "index": 108,
-      "name": "Montenegro",
-      "continent": "Europe",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.55,
-      "infrastructure": 0.89,
-      "response_capacity": 0.925,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.55356,
-        0.28627
       ],
-      "uv_bounds": [
-        0.55121,
-        0.28027,
-        0.55652,
-        0.29231
-      ],
-      "uv_radius": 0.00816,
-      "districts": [
-        [
-          0.55356,
-          0.28627,
-          1.0
-        ],
-        [
-          0.55319,
-          0.28385,
-          0.911
-        ],
-        [
-          0.55235,
-          0.282,
-          0.821
-        ],
-        [
-          0.55372,
-          0.29216,
-          0.732
-        ],
-        [
-          0.55414,
-          0.28804,
-          0.643
-        ],
-        [
-          0.55413,
-          0.28228,
-          0.554
-        ],
-        [
-          0.55521,
-          0.28512,
-          0.464
-        ],
-        [
-          0.55183,
-          0.28837,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "alb",
-        "bih",
-        "hrv",
-        "kos",
-        "srb"
-      ],
-      "sea_links": [
-        "bih",
-        "kos"
-      ],
-      "air_links": []
+      "gdp_usd": 74068349524,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mng",
       "code": "MNG",
-      "index": 109,
+      "index": 94,
       "name": "Mongolia",
       "continent": "Asia",
       "is_island": false,
@@ -9158,9 +8315,9 @@
       "density": 0.32,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 6150000,
+      "synthetic_pop": 3525000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.79283,
@@ -9219,17 +8376,17 @@
         "chn",
         "rus"
       ],
-      "sea_links": [
-        "chn",
-        "prk",
-        "rus"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 23794540025,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "moz",
       "code": "MOZ",
-      "index": 110,
+      "index": 95,
       "name": "Mozambique",
       "continent": "Africa",
       "is_island": false,
@@ -9237,7 +8394,7 @@
       "density": 0.55,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 25850000,
+      "synthetic_pop": 34632000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -9303,20 +8460,21 @@
         "zwe"
       ],
       "sea_links": [
-        "mdg",
-        "mus",
-        "mwi",
-        "zwe"
+        "mdg"
       ],
       "air_links": [
         "ken",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 22752244245,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mrt",
       "code": "MRT",
-      "index": 111,
+      "index": 96,
       "name": "Mauritania",
       "continent": "Africa",
       "is_island": false,
@@ -9324,7 +8482,7 @@
       "density": 0.36,
       "infrastructure": 0.42,
       "response_capacity": 0.606,
-      "synthetic_pop": 4850000,
+      "synthetic_pop": 5169000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -9391,92 +8549,16 @@
         "mar",
         "sen"
       ],
-      "air_links": []
-    },
-    {
-      "id": "mus",
-      "code": "MUS",
-      "index": 112,
-      "name": "Mauritius",
-      "continent": "Seven seas (open ocean)",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.86,
-      "infrastructure": 0.4,
-      "response_capacity": 0.592,
-      "synthetic_pop": 1600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.65995,
-        0.73941
-      ],
-      "uv_bounds": [
-        0.65922,
-        0.73734,
-        0.66053,
-        0.7411
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.65995,
-          0.73941,
-          1.0
-        ],
-        [
-          0.66002,
-          0.73738,
-          0.911
-        ],
-        [
-          0.66041,
-          0.73897,
-          0.821
-        ],
-        [
-          0.65992,
-          0.73761,
-          0.732
-        ],
-        [
-          0.66009,
-          0.73871,
-          0.643
-        ],
-        [
-          0.65965,
-          0.73853,
-          0.554
-        ],
-        [
-          0.65949,
-          0.73943,
-          0.464
-        ],
-        [
-          0.65979,
-          0.73847,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "atf",
-        "hmd",
-        "ind",
-        "mdg",
-        "mdv",
-        "moz",
-        "mwi"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 10879212033,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mwi",
       "code": "MWI",
-      "index": 113,
+      "index": 97,
       "name": "Malawi",
       "continent": "Africa",
       "is_island": false,
@@ -9484,9 +8566,9 @@
       "density": 0.73,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 24050000,
+      "synthetic_pop": 21655000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.59372,
@@ -9546,36 +8628,44 @@
         "tza",
         "zmb"
       ],
-      "sea_links": [
-        "mdg",
-        "moz",
-        "mus",
-        "zmb",
-        "zwe"
-      ],
+      "sea_links": [],
       "air_links": [
         "ken",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 11311971400,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "mys",
       "code": "MYS",
-      "index": 114,
-      "name": "Malaysia",
+      "member_codes": [
+        "MYS",
+        "SGP",
+        "BRN"
+      ],
+      "member_names": [
+        "Malaysia",
+        "Singapore",
+        "Brunei"
+      ],
+      "index": 98,
+      "name": "Malaysia & Singapore",
       "continent": "Asia",
       "is_island": false,
       "climate": "tropical",
-      "density": 0.64,
-      "infrastructure": 0.63,
-      "response_capacity": 0.748,
-      "synthetic_pop": 24950000,
+      "density": 0.69,
+      "infrastructure": 0.658,
+      "response_capacity": 0.767,
+      "synthetic_pop": 42057000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
       "uv_center": [
-        0.81821,
-        0.5659
+        0.81345,
+        0.56866
       ],
       "uv_bounds": [
         0.7768,
@@ -9583,7 +8673,7 @@
         0.8313,
         0.58732
       ],
-      "uv_radius": 0.04449,
+      "uv_radius": 0.02725,
       "districts": [
         [
           0.81821,
@@ -9621,22 +8711,22 @@
           0.464
         ],
         [
-          0.81727,
-          0.57506,
+          0.7884,
+          0.58382,
           0.375
         ]
       ],
       "land_links": [
-        "brn",
         "idn",
-        "sgp",
         "tha"
       ],
       "sea_links": [
-        "brn",
         "idn",
-        "sgp",
-        "tls"
+        "tls",
+        "aus",
+        "chn",
+        "ind",
+        "khm"
       ],
       "air_links": [
         "aus",
@@ -9645,13 +8735,19 @@
         "gbr",
         "idn",
         "nzl",
-        "sgp"
-      ]
+        "deu",
+        "pol",
+        "tha"
+      ],
+      "gdp_usd": 1010445074199,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nam",
       "code": "NAM",
-      "index": 115,
+      "index": 99,
       "name": "Namibia",
       "continent": "Africa",
       "is_island": false,
@@ -9659,7 +8755,7 @@
       "density": 0.3,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 2050000,
+      "synthetic_pop": 3030000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -9724,94 +8820,18 @@
         "zwe"
       ],
       "sea_links": [
-        "zaf",
-        "zwe"
+        "zaf"
       ],
-      "air_links": []
-    },
-    {
-      "id": "ncl",
-      "code": "NCL",
-      "index": 116,
-      "name": "New Caledonia",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "temperate",
-      "density": 0.55,
-      "infrastructure": 0.77,
-      "response_capacity": 0.844,
-      "synthetic_pop": 600000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.95905,
-        0.74629
-      ],
-      "uv_bounds": [
-        0.94425,
-        0.73104,
-        0.96705,
-        0.75655
-      ],
-      "uv_radius": 0.02122,
-      "districts": [
-        [
-          0.95905,
-          0.74629,
-          1.0
-        ],
-        [
-          0.95791,
-          0.74529,
-          0.911
-        ],
-        [
-          0.96292,
-          0.75218,
-          0.821
-        ],
-        [
-          0.96666,
-          0.74869,
-          0.732
-        ],
-        [
-          0.95767,
-          0.74114,
-          0.643
-        ],
-        [
-          0.96196,
-          0.74971,
-          0.554
-        ],
-        [
-          0.95925,
-          0.74414,
-          0.464
-        ],
-        [
-          0.9652,
-          0.75628,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "aus",
-        "fji",
-        "nzl",
-        "slb",
-        "ton",
-        "vut"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 13641190683,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ner",
       "code": "NER",
-      "index": 117,
+      "index": 100,
       "name": "Niger",
       "continent": "Africa",
       "is_island": false,
@@ -9819,7 +8839,7 @@
       "density": 0.51,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 26300000,
+      "synthetic_pop": 27032000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -9889,12 +8909,16 @@
       "air_links": [
         "egy",
         "nga"
-      ]
+      ],
+      "gdp_usd": 19729786047,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nga",
       "code": "NGA",
-      "index": 118,
+      "index": 101,
       "name": "Nigeria",
       "continent": "Africa",
       "is_island": false,
@@ -9902,7 +8926,7 @@
       "density": 0.75,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 228350000,
+      "synthetic_pop": 232679000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -9987,12 +9011,16 @@
         "sau",
         "tgo",
         "tur"
-      ]
+      ],
+      "gdp_usd": 252261880140,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nic",
       "code": "NIC",
-      "index": 119,
+      "index": 102,
       "name": "Nicaragua",
       "continent": "North America",
       "is_island": false,
@@ -10000,7 +9028,7 @@
       "density": 0.58,
       "infrastructure": 0.87,
       "response_capacity": 0.912,
-      "synthetic_pop": 5500000,
+      "synthetic_pop": 6916000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -10067,12 +9095,16 @@
         "pan",
         "slv"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 19696311850,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nld",
       "code": "NLD",
-      "index": 120,
+      "index": 103,
       "name": "Netherlands",
       "continent": "Europe",
       "is_island": false,
@@ -10080,7 +9112,7 @@
       "density": 0.72,
       "infrastructure": 0.89,
       "response_capacity": 0.925,
-      "synthetic_pop": 10800000,
+      "synthetic_pop": 17993000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -10139,8 +9171,7 @@
       ],
       "land_links": [
         "bel",
-        "deu",
-        "kna"
+        "deu"
       ],
       "sea_links": [
         "bel",
@@ -10161,12 +9192,16 @@
         "phl",
         "sau",
         "tur"
-      ]
+      ],
+      "gdp_usd": 1213936238063,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nor",
       "code": "NOR",
-      "index": 121,
+      "index": 104,
       "name": "Norway",
       "continent": "Europe",
       "is_island": false,
@@ -10174,7 +9209,7 @@
       "density": 0.38,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 5300000,
+      "synthetic_pop": 5572000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -10249,12 +9284,16 @@
         "nzl",
         "swe",
         "tur"
-      ]
+      ],
+      "gdp_usd": 500886328034,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "npl",
       "code": "NPL",
-      "index": 122,
+      "index": 105,
       "name": "Nepal",
       "continent": "Asia",
       "is_island": false,
@@ -10262,7 +9301,7 @@
       "density": 0.69,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 23250000,
+      "synthetic_pop": 29651000,
       "has_air_hub": true,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -10328,12 +9367,16 @@
       "air_links": [
         "ind",
         "pak"
-      ]
+      ],
+      "gdp_usd": 43298911700,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "nzl",
       "code": "NZL",
-      "index": 123,
+      "index": 106,
       "name": "New Zealand",
       "continent": "Oceania",
       "is_island": true,
@@ -10341,7 +9384,7 @@
       "density": 0.47,
       "infrastructure": 0.92,
       "response_capacity": 0.946,
-      "synthetic_pop": 4800000,
+      "synthetic_pop": 5290000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -10402,25 +9445,26 @@
       "sea_links": [
         "aus",
         "chl",
-        "fji",
-        "ncl",
-        "ton",
-        "vut"
+        "pac"
       ],
       "air_links": [
-        "are",
+        "gul",
         "aus",
         "idn",
         "irl",
         "mys",
         "nor",
         "sau"
-      ]
+      ],
+      "gdp_usd": 261497198364,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "omn",
       "code": "OMN",
-      "index": 124,
+      "index": 107,
       "name": "Oman",
       "continent": "Asia",
       "is_island": false,
@@ -10428,7 +9472,7 @@
       "density": 0.48,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 5150000,
+      "synthetic_pop": 5282000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -10486,20 +9530,23 @@
         ]
       ],
       "land_links": [
-        "are",
+        "gul",
         "sau",
         "yem"
       ],
       "sea_links": [
-        "are",
-        "qat"
+        "gul"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 107137198700,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "pak",
       "code": "PAK",
-      "index": 125,
+      "index": 108,
       "name": "Pakistan",
       "continent": "Asia",
       "is_island": false,
@@ -10507,7 +9554,7 @@
       "density": 0.75,
       "infrastructure": 0.71,
       "response_capacity": 0.803,
-      "synthetic_pop": 239050000,
+      "synthetic_pop": 251269000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -10572,12 +9619,11 @@
         "tjk"
       ],
       "sea_links": [
-        "ind",
-        "kgz"
+        "ind"
       ],
       "air_links": [
         "afg",
-        "are",
+        "gul",
         "deu",
         "egy",
         "eth",
@@ -10586,12 +9632,16 @@
         "npl",
         "rus",
         "uzb"
-      ]
+      ],
+      "gdp_usd": 371747087751,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "pan",
       "code": "PAN",
-      "index": 126,
+      "index": 109,
       "name": "Panama",
       "continent": "North America",
       "is_island": false,
@@ -10599,7 +9649,7 @@
       "density": 0.64,
       "infrastructure": 0.89,
       "response_capacity": 0.925,
-      "synthetic_pop": 6100000,
+      "synthetic_pop": 4516000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -10664,12 +9714,16 @@
         "cri",
         "nic"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 86523959100,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "per",
       "code": "PER",
-      "index": 127,
+      "index": 110,
       "name": "Peru",
       "continent": "South America",
       "is_island": false,
@@ -10677,7 +9731,7 @@
       "density": 0.5,
       "infrastructure": 0.62,
       "response_capacity": 0.742,
-      "synthetic_pop": 23100000,
+      "synthetic_pop": 34218000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -10742,7 +9796,6 @@
         "ecu"
       ],
       "sea_links": [
-        "bol",
         "ecu"
       ],
       "air_links": [
@@ -10754,12 +9807,16 @@
         "usa",
         "ven",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 291751523019,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "phl",
       "code": "PHL",
-      "index": 128,
+      "index": 111,
       "name": "Philippines",
       "continent": "Asia",
       "is_island": true,
@@ -10767,7 +9824,7 @@
       "density": 0.79,
       "infrastructure": 0.69,
       "response_capacity": 0.789,
-      "synthetic_pop": 116200000,
+      "synthetic_pop": 115844000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -10828,7 +9885,6 @@
       "sea_links": [
         "jpn",
         "khm",
-        "lao",
         "twn",
         "vnm"
       ],
@@ -10838,12 +9894,16 @@
         "rus",
         "twn",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 461671157905,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "png",
       "code": "PNG",
-      "index": 129,
+      "index": 112,
       "name": "Papua New Guinea",
       "continent": "Oceania",
       "is_island": true,
@@ -10851,7 +9911,7 @@
       "density": 0.53,
       "infrastructure": 0.8,
       "response_capacity": 0.864,
-      "synthetic_pop": 11500000,
+      "synthetic_pop": 10577000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -10910,20 +9970,23 @@
       ],
       "land_links": [
         "idn",
-        "slb"
+        "pac"
       ],
       "sea_links": [
         "aus",
-        "slb",
-        "tls",
-        "vut"
+        "pac",
+        "tls"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 30803971189,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "pol",
       "code": "POL",
-      "index": 130,
+      "index": 113,
       "name": "Poland",
       "continent": "Europe",
       "is_island": false,
@@ -10931,7 +9994,7 @@
       "density": 0.64,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 41550000,
+      "synthetic_pop": 36559000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -11007,38 +10070,54 @@
         "egy",
         "rou",
         "rus",
-        "sgp",
+        "mys",
         "tur",
         "ukr",
         "usa"
-      ]
+      ],
+      "gdp_usd": 917767106147,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
-      "id": "pri",
-      "code": "PRI",
-      "index": 131,
-      "name": "Puerto Rico",
+      "id": "cbn",
+      "code": "CBN",
+      "member_codes": [
+        "PRI",
+        "JAM",
+        "TTO",
+        "BHS"
+      ],
+      "member_names": [
+        "Puerto Rico",
+        "Jamaica",
+        "Trinidad & Tobago",
+        "Bahamas"
+      ],
+      "index": 114,
+      "name": "Caribbean Islands",
       "continent": "North America",
       "is_island": true,
       "climate": "tropical",
-      "density": 0.82,
+      "density": 0.772,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 4950000,
+      "synthetic_pop": 7811000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
       "uv_center": [
-        0.31554,
-        0.46235
+        0.31053,
+        0.47033
       ],
       "uv_bounds": [
-        0.31129,
-        0.45861,
-        0.32556,
-        0.46617
+        0.27384,
+        0.39971,
+        0.33187,
+        0.52112
       ],
-      "uv_radius": 0.01001,
+      "uv_radius": 0.06071,
       "districts": [
         [
           0.31554,
@@ -11066,36 +10145,43 @@
           0.643
         ],
         [
-          0.31987,
-          0.46585,
+          0.32985,
+          0.51846,
           0.554
         ],
         [
-          0.31761,
-          0.46215,
+          0.28568,
+          0.46331,
           0.464
         ],
         [
-          0.31322,
-          0.46169,
+          0.31987,
+          0.46585,
           0.375
         ]
       ],
       "land_links": [
-        "kna"
+        "ven"
       ],
       "sea_links": [
-        "brb",
         "dom",
         "hti",
-        "kna"
+        "col",
+        "cub",
+        "guy",
+        "ven",
+        "usa"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 189510300614,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "prk",
       "code": "PRK",
-      "index": 132,
+      "index": 115,
       "name": "North Korea",
       "continent": "Asia",
       "is_island": false,
@@ -11103,7 +10189,7 @@
       "density": 0.71,
       "infrastructure": 0.7,
       "response_capacity": 0.796,
-      "synthetic_pop": 26600000,
+      "synthetic_pop": 26499000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -11167,18 +10253,21 @@
       ],
       "sea_links": [
         "jpn",
-        "kor",
-        "mng"
+        "kor"
       ],
       "air_links": [
         "jpn",
         "kor"
-      ]
+      ],
+      "gdp_usd": 30000000000,
+      "gdp_year": 2023,
+      "gdp_source": "Bank of Korea estimate",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "prt",
       "code": "PRT",
-      "index": 133,
+      "index": 116,
       "name": "Portugal",
       "continent": "Europe",
       "is_island": false,
@@ -11186,7 +10275,7 @@
       "density": 0.67,
       "infrastructure": 0.92,
       "response_capacity": 0.946,
-      "synthetic_pop": 12800000,
+      "synthetic_pop": 10695000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -11258,12 +10347,16 @@
         "fra",
         "mar",
         "tha"
-      ]
+      ],
+      "gdp_usd": 313656884871,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "pry",
       "code": "PRY",
-      "index": 134,
+      "index": 117,
       "name": "Paraguay",
       "continent": "South America",
       "is_island": false,
@@ -11271,7 +10364,7 @@
       "density": 0.46,
       "infrastructure": 0.59,
       "response_capacity": 0.721,
-      "synthetic_pop": 5050000,
+      "synthetic_pop": 6929000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -11334,178 +10427,16 @@
         "bra"
       ],
       "sea_links": [],
-      "air_links": []
-    },
-    {
-      "id": "pyf",
-      "code": "PYF",
-      "index": 135,
-      "name": "French Polynesia",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.75,
-      "infrastructure": 0.89,
-      "response_capacity": 0.925,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.0848,
-        0.72053
-      ],
-      "uv_bounds": [
-        0.07913,
-        0.6567,
-        0.14364,
-        0.76916
-      ],
-      "uv_radius": 0.08038,
-      "districts": [
-        [
-          0.0848,
-          0.72053,
-          1.0
-        ],
-        [
-          0.11412,
-          0.66354,
-          0.911
-        ],
-        [
-          0.0793,
-          0.71486,
-          0.821
-        ],
-        [
-          0.11229,
-          0.65732,
-          0.732
-        ],
-        [
-          0.11095,
-          0.65745,
-          0.643
-        ],
-        [
-          0.11082,
-          0.66095,
-          0.554
-        ],
-        [
-          0.08379,
-          0.71979,
-          0.464
-        ],
-        [
-          0.08564,
-          0.72168,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "fji",
-        "ton",
-        "vut",
-        "wsm"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "qat",
-      "code": "QAT",
-      "index": 136,
-      "name": "Qatar",
-      "continent": "Asia",
-      "is_island": false,
-      "climate": "arid",
-      "density": 0.7,
-      "infrastructure": 0.9,
-      "response_capacity": 0.932,
-      "synthetic_pop": 1850000,
-      "has_air_hub": true,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.64209,
-        0.41124
-      ],
-      "uv_bounds": [
-        0.64098,
-        0.40537,
-        0.64336,
-        0.4168
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.64209,
-          0.41124,
-          1.0
-        ],
-        [
-          0.64261,
-          0.40652,
-          0.911
-        ],
-        [
-          0.64207,
-          0.41557,
-          0.821
-        ],
-        [
-          0.64217,
-          0.40882,
-          0.732
-        ],
-        [
-          0.64153,
-          0.41388,
-          0.643
-        ],
-        [
-          0.64281,
-          0.4127,
-          0.554
-        ],
-        [
-          0.64305,
-          0.41066,
-          0.464
-        ],
-        [
-          0.64102,
-          0.41146,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "sau"
-      ],
-      "sea_links": [
-        "are",
-        "bhr",
-        "kwt",
-        "omn",
-        "sau"
-      ],
-      "air_links": [
-        "are",
-        "aut",
-        "egy",
-        "eth",
-        "irn",
-        "ken",
-        "sau",
-        "tur"
-      ]
+      "air_links": [],
+      "gdp_usd": 44738819362,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "rou",
       "code": "ROU",
-      "index": 137,
+      "index": 118,
       "name": "Romania",
       "continent": "Europe",
       "is_island": false,
@@ -11513,7 +10444,7 @@
       "density": 0.64,
       "infrastructure": 0.8,
       "response_capacity": 0.864,
-      "synthetic_pop": 25550000,
+      "synthetic_pop": 19052000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -11579,18 +10510,21 @@
       ],
       "sea_links": [
         "bgr",
-        "mda",
         "ukr"
       ],
       "air_links": [
         "aut",
         "pol"
-      ]
+      ],
+      "gdp_usd": 382564217989,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "rus",
       "code": "RUS",
-      "index": 138,
+      "index": 119,
       "name": "Russia",
       "continent": "Europe",
       "is_island": false,
@@ -11598,7 +10532,7 @@
       "density": 0.36,
       "infrastructure": 0.87,
       "response_capacity": 0.912,
-      "synthetic_pop": 147900000,
+      "synthetic_pop": 143670000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -11673,9 +10607,7 @@
         "ukr"
       ],
       "sea_links": [
-        "jpn",
-        "kaz",
-        "mng"
+        "jpn"
       ],
       "air_links": [
         "arg",
@@ -11690,12 +10622,16 @@
         "pol",
         "twn",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 2186462268813,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "rwa",
       "code": "RWA",
-      "index": 139,
+      "index": 120,
       "name": "Rwanda",
       "continent": "Africa",
       "is_island": false,
@@ -11703,9 +10639,9 @@
       "density": 0.81,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 11250000,
+      "synthetic_pop": 14257000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.58326,
@@ -11766,18 +10702,17 @@
         "tza",
         "uga"
       ],
-      "sea_links": [
-        "bdi",
-        "ken",
-        "tza",
-        "uga"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 15111064182,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "sau",
       "code": "SAU",
-      "index": 140,
+      "index": 121,
       "name": "Saudi Arabia",
       "continent": "Asia",
       "is_island": false,
@@ -11785,7 +10720,7 @@
       "density": 0.45,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 21750000,
+      "synthetic_pop": 35300000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -11843,24 +10778,20 @@
         ]
       ],
       "land_links": [
-        "are",
-        "bhr",
+        "gul",
         "egy",
         "irq",
         "isr",
         "jor",
-        "kwt",
         "omn",
-        "qat",
         "yem"
       ],
       "sea_links": [
-        "bhr",
         "egy",
-        "qat"
+        "gul"
       ],
       "air_links": [
-        "are",
+        "gul",
         "egy",
         "eth",
         "irq",
@@ -11868,16 +10799,19 @@
         "nga",
         "nld",
         "nzl",
-        "qat",
         "tur",
         "yem",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 1254140800000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "sdn",
       "code": "SDN",
-      "index": 141,
+      "index": 122,
       "name": "Sudan",
       "continent": "Africa",
       "is_island": false,
@@ -11885,7 +10819,7 @@
       "density": 0.53,
       "infrastructure": 0.37,
       "response_capacity": 0.572,
-      "synthetic_pop": 48650000,
+      "synthetic_pop": 50449000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -11952,32 +10886,43 @@
         "tcd"
       ],
       "sea_links": [
-        "eri",
-        "ssd"
+        "eri"
       ],
       "air_links": [
         "egy",
         "eth"
-      ]
+      ],
+      "gdp_usd": 49672435513,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "sen",
       "code": "SEN",
-      "index": 142,
-      "name": "Senegal",
+      "member_codes": [
+        "SEN",
+        "GMB"
+      ],
+      "member_names": [
+        "Senegal",
+        "Gambia"
+      ],
+      "index": 123,
+      "name": "Senegal & Gambia",
       "continent": "Africa",
       "is_island": false,
       "climate": "tropical",
-      "density": 0.62,
-      "infrastructure": 0.44,
-      "response_capacity": 0.619,
-      "synthetic_pop": 13200000,
+      "density": 0.63,
+      "infrastructure": 0.429,
+      "response_capacity": 0.611,
+      "synthetic_pop": 21262000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
       "uv_center": [
-        0.45928,
-        0.48901
+        0.45937,
+        0.48988
       ],
       "uv_bounds": [
         0.42961,
@@ -11985,7 +10930,7 @@
         0.46838,
         0.50483
       ],
-      "uv_radius": 0.03239,
+      "uv_radius": 0.01939,
       "districts": [
         [
           0.45928,
@@ -12030,269 +10975,25 @@
       ],
       "land_links": [
         "gin",
-        "gmb",
         "gnb",
         "mli",
         "mrt"
       ],
       "sea_links": [
         "bra",
-        "gmb",
         "gnb",
         "mrt"
       ],
-      "air_links": []
-    },
-    {
-      "id": "sgp",
-      "code": "SGP",
-      "index": 143,
-      "name": "Singapore",
-      "continent": "Asia",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.95,
-      "infrastructure": 0.81,
-      "response_capacity": 0.871,
-      "synthetic_pop": 4850000,
-      "has_air_hub": true,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.7884,
-        0.58382
-      ],
-      "uv_bounds": [
-        0.78792,
-        0.58311,
-        0.78888,
-        0.58442
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.7884,
-          0.58382,
-          1.0
-        ],
-        [
-          0.78814,
-          0.58398,
-          0.911
-        ],
-        [
-          0.78827,
-          0.58374,
-          0.821
-        ],
-        [
-          0.78807,
-          0.58395,
-          0.732
-        ],
-        [
-          0.7881,
-          0.58393,
-          0.643
-        ],
-        [
-          0.7883,
-          0.58389,
-          0.554
-        ],
-        [
-          0.78847,
-          0.58336,
-          0.464
-        ],
-        [
-          0.78836,
-          0.58402,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "idn",
-        "mys"
-      ],
-      "sea_links": [
-        "aus",
-        "brn",
-        "chn",
-        "idn",
-        "ind",
-        "khm",
-        "mys"
-      ],
-      "air_links": [
-        "aus",
-        "deu",
-        "eth",
-        "idn",
-        "mys",
-        "pol",
-        "tha"
-      ]
-    },
-    {
-      "id": "sgs",
-      "code": "SGS",
-      "index": 144,
-      "name": "S. Geo. and the Is.",
-      "continent": "Seven seas (open ocean)",
-      "is_island": false,
-      "climate": "temperate",
-      "density": 0.67,
-      "infrastructure": 0.44,
-      "response_capacity": 0.619,
-      "synthetic_pop": 650000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 3,
-      "uv_center": [
-        0.39872,
-        0.98512
-      ],
-      "uv_bounds": [
-        0.3944,
-        0.9819,
-        0.42706,
-        1.0
-      ],
-      "uv_radius": 0.02315,
-      "districts": [
-        [
-          0.39872,
-          0.98512,
-          1.0
-        ],
-        [
-          0.39751,
-          0.98364,
-          0.911
-        ],
-        [
-          0.3999,
-          0.98712,
-          0.821
-        ],
-        [
-          0.39619,
-          0.98208,
-          0.732
-        ],
-        [
-          0.39488,
-          0.98201,
-          0.643
-        ],
-        [
-          0.39715,
-          0.9843,
-          0.554
-        ],
-        [
-          0.3979,
-          0.98505,
-          0.464
-        ],
-        [
-          0.3996,
-          0.98726,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "arg",
-        "ury"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "slb",
-      "code": "SLB",
-      "index": 145,
-      "name": "Solomon Islands",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.54,
-      "infrastructure": 0.82,
-      "response_capacity": 0.878,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.94487,
-        0.66268
-      ],
-      "uv_bounds": [
-        0.93244,
-        0.64107,
-        0.96369,
-        0.67865
-      ],
-      "uv_radius": 0.0303,
-      "districts": [
-        [
-          0.94487,
-          0.66268,
-          1.0
-        ],
-        [
-          0.94992,
-          0.67062,
-          0.911
-        ],
-        [
-          0.94221,
-          0.65085,
-          0.821
-        ],
-        [
-          0.94573,
-          0.66396,
-          0.732
-        ],
-        [
-          0.94694,
-          0.65953,
-          0.643
-        ],
-        [
-          0.94334,
-          0.65443,
-          0.554
-        ],
-        [
-          0.9327,
-          0.64457,
-          0.464
-        ],
-        [
-          0.93634,
-          0.65049,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "png"
-      ],
-      "sea_links": [
-        "aus",
-        "fji",
-        "ncl",
-        "png",
-        "vut"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 34574884790,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "sle",
       "code": "SLE",
-      "index": 146,
+      "index": 124,
       "name": "Sierra Leone",
       "continent": "Africa",
       "is_island": false,
@@ -12300,7 +11001,7 @@
       "density": 0.65,
       "infrastructure": 0.43,
       "response_capacity": 0.612,
-      "synthetic_pop": 6100000,
+      "synthetic_pop": 8642000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -12365,12 +11066,16 @@
         "gin",
         "lbr"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 6971127234,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "slv",
       "code": "SLV",
-      "index": 147,
+      "index": 125,
       "name": "El Salvador",
       "continent": "North America",
       "is_island": false,
@@ -12378,7 +11083,7 @@
       "density": 0.76,
       "infrastructure": 0.88,
       "response_capacity": 0.918,
-      "synthetic_pop": 6050000,
+      "synthetic_pop": 6338000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -12444,12 +11149,16 @@
         "hnd",
         "nic"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 34879730000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "som",
       "code": "SOM",
-      "index": 148,
+      "index": 126,
       "name": "Somalia",
       "continent": "Africa",
       "is_island": false,
@@ -12457,7 +11166,7 @@
       "density": 0.49,
       "infrastructure": 0.35,
       "response_capacity": 0.558,
-      "synthetic_pop": 10900000,
+      "synthetic_pop": 19009000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -12520,16 +11229,18 @@
         "ken"
       ],
       "sea_links": [
-        "dji",
-        "eth",
-        "mdv"
+        "dji"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 11967000000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "srb",
       "code": "SRB",
-      "index": 149,
+      "index": 127,
       "name": "Serbia",
       "continent": "Europe",
       "is_island": false,
@@ -12537,7 +11248,7 @@
       "density": 0.59,
       "infrastructure": 0.91,
       "response_capacity": 0.939,
-      "synthetic_pop": 5250000,
+      "synthetic_pop": 6586000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -12599,18 +11310,20 @@
         "bih",
         "hrv",
         "hun",
-        "kos",
-        "mkd",
-        "mne",
+        "wbk",
         "rou"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 90088366320,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ssd",
       "code": "SSD",
-      "index": 150,
+      "index": 128,
       "name": "South Sudan",
       "continent": "Africa",
       "is_island": false,
@@ -12618,9 +11331,9 @@
       "density": 0.51,
       "infrastructure": 0.4,
       "response_capacity": 0.592,
-      "synthetic_pop": 12200000,
+      "synthetic_pop": 11943000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.58083,
@@ -12683,17 +11396,17 @@
         "sdn",
         "uga"
       ],
-      "sea_links": [
-        "eth",
-        "sdn",
-        "uga"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 5300000000,
+      "gdp_year": 2024,
+      "gdp_source": "IMF estimate",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "sur",
       "code": "SUR",
-      "index": 151,
+      "index": 129,
       "name": "Suriname",
       "continent": "South America",
       "is_island": false,
@@ -12701,7 +11414,7 @@
       "density": 0.37,
       "infrastructure": 0.56,
       "response_capacity": 0.701,
-      "synthetic_pop": 650000,
+      "synthetic_pop": 634000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -12768,12 +11481,16 @@
         "guy",
         "ven"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 4416775113,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "svk",
       "code": "SVK",
-      "index": 152,
+      "index": 130,
       "name": "Slovakia",
       "continent": "Europe",
       "is_island": false,
@@ -12781,7 +11498,7 @@
       "density": 0.64,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 5600000,
+      "synthetic_pop": 5422000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -12846,12 +11563,16 @@
         "ukr"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 140934076532,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "svn",
       "code": "SVN",
-      "index": 153,
+      "index": 131,
       "name": "Slovenia",
       "continent": "Europe",
       "is_island": false,
@@ -12859,7 +11580,7 @@
       "density": 0.61,
       "infrastructure": 0.82,
       "response_capacity": 0.878,
-      "synthetic_pop": 1600000,
+      "synthetic_pop": 2127000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 3,
@@ -12927,12 +11648,16 @@
         "hrv",
         "ita"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 72972015197,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "swe",
       "code": "SWE",
-      "index": 154,
+      "index": 132,
       "name": "Sweden",
       "continent": "Europe",
       "is_island": false,
@@ -12940,7 +11665,7 @@
       "density": 0.48,
       "infrastructure": 0.87,
       "response_capacity": 0.912,
-      "synthetic_pop": 13900000,
+      "synthetic_pop": 10570000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -13013,12 +11738,16 @@
         "nor",
         "tur",
         "twn"
-      ]
+      ],
+      "gdp_usd": 604827393489,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "swz",
       "code": "SWZ",
-      "index": 155,
+      "index": 133,
       "name": "Eswatini",
       "continent": "Africa",
       "is_island": false,
@@ -13026,9 +11755,9 @@
       "density": 0.66,
       "infrastructure": 0.38,
       "response_capacity": 0.578,
-      "synthetic_pop": 1800000,
+      "synthetic_pop": 1243000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 3,
       "uv_center": [
         0.58735,
@@ -13087,16 +11816,17 @@
         "moz",
         "zaf"
       ],
-      "sea_links": [
-        "lso",
-        "zaf"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 4858885841,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "syr",
       "code": "SYR",
-      "index": 156,
+      "index": 134,
       "name": "Syria",
       "continent": "Asia",
       "is_island": false,
@@ -13104,7 +11834,7 @@
       "density": 0.62,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 14000000,
+      "synthetic_pop": 24673000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -13177,12 +11907,16 @@
       "air_links": [
         "egy",
         "tur"
-      ]
+      ],
+      "gdp_usd": 23737634644,
+      "gdp_year": 2022,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tcd",
       "code": "TCD",
-      "index": 157,
+      "index": 135,
       "name": "Chad",
       "continent": "Africa",
       "is_island": false,
@@ -13190,7 +11924,7 @@
       "density": 0.44,
       "infrastructure": 0.34,
       "response_capacity": 0.551,
-      "synthetic_pop": 12800000,
+      "synthetic_pop": 20299000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -13256,12 +11990,16 @@
         "sdn"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 19906706690,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tgo",
       "code": "TGO",
-      "index": 158,
+      "index": 136,
       "name": "Togo",
       "continent": "Africa",
       "is_island": false,
@@ -13269,7 +12007,7 @@
       "density": 0.75,
       "infrastructure": 0.36,
       "response_capacity": 0.565,
-      "synthetic_pop": 14100000,
+      "synthetic_pop": 8407000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -13338,12 +12076,16 @@
       "air_links": [
         "mar",
         "nga"
-      ]
+      ],
+      "gdp_usd": 10643440332,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tha",
       "code": "THA",
-      "index": 159,
+      "index": 137,
       "name": "Thailand",
       "continent": "Asia",
       "is_island": false,
@@ -13351,7 +12093,7 @@
       "density": 0.69,
       "infrastructure": 0.59,
       "response_capacity": 0.721,
-      "synthetic_pop": 68500000,
+      "synthetic_pop": 71668000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -13416,7 +12158,6 @@
       ],
       "sea_links": [
         "khm",
-        "lao",
         "lka",
         "vnm"
       ],
@@ -13428,14 +12169,18 @@
         "lka",
         "mmr",
         "prt",
-        "sgp",
+        "mys",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 529385520942,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tjk",
       "code": "TJK",
-      "index": 160,
+      "index": 138,
       "name": "Tajikistan",
       "continent": "Asia",
       "is_island": false,
@@ -13443,7 +12188,7 @@
       "density": 0.63,
       "infrastructure": 0.65,
       "response_capacity": 0.762,
-      "synthetic_pop": 13150000,
+      "synthetic_pop": 10591000,
       "has_air_hub": false,
       "has_sea_hub": false,
       "label_tier": 2,
@@ -13508,12 +12253,16 @@
         "uzb"
       ],
       "sea_links": [],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 14425113700,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tkm",
       "code": "TKM",
-      "index": 161,
+      "index": 139,
       "name": "Turkmenistan",
       "continent": "Asia",
       "is_island": false,
@@ -13521,9 +12270,9 @@
       "density": 0.42,
       "infrastructure": 0.64,
       "response_capacity": 0.755,
-      "synthetic_pop": 5000000,
+      "synthetic_pop": 7494000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.66388,
@@ -13584,16 +12333,17 @@
         "kaz",
         "uzb"
       ],
-      "sea_links": [
-        "irn",
-        "uzb"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 44249447717,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tls",
       "code": "TLS",
-      "index": 162,
+      "index": 140,
       "name": "Timor-Leste",
       "continent": "Asia",
       "is_island": true,
@@ -13601,7 +12351,7 @@
       "density": 0.69,
       "infrastructure": 0.57,
       "response_capacity": 0.708,
-      "synthetic_pop": 1950000,
+      "synthetic_pop": 1401000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -13663,175 +12413,20 @@
       ],
       "sea_links": [
         "aus",
-        "brn",
-        "idn",
         "mys",
+        "idn",
         "png"
       ],
-      "air_links": []
-    },
-    {
-      "id": "ton",
-      "code": "TON",
-      "index": 163,
-      "name": "Tonga",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "temperate",
-      "density": 0.89,
-      "infrastructure": 0.82,
-      "response_capacity": 0.878,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.0132,
-        0.74579
-      ],
-      "uv_bounds": [
-        0.01288,
-        0.72709,
-        0.02835,
-        0.74785
-      ],
-      "uv_radius": 0.01605,
-      "districts": [
-        [
-          0.0132,
-          0.74579,
-          1.0
-        ],
-        [
-          0.01676,
-          0.72717,
-          0.911
-        ],
-        [
-          0.02803,
-          0.73077,
-          0.821
-        ],
-        [
-          0.014,
-          0.74731,
-          0.732
-        ],
-        [
-          0.01403,
-          0.74699,
-          0.643
-        ],
-        [
-          0.02811,
-          0.73103,
-          0.554
-        ],
-        [
-          0.02819,
-          0.73018,
-          0.464
-        ],
-        [
-          0.02821,
-          0.73067,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "fji",
-        "ncl",
-        "nzl",
-        "pyf",
-        "vut",
-        "wsm"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "tto",
-      "code": "TTO",
-      "index": 164,
-      "name": "Trinidad & Tobago",
-      "continent": "North America",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.77,
-      "infrastructure": 0.84,
-      "response_capacity": 0.891,
-      "synthetic_pop": 1750000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.32985,
-        0.51846
-      ],
-      "uv_bounds": [
-        0.32804,
-        0.49742,
-        0.33187,
-        0.52112
-      ],
-      "uv_radius": 0.01488,
-      "districts": [
-        [
-          0.32985,
-          0.51846,
-          1.0
-        ],
-        [
-          0.33036,
-          0.51672,
-          0.911
-        ],
-        [
-          0.32893,
-          0.52069,
-          0.821
-        ],
-        [
-          0.33123,
-          0.51305,
-          0.732
-        ],
-        [
-          0.32874,
-          0.5056,
-          0.643
-        ],
-        [
-          0.32921,
-          0.51614,
-          0.554
-        ],
-        [
-          0.33054,
-          0.52017,
-          0.464
-        ],
-        [
-          0.32995,
-          0.49804,
-          0.375
-        ]
-      ],
-      "land_links": [
-        "ven"
-      ],
-      "sea_links": [
-        "brb",
-        "guy",
-        "kna",
-        "ven"
-      ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 1865608515,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tun",
       "code": "TUN",
-      "index": 165,
+      "index": 141,
       "name": "Tunisia",
       "continent": "Africa",
       "is_island": false,
@@ -13839,7 +12434,7 @@
       "density": 0.63,
       "infrastructure": 0.44,
       "response_capacity": 0.619,
-      "synthetic_pop": 13200000,
+      "synthetic_pop": 12277000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -13905,12 +12500,16 @@
         "ita",
         "lby"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 51412122480,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "tur",
       "code": "TUR",
-      "index": 166,
+      "index": 142,
       "name": "Turkey",
       "continent": "Asia",
       "is_island": false,
@@ -13918,7 +12517,7 @@
       "density": 0.64,
       "infrastructure": 0.6,
       "response_capacity": 0.728,
-      "synthetic_pop": 80450000,
+      "synthetic_pop": 85519000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -14009,17 +12608,21 @@
         "nld",
         "nor",
         "pol",
-        "qat",
+        "gul",
         "sau",
         "swe",
         "syr",
         "ukr"
-      ]
+      ],
+      "gdp_usd": 1359123768774,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "twn",
       "code": "TWN",
-      "index": 167,
+      "index": 143,
       "name": "Taiwan",
       "continent": "Asia",
       "is_island": true,
@@ -14027,7 +12630,7 @@
       "density": 0.83,
       "infrastructure": 0.93,
       "response_capacity": 0.952,
-      "synthetic_pop": 22400000,
+      "synthetic_pop": 23400000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -14090,7 +12693,6 @@
       "sea_links": [
         "jpn",
         "kor",
-        "lao",
         "phl",
         "vnm"
       ],
@@ -14103,12 +12705,16 @@
         "rus",
         "swe",
         "vnm"
-      ]
+      ],
+      "gdp_usd": 795000000000,
+      "gdp_year": 2024,
+      "gdp_source": "IMF World Economic Outlook estimate",
+      "pop_source": "Taiwan national statistics, 2024"
     },
     {
       "id": "tza",
       "code": "TZA",
-      "index": 168,
+      "index": 144,
       "name": "Tanzania",
       "continent": "Africa",
       "is_island": false,
@@ -14116,7 +12722,7 @@
       "density": 0.59,
       "infrastructure": 0.45,
       "response_capacity": 0.626,
-      "synthetic_pop": 46650000,
+      "synthetic_pop": 68560000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -14184,19 +12790,21 @@
         "zmb"
       ],
       "sea_links": [
-        "bdi",
-        "mdg",
-        "rwa"
+        "mdg"
       ],
       "air_links": [
         "eth",
         "ken"
-      ]
+      ],
+      "gdp_usd": 79235713445,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "uga",
       "code": "UGA",
-      "index": 169,
+      "index": 145,
       "name": "Uganda",
       "continent": "Africa",
       "is_island": false,
@@ -14204,9 +12812,9 @@
       "density": 0.72,
       "infrastructure": 0.42,
       "response_capacity": 0.606,
-      "synthetic_pop": 42150000,
+      "synthetic_pop": 50015000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.59078,
@@ -14268,20 +12876,20 @@
         "ssd",
         "tza"
       ],
-      "sea_links": [
-        "ken",
-        "rwa",
-        "ssd"
-      ],
+      "sea_links": [],
       "air_links": [
         "eth",
         "ken"
-      ]
+      ],
+      "gdp_usd": 53911907079,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ukr",
       "code": "UKR",
-      "index": 170,
+      "index": 146,
       "name": "Ukraine",
       "continent": "Europe",
       "is_island": false,
@@ -14289,7 +12897,7 @@
       "density": 0.61,
       "infrastructure": 0.83,
       "response_capacity": 0.884,
-      "synthetic_pop": 49400000,
+      "synthetic_pop": 37860000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -14356,18 +12964,21 @@
         "svk"
       ],
       "sea_links": [
-        "mda",
         "rou"
       ],
       "air_links": [
         "pol",
         "tur"
-      ]
+      ],
+      "gdp_usd": 190833835445,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ury",
       "code": "URY",
-      "index": 171,
+      "index": 147,
       "name": "Uruguay",
       "continent": "South America",
       "is_island": false,
@@ -14375,7 +12986,7 @@
       "density": 0.52,
       "infrastructure": 0.54,
       "response_capacity": 0.687,
-      "synthetic_pop": 4650000,
+      "synthetic_pop": 3387000,
       "has_air_hub": false,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -14438,15 +13049,18 @@
       ],
       "sea_links": [
         "arg",
-        "chl",
-        "sgs"
+        "chl"
       ],
-      "air_links": []
+      "air_links": [],
+      "gdp_usd": 82322859144,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "usa",
       "code": "USA",
-      "index": 172,
+      "index": 148,
       "name": "United States",
       "continent": "North America",
       "is_island": false,
@@ -14454,7 +13068,7 @@
       "density": 0.48,
       "infrastructure": 0.84,
       "response_capacity": 0.891,
-      "synthetic_pop": 213100000,
+      "synthetic_pop": 340004000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -14516,7 +13130,7 @@
         "mex"
       ],
       "sea_links": [
-        "bhs",
+        "cbn",
         "bra",
         "can",
         "cub",
@@ -14531,12 +13145,16 @@
         "mex",
         "per",
         "pol"
-      ]
+      ],
+      "gdp_usd": 29298013000000,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "uzb",
       "code": "UZB",
-      "index": 173,
+      "index": 149,
       "name": "Uzbekistan",
       "continent": "Asia",
       "is_island": false,
@@ -14544,9 +13162,9 @@
       "density": 0.58,
       "infrastructure": 0.57,
       "response_capacity": 0.708,
-      "synthetic_pop": 26450000,
+      "synthetic_pop": 36362000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.67612,
@@ -14608,20 +13226,20 @@
         "tjk",
         "tkm"
       ],
-      "sea_links": [
-        "kaz",
-        "kgz",
-        "tkm"
-      ],
+      "sea_links": [],
       "air_links": [
-        "are",
+        "gul",
         "pak"
-      ]
+      ],
+      "gdp_usd": 121356065241,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "ven",
       "code": "VEN",
-      "index": 174,
+      "index": 150,
       "name": "Venezuela",
       "continent": "South America",
       "is_island": false,
@@ -14629,7 +13247,7 @@
       "density": 0.54,
       "infrastructure": 0.52,
       "response_capacity": 0.674,
-      "synthetic_pop": 24550000,
+      "synthetic_pop": 28406000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -14690,23 +13308,27 @@
         "bra",
         "col",
         "guy",
-        "tto"
+        "cbn"
       ],
       "sea_links": [
         "col",
         "guy",
         "sur",
-        "tto"
+        "cbn"
       ],
       "air_links": [
         "col",
         "per"
-      ]
+      ],
+      "gdp_usd": 120566112397,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "vnm",
       "code": "VNM",
-      "index": 175,
+      "index": 151,
       "name": "Vietnam",
       "continent": "Asia",
       "is_island": false,
@@ -14714,7 +13336,7 @@
       "density": 0.74,
       "infrastructure": 0.69,
       "response_capacity": 0.789,
-      "synthetic_pop": 77700000,
+      "synthetic_pop": 100988000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -14778,7 +13400,6 @@
       ],
       "sea_links": [
         "khm",
-        "lao",
         "phl",
         "tha",
         "twn"
@@ -14792,170 +13413,16 @@
         "rus",
         "tha",
         "twn"
-      ]
-    },
-    {
-      "id": "vut",
-      "code": "VUT",
-      "index": 176,
-      "name": "Vanuatu",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.61,
-      "infrastructure": 0.82,
-      "response_capacity": 0.878,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.96397,
-        0.70243
       ],
-      "uv_bounds": [
-        0.96257,
-        0.69215,
-        0.97193,
-        0.73915
-      ],
-      "uv_radius": 0.02971,
-      "districts": [
-        [
-          0.96397,
-          0.70243,
-          1.0
-        ],
-        [
-          0.96646,
-          0.70361,
-          0.911
-        ],
-        [
-          0.96274,
-          0.70048,
-          0.821
-        ],
-        [
-          0.9648,
-          0.70859,
-          0.732
-        ],
-        [
-          0.97152,
-          0.73867,
-          0.643
-        ],
-        [
-          0.96747,
-          0.72066,
-          0.554
-        ],
-        [
-          0.96374,
-          0.70559,
-          0.464
-        ],
-        [
-          0.96742,
-          0.71349,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "fji",
-        "ncl",
-        "nzl",
-        "png",
-        "pyf",
-        "slb",
-        "ton",
-        "wsm"
-      ],
-      "air_links": []
-    },
-    {
-      "id": "wsm",
-      "code": "WSM",
-      "index": 177,
-      "name": "Samoa",
-      "continent": "Oceania",
-      "is_island": true,
-      "climate": "tropical",
-      "density": 0.75,
-      "infrastructure": 0.86,
-      "response_capacity": 0.905,
-      "synthetic_pop": 700000,
-      "has_air_hub": false,
-      "has_sea_hub": true,
-      "label_tier": 2,
-      "uv_center": [
-        0.02097,
-        0.69145
-      ],
-      "uv_bounds": [
-        0.02006,
-        0.6904,
-        0.0262,
-        0.69683
-      ],
-      "uv_radius": 0.008,
-      "districts": [
-        [
-          0.02097,
-          0.69145,
-          1.0
-        ],
-        [
-          0.02347,
-          0.69407,
-          0.911
-        ],
-        [
-          0.02237,
-          0.69317,
-          0.821
-        ],
-        [
-          0.02607,
-          0.6962,
-          0.732
-        ],
-        [
-          0.02272,
-          0.69368,
-          0.643
-        ],
-        [
-          0.02165,
-          0.69189,
-          0.554
-        ],
-        [
-          0.02016,
-          0.69117,
-          0.464
-        ],
-        [
-          0.02265,
-          0.69351,
-          0.375
-        ]
-      ],
-      "land_links": [],
-      "sea_links": [
-        "fji",
-        "pyf",
-        "ton",
-        "vut"
-      ],
-      "air_links": []
+      "gdp_usd": 476324572784,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "yem",
       "code": "YEM",
-      "index": 178,
+      "index": 152,
       "name": "Yemen",
       "continent": "Asia",
       "is_island": false,
@@ -14963,7 +13430,7 @@
       "density": 0.61,
       "infrastructure": 0.41,
       "response_capacity": 0.599,
-      "synthetic_pop": 26300000,
+      "synthetic_pop": 40583000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 2,
@@ -15031,12 +13498,16 @@
       "air_links": [
         "eth",
         "sau"
-      ]
+      ],
+      "gdp_usd": 21606160663,
+      "gdp_year": 2018,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "zaf",
       "code": "ZAF",
-      "index": 179,
+      "index": 153,
       "name": "South Africa",
       "continent": "Africa",
       "is_island": false,
@@ -15044,7 +13515,7 @@
       "density": 0.57,
       "infrastructure": 0.87,
       "response_capacity": 0.912,
-      "synthetic_pop": 50300000,
+      "synthetic_pop": 64007000,
       "has_air_hub": true,
       "has_sea_hub": true,
       "label_tier": 1,
@@ -15113,10 +13584,8 @@
         "arg",
         "bra",
         "gbr",
-        "lso",
         "mdg",
-        "nam",
-        "swz"
+        "nam"
       ],
       "air_links": [
         "ago",
@@ -15133,12 +13602,16 @@
         "per",
         "sau",
         "zwe"
-      ]
+      ],
+      "gdp_usd": 401144998374,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "zmb",
       "code": "ZMB",
-      "index": 180,
+      "index": 154,
       "name": "Zambia",
       "continent": "Africa",
       "is_island": false,
@@ -15146,9 +13619,9 @@
       "density": 0.48,
       "infrastructure": 0.35,
       "response_capacity": 0.558,
-      "synthetic_pop": 11850000,
+      "synthetic_pop": 21315000,
       "has_air_hub": false,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.57059,
@@ -15213,16 +13686,17 @@
         "tza",
         "zwe"
       ],
-      "sea_links": [
-        "ago",
-        "mwi"
-      ],
-      "air_links": []
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 25303185342,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     },
     {
       "id": "zwe",
       "code": "ZWE",
-      "index": 181,
+      "index": 155,
       "name": "Zimbabwe",
       "continent": "Africa",
       "is_island": false,
@@ -15230,9 +13704,9 @@
       "density": 0.56,
       "infrastructure": 0.44,
       "response_capacity": 0.619,
-      "synthetic_pop": 14000000,
+      "synthetic_pop": 16634000,
       "has_air_hub": true,
-      "has_sea_hub": true,
+      "has_sea_hub": false,
       "label_tier": 2,
       "uv_center": [
         0.58153,
@@ -15294,16 +13768,15 @@
         "zaf",
         "zmb"
       ],
-      "sea_links": [
-        "mdg",
-        "moz",
-        "mwi",
-        "nam"
-      ],
+      "sea_links": [],
       "air_links": [
         "ken",
         "zaf"
-      ]
+      ],
+      "gdp_usd": 41521975830,
+      "gdp_year": 2024,
+      "gdp_source": "World Bank",
+      "pop_source": "World Bank 2024"
     }
   ]
 }

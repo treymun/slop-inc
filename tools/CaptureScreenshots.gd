@@ -3,9 +3,16 @@ extends Node
 ## Automated live-rendered visual QA capture harness for Clade Zero v2.1 (Plague Inc-style Progressive Hex Trees).
 
 var _cur_scene: Node = null
+var _era: String = ""      # user arg era=<id>: capture every screen in that era's skin, into screenshots/era_<id>/
 
 
 func _ready() -> void:
+	GameState.suppress_era_intro = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("era="):
+			_era = a.substr(4)
+	if _era != "":
+		GameState.career["last_era"] = _era
 	call_deferred("_run_captures")
 
 
@@ -25,7 +32,12 @@ func _swap(scene_path: String) -> Node:
 func _snap(filename: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
-	img.save_png(ProjectSettings.globalize_path("res://screenshots/" + filename))
+	if get_viewport().use_hdr_2d:
+		img.convert(Image.FORMAT_RGBA8)
+		img.linear_to_srgb()
+	var dir: String = "res://screenshots/" + (("era_" + _era + "/") if _era != "" else "")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	img.save_png(ProjectSettings.globalize_path(dir + filename))
 	print("Captured: ", filename)
 
 
@@ -34,13 +46,43 @@ func _run_captures() -> void:
 
 	# 1. Open-Globe Main Menu + 4-Tab PC Options Modal
 	var mm: Node = await _swap("res://src/scenes/MainMenu.tscn")
+	await get_tree().create_timer(1.2).timeout # menu intro animation
 	await _snap("01_main_menu.png")
 	if mm._options_modal != null:
 		mm._options_modal.open()
 		for _f in range(6):
 			await get_tree().process_frame
 		await _snap("01b_options_modal.png")
+		mm._options_modal._select_tab("graphics")
+		for _f in range(6):
+			await get_tree().process_frame
+		await _snap("01g_options_graphics.png")
+		mm._options_modal._select_tab("gameplay")
+		for _f in range(6):
+			await get_tree().process_frame
+		await _snap("01h_options_gameplay.png")
+		for tab in ["audio", "access", "controls"]:
+			mm._options_modal._select_tab(tab)
+			for _f in range(6):
+				await get_tree().process_frame
+			await _snap("01i_options_%s.png" % tab)
 		mm._options_modal.close()
+	mm._show_scenarios_modal()
+	await get_tree().create_timer(0.4).timeout
+	await _snap("01c_scenarios.png")
+	mm._show_stats_modal()
+	await get_tree().create_timer(0.4).timeout
+	await _snap("01d_career.png")
+	mm._modal_scroll.scroll_vertical = 10000
+	await get_tree().create_timer(0.3).timeout
+	await _snap("01d2_career_titles.png")
+	mm._show_unlocks_modal()
+	await get_tree().create_timer(0.4).timeout
+	await _snap("01e_genes.png")
+	mm._show_credits_modal()
+	await get_tree().create_timer(0.4).timeout
+	await _snap("01f_credits.png")
+	mm._modal_layer.visible = false
 
 	# 2. Campaign Setup
 	await _swap("res://src/scenes/CampaignSetup.tscn")
@@ -54,6 +96,7 @@ func _run_captures() -> void:
 		"difficulty_id": "standard",
 		"modifier_ids": ["cat_metabolic", "vec_maritime", "adp_cryophile"],
 		"seed": 424242,
+		"era": _era if _era != "" else "modern",
 		"is_tutorial": false,
 		"skip_origin_picker": false,
 	}
@@ -69,6 +112,16 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("04_initial_hotspot.png")
 
+	# Open world, zoomed on the Mediterranean: docks, airports, ships on their lanes
+	gs.map_view.target_cam_center = Vector2(0.535, 0.300)
+	gs.map_view.target_zoom = 3.6
+	for _f in range(90):
+		await get_tree().process_frame
+	await _snap("04e_vehicles.png")
+	gs.map_view.focus_region("fra", 2.9)
+	for _f in range(40):
+		await get_tree().process_frame
+
 	# 5A. PROGRESSIVE SYMPTOMS AT START — ONLY THE 6 OUTER RING SYMPTOMS ARE VISIBLE!
 	gs.evolution_screen.open(gs.engine, "symptoms")
 	for _f in range(6):
@@ -77,6 +130,7 @@ func _run_captures() -> void:
 
 	# 5B. PROGRESSIVE TRANSMISSION — Evolve Air 1/2 + Water 1/2 -> Extreme Bioaerosol UNLOCKS!
 	gs.engine.state.mp = 260
+	gs.engine.state.total_mp_earned += 260
 	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_bac_shell_1", "ab_drug_1"]:
 		gs.engine.evolve(nid)
 	gs.evolution_screen._select_tab("transmission")
@@ -103,10 +157,62 @@ func _run_captures() -> void:
 	gs._refresh_hud()
 	for _f in range(10):
 		await get_tree().process_frame
+	# Hover the least-infected major country on screen so the "why not infected" explainer shows
+	var best_rid: String = ""
+	var best_share: float = 2.0
+	for r_def in gs.sim_data.regions:
+		if int(r_def["label_tier"]) != 1:
+			continue
+		var sp: Vector2 = gs.map_view.uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
+		if sp.x < 200 or sp.x > gs.map_view.size.x - 400 or sp.y < 120 or sp.y > gs.map_view.size.y - 260:
+			continue
+		var rs_h: Dictionary = gs.engine.state.regions[str(r_def["id"])]
+		var sh: float = float(rs_h["active"]) / float(rs_h["pop"])
+		if sh < best_share:
+			best_share = sh
+			best_rid = str(r_def["id"])
+	if best_rid != "":
+		var c_h: Array = gs.sim_data.region_by_id[best_rid]["uv_center"]
+		gs.map_view._mouse_pos = gs.map_view.uv_to_screen(Vector2(float(c_h[0]), float(c_h[1])))
+		gs.map_view.hovered_region_id = best_rid
+	for _f in range(4):
+		await get_tree().process_frame
 	await _snap("04b_europe_vascular_spread.png")
+	gs.map_view.hovered_region_id = ""
+
+	# Close zoom on a city: real 3 km lights, road web and street blocks
+	gs.map_view.target_cam_center = Vector2(0.5065, 0.2420) # Paris
+	gs.map_view.target_zoom = 6.5
+	for _f in range(70):
+		await get_tree().process_frame
+	await _snap("04c_city_zoom.png")
+	gs.map_view.target_cam_center = Vector2(0.5170, 0.2140) # Rhine-Ruhr / Benelux
+	gs.map_view.target_zoom = 4.2
+	for _f in range(70):
+		await get_tree().process_frame
+	await _snap("04d_region_zoom.png")
+	gs.map_view.focus_region("deu", 2.65)
+	for _f in range(50):
+		await get_tree().process_frame
+
+	# Spread-speed map mode, mid-pandemic while fronts are still moving
+	gs._set_map_mode(3)
+	for _f in range(10):
+		await get_tree().process_frame
+	await _snap("07e_spread_mode.png")
+	gs._set_map_mode(1)
+	for _f in range(10):
+		await get_tree().process_frame
+	await _snap("07i_reach_mode.png")
+	gs._set_map_mode(2)
+	for _f in range(10):
+		await get_tree().process_frame
+	await _snap("07j_cure_mode.png")
+	gs._set_map_mode(0)
 
 	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Unfurl inward toward Total Organ Failure!
 	gs.engine.state.mp = 260
+	gs.engine.state.total_mp_earned += 260
 	for nid in ["sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_sweating", "sy_insomnia", "sy_paranoia", "ab_hardening_1", "ab_hardening_2"]:
 		gs.engine.evolve(nid)
 	gs.evolution_screen.open(gs.engine, "symptoms")
@@ -127,8 +233,8 @@ func _run_captures() -> void:
 	await _snap("06b_evolution_abilities.png")
 	gs.evolution_screen.close()
 
-	# 6. Global Pandemic Climax — Vibrant Blood-Crimson Continents + Charred Obsidian Dead Cores + Red/Blue Planes!
-	for _t in range(340):
+	# 6. Global pandemic mid-wave (v5 lethality kills fast, so capture before the world goes dark)
+	for _t in range(140):
 		gs.engine.step_tick()
 		if gs.engine.state.tick % 45 == 0:
 			gs.engine.collect_all_bubbles()
@@ -141,6 +247,29 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("07_global_wave_world.png")
 
+	# Cinematic moment (camera push-in, letterbox, title card)
+	gs.map_view.play_cinematic("usa", "UNITED STATES HAS FALLEN", "Its government, hospitals and labs have stopped working", ThemeFactory.COL_CRIMSON)
+	for _f in range(110):
+		await get_tree().process_frame
+	await _snap("07g_cinematic.png")
+	gs.map_view._end_cinematic()
+	gs.map_view._end_pip()
+	gs.map_view.reset_camera()
+	for _f in range(60):
+		await get_tree().process_frame
+
+	# 6B. Globe view of the same moment
+	gs._toggle_globe()
+	gs.globe_view.face_uv(Vector2(0.56, 0.36), false)
+	for _f in range(30):
+		await get_tree().process_frame
+	await _snap("07c_globe_view.png")
+	gs.globe_view.face_uv(Vector2(0.76, 0.40), false)
+	for _f in range(20):
+		await get_tree().process_frame
+	await _snap("07d_globe_asia.png")
+	gs._toggle_globe()
+
 	gs.map_view.selected_region_id = "fra"
 	gs.map_view.focus_region("deu", 2.8)
 	gs.map_view.refresh_gpu_state()
@@ -150,7 +279,24 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("07b_europe_organic_spread.png")
 
-	# 7. World Statistics (182 Nations Matrix)
+	# Island group (several small nations played as one region)
+	gs.map_view.selected_region_id = "cbn"
+	gs.map_view.focus_region("cbn", 3.2)
+	gs.map_view.refresh_gpu_state()
+	gs.country_inspector.show_region("cbn", gs.engine.state)
+	gs._refresh_hud()
+	for _f in range(14):
+		await get_tree().process_frame
+	await _snap("07f_island_group.png")
+
+	# Pause menu with the situation summary
+	gs._toggle_pause_modal()
+	for _f in range(8):
+		await get_tree().process_frame
+	await _snap("07h_pause.png")
+	gs._toggle_pause_modal()
+
+	# 7. World Statistics
 	gs.country_inspector.visible = false
 	gs.stats_overlay.open(gs.engine.state)
 	for _f in range(6):
@@ -162,6 +308,7 @@ func _run_captures() -> void:
 	gs.engine.state.research_discovered = true
 	gs.engine.state.research_mobilized = true
 	gs.engine.state.research_progress = 100.0
+	gs.engine.state.research_points = gs.engine.state.cure_requirement
 	gs.engine.state.research_deployed = true
 	gs.engine.state.cure_deploy_ticks = 0
 	for _t in range(34):
@@ -178,13 +325,30 @@ func _run_captures() -> void:
 	await _snap("09_decline_recovery.png")
 
 	# 9. Campaign Result Screen with Historical Map Playback
-	gs.engine._conclude("victory", "PAX-Zero infected every nation on Earth before the Cure could be completed.")
+	gs.engine._conclude("victory", "PAX-Zero wiped out every last human before the Cure could reach them. (Staged capture.)")
 	GameState.last_completed_state = gs.engine.state
 	GameState.newly_unlocked_modifiers = ["cat_harvest", "vec_aerostream"]
+	GameState.settings["end_broadcast"] = true
 	await _swap("res://src/scenes/CampaignResultScreen.tscn")
-	for _f in range(10):
-		await get_tree().process_frame
+	# The SNN special report plays first: the replay, then the front pages; then skip to the results
+	await get_tree().create_timer(5.5).timeout
+	await _snap("10a_news_broadcast.png")
+	await get_tree().create_timer(6.4).timeout
+	await _snap("10b_news_front_pages.png")
+	for nb in _find_broadcasts(get_tree().root):
+		nb._skip()
+	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(3.2).timeout # score count-up and stars
 	await _snap("11_campaign_result_playback.png")
 
 	print("ALL V4.0 SCREENSHOTS CAPTURED!")
 	get_tree().quit(0)
+
+
+func _find_broadcasts(n: Node) -> Array:
+	var out: Array = []
+	if n is NewsBroadcast:
+		out.append(n)
+	for c in n.get_children():
+		out.append_array(_find_broadcasts(c))
+	return out

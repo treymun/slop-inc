@@ -1,7 +1,7 @@
 extends Control
 
-## Main Interactive Gameplay Session for CLADE ZERO (Plague Inc: Evolved PC-inspired HUD).
-## Features a full-bleed 182-country Earth map, prominent bottom-center INFECTED / DEAD / HEALTHY
+## Main Interactive Gameplay Session for Slop Inc (Plague Inc: Evolved PC-inspired HUD).
+## Features a full-bleed world map, prominent bottom-center INFECTED / DEAD / HEALTHY
 ## live counter console, red DISEASE evolution trigger, blue CURE / WORLD monitor, and sleek top news bar.
 
 var sim_data: SimData
@@ -32,11 +32,19 @@ var _btn_launch_origin: Button
 
 # In-Game HUD references
 var _hud_layer: Control
+var _news_key: String = ""
+var _evolve_rim: Control = null
+var _pause_sub: Label
+var _pause_figs: Dictionary = {}
+var _last_arrival_id: String = ""
 var _news_tag: Label
-var _news_text: Label
+var _news_badge: Control = null      # era badge before the headline: TELEGRAM / SNN / live dot
+var _news_text: NewsTicker
 var _date_lbl: Label
 var _speed_btns: Array[Button] = []
 var _mode_btns: Array[Button] = []
+var globe_view: GlobeView
+var _btn_globe: Button
 
 # Bottom-Left (DISEASE / EVOLVE)
 var _btn_evolve: Button
@@ -57,9 +65,17 @@ var _pop_bar: _HudPopBar
 var _btn_cure_panel: Button
 var _lbl_cure_pct: Label
 var _lbl_cure_sub: Label
-var _bar_cure: ProgressBar
+var _bar_cure: _CureBar
 
 var _toast_box: VBoxContainer
+var _origin_portrait: TextureRect
+var _tutorial_pips: Array[ColorRect] = []
+var _news_btn: Button
+var _date_month: String = ""
+var _photo_mode: bool = false
+var _photo_hint: Label = null
+var _hud_idle_nodes: Array = []   # secondary chrome that fades back while the mouse is away from the bars
+var _hud_idle_t: float = 0.0
 var _pause_modal: Control
 var _options_modal: OptionsModal
 
@@ -72,9 +88,16 @@ var _tutorial_step: int = 0
 
 func _ready() -> void:
 	sim_data = SimData.get_shared()
-	theme = ThemeFactory.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	engine = SimEngine.new(sim_data)
+	var is_new_campaign: bool = GameState.pending_loaded_state == null
+	# Switch the world to the campaign's era before the map reads airports, routes and populations
+	if GameState.pending_loaded_state != null:
+		sim_data.apply_era(GameState.pending_loaded_state.era_id)
+	else:
+		sim_data.apply_era(str(GameState.pending_campaign_config.get("era", sim_data.default_era_id())))
+	AudioManager.set_gramophone(str(sim_data.era.get("music", "")) == "gramophone")
+	theme = ThemeFactory.get_theme()   # after the era switch (resuming a 1919 save from a modern menu)
 
 	_build_world_and_ui()
 
@@ -104,14 +127,25 @@ func _ready() -> void:
 
 	AudioManager.play_music("gameplay_tension")
 	set_process(true)
+	# A new campaign opens with its era's title card (an intertitle, an SNN lower third or a phone notification)
+	if is_new_campaign and not engine.state.is_tutorial and not bool(GameState.pending_campaign_config.get("is_tutorial", false)) 			and DisplayServer.get_name() != "headless" and bool(GameState.settings.get("era_intro", true)) and not GameState.suppress_era_intro:
+		add_child(EraIntro.new())
 
 
 func _build_world_and_ui() -> void:
 	map_view = WorldMapView.new()
 	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_view.region_selected.connect(_on_map_region_selected)
+	map_view.cinematic_changed.connect(_on_cinematic_changed)
+	map_view.token_arrived.connect(_on_token_arrived)
 	map_view.collectible_clicked.connect(_on_map_collectible_clicked)
 	add_child(map_view)
+
+	globe_view = GlobeView.new()
+	globe_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(globe_view)
+	globe_view.setup(map_view)
+	map_view.globe = globe_view
 
 	_hud_layer = Control.new()
 	_hud_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -131,6 +165,7 @@ func _build_world_and_ui() -> void:
 	country_inspector.anchor_bottom = 0.0
 	country_inspector.offset_left = -384
 	country_inspector.offset_right = -14
+	country_inspector.grow_horizontal = Control.GROW_DIRECTION_BEGIN # never slide off the right edge
 	country_inspector.offset_top = 60
 	country_inspector.offset_bottom = 640
 	country_inspector.focus_requested.connect(func(rid: String):
@@ -177,7 +212,14 @@ func _build_top_bar() -> void:
 	top_bar.offset_right = 0
 	top_bar.offset_top = 0
 	top_bar.offset_bottom = 48
-	top_bar.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.062, 0.070, 0.084, 0.95), ThemeFactory.COL_BORDER, 0, 1, 16, 6))
+	var tb_sb := ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_HAIRLINE, 0, 1, 16, 6)
+	tb_sb.set_corner_radius_all(0)   # flush with the top of the screen: square, with a hairline underneath
+	tb_sb.set_border_width_all(0)
+	tb_sb.border_width_bottom = 1
+	tb_sb.border_color = Color(ThemeFactory.COL_TEXT, 0.06) if ThemeFactory.skin != "e1919" else Color(ThemeFactory.COL_BORDER_BRIGHT, 0.5)
+	tb_sb.shadow_size = 10
+	tb_sb.shadow_offset = Vector2(0, 2)
+	top_bar.add_theme_stylebox_override("panel", tb_sb)
 	_hud_layer.add_child(top_bar)
 
 	var h := HBoxContainer.new()
@@ -186,6 +228,7 @@ func _build_top_bar() -> void:
 
 	# News Ticker Button with live pulsing status pip
 	var news_btn := Button.new()
+	_news_btn = news_btn
 	news_btn.flat = true
 	news_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	news_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -197,23 +240,35 @@ func _build_top_bar() -> void:
 	nh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	nh.add_theme_constant_override("separation", 8)
-	var pip := ColorRect.new()
-	pip.color = ThemeFactory.COL_CRIMSON_HOT
-	pip.custom_minimum_size = Vector2(6, 6)
-	pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nh.add_child(pip)
+	_news_badge = _make_era_badge()
+	nh.add_child(_news_badge)
 	_news_tag = Label.new()
 	_news_tag.text = "NEWS"
 	_news_tag.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_news_tag.add_theme_font_size_override("font_size", 13)
 	_news_tag.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
 	nh.add_child(_news_tag)
-	_news_text = Label.new()
-	_news_text.text = "World news feed active."
+	# The headline animates in the era's manner: telegraph tape (1919), chyron wipe and crawl (2019),
+	# notification slide (modern). See NewsTicker.
+	_news_text = NewsTicker.new()
 	_news_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_news_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_news_text.add_theme_font_size_override("font_size", 13)
+	_news_text.mode = ThemeFactory.skin
+	_news_text.font = ThemeFactory.font_body()
+	_news_text.font_size = 13
+	_news_text.color = ThemeFactory.COL_TEXT
+	_news_text.accent = ThemeFactory.COL_CRIMSON
+	if EraStyle.get_b("telegram"):
+		_news_text.mode = "e1919"
+		_news_text.font = ThemeFactory.font_mono()
+		_news_text.font_size = 12
+	# tag and ticker share one centre line, whatever the fonts' metrics
+	_news_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_news_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_news_text.custom_minimum_size.y = maxf(22.0, _news_text.font.get_height(_news_text.font_size) + 2.0)
 	nh.add_child(_news_text)
+	if _news_text.mode != "e1919":
+		_news_text.align_to = _news_tag
+	_news_text.set_headline("No news yet.")
 	news_btn.add_child(nh)
 	h.add_child(news_btn)
 	h.add_child(ThemeFactory.make_divider(true))
@@ -221,10 +276,11 @@ func _build_top_bar() -> void:
 	# Map mode buttons
 	var mode_h := HBoxContainer.new()
 	mode_h.add_theme_constant_override("separation", 3)
-	for m_info in [[0, "INFECTION"], [1, "REACH"], [2, "CURE"]]:
+	for m_info in [[0, "INFECTION"], [3, "SPREAD"], [1, "REACH"], [2, "CURE"]]:
 		var b := Button.new()
 		b.text = str(m_info[1])
-		b.custom_minimum_size = Vector2(78, 28)
+		b.custom_minimum_size = Vector2(64, 26)
+		b.add_theme_font_size_override("font_size", 10)
 		var midx: int = int(m_info[0])
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
@@ -232,7 +288,17 @@ func _build_top_bar() -> void:
 		)
 		_mode_btns.append(b)
 		mode_h.add_child(b)
+	_btn_globe = Button.new()
+	_btn_globe.text = "GLOBE"
+	_btn_globe.icon = _hud_icon("globe")
+	_btn_globe.custom_minimum_size = Vector2(60, 26)
+	_btn_globe.tooltip_text = "Switch between the flat map and a 3D globe.  [G]"
+	ThemeFactory.style_ghost_button(_btn_globe, 10)
+	_btn_globe.pressed.connect(_toggle_globe)
 	h.add_child(mode_h)
+	h.add_child(_btn_globe)
+	_hud_idle_nodes.append(mode_h)
+	_hud_idle_nodes.append(_btn_globe)
 	h.add_child(ThemeFactory.make_divider(true))
 
 	# Date & Day
@@ -247,10 +313,16 @@ func _build_top_bar() -> void:
 	# Speed buttons
 	var spd_h := HBoxContainer.new()
 	spd_h.add_theme_constant_override("separation", 3)
-	var spd_labels := ["❚❚", "▶", "▶▶", "5×", "10×"]
+	var spd_labels := ["", "", "", "5×", "10×"]
+	var spd_icons := ["pause", "play", "fast", "", ""]
 	for i in range(spd_labels.size()):
 		var sb := Button.new()
 		sb.text = spd_labels[i]
+		if spd_icons[i] != "":
+			sb.icon = _hud_icon(spd_icons[i])
+			sb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sb.expand_icon = false
+		sb.tooltip_text = ["Pause  [Space]", "Normal speed  [1]", "Fast  [2]", "Faster  [3]", "Fastest  [4]"][i]
 		sb.custom_minimum_size = Vector2(36, 28)
 		var idx: int = i
 		sb.pressed.connect(func():
@@ -264,6 +336,7 @@ func _build_top_bar() -> void:
 
 	var btn_menu := Button.new()
 	btn_menu.text = "MENU"
+	btn_menu.icon = _hud_icon("menu")
 	btn_menu.custom_minimum_size = Vector2(64, 28)
 	ThemeFactory.style_ghost_button(btn_menu, 12)
 	btn_menu.pressed.connect(_toggle_pause_modal)
@@ -271,56 +344,87 @@ func _build_top_bar() -> void:
 
 
 func _build_bottom_hud() -> void:
-	# Unified bottom command dock (Plague Inc: Evolved iconic 3-part bottom bar: DISEASE | INFECTED CONSOLE | CURE)
+	# One console along the bottom: EVOLVE | the outbreak in numbers | the Cure. A single sheet with sections
+	# divided by hairlines, rather than a row of separate boxes.
+	var console := PanelContainer.new()
+	console.anchor_left = 0.0
+	console.anchor_right = 1.0
+	console.anchor_top = 1.0
+	console.anchor_bottom = 1.0
+	console.offset_left = 12
+	console.offset_right = -12
+	console.offset_top = -110
+	console.offset_bottom = -10
+	console.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cs := ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 7, 7)
+	console.add_theme_stylebox_override("panel", cs)
+	_hud_layer.add_child(console)
 	var dock := HBoxContainer.new()
-	dock.anchor_left = 0.0
-	dock.anchor_right = 1.0
-	dock.anchor_top = 1.0
-	dock.anchor_bottom = 1.0
-	dock.offset_left = 14
-	dock.offset_right = -14
-	dock.offset_top = -98
-	dock.offset_bottom = -10
 	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dock.add_theme_constant_override("separation", 12)
-	_hud_layer.add_child(dock)
+	dock.add_theme_constant_override("separation", 0)
+	console.add_child(dock)
 
 	# --- 1. LEFT: RED DISEASE / EVOLVE BLOCK + ABILITY + SWEEP ---
 	var left_h := HBoxContainer.new()
-	left_h.add_theme_constant_override("separation", 8)
+	left_h.add_theme_constant_override("separation", 10)
 	dock.add_child(left_h)
 
 	_btn_evolve = Button.new()
-	_btn_evolve.text = "DISEASE [E]\n14 MUTAGEN"
-	_btn_evolve.custom_minimum_size = Vector2(188, 84)
+	_btn_evolve.text = "EVOLVE  [Q]\n14 DNA"
+	_btn_evolve.custom_minimum_size = Vector2(186, 86)
 	ThemeFactory.style_accent_button(_btn_evolve, ThemeFactory.COL_CRIMSON, 17)
+	if ThemeFactory.skin == "modern":
+		# inside the console the main key is a rounded block, not a pill; its glow stays tight to it
+		for st_name in ["normal", "hover", "pressed", "disabled"]:
+			var eb: StyleBoxFlat = (_btn_evolve.get_theme_stylebox(st_name) as StyleBoxFlat).duplicate()
+			eb.set_corner_radius_all(12)
+			eb.shadow_size = mini(eb.shadow_size, 6)
+			_btn_evolve.add_theme_stylebox_override(st_name, eb)
+	_btn_evolve.icon = load("res://assets/icons/node_dna.png")
+	_btn_evolve.expand_icon = true
+	_btn_evolve.add_theme_constant_override("icon_max_width", 24)
+	_btn_evolve.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_btn_evolve.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	_btn_evolve.pressed.connect(func():
 		if not _in_origin_pick: evolution_screen.open(engine)
 	)
 	left_h.add_child(_btn_evolve)
 
+	# The special ability and Grab All: quiet text actions in their own colours, not more slabs
 	var util_v := VBoxContainer.new()
-	util_v.add_theme_constant_override("separation", 6)
+	util_v.add_theme_constant_override("separation", 4)
+	util_v.alignment = BoxContainer.ALIGNMENT_CENTER
 	_btn_ability = Button.new()
 	_btn_ability.text = "ABILITY"
-	_btn_ability.custom_minimum_size = Vector2(146, 39)
-	ThemeFactory.style_ghost_button(_btn_ability, 12)
+	_btn_ability.custom_minimum_size = Vector2(150, 38)
+	_btn_ability.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ThemeFactory.style_ghost_button(_btn_ability, 11)
+	var vi: Color = ThemeFactory.COL_VIOLET
+	_btn_ability.add_theme_color_override("font_color", vi.lightened(0.15))
+	_btn_ability.add_theme_color_override("font_hover_color", vi.lightened(0.35))
+	_btn_ability.icon = _dot_icon(vi)
 	_btn_ability.pressed.connect(_on_active_ability_pressed)
 	util_v.add_child(_btn_ability)
 
 	_btn_collect_all = Button.new()
-	_btn_collect_all.text = "POP ALL"
-	_btn_collect_all.custom_minimum_size = Vector2(146, 39)
-	ThemeFactory.style_accent_button(_btn_collect_all, ThemeFactory.COL_AMBER, 13)
+	_btn_collect_all.text = "GRAB ALL"
+	_btn_collect_all.custom_minimum_size = Vector2(150, 38)
+	_btn_collect_all.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	ThemeFactory.style_ghost_button(_btn_collect_all, 11)
+	var am := ThemeFactory.COL_AMBER
+	_btn_collect_all.add_theme_color_override("font_color", am)
+	_btn_collect_all.add_theme_color_override("font_hover_color", am.lightened(0.25))
+	_btn_collect_all.icon = _dot_icon(am)
 	_btn_collect_all.visible = false
 	_btn_collect_all.pressed.connect(_on_collect_all_pressed)
 	util_v.add_child(_btn_collect_all)
 	left_h.add_child(util_v)
+	dock.add_child(_console_divider())
 
 	# --- 2. CENTER: HUGE CRYSTAL-CLEAR INFECTED / DEAD / HEALTHY CONSOLE! ---
 	var center_p := PanelContainer.new()
 	center_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.072, 0.090, 0.115, 0.96), ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 16, 8))
+	center_p.add_theme_stylebox_override("panel", _console_section_style(18, 4))
 	dock.add_child(center_p)
 
 	var cv := VBoxContainer.new()
@@ -334,11 +438,11 @@ func _build_bottom_hud() -> void:
 	_scope_title.text = "WORLD"
 	_scope_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_scope_title.add_theme_font_size_override("font_size", 18)
-	_scope_title.add_theme_color_override("font_color", Color.WHITE)
+	_scope_title.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	r_top.add_child(_scope_title)
 
 	_scope_sub = Label.new()
-	_scope_sub.text = "1 / 182 COUNTRIES INFECTED"
+	_scope_sub.text = "1 OF %d COUNTRIES" % sim_data.regions.size()
 	_scope_sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scope_sub.add_theme_font_override("font", ThemeFactory.font_mono())
 	_scope_sub.add_theme_font_size_override("font_size", 11)
@@ -375,37 +479,47 @@ func _build_bottom_hud() -> void:
 	r_nums.add_theme_constant_override("separation", 18)
 
 	_lbl_infected_big = Label.new()
-	_lbl_infected_big.text = "INFECTED: 1 (<0.01%)"
+	_lbl_infected_big.text = "1 INFECTED"
 	_lbl_infected_big.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_infected_big.add_theme_font_override("font", ThemeFactory.font_mono())
-	_lbl_infected_big.add_theme_font_size_override("font_size", 16)
+	_lbl_infected_big.add_theme_font_size_override("font_size", 24)
 	_lbl_infected_big.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
 	r_nums.add_child(_lbl_infected_big)
+	_attach_odometer(_lbl_infected_big)
 
 	_lbl_dead_big = Label.new()
-	_lbl_dead_big.text = "DEAD: 0"
+	_lbl_dead_big.text = "0 DEAD"
 	_lbl_dead_big.add_theme_font_override("font", ThemeFactory.font_mono())
-	_lbl_dead_big.add_theme_font_size_override("font_size", 14)
+	_lbl_dead_big.add_theme_font_size_override("font_size", 21)
+	_lbl_dead_big.size_flags_vertical = Control.SIZE_SHRINK_END
 	_lbl_dead_big.add_theme_color_override("font_color", Color(0.72, 0.76, 0.80))
 	r_nums.add_child(_lbl_dead_big)
+	_attach_odometer(_lbl_dead_big)
 
 	_lbl_healthy_big = Label.new()
 	_lbl_healthy_big.text = "HEALTHY: 7.44B"
 	_lbl_healthy_big.add_theme_font_override("font", ThemeFactory.font_mono())
 	_lbl_healthy_big.add_theme_font_size_override("font_size", 13)
+	_lbl_healthy_big.size_flags_vertical = Control.SIZE_SHRINK_END
+	# the least important number gives way first on a narrow screen (large Interface Size)
+	_lbl_healthy_big.clip_text = true
+	_lbl_healthy_big.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_lbl_healthy_big.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_lbl_healthy_big.custom_minimum_size = Vector2(122, 0)
 	_lbl_healthy_big.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	r_nums.add_child(_lbl_healthy_big)
 	cv.add_child(r_nums)
 
 	# Row 3: Full-width tactile 4-segment population bar (Red Infected | Dark Dead | Blue Cured | Grey Healthy)
 	_pop_bar = _HudPopBar.new()
-	_pop_bar.custom_minimum_size = Vector2(0, 12)
+	_pop_bar.custom_minimum_size = Vector2(0, 6)
 	cv.add_child(_pop_bar)
 
 	# --- 3. RIGHT: BLUE WORLD / CURE PROGRESS BLOCK ---
+	dock.add_child(_console_divider())
 	var cure_p := PanelContainer.new()
-	cure_p.custom_minimum_size = Vector2(260, 84)
-	cure_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(0.065, 0.135, 0.210, 0.96), ThemeFactory.COL_CYAN, 2, 1, 14, 8))
+	cure_p.custom_minimum_size = Vector2(270, 0)
+	cure_p.add_theme_stylebox_override("panel", _console_section_style(16, 4))
 	dock.add_child(cure_p)
 
 	var rv := VBoxContainer.new()
@@ -418,12 +532,12 @@ func _build_bottom_hud() -> void:
 	_lbl_cure_pct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_cure_pct.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_lbl_cure_pct.add_theme_font_size_override("font_size", 22)
-	_lbl_cure_pct.add_theme_color_override("font_color", Color.WHITE)
+	_lbl_cure_pct.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	cr1.add_child(_lbl_cure_pct)
 
 	_btn_cure_panel = Button.new()
-	_btn_cure_panel.text = "WORLD [W]"
-	ThemeFactory.style_accent_button(_btn_cure_panel, ThemeFactory.COL_CYAN, 12)
+	_btn_cure_panel.text = "WORLD [TAB]"
+	ThemeFactory.style_ghost_button(_btn_cure_panel, 11)
 	_btn_cure_panel.pressed.connect(func():
 		if not _in_origin_pick: stats_overlay.open(engine.state)
 	)
@@ -431,18 +545,94 @@ func _build_bottom_hud() -> void:
 	rv.add_child(cr1)
 
 	_lbl_cure_sub = Label.new()
-	_lbl_cure_sub.text = "Undetected"
+	_lbl_cure_sub.text = "Nobody has noticed yet"
 	_lbl_cure_sub.add_theme_font_override("font", ThemeFactory.font_mono())
 	_lbl_cure_sub.add_theme_font_size_override("font_size", 11)
 	_lbl_cure_sub.add_theme_color_override("font_color", Color(0.70, 0.88, 0.98))
 	rv.add_child(_lbl_cure_sub)
 
-	_bar_cure = ProgressBar.new()
-	_bar_cure.max_value = 100.0
-	_bar_cure.value = 0.0
-	_bar_cure.show_percentage = false
-	_bar_cure.custom_minimum_size = Vector2(0, 12)
+	_bar_cure = _CureBar.new()
+	_bar_cure.custom_minimum_size = Vector2(0, 6)
 	rv.add_child(_bar_cure)
+	_hud_idle_nodes.append_array([_scope_sub, _btn_inspect_scope, _btn_world_scope, _lbl_healthy_big, _btn_cure_panel])
+
+
+## Small white line icons for the top bar (tinted by the button's font colours via the icon colour overrides).
+static var _icon_cache: Dictionary = {}
+
+
+func _hud_icon(kind: String) -> Texture2D:
+	if _icon_cache.has(kind):
+		return _icon_cache[kind]
+	var n: int = 28   # drawn at 2x, shown at 14 px
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var put := func(x: float, y: float, a: float):
+		var xi: int = int(x)
+		var yi: int = int(y)
+		if xi >= 0 and yi >= 0 and xi < n and yi < n:
+			var c: Color = img.get_pixel(xi, yi)
+			img.set_pixel(xi, yi, Color(1, 1, 1, maxf(c.a, clampf(a, 0.0, 1.0))))
+	# signed-distance style shapes, antialiased by coverage
+	for y in range(n):
+		for x in range(n):
+			var px: float = float(x) + 0.5
+			var py: float = float(y) + 0.5
+			var cov: float = 0.0
+			match kind:
+				"pause":
+					var inb: bool = py > 6.0 and py < 22.0 and ((px > 7.0 and px < 12.0) or (px > 16.0 and px < 21.0))
+					cov = 1.0 if inb else 0.0
+				"play":
+					# triangle (8,6) (8,22) (22,14)
+					cov = clampf((22.0 - px) - absf(py - 14.0) * 1.75 + 0.5, 0.0, 1.0) * clampf(px - 7.5, 0.0, 1.0)
+				"fast":
+					var c1: float = clampf((15.0 - px) - absf(py - 14.0) * 1.15 + 0.5, 0.0, 1.0) * clampf(px - 4.5, 0.0, 1.0)
+					var c2: float = clampf((25.0 - px) - absf(py - 14.0) * 1.15 + 0.5, 0.0, 1.0) * clampf(px - 14.5, 0.0, 1.0)
+					cov = maxf(c1, c2)
+				"globe":
+					var r: float = Vector2(px - 14.0, py - 14.0).length()
+					var ring: float = clampf(1.6 - absf(r - 10.0), 0.0, 1.0)
+					var eq: float = clampf(1.4 - absf(py - 14.0), 0.0, 1.0) * float(r < 10.5)
+					var mer: float = clampf(1.4 - absf(sqrt(maxf(0.0, 100.0 - (py - 14.0) * (py - 14.0))) * 0.45 - absf(px - 14.0)), 0.0, 1.0) * float(r < 10.5)
+					cov = maxf(ring, maxf(eq, mer))
+				"menu":
+					var rowd: float = minf(absf(py - 8.0), minf(absf(py - 14.0), absf(py - 20.0)))
+					cov = clampf(1.6 - rowd, 0.0, 1.0) * float(px > 5.0 and px < 23.0)
+			if cov > 0.0:
+				put.call(x, y, cov)
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_size_override(Vector2i(14, 14))
+	_icon_cache[kind] = tex
+	return tex
+
+
+## A section of the bottom console: no box, just room.
+func _console_section_style(pad_h: int, pad_v: int) -> StyleBoxEmpty:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = pad_h
+	sb.content_margin_right = pad_h
+	sb.content_margin_top = pad_v
+	sb.content_margin_bottom = pad_v
+	return sb
+
+
+## The hairline between the console's sections (a brass double rule in 1919, a slanted cut in 2019).
+func _console_divider() -> Control:
+	var d := _ConsoleDivider.new()
+	d.custom_minimum_size = Vector2(9, 0)
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return d
+
+
+## A small coloured dot used as a button icon (the ability and Grab All actions).
+func _dot_icon(c: Color) -> Texture2D:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	for y in range(16):
+		for x in range(16):
+			var d: float = Vector2(x + 0.5 - 8.0, y + 0.5 - 8.0).length()
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(4.2 - d, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
 
 
 func _build_toast_stack() -> void:
@@ -469,8 +659,8 @@ func _build_tutorial_coach() -> void:
 	_tutorial_panel.offset_left = 14
 	_tutorial_panel.offset_top = 58
 	_tutorial_panel.offset_right = 400
-	_tutorial_panel.offset_bottom = 198
-	_tutorial_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_EMERALD, 2, 1, 14, 10))
+	_tutorial_panel.offset_bottom = 60   # grows to fit its content
+	_tutorial_panel.add_theme_stylebox_override("panel", ThemeFactory.make_accent_card_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_CRIMSON, 14, 10))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	var h := HBoxContainer.new()
@@ -478,7 +668,7 @@ func _build_tutorial_coach() -> void:
 	_tutorial_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tutorial_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_tutorial_title.add_theme_font_size_override("font_size", 16)
-	_tutorial_title.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+	_tutorial_title.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	h.add_child(_tutorial_title)
 	var skip_b := Button.new()
 	skip_b.text = "HIDE"
@@ -490,6 +680,15 @@ func _build_tutorial_coach() -> void:
 	_tutorial_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tutorial_body.add_theme_font_size_override("font_size", 13)
 	v.add_child(_tutorial_body)
+	# four progress pips: done, current (pulses via the card pop), still to come
+	var pips := HBoxContainer.new()
+	pips.add_theme_constant_override("separation", 5)
+	for _k in range(4):
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(26, 3)
+		pips.add_child(pip)
+		_tutorial_pips.append(pip)
+	v.add_child(pips)
 	_tutorial_panel.add_child(v)
 	_tutorial_panel.visible = false
 	_hud_layer.add_child(_tutorial_panel)
@@ -512,15 +711,22 @@ func _build_origin_picker() -> void:
 	v.add_theme_constant_override("separation", 10)
 	_origin_panel.add_child(v)
 
+	# Era line above the title, in the era's colour
+	var era_l := Label.new()
+	era_l.text = EraStyle.get_s("label", "MODERN DAY")
+	era_l.add_theme_font_override("font", ThemeFactory.font_caps())
+	era_l.add_theme_font_size_override("font_size", 11)
+	era_l.add_theme_color_override("font_color", EraStyle.accent())
+	v.add_child(era_l)
 	var hdr := Label.new()
-	hdr.text = "SELECT STARTING COUNTRY"
+	hdr.text = "WHERE DOES IT START?"
 	hdr.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	hdr.add_theme_font_size_override("font_size", 24)
-	hdr.add_theme_color_override("font_color", Color.WHITE)
+	hdr.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	v.add_child(hdr)
 
 	var sub := Label.new()
-	sub.text = "Click any nation on the globe to place Patient Zero, or pick from the directory below."
+	sub.text = "Click a country on the map, or pick one from the list. " + EraStyle.get_s("origin_hint", "")
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -531,6 +737,17 @@ func _build_origin_picker() -> void:
 	prev_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(12, 10))
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 3)
+	# The chosen country's night-lights portrait, crossfading as the pick changes
+	_origin_portrait = TextureRect.new()
+	_origin_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_origin_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_origin_portrait.custom_minimum_size = Vector2(0, 120)
+	_origin_portrait.clip_contents = true
+	if EraStyle.is_1919():
+		var sp := ShaderMaterial.new()
+		sp.shader = load("res://assets/shaders/sepia_photo.gdshader")
+		_origin_portrait.material = sp
+	pv.add_child(_origin_portrait)
 	_origin_title = Label.new()
 	_origin_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_origin_title.add_theme_font_size_override("font_size", 20)
@@ -538,9 +755,9 @@ func _build_origin_picker() -> void:
 	pv.add_child(_origin_title)
 	_origin_preview = Label.new()
 	_origin_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_origin_preview.add_theme_font_override("font", ThemeFactory.font_mono())
-	_origin_preview.add_theme_font_size_override("font_size", 11)
-	_origin_preview.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_origin_preview.add_theme_font_override("font", ThemeFactory.font_body())
+	_origin_preview.add_theme_font_size_override("font_size", 13)
+	_origin_preview.add_theme_color_override("font_color", Color(0.80, 0.78, 0.74))
 	pv.add_child(_origin_preview)
 	prev_well.add_child(pv)
 	v.add_child(prev_well)
@@ -556,14 +773,18 @@ func _build_origin_picker() -> void:
 	v.add_child(_btn_launch_origin)
 
 	# Quick-Pick Classic Starting Hubs
-	v.add_child(ThemeFactory.make_section_header("POPULAR ORIGINS", ThemeFactory.COL_AMBER))
+	v.add_child(ThemeFactory.make_section_header("POPULAR STARTS", ThemeFactory.COL_AMBER))
 	var qp := HFlowContainer.new()
 	qp.add_theme_constant_override("h_separation", 5)
 	qp.add_theme_constant_override("v_separation", 5)
-	for q_item in [["egy", "Egypt"], ["chn", "China"], ["ind", "India"], ["gbr", "UK"], ["bra", "Brazil"], ["grl", "Greenland"], ["mdg", "Madagascar"]]:
+	# Popular starts per era: 1919 has the Western Front, the troopship ports and the great empires
+	var quick: Array = [["egy", "Egypt"], ["chn", "China"], ["ind", "India"], ["gbr", "UK"], ["bra", "Brazil"], ["grl", "Greenland"], ["mdg", "Madagascar"]]
+	if EraStyle.is_1919():
+		quick = [["fra", ""], ["gbr", ""], ["usa", ""], ["ind", ""], ["rus", ""], ["egy", ""], ["grl", ""]]
+	for q_item in quick:
 		if not sim_data.region_by_id.has(q_item[0]): continue
 		var qb := Button.new()
-		qb.text = str(q_item[1])
+		qb.text = str(q_item[1]) if str(q_item[1]) != "" else str(sim_data.region_by_id[q_item[0]]["name"])
 		ThemeFactory.style_ghost_button(qb, 11)
 		var qrid: String = str(q_item[0])
 		qb.pressed.connect(func():
@@ -575,7 +796,7 @@ func _build_origin_picker() -> void:
 
 	# Search + Continent Filter Pills
 	_origin_search = LineEdit.new()
-	_origin_search.placeholder_text = "Filter 182 countries..."
+	_origin_search.placeholder_text = "Search countries"
 	_origin_search.text_changed.connect(func(_s): _populate_origin_list())
 	v.add_child(_origin_search)
 
@@ -611,10 +832,10 @@ func _build_origin_picker() -> void:
 	v.add_child(list_well)
 
 	var btn_back := Button.new()
-	btn_back.text = "← BACK TO CONFIGURATION"
+	btn_back.text = "← BACK TO SETUP"
 	btn_back.custom_minimum_size = Vector2(0, 34)
 	ThemeFactory.style_ghost_button(btn_back, 12)
-	btn_back.pressed.connect(func(): get_tree().change_scene_to_file("res://src/scenes/CampaignSetup.tscn"))
+	btn_back.pressed.connect(func(): GameState.goto_scene("res://src/scenes/CampaignSetup.tscn"))
 	v.add_child(btn_back)
 	_origin_panel.visible = false
 
@@ -622,10 +843,7 @@ func _build_origin_picker() -> void:
 func _refresh_origin_filter_btns() -> void:
 	for k in _origin_filter_btns.keys():
 		var b: Button = _origin_filter_btns[k]
-		if k == _origin_filter:
-			ThemeFactory.style_accent_button(b, ThemeFactory.COL_CYAN, 11)
-		else:
-			ThemeFactory.style_ghost_button(b, 10)
+		ThemeFactory.style_choice(b, k == _origin_filter, ThemeFactory.COL_BONE, 10)
 
 
 func _select_origin_region(rid: String) -> void:
@@ -643,9 +861,9 @@ func _build_pause_modal() -> void:
 	_pause_modal.visible = false
 	add_child(_pause_modal)
 
-	var dim := ColorRect.new()
-	dim.color = Color(0.015, 0.018, 0.024, 0.78)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# the paused world stays visible behind the card, frosted
+	var dim := ThemeFactory.make_frosted_backdrop(Color(0.42, 0.06, 0.09, 0.08), 0.55)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_pause_modal.add_child(dim)
 
 	var ctr := CenterContainer.new()
@@ -653,7 +871,7 @@ func _build_pause_modal() -> void:
 	_pause_modal.add_child(ctr)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(360, 0)
+	card.custom_minimum_size = Vector2(420, 0)
 	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 24, 22))
 	ctr.add_child(card)
 
@@ -662,33 +880,63 @@ func _build_pause_modal() -> void:
 	card.add_child(v)
 
 	var title := Label.new()
-	title.text = "CAMPAIGN PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "PAUSED"
 	title.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", 28)
 	v.add_child(title)
-	v.add_child(ThemeFactory.make_divider(false))
+	_pause_sub = Label.new()
+	_pause_sub.add_theme_font_override("font", ThemeFactory.font_caps())
+	_pause_sub.add_theme_font_size_override("font_size", 11)
+	_pause_sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	v.add_child(_pause_sub)
+	# Where things stand, in three figures
+	var figs := HBoxContainer.new()
+	figs.add_theme_constant_override("separation", 12)
+	for f in [["inf", "INFECTED", ThemeFactory.COL_CRIMSON_HOT], ["dead", "DEAD", Color(0.76, 0.80, 0.84)], ["cure", "CURE", ThemeFactory.COL_CYAN]]:
+		var fp := PanelContainer.new()
+		fp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fp.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(2, 8))
+		var fv := VBoxContainer.new()
+		fv.add_theme_constant_override("separation", ThemeFactory.fig_gap())
+		var fh := Label.new()
+		fh.text = str(f[1])
+		fh.add_theme_font_override("font", ThemeFactory.font_caps())
+		fh.add_theme_font_size_override("font_size", 10)
+		fh.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		fv.add_child(fh)
+		var fl := Label.new()
+		fl.add_theme_font_override("font", ThemeFactory.font_display_bold())
+		fl.add_theme_font_size_override("font_size", 22)
+		fl.add_theme_color_override("font_color", f[2])
+		fv.add_child(fl)
+		fp.add_child(fv)
+		figs.add_child(fp)
+		_pause_figs[f[0]] = fl
+	v.add_child(figs)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 4)
+	v.add_child(gap)
 
 	var b_res := Button.new()
-	b_res.text = "RESUME CAMPAIGN"
+	b_res.text = "RESUME"
 	b_res.custom_minimum_size = Vector2(0, 42)
 	ThemeFactory.style_accent_button(b_res, ThemeFactory.COL_CRIMSON, 16)
 	b_res.pressed.connect(_toggle_pause_modal)
 	v.add_child(b_res)
 
 	var b_save := Button.new()
-	b_save.text = "SAVE PROGRESS"
+	b_save.text = "SAVE"
 	b_save.custom_minimum_size = Vector2(0, 38)
 	ThemeFactory.style_ghost_button(b_save, 14)
 	b_save.pressed.connect(func():
 		_save_autosave()
-		_push_toast("SAVED", "Exact game state, planes in transit, and Cure progress saved.", ThemeFactory.COL_EMERALD)
+		_push_toast("SAVED", EraStyle.get_s("saved_line", "Your campaign is saved."), ThemeFactory.COL_EMERALD)
 		_toggle_pause_modal()
 	)
 	v.add_child(b_save)
 
 	var b_opt := Button.new()
-	b_opt.text = "OPTIONS & CONTROLS"
+	b_opt.text = "OPTIONS"
 	b_opt.custom_minimum_size = Vector2(0, 38)
 	ThemeFactory.style_ghost_button(b_opt, 14)
 	b_opt.pressed.connect(func(): _options_modal.open("display"))
@@ -697,13 +945,13 @@ func _build_pause_modal() -> void:
 	v.add_child(ThemeFactory.make_divider(false))
 
 	var b_menu := Button.new()
-	b_menu.text = "SAVE & EXIT TO MAIN MENU"
+	b_menu.text = "SAVE AND QUIT TO MENU"
 	b_menu.custom_minimum_size = Vector2(0, 38)
 	ThemeFactory.style_ghost_button(b_menu, 13)
 	b_menu.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	b_menu.pressed.connect(func():
 		_save_autosave()
-		get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
+		GameState.goto_scene("res://src/scenes/MainMenu.tscn")
 	)
 	v.add_child(b_menu)
 
@@ -749,7 +997,7 @@ func _populate_origin_list() -> void:
 		rm.add_theme_constant_override("margin_left", 10)
 		rm.add_theme_constant_override("margin_right", 10)
 		var l_nm := Label.new()
-		l_nm.text = nm + ("  [ISLAND]" if is_isl else "")
+		l_nm.text = nm
 		l_nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l_nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_nm.add_theme_font_size_override("font_size", 12)
@@ -760,7 +1008,24 @@ func _populate_origin_list() -> void:
 		l_pop.add_theme_font_size_override("font_size", 11)
 		l_pop.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		row_h.add_child(l_nm)
+		if is_isl:
+			var l_isl := Label.new()
+			l_isl.text = "ISLAND"
+			l_isl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			l_isl.custom_minimum_size = Vector2(56, 0)
+			l_isl.add_theme_font_override("font", ThemeFactory.font_caps())
+			l_isl.add_theme_font_size_override("font_size", 10)
+			l_isl.add_theme_color_override("font_color", ThemeFactory.COL_CYAN.darkened(0.25))
+			row_h.add_child(l_isl)
 		row_h.add_child(l_pop)
+		var n_land_o: int = (r_def["land_links"] as Array).size()
+		var routes_o: int = n_land_o + (3 if bool(r_def["has_air_hub"]) else 0) + (2 if bool(r_def["has_sea_hub"]) else 0)
+		var ease_o: int = 3 if routes_o >= 7 else (2 if routes_o >= 4 else 1)
+		var pips := _EasePips.new()
+		pips.level = ease_o
+		pips.custom_minimum_size = Vector2(26, 0)
+		pips.tooltip_text = ["", "Isolated: a hard start", "Some routes out: a fair start", "Well connected: an easy start"][ease_o]
+		row_h.add_child(pips)
 		rm.add_child(row_h)
 		b.add_child(rm)
 		b.pressed.connect(func():
@@ -774,18 +1039,37 @@ func _update_origin_preview() -> void:
 	var r_def: Dictionary = sim_data.region_by_id.get(_selected_origin_id, {})
 	if r_def.is_empty(): return
 	var hubs: Array[String] = []
-	if bool(r_def["has_air_hub"]): hubs.append("Airport")
-	if bool(r_def["has_sea_hub"]): hubs.append("Seaport")
-	if not (r_def["land_links"] as Array).is_empty(): hubs.append("%d Land Borders" % (r_def["land_links"] as Array).size())
+	if bool(r_def["has_air_hub"]): hubs.append(EraStyle.get_s("hub_air", "airport"))
+	if bool(r_def["has_sea_hub"]): hubs.append(EraStyle.get_s("hub_sea", "seaport"))
+	var n_land: int = (r_def["land_links"] as Array).size()
+	if n_land > 0:
+		# islands' "land" links are tunnels and short crossings (Channel Tunnel, La Perouse Strait)
+		if bool(r_def["is_island"]):
+			hubs.append("%d short crossing%s" % [n_land, "" if n_land == 1 else "s"])
+		else:
+			hubs.append("%d %s%s" % [n_land, EraStyle.get_s("land_word", "land border"), "" if n_land == 1 else "s"])
+	var routes: int = n_land + (3 if bool(r_def["has_air_hub"]) else 0) + (2 if bool(r_def["has_sea_hub"]) else 0)
+	var verdict: String = "Well connected: an easy start." if routes >= 7 else ("Some routes out: a fair start." if routes >= 4 else "Isolated: a slow, hard start.")
 	var infra_p: int = int(round(float(r_def["infrastructure"]) * 100.0))
-	var tier_s: String = "Wealthy" if infra_p >= 72 else ("Balanced" if infra_p >= 42 else "Developing")
-	_origin_title.text = "%s  —  %s" % [str(r_def["name"]).to_upper(), str(r_def["continent"]).to_upper()]
-	_origin_preview.text = "Pop: %s  •  %s  •  %s (%d%%)\nHubs: %s" % [
+	# Wealth tiers in the era's words (1919 healthcare is scaled down, so its cut-offs are lower)
+	var tiers: Array = EraStyle.get_a("tiers", ["Wealthy", "Balanced", "Developing"])
+	var cuts: Array = EraStyle.get_a("tier_cut", [72, 42])
+	var tier_s: String = str(tiers[0]) if infra_p >= int(cuts[0]) else (str(tiers[1]) if infra_p >= int(cuts[1]) else str(tiers[2]))
+	_origin_title.text = "%s  ·  %s" % [str(r_def["name"]).to_upper(), str(r_def["continent"]).to_upper()]
+	var port_p: String = sim_data.portrait_path(str(r_def["id"]))
+	if _origin_portrait != null:
+		_origin_portrait.visible = ResourceLoader.exists(port_p)
+		if _origin_portrait.visible:
+			_origin_portrait.texture = load(port_p)
+			if not bool(GameState.settings.get("reduced_motion", false)):
+				_origin_portrait.modulate.a = 0.0
+				_origin_portrait.create_tween().tween_property(_origin_portrait, "modulate:a", 1.0, 0.25)
+	_origin_preview.text = "%s people  ·  %s  ·  %s\nWays out: %s\n%s" % [
 		FormatUtil.format_pop(float(r_def["synthetic_pop"])),
 		FormatUtil.climate_label(str(r_def["climate"])),
 		tier_s,
-		infra_p,
-		", ".join(hubs),
+		", ".join(hubs) if not hubs.is_empty() else "none",
+		verdict,
 	]
 	_btn_launch_origin.text = "START IN %s" % str(r_def["name"]).to_upper()
 
@@ -818,17 +1102,39 @@ func _enter_live_campaign() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_hud_numbers(delta)
+	_update_hud_idle(delta)
+	if map_view != null and country_inspector != null:
+		map_view.tooltip_avoid_right = (country_inspector.size.x + 28.0) if country_inspector.visible else 0.0
+		if _in_origin_pick and _origin_panel != null and _origin_panel.visible:
+			map_view.label_clip_right = _origin_panel.size.x + 18.0
+		else:
+			map_view.label_clip_right = (country_inspector.size.x + 14.0) if country_inspector.visible else 0.0
+		# The country panel never runs down over the bottom HUD (large Interface Size, short windows)
+		var max_bottom: float = get_viewport_rect().size.y - 126.0
+		country_inspector.offset_bottom = clampf(max_bottom, 300.0, 640.0)
+		if country_inspector.visible:
+			country_inspector.fit_height(max_bottom - country_inspector.offset_top)
+		# Notices step left of the country panel while it is open, so they never sit on top of it
+		var want_r: float = -14.0 - ((country_inspector.size.x + 14.0) if country_inspector.visible else 0.0)
+		if absf(_toast_box.offset_right - want_r) > 0.5:
+			_toast_box.offset_right = lerpf(_toast_box.offset_right, want_r, clampf(delta * 12.0, 0.0, 1.0))
+			_toast_box.offset_left = _toast_box.offset_right - 366.0
 	if _in_origin_pick or engine == null: return
+	if map_view != null and _tutorial_panel != null:
+		map_view.tooltip_avoid_rect = Rect2(_tutorial_panel.global_position - map_view.global_position, _tutorial_panel.size) if _tutorial_panel.visible else Rect2()
 	if absf(_display_mp - float(engine.state.mp)) > 0.05:
 		_display_mp = lerpf(_display_mp, float(engine.state.mp), clampf(delta * 12.0, 0.0, 1.0))
 		if absf(_display_mp - float(engine.state.mp)) < 0.25: _display_mp = float(engine.state.mp)
 		_update_evolve_btn_label()
 
-	if evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible or engine.state.status != "ongoing":
-		return
-
 	var mults: Array = sim_data.balance.get("speed_multipliers", [0.0, 1.0, 2.2, 4.5, 9.0])
 	var spd: float = float(mults[clampi(speed_index, 0, mults.size() - 1)])
+	var halted: bool = evolution_screen.visible or stats_overlay.visible or _pause_modal.visible or _options_modal.visible or engine.state.status != "ongoing"
+	# Planes, ships and Cure flights move on game time: frozen while paused, faster at 2x, 5x, 10x
+	map_view.world_speed = 0.0 if halted else spd
+	if halted:
+		return
 	if spd <= 0.0: return
 
 	var tps: float = float(sim_data.balance.get("base_ticks_per_second", 4.2)) * spd
@@ -841,11 +1147,13 @@ func _process(delta: float) -> void:
 		var events: Array = engine.step_tick()
 		_handle_sim_events(events)
 		stepped = true
+	map_view.tick_frac = clampf(_tick_accum, 0.0, 1.0)
 
 	if stepped:
 		map_view.refresh_gpu_state()
 		_refresh_hud()
-		if country_inspector.visible:
+		if country_inspector.visible and engine.state.get_day() != _insp_day:
+			_insp_day = engine.state.get_day()
 			country_inspector.refresh(engine.state)
 		if engine.state.get_day() >= _last_autosave_day + 35:
 			_last_autosave_day = engine.state.get_day()
@@ -858,33 +1166,61 @@ func _handle_sim_events(events: Array) -> void:
 		var etype: String = str(ev.get("type", ""))
 		match etype:
 			"arrival":
+				_last_arrival_id = str(ev["to_id"])
 				var euv_arr: Array = ev.get("entry_uv", [])
 				var euv: Vector2 = Vector2(float(euv_arr[0]), float(euv_arr[1])) if euv_arr.size() >= 2 else Vector2(-1.0, -1.0)
 				map_view.trigger_arrival_fx(str(ev["to_id"]), str(ev["mode"]), str(ev.get("from_id", "")), euv)
 				if bool(ev.get("first_time", false)): AudioManager.play_sfx("arrival_ping")
 			"mutated":
 				AudioManager.play_sfx("mutation_shift")
-				_push_toast("MUTATION", "%s mutated %s" % [engine.state.strain_name, str(ev["name"])], ThemeFactory.COL_VIOLET)
+				_push_toast("MUTATION", "%s mutated and gained %s." % [engine.state.strain_name, str(ev["name"])], ThemeFactory.COL_VIOLET)
 				if bool(GameState.settings.get("auto_pause_mutations", false)): _set_speed(0)
+			"news":
+				var entry_n: Dictionary = ev.get("entry", {})
+				var title_n: String = str(entry_n.get("title", ""))
+				var rid_n: String = str(entry_n.get("region_id", ""))
+				if title_n == "SPREAD ALERT": AudioManager.play_voice("first_international")
+				elif title_n == "GLOBAL ANARCHY": AudioManager.play_voice("global_anarchy")
+				if title_n == "NAMED BY THE PRESS":
+					_push_toast(EraStyle.title(title_n), EraStyle.voice(str(entry_n.get("text", ""))), ThemeFactory.COL_AMBER)
+				# Cinematic moments for the turning points
+				if title_n in ["NATION COLLAPSED", "NATIONS COLLAPSING"]:
+					AudioManager.play_sfx("nation_fallen", 0.03)
+				if title_n == "NATION COLLAPSED" and rid_n != "" and sim_data.region_by_id.has(rid_n) and int(sim_data.region_by_id[rid_n]["label_tier"]) == 1:
+					map_view.play_cinematic(rid_n, "%s HAS FALLEN" % str(sim_data.region_by_id[rid_n]["name"]).to_upper(), "Its government, hospitals and labs have stopped working", ThemeFactory.COL_CRIMSON)
+				elif title_n == "NO SAFE HARBOURS" and _last_arrival_id != "":
+					map_view.play_cinematic(_last_arrival_id, "EVERY COUNTRY INFECTED", "%s has reached the last nation on Earth" % engine.state.strain_name, ThemeFactory.COL_CRIMSON)
 			"combo_unlocked":
 				AudioManager.play_sfx("evolve_purchase")
-				_push_toast("SYMPTOM COMBO", "%s — %s" % [str(ev["name"]), str(ev["desc"])], ThemeFactory.COL_AMBER)
+				_push_toast("SYMPTOM COMBO", "%s  ·  %s" % [str(ev["name"]), str(ev["desc"])], ThemeFactory.COL_AMBER)
 			"world_event":
 				# Reported cleanly in top news ticker without cluttering the map with popups!
 				pass
 			"discovered":
+				var hot_id: String = _most_infected_region()
+				if hot_id != "":
+					map_view.play_cinematic(hot_id, "%s IDENTIFIED" % engine.state.strain_name.to_upper(), EraStyle.get_s("discover_cine", "Doctors in %s have named the disease. The world is watching.") % sim_data.news_name(hot_id), ThemeFactory.COL_AMBER)
 				AudioManager.play_sfx("alert_alarm")
-				_push_toast("DISEASE DISCOVERED", "Scientists have identified %s." % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
+				AudioManager.play_voice("discovered")
+				_push_toast("DISEASE DISCOVERED", EraStyle.get_s("discover_toast", "Scientists have identified %s.") % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
 				if bool(GameState.settings.get("auto_pause_alerts", false)): _set_speed(0)
 			"research_started":
-				AudioManager.play_sfx("alert_alarm")
+				AudioManager.play_voice("research_started")
 				# Top news ticker announces Cure mobilization cleanly; avoid double popup right after Discovery
 			"research_milestone":
 				var pct: int = int(ev.get("percent", 0))
 				if pct == 50 or pct >= 90:
 					AudioManager.play_sfx("alert_alarm")
-					_push_toast("CURE %d%%" % pct, "Global Cure reached %d%%!" % pct, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
+					var c_body: String = EraStyle.get_s("cure_half_toast", "The Cure is half finished.") if pct == 50 else EraStyle.get_s("cure_late_toast", "The Cure is %d%% done. Time is running out.") % pct
+					_push_toast(EraStyle.get_s("cure_toast_title", "CURE %d%%") % pct, c_body, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
+				if pct == 50: AudioManager.play_voice("cure_50")
+				elif pct == 90: AudioManager.play_voice("cure_90")
+				elif pct == 100: AudioManager.play_voice("cure_released")
 				if pct == 100: AudioManager.play_music("endgame_crisis")
+				if pct == 100:
+					var lab_id: String = _top_lab_region()
+					if lab_id != "":
+						map_view.play_cinematic(lab_id, "THE CURE IS OUT", "Doses are leaving labs in %s for every country" % sim_data.news_name(lab_id), ThemeFactory.COL_CYAN)
 			"milestone_reward":
 				AudioManager.play_sfx("collect_mp")
 			"campaign_ended":
@@ -893,13 +1229,45 @@ func _handle_sim_events(events: Array) -> void:
 					_on_campaign_ended()
 
 
+func _top_lab_region() -> String:
+	var best: String = ""
+	var best_v: float = -1.0
+	for rid in engine.state.regions.keys():
+		var v: float = float(engine.state.regions[rid].get("research_output", 0.0))
+		if v > best_v:
+			best_v = v
+			best = str(rid)
+	return best
+
+
+func _most_infected_region() -> String:
+	var best: String = ""
+	var best_v: float = 0.0
+	for rid in engine.state.regions.keys():
+		var v: float = float(engine.state.regions[rid]["active"])
+		if v > best_v:
+			best_v = v
+			best = str(rid)
+	return best
+
+
+func _on_cinematic_changed(active: bool) -> void:
+	# Step the HUD back while the camera tells the story
+	var tw := create_tween()
+	tw.tween_property(_hud_layer, "modulate:a", 0.18 if active else 1.0, 0.45)
+
+
 func _on_campaign_ended() -> void:
 	GameState.last_completed_state = engine.state
 	GameState.record_campaign_result(engine.state)
 	if FileAccess.file_exists(GameState.AUTOSAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.AUTOSAVE_PATH))
 	AudioManager.play_sfx("victory_stinger" if engine.state.status == "victory" else "defeat_stinger", 0.0)
-	get_tree().change_scene_to_file("res://src/scenes/CampaignResultScreen.tscn")
+	match engine.state.status:
+		"victory": AudioManager.play_voice("victory")
+		"defeat_countermeasure": AudioManager.play_voice("defeat_cure")
+		_: AudioManager.play_voice("defeat_burnout")
+	GameState.goto_scene("res://src/scenes/CampaignResultScreen.tscn")
 
 
 func _on_map_region_selected(rid: String) -> void:
@@ -918,12 +1286,7 @@ func _on_map_region_selected(rid: String) -> void:
 func _on_map_collectible_clicked(cid: int, _screen_pos: Vector2) -> void:
 	var res: Dictionary = engine.collect_bubble(cid)
 	if res.is_empty(): return
-	AudioManager.play_sfx("collect_mp")
-	for ev in engine.last_events:
-		if str(ev.get("type", "")) == "collected":
-			var txt: String = "+%d" % int(ev["mp"])
-			if float(ev.get("disrupted", 0.0)) > 0.0: txt += " CURE-"
-			map_view.spawn_float_text(Vector2(float(ev["uv_x"]), float(ev["uv_y"])), txt, ThemeFactory.COL_CYAN if str(ev["kind"]) == "disruptor" else ThemeFactory.COL_AMBER)
+	_spawn_collect_fx(engine.last_events)
 	_refresh_hud()
 	_advance_tutorial_check()
 
@@ -931,14 +1294,59 @@ func _on_map_collectible_clicked(cid: int, _screen_pos: Vector2) -> void:
 func _on_collect_all_pressed() -> void:
 	var res: Dictionary = engine.collect_all_bubbles()
 	if int(res.get("count", 0)) > 0:
-		AudioManager.play_sfx("collect_mp")
+		_spawn_collect_fx(engine.last_events)
 		_refresh_hud()
 		_advance_tutorial_check()
 
 
+func _update_fly_targets() -> void:
+	if _btn_evolve != null and is_instance_valid(_btn_evolve):
+		var r: Rect2 = _btn_evolve.get_global_rect()
+		map_view.fly_target_dna = r.get_center() - map_view.get_global_rect().position
+	if _bar_cure != null and is_instance_valid(_bar_cure):
+		var r2: Rect2 = _bar_cure.get_global_rect()
+		map_view.fly_target_cure = r2.get_center() - map_view.get_global_rect().position
+
+
+func _spawn_collect_fx(events: Array) -> void:
+	_update_fly_targets()
+	var any_cure: bool = false
+	var any_dna: bool = false
+	for ev in events:
+		if str(ev.get("type", "")) != "collected":
+			continue
+		var is_cure: bool = str(ev["kind"]) == "disruptor"
+		any_cure = any_cure or is_cure
+		any_dna = any_dna or not is_cure
+		var txt: String = "+%d" % int(ev["mp"])
+		if float(ev.get("disrupted", 0.0)) > 0.0: txt += "  CURE −"
+		map_view.spawn_float_text(Vector2(float(ev["uv_x"]), float(ev["uv_y"])), txt, ThemeFactory.COL_CYAN if is_cure else ThemeFactory.COL_AMBER, int(ev["mp"]), is_cure)
+	if any_dna: AudioManager.play_sfx("pop_dna", 0.08)
+	if any_cure: AudioManager.play_sfx("pop_cure", 0.05)
+
+
+var _tick_last_ms: int = 0
+
+## Each mote that reaches the counter ticks a little higher and nudges the button.
+func _on_token_arrived(is_cure: bool, index: int) -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _tick_last_ms > 45:
+		_tick_last_ms = now
+		AudioManager.play_sfx_pitched("dna_tick", 1.0 + 0.06 * float(index) + (-0.15 if is_cure else 0.0))
+	var target: Control = _bar_cure if is_cure else _btn_evolve
+	if target == null or bool(GameState.settings.get("reduced_motion", false)):
+		return
+	target.pivot_offset = target.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(target, "scale", Vector2.ONE * 1.05, 0.05)
+	tw.tween_property(target, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	target.modulate = Color(1.25, 1.18, 1.05) if not is_cure else Color(1.05, 1.2, 1.3)
+	tw.parallel().tween_property(target, "modulate", Color.WHITE, 0.25)
+
+
 func _on_active_ability_pressed() -> void:
 	if engine.use_active_ability():
-		AudioManager.play_sfx("evolve_purchase")
+		AudioManager.play_sfx("ability_" + engine.state.archetype_id, 0.02)
 		_handle_sim_events(engine.last_events)
 		map_view.refresh_gpu_state()
 		_refresh_hud()
@@ -947,19 +1355,123 @@ func _on_active_ability_pressed() -> void:
 func _set_speed(idx: int) -> void:
 	speed_index = clampi(idx, 0, _speed_btns.size() - 1)
 	for i in range(_speed_btns.size()):
-		if i == speed_index:
-			ThemeFactory.style_accent_button(_speed_btns[i], ThemeFactory.COL_CRIMSON if i == 0 else ThemeFactory.COL_AMBER, 12)
-		else:
-			ThemeFactory.style_ghost_button(_speed_btns[i], 11)
+		ThemeFactory.style_choice(_speed_btns[i], i == speed_index, ThemeFactory.COL_BONE if i == 0 else ThemeFactory.COL_CRIMSON, 11)
+
+
+func _toggle_globe() -> void:
+	AudioManager.play_sfx("ui_open" if not globe_view.active else "ui_close")
+	globe_view.set_active(not globe_view.active)
+	ThemeFactory.style_ghost_button(_btn_globe, 10)
+	if globe_view.active:
+		# lit like the active map lens: dark tab, bone underline, bright label
+		var on := ThemeFactory.make_button_style(Color(0.16, 0.16, 0.17, 1.0), Color(0.925, 0.900, 0.855, 0.6), 0, 1)
+		on.border_width_bottom = 3
+		on.border_color = ThemeFactory.COL_BONE
+		for st_name in ["normal", "hover", "pressed", "focus"]:
+			_btn_globe.add_theme_stylebox_override(st_name, on)
+		_btn_globe.add_theme_color_override("font_color", Color.WHITE)
 
 
 func _set_map_mode(midx: int) -> void:
 	map_view.set_map_mode(midx)
+	var order: Array[int] = [0, 3, 1, 2] # button position -> map mode
 	for i in range(_mode_btns.size()):
-		if i == midx:
-			ThemeFactory.style_accent_button(_mode_btns[i], ThemeFactory.COL_CRIMSON if i == 0 else ThemeFactory.COL_CYAN, 11)
-		else:
-			ThemeFactory.style_ghost_button(_mode_btns[i], 11)
+		var m: int = order[i] if i < order.size() else i
+		var mc: Color = ThemeFactory.COL_CRIMSON if m == 0 else (ThemeFactory.COL_CYAN if m == 2 else ThemeFactory.COL_AMBER)
+		# the lens is a segment of one control, lit in its own colour (infection red, spread amber, cure cyan)
+		ThemeFactory.style_choice(_mode_btns[i], m == midx, mc, 10)
+
+
+## The big HUD numbers tick once per game day, like Plague Inc: they hold all day and jump to the new
+## figures when the date turns over (a quick flash marks the jump). Changing country shows it at once.
+var _hud_scope: String = "~"
+var _hud_day: int = -1
+var _insp_day: int = -1
+var _hud_t: Vector3 = Vector3.ZERO   # infected, dead, healthy/cured targets
+var _hud_d: Vector3 = Vector3.ZERO   # displayed
+var _hud_pop: float = 1.0
+var _hud_cured: bool = false
+
+func _set_hud_targets(scope: String, inf: float, dead: float, third: float, pop: float, cured: bool) -> void:
+	var new_scope: bool = scope != _hud_scope
+	var rose: Vector2 = Vector2(inf - _hud_t.x, dead - _hud_t.y)
+	_hud_t = Vector3(inf, dead, third)
+	_hud_pop = pop
+	_hud_cured = cured
+	_hud_scope = scope
+	_hud_d = _hud_t
+	_apply_hud_numbers()
+	if not new_scope and not bool(GameState.settings.get("reduced_motion", false)):
+		if rose.x >= 0.5:
+			_flash_hud_label(_lbl_infected_big, Color(1.35, 1.12, 1.08))
+		if rose.y >= 0.5:
+			_flash_hud_label(_lbl_dead_big, Color(1.3, 1.25, 1.25))
+
+
+## The big counters roll like an odometer when the day ticks over: the Label keeps the layout (its own text is
+## drawn transparent) and an _Odometer child draws the digits, sliding each changed one up into place.
+func _attach_odometer(lbl: Label) -> void:
+	var od := _Odometer.new()
+	od.name = "Odometer"
+	od.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	od.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	od.font = lbl.get_theme_font("font")
+	od.font_size = lbl.get_theme_font_size("font_size")
+	od.color = lbl.get_theme_color("font_color")
+	lbl.add_theme_color_override("font_color", Color(0, 0, 0, 0))
+	lbl.add_child(od)
+
+
+func _set_rolling(lbl: Label, txt: String) -> void:
+	lbl.text = txt
+	var od := lbl.get_node_or_null("Odometer") as _Odometer
+	if od != null:
+		od.roll_to(txt)
+
+
+func _flash_hud_label(lbl: Label, c: Color) -> void:
+	if lbl == null:
+		return
+	lbl.modulate = c
+	create_tween().tween_property(lbl, "modulate", Color.WHITE, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _tick_hud_numbers(delta: float) -> void:
+	if _hud_d.is_equal_approx(_hud_t):
+		return
+	var k: float = clampf(delta * 7.0, 0.0, 1.0)
+	for i in range(3):
+		var a: float = log(1.0 + _hud_d[i])
+		var b: float = log(1.0 + _hud_t[i])
+		var v: float = exp(lerpf(a, b, k)) - 1.0
+		if absf(v - _hud_t[i]) < maxf(0.5, _hud_t[i] * 0.0005):
+			v = _hud_t[i]
+		_hud_d[i] = v
+	_apply_hud_numbers()
+
+
+func _apply_hud_numbers() -> void:
+	if _lbl_infected_big == null:
+		return
+	_set_rolling(_lbl_infected_big, "%s INFECTED  ·  %s" % [FormatUtil.format_exact_short(roundf(_hud_d.x)), FormatUtil.format_pct(_hud_t.x / maxf(1.0, _hud_pop))])
+	_set_rolling(_lbl_dead_big, "%s DEAD" % FormatUtil.format_exact_short(roundf(_hud_d.y)))
+	_lbl_healthy_big.text = "%s %s" % [FormatUtil.format_exact_short(roundf(_hud_d.z)), "CURED" if _hud_cured else "HEALTHY"]
+
+
+## Secondary HUD chrome (map-mode tabs, sub-lines, small buttons) fades back when the mouse has been away
+## from the top and bottom bars for a few seconds, so the map and the big numbers carry the screen.
+func _update_hud_idle(delta: float) -> void:
+	if _hud_idle_nodes.is_empty():
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var mp: Vector2 = get_viewport().get_mouse_position()
+	var near: bool = mp.y < 72.0 or mp.y > vp.y - 132.0
+	_hud_idle_t = 0.0 if near else _hud_idle_t + delta
+	var target: float = 0.38 if (_hud_idle_t > 4.0 and not _in_origin_pick) else 1.0
+	var rate: float = 7.0 if target > 0.5 else 1.1
+	for n in _hud_idle_nodes:
+		if is_instance_valid(n):
+			(n as CanvasItem).modulate.a = move_toward((n as CanvasItem).modulate.a, target, delta * rate)
 
 
 func _refresh_hud() -> void:
@@ -968,12 +1480,41 @@ func _refresh_hud() -> void:
 
 	if not st.event_log.is_empty():
 		var last_ev: Dictionary = st.event_log.back()
-		_news_tag.text = str(last_ev.get("title", "NEWS"))
-		_news_text.text = str(last_ev.get("text", ""))
-	_date_lbl.text = "%s" % st.get_date_string(sim_data.balance)
+		var nkey: String = "%d|%s" % [int(last_ev.get("tick", 0)), str(last_ev.get("text", ""))]
+		if nkey != _news_key:
+			_news_key = nkey
+			_news_tag.text = EraStyle.title(str(last_ev.get("title", "NEWS")))
+			_news_text.set_headline(EraStyle.voice(str(last_ev.get("text", ""))))
+			_news_btn.tooltip_text = "%s: %s\n(click for the world overview)" % [str(last_ev.get("title", "NEWS")), str(last_ev.get("text", ""))]
+			# Tag colour follows the kind of story; the new headline fades up
+			var kind_cols: Dictionary = {
+				"collapse": ThemeFactory.COL_CRIMSON_HOT, "response": ThemeFactory.COL_AMBER,
+				"recovery": ThemeFactory.COL_CYAN, "economy": ThemeFactory.COL_AMBER,
+				"milestone": ThemeFactory.COL_BONE, "world_event": Color(0.78, 0.75, 0.70), "ambient": Color(0.70, 0.68, 0.64),
+				"research": ThemeFactory.COL_CYAN, "outcome": ThemeFactory.COL_BONE, "mutation": ThemeFactory.COL_VIOLET,
+				"combo": ThemeFactory.COL_AMBER, "ability": ThemeFactory.COL_AMBER, "alert": ThemeFactory.COL_CRIMSON_HOT,
+				"advert": Color(0.86, 0.78, 0.55), "letter": ThemeFactory.COL_BONE,
+			}
+			_news_tag.add_theme_color_override("font_color", kind_cols.get(str(last_ev.get("kind", "")), ThemeFactory.COL_CRIMSON_HOT))
+			if not bool(GameState.settings.get("reduced_motion", false)):
+				_news_tag.modulate.a = 0.0
+				create_tween().tween_property(_news_tag, "modulate:a", 1.0, 0.18)
+	var doy: int = (72 + st.get_day()) % 365
+	var season_s: String = "WINTER" if (doy <= 59 or doy >= 335) else ("SPRING" if doy <= 151 else ("SUMMER" if doy <= 243 else "AUTUMN"))
+	var date_s: String = "%s  ·  %s" % [st.get_date_string(sim_data.balance), season_s]
+	var month_s: String = date_s.left(3)
+	if _date_month != "" and month_s != _date_month and _date_lbl.text != "":
+		_flip_calendar(_date_lbl.text)
+	_date_month = month_s
+	_date_lbl.text = date_s
 
-	# --- UPDATE BOTTOM-CENTER HUGE INFECTED / DEAD / HEALTHY CONSOLE ---
+	# --- UPDATE BOTTOM-CENTER HUGE INFECTED / DEAD / HEALTHY CONSOLE (once per game day) ---
 	var rid: String = map_view.selected_region_id
+	var scope_now: String = rid if (rid != "" and st.regions.has(rid)) else ""
+	var hud_due: bool = st.get_day() != _hud_day or scope_now != _hud_scope
+	if hud_due:
+		_hud_day = st.get_day()
+		map_view.take_day_snapshot()
 	if rid != "" and st.regions.has(rid):
 		var r_def: Dictionary = sim_data.region_by_id[rid]
 		var rs: Dictionary = st.regions[rid]
@@ -984,68 +1525,117 @@ func _refresh_hud() -> void:
 		var hlth: float = float(rs["unexposed"])
 
 		_scope_title.text = str(r_def["name"]).to_upper()
-		var air_s: String = "AIR ON" if bool(rs["air_open"]) else ("AIR SHUT" if bool(r_def["has_air_hub"]) else "NO AIR")
-		var sea_s: String = "SEA ON" if bool(rs["sea_open"]) else ("SEA SHUT" if bool(r_def["has_sea_hub"]) else "LANDLOCKED")
-		_scope_sub.text = "%s  •  %s  •  %s" % [FormatUtil.climate_label(str(r_def["climate"])), air_s, sea_s]
+		var closed: Array[String] = []
+		if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): closed.append("airports")
+		if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): closed.append("ports")
+		if not bool(r_def["is_island"]) and not bool(rs["land_open"]): closed.append("borders")
+		var shut_s: String = ("%s closed" % ", ".join(closed)) if not closed.is_empty() else "open to travel"
+		_scope_sub.text = "%s  ·  %s" % [FormatUtil.climate_label(str(r_def["climate"])).to_upper(), shut_s.to_upper()]
 		_btn_world_scope.visible = true
 
-		_lbl_infected_big.text = "INFECTED: %s (%s)" % [FormatUtil.format_commas(inf), FormatUtil.format_pct(inf / pop)]
-		_lbl_dead_big.text = "DEAD: %s" % FormatUtil.format_exact_short(dead)
-		_lbl_healthy_big.text = ("CURED: %s" % FormatUtil.format_exact_short(rec)) if rec > 1000.0 else ("HEALTHY: %s" % FormatUtil.format_exact_short(hlth))
-		_pop_bar.set_ratios(inf / pop, dead / pop, rec / pop)
+		var cured_mode: bool = rec > 1000.0 and st.research_deployed
+		if hud_due:
+			_set_hud_targets(rid, inf, dead, rec if cured_mode else hlth + (0.0 if st.research_deployed else rec), pop, cured_mode)
+			_pop_bar.set_ratios(inf / pop, dead / pop, (rec / pop) if st.research_deployed else 0.0)
 	else:
 		var tot: float = maxf(1.0, st.total_pop)
 		_scope_title.text = "WORLD"
-		_scope_sub.text = "%d / %d COUNTRIES INFECTED  •  %s" % [st.regions_reached, sim_data.regions.size(), FormatUtil.stage_label(st.global_stage)]
+		var g_ratio: float = st.global_gdp / maxf(1.0, st.global_gdp_base) if st.global_gdp_base > 0.0 else 1.0
+		var eco_s: String = ("  ·  ECONOMY %s" % FormatUtil.format_change(g_ratio)) if g_ratio < 0.995 else ""
+		_scope_sub.text = "%d OF %d COUNTRIES  ·  %s%s" % [st.regions_reached, sim_data.regions.size(), FormatUtil.stage_label(st.global_stage), eco_s]
 		_btn_world_scope.visible = false
 
-		_lbl_infected_big.text = "INFECTED: %s (%s)" % [FormatUtil.format_commas(st.global_active), FormatUtil.format_pct(st.global_active / tot)]
-		_lbl_dead_big.text = "DEAD: %s" % FormatUtil.format_exact_short(st.global_collapsed)
-		_lbl_healthy_big.text = ("CURED: %s" % FormatUtil.format_exact_short(st.global_recovered)) if st.global_recovered > 50000.0 else ("HEALTHY: %s" % FormatUtil.format_pop(st.global_unexposed))
-		_pop_bar.set_ratios(st.global_active / tot, st.global_collapsed / tot, st.global_recovered / tot)
+		var cured_w: bool = st.global_recovered > 50000.0 and st.research_deployed
+		if hud_due:
+			_set_hud_targets("", st.global_active, st.global_collapsed, st.global_recovered if cured_w else st.global_unexposed + (0.0 if st.research_deployed else st.global_recovered), tot, cured_w)
+			_pop_bar.set_ratios(st.global_active / tot, st.global_collapsed / tot, (st.global_recovered / tot) if st.research_deployed else 0.0)
 
 	# --- UPDATE BOTTOM-RIGHT BLUE CURE PANEL ---
 	_lbl_cure_pct.text = "CURE %d%%" % int(round(st.research_progress))
 	_bar_cure.value = st.research_progress
 	if st.research_deployed:
-		_lbl_cure_sub.text = "DEPLOYED — CURING WORLD"
+		_lbl_cure_sub.text = "Released. Curing the world."
 		_lbl_cure_pct.add_theme_color_override("font_color", Color(0.55, 0.92, 1.0))
 	elif st.research_mobilized:
-		_lbl_cure_sub.text = "Researching +%.1f%% / day" % st.research_rate_per_day
-		_lbl_cure_pct.add_theme_color_override("font_color", Color.WHITE)
+		if st.cure_eta_days > 0.0 and st.cure_eta_days < 2000.0:
+			_lbl_cure_sub.text = "Ready in ~%d days" % int(ceil(st.cure_eta_days))
+		else:
+			_lbl_cure_sub.text = "Research has stalled"
+		_lbl_cure_pct.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	elif st.research_discovered:
-		_lbl_cure_sub.text = "Disease noticed • Mobilizing"
+		_lbl_cure_sub.text = "Noticed. Labs are starting up."
 	else:
-		_lbl_cure_sub.text = "Undetected"
+		var diff_d: Dictionary = sim_data.get_difficulty(st.difficulty_id)
+		var aw_max: float = float(diff_d.get("detection_salience_threshold", 10.0)) * 10.0 * float(st.stats.get("detection_mult", 1.0)) * float(sim_data.era.get("detection_mult", 1.0))
+		var aw_pct: float = clampf(st.awareness / maxf(1.0, aw_max) * 100.0, 0.0, 100.0)
+		_lbl_cure_sub.text = ("Unnoticed  ·  suspicion %d%%" % int(aw_pct)) if aw_pct >= 1.0 else "Nobody has noticed yet"
 
 	_update_evolve_btn_label()
 
 	var arch: Dictionary = sim_data.archetype_by_id[st.archetype_id]
 	var ab_chk: Dictionary = engine.can_use_active_ability()
 	_btn_ability.disabled = not bool(ab_chk["ok"])
-	_btn_ability.text = "%s (-%d)" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])] if bool(ab_chk["ok"]) else ("%s" % str(ab_chk["reason"]))
+	_btn_ability.text = "%s  ·  %d DNA" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])] if bool(ab_chk["ok"]) else ("%s" % str(ab_chk["reason"]).to_upper())
 
 	var c_cnt: int = st.collectibles.size()
 	_btn_collect_all.visible = (c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)
 	if _btn_collect_all.visible:
-		_btn_collect_all.text = "POP ALL (%d)" % c_cnt
+		_btn_collect_all.text = "GRAB ALL %d  ·  HALF DNA" % c_cnt
+		_btn_collect_all.tooltip_text = "Collect every token at once for half the DNA. Click them one by one for the full amount."
 
 
 func _update_evolve_btn_label() -> void:
 	var avail_count: int = 0
 	for n in sim_data.upgrade_nodes:
 		if bool(engine.can_evolve(str(n["id"]))["ok"]): avail_count += 1
-	var rdy: String = "  •  %d NEW" % avail_count if avail_count > 0 else ""
-	_btn_evolve.text = "DISEASE [Q]\n%d MUTAGEN%s" % [int(round(_display_mp)), rdy]
+	var rdy: String = "  ·  %d READY" % avail_count if avail_count > 0 else ""
+	_btn_evolve.text = "EVOLVE  [Q]\n%d DNA%s" % [int(round(_display_mp)), rdy]
+	if _evolve_rim == null:
+		_evolve_rim = _PulseRim.new()
+		_evolve_rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_btn_evolve.add_child(_evolve_rim)
+	_evolve_rim.active = avail_count > 0
 
 
 func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 	# Keep HUD clean and unobtrusive: max 1 sleek notification banner at a time!
 	for old in _toast_box.get_children():
 		old.queue_free()
+	# Each era has its own notice: a telegram slip (1919), a cable-news card with the SNN bug (2019),
+	# a phone push notification (modern day)
+	var style: String = EraStyle.get_s("toast_style", "cable")
+	title_s = EraStyle.title(title_s)
+	# Each era's notice has its own sound: a telegraph sounder, a news whoosh, a phone ping
+	var ns: String = EraStyle.get_s("notice_sound", "")
+	if ns != "" and title_s != "SAVED":
+		AudioManager.play_sfx(ns, 0.02)
+	var ink: Color = ThemeFactory.COL_TEXT
+	if style == "telegram":
+		body_s = EraStyle.telegram(body_s)
+		ink = Color(0.20, 0.15, 0.10)
+		accent = Color(0.42, 0.29, 0.15)
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
+	if style == "telegram":
+		var sbt := StyleBoxFlat.new()
+		sbt.bg_color = Color(0.89, 0.85, 0.73, 0.98)
+		sbt.border_color = Color(0.35, 0.25, 0.14, 0.9)
+		sbt.set_border_width_all(1)
+		sbt.shadow_color = Color(0, 0, 0, 0.45)
+		sbt.shadow_size = 6
+		card.add_theme_stylebox_override("panel", sbt)
+	elif style == "push":
+		var sbp := StyleBoxFlat.new()
+		sbp.bg_color = Color(0.125, 0.125, 0.135, 0.97)
+		sbp.border_color = Color(1, 1, 1, 0.10)
+		sbp.set_border_width_all(1)
+		sbp.set_corner_radius_all(12)
+		sbp.shadow_color = Color(0, 0, 0, 0.5)
+		sbp.shadow_size = 10
+		sbp.shadow_offset = Vector2(0, 3)
+		card.add_theme_stylebox_override("panel", sbp)
+	else:
+		card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", 0)
@@ -1053,6 +1643,7 @@ func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 	stripe.color = accent
 	stripe.custom_minimum_size = Vector2(3, 0)
 	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stripe.visible = style == "cable"
 	h.add_child(stripe)
 	var cm := MarginContainer.new()
 	cm.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1064,43 +1655,157 @@ func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_theme_constant_override("separation", 1)
+	if style == "push":
+		# App line: a small icon, the app and "now"
+		var app := HBoxContainer.new()
+		app.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		app.add_theme_constant_override("separation", 6)
+		var ic := Panel.new()
+		ic.custom_minimum_size = Vector2(14, 14)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ics := StyleBoxFlat.new()
+		ics.bg_color = ThemeFactory.COL_CRIMSON
+		ics.set_corner_radius_all(4)
+		ic.add_theme_stylebox_override("panel", ics)
+		app.add_child(ic)
+		var al := Label.new()
+		al.text = "SNN  ·  now"
+		al.add_theme_font_size_override("font_size", 10)
+		al.add_theme_color_override("font_color", Color(0.75, 0.74, 0.72, 0.8))
+		app.add_child(al)
+		v.add_child(app)
 	var t := Label.new()
-	t.text = title_s
-	t.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	t.add_theme_font_size_override("font_size", 13)
-	t.add_theme_color_override("font_color", accent)
-	v.add_child(t)
+	t.text = ("TELEGRAM  ·  " + title_s) if style == "telegram" else title_s
+	t.add_theme_font_override("font", ThemeFactory.font_mono() if style == "telegram" else ThemeFactory.font_display_bold())
+	t.add_theme_font_size_override("font_size", 11 if style == "telegram" else 13)
+	t.add_theme_color_override("font_color", Color(0.42, 0.25, 0.12) if style == "telegram" else (ThemeFactory.COL_TEXT if style == "push" else accent))
+	if style == "cable":
+		# The channel bug ahead of the headline
+		var th := HBoxContainer.new()
+		th.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		th.add_theme_constant_override("separation", 7)
+		th.add_child(_mini_bug("SNN", ThemeFactory.COL_CRIMSON, Color.WHITE, 0))
+		th.add_child(t)
+		v.add_child(th)
+	else:
+		v.add_child(t)
 	var b := Label.new()
 	b.text = body_s
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", 12)
-	b.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
+	if style == "telegram":
+		b.add_theme_font_override("font", ThemeFactory.font_mono())
+		b.add_theme_font_size_override("font_size", 11)
+	else:
+		b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_color_override("font_color", ink)
 	v.add_child(b)
+	# A hairline that drains while the notice is up
+	var drain := ColorRect.new()
+	drain.color = Color(accent.r, accent.g, accent.b, 0.55)
+	drain.custom_minimum_size = Vector2(0, 1)
+	drain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(drain)
 	cm.add_child(v)
 	h.add_child(cm)
 	card.add_child(h)
 	_toast_box.add_child(card)
-	var tw := create_tween()
+	card.modulate.a = 0.0
+	# Tweens belong to the card, so a newer notice replacing it also stops them
+	var tw := card.create_tween()
+	tw.tween_property(card, "modulate:a", 1.0, 0.18)
 	tw.tween_interval(2.8)
 	tw.tween_property(card, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(card.queue_free)
+	var dt := card.create_tween()
+	dt.tween_interval(0.05)
+	dt.tween_callback(func(): drain.pivot_offset = Vector2.ZERO)
+	dt.tween_property(drain, "scale:x", 0.0, 3.0)
+
+
+## A small filled label box (channel bug, era badge).
+func _mini_bug(text: String, bg: Color, fg: Color, radius: int) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 5
+	sb.content_margin_right = 5
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	pc.add_theme_stylebox_override("panel", sb)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", fg)
+	pc.add_child(l)
+	return pc
+
+
+## The era badge ahead of the top-bar headline: a TELEGRAM tag (1919), the SNN bug (2019), a pulsing LIVE dot (modern).
+func _make_era_badge() -> Control:
+	match EraStyle.get_s("ticker_badge", "LIVE"):
+		"TELEGRAM":
+			var pc := PanelContainer.new()
+			pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+			sb.border_color = Color(0.87, 0.69, 0.45, 0.8)
+			sb.set_border_width_all(1)
+			sb.content_margin_left = 5
+			sb.content_margin_right = 5
+			pc.add_theme_stylebox_override("panel", sb)
+			var l := Label.new()
+			l.text = "TELEGRAM"
+			l.add_theme_font_override("font", ThemeFactory.font_mono())
+			l.add_theme_font_size_override("font_size", 10)
+			l.add_theme_color_override("font_color", Color(0.87, 0.69, 0.45))
+			pc.add_child(l)
+			return pc
+		"SNN":
+			return _mini_bug("SNN", ThemeFactory.COL_CRIMSON, Color.WHITE, 0)
+		_:
+			var live := HBoxContainer.new()
+			live.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			live.add_theme_constant_override("separation", 5)
+			var dot := _LiveDot.new()
+			dot.custom_minimum_size = Vector2(9, 9)
+			dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			live.add_child(dot)
+			var l2 := Label.new()
+			l2.text = "LIVE"
+			l2.add_theme_font_override("font", ThemeFactory.font_caps())
+			l2.add_theme_font_size_override("font_size", 11)
+			l2.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+			live.add_child(l2)
+			return live
 
 
 func _show_tutorial_step() -> void:
 	_tutorial_panel.visible = true
+	if _tutorial_step >= 1 and _tutorial_step <= 4:
+		ThemeFactory.pop_in(_tutorial_panel, 0.2)   # each new step lands with a small pop
+		for k in range(_tutorial_pips.size()):
+			var done: bool = k < _tutorial_step - 1
+			var cur: bool = k == _tutorial_step - 1
+			_tutorial_pips[k].color = ThemeFactory.COL_CRIMSON if cur else (Color(0.85, 0.82, 0.76, 0.75) if done else Color(1, 1, 1, 0.12))
 	match _tutorial_step:
 		1:
-			_tutorial_title.text = "STEP 1/4 • POP BIO-BUBBLES"
-			_tutorial_body.text = "Patient Zero is infected! Click glowing orange bio-bubbles on the map to earn Mutagen Points."
+			_tutorial_title.text = "STEP 1 OF 4  ·  COLLECT DNA"
+			_tutorial_body.text = "Patient Zero is infected. Move your pointer over the orange DNA tokens that pop up over countries to collect them."
 		2:
-			_tutorial_title.text = "STEP 2/4 • EVOLVE TRAITS"
-			_tutorial_body.text = "Click the red [DISEASE] button (bottom-left or press E) to evolve Transmission, Symptoms, or Abilities."
+			_tutorial_title.text = "STEP 2 OF 4  ·  EVOLVE"
+			_tutorial_body.text = "Press the red EVOLVE button (bottom left, or Q) to spend DNA on Transmission, Symptoms and Abilities."
 		3:
-			_tutorial_title.text = "STEP 3/4 • TRACK INFECTED COUNTS"
-			_tutorial_body.text = "Hover any of the 182 countries to see live Infected counts, or click a country and hit [DETAILS] to view its borders & ports."
+			_tutorial_title.text = "STEP 3 OF 4  ·  WATCH THE WORLD"
+			_tutorial_body.text = "Point at a country to see its numbers, or click it and press DETAILS to see its borders, ports and airports."
 		4:
-			_tutorial_title.text = "STEP 4/4 • BEAT THE CURE"
-			_tutorial_body.text = "Spread across all 182 nations quietly before escalating Lethality — don't let the blue Cure bar hit 100%!"
+			_tutorial_title.text = "STEP 4 OF 4  ·  BEAT THE CURE"
+			_tutorial_body.text = "Reach every country quietly before you raise Lethality. If the blue Cure bar fills, you lose."
 		_:
 			_tutorial_panel.visible = false
 
@@ -1118,6 +1823,16 @@ func _advance_tutorial_check() -> void:
 func _toggle_pause_modal() -> void:
 	if _in_origin_pick: return
 	_pause_modal.visible = not _pause_modal.visible
+	if _pause_modal.visible:
+		ThemeFactory.pop_in(_pause_modal, 0.16)
+	if _pause_modal.visible and engine != null:
+		var st: SimState = engine.state
+		var diff: Dictionary = sim_data.get_difficulty(st.difficulty_id)
+		_pause_sub.text = "%s  ·  %s  ·  DAY %d  ·  %s  ·  %s" % [st.strain_name.to_upper(), str(st.archetype_id).to_upper(), st.get_day(), str(diff.get("name", st.difficulty_id)).to_upper(), EraStyle.get_s("pause_line", "Modern Day").to_upper()]
+		var tot: float = maxf(1.0, st.total_pop)
+		(_pause_figs["inf"] as Label).text = FormatUtil.format_pct(st.global_active / tot)
+		(_pause_figs["dead"] as Label).text = FormatUtil.format_pct(st.global_collapsed / tot)
+		(_pause_figs["cure"] as Label).text = "%d%%" % int(floor(st.research_progress))
 	AudioManager.play_sfx("ui_open" if _pause_modal.visible else "ui_close")
 
 
@@ -1129,11 +1844,34 @@ func _save_autosave() -> void:
 		})
 
 
+## Tab opens and closes the World screen. Handled before the GUI, which would otherwise use Tab to move
+## keyboard focus between buttons once any button had been clicked. (W stays a camera key.)
+func _input(event: InputEvent) -> void:
+	if _in_origin_pick or engine == null:
+		return
+	# In photo mode any screen key (Evolve, World, Menu) brings the interface back first
+	if _photo_mode and event is InputEventKey and event.pressed and not event.echo:
+		var pk: int = (event as InputEventKey).keycode
+		if pk in [KEY_TAB, KEY_Q, KEY_E]:
+			_set_photo_mode(false)
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_TAB:
+		if not _pause_modal.visible and not _options_modal.visible and not evolution_screen.visible:
+			if stats_overlay.visible: stats_overlay.close()
+			else: stats_overlay.open(engine.state)
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _in_origin_pick: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: int = (event as InputEventKey).keycode
-		if k == KEY_ESCAPE:
+		if k == KEY_ESCAPE and _photo_mode:
+			_set_photo_mode(false)
+		elif k == KEY_H and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible and not _options_modal.visible:
+			_set_photo_mode(not _photo_mode)
+		elif k == KEY_F12 and _photo_mode:
+			_save_photo()
+		elif k == KEY_ESCAPE:
 			if _options_modal.visible: _options_modal.close()
 			elif evolution_screen.visible: evolution_screen.close()
 			elif stats_overlay.visible: stats_overlay.close()
@@ -1141,47 +1879,400 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif (k == KEY_Q or k == KEY_E) and not _pause_modal.visible and not _options_modal.visible and not stats_overlay.visible:
 			if evolution_screen.visible: evolution_screen.close()
 			else: evolution_screen.open(engine)
-		elif k == KEY_W and not _pause_modal.visible and not _options_modal.visible and not evolution_screen.visible:
-			if stats_overlay.visible: stats_overlay.close()
-			else: stats_overlay.open(engine.state)
 		elif k == KEY_SPACE and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible and not _options_modal.visible:
 			_set_speed(0 if speed_index > 0 else 1)
 		elif k == KEY_1: _set_speed(1)
 		elif k == KEY_2: _set_speed(2)
 		elif k == KEY_3: _set_speed(3)
 		elif k == KEY_4: _set_speed(4)
+		elif k == KEY_G and not evolution_screen.visible and not stats_overlay.visible and not _pause_modal.visible:
+			_toggle_globe()
 		elif k == KEY_R and not evolution_screen.visible:
 			map_view.reset_camera()
 
 
+## Photo mode (H): the interface fades away and leaves the map, which still pans, zooms and plays on. F12 saves a
+## picture to the user folder (photos/), H or Esc brings everything back.
+func _set_photo_mode(on: bool) -> void:
+	if on == _photo_mode:
+		return
+	_photo_mode = on
+	AudioManager.play_sfx("ui_open" if on else "ui_close")
+	var rm: bool = bool(GameState.settings.get("reduced_motion", false))
+	if on:
+		if rm:
+			_hud_layer.visible = false
+		else:
+			var tw := create_tween()
+			tw.tween_property(_hud_layer, "modulate:a", 0.0, 0.25)
+			tw.tween_callback(func(): if _photo_mode: _hud_layer.visible = false)
+		_show_photo_hint("PHOTO MODE   ·   H  SHOW THE INTERFACE   ·   F12  SAVE A PICTURE")
+	else:
+		_hud_layer.visible = true
+		if rm:
+			_hud_layer.modulate.a = 1.0
+		else:
+			create_tween().tween_property(_hud_layer, "modulate:a", 1.0, 0.22)
+		if _photo_hint != null:
+			_photo_hint.queue_free()
+			_photo_hint = null
+
+
+func _show_photo_hint(text: String) -> void:
+	if _photo_hint != null:
+		_photo_hint.queue_free()
+	var l := Label.new()
+	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", ThemeFactory.font_caps())
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 0.85))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("outline_size", 5)
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.anchor_top = 1.0
+	l.anchor_bottom = 1.0
+	l.offset_top = -44
+	l.offset_bottom = -20
+	add_child(l)
+	_photo_hint = l
+	# the hint shows long enough to read, then gets out of the picture
+	var tw := l.create_tween()
+	tw.tween_interval(2.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.8)
+
+
+func _save_photo() -> void:
+	if _photo_hint != null:
+		_photo_hint.visible = false
+	await RenderingServer.frame_post_draw
+	var img: Image = get_viewport().get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	img.linear_to_srgb()
+	DirAccess.make_dir_recursive_absolute("user://photos")
+	var stamp: String = Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	var path: String = "user://photos/slopinc_%s.png" % stamp
+	var ok: bool = img.save_png(path) == OK
+	AudioManager.play_sfx("ui_click" if ok else "ui_close")
+	# a shutter blink, then say where it went
+	var flash := ColorRect.new()
+	flash.color = Color(1, 1, 1, 0.35)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(flash)
+	flash.create_tween().tween_property(flash, "color:a", 0.0, 0.35)
+	get_tree().create_timer(0.4).timeout.connect(flash.queue_free)
+	_show_photo_hint(("SAVED  ·  %s" % ProjectSettings.globalize_path(path)) if ok else "COULD NOT SAVE THE PICTURE")
+
+
+## A new month: the old date leaves the way a calendar would in that era. 1919 tears a page off the desk
+## calendar and lets it fall, 2019 flips a split-flap board, modern slides the old date up and out.
+func _flip_calendar(old_text: String) -> void:
+	if bool(GameState.settings.get("reduced_motion", false)) or not _date_lbl.is_visible_in_tree():
+		return
+	var sk: String = ThemeFactory.skin
+	# The old date is a card: in 1919 a page off the desk calendar, in 2019 a flap of the board. It is opaque,
+	# so it hides the new date until it has gone; the modern one is just the text.
+	var ghost := PanelContainer.new()
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gsb := StyleBoxFlat.new()
+	if sk == "e1919":
+		gsb.bg_color = ThemeFactory.COL_PANEL_SOLID.lightened(0.06)
+		gsb.border_color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.55)
+		gsb.border_width_top = 1
+		gsb.border_width_bottom = 1
+		gsb.shadow_color = Color(0, 0, 0, 0.45)
+		gsb.shadow_size = 4
+		gsb.shadow_offset = Vector2(0, 2)
+	elif sk == "e2019":
+		gsb.bg_color = Color(ThemeFactory.COL_PANEL_SOLID, 1.0)
+	else:
+		gsb.bg_color = Color(0, 0, 0, 0)
+	ghost.add_theme_stylebox_override("panel", gsb)
+	var gl := Label.new()
+	gl.text = old_text
+	gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gl.add_theme_font_override("font", ThemeFactory.font_mono())
+	gl.add_theme_font_size_override("font_size", 12)
+	gl.add_theme_color_override("font_color", _date_lbl.get_theme_color("font_color"))
+	ghost.add_child(gl)
+	_hud_layer.add_child(ghost)
+	var pad := Vector2(6, 3)
+	ghost.size = _date_lbl.size + pad * 2.0
+	ghost.global_position = _date_lbl.global_position - pad
+	_date_lbl.pivot_offset = _date_lbl.size * 0.5
+	var tw := ghost.create_tween()
+	if sk == "e1919":
+		# the torn page: hinged at its top right, it swings, drops and fades
+		ghost.pivot_offset = Vector2(ghost.size.x, 0)
+		tw.set_parallel(true)
+		tw.tween_property(ghost, "rotation", 0.32, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(ghost, "position:y", ghost.position.y + 34.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(ghost, "modulate:a", 0.0, 0.5).set_delay(0.4)
+	elif sk == "e2019":
+		# split flap: the old card folds down, the new one folds up into place
+		ghost.pivot_offset = ghost.size * 0.5
+		tw.tween_property(ghost, "scale:y", 0.0, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_date_lbl.scale.y = 0.0
+		var t2 := create_tween()
+		t2.tween_interval(0.11)
+		t2.tween_property(_date_lbl, "scale:y", 1.0, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		tw.set_parallel(true)
+		tw.tween_property(ghost, "position:y", ghost.position.y - 14.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ghost, "modulate:a", 0.0, 0.32)
+		_date_lbl.modulate.a = 0.0
+		var t3 := create_tween()
+		t3.tween_property(_date_lbl, "modulate:a", 1.0, 0.3).set_delay(0.08)
+	tw.chain().tween_callback(ghost.queue_free)
+
+
+## Pulsing red dot for the modern-day LIVE badge.
+class _LiveDot extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else Time.get_ticks_msec() / 1000.0
+		var c: Vector2 = size * 0.5
+		var u: float = fposmod(t * 0.8, 1.0)
+		draw_circle(c, 3.5 + 4.0 * u, Color(1.0, 0.25, 0.2, 0.35 * (1.0 - u)))
+		draw_circle(c, 3.5, Color(1.0, 0.27, 0.22, 1.0))
+
+
 class _HudPopBar extends Control:
+	## Infected / dead / cured shares of the population. Segments ease to their new widths, dead is a
+	## readable grey (not black), and faint quarter ticks give the bar a scale.
 	var a_r: float = 0.0
 	var d_r: float = 0.0
 	var r_r: float = 0.0
+	var _a: float = 0.0
+	var _d: float = 0.0
+	var _r: float = 0.0
+	var _first: bool = true
+
+	func _ready() -> void:
+		set_process(true)
 
 	func set_ratios(active: float, dead: float, cured: float) -> void:
 		a_r = clampf(active, 0.0, 1.0)
 		d_r = clampf(dead, 0.0, 1.0)
 		r_r = clampf(cured, 0.0, 1.0)
+		if _first or bool(GameState.settings.get("reduced_motion", false)):
+			_first = false
+			_a = a_r
+			_d = d_r
+			_r = r_r
 		queue_redraw()
 
+	func _process(delta: float) -> void:
+		var k: float = clampf(delta * 6.0, 0.0, 1.0)
+		var moved: bool = absf(_a - a_r) + absf(_d - d_r) + absf(_r - r_r) > 0.0005
+		if moved:
+			_a = lerpf(_a, a_r, k)
+			_d = lerpf(_d, d_r, k)
+			_r = lerpf(_r, r_r, k)
+			queue_redraw()
+
 	func _draw() -> void:
-		# Healthy base in crisp pale steel-grey
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.36, 0.42, 0.48, 0.85), true)
+		var h: float = size.y
+		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.14), true)
 		var x: float = 0.0
-		# Dead in stark dark charcoal-black
-		var w_d: float = size.x * d_r
+		var w_d: float = size.x * _d
 		if w_d > 0.5:
-			draw_rect(Rect2(x, 0, w_d, size.y), Color(0.08, 0.09, 0.11, 1.0), true)
+			draw_rect(Rect2(x, 0, w_d, h), Color(0.52, 0.54, 0.58, 1.0), true)
 			x += w_d
-		# Infected in vivid scarlet-crimson (minimum 3px sliver whenever >0 so early cases are visible!)
-		var w_a: float = size.x * a_r
+		var w_a: float = size.x * _a
 		if a_r > 0.0:
 			w_a = maxf(3.0, w_a)
-			draw_rect(Rect2(x, 0, minf(w_a, size.x - x), size.y), ThemeFactory.COL_CRIMSON_HOT, true)
+			var wa: float = minf(w_a, size.x - x)
+			draw_rect(Rect2(x, 0, wa, h), ThemeFactory.COL_CRIMSON_HOT, true)
+			# The leading edge of the infection glows a little brighter
+			draw_rect(Rect2(x + wa - minf(2.0, wa), 0, minf(2.0, wa), h), Color(1.0, 0.72, 0.55, 0.9), true)
 			x += w_a
-		# Cured in surgical medical blue
-		var w_r: float = size.x * r_r
+		var w_r: float = size.x * _r
 		if w_r > 0.5:
-			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
-		draw_rect(Rect2(Vector2.ZERO, size), ThemeFactory.COL_BORDER, false, 1.0)
+			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), h), ThemeFactory.COL_CYAN, true)
+		# quarter ticks as small gaps, not lines over a boxed bar
+		for q in [0.25, 0.5, 0.75]:
+			var tx: float = floor(size.x * q)
+			draw_rect(Rect2(tx, 0, 2.0, h), Color(ThemeFactory.COL_PANEL_SOLID, 1.0), true)
+
+
+class _Odometer extends Control:
+	## Draws a counter's text; characters that changed roll up into place (old out the top, new in from below).
+	var font: Font
+	var font_size: int = 20
+	var color: Color = Color.WHITE
+	var _old: String = ""
+	var _new: String = ""
+	var _p: float = 1.0
+
+	func _ready() -> void:
+		clip_contents = true
+		set_process(false)
+
+	func roll_to(txt: String) -> void:
+		if txt == _new:
+			return
+		_old = _new
+		_new = txt
+		var calm: bool = bool(GameState.settings.get("reduced_motion", false))
+		_p = 1.0 if (calm or _old == "" or _old.length() != _new.length()) else 0.0
+		set_process(_p < 1.0)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_p = minf(1.0, _p + delta / 0.26)
+		queue_redraw()
+		if _p >= 1.0:
+			set_process(false)
+
+	func _draw() -> void:
+		if font == null or _new == "":
+			return
+		var asc: float = font.get_ascent(font_size)
+		var h: float = font.get_height(font_size)
+		var base_y: float = (size.y - h) * 0.5 + asc
+		var e: float = 1.0 - pow(1.0 - _p, 3.0)
+		var x: float = 0.0
+		for i in range(_new.length()):
+			var c: String = _new[i]
+			var w: float = font.get_char_size(c.unicode_at(0), font_size).x
+			if _p < 1.0 and i < _old.length() and _old[i] != c:
+				var o: String = _old[i]
+				draw_string(font, Vector2(x, base_y - h * e), o, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, color.a * (1.0 - e)))
+				draw_string(font, Vector2(x, base_y + h * (1.0 - e)), c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, color.a * e))
+			else:
+				draw_string(font, Vector2(x, base_y), c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+			x += w
+
+
+class _ConsoleDivider extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var x: float = floor(size.x * 0.5) + 0.5
+		var c: Color = ThemeFactory.COL_BORDER_BRIGHT
+		match ThemeFactory.skin:
+			"e1919":
+				draw_line(Vector2(x - 1.5, 6), Vector2(x - 1.5, size.y - 6), Color(c, c.a * 0.8), 1.0)
+				draw_line(Vector2(x + 1.5, 6), Vector2(x + 1.5, size.y - 6), Color(c, c.a * 0.45), 1.0)
+			"e2019":
+				draw_line(Vector2(x + 5, 4), Vector2(x - 5, size.y - 4), Color(1, 1, 1, 0.14), 1.5, true)
+			_:
+				# fades out at both ends
+				var n: int = 16
+				for i in range(n):
+					var t0: float = float(i) / n
+					var a: float = 0.13 * sin(PI * (t0 + 0.5 / n))
+					draw_line(Vector2(x, 8 + (size.y - 16) * t0), Vector2(x, 8 + (size.y - 16) * (t0 + 1.0 / n)), Color(1, 1, 1, a), 1.0)
+
+
+class _CureBar extends Control:
+	## The Cure's progress: eases to its value, notches at the 50% and 90% warnings, a bright
+	## leading edge, and a slow shimmer once it is being deployed.
+	var value: float = 0.0:
+		set(v):
+			value = clampf(v, 0.0, 100.0)
+			if _shown < 0.0 or bool(GameState.settings.get("reduced_motion", false)):
+				_shown = value
+			queue_redraw()
+	var _shown: float = -1.0
+
+	func _ready() -> void:
+		set_process(true)
+
+	func _process(delta: float) -> void:
+		if absf(_shown - value) > 0.01:
+			_shown = lerpf(_shown, value, clampf(delta * 5.0, 0.0, 1.0))
+			queue_redraw()
+		elif value >= 99.9:
+			queue_redraw()
+
+	func _draw() -> void:
+		var w: float = size.x
+		var h: float = size.y
+		var cy := ThemeFactory.COL_CYAN
+		draw_rect(Rect2(0, 0, w, h), Color(ThemeFactory.COL_TEXT, 0.07), true)
+		var fw: float = w * maxf(_shown, 0.0) / 100.0
+		if fw > 0.5:
+			draw_rect(Rect2(0, 0, fw, h), Color(cy.r * 0.75, cy.g * 0.75, cy.b * 0.75), true)
+			draw_rect(Rect2(0, 0, fw, h * 0.45), Color(1, 1, 1, 0.10), true)
+			if value >= 99.9 and not bool(GameState.settings.get("reduced_motion", false)):
+				var sx: float = fposmod(float(Time.get_ticks_msec()) / 1000.0 * 0.35, 1.3) * w - 0.15 * w
+				draw_rect(Rect2(clampf(sx, 0.0, w), 0, minf(0.12 * w, maxf(0.0, w - sx)), h), Color(1, 1, 1, 0.16), true)
+			else:
+				draw_rect(Rect2(maxf(0.0, fw - 2.0), 0, minf(2.0, fw), h), Color(0.85, 0.98, 1.0, 0.95), true)
+		for m in [50.0, 90.0]:
+			var mx: float = floor(w * m / 100.0) + 0.5
+			var past: bool = _shown >= m
+			draw_line(Vector2(mx, -2.0), Vector2(mx, h + 2.0), Color(1, 1, 1, 0.55) if past else Color(0.925, 0.900, 0.855, 0.30), 1.0)
+
+
+class _PulseRim extends Control:
+	## A slow breathing outline on the Evolve button while there is something you can afford.
+	var _outer: StyleBoxFlat = null
+	var _inner: StyleBoxFlat = null
+	var _base_ref: StyleBox = null
+	var active: bool = false:
+		set(v):
+			active = v
+			visible = v
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+	func _process(_d: float) -> void:
+		if active:
+			queue_redraw()
+	func _draw() -> void:
+		if bool(GameState.settings.get("reduced_motion", false)):
+			return
+		var ph: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * 2.4)
+		var g: float = 2.0 + ph * 4.0
+		var c := Color(1.0, 0.55, 0.45, 0.10 + 0.22 * ph)
+		var c2 := Color(1.0, 0.75, 0.65, 0.08 + 0.12 * ph)
+		# Trace the button's own shape (rounded in modern, slanted in 2019, square in 1919), not a plain box
+		var btn := get_parent() as Control
+		var base: StyleBoxFlat = btn.get_theme_stylebox("normal") as StyleBoxFlat if btn != null else null
+		if base == null:
+			draw_rect(Rect2(Vector2(-g, -g), size + Vector2(g, g) * 2.0), c, false, 1.5)
+			draw_rect(Rect2(Vector2(-g * 0.4, -g * 0.4), size + Vector2(g, g) * 0.8), c2, false, 1.0)
+			return
+		if _outer == null or _base_ref != base:
+			_base_ref = base
+			_outer = base.duplicate() as StyleBoxFlat
+			_outer.draw_center = false
+			_outer.shadow_size = 0
+			_inner = _outer.duplicate() as StyleBoxFlat
+		for pair in [[_outer, g, 2, c], [_inner, g * 0.4, 1, c2]]:
+			var sb: StyleBoxFlat = pair[0]
+			var grow: float = pair[1]
+			sb.set_border_width_all(int(pair[2]))
+			sb.border_color = pair[3]
+			sb.set_expand_margin_all(grow)
+			sb.corner_radius_top_left = base.corner_radius_top_left + int(round(grow)) if base.corner_radius_top_left > 0 else 0
+			sb.corner_radius_top_right = base.corner_radius_top_right + int(round(grow)) if base.corner_radius_top_right > 0 else 0
+			sb.corner_radius_bottom_left = base.corner_radius_bottom_left + int(round(grow)) if base.corner_radius_bottom_left > 0 else 0
+			sb.corner_radius_bottom_right = base.corner_radius_bottom_right + int(round(grow)) if base.corner_radius_bottom_right > 0 else 0
+			draw_style_box(sb, Rect2(Vector2.ZERO, size))
+
+
+class _EasePips extends Control:
+	## 1-3 small bars: how connected a starting country is.
+	var level: int = 1
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _draw() -> void:
+		var cy: float = size.y * 0.5
+		for i in range(3):
+			var on: bool = i < level
+			var c: Color = Color(0.47, 0.76, 0.54, 0.9) if level == 3 else (Color(0.90, 0.64, 0.25, 0.9) if level == 2 else Color(1.0, 0.34, 0.26, 0.9))
+			draw_rect(Rect2(4.0 + float(i) * 7.0, cy - 4.0, 4.0, 8.0), c if on else Color(0.925, 0.900, 0.855, 0.12), true)

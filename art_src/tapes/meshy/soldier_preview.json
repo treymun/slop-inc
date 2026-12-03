@@ -1,0 +1,49 @@
+{
+ "id": "01a236cd-a460-71f5-9ee6-29260886244d",
+ "type": "text-to-3d-preview",
+ "mode": "preview",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1723009541,
+ "prompt": "Low poly PS1 style 3D character, young First World War British infantry soldier, khaki wool service tunic with brass buttons and breast pockets, khaki wool trousers, puttees wrapped from ankle to knee, brown leather ankle boots, leather webbing belt with ammunition pouches, round flat steel Brodie helmet, gaunt dirty face with a thin moustache, standing in A-pose, full body, 1990s game character",
+ "texture_prompt": "",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796215778821,
+ "progress": 100,
+ "started_at": 1796215778837,
+ "finished_at": 1796215810267,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.glb?Expires=4949769600&Signature=e1i6rIPrq9U8CQs7lTHQ4jPxahWuJu61GLa1M5SS~u4yIvgIT7OvfGAe90ZP0GcSvJMw-vVDOauTT4FbtU5ylI1aXRCfACQCBvqcMSUu5Gw8~ILMtdb-XDMR~Y7iNhvoYrQRdv4LhAMef0sF7dfRK~c3fsaYDxj-8ra0eYbRtK-kCH-OcNf6M0TzOXe6tmwK~Q-KkOo1SP6f37VNamYBdRBWSkfrQW112EnYKLjNLU-W-O-1RErd6oV1qP8YzKJB2iM1a1t95E22TVOe7FtEQHoBH4K-XXZvpoCASYWjfvV6hRMjiyZVwMqnDT5oxLklm5ROKBbm~AiRwr0aYdXyZA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.fbx?Expires=4949769600&Signature=V47Ar3YPP2eADL8ti3Qq~u5NZC0b9rSptK5qWTjpERy9W7IlezP8Rn7Ux9DwCG2ubT9~KFbH2u9dB8xDonAgveWmiDiOmwyeXf1XhmzthwJQFf4PmFIzEPR7opl2NT7i7AQYWQMEeXYpDSRO0w7kEhVse6Z8ySmCm~lUuBzJoW02OXmPCb8h6WTfOc0LydmmJ8EQB5VYn9DaVwDlz4SYMMPEFM7YVJxUogDZ83EGse7sAmpx9YdkePaKp5FuaAYkgLZZAFWi5lB-soYyE3pdX2C99Q7-owxAjt1wBqNxR7WRYSFAZsgyjbucLMjgCAoRZ5Nz47wVp-rt3EjlXeId3Q__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.usdz?Expires=4949769600&Signature=hVAbZ~2Ah2kssw~Nknaugp2leK3yok-JO5zKHo2CRn1QVAZmxV-Jp05p2MDhxxj9F2762zeNXKtcwhg63glN9g-uoIPReOqUSHjDg94JPkS~75g-hrB6l8VgzDGbhOtpxXvfgdBPEUtrLqEyKwk4ds3zBfj54705Sz8atVCrGfqcGynCOBatpgwDDN4-jImv~5Rc5uKof~3-wNM3P7rNJlYfCBamWeeP2zIjn13JlAoX7c8d4Hno7mM5-btUG0NtFsIj2RLvb1nLhVtP962lhS~PpSA5J07sOlAvNvaJcJr-CgkexGxKCGC7tphp9Ne6oxrJP1Xnb~plTPfRTGfa4A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.obj?Expires=4949769600&Signature=FlNp3EyuoFWZroAdLlg4kXevJ61VxTWip~R4FqG9R~WuU3sHndqxZ3l6iT-~AF~tobuFvBvhgmH7UxGQYzKVsoEXBfxe305DdEVCYFhM-A7EK4y0HpYP1p8D~suXNDJRrOsrsIvZiI1ZYvUq8zb7xxasT57jSoonMZT-ymkokNxuksh87Li5awHKm3IsAPqdyD7clXSmR9ez45ixyAGUUV6TuUr8VpjyJVOZ1nVgNzpqoraE6Wp3A1ArJS~X57Gtn9bHMb0HKaqjk75kKRibU~isSYxqgkxWmeUUZl070baYd8XKFoYETGk6IV0G0t09V9k~efE8Xh9XmbzeqZS05Q__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.stl?Expires=4949769600&Signature=WpmxtSCQ8V-vN6KNz~3XncK7XMJRRtZyT5~rnSGh0JRF5jJ49mDt6cFv9hwO9~XbJpyVwKbO7LUbDvGnFr6FbqTI1RYIZx4R-1pa-oTsTp5RBnIKdVsosN9OxvWdmaGF7vKuATcXkhV13k6oMnEqkluWby6GFEqZ0lIFXY7t2l3amtjUCk478TH2AbdKCiROFL3-cbycn3X3a4mBfdbggR4tPGRcs23vzIfu-8~0ukSGvuhzsSaugF9m0AZx5qlSmndO6TpFAU6KXNyHUpgOfl~uiARNAc34NHTzzZbJAEBmu00wktFoQfzrHJ6NFf6AyzIrdWZx2vogM2jdJFuS4A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/preview.png?Expires=4949769600&Signature=otzbZzUU6YP1SlpYTELDhxdVFfzahZuL90FTQ1lZDkljFDXXxgyw~EjCXmwR0tW2~ihpm69xhAyJpfRsRwHPKjZNzrW7KU4YjTEI1OPuXU1GtSulLogmW5hv9JDJnxGKdjRE4dDY4AMON0r6e6-TnDsOtxX5Hgy8X1eNllR27vaamON5rJdJJyxP20ID0QXVehjjNVfYOLh89fplUF2~aZHx2FTV5Fz5sshcIR26A58RS~7yIl9ZXIefcMX-1PKzndhdfmcWtGkByLK1GfNICs4mCFzT0duvl3E5qy6d7siBkNIONg3AYE4wWJJ9eA2kk01LhlCVIcOXO-PNiSlKIA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [],
+ "consumed_credits": 5,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "ai_model": "meshy-t2.5",
+  "mode": "preview",
+  "model_type": "smart-topology",
+  "pose_mode": "a-pose",
+  "prompt": "Low poly PS1 style 3D character, young First World War British infantry soldier, khaki wool service tunic with brass buttons and breast pockets, khaki wool trousers, puttees wrapped from ankle to knee, brown leather ankle boots, leather webbing belt with ammunition pouches, round flat steel Brodie helmet, gaunt dirty face with a thin moustache, standing in A-pose, full body, 1990s game character",
+  "target_polycount": 7000
+ },
+ "output": {
+  "seed": 1723009541,
+  "model_urls": {
+   "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.fbx?Expires=4949769600&Signature=V47Ar3YPP2eADL8ti3Qq~u5NZC0b9rSptK5qWTjpERy9W7IlezP8Rn7Ux9DwCG2ubT9~KFbH2u9dB8xDonAgveWmiDiOmwyeXf1XhmzthwJQFf4PmFIzEPR7opl2NT7i7AQYWQMEeXYpDSRO0w7kEhVse6Z8ySmCm~lUuBzJoW02OXmPCb8h6WTfOc0LydmmJ8EQB5VYn9DaVwDlz4SYMMPEFM7YVJxUogDZ83EGse7sAmpx9YdkePaKp5FuaAYkgLZZAFWi5lB-soYyE3pdX2C99Q7-owxAjt1wBqNxR7WRYSFAZsgyjbucLMjgCAoRZ5Nz47wVp-rt3EjlXeId3Q__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.glb?Expires=4949769600&Signature=e1i6rIPrq9U8CQs7lTHQ4jPxahWuJu61GLa1M5SS~u4yIvgIT7OvfGAe90ZP0GcSvJMw-vVDOauTT4FbtU5ylI1aXRCfACQCBvqcMSUu5Gw8~ILMtdb-XDMR~Y7iNhvoYrQRdv4LhAMef0sF7dfRK~c3fsaYDxj-8ra0eYbRtK-kCH-OcNf6M0TzOXe6tmwK~Q-KkOo1SP6f37VNamYBdRBWSkfrQW112EnYKLjNLU-W-O-1RErd6oV1qP8YzKJB2iM1a1t95E22TVOe7FtEQHoBH4K-XXZvpoCASYWjfvV6hRMjiyZVwMqnDT5oxLklm5ROKBbm~AiRwr0aYdXyZA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.obj?Expires=4949769600&Signature=FlNp3EyuoFWZroAdLlg4kXevJ61VxTWip~R4FqG9R~WuU3sHndqxZ3l6iT-~AF~tobuFvBvhgmH7UxGQYzKVsoEXBfxe305DdEVCYFhM-A7EK4y0HpYP1p8D~suXNDJRrOsrsIvZiI1ZYvUq8zb7xxasT57jSoonMZT-ymkokNxuksh87Li5awHKm3IsAPqdyD7clXSmR9ez45ixyAGUUV6TuUr8VpjyJVOZ1nVgNzpqoraE6Wp3A1ArJS~X57Gtn9bHMb0HKaqjk75kKRibU~isSYxqgkxWmeUUZl070baYd8XKFoYETGk6IV0G0t09V9k~efE8Xh9XmbzeqZS05Q__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.stl?Expires=4949769600&Signature=WpmxtSCQ8V-vN6KNz~3XncK7XMJRRtZyT5~rnSGh0JRF5jJ49mDt6cFv9hwO9~XbJpyVwKbO7LUbDvGnFr6FbqTI1RYIZx4R-1pa-oTsTp5RBnIKdVsosN9OxvWdmaGF7vKuATcXkhV13k6oMnEqkluWby6GFEqZ0lIFXY7t2l3amtjUCk478TH2AbdKCiROFL3-cbycn3X3a4mBfdbggR4tPGRcs23vzIfu-8~0ukSGvuhzsSaugF9m0AZx5qlSmndO6TpFAU6KXNyHUpgOfl~uiARNAc34NHTzzZbJAEBmu00wktFoQfzrHJ6NFf6AyzIrdWZx2vogM2jdJFuS4A__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/model.usdz?Expires=4949769600&Signature=hVAbZ~2Ah2kssw~Nknaugp2leK3yok-JO5zKHo2CRn1QVAZmxV-Jp05p2MDhxxj9F2762zeNXKtcwhg63glN9g-uoIPReOqUSHjDg94JPkS~75g-hrB6l8VgzDGbhOtpxXvfgdBPEUtrLqEyKwk4ds3zBfj54705Sz8atVCrGfqcGynCOBatpgwDDN4-jImv~5Rc5uKof~3-wNM3P7rNJlYfCBamWeeP2zIjn13JlAoX7c8d4Hno7mM5-btUG0NtFsIj2RLvb1nLhVtP962lhS~PpSA5J07sOlAvNvaJcJr-CgkexGxKCGC7tphp9Ne6oxrJP1Xnb~plTPfRTGfa4A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236cd-a460-71f5-9ee6-29260886244d/output/preview.png?Expires=4949769600&Signature=otzbZzUU6YP1SlpYTELDhxdVFfzahZuL90FTQ1lZDkljFDXXxgyw~EjCXmwR0tW2~ihpm69xhAyJpfRsRwHPKjZNzrW7KU4YjTEI1OPuXU1GtSulLogmW5hv9JDJnxGKdjRE4dDY4AMON0r6e6-TnDsOtxX5Hgy8X1eNllR27vaamON5rJdJJyxP20ID0QXVehjjNVfYOLh89fplUF2~aZHx2FTV5Fz5sshcIR26A58RS~7yIl9ZXIefcMX-1PKzndhdfmcWtGkByLK1GfNICs4mCFzT0duvl3E5qy6d7siBkNIONg3AYE4wWJJ9eA2kk01LhlCVIcOXO-PNiSlKIA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": []
+ }
+}

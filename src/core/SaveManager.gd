@@ -3,7 +3,8 @@ extends RefCounted
 
 ## Versioned campaign save/resume persistence with validation and UI metadata preservation.
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
+const MIN_SUPPORTED_VERSION: int = 1 # v1 saves migrate in SimEngine.load_state()
 
 
 static func save_campaign(path: String, sim_state: SimState, ui_state: Dictionary = {}) -> Dictionary:
@@ -19,6 +20,8 @@ static func save_campaign(path: String, sim_state: SimState, ui_state: Dictionar
 			"regions_reached": sim_state.regions_reached,
 			"research_progress": snappedf(sim_state.research_progress, 0.1),
 			"status": sim_state.status,
+			"era_id": sim_state.era_id,
+			"start_year": sim_state.start_year,
 		},
 		"ui_state": ui_state,
 		"sim_state": sim_state.to_dict(),
@@ -40,7 +43,7 @@ static func load_campaign(path: String) -> Dictionary:
 		return {"ok": false, "error": "Corrupted save file (invalid JSON)"}
 	var d: Dictionary = parsed as Dictionary
 	var ver: int = int(d.get("save_version", 0))
-	if ver != SAVE_VERSION:
+	if ver < MIN_SUPPORTED_VERSION or ver > SAVE_VERSION:
 		return {"ok": false, "error": "Unsupported save version: %d" % ver}
 	if not d.has("sim_state") or typeof(d["sim_state"]) != TYPE_DICTIONARY:
 		return {"ok": false, "error": "Missing simulation payload"}

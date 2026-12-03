@@ -2,7 +2,7 @@ class_name CountryInspector
 extends PanelContainer
 
 ## Tactical Country Intelligence Drawer showing population breakdown tiles,
-## transit hub status badges, shaded infection curve sparkline, and connected corridor jumps.
+## plain-language status tags (government, travel, hospitals), the economy and a shaded infection curve.
 
 signal closed
 signal focus_requested(region_id: String)
@@ -16,16 +16,22 @@ var _val_pop: Label
 var _val_active: Label
 var _val_collapsed: Label
 var _val_recovered: Label
-var _lbl_reports: Label
-var _lbl_response: Label
-var _bar_response: ProgressBar
+var _portrait: Control
+var _portrait_tex: TextureRect
+var _portrait_mat: ShaderMaterial
+var _portrait_id: String = ""
+var _val_gdp: Label
+var _lbl_gdp_change: Label
+var _lbl_gdp_note: Label
 var _stacked_bar: _StackedPopBar
 var _sparkline: _SparklineControl
-var _corr_air: Dictionary = {}
-var _corr_sea: Dictionary = {}
-var _corr_land: Dictionary = {}
-var _links_box: HFlowContainer
+var _spark_hdr: Control = null
+var _tag_govt: Dictionary = {}
+var _tag_travel: Dictionary = {}
+var _tag_hosp: Dictionary = {}
 var _events_lbl: Label
+var _state_rule: ColorRect
+var _stamp: Label
 
 
 func _ready() -> void:
@@ -42,46 +48,119 @@ func _build_ui() -> void:
 	v.add_theme_constant_override("separation", 9)
 	add_child(v)
 
-	# Header row
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 6)
+	# Portrait header: rendered night view of the country, live-tinted by its state, title over it
+	_portrait = Control.new()
+	_portrait.custom_minimum_size = Vector2(0, 158)
+	_portrait.clip_contents = true
+	_portrait_tex = TextureRect.new()
+	_portrait_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_mat = ShaderMaterial.new()
+	_portrait_mat.shader = load("res://assets/shaders/country_portrait.gdshader")
+	_portrait_tex.material = _portrait_mat
+	_portrait.add_child(_portrait_tex)
+	var frame := Panel.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame_sb := StyleBoxFlat.new()
+	frame_sb.bg_color = Color(0, 0, 0, 0)
+	frame_sb.border_color = Color(0.925, 0.900, 0.855, 0.14)
+	frame_sb.set_border_width_all(0)   # the picture bleeds to the panel edge; no box around it
+	if ThemeFactory.skin == "e1919":
+		frame_sb.set_border_width_all(1)
+		frame_sb.border_color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.5)
+	frame.add_theme_stylebox_override("panel", frame_sb)
+	_portrait.add_child(frame)
+	# State rule along the bottom edge, and a dossier stamp in the top-left corner
+	_state_rule = ColorRect.new()
+	_state_rule.anchor_top = 1.0
+	_state_rule.anchor_bottom = 1.0
+	_state_rule.anchor_right = 1.0
+	_state_rule.offset_top = -2
+	_state_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.add_child(_state_rule)
+	_stamp = Label.new()
+	_stamp.position = Vector2(10, 9)
+	_stamp.add_theme_font_override("font", ThemeFactory.font_caps())
+	_stamp.add_theme_font_size_override("font_size", 10)
+	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stamp_sb := StyleBoxFlat.new()
+	stamp_sb.bg_color = Color(0.03, 0.03, 0.035, 0.70)
+	stamp_sb.set_border_width_all(1 if ThemeFactory.skin == "e1919" else 0)
+	stamp_sb.content_margin_left = 6
+	stamp_sb.content_margin_right = 6
+	if ThemeFactory.skin == "modern":
+		stamp_sb.set_corner_radius_all(999)
+		stamp_sb.content_margin_left = 9
+		stamp_sb.content_margin_right = 9
+	stamp_sb.content_margin_top = 2
+	stamp_sb.content_margin_bottom = 2
+	_stamp.add_theme_stylebox_override("normal", stamp_sb)
+	_portrait.add_child(_stamp)
+
 	var tv := VBoxContainer.new()
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.anchor_left = 0.0
+	tv.anchor_right = 1.0
+	tv.anchor_top = 1.0
+	tv.anchor_bottom = 1.0
+	tv.offset_left = 12
+	tv.offset_right = -12
+	tv.offset_top = -62
+	tv.offset_bottom = -8
+	tv.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tv.alignment = BoxContainer.ALIGNMENT_END
 	tv.add_theme_constant_override("separation", 0)
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title = Label.new()
 	_title.text = "COUNTRY"
 	_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	_title.add_theme_font_size_override("font_size", 24)
+	_title.add_theme_font_size_override("font_size", 26)
+	_title.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_title.add_theme_constant_override("shadow_offset_y", 2)
 	tv.add_child(_title)
 	_meta = Label.new()
-	_meta.add_theme_font_override("font", ThemeFactory.font_mono())
+	_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_meta.add_theme_font_override("font", ThemeFactory.font_caps())
 	_meta.add_theme_font_size_override("font_size", 10)
-	_meta.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_meta.add_theme_color_override("font_color", Color(0.86, 0.84, 0.80, 0.85))
 	tv.add_child(_meta)
-	hdr.add_child(tv)
+	_portrait.add_child(tv)
 
+	var btns := HBoxContainer.new()
+	btns.anchor_left = 1.0
+	btns.anchor_right = 1.0
+	btns.offset_left = -112
+	btns.offset_right = -8
+	btns.offset_top = 8
+	btns.offset_bottom = 36
+	btns.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	btns.alignment = BoxContainer.ALIGNMENT_END
+	btns.add_theme_constant_override("separation", 4)
 	var btn_focus := Button.new()
 	btn_focus.text = "CENTER"
-	btn_focus.custom_minimum_size = Vector2(68, 28)
-	btn_focus.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ThemeFactory.style_ghost_button(btn_focus, 11)
+	btn_focus.custom_minimum_size = Vector2(68, 26)
+	ThemeFactory.style_ghost_button(btn_focus, 10)
+	btn_focus.add_theme_stylebox_override("normal", _over_photo_style())
 	btn_focus.pressed.connect(func():
 		if current_region_id != "":
 			focus_requested.emit(current_region_id)
 	)
-	hdr.add_child(btn_focus)
-
+	btns.add_child(btn_focus)
 	var btn_x := Button.new()
 	btn_x.text = "✕"
-	btn_x.custom_minimum_size = Vector2(28, 28)
-	btn_x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ThemeFactory.style_ghost_button(btn_x, 12)
+	btn_x.custom_minimum_size = Vector2(26, 26)
+	ThemeFactory.style_ghost_button(btn_x, 11)
+	btn_x.add_theme_stylebox_override("normal", _over_photo_style())
 	btn_x.pressed.connect(func():
 		visible = false
 		closed.emit()
 	)
-	hdr.add_child(btn_x)
-	v.add_child(hdr)
+	btns.add_child(btn_x)
+	_portrait.add_child(btns)
+	v.add_child(_portrait)
 
 	# Stacked Population Bar
 	_stacked_bar = _StackedPopBar.new()
@@ -91,62 +170,66 @@ func _build_ui() -> void:
 	# 2x2 Recessed Micro-Telemetry Tiles (Zero raw padded printf strings!)
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 2)
 	_val_pop = _make_stat_tile(grid, "POPULATION", ThemeFactory.COL_TEXT)
 	_val_active = _make_stat_tile(grid, "INFECTED", ThemeFactory.COL_CRIMSON_HOT)
 	_val_collapsed = _make_stat_tile(grid, "DEAD", Color(0.76, 0.80, 0.84))
-	_val_recovered = _make_stat_tile(grid, "CURED", ThemeFactory.COL_CYAN)
+	_val_recovered = _make_stat_tile(grid, "RECOVERED", ThemeFactory.COL_CYAN)
 	v.add_child(grid)
 
-	_lbl_reports = Label.new()
-	_lbl_reports.add_theme_font_override("font", ThemeFactory.font_mono())
-	_lbl_reports.add_theme_font_size_override("font_size", 11)
-	_lbl_reports.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	v.add_child(_lbl_reports)
+	# Economy: real GDP, falling as the country sickens, closes up and dies
+	var eco := PanelContainer.new()
+	eco.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(0, 6))
+	var eh := HBoxContainer.new()
+	eh.add_theme_constant_override("separation", 8)
+	var el := VBoxContainer.new()
+	el.add_theme_constant_override("separation", ThemeFactory.fig_gap())
+	el.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var eh_l := Label.new()
+	eh_l.text = "ECONOMY"
+	eh_l.add_theme_font_override("font", ThemeFactory.font_mono())
+	eh_l.add_theme_font_size_override("font_size", 9)
+	eh_l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	el.add_child(eh_l)
+	_val_gdp = Label.new()
+	_val_gdp.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	_val_gdp.add_theme_font_size_override("font_size", 20)
+	_val_gdp.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+	el.add_child(_val_gdp)
+	eh.add_child(el)
+	var er := VBoxContainer.new()
+	er.add_theme_constant_override("separation", 0)
+	er.alignment = BoxContainer.ALIGNMENT_CENTER
+	_lbl_gdp_change = Label.new()
+	_lbl_gdp_change.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_lbl_gdp_change.add_theme_font_override("font", ThemeFactory.font_display_bold())
+	_lbl_gdp_change.add_theme_font_size_override("font_size", 18)
+	er.add_child(_lbl_gdp_change)
+	_lbl_gdp_note = Label.new()
+	_lbl_gdp_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_lbl_gdp_note.add_theme_font_override("font", ThemeFactory.font_mono())
+	_lbl_gdp_note.add_theme_font_size_override("font_size", 9)
+	_lbl_gdp_note.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	er.add_child(_lbl_gdp_note)
+	eh.add_child(er)
+	eco.add_child(eh)
+	v.add_child(eco)
 
-	# Government Alert Bar
-	var resp_h := HBoxContainer.new()
-	var rh_l := Label.new()
-	rh_l.text = "GOVERNMENT RESPONSE"
-	rh_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rh_l.add_theme_font_override("font", ThemeFactory.font_mono())
-	rh_l.add_theme_font_size_override("font_size", 10)
-	rh_l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	resp_h.add_child(rh_l)
-	_lbl_response = Label.new()
-	_lbl_response.add_theme_font_override("font", ThemeFactory.font_mono())
-	_lbl_response.add_theme_font_size_override("font_size", 11)
-	_lbl_response.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
-	resp_h.add_child(_lbl_response)
-	v.add_child(resp_h)
-
-	_bar_response = ProgressBar.new()
-	_bar_response.max_value = 100.0
-	_bar_response.show_percentage = false
-	_bar_response.custom_minimum_size = Vector2(0, 7)
-	v.add_child(_bar_response)
-
-	# Recessed Transit Hub Status Badges
-	var ch := HBoxContainer.new()
-	ch.add_theme_constant_override("separation", 6)
-	_corr_air = _make_badge(ch, "AIR")
-	_corr_sea = _make_badge(ch, "SEA")
-	_corr_land = _make_badge(ch, "LAND")
-	v.add_child(ch)
+	# One row of plain-language status tags: what the government is doing, travel, hospitals
+	var tags := HBoxContainer.new()
+	tags.add_theme_constant_override("separation", 6)
+	_tag_govt = _make_tag(tags)
+	_tag_travel = _make_tag(tags)
+	_tag_hosp = _make_tag(tags)
+	v.add_child(tags)
 
 	# Shaded Area Infection Curve
-	v.add_child(ThemeFactory.make_section_header("INFECTION CURVE", ThemeFactory.COL_CRIMSON))
+	_spark_hdr = ThemeFactory.make_section_header("INFECTED  ·  ECONOMY", ThemeFactory.COL_CRIMSON)
+	v.add_child(_spark_hdr)
 	_sparkline = _SparklineControl.new()
 	_sparkline.custom_minimum_size = Vector2(0, 58)
 	v.add_child(_sparkline)
-
-	# Connected Transit Routes
-	v.add_child(ThemeFactory.make_section_header("TRANSIT CORRIDORS", ThemeFactory.COL_TEXT_MUTED))
-	_links_box = HFlowContainer.new()
-	_links_box.add_theme_constant_override("h_separation", 5)
-	_links_box.add_theme_constant_override("v_separation", 5)
-	v.add_child(_links_box)
 
 	# Latest Regional Bulletin
 	var ev_well := PanelContainer.new()
@@ -159,33 +242,55 @@ func _build_ui() -> void:
 	v.add_child(ev_well)
 
 
+## Dark backing for the small buttons that sit on the country picture (a pill in the modern skin).
+func _over_photo_style() -> StyleBoxFlat:
+	var sb := ThemeFactory.make_button_style(Color(0.03, 0.03, 0.035, 0.66), Color(0.925, 0.900, 0.855, 0.22), 0, 1 if ThemeFactory.skin == "e1919" else 0)
+	if ThemeFactory.skin == "modern":
+		sb.set_corner_radius_all(999)
+	return sb
+
+
 func _make_stat_tile(parent: Control, label_s: String, col: Color) -> Label:
+	# an unboxed figure: hairline above, small label, big number
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(10, 6))
+	p.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(0, 6))
 	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 0)
+	tv.add_theme_constant_override("separation", ThemeFactory.fig_gap())
+	var hr := HBoxContainer.new()
 	var hl := Label.new()
 	hl.text = label_s
+	hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hl.add_theme_font_override("font", ThemeFactory.font_mono())
 	hl.add_theme_font_size_override("font_size", 9)
 	hl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	tv.add_child(hl)
+	hr.add_child(hl)
+	var nl := Label.new()
+	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	nl.add_theme_font_override("font", ThemeFactory.font_mono())
+	nl.add_theme_font_size_override("font_size", 9)
+	nl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	hr.add_child(nl)
+	tv.add_child(hr)
 	var vl := Label.new()
 	vl.text = "0"
 	vl.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	vl.add_theme_font_size_override("font_size", 18)
+	vl.add_theme_font_size_override("font_size", 21)
 	vl.add_theme_color_override("font_color", col)
+	vl.set_meta("note", nl)
 	tv.add_child(vl)
 	p.add_child(tv)
 	parent.add_child(p)
 	return vl
 
 
-func _make_badge(parent: Control, tag: String) -> Dictionary:
+func _make_tag(parent: Control) -> Dictionary:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(6, 5))
+	var sb := ThemeFactory.make_well_style(6, 4)
+	if ThemeFactory.skin == "modern":
+		sb.set_corner_radius_all(999)
+	p.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 5)
@@ -194,13 +299,26 @@ func _make_badge(parent: Control, tag: String) -> Dictionary:
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(dot)
 	var l := Label.new()
-	l.text = tag
-	l.add_theme_font_override("font", ThemeFactory.font_mono())
+	l.add_theme_font_override("font", ThemeFactory.font_caps())
 	l.add_theme_font_size_override("font_size", 10)
 	h.add_child(l)
 	p.add_child(h)
 	parent.add_child(p)
-	return {"dot": dot, "lbl": l}
+	return {"dot": dot, "lbl": l, "sb": sb, "panel": p}
+
+
+func _set_tag(t: Dictionary, text: String, col: Color, tip: String) -> void:
+	var lbl: Label = t["lbl"]
+	if lbl.text == text and t.get("col", Color.BLACK) == col:
+		return
+	t["col"] = col
+	lbl.text = text
+	lbl.add_theme_color_override("font_color", col)
+	(t["dot"] as ColorRect).color = col
+	var sb: StyleBoxFlat = t["sb"]
+	sb.bg_color = Color(col.r, col.g, col.b, 0.11)   # the chip takes a tint of its state colour
+	sb.border_color = Color(col.r, col.g, col.b, 0.35)
+	(t["panel"] as Control).tooltip_text = tip
 
 
 func show_region(region_id: String, sim_state: SimState) -> void:
@@ -208,7 +326,9 @@ func show_region(region_id: String, sim_state: SimState) -> void:
 		visible = false
 		return
 	current_region_id = region_id
-	visible = true
+	if not visible:
+		visible = true
+		ThemeFactory.slide_in(self)
 	refresh(sim_state)
 
 
@@ -221,16 +341,21 @@ func refresh(sim_state: SimState) -> void:
 		return
 
 	_title.text = str(r_def["name"]).to_upper()
-	var isl_tag: String = "  •  ISLAND" if bool(r_def["is_island"]) else ""
+	var isl_tag: String = "  ·  ISLAND" if bool(r_def["is_island"]) else ""
 	var infra_pct: int = int(round(float(r_def["infrastructure"]) * 100.0))
-	var tier_s: String = "WEALTHY" if infra_pct >= 72 else ("DEVELOPING" if infra_pct >= 42 else "RURAL")
-	_meta.text = "%s  •  %s  •  %s (%d%%)%s" % [
+	var tier_s: String = "WEALTHY" if infra_pct >= 72 else ("BALANCED" if infra_pct >= 42 else "DEVELOPING")
+	var bloc: Dictionary = SimData.get_shared().bloc_of.get(current_region_id, {})
+	var bloc_s: String = ("  ·  " + str(bloc["name"]).to_upper()) if not bloc.is_empty() else ""
+	_meta.text = "%s  ·  %s  ·  %s%s%s" % [
 		str(r_def["continent"]).to_upper(),
 		FormatUtil.climate_label(str(r_def["climate"])).to_upper(),
 		tier_s,
-		infra_pct,
 		isl_tag,
+		bloc_s,
 	]
+	if r_def.has("member_names"):
+		# Island groups and folded micro-states: say which countries are inside
+		_meta.text = "%s  ·  %s" % [str(r_def["continent"]).to_upper(), ", ".join(PackedStringArray(r_def["member_names"])).to_upper()]
 
 	var pop: float = maxf(1.0, float(rs["pop"]))
 	var act: float = float(rs["active"])
@@ -238,73 +363,120 @@ func refresh(sim_state: SimState) -> void:
 	var rec: float = float(rs["recovered"])
 	_stacked_bar.set_ratios(act / pop, col / pop, rec / pop)
 
+	# Portrait: load once per country, then feed it the live state
+	if _portrait_id != current_region_id:
+		_portrait_id = current_region_id
+		var pth: String = sim_data.portrait_path(current_region_id)
+		_portrait_tex.texture = load(pth) if pth != "" else null
+		var mpth: String = sim_data.portrait_path(current_region_id, "_lights.png")
+		var has_m: bool = mpth != ""
+		_portrait_mat.set_shader_parameter("lights_tex", load(mpth) if has_m else null)
+		_portrait_mat.set_shader_parameter("has_mask", 1.0 if has_m else 0.0)
+	_portrait_mat.set_shader_parameter("infected", clampf(log(1.0 + act / pop * 300.0) / log(301.0), 0.0, 1.0) if act >= 1.0 else 0.0)
+	_portrait_mat.set_shader_parameter("dead", col / pop)
+	_portrait_mat.set_shader_parameter("cured", (rec / pop) if sim_state.research_deployed else 0.0)
+	_portrait_mat.set_shader_parameter("anarchy", 1.0 if int(rs.get("govt_stage", 0)) >= 7 else 0.0)
+	_portrait_mat.set_shader_parameter("motion", 0.0 if bool(GameState.settings.get("reduced_motion", false)) else 1.0)
+
+	# Dossier stamp and state rule
+	var st_s: String = "NO CASES"
+	var st_c: Color = Color(0.70, 0.68, 0.64)
+	if col / pop > 0.5:
+		st_s = "FALLEN"
+		st_c = Color(0.62, 0.65, 0.70)
+	elif sim_state.research_deployed and rec > act and rec > 0.0:
+		st_s = "RECOVERING"
+		st_c = ThemeFactory.COL_CYAN
+	elif act >= 1.0:
+		st_s = "OUTBREAK"
+		st_c = ThemeFactory.COL_CRIMSON_HOT
+	_stamp.text = st_s
+	_stamp.add_theme_color_override("font_color", st_c)
+	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Color(st_c.r, st_c.g, st_c.b, 0.55)
+	_state_rule.color = Color(st_c.r, st_c.g, st_c.b, 0.85)
+
+	# Economy
+	var base_gdp: float = float(r_def.get("gdp_usd", 0.0))
+	var eco_idx: float = float(rs.get("eco_idx", 1.0))
+	_val_gdp.text = FormatUtil.format_money(base_gdp * eco_idx)
+	_lbl_gdp_change.text = FormatUtil.format_change(eco_idx)
+	var ch_col: Color = ThemeFactory.COL_TEXT_MUTED
+	if eco_idx < 0.995: ch_col = ThemeFactory.COL_CRIMSON_HOT
+	elif eco_idx > 1.005: ch_col = ThemeFactory.COL_EMERALD
+	_lbl_gdp_change.add_theme_color_override("font_color", ch_col)
+	_lbl_gdp_note.text = "of %s GDP (%d)" % [FormatUtil.format_money(base_gdp), int(r_def.get("gdp_year", 2024))]
+
 	_val_pop.text = FormatUtil.format_pop(pop)
 	_val_active.text = FormatUtil.format_exact_short(act)
 	_val_collapsed.text = FormatUtil.format_exact_short(col)
 	_val_recovered.text = FormatUtil.format_exact_short(rec)
-	_lbl_reports.text = "Healthy: %s   •   Infected Share: %s" % [FormatUtil.format_exact_short(float(rs["unexposed"])), FormatUtil.format_pct(act / pop)]
+	# Reported cases: a quiet note on the infected tile, only once testing lags behind reality
+	var reported: float = float(rs.get("confirmed_reports", act))
+	var note: Label = _val_active.get_meta("note")
+	note.text = ("%s known" % FormatUtil.format_exact_short(reported)) if act >= 1.0 and reported < act * 0.9 else ""
 
-	var resp: float = float(rs["response_level"]) * 100.0
+	# Government
 	var g_stage: int = int(rs.get("govt_stage", 0))
-	var stage_names: Array[String] = ["NORMAL", "HEALTH WATCH", "HYGIENE DRIVE", "QUARANTINES", "AIRPORTS SHUT", "PORTS SHUT", "BORDERS SEALED", "ANARCHY"]
-	var g_label: String = stage_names[clampi(g_stage, 0, stage_names.size() - 1)]
-	_lbl_response.text = "%s  (%d%%)" % [g_label, int(round(resp))]
-	if g_stage >= 7:
-		_lbl_response.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
-	elif g_stage >= 4:
-		_lbl_response.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
-	else:
-		_lbl_response.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
-	_bar_response.value = resp
+	var g_col: Color = ThemeFactory.COL_TEXT_MUTED
+	if g_stage >= 7: g_col = ThemeFactory.COL_CRIMSON_HOT
+	elif g_stage >= 3: g_col = ThemeFactory.COL_AMBER
+	elif g_stage >= 1: g_col = ThemeFactory.COL_BONE
+	_set_tag(_tag_govt, EraStyle.stage_name(g_stage), g_col,
+		"Government response: %d%% of its full effort." % int(round(float(rs["response_level"]) * 100.0)))
 
-	_set_badge(_corr_air, "AIR", bool(r_def["has_air_hub"]), bool(rs["air_open"]))
-	_set_badge(_corr_sea, "SEA", bool(r_def["has_sea_hub"]), bool(rs["sea_open"]))
-	_set_badge(_corr_land, "LAND", not bool(r_def["is_island"]), bool(rs["land_open"]))
+	# Travel: what is closed, in one phrase
+	var shut: Array[String] = []
+	if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): shut.append("AIR")
+	if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): shut.append("SEA")
+	if not bool(r_def["is_island"]) and not bool(rs["land_open"]): shut.append("RAIL" if EraStyle.is_1919() else "LAND")
+	var possible: int = int(bool(r_def["has_air_hub"])) + int(bool(r_def["has_sea_hub"])) + int(not bool(r_def["is_island"]))
+	var tr_s: String = "OPEN BORDERS"
+	var tr_col: Color = ThemeFactory.COL_EMERALD
+	if shut.size() > 0 and shut.size() >= possible:
+		tr_s = "SEALED"
+		tr_col = ThemeFactory.COL_CRIMSON_HOT
+	elif shut.size() > 0:
+		tr_s = " + ".join(shut) + " SHUT"
+		tr_col = ThemeFactory.COL_AMBER
+	_set_tag(_tag_travel, tr_s, tr_col, ("Ports and rail borders (no flights in 1919)." if EraStyle.is_1919() else "Airports, ports and land borders.") + " Closed routes stop the disease crossing.")
+
+	# Hospitals
+	var overflow: float = float(rs.get("overflow", 0.0))
+	var h_s: String = "HOSPITALS OK"
+	var h_col: Color = ThemeFactory.COL_TEXT_MUTED
+	if overflow >= 1.0:
+		h_s = "OVERWHELMED"
+		h_col = ThemeFactory.COL_CRIMSON_HOT
+	elif overflow > 0.0:
+		h_s = "HOSPITALS FULL"
+		h_col = ThemeFactory.COL_AMBER
+	_set_tag(_tag_hosp, h_s, h_col, "When hospitals run out of beds, more of the sick die.")
 
 	_sparkline.set_values(rs.get("history_active", []))
+	_sparkline.set_econ(rs.get("history_gdp", []))
 
-	if _links_box.get_meta("rid", "") != current_region_id:
-		_links_box.set_meta("rid", current_region_id)
-		for ch in _links_box.get_children():
-			ch.queue_free()
-		var seen: Dictionary = {}
-		var all_links: Array = []
-		for lid in r_def["air_links"] + r_def["sea_links"] + r_def["land_links"]:
-			if not seen.has(lid):
-				seen[lid] = true
-				all_links.append(lid)
-		for i in range(mini(8, all_links.size())):
-			var lid: String = str(all_links[i])
-			var b := Button.new()
-			b.text = str(sim_data.region_by_id[lid]["name"])
-			ThemeFactory.style_ghost_button(b, 11)
-			b.pressed.connect(func(): focus_requested.emit(lid))
-			_links_box.add_child(b)
-
-	var latest: String = "No local bulletins logged yet."
+	var latest: String = "Nothing reported from here yet."
 	for i in range(sim_state.event_log.size() - 1, -1, -1):
 		var ev: Dictionary = sim_state.event_log[i]
 		if str(ev.get("region_id", "")) == current_region_id:
-			latest = "Day %d — %s" % [int(ev["day"]), str(ev["text"])]
+			latest = "Day %d  ·  %s" % [int(ev["day"]), str(ev["text"])]
 			break
 	_events_lbl.text = latest
 
 
-func _set_badge(b: Dictionary, tag: String, has_hub: bool, is_open: bool) -> void:
-	var dot: ColorRect = b["dot"]
-	var lbl: Label = b["lbl"]
-	if not has_hub:
-		lbl.text = "%s N/A" % tag
-		dot.color = Color(0.32, 0.36, 0.42)
-		lbl.add_theme_color_override("font_color", Color(0.45, 0.49, 0.55))
-	elif is_open:
-		lbl.text = "%s OPEN" % tag
-		dot.color = ThemeFactory.COL_EMERALD
-		lbl.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
-	else:
-		lbl.text = "%s SHUT" % tag
-		dot.color = ThemeFactory.COL_CRIMSON_HOT
-		lbl.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+
+
+## Short windows / large Interface Size: fold away the small chart so the panel fits above the bottom HUD.
+func fit_height(avail: float) -> void:
+	if _sparkline == null:
+		return
+	var show_chart: bool = true
+	_sparkline.visible = true
+	_spark_hdr.visible = true
+	if get_combined_minimum_size().y > avail:
+		show_chart = false
+	_sparkline.visible = show_chart
+	_spark_hdr.visible = show_chart
 
 
 class _StackedPopBar extends Control:
@@ -319,11 +491,11 @@ class _StackedPopBar extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.30, 0.34, 0.39, 0.90), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.12), true)
 		var x: float = 0.0
 		var w_c: float = size.x * c_r
 		if w_c > 0.5:
-			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.06, 0.07, 0.09, 1.0), true)
+			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.50, 0.52, 0.55, 1.0), true)
 			x += w_c
 		var w_a: float = size.x * a_r
 		if a_r > 0.0:
@@ -332,24 +504,43 @@ class _StackedPopBar extends Control:
 		var w_r: float = size.x * r_r
 		if w_r > 0.5:
 			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
-		draw_rect(Rect2(Vector2.ZERO, size), ThemeFactory.COL_BORDER, false, 1.0)
 
 
 class _SparklineControl extends Control:
 	var vals: Array = []
+	var econ: Array = []
 
 	func set_values(arr: Array) -> void:
 		vals = arr
 		queue_redraw()
 
+	func set_econ(arr: Array) -> void:
+		econ = arr
+		queue_redraw()
+
+	func _draw_econ() -> void:
+		if econ.size() < 2:
+			return
+		var pts := PackedVector2Array()
+		var n: int = econ.size()
+		for i in range(n):
+			var x: float = 4.0 + (size.x - 8.0) * (float(i) / float(n - 1))
+			var y: float = size.y - 4.0 - (size.y - 10.0) * clampf(float(econ[i]), 0.0, 1.0)
+			pts.append(Vector2(x, y))
+		draw_polyline(pts, ThemeFactory.COL_AMBER, 1.6, true)
+		draw_circle(pts[n - 1], 2.5, ThemeFactory.COL_AMBER)
+
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), ThemeFactory.COL_PANEL_WELL, true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.16), true)
 		# Subtle horizontal gridlines
 		for i in range(1, 4):
 			var gy: float = size.y * float(i) * 0.25
-			draw_line(Vector2(2, gy), Vector2(size.x - 2, gy), Color(0.22, 0.25, 0.30, 0.28), 1.0)
-		draw_rect(Rect2(Vector2.ZERO, size), ThemeFactory.COL_BORDER, false, 1.0)
+			var gx: float = 2.0
+			while gx < size.x - 2.0:
+				draw_line(Vector2(gx, floor(gy) + 0.5), Vector2(minf(gx + 3.0, size.x - 2.0), floor(gy) + 0.5), Color(0.925, 0.900, 0.855, 0.08), 1.0)
+				gx += 7.0
 		if vals.size() < 2:
+			_draw_econ()
 			return
 		var pts := PackedVector2Array()
 		var poly := PackedVector2Array()
@@ -359,10 +550,16 @@ class _SparklineControl extends Control:
 			var v: float = clampf(float(vals[i]), 0.0, 1.0)
 			var y: float = size.y - 4.0 - (size.y - 10.0) * v
 			pts.append(Vector2(x, y))
-		poly.append(Vector2(pts[0].x, size.y - 2.0))
-		for pt in pts:
-			poly.append(pt)
-		poly.append(Vector2(pts[pts.size() - 1].x, size.y - 2.0))
-		draw_colored_polygon(poly, Color(0.92, 0.18, 0.18, 0.20))
-		draw_polyline(pts, ThemeFactory.COL_CRIMSON_HOT, 2.0, true)
-		draw_circle(pts[pts.size() - 1], 3.2, Color.WHITE)
+		# Fill fades from the line down to the floor; a soft wide stroke under the line
+		var floor_y: float = size.y - 2.0
+		var cr := ThemeFactory.COL_CRIMSON_HOT
+		for i in range(n - 1):
+			var q := PackedVector2Array([pts[i], pts[i + 1], Vector2(pts[i + 1].x, floor_y), Vector2(pts[i].x, floor_y)])
+			var tc := Color(cr.r, cr.g, cr.b, 0.30)
+			var bc := Color(cr.r, cr.g, cr.b, 0.02)
+			draw_polygon(q, PackedColorArray([tc, tc, bc, bc]))
+		draw_polyline(pts, Color(cr.r, cr.g, cr.b, 0.18), 5.0, true)
+		draw_polyline(pts, cr, 1.8, true)
+		draw_circle(pts[n - 1], 4.5, Color(cr.r, cr.g, cr.b, 0.25))
+		draw_circle(pts[n - 1], 2.6, Color(1.0, 0.92, 0.88))
+		_draw_econ()

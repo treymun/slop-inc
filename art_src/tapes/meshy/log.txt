@@ -1,0 +1,36 @@
+gown: preview 01a23466-0bf6-77c9-969d-a1ea8ebf7458
+home: preview 01a23466-13ac-736e-ba0f-ad5fc2eb5059
+office: preview 01a23466-1cc6-7622-b9d6-e3ed1e9f2f33
+  gown preview: PENDING 0%
+  gown preview: IN_PROGRESS 3%
+  gown preview: IN_PROGRESS 8%
+  gown preview: IN_PROGRESS 15%
+  gown preview: IN_PROGRESS 99%
+  gown preview: SUCCEEDED 100%
+  home preview: IN_PROGRESS 79%
+  home preview: IN_PROGRESS 99%
+  home preview: SUCCEEDED 100%
+  office preview: SUCCEEDED 100%
+gown: refine 01a23467-8d51-766f-9baf-c79b1ec47c23
+home: refine 01a23467-95b0-734b-bd72-e4571ea902c3
+office: refine 01a23467-9e59-77d5-a57b-4ac3c3455b63
+  gown refine: IN_PROGRESS 0%
+  gown refine: IN_PROGRESS 19%
+  gown refine: IN_PROGRESS 34%
+  gown refine: IN_PROGRESS 69%
+  gown refine: IN_PROGRESS 99%
+  gown refine: SUCCEEDED 100%
+  home refine: SUCCEEDED 100%
+  office refine: IN_PROGRESS 99%
+  office refine: SUCCEEDED 100%
+gown: rig 01a23469-15f7-758b-8916-04b17e9f8258
+home: rig 01a23469-2b0d-7004-b0ea-3cd4d6e3da79
+office: rig 01a23469-3bd4-763a-b31e-d7659bc03373
+  gown rig: SUCCEEDED 100%
+gown: rigged, downloaded
+  home rig: IN_PROGRESS 20%
+  home rig: SUCCEEDED 100%
+home: rigged, downloaded
+  office rig: SUCCEEDED 100%
+office: rigged, downloaded
+PATIENTS DONE

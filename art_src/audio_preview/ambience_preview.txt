@@ -1,0 +1,8 @@
+ambience_preview.wav - what plays when (tools/make_ambience.py)
+
+   0.0 s  e1919 bed alone, +18 dB so it can be heard (an accent at +2.5 s)
+   7.6 s  e1919 bed under gameplay_tension at the game's default mix (an accent at +5 s)
+  19.8 s  e2019 bed alone, +18 dB so it can be heard
+  27.4 s  e2019 bed under gameplay_tension at the game's default mix
+  39.6 s  modern bed alone, +18 dB so it can be heard (an accent at +2.5 s)
+  47.2 s  modern bed under gameplay_tension at the game's default mix (an accent at +5 s)

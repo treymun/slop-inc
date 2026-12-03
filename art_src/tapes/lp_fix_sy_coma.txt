@@ -1,0 +1,25 @@
+=== TAPE sy_coma
+08:48:46 | INFO: Data are loaded, start creating Blender stuff
+08:48:46 | INFO: Blender create Mesh node char1
+08:48:46 | INFO: glTF import finished in 0.27s
+08:48:46 | INFO: Data are loaded, start creating Blender stuff
+08:48:46 | INFO: Blender create Mesh node Mesh_0
+08:48:46 | INFO: glTF import finished in 0.06s
+C:\CladeZero\tools\tapes\tape_scene.py:266: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+C:\CladeZero\tools\tapes\tape_scene.py:346: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\CladeZero\tools\tapes\tape_scene.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:08.140  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_0.png'
+00:08.562  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_1.png'
+00:08.953  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_2.png'
+00:09.328  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_3.png'
+00:09.687  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_4.png'
+00:10.062  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_5.png'
+00:10.390  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_6.png'
+00:10.718  render           | Saved: 'C:\CladeZero\art_src\tapes\frames_1919\sy_coma\preview_7.png'
+PREVIEW sy_coma frames [1, 26, 52, 77, 103, 128, 154, 180] events [76, 88, 167]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

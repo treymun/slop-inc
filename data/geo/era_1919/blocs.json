@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "blocs": [
+    {
+      "id": "british_empire",
+      "name": "British Empire",
+      "lead": "gbr",
+      "members": [
+        "gbr",
+        "ind",
+        "lka",
+        "can",
+        "new",
+        "aus",
+        "nzl",
+        "zaf",
+        "egy",
+        "sdn",
+        "ken",
+        "uga",
+        "tza",
+        "mwi",
+        "zmb",
+        "zwe",
+        "bwa",
+        "lso",
+        "swz",
+        "nga",
+        "gha",
+        "sle",
+        "bri",
+        "mys",
+        "guy",
+        "blz",
+        "cbn",
+        "isr",
+        "irq",
+        "cyp",
+        "png",
+        "pac"
+      ]
+    },
+    {
+      "id": "french_empire",
+      "name": "French Colonial Empire",
+      "lead": "fra",
+      "members": [
+        "fra",
+        "mli",
+        "tcd",
+        "cmr",
+        "tgo",
+        "mdg",
+        "vnm",
+        "dza",
+        "tun",
+        "mar",
+        "dji",
+        "fre",
+        "syr"
+      ]
+    },
+    {
+      "id": "dutch_empire",
+      "name": "Dutch Empire",
+      "lead": "nld",
+      "members": [
+        "nld",
+        "idn",
+        "sur"
+      ]
+    },
+    {
+      "id": "belgian_empire",
+      "name": "Belgian Empire",
+      "lead": "bel",
+      "members": [
+        "bel",
+        "cod",
+        "rwa"
+      ]
+    },
+    {
+      "id": "portuguese_empire",
+      "name": "Portuguese Empire",
+      "lead": "prt",
+      "members": [
+        "prt",
+        "gnb",
+        "ago",
+        "moz"
+      ]
+    },
+    {
+      "id": "italian_empire",
+      "name": "Italian Empire",
+      "lead": "ita",
+      "members": [
+        "ita",
+        "lby",
+        "eri",
+        "som"
+      ]
+    }
+  ]
+}

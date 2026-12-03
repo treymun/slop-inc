@@ -1,0 +1,14 @@
+sy_pulm_fibrosis: audio 5.7s
+sy_insomnia: audio 6.0s
+sy_anaemia: audio 6.0s
+sy_fever: audio 5.0s
+sy_paranoia: audio 5.8s
+sy_necrosis: audio 5.7s
+sy_nausea: audio 5.0s
+sy_pulm_fibrosis: 814 KB +audio
+sy_insomnia: 856 KB +audio
+sy_anaemia: 750 KB +audio
+sy_fever: 663 KB +audio
+sy_paranoia: 1165 KB +audio
+sy_necrosis: 795 KB +audio
+sy_nausea: 692 KB +audio

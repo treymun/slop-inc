@@ -1,0 +1,7 @@
+ranks 0/127
+ranks 30/127
+ranks 60/127
+ranks 90/127
+ranks 120/127
+spread ranks written
+population curves written

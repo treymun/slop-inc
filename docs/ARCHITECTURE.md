@@ -19,7 +19,7 @@ C:\CladeZero\
 │   ├── sim/                          # Pure deterministic simulation (SimRng, SimData, SimState, SimEngine)
 │   ├── core/                         # GameState (Autoload profile/unlocks/expanded settings), SaveManager
 │   ├── audio/                        # AudioManager (Autoload music & SFX bus controller + mute_unfocused)
-│   ├── map/                          # WorldMapView (400x200 live spatial cellular grid + GPU shader + O(1) picking)
+│   ├── map/                          # WorldMapView (precomputed 800x400 rank atlas + GPU night-earth shader + O(1) picking)
 │   ├── ui/                           # ThemeFactory, OptionsModal (4-tab PC settings), FormatUtil, EvolutionScreen,
 │   │                                 # CountryInspector (7-stage govt posture), WorldStatsOverlay, TimelineChart
 │   └── scenes/                       # MainMenu, CampaignSetup, GameSession, CampaignResultScreen
@@ -42,12 +42,14 @@ C:\CladeZero\
    - `world_region_id.png` (4096×2048): Exact pixel-to-region index (`R = idx + 1`, `0 = ocean`).
    - `world_hit_id.png` (2048×1024): 8-pixel ocean-dilated hit map for effortless clicking on small islands (Greenland, Iceland, Madagascar, Sri Lanka, Taiwan, Caribbean, New Zealand).
    - `world_border_mask.png` (4096×2048): `R=coast`, `G=border`, `B=hillshade`, `A=land`.
-2. **Live `400×200` Weighted Spatial Cellular Contagion Grid (`WorldMapView.gd`)**:
-   - On startup, `_init_spatial_grid()` maps `_hit_img` into 80,000 spatial cells (`_spread_id_tex` `R8`), precomputes 2-octave anisotropic corridor permeability `_grid_perm` and coastline flags `_grid_coast`, and groups cells per country.
-   - When a country is first exposed (at its exact `entry_district` pixel), `_build_country_rank()` runs an O(N) 128-slot Dial-bucketed weighted Dijkstra flood-fill across its land cells (favoring coastlines and interior urban hubs, and hopping disconnected archipelagos sequentially with maritime delay). A separate reverse-corridor rank drives surgical cyan Cure sweeps.
-   - Each simulation update writes changed country cells into `_spread_img` (`400×200 RGBA8`: `R=infected_heat`, `G=dead_heat`, `B=cured_heat`, `A=live_frontier_flash`), igniting incandescent frontier edges and popping scarlet/cyan `_case_sparks` on newly colonized cells. `_process(delta)` decays only active `_hot_cells` for locked 60+ FPS performance.
-3. **4K Border-Clean GPU Shader (`assets/shaders/world_map.gdshader`)**:
-   - Performs a country-masked 4-tap bilinear sample across `spread_grid_tex` + `spread_id_tex` (guaranteeing zero ocean dilution and zero cross-border bleed), refined at 4K with domain-warped ridged arterial capillaries, Worley/Voronoi cellular networks, 3-scale crisp sparkling pinpoint case dots, charred obsidian dead zones with smoldering fractures, surgical-cyan Cure wavefronts, and subtle ocean cartographic graticule lines.
+2. **v5 "Night Earth" spread layers (`tools/build_spread_layers.py`, run offline, ~45 s)**:
+   - `world_population.png` (4096×2048 RGBA): R = population density (log scale) built from country populations, ~600 real metro areas (`tools/world_cities.py`), coast/latitude/desert shaping; G = settlement night-lights; B = anti-aliased transport network between settlements; A = smooth ocean shelf glow.
+   - `spread_id.png` (800×400 L): country index + 1 per spread cell (sampled from the dilated hit map).
+   - `spread_ranks.png` (800×3600 RGB): 9 stacked layers of 16-bit (R hi, G lo) **percentile arrival ranks** per country. Layers 0–7 are geodesic Dijkstra fronts seeded at each of the 8 entry districts (cheaper through dense areas, roads and coasts; archipelagos hop); layer 8 is the Cure sweep from district 0. Percentiles make coverage `c` mean "the front has passed `c` of this country's area", independent of overseas territories.
+   - At runtime `WorldMapView` does **no per-cell work**: `refresh_gpu_state()` writes per-country targets (infection / dead / Cure coverage, entry layer, active share) into the 256×8 state texture, and `_advance_coverage()` eases displayed coverage toward them every frame so fronts creep smoothly between sim ticks. Case sparks are sampled on the live front from the CPU copy of the rank atlas.
+3. **GPU shader (`assets/shaders/world_map.gdshader`)**:
+   - Healthy land is dark graphite lit by warm settlement lights. A pixel is infected when `coverage − rank + bias > 0`, using a country-masked bilinear rank sample; bias favours dense areas and roads, and its noise amplitude and front width are scaled by the local rank gradient so fronts look identical in large and small countries.
+   - Infected land gets a blood wash, lights turn red and twinkle, and a glowing front races ahead along roads. Dead zones go near-black with lights out and an ember rim. The Cure sweeps cyan from the capital. Selection and hover are outline-only.
 4. `WorldMapView` renders `_map_rect` behind parent (`show_behind_parent = true`) and draws ambient white & infected red airplanes/ships, cyan-blue Cure planes, live popping frontier case sparks, border-crossing contagion sparks, airport/seaport lockdown badges, arrival shockwaves, clickable Mutagen bubbles (capped at 4), floating `+MP` text, zoom-LOD collision-checked country labels, and instant hover country Infected telemetry cards directly on top.
 
 ## 4. Save/Resume Format (`SaveManager.gd`)

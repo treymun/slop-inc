@@ -12,8 +12,12 @@ var _scrub: HSlider
 var _btn_play: Button
 var _lbl_frame: Label
 var _playing: bool = true
+var _scrub_resume: int = -1   # while the pointer reads the chart: 1 = resume playing after, 0 = stay paused
 var _play_accum: float = 0.0
 var _frame_idx: int = 0
+var _btn_card: Button
+var _lbl_card: Label
+var _card_path: String = ""
 
 
 func _ready() -> void:
@@ -25,6 +29,23 @@ func _ready() -> void:
 		var e := SimEngine.new(sim_data)
 		e.start_new_campaign({"strain_name": "Demo", "archetype_id": "bacteria", "starting_region_id": "egy"})
 		sim_state = e.state
+	if NewsBroadcast.wanted():
+		# The ending plays as a TV special report first; the results build underneath when it signs off
+		set_process(false)
+		var nb := NewsBroadcast.new()
+		nb.setup(sim_state)
+		add_child(nb)
+		nb.finished.connect(func():
+			_build_ui()
+			_set_frame(0)
+			set_process(true)
+			move_child(nb, -1)
+			nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var tw := create_tween()
+			tw.tween_property(nb, "modulate:a", 0.0, 0.5)
+			tw.tween_callback(nb.queue_free)
+		, CONNECT_ONE_SHOT)
+		return
 	_build_ui()
 	_set_frame(0)
 	set_process(true)
@@ -49,23 +70,23 @@ func _build_ui() -> void:
 	m.add_child(root)
 
 	# --- RESTRAINED MACHINED RESULT BANNER (Zero neon outline / double-slash clichés!) ---
+	# The verdict is a headline on the page, not a framed box: a glow of its colour behind the art and a rule under it
 	var banner := PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
+	var ban_sb := StyleBoxFlat.new()
+	ban_sb.bg_color = Color(0, 0, 0, 0)
+	ban_sb.border_color = Color(accent.r, accent.g, accent.b, 0.45)
+	ban_sb.border_width_bottom = 1
+	banner.add_theme_stylebox_override("panel", ban_sb)
 	root.add_child(banner)
 
 	var b_outer := VBoxContainer.new()
 	b_outer.add_theme_constant_override("separation", 0)
 	banner.add_child(b_outer)
 
-	var top_strip := ColorRect.new()
-	top_strip.color = accent
-	top_strip.custom_minimum_size = Vector2(0, 3)
-	b_outer.add_child(top_strip)
-
 	var bm := MarginContainer.new()
-	bm.add_theme_constant_override("margin_left", 20)
-	bm.add_theme_constant_override("margin_right", 22)
-	bm.add_theme_constant_override("margin_top", 14)
+	bm.add_theme_constant_override("margin_left", 4)
+	bm.add_theme_constant_override("margin_right", 6)
+	bm.add_theme_constant_override("margin_top", 2)
 	bm.add_theme_constant_override("margin_bottom", 14)
 	b_outer.add_child(bm)
 
@@ -76,12 +97,15 @@ func _build_ui() -> void:
 	var art_path: String = "res://assets/art/result_victory.png" if is_win else "res://assets/art/result_defeat.png"
 	if ResourceLoader.exists(art_path):
 		var frame := PanelContainer.new()
-		frame.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(3, 3))
+		frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var tr := TextureRect.new()
 		tr.texture = load(art_path)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(86, 72)
+		tr.custom_minimum_size = Vector2(150, 106)
+		var add_mat := CanvasItemMaterial.new()   # the art's black backdrop drops away
+		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		tr.material = add_mat
 		frame.add_child(tr)
 		bh.add_child(frame)
 
@@ -89,28 +113,57 @@ func _build_ui() -> void:
 	bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h1 := Label.new()
-	h1.text = "VICTORY — GLOBAL DOMINANCE" if is_win else ("DEFEAT — CURE DEPLOYED" if sim_state.status == "defeat_countermeasure" else "DEFEAT — STRAIN EXTINCT")
+	h1.text = "VICTORY  ·  TOTAL EXTINCTION" if is_win else ("DEFEAT  ·  THE CURE WON" if sim_state.status == "defeat_countermeasure" else "DEFEAT  ·  PLAGUE BURNED OUT")
 	h1.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	h1.add_theme_font_size_override("font_size", 32)
+	h1.add_theme_font_size_override("font_size", 40)
 	h1.add_theme_color_override("font_color", accent)
 	bv.add_child(h1)
+	# The verdict lands like a stamp: a beat of stillness, then it settles in from slightly larger
+	if not bool(GameState.settings.get("reduced_motion", false)) and DisplayServer.get_name() != "headless":
+		h1.modulate.a = 0.0
+		var st_tw := create_tween()
+		st_tw.tween_interval(0.15)
+		st_tw.tween_callback(func():
+			h1.pivot_offset = Vector2(0.0, h1.size.y * 0.5)
+			h1.scale = Vector2.ONE * 1.12)
+		st_tw.tween_property(h1, "modulate:a", 1.0, 0.12)
+		st_tw.parallel().tween_property(h1, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	var diff_name: String = str(sim_data.get_difficulty(sim_state.difficulty_id).get("name", sim_state.difficulty_id)).to_upper()
 	var sub := Label.new()
-	sub.text = "%s (%s • %s) — %s" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), diff_name, sim_state.end_reason]
+	sub.text = "%s  ·  %s  ·  %s.  %s" % [sim_state.strain_name, sim_state.archetype_id.to_upper(), diff_name, sim_state.end_reason]
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	bv.add_child(sub)
+	# The era it was played in, in the era's colour
+	var era_l := Label.new()
+	era_l.text = EraStyle.get_s("result_line", "Modern day").to_upper()
+	# and the name the press gave it
+	if sim_state.press_name != "":
+		era_l.text += "   ·   KNOWN AS %s" % sim_state.press_name.to_upper()
+	era_l.add_theme_font_override("font", ThemeFactory.font_caps())
+	era_l.add_theme_font_size_override("font_size", 11)
+	era_l.add_theme_color_override("font_color", EraStyle.accent())
+	bv.add_child(era_l)
+	# Epilogue after an extinction: who died last
+	if is_win:
+		var lh := Label.new()
+		lh.text = str(SimFlavor.last_human(sim_state, sim_data).get("line", ""))
+		lh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lh.add_theme_font_override("font", ThemeFactory.font_body())
+		lh.add_theme_font_size_override("font_size", 15)
+		lh.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+		bv.add_child(lh)
+	_add_epilogue(bv)
 	bh.add_child(bv)
 
 	var score_v := VBoxContainer.new()
 	score_v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var stars_s: String = "★".repeat(sim_state.final_rating) + "☆".repeat(maxi(0, 5 - sim_state.final_rating))
-	var sl := Label.new()
-	sl.text = stars_s
-	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	sl.add_theme_font_size_override("font_size", 22)
-	sl.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
+	# Rating: five hex pips, lit for each biohazard level reached
+	var sl := _RatingPips.new()
+	sl.custom_minimum_size = Vector2(170, 30)
+	sl.size_flags_horizontal = Control.SIZE_SHRINK_END
+	sl.lit = int(sim_state.final_rating)
 	score_v.add_child(sl)
 	var sc := Label.new()
 	sc.text = "SCORE  %s" % FormatUtil.format_commas(float(sim_state.final_score))
@@ -119,6 +172,22 @@ func _build_ui() -> void:
 	sc.add_theme_font_size_override("font_size", 16)
 	score_v.add_child(sc)
 	bh.add_child(score_v)
+	# Payoff: the score counts up and the stars land one by one
+	if not bool(GameState.settings.get("reduced_motion", false)) and DisplayServer.get_name() != "headless":
+		var final_score: float = float(sim_state.final_score)
+		var rating: int = int(sim_state.final_rating)
+		sl.lit = 0
+		sc.text = "SCORE  0"
+		var tw := create_tween()
+		tw.tween_interval(0.35)
+		tw.tween_method(func(v: float): sc.text = "SCORE  %s" % FormatUtil.format_commas(roundf(v)), 0.0, final_score, 1.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		for i in range(rating):
+			var n: int = i + 1
+			tw.tween_callback(func():
+				sl.light(n)
+				AudioManager.play_sfx("collect_mp")
+			)
+			tw.tween_interval(0.16)
 
 	# Newly unlocked modifiers strip (clean recessed bar, zero neon green border!)
 	if not GameState.newly_unlocked_modifiers.is_empty():
@@ -127,7 +196,7 @@ func _build_ui() -> void:
 			if sim_data.modifier_by_id.has(mid):
 				u_names.append(str(sim_data.modifier_by_id[mid]["name"]))
 		var up := PanelContainer.new()
-		up.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(0, 0))
+		up.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		var uh := HBoxContainer.new()
 		uh.add_theme_constant_override("separation", 12)
 		var ust := ColorRect.new()
@@ -135,7 +204,7 @@ func _build_ui() -> void:
 		ust.custom_minimum_size = Vector2(4, 34)
 		uh.add_child(ust)
 		var ul := Label.new()
-		ul.text = "MODIFIERS UNLOCKED:   " + ", ".join(u_names)
+		ul.text = "NEW GENES UNLOCKED   " + ", ".join(u_names)
 		ul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ul.add_theme_font_override("font", ThemeFactory.font_display_bold())
 		ul.add_theme_font_size_override("font_size", 15)
@@ -143,6 +212,77 @@ func _build_ui() -> void:
 		uh.add_child(ul)
 		up.add_child(uh)
 		root.add_child(up)
+		# The reward lands a beat after the verdict: the strip slides open and a light sweeps across it
+		if not bool(GameState.settings.get("reduced_motion", false)) and DisplayServer.get_name() != "headless":
+			up.modulate.a = 0.0
+			# a light bar drawn over the strip (a plain Control child: containers would stretch it)
+			var sweep := Control.new()
+			sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sweep.top_level = true
+			sweep.z_index = 5
+			add_child(sweep)
+			sweep.set_meta("u", -0.2)
+			sweep.draw.connect(func():
+				var r: Rect2 = up.get_global_rect()
+				var u: float = float(sweep.get_meta("u"))
+				var x: float = r.position.x + r.size.x * u
+				var c0 := Color(ThemeFactory.COL_EMERALD, 0.0)
+				var c1 := Color(ThemeFactory.COL_EMERALD, 0.30)
+				sweep.draw_polygon(PackedVector2Array([Vector2(x - 70, r.position.y), Vector2(x, r.position.y), Vector2(x, r.end.y), Vector2(x - 70, r.end.y)]), PackedColorArray([c0, c1, c1, c0]))
+				sweep.draw_polygon(PackedVector2Array([Vector2(x, r.position.y), Vector2(x + 30, r.position.y), Vector2(x + 30, r.end.y), Vector2(x, r.end.y)]), PackedColorArray([c1, c0, c0, c1]))
+			)
+			sweep.size = get_viewport_rect().size
+			var ut := create_tween()
+			ut.tween_interval(1.9)
+			ut.tween_property(up, "modulate:a", 1.0, 0.25)
+			ut.tween_callback(func(): AudioManager.play_sfx("collect_mp"))
+			ut.tween_method(func(v: float):
+				sweep.set_meta("u", v)
+				sweep.queue_redraw(), -0.1, 1.15, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+			ut.tween_callback(sweep.queue_free)
+
+	# Titles earned this campaign, each with its one-line reason (SimFlavor.feats; counted in GameState.career)
+	var feats: Array = SimFlavor.feats(sim_state, sim_data)
+	if not feats.is_empty():
+		var fh := HBoxContainer.new()
+		fh.add_theme_constant_override("separation", 14)
+		var fst := ColorRect.new()
+		fst.color = ThemeFactory.COL_AMBER
+		fst.custom_minimum_size = Vector2(4, 0)
+		fh.add_child(fst)
+		var fhl := Label.new()
+		fhl.text = "TITLES EARNED"
+		fhl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		fhl.add_theme_font_override("font", ThemeFactory.font_caps())
+		fhl.add_theme_font_size_override("font_size", 12)
+		fhl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		fh.add_child(fhl)
+		var flow := HFlowContainer.new()
+		flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		flow.add_theme_constant_override("h_separation", 30)
+		flow.add_theme_constant_override("v_separation", 4)
+		for ft in feats:
+			var one := HBoxContainer.new()
+			one.add_theme_constant_override("separation", 8)
+			var tl := Label.new()
+			tl.text = str(ft.get("title", "")).to_upper()
+			tl.add_theme_font_override("font", ThemeFactory.font_display_bold())
+			tl.add_theme_font_size_override("font_size", 14)
+			tl.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
+			one.add_child(tl)
+			var dl2 := Label.new()
+			dl2.text = str(ft.get("desc", ""))
+			dl2.add_theme_font_size_override("font_size", 13)
+			dl2.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+			one.add_child(dl2)
+			flow.add_child(one)
+		fh.add_child(flow)
+		root.add_child(fh)
+		if not bool(GameState.settings.get("reduced_motion", false)) and DisplayServer.get_name() != "headless":
+			fh.modulate.a = 0.0
+			var ftw := create_tween()
+			ftw.tween_interval(1.5)
+			ftw.tween_property(fh, "modulate:a", 1.0, 0.35)
 
 	# --- MAIN CONTENT: HISTORICAL MAP PLAYBACK (LEFT) + KPI TILES & TIMELINE (RIGHT) ---
 	var body := HBoxContainer.new()
@@ -164,18 +304,31 @@ func _build_ui() -> void:
 	var pbh_row := HBoxContainer.new()
 	pbh_row.add_theme_constant_override("separation", 6)
 	var pbh := Label.new()
-	pbh.text = "CAMPAIGN REPLAY"
+	pbh.text = "REPLAY"
 	pbh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pbh.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	pbh.add_theme_font_size_override("font_size", 17)
 	pbh_row.add_child(pbh)
+	# the lens is one segmented control, and shows which one is on
+	var lens_h := HBoxContainer.new()
+	pbh_row.add_child(lens_h)
+	var lens_btns: Array = []
+	var lens_cols: Array = [ThemeFactory.COL_CRIMSON, ThemeFactory.COL_AMBER, ThemeFactory.COL_CYAN]
 	for pm in [[0, "INFECTION"], [1, "REACH"], [2, "CURE"]]:
 		var mb := Button.new()
 		mb.text = str(pm[1])
-		ThemeFactory.style_ghost_button(mb, 11)
+		mb.custom_minimum_size = Vector2(0, 28)
 		var midx: int = int(pm[0])
-		mb.pressed.connect(func(): _playback_map.set_map_mode(midx))
-		pbh_row.add_child(mb)
+		lens_h.add_child(mb)
+		lens_btns.append(mb)
+		mb.pressed.connect(func():
+			AudioManager.play_sfx("ui_click")
+			_playback_map.set_map_mode(midx)
+			for k in range(lens_btns.size()):
+				ThemeFactory.style_choice(lens_btns[k], k == midx, lens_cols[k], 10)
+		)
+	for k in range(lens_btns.size()):
+		ThemeFactory.style_choice(lens_btns[k], k == 0, lens_cols[k], 10)
 	pbv.add_child(pbh_row)
 
 	_playback_map = WorldMapView.new()
@@ -188,7 +341,7 @@ func _build_ui() -> void:
 	_btn_play = Button.new()
 	_btn_play.text = "❚❚ PAUSE"
 	_btn_play.custom_minimum_size = Vector2(102, 32)
-	ThemeFactory.style_accent_button(_btn_play, ThemeFactory.COL_CYAN, 13)
+	ThemeFactory.style_accent_button(_btn_play, ThemeFactory.COL_BONE, 13)
 	_btn_play.pressed.connect(func():
 		_playing = not _playing
 		_btn_play.text = "❚❚ PAUSE" if _playing else "▶ PLAY"
@@ -228,27 +381,27 @@ func _build_ui() -> void:
 	kgrid.add_theme_constant_override("v_separation", 8)
 	for kt in [
 		["DURATION", "%d DAYS" % sim_state.get_day(), ThemeFactory.COL_TEXT],
-		["COUNTRIES", "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()], ThemeFactory.COL_AMBER],
+		["COUNTRIES", "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()], ThemeFactory.COL_TEXT],
 		["TOTAL DEAD", "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot)], ThemeFactory.COL_CRIMSON_HOT],
 		["FINAL CURE", "%.1f%%" % sim_state.research_progress, ThemeFactory.COL_CYAN],
-		["EVOLUTIONS", "%d (%d mut)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count], ThemeFactory.COL_VIOLET],
-		["MUTAGEN", "%d / %d" % [sim_state.total_mp_spent, sim_state.total_mp_earned], ThemeFactory.COL_EMERALD],
+		["TRAITS", "%d  (%d mutated)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count], ThemeFactory.COL_TEXT],
+		["DNA SPENT", "%d of %d" % [sim_state.total_mp_spent, sim_state.total_mp_earned], ThemeFactory.COL_AMBER],
 	]:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 10, 8))
+		tile.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(2, 8))
 		var tv := VBoxContainer.new()
-		tv.add_theme_constant_override("separation", 1)
+		tv.add_theme_constant_override("separation", 1 + ThemeFactory.fig_gap())
 		var kl := Label.new()
 		kl.text = str(kt[0])
-		kl.add_theme_font_override("font", ThemeFactory.font_mono())
-		kl.add_theme_font_size_override("font_size", 9)
+		kl.add_theme_font_override("font", ThemeFactory.font_caps())
+		kl.add_theme_font_size_override("font_size", 10)
 		kl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		tv.add_child(kl)
 		var vl := Label.new()
 		vl.text = str(kt[1])
 		vl.add_theme_font_override("font", ThemeFactory.font_display_bold())
-		vl.add_theme_font_size_override("font_size", 17)
+		vl.add_theme_font_size_override("font_size", 20)
 		vl.add_theme_color_override("font_color", kt[2])
 		tv.add_child(vl)
 		tile.add_child(tv)
@@ -257,6 +410,29 @@ func _build_ui() -> void:
 
 	_chart = TimelineChart.new()
 	_chart.custom_minimum_size = Vector2(0, 190)
+	# Point at the chart to read a day: the replay jumps there while you look, a click keeps it there
+	_chart.interactive = true
+	_chart.tooltip_text = ""
+	var notable: Array = []
+	for ev in sim_state.event_log:
+		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery"] or str(ev.get("tag", "")) in ["official", "scientist", "letter", "joke"]:
+			notable.append(ev)
+	_chart.events = notable
+	_chart.scrubbed.connect(func(i: int):
+		if _scrub_resume < 0:
+			_scrub_resume = 1 if _playing else 0
+		_playing = false
+		_set_frame(i))
+	_chart.scrub_released.connect(func():
+		if _scrub_resume == 1:
+			_playing = true
+		_scrub_resume = -1)
+	_chart.picked.connect(func(i: int):
+		_scrub_resume = 0
+		_playing = false
+		_btn_play.text = "▶ PLAY"
+		AudioManager.play_sfx("ui_click")
+		_set_frame(i))
 	right_v.add_child(_chart)
 
 	var ev_p := PanelContainer.new()
@@ -264,21 +440,53 @@ func _build_ui() -> void:
 	ev_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 10))
 	var evv := VBoxContainer.new()
 	evv.add_theme_constant_override("separation", 6)
-	evv.add_child(ThemeFactory.make_section_header("CAMPAIGN MILESTONES", ThemeFactory.COL_AMBER))
+	evv.add_child(ThemeFactory.make_section_header("HOW IT HAPPENED", ThemeFactory.COL_AMBER))
 	var sc_ev := ScrollContainer.new()
 	sc_ev.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var list_v := VBoxContainer.new()
 	list_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_v.add_theme_constant_override("separation", 4)
+	var eco_seen: int = 0
 	for ev in sim_state.event_log:
-		if str(ev.get("kind", "")) in ["ambient", "response"]:
+		var kind: String = str(ev.get("kind", ""))
+		# the health official's arc and the situational jokes belong in the story; other filler does not
+		if kind in ["ambient", "response", "world_event"] and not (str(ev.get("tag", "")) in ["official", "joke"]):
 			continue
+		if kind == "economy" and str(ev.get("region_id", "")) != "":
+			eco_seen += 1
+			if eco_seen > 2:
+				continue # one or two national recessions tell the story; the rest are noise here
+		var kc: Color = Color(0.60, 0.58, 0.54)
+		if kind in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
+		elif kind in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
+		elif kind in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
+		elif kind in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var tick := ColorRect.new()
+		tick.color = kc
+		tick.custom_minimum_size = Vector2(3, 12)
+		tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(tick)
+		var dl := Label.new()
+		dl.text = "D%d" % int(ev["day"])
+		dl.custom_minimum_size = Vector2(40, 0)
+		dl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		dl.add_theme_font_override("font", ThemeFactory.font_mono())
+		dl.add_theme_font_size_override("font_size", 11)
+		dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		row.add_child(dl)
 		var l := Label.new()
-		l.text = "D%d  —  %s" % [int(ev["day"]), str(ev["text"])]
+		l.text = EraStyle.voice(str(ev["text"]))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		list_v.add_child(l)
+		if EraStyle.get_b("telegram"):
+			l.add_theme_font_override("font", ThemeFactory.font_mono())
+			l.add_theme_font_size_override("font_size", 11)
+		l.add_theme_color_override("font_color", Color(0.86, 0.84, 0.80) if kind in ["collapse", "milestone", "outcome", "research"] else Color(0.70, 0.68, 0.64))
+		row.add_child(l)
+		list_v.add_child(row)
 	sc_ev.add_child(list_v)
 	evv.add_child(sc_ev)
 	ev_p.add_child(evv)
@@ -287,16 +495,35 @@ func _build_ui() -> void:
 	# --- BOTTOM CONTROLS ---
 	var bot := HBoxContainer.new()
 	bot.add_theme_constant_override("separation", 12)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bot.add_child(sp)
+	# Shareable outbreak card: one designed PNG of this campaign in user://cards/
+	_btn_card = Button.new()
+	_btn_card.text = "SAVE CARD"
+	_btn_card.custom_minimum_size = Vector2(150, 44)
+	_btn_card.tooltip_text = "Save a picture of this outbreak to share"
+	ThemeFactory.style_ghost_button(_btn_card, 15)
+	_btn_card.pressed.connect(_save_card)
+	bot.add_child(_btn_card)
+	# where the card went: the path, trimmed to the space there is (full path in the tooltip); click opens the folder
+	_lbl_card = Label.new()
+	_lbl_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lbl_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_lbl_card.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_lbl_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	_lbl_card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_lbl_card.add_theme_font_override("font", ThemeFactory.font_mono())
+	_lbl_card.add_theme_font_size_override("font_size", 11)
+	_lbl_card.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_lbl_card.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and _card_path != "":
+			OS.shell_open(ProjectSettings.globalize_path(_card_path.get_base_dir())))
+	bot.add_child(_lbl_card)
 
 	var btn_retry := Button.new()
 	btn_retry.text = "NEW CAMPAIGN"
 	btn_retry.custom_minimum_size = Vector2(210, 44)
 	ThemeFactory.style_accent_button(btn_retry, ThemeFactory.COL_CRIMSON, 16)
 	btn_retry.pressed.connect(func():
-		get_tree().change_scene_to_file("res://src/scenes/CampaignSetup.tscn")
+		GameState.goto_scene("res://src/scenes/CampaignSetup.tscn")
 	)
 	bot.add_child(btn_retry)
 
@@ -305,10 +532,45 @@ func _build_ui() -> void:
 	btn_menu.custom_minimum_size = Vector2(180, 44)
 	ThemeFactory.style_ghost_button(btn_menu, 15)
 	btn_menu.pressed.connect(func():
-		get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
+		GameState.goto_scene("res://src/scenes/MainMenu.tscn")
 	)
 	bot.add_child(btn_menu)
 	root.add_child(bot)
+
+
+## The history-book epilogue: a short excerpt from a history of this outbreak written years later, set off by a
+## rule in the era's colour, and its citation (SimFlavor.epilogue: pure, no RNG). Self-contained.
+func _add_epilogue(parent: Control) -> void:
+	var ep: Dictionary = SimFlavor.epilogue(sim_state, sim_data)
+	if str(ep.get("text", "")) == "":
+		return
+	var quote := PanelContainer.new()
+	var q_sb := StyleBoxFlat.new()
+	q_sb.bg_color = Color(0, 0, 0, 0)
+	q_sb.border_color = Color(EraStyle.accent(), 0.55)
+	q_sb.border_width_left = 2
+	q_sb.content_margin_left = 12
+	q_sb.content_margin_top = 4
+	q_sb.content_margin_bottom = 2
+	quote.add_theme_stylebox_override("panel", q_sb)
+	var qv := VBoxContainer.new()
+	qv.add_theme_constant_override("separation", 3)
+	quote.add_child(qv)
+	var ex := Label.new()
+	ex.text = str(ep["text"])
+	ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ex.add_theme_font_override("font", ThemeFactory.font_body())
+	ex.add_theme_font_size_override("font_size", 14)
+	ex.add_theme_color_override("font_color", Color(ThemeFactory.COL_BONE, 0.88))
+	qv.add_child(ex)
+	var cite := Label.new()
+	cite.text = str(ep.get("cite", ""))
+	cite.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cite.add_theme_font_override("font", ThemeFactory.font_caps())
+	cite.add_theme_font_size_override("font_size", 10)
+	cite.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	qv.add_child(cite)
+	parent.add_child(quote)
 
 
 func _set_frame(idx: int) -> void:
@@ -319,7 +581,7 @@ func _set_frame(idx: int) -> void:
 	_playback_map.set_playback_snapshot(snap)
 	_chart.set_data(sim_state.snapshots, _frame_idx)
 	_scrub.set_value_no_signal(_frame_idx)
-	_lbl_frame.text = "DAY %d  •  %d/%d  •  CURE %d%%" % [
+	_lbl_frame.text = "DAY %d  ·  %d/%d  ·  CURE %d%%" % [
 		int(snap.get("day", 0)),
 		int(snap.get("regions_reached", 0)),
 		sim_data.regions.size(),
@@ -335,3 +597,118 @@ func _process(delta: float) -> void:
 		_play_accum = 0.0
 		var nxt: int = (_frame_idx + 1) % sim_state.snapshots.size()
 		_set_frame(nxt)
+
+
+## SAVE CARD: show the final frame of the replay, let the map's fronts settle, grab that part of the screen
+## and hand it to OutbreakCard, which lays out the shareable PNG in user://cards/.
+func _save_card() -> void:
+	if _btn_card == null or _btn_card.disabled:
+		return
+	AudioManager.play_sfx("ui_click")
+	_lbl_card.text = ""
+	_btn_card.disabled = true
+	_btn_card.text = "SAVING…"
+	var was_playing: bool = _playing
+	_playing = false
+	_btn_play.text = "▶ PLAY"
+	_set_frame(sim_state.snapshots.size() - 1)
+	# no hover or selection outline on the picture
+	var old_filter: Control.MouseFilter = _playback_map.mouse_filter
+	var old_sel: String = _playback_map.selected_region_id
+	_playback_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_playback_map.hovered_region_id = ""
+	_playback_map.selected_region_id = ""
+	_playback_map.refresh_gpu_state()
+	await get_tree().create_timer(1.4).timeout   # displayed coverage eases toward the frame (~1 s)
+	await RenderingServer.frame_post_draw
+	var vp: Viewport = get_viewport()
+	var shot: Image = vp.get_texture().get_image()
+	_playback_map.mouse_filter = old_filter
+	_playback_map.selected_region_id = old_sel
+	_playback_map.refresh_gpu_state()
+	var xf: Transform2D = vp.get_final_transform() * _playback_map.get_global_transform_with_canvas()
+	var r := Rect2(xf.origin, _playback_map.size * xf.get_scale()).intersection(Rect2(Vector2.ZERO, Vector2(shot.get_size())))
+	var map_img: Image = null
+	if r.size.x > 16.0 and r.size.y > 16.0:
+		# keep the card's 16:9 window: trim the map's long side around its centre
+		var want: float = 16.0 / 9.0
+		if r.size.x / r.size.y > want:
+			var nw: float = r.size.y * want
+			r = Rect2(r.position.x + (r.size.x - nw) * 0.5, r.position.y, nw, r.size.y)
+		else:
+			var nh: float = r.size.x / want
+			r = Rect2(r.position.x, r.position.y + (r.size.y - nh) * 0.5, r.size.x, nh)
+		map_img = shot.get_region(Rect2i(r))
+	var linear: bool = bool(ProjectSettings.get_setting("rendering/viewport/hdr_2d", false))
+	_card_path = await OutbreakCard.save(self, sim_state, map_img, linear)
+	_btn_card.disabled = false
+	_btn_card.text = "SAVE CARD"
+	_playing = was_playing
+	_btn_play.text = "❚❚ PAUSE" if _playing else "▶ PLAY"
+	if _card_path != "":
+		AudioManager.play_sfx("collect_mp")
+		# file name first, then the folder, so a narrow window trims the folder rather than the name
+		var full: String = ProjectSettings.globalize_path(_card_path)
+		_lbl_card.text = "Saved %s  to  %s" % [full.get_file(), full.get_base_dir()]
+		_lbl_card.tooltip_text = full + "\n(click to open the folder)"
+	else:
+		_lbl_card.text = "Could not save the card."
+		_lbl_card.tooltip_text = ""
+
+
+## Five hexagonal pips with a biohazard trefoil, lit amber up to the rating; a newly lit pip flashes and settles.
+class _RatingPips extends Control:
+	var lit: int = 0:
+		set(v):
+			lit = v
+			queue_redraw()
+	var _pop: Dictionary = {}   # pip index -> age
+
+	func light(n: int) -> void:
+		lit = n
+		_pop[n - 1] = 0.0
+		set_process(true)
+
+	func _process(delta: float) -> void:
+		for k in _pop.keys().duplicate():
+			_pop[k] = float(_pop[k]) + delta
+			if float(_pop[k]) > 0.45:
+				_pop.erase(k)
+		if _pop.is_empty():
+			set_process(false)
+		queue_redraw()
+
+	func _hex(c: Vector2, r: float) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		for i in range(6):
+			var a: float = PI / 6.0 + float(i) * TAU / 6.0
+			pts.append(c + Vector2(cos(a), sin(a)) * r)
+		return pts
+
+	func _draw() -> void:
+		var r: float = minf(size.y * 0.48, size.x / 11.0)
+		var step: float = r * 2.05
+		var x0: float = size.x - step * 5.0 + step * 0.5
+		var amber: Color = ThemeFactory.COL_AMBER
+		for i in range(5):
+			var c := Vector2(x0 + step * float(i), size.y * 0.5)
+			var on: bool = i < lit
+			var k: float = 1.0
+			if _pop.has(i):
+				var u: float = clampf(float(_pop[i]) / 0.45, 0.0, 1.0)
+				k = 1.0 + 0.35 * (1.0 - u) * (1.0 - u)
+				var ring := _hex(c, r * (1.0 + 0.9 * u))
+				ring.append(ring[0])
+				draw_polyline(ring, Color(amber, 0.7 * (1.0 - u)), 1.5, true)
+			var pts := _hex(c, r * k)
+			draw_colored_polygon(pts, Color(amber.r * 0.35, amber.g * 0.25, amber.b * 0.12, 1.0) if on else Color(0.08, 0.08, 0.085))
+			var rim := pts.duplicate()
+			rim.append(pts[0])
+			draw_polyline(rim, amber if on else Color(amber, 0.28), 1.5, true)
+			# trefoil: three blades round a hub
+			var ic: Color = Color(1.0, 0.86, 0.55) if on else Color(amber, 0.22)
+			for b in range(3):
+				var a: float = -PI / 2.0 + float(b) * TAU / 3.0
+				draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.36 * k, r * 0.24 * k, ic)
+			draw_circle(c, r * 0.17 * k, Color(0.08, 0.06, 0.03) if on else Color(0.08, 0.08, 0.085))
+			draw_circle(c, r * 0.09 * k, ic)

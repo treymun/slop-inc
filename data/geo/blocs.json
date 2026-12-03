@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "blocs": [
+    {
+      "id": "north_atlantic",
+      "name": "North Atlantic Accord",
+      "lead": "usa",
+      "members": [
+        "usa",
+        "can",
+        "mex",
+        "gbr",
+        "irl",
+        "isl"
+      ]
+    },
+    {
+      "id": "continental",
+      "name": "Continental Health Union",
+      "lead": "deu",
+      "members": [
+        "deu",
+        "fra",
+        "ita",
+        "esp",
+        "prt",
+        "nld",
+        "bel",
+        "aut",
+        "che",
+        "pol",
+        "cze",
+        "svk",
+        "hun",
+        "svn",
+        "hrv",
+        "rou",
+        "bgr",
+        "grc",
+        "cyp",
+        "dnk",
+        "swe",
+        "nor",
+        "fin",
+        "est",
+        "lva",
+        "ltu"
+      ]
+    },
+    {
+      "id": "pacific_rim",
+      "name": "Pacific Rim Council",
+      "lead": "jpn",
+      "members": [
+        "jpn",
+        "kor",
+        "twn",
+        "aus",
+        "nzl",
+        "mys",
+        "phl",
+        "idn",
+        "tha",
+        "vnm"
+      ]
+    },
+    {
+      "id": "eurasian",
+      "name": "Eurasian Accord",
+      "lead": "rus",
+      "members": [
+        "rus",
+        "blr",
+        "kaz",
+        "kgz",
+        "tjk",
+        "uzb",
+        "tkm",
+        "arm",
+        "aze",
+        "mng"
+      ]
+    },
+    {
+      "id": "southern_cone",
+      "name": "Southern Cone Pact",
+      "lead": "bra",
+      "members": [
+        "bra",
+        "arg",
+        "chl",
+        "ury",
+        "pry",
+        "bol",
+        "per",
+        "col",
+        "ecu",
+        "ven",
+        "guy",
+        "sur"
+      ]
+    },
+    {
+      "id": "gulf",
+      "name": "Gulf Health Council",
+      "lead": "sau",
+      "members": [
+        "sau",
+        "gul",
+        "omn",
+        "jor"
+      ]
+    },
+    {
+      "id": "african",
+      "name": "African Health Alliance",
+      "lead": "zaf",
+      "members": [
+        "zaf",
+        "nga",
+        "egy",
+        "ken",
+        "eth",
+        "gha",
+        "tza",
+        "uga",
+        "dza",
+        "mar",
+        "tun",
+        "ago",
+        "cod",
+        "sen",
+        "civ",
+        "cmr",
+        "zmb",
+        "zwe",
+        "moz",
+        "rwa",
+        "bwa",
+        "nam"
+      ]
+    }
+  ]
+}

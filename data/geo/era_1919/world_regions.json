@@ -1,0 +1,9773 @@
+{
+  "schema_version": 1,
+  "projection": "equirectangular 180W-180E, 82.5N-56.5S",
+  "era": "e1919",
+  "source": "historical-basemaps world_1920.geojson (aourednik, GPL-3.0); populations and GDP: tools/eras",
+  "total_synthetic_pop": 1807780003,
+  "region_count": 127,
+  "regions": [
+    {
+      "id": "chn",
+      "code": "CHN",
+      "index": 0,
+      "name": "Republic of China",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.68,
+      "infrastructure": 0.59,
+      "response_capacity": 0.721,
+      "synthetic_pop": 447745528,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.81091,
+        0.35278
+      ],
+      "uv_bounds": [
+        0.70459,
+        0.2085,
+        0.87427,
+        0.46289
+      ],
+      "uv_radius": 0.18959,
+      "districts": [
+        [
+          0.77384,
+          0.32807,
+          1.0
+        ],
+        [
+          0.82713,
+          0.27023,
+          0.887
+        ],
+        [
+          0.82574,
+          0.28786,
+          0.775
+        ],
+        [
+          0.82374,
+          0.29685,
+          0.662
+        ],
+        [
+          0.83776,
+          0.30826,
+          0.55
+        ],
+        [
+          0.85607,
+          0.24852,
+          0.438
+        ],
+        [
+          0.79956,
+          0.40892,
+          0.325
+        ],
+        [
+          0.77906,
+          0.41711,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "afg",
+        "ind",
+        "jpn",
+        "mng",
+        "rus",
+        "tib",
+        "vnm"
+      ],
+      "sea_links": [
+        "ind",
+        "mys"
+      ],
+      "air_links": [],
+      "gdp_usd": 515442666948,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ind",
+      "code": "IND",
+      "index": 1,
+      "name": "British Raj",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.781,
+      "infrastructure": 0.648,
+      "response_capacity": 0.761,
+      "synthetic_pop": 314937714,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.72424,
+        0.43042
+      ],
+      "uv_bounds": [
+        0.66943,
+        0.32764,
+        0.78052,
+        0.54541
+      ],
+      "uv_radius": 0.15157,
+      "districts": [
+        [
+          0.72301,
+          0.43618,
+          1.0
+        ],
+        [
+          0.71197,
+          0.44161,
+          0.887
+        ],
+        [
+          0.73967,
+          0.41626,
+          0.775
+        ],
+        [
+          0.71124,
+          0.40509,
+          0.662
+        ],
+        [
+          0.71108,
+          0.35383,
+          0.55
+        ],
+        [
+          0.71254,
+          0.49306,
+          0.438
+        ],
+        [
+          0.71342,
+          0.36222,
+          0.325
+        ],
+        [
+          0.71524,
+          0.36977,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "afg",
+        "btn",
+        "chn",
+        "irn",
+        "npl",
+        "tha",
+        "tib",
+        "vnm"
+      ],
+      "sea_links": [
+        "chn",
+        "egy",
+        "lka",
+        "mdg",
+        "mys"
+      ],
+      "air_links": [],
+      "gdp_usd": 418445999737,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "usa",
+      "code": "USA",
+      "index": 2,
+      "name": "United States",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.48,
+      "infrastructure": 0.84,
+      "response_capacity": 0.891,
+      "synthetic_pop": 105122880,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.23499,
+        0.32007
+      ],
+      "uv_bounds": [
+        0.0,
+        0.07959,
+        1.0,
+        0.45752
+      ],
+      "uv_radius": 0.6628,
+      "districts": [
+        [
+          0.22309,
+          0.3255,
+          1.0
+        ],
+        [
+          0.25621,
+          0.34649,
+          0.871
+        ],
+        [
+          0.2226,
+          0.37554,
+          0.743
+        ],
+        [
+          0.27582,
+          0.3248,
+          0.614
+        ],
+        [
+          0.22424,
+          0.38385,
+          0.486
+        ],
+        [
+          0.25996,
+          0.33695,
+          0.357
+        ],
+        [
+          0.19789,
+          0.25263,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "can",
+        "mex"
+      ],
+      "sea_links": [
+        "bra",
+        "can",
+        "cbn",
+        "cub",
+        "esp",
+        "gbr",
+        "jpn",
+        "mex",
+        "phl"
+      ],
+      "air_links": [],
+      "gdp_usd": 1218459423559,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "rus",
+      "code": "RUS",
+      "index": 3,
+      "name": "Soviet Russia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.378,
+      "infrastructure": 0.839,
+      "response_capacity": 0.891,
+      "synthetic_pop": 100705629,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.70178,
+        0.20581
+      ],
+      "uv_bounds": [
+        0.0,
+        0.00439,
+        1.0,
+        0.33984
+      ],
+      "uv_radius": 0.65395,
+      "districts": [
+        [
+          0.74552,
+          0.16572,
+          1.0
+        ],
+        [
+          0.95662,
+          0.1603,
+          0.887
+        ],
+        [
+          0.66815,
+          0.14443,
+          0.775
+        ],
+        [
+          0.76701,
+          0.21318,
+          0.662
+        ],
+        [
+          0.81837,
+          0.08427,
+          0.55
+        ],
+        [
+          0.95607,
+          0.14138,
+          0.438
+        ],
+        [
+          0.72482,
+          0.20757,
+          0.325
+        ],
+        [
+          0.80255,
+          0.18388,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "afg",
+        "aze",
+        "blr",
+        "chn",
+        "est",
+        "fin",
+        "geo",
+        "irn",
+        "jpn",
+        "lva",
+        "mng",
+        "ukr"
+      ],
+      "sea_links": [
+        "geo",
+        "jpn",
+        "lva"
+      ],
+      "air_links": [],
+      "gdp_usd": 201022985235,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "jpn",
+      "code": "JPN",
+      "index": 4,
+      "name": "Empire of Japan",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "maritime",
+      "density": 0.752,
+      "infrastructure": 0.804,
+      "response_capacity": 0.867,
+      "synthetic_pop": 77914139,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.88586,
+        0.33228
+      ],
+      "uv_bounds": [
+        0.8335,
+        0.20508,
+        0.93481,
+        0.43604
+      ],
+      "uv_radius": 0.15637,
+      "districts": [
+        [
+          0.88845,
+          0.3238,
+          1.0
+        ],
+        [
+          0.87702,
+          0.34243,
+          0.887
+        ],
+        [
+          0.87181,
+          0.34797,
+          0.775
+        ],
+        [
+          0.86723,
+          0.3437,
+          0.662
+        ],
+        [
+          0.88374,
+          0.33798,
+          0.55
+        ],
+        [
+          0.89496,
+          0.27984,
+          0.438
+        ],
+        [
+          0.90148,
+          0.27923,
+          0.325
+        ],
+        [
+          0.85554,
+          0.33129,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "chn",
+        "rus"
+      ],
+      "sea_links": [
+        "aus",
+        "phl",
+        "rus",
+        "usa",
+        "vnm"
+      ],
+      "air_links": [],
+      "gdp_usd": 243989079134,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "deu",
+      "code": "DEU",
+      "index": 5,
+      "name": "Germany",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.674,
+      "infrastructure": 0.893,
+      "response_capacity": 0.927,
+      "synthetic_pop": 66494561,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.5282,
+        0.22241
+      ],
+      "uv_bounds": [
+        0.5166,
+        0.1958,
+        0.56348,
+        0.25293
+      ],
+      "uv_radius": 0.04582,
+      "districts": [
+        [
+          0.5291,
+          0.22607,
+          1.0
+        ],
+        [
+          0.51918,
+          0.21948,
+          0.887
+        ],
+        [
+          0.52434,
+          0.23834,
+          0.775
+        ],
+        [
+          0.53511,
+          0.21083,
+          0.662
+        ],
+        [
+          0.52638,
+          0.22004,
+          0.55
+        ],
+        [
+          0.5285,
+          0.24981,
+          0.438
+        ],
+        [
+          0.52871,
+          0.24103,
+          0.325
+        ],
+        [
+          0.53341,
+          0.23841,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "bel",
+        "che",
+        "cze",
+        "dnk",
+        "fra",
+        "ltu",
+        "nld",
+        "pol"
+      ],
+      "sea_links": [
+        "bel",
+        "dnk",
+        "nld"
+      ],
+      "air_links": [],
+      "gdp_usd": 431034538753,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "idn",
+      "code": "IDN",
+      "index": 6,
+      "name": "Dutch East Indies",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.69,
+      "infrastructure": 0.679,
+      "response_capacity": 0.781,
+      "synthetic_pop": 50292542,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.81311,
+        0.60034
+      ],
+      "uv_bounds": [
+        0.7644,
+        0.55078,
+        0.89136,
+        0.67236
+      ],
+      "uv_radius": 0.10899,
+      "districts": [
+        [
+          0.81487,
+          0.59284,
+          1.0
+        ],
+        [
+          0.8385,
+          0.59023,
+          0.887
+        ],
+        [
+          0.82655,
+          0.58375,
+          0.775
+        ],
+        [
+          0.87618,
+          0.62536,
+          0.662
+        ],
+        [
+          0.82159,
+          0.59066,
+          0.55
+        ],
+        [
+          0.82611,
+          0.65588,
+          0.438
+        ],
+        [
+          0.78936,
+          0.6017,
+          0.325
+        ],
+        [
+          0.8561,
+          0.58506,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "mys",
+        "png"
+      ],
+      "sea_links": [
+        "aus",
+        "mys",
+        "nld",
+        "png"
+      ],
+      "air_links": [],
+      "gdp_usd": 65380304408,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Netherlands"
+    },
+    {
+      "id": "gbr",
+      "code": "GBR",
+      "index": 7,
+      "name": "United Kingdom",
+      "continent": "Europe",
+      "is_island": true,
+      "climate": "maritime",
+      "density": 0.711,
+      "infrastructure": 0.93,
+      "response_capacity": 0.952,
+      "synthetic_pop": 47100000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.49475,
+        0.21411
+      ],
+      "uv_bounds": [
+        0.47095,
+        0.15576,
+        0.50488,
+        0.24023
+      ],
+      "uv_radius": 0.05644,
+      "districts": [
+        [
+          0.49456,
+          0.20252,
+          1.0
+        ],
+        [
+          0.48424,
+          0.203,
+          0.887
+        ],
+        [
+          0.49394,
+          0.21482,
+          0.775
+        ],
+        [
+          0.50287,
+          0.21505,
+          0.662
+        ],
+        [
+          0.49917,
+          0.22716,
+          0.55
+        ],
+        [
+          0.49205,
+          0.22818,
+          0.438
+        ],
+        [
+          0.48478,
+          0.17778,
+          0.325
+        ],
+        [
+          0.48948,
+          0.18401,
+          0.213
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "aus",
+        "bel",
+        "blz",
+        "bri",
+        "can",
+        "cbn",
+        "cyp",
+        "dnk",
+        "fra",
+        "gha",
+        "grl",
+        "guy",
+        "irq",
+        "isl",
+        "isr",
+        "lka",
+        "new",
+        "nga",
+        "nld",
+        "nzl",
+        "pac",
+        "png",
+        "sdn",
+        "sle",
+        "tza",
+        "usa",
+        "zaf"
+      ],
+      "air_links": [],
+      "gdp_usd": 436600000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ita",
+      "code": "ITA",
+      "index": 8,
+      "name": "Italy",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.718,
+      "infrastructure": 0.81,
+      "response_capacity": 0.871,
+      "synthetic_pop": 38024934,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.52991,
+        0.27026
+      ],
+      "uv_bounds": [
+        0.51807,
+        0.25488,
+        0.57861,
+        0.33594
+      ],
+      "uv_radius": 0.06273,
+      "districts": [
+        [
+          0.53519,
+          0.28762,
+          1.0
+        ],
+        [
+          0.53941,
+          0.28929,
+          0.887
+        ],
+        [
+          0.52667,
+          0.26113,
+          0.775
+        ],
+        [
+          0.52572,
+          0.31118,
+          0.662
+        ],
+        [
+          0.53379,
+          0.25973,
+          0.55
+        ],
+        [
+          0.53332,
+          0.27874,
+          0.438
+        ],
+        [
+          0.53016,
+          0.28215,
+          0.325
+        ],
+        [
+          0.52609,
+          0.30677,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "che",
+        "fra",
+        "srb",
+        "tur"
+      ],
+      "sea_links": [
+        "egy",
+        "eri",
+        "lby",
+        "som",
+        "srb",
+        "tun"
+      ],
+      "air_links": [],
+      "gdp_usd": 204912068817,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "fra",
+      "code": "FRA",
+      "index": 9,
+      "name": "France",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.66,
+      "infrastructure": 0.93,
+      "response_capacity": 0.952,
+      "synthetic_pop": 37297393,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.50623,
+        0.25366
+      ],
+      "uv_bounds": [
+        0.48657,
+        0.22607,
+        0.65527,
+        0.74756
+      ],
+      "uv_radius": 0.33982,
+      "districts": [
+        [
+          0.5061,
+          0.25741,
+          1.0
+        ],
+        [
+          0.50231,
+          0.26601,
+          0.887
+        ],
+        [
+          0.51715,
+          0.2824,
+          0.775
+        ],
+        [
+          0.49669,
+          0.25072,
+          0.662
+        ],
+        [
+          0.50998,
+          0.24171,
+          0.55
+        ],
+        [
+          0.50738,
+          0.27017,
+          0.438
+        ],
+        [
+          0.50626,
+          0.2451,
+          0.325
+        ],
+        [
+          0.51023,
+          0.25935,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bel",
+        "che",
+        "deu",
+        "esp",
+        "ita"
+      ],
+      "sea_links": [
+        "cmr",
+        "dji",
+        "dza",
+        "esp",
+        "fre",
+        "gbr",
+        "mar",
+        "mdg",
+        "mli",
+        "nld",
+        "prt",
+        "syr",
+        "tcd",
+        "tgo",
+        "tun"
+      ],
+      "air_links": [],
+      "gdp_usd": 253541830801,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "bra",
+      "code": "BRA",
+      "index": 10,
+      "name": "Brazil",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.54,
+      "infrastructure": 0.56,
+      "response_capacity": 0.701,
+      "synthetic_pop": 26946387,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.36853,
+        0.70825
+      ],
+      "uv_bounds": [
+        0.29492,
+        0.55664,
+        0.40332,
+        0.83691
+      ],
+      "uv_radius": 0.18631,
+      "districts": [
+        [
+          0.36188,
+          0.69586,
+          1.0
+        ],
+        [
+          0.31246,
+          0.62222,
+          0.887
+        ],
+        [
+          0.39802,
+          0.66838,
+          0.775
+        ],
+        [
+          0.31946,
+          0.63945,
+          0.662
+        ],
+        [
+          0.35668,
+          0.68865,
+          0.55
+        ],
+        [
+          0.38412,
+          0.67119,
+          0.438
+        ],
+        [
+          0.34747,
+          0.64228,
+          0.325
+        ],
+        [
+          0.33006,
+          0.59318,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "arg",
+        "bol",
+        "col",
+        "fre",
+        "guy",
+        "per",
+        "pry",
+        "sur",
+        "ury",
+        "ven"
+      ],
+      "sea_links": [
+        "mli",
+        "per",
+        "prt",
+        "sur",
+        "usa",
+        "zaf"
+      ],
+      "air_links": [],
+      "gdp_usd": 54037701422,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "tib",
+      "code": "TIB",
+      "index": 11,
+      "name": "Tibet",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.682,
+      "infrastructure": 0.591,
+      "response_capacity": 0.722,
+      "synthetic_pop": 3000000,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.74133,
+        0.36304
+      ],
+      "uv_bounds": [
+        0.71777,
+        0.33057,
+        0.7749,
+        0.39795
+      ],
+      "uv_radius": 0.05477,
+      "districts": [
+        [
+          0.74133,
+          0.36304,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "btn",
+        "chn",
+        "ind",
+        "npl"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 3462765428,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "pol",
+      "code": "POL",
+      "index": 12,
+      "name": "Poland",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.63,
+      "infrastructure": 0.824,
+      "response_capacity": 0.88,
+      "synthetic_pop": 22699987,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.56287,
+        0.22144
+      ],
+      "uv_bounds": [
+        0.54517,
+        0.19238,
+        0.5769,
+        0.24854
+      ],
+      "uv_radius": 0.03999,
+      "districts": [
+        [
+          0.55322,
+          0.21992,
+          1.0
+        ],
+        [
+          0.56175,
+          0.22143,
+          0.887
+        ],
+        [
+          0.56498,
+          0.20592,
+          0.775
+        ],
+        [
+          0.55058,
+          0.20791,
+          0.662
+        ],
+        [
+          0.56645,
+          0.21706,
+          0.55
+        ],
+        [
+          0.57181,
+          0.21221,
+          0.438
+        ],
+        [
+          0.57199,
+          0.22928,
+          0.325
+        ],
+        [
+          0.57156,
+          0.20376,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "blr",
+        "cze",
+        "deu",
+        "ltu",
+        "lva",
+        "rou",
+        "ukr"
+      ],
+      "sea_links": [
+        "ltu",
+        "lva"
+      ],
+      "air_links": [],
+      "gdp_usd": 102098204114,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "esp",
+      "code": "ESP",
+      "index": 13,
+      "name": "Spain",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.64,
+      "infrastructure": 0.89,
+      "response_capacity": 0.925,
+      "synthetic_pop": 21261866,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.49109,
+        0.30347
+      ],
+      "uv_bounds": [
+        0.44946,
+        0.27832,
+        0.51221,
+        0.39502
+      ],
+      "uv_radius": 0.08215,
+      "districts": [
+        [
+          0.49031,
+          0.30643,
+          1.0
+        ],
+        [
+          0.49712,
+          0.30123,
+          0.887
+        ],
+        [
+          0.48525,
+          0.30002,
+          0.775
+        ],
+        [
+          0.49125,
+          0.29932,
+          0.662
+        ],
+        [
+          0.50399,
+          0.29209,
+          0.55
+        ],
+        [
+          0.48794,
+          0.32185,
+          0.438
+        ],
+        [
+          0.48184,
+          0.28356,
+          0.325
+        ],
+        [
+          0.48606,
+          0.33068,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "fra",
+        "prt"
+      ],
+      "sea_links": [
+        "fra",
+        "gnq",
+        "prt",
+        "spa",
+        "usa"
+      ],
+      "air_links": [],
+      "gdp_usd": 106208452926,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ukr",
+      "code": "UKR",
+      "index": 14,
+      "name": "Ukraine",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.609,
+      "infrastructure": 0.83,
+      "response_capacity": 0.884,
+      "synthetic_pop": 20873124,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.59045,
+        0.23804
+      ],
+      "uv_bounds": [
+        0.57495,
+        0.21631,
+        0.61157,
+        0.2627
+      ],
+      "uv_radius": 0.03664,
+      "districts": [
+        [
+          0.58631,
+          0.24244,
+          1.0
+        ],
+        [
+          0.58923,
+          0.25708,
+          0.85
+        ],
+        [
+          0.60084,
+          0.24751,
+          0.7
+        ],
+        [
+          0.58171,
+          0.25242,
+          0.55
+        ],
+        [
+          0.60632,
+          0.24879,
+          0.4
+        ],
+        [
+          0.58461,
+          0.22872,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "blr",
+        "pol",
+        "rou",
+        "rus"
+      ],
+      "sea_links": [
+        "rou"
+      ],
+      "air_links": [],
+      "gdp_usd": 93897456043,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "vnm",
+      "code": "VNM",
+      "index": 15,
+      "name": "French Indochina",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.717,
+      "infrastructure": 0.676,
+      "response_capacity": 0.779,
+      "synthetic_pop": 20450522,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.79456,
+        0.50366
+      ],
+      "uv_bounds": [
+        0.77759,
+        0.42578,
+        0.8042,
+        0.53223
+      ],
+      "uv_radius": 0.06803,
+      "districts": [
+        [
+          0.79959,
+          0.47863,
+          1.0
+        ],
+        [
+          0.8007,
+          0.49916,
+          0.887
+        ],
+        [
+          0.78939,
+          0.45255,
+          0.775
+        ],
+        [
+          0.79698,
+          0.50789,
+          0.662
+        ],
+        [
+          0.79165,
+          0.42906,
+          0.55
+        ],
+        [
+          0.79474,
+          0.44555,
+          0.438
+        ],
+        [
+          0.79535,
+          0.43735,
+          0.325
+        ],
+        [
+          0.79194,
+          0.5032,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "chn",
+        "ind",
+        "tha"
+      ],
+      "sea_links": [
+        "jpn",
+        "mys",
+        "phl",
+        "tha"
+      ],
+      "air_links": [],
+      "gdp_usd": 26579136335,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "nga",
+      "code": "NGA",
+      "index": 16,
+      "name": "Nigeria",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.75,
+      "infrastructure": 0.36,
+      "response_capacity": 0.565,
+      "synthetic_pop": 18393664,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.52112,
+        0.53052
+      ],
+      "uv_bounds": [
+        0.50732,
+        0.49414,
+        0.54028,
+        0.56299
+      ],
+      "uv_radius": 0.04733,
+      "districts": [
+        [
+          0.52195,
+          0.52825,
+          1.0
+        ],
+        [
+          0.53096,
+          0.50846,
+          0.887
+        ],
+        [
+          0.53146,
+          0.52947,
+          0.775
+        ],
+        [
+          0.5334,
+          0.50308,
+          0.662
+        ],
+        [
+          0.51213,
+          0.53818,
+          0.55
+        ],
+        [
+          0.51224,
+          0.50546,
+          0.438
+        ],
+        [
+          0.53294,
+          0.53797,
+          0.325
+        ],
+        [
+          0.51647,
+          0.51174,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "cmr",
+        "mli",
+        "tcd"
+      ],
+      "sea_links": [
+        "gbr",
+        "mli"
+      ],
+      "air_links": [],
+      "gdp_usd": 22992080309,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "rou",
+      "code": "ROU",
+      "index": 17,
+      "name": "Romania",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.627,
+      "infrastructure": 0.814,
+      "response_capacity": 0.874,
+      "synthetic_pop": 15897552,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.57117,
+        0.25952
+      ],
+      "uv_bounds": [
+        0.55664,
+        0.23926,
+        0.58472,
+        0.28174
+      ],
+      "uv_radius": 0.03157,
+      "districts": [
+        [
+          0.56737,
+          0.2629,
+          1.0
+        ],
+        [
+          0.57049,
+          0.24951,
+          0.887
+        ],
+        [
+          0.56148,
+          0.26487,
+          0.775
+        ],
+        [
+          0.55937,
+          0.2591,
+          0.662
+        ],
+        [
+          0.57304,
+          0.26485,
+          0.55
+        ],
+        [
+          0.56374,
+          0.25707,
+          0.438
+        ],
+        [
+          0.58006,
+          0.2556,
+          0.325
+        ],
+        [
+          0.57554,
+          0.24757,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bgr",
+        "cze",
+        "hun",
+        "pol",
+        "srb",
+        "ukr"
+      ],
+      "sea_links": [
+        "bgr",
+        "ukr"
+      ],
+      "air_links": [],
+      "gdp_usd": 71538982188,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "mex",
+      "code": "MEX",
+      "index": 18,
+      "name": "Mexico",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.62,
+      "infrastructure": 0.76,
+      "response_capacity": 0.837,
+      "synthetic_pop": 14223796,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.21472,
+        0.41577
+      ],
+      "uv_bounds": [
+        0.1709,
+        0.3584,
+        0.25928,
+        0.48926
+      ],
+      "uv_radius": 0.0979,
+      "districts": [
+        [
+          0.21599,
+          0.42348,
+          1.0
+        ],
+        [
+          0.25103,
+          0.44916,
+          0.887
+        ],
+        [
+          0.2387,
+          0.46245,
+          0.775
+        ],
+        [
+          0.20913,
+          0.43163,
+          0.662
+        ],
+        [
+          0.22014,
+          0.41583,
+          0.55
+        ],
+        [
+          0.21921,
+          0.44774,
+          0.438
+        ],
+        [
+          0.20097,
+          0.38162,
+          0.325
+        ],
+        [
+          0.23194,
+          0.47241,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "blz",
+        "gtm",
+        "usa"
+      ],
+      "sea_links": [
+        "blz",
+        "can",
+        "cub",
+        "gtm",
+        "usa"
+      ],
+      "air_links": [],
+      "gdp_usd": 54202786620,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "cze",
+      "code": "CZE",
+      "index": 19,
+      "name": "Czechoslovakia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.67,
+      "infrastructure": 0.83,
+      "response_capacity": 0.884,
+      "synthetic_pop": 13607284,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.54016,
+        0.23511
+      ],
+      "uv_bounds": [
+        0.53394,
+        0.22559,
+        0.56689,
+        0.24902
+      ],
+      "uv_radius": 0.02507,
+      "districts": [
+        [
+          0.5431,
+          0.23519,
+          1.0
+        ],
+        [
+          0.53853,
+          0.23799,
+          0.887
+        ],
+        [
+          0.54918,
+          0.23506,
+          0.775
+        ],
+        [
+          0.53935,
+          0.22943,
+          0.662
+        ],
+        [
+          0.54596,
+          0.24084,
+          0.55
+        ],
+        [
+          0.53422,
+          0.23359,
+          0.438
+        ],
+        [
+          0.55455,
+          0.2433,
+          0.325
+        ],
+        [
+          0.55184,
+          0.24004,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "deu",
+        "hun",
+        "pol",
+        "rou"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 69038201642,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "egy",
+      "code": "EGY",
+      "index": 20,
+      "name": "Egypt",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.679,
+      "infrastructure": 0.37,
+      "response_capacity": 0.572,
+      "synthetic_pop": 13037222,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.58264,
+        0.40894
+      ],
+      "uv_bounds": [
+        0.56836,
+        0.36572,
+        0.60254,
+        0.43652
+      ],
+      "uv_radius": 0.04874,
+      "districts": [
+        [
+          0.58182,
+          0.40055,
+          1.0
+        ],
+        [
+          0.58265,
+          0.39217,
+          0.887
+        ],
+        [
+          0.57145,
+          0.42806,
+          0.775
+        ],
+        [
+          0.59069,
+          0.40074,
+          0.662
+        ],
+        [
+          0.58609,
+          0.395,
+          0.55
+        ],
+        [
+          0.59489,
+          0.42361,
+          0.438
+        ],
+        [
+          0.58207,
+          0.43107,
+          0.325
+        ],
+        [
+          0.57958,
+          0.37364,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "isr",
+        "lby",
+        "sdn"
+      ],
+      "sea_links": [
+        "ind",
+        "irq",
+        "isr",
+        "ita",
+        "lby",
+        "nej"
+      ],
+      "air_links": [],
+      "gdp_usd": 26031499935,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "mli",
+      "code": "MLI",
+      "index": 21,
+      "name": "French West Africa",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.591,
+      "infrastructure": 0.363,
+      "response_capacity": 0.567,
+      "synthetic_pop": 12935434,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.48401,
+        0.50269
+      ],
+      "uv_bounds": [
+        0.42944,
+        0.39844,
+        0.54419,
+        0.5625
+      ],
+      "uv_radius": 0.12413,
+      "districts": [
+        [
+          0.49666,
+          0.50538,
+          1.0
+        ],
+        [
+          0.4979,
+          0.46713,
+          0.887
+        ],
+        [
+          0.49877,
+          0.49021,
+          0.775
+        ],
+        [
+          0.48598,
+          0.49354,
+          0.662
+        ],
+        [
+          0.48418,
+          0.53934,
+          0.55
+        ],
+        [
+          0.47313,
+          0.52195,
+          0.438
+        ],
+        [
+          0.52746,
+          0.46614,
+          0.325
+        ],
+        [
+          0.4887,
+          0.51574,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "dza",
+        "gha",
+        "gnb",
+        "lbr",
+        "lby",
+        "nga",
+        "sle",
+        "spa",
+        "tcd",
+        "tgo"
+      ],
+      "sea_links": [
+        "bra",
+        "fra",
+        "gha",
+        "gnb",
+        "lbr",
+        "mar",
+        "nga",
+        "sle",
+        "spa",
+        "tgo"
+      ],
+      "air_links": [],
+      "gdp_usd": 16169292683,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "tur",
+      "code": "TUR",
+      "index": 22,
+      "name": "Ottoman Empire",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.64,
+      "infrastructure": 0.6,
+      "response_capacity": 0.728,
+      "synthetic_pop": 11662893,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.59314,
+        0.31274
+      ],
+      "uv_bounds": [
+        0.57129,
+        0.29053,
+        0.62451,
+        0.33594
+      ],
+      "uv_radius": 0.04338,
+      "districts": [
+        [
+          0.59861,
+          0.31333,
+          1.0
+        ],
+        [
+          0.60968,
+          0.31617,
+          0.887
+        ],
+        [
+          0.58703,
+          0.30882,
+          0.775
+        ],
+        [
+          0.6189,
+          0.31147,
+          0.662
+        ],
+        [
+          0.61961,
+          0.32227,
+          0.55
+        ],
+        [
+          0.59102,
+          0.31949,
+          0.438
+        ],
+        [
+          0.58229,
+          0.31222,
+          0.325
+        ],
+        [
+          0.57467,
+          0.30507,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "arm",
+        "aze",
+        "geo",
+        "grc",
+        "irn",
+        "irq",
+        "ita",
+        "syr"
+      ],
+      "sea_links": [
+        "cyp",
+        "geo",
+        "grc",
+        "syr"
+      ],
+      "air_links": [],
+      "gdp_usd": 15161760796,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "srb",
+      "code": "SRB",
+      "index": 23,
+      "name": "Yugoslavia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.617,
+      "infrastructure": 0.87,
+      "response_capacity": 0.912,
+      "synthetic_pop": 11182088,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.55261,
+        0.27661
+      ],
+      "uv_bounds": [
+        0.53906,
+        0.25635,
+        0.56372,
+        0.30029
+      ],
+      "uv_radius": 0.03124,
+      "districts": [
+        [
+          0.55835,
+          0.27549,
+          1.0
+        ],
+        [
+          0.55319,
+          0.26479,
+          0.887
+        ],
+        [
+          0.54261,
+          0.27168,
+          0.775
+        ],
+        [
+          0.54584,
+          0.26223,
+          0.662
+        ],
+        [
+          0.55917,
+          0.28233,
+          0.55
+        ],
+        [
+          0.54978,
+          0.27749,
+          0.438
+        ],
+        [
+          0.55459,
+          0.27897,
+          0.325
+        ],
+        [
+          0.54756,
+          0.27017,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "bgr",
+        "grc",
+        "hun",
+        "ita",
+        "rou",
+        "wbk"
+      ],
+      "sea_links": [
+        "bgr",
+        "grc",
+        "ita",
+        "wbk"
+      ],
+      "air_links": [],
+      "gdp_usd": 50319396749,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "phl",
+      "code": "PHL",
+      "index": 24,
+      "name": "Philippines",
+      "continent": "Asia",
+      "is_island": true,
+      "climate": "tropical",
+      "density": 0.79,
+      "infrastructure": 0.69,
+      "response_capacity": 0.789,
+      "synthetic_pop": 10300000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.84753,
+        0.53687
+      ],
+      "uv_bounds": [
+        0.82471,
+        0.44336,
+        0.90527,
+        0.57227
+      ],
+      "uv_radius": 0.09425,
+      "districts": [
+        [
+          0.83535,
+          0.48154,
+          1.0
+        ],
+        [
+          0.85024,
+          0.52305,
+          0.871
+        ],
+        [
+          0.8454,
+          0.52168,
+          0.743
+        ],
+        [
+          0.83837,
+          0.46581,
+          0.614
+        ],
+        [
+          0.84054,
+          0.51098,
+          0.486
+        ],
+        [
+          0.84817,
+          0.53015,
+          0.357
+        ],
+        [
+          0.84859,
+          0.54006,
+          0.229
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "jpn",
+        "usa",
+        "vnm"
+      ],
+      "air_links": [],
+      "gdp_usd": 13390000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United States"
+    },
+    {
+      "id": "irn",
+      "code": "IRN",
+      "index": 25,
+      "name": "Persia",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.571,
+      "infrastructure": 0.581,
+      "response_capacity": 0.715,
+      "synthetic_pop": 9987069,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.64612,
+        0.35767
+      ],
+      "uv_bounds": [
+        0.62256,
+        0.30762,
+        0.67578,
+        0.41309
+      ],
+      "uv_radius": 0.07324,
+      "districts": [
+        [
+          0.65016,
+          0.36015,
+          1.0
+        ],
+        [
+          0.63316,
+          0.31865,
+          0.887
+        ],
+        [
+          0.63405,
+          0.36576,
+          0.775
+        ],
+        [
+          0.64588,
+          0.33292,
+          0.662
+        ],
+        [
+          0.65106,
+          0.33614,
+          0.55
+        ],
+        [
+          0.64863,
+          0.38739,
+          0.438
+        ],
+        [
+          0.65162,
+          0.3913,
+          0.325
+        ],
+        [
+          0.66838,
+          0.37062,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "afg",
+        "aze",
+        "ind",
+        "irq",
+        "rus",
+        "tur"
+      ],
+      "sea_links": [
+        "gul",
+        "isr"
+      ],
+      "air_links": [],
+      "gdp_usd": 12985535559,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "cod",
+      "code": "COD",
+      "index": 26,
+      "name": "Belgian Congo",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.569,
+      "infrastructure": 0.37,
+      "response_capacity": 0.572,
+      "synthetic_pop": 9491301,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.56384,
+        0.62183
+      ],
+      "uv_bounds": [
+        0.53394,
+        0.55518,
+        0.58643,
+        0.68994
+      ],
+      "uv_radius": 0.08967,
+      "districts": [
+        [
+          0.56232,
+          0.62273,
+          1.0
+        ],
+        [
+          0.56265,
+          0.65337,
+          0.887
+        ],
+        [
+          0.5631,
+          0.59904,
+          0.775
+        ],
+        [
+          0.55028,
+          0.57997,
+          0.662
+        ],
+        [
+          0.5763,
+          0.57203,
+          0.55
+        ],
+        [
+          0.5746,
+          0.59578,
+          0.438
+        ],
+        [
+          0.5694,
+          0.61949,
+          0.325
+        ],
+        [
+          0.53935,
+          0.62474,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "ago",
+        "rwa",
+        "sdn",
+        "tcd",
+        "uga",
+        "zmb"
+      ],
+      "sea_links": [
+        "ago",
+        "bel",
+        "ken",
+        "tcd"
+      ],
+      "air_links": [],
+      "gdp_usd": 11864125908,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Belgium"
+    },
+    {
+      "id": "eth",
+      "code": "ETH",
+      "index": 27,
+      "name": "Ethiopia",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.669,
+      "infrastructure": 0.36,
+      "response_capacity": 0.565,
+      "synthetic_pop": 9328137,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 1,
+      "uv_center": [
+        0.60876,
+        0.53149
+      ],
+      "uv_bounds": [
+        0.59155,
+        0.48779,
+        0.63306,
+        0.56934
+      ],
+      "uv_radius": 0.05673,
+      "districts": [
+        [
+          0.60816,
+          0.52745,
+          1.0
+        ],
+        [
+          0.61802,
+          0.54917,
+          0.887
+        ],
+        [
+          0.60771,
+          0.55513,
+          0.775
+        ],
+        [
+          0.6214,
+          0.54285,
+          0.662
+        ],
+        [
+          0.60651,
+          0.49861,
+          0.55
+        ],
+        [
+          0.60181,
+          0.54644,
+          0.438
+        ],
+        [
+          0.61226,
+          0.5146,
+          0.325
+        ],
+        [
+          0.61676,
+          0.53313,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bri",
+        "dji",
+        "eri",
+        "ken",
+        "sdn",
+        "som"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 11660171548,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "tha",
+      "code": "THA",
+      "index": 28,
+      "name": "Siam",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.689,
+      "infrastructure": 0.591,
+      "response_capacity": 0.722,
+      "synthetic_pop": 9134698,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.78162,
+        0.48364
+      ],
+      "uv_bounds": [
+        0.77026,
+        0.44678,
+        0.79297,
+        0.55371
+      ],
+      "uv_radius": 0.06778,
+      "districts": [
+        [
+          0.78244,
+          0.49984,
+          1.0
+        ],
+        [
+          0.78248,
+          0.46987,
+          0.871
+        ],
+        [
+          0.78026,
+          0.45313,
+          0.743
+        ],
+        [
+          0.7751,
+          0.49315,
+          0.614
+        ],
+        [
+          0.77493,
+          0.46431,
+          0.486
+        ],
+        [
+          0.77615,
+          0.4755,
+          0.357
+        ],
+        [
+          0.78905,
+          0.49023,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "ind",
+        "mys",
+        "vnm"
+      ],
+      "sea_links": [
+        "lka",
+        "vnm"
+      ],
+      "air_links": [],
+      "gdp_usd": 11875107649,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "arg",
+      "code": "ARG",
+      "index": 29,
+      "name": "Argentina",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.461,
+      "infrastructure": 0.61,
+      "response_capacity": 0.735,
+      "synthetic_pop": 8793971,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.32336,
+        0.83374
+      ],
+      "uv_bounds": [
+        0.29614,
+        0.75146,
+        0.35107,
+        0.98975
+      ],
+      "uv_radius": 0.15161,
+      "districts": [
+        [
+          0.3223,
+          0.86033,
+          1.0
+        ],
+        [
+          0.31915,
+          0.89432,
+          0.887
+        ],
+        [
+          0.32473,
+          0.77596,
+          0.775
+        ],
+        [
+          0.33305,
+          0.84605,
+          0.662
+        ],
+        [
+          0.33989,
+          0.79219,
+          0.55
+        ],
+        [
+          0.33721,
+          0.80352,
+          0.438
+        ],
+        [
+          0.33334,
+          0.79373,
+          0.325
+        ],
+        [
+          0.33073,
+          0.83504,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bol",
+        "bra",
+        "chl",
+        "pry",
+        "ury"
+      ],
+      "sea_links": [
+        "chl",
+        "ury",
+        "zaf"
+      ],
+      "air_links": [],
+      "gdp_usd": 63872890244,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "bel",
+      "code": "BEL",
+      "index": 30,
+      "name": "Belgium",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "maritime",
+      "density": 0.742,
+      "infrastructure": 0.906,
+      "response_capacity": 0.936,
+      "synthetic_pop": 8506280,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.51331,
+        0.22876
+      ],
+      "uv_bounds": [
+        0.50684,
+        0.22266,
+        0.51831,
+        0.23828
+      ],
+      "uv_radius": 0.01201,
+      "districts": [
+        [
+          0.51333,
+          0.23019,
+          1.0
+        ],
+        [
+          0.51112,
+          0.22612,
+          0.55
+        ]
+      ],
+      "land_links": [
+        "deu",
+        "fra",
+        "nld"
+      ],
+      "sea_links": [
+        "cod",
+        "deu",
+        "gbr",
+        "nld"
+      ],
+      "air_links": [],
+      "gdp_usd": 75730914769,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "can",
+      "code": "CAN",
+      "index": 31,
+      "name": "Canada",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.291,
+      "infrastructure": 0.87,
+      "response_capacity": 0.912,
+      "synthetic_pop": 8330038,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.24377,
+        0.21167
+      ],
+      "uv_bounds": [
+        0.1084,
+        0.0,
+        0.35327,
+        0.29346
+      ],
+      "uv_radius": 0.23697,
+      "districts": [
+        [
+          0.19326,
+          0.18471,
+          1.0
+        ],
+        [
+          0.26719,
+          0.07049,
+          0.887
+        ],
+        [
+          0.24038,
+          0.2429,
+          0.775
+        ],
+        [
+          0.23811,
+          0.2144,
+          0.662
+        ],
+        [
+          0.23279,
+          0.15541,
+          0.55
+        ],
+        [
+          0.18863,
+          0.13475,
+          0.438
+        ],
+        [
+          0.26065,
+          0.20886,
+          0.325
+        ],
+        [
+          0.20695,
+          0.23976,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "new",
+        "usa"
+      ],
+      "sea_links": [
+        "gbr",
+        "grl",
+        "mex",
+        "new",
+        "usa"
+      ],
+      "air_links": [],
+      "gdp_usd": 75125033165,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "hun",
+      "code": "HUN",
+      "index": 32,
+      "name": "Hungary",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.659,
+      "infrastructure": 0.801,
+      "response_capacity": 0.865,
+      "synthetic_pop": 8247364,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.55627,
+        0.25366
+      ],
+      "uv_bounds": [
+        0.54517,
+        0.24365,
+        0.56421,
+        0.26465
+      ],
+      "uv_radius": 0.01757,
+      "districts": [
+        [
+          0.55311,
+          0.25407,
+          1.0
+        ],
+        [
+          0.54678,
+          0.25304,
+          0.85
+        ],
+        [
+          0.5601,
+          0.2519,
+          0.7
+        ],
+        [
+          0.54995,
+          0.26266,
+          0.55
+        ],
+        [
+          0.55584,
+          0.26146,
+          0.4
+        ],
+        [
+          0.55627,
+          0.24748,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "cze",
+        "rou",
+        "srb"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 37113137883,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "aut",
+      "code": "AUT",
+      "index": 33,
+      "name": "Austria",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.661,
+      "infrastructure": 0.885,
+      "response_capacity": 0.922,
+      "synthetic_pop": 7283598,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.54114,
+        0.25073
+      ],
+      "uv_bounds": [
+        0.52637,
+        0.24121,
+        0.54834,
+        0.26025
+      ],
+      "uv_radius": 0.01802,
+      "districts": [
+        [
+          0.54098,
+          0.25035,
+          1.0
+        ],
+        [
+          0.5469,
+          0.24948,
+          0.887
+        ],
+        [
+          0.53612,
+          0.24836,
+          0.775
+        ],
+        [
+          0.54398,
+          0.257,
+          0.662
+        ],
+        [
+          0.53262,
+          0.25225,
+          0.55
+        ],
+        [
+          0.5398,
+          0.257,
+          0.438
+        ],
+        [
+          0.52746,
+          0.25188,
+          0.325
+        ],
+        [
+          0.54362,
+          0.2455,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "che",
+        "cze",
+        "deu",
+        "hun",
+        "ita",
+        "srb"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 40899277901,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "zaf",
+      "code": "ZAF",
+      "index": 34,
+      "name": "South Africa",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.562,
+      "infrastructure": 0.849,
+      "response_capacity": 0.898,
+      "synthetic_pop": 7103781,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.56213,
+        0.81079
+      ],
+      "uv_bounds": [
+        0.45972,
+        0.6499,
+        0.60547,
+        0.93164
+      ],
+      "uv_radius": 0.19667,
+      "districts": [
+        [
+          0.57249,
+          0.79835,
+          1.0
+        ],
+        [
+          0.56758,
+          0.82623,
+          0.887
+        ],
+        [
+          0.55405,
+          0.83503,
+          0.775
+        ],
+        [
+          0.56116,
+          0.798,
+          0.662
+        ],
+        [
+          0.55925,
+          0.79044,
+          0.55
+        ],
+        [
+          0.58587,
+          0.80104,
+          0.438
+        ],
+        [
+          0.57469,
+          0.83068,
+          0.325
+        ],
+        [
+          0.55402,
+          0.81906,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "ago",
+        "bwa",
+        "lso",
+        "moz",
+        "swz",
+        "zmb",
+        "zwe"
+      ],
+      "sea_links": [
+        "arg",
+        "bra",
+        "gbr",
+        "mdg"
+      ],
+      "air_links": [],
+      "gdp_usd": 20805416465,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "afg",
+      "code": "AFG",
+      "index": 35,
+      "name": "Afghanistan",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.615,
+      "infrastructure": 0.3,
+      "response_capacity": 0.524,
+      "synthetic_pop": 6767086,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.68225,
+        0.35083
+      ],
+      "uv_bounds": [
+        0.66772,
+        0.31738,
+        0.70776,
+        0.38281
+      ],
+      "uv_radius": 0.04756,
+      "districts": [
+        [
+          0.68109,
+          0.34947,
+          1.0
+        ],
+        [
+          0.69059,
+          0.34495,
+          0.887
+        ],
+        [
+          0.68855,
+          0.3356,
+          0.775
+        ],
+        [
+          0.67099,
+          0.35311,
+          0.662
+        ],
+        [
+          0.69239,
+          0.33387,
+          0.55
+        ],
+        [
+          0.68025,
+          0.37143,
+          0.438
+        ],
+        [
+          0.68508,
+          0.35931,
+          0.325
+        ],
+        [
+          0.67828,
+          0.35518,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "chn",
+        "ind",
+        "irn",
+        "rus"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 8800566215,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "nld",
+      "code": "NLD",
+      "index": 36,
+      "name": "Netherlands",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "maritime",
+      "density": 0.719,
+      "infrastructure": 0.89,
+      "response_capacity": 0.925,
+      "synthetic_pop": 6541524,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.5177,
+        0.21265
+      ],
+      "uv_bounds": [
+        0.32422,
+        0.20752,
+        0.52026,
+        0.4668
+      ],
+      "uv_radius": 0.20153,
+      "districts": [
+        [
+          0.51525,
+          0.21878,
+          1.0
+        ],
+        [
+          0.51586,
+          0.20892,
+          0.775
+        ],
+        [
+          0.51959,
+          0.21387,
+          0.55
+        ],
+        [
+          0.51423,
+          0.22306,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "bel",
+        "deu"
+      ],
+      "sea_links": [
+        "bel",
+        "deu",
+        "dnk",
+        "fra",
+        "gbr",
+        "idn",
+        "isl",
+        "sur"
+      ],
+      "air_links": [],
+      "gdp_usd": 61720875075,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "grc",
+      "code": "GRC",
+      "index": 37,
+      "name": "Greece",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.64,
+      "infrastructure": 0.805,
+      "response_capacity": 0.868,
+      "synthetic_pop": 6084659,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.56042,
+        0.30933
+      ],
+      "uv_bounds": [
+        0.55518,
+        0.2915,
+        0.5791,
+        0.34229
+      ],
+      "uv_radius": 0.03481,
+      "districts": [
+        [
+          0.56057,
+          0.31234,
+          1.0
+        ],
+        [
+          0.56019,
+          0.30283,
+          0.887
+        ],
+        [
+          0.55712,
+          0.30856,
+          0.775
+        ],
+        [
+          0.57305,
+          0.31157,
+          0.662
+        ],
+        [
+          0.5638,
+          0.3227,
+          0.55
+        ],
+        [
+          0.56936,
+          0.32155,
+          0.438
+        ],
+        [
+          0.56508,
+          0.30154,
+          0.325
+        ],
+        [
+          0.56629,
+          0.31178,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bgr",
+        "srb",
+        "tur",
+        "wbk"
+      ],
+      "sea_links": [
+        "bgr",
+        "srb",
+        "tur",
+        "wbk"
+      ],
+      "air_links": [],
+      "gdp_usd": 23274674815,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "prt",
+      "code": "PRT",
+      "index": 38,
+      "name": "Portugal",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "maritime",
+      "density": 0.67,
+      "infrastructure": 0.92,
+      "response_capacity": 0.946,
+      "synthetic_pop": 6023445,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.47717,
+        0.31274
+      ],
+      "uv_bounds": [
+        0.41309,
+        0.29053,
+        0.48315,
+        0.35889
+      ],
+      "uv_radius": 0.06069,
+      "districts": [
+        [
+          0.47693,
+          0.30868,
+          1.0
+        ],
+        [
+          0.47651,
+          0.29779,
+          0.887
+        ],
+        [
+          0.47921,
+          0.32575,
+          0.775
+        ],
+        [
+          0.48011,
+          0.31207,
+          0.662
+        ],
+        [
+          0.48075,
+          0.29499,
+          0.55
+        ],
+        [
+          0.47694,
+          0.31819,
+          0.438
+        ],
+        [
+          0.42411,
+          0.31458,
+          0.325
+        ],
+        [
+          0.42959,
+          0.3215,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "esp"
+      ],
+      "sea_links": [
+        "ago",
+        "bra",
+        "esp",
+        "fra",
+        "gnb",
+        "moz"
+      ],
+      "air_links": [],
+      "gdp_usd": 18251127005,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "col",
+      "code": "COL",
+      "index": 39,
+      "name": "Colombia",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.59,
+      "infrastructure": 0.62,
+      "response_capacity": 0.742,
+      "synthetic_pop": 6008838,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.29895,
+        0.5686
+      ],
+      "uv_bounds": [
+        0.28027,
+        0.50391,
+        0.31323,
+        0.62402
+      ],
+      "uv_radius": 0.07722,
+      "districts": [
+        [
+          0.29837,
+          0.56397,
+          1.0
+        ],
+        [
+          0.29809,
+          0.51202,
+          0.887
+        ],
+        [
+          0.31012,
+          0.55135,
+          0.775
+        ],
+        [
+          0.3051,
+          0.61123,
+          0.662
+        ],
+        [
+          0.29014,
+          0.57803,
+          0.55
+        ],
+        [
+          0.29444,
+          0.52646,
+          0.438
+        ],
+        [
+          0.30672,
+          0.56137,
+          0.325
+        ],
+        [
+          0.29234,
+          0.55521,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bra",
+        "ecu",
+        "pan",
+        "per",
+        "ven"
+      ],
+      "sea_links": [
+        "cbn",
+        "ecu",
+        "ven"
+      ],
+      "air_links": [],
+      "gdp_usd": 17417243540,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "swe",
+      "code": "SWE",
+      "index": 40,
+      "name": "Sweden",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.48,
+      "infrastructure": 0.87,
+      "response_capacity": 0.912,
+      "synthetic_pop": 5813417,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.54895,
+        0.12573
+      ],
+      "uv_bounds": [
+        0.53076,
+        0.09766,
+        0.56641,
+        0.1958
+      ],
+      "uv_radius": 0.06474,
+      "districts": [
+        [
+          0.54144,
+          0.14612,
+          1.0
+        ],
+        [
+          0.54098,
+          0.15767,
+          0.887
+        ],
+        [
+          0.54786,
+          0.1313,
+          0.775
+        ],
+        [
+          0.54709,
+          0.14539,
+          0.662
+        ],
+        [
+          0.54467,
+          0.16662,
+          0.55
+        ],
+        [
+          0.54685,
+          0.15387,
+          0.438
+        ],
+        [
+          0.54392,
+          0.18728,
+          0.325
+        ],
+        [
+          0.54871,
+          0.11855,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "fin",
+        "nor"
+      ],
+      "sea_links": [
+        "nor"
+      ],
+      "air_links": [],
+      "gdp_usd": 40696768528,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "dza",
+      "code": "DZA",
+      "index": 41,
+      "name": "Algeria",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.481,
+      "infrastructure": 0.36,
+      "response_capacity": 0.565,
+      "synthetic_pop": 5795088,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.51062,
+        0.36401
+      ],
+      "uv_bounds": [
+        0.47607,
+        0.32666,
+        0.53296,
+        0.45752
+      ],
+      "uv_radius": 0.08847,
+      "districts": [
+        [
+          0.50165,
+          0.39229,
+          1.0
+        ],
+        [
+          0.52532,
+          0.38309,
+          0.887
+        ],
+        [
+          0.51732,
+          0.39034,
+          0.775
+        ],
+        [
+          0.50339,
+          0.41209,
+          0.662
+        ],
+        [
+          0.50059,
+          0.42104,
+          0.55
+        ],
+        [
+          0.51751,
+          0.4378,
+          0.438
+        ],
+        [
+          0.51755,
+          0.37399,
+          0.325
+        ],
+        [
+          0.51493,
+          0.43042,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "lby",
+        "mar",
+        "mli",
+        "spa",
+        "tun"
+      ],
+      "sea_links": [
+        "fra",
+        "tun"
+      ],
+      "air_links": [],
+      "gdp_usd": 7243860606,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "npl",
+      "code": "NPL",
+      "index": 42,
+      "name": "Nepal",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.69,
+      "infrastructure": 0.637,
+      "response_capacity": 0.753,
+      "synthetic_pop": 5645617,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.72937,
+        0.38599
+      ],
+      "uv_bounds": [
+        0.72241,
+        0.37402,
+        0.74512,
+        0.40381
+      ],
+      "uv_radius": 0.02322,
+      "districts": [
+        [
+          0.73076,
+          0.38927,
+          1.0
+        ],
+        [
+          0.74427,
+          0.39636,
+          0.887
+        ],
+        [
+          0.73788,
+          0.39522,
+          0.775
+        ],
+        [
+          0.73496,
+          0.38943,
+          0.662
+        ],
+        [
+          0.72493,
+          0.38818,
+          0.55
+        ],
+        [
+          0.74015,
+          0.40162,
+          0.438
+        ],
+        [
+          0.72961,
+          0.37985,
+          0.325
+        ],
+        [
+          0.72433,
+          0.37779,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "ind",
+        "tib"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 7297839403,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "sdn",
+      "code": "SDN",
+      "index": 43,
+      "name": "Anglo-Egyptian Sudan",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.525,
+      "infrastructure": 0.378,
+      "response_capacity": 0.577,
+      "synthetic_pop": 5440362,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.58655,
+        0.49731
+      ],
+      "uv_bounds": [
+        0.56055,
+        0.43604,
+        0.60718,
+        0.56787
+      ],
+      "uv_radius": 0.0867,
+      "districts": [
+        [
+          0.58269,
+          0.48239,
+          1.0
+        ],
+        [
+          0.58708,
+          0.47069,
+          0.887
+        ],
+        [
+          0.56875,
+          0.45354,
+          0.775
+        ],
+        [
+          0.59754,
+          0.43887,
+          0.662
+        ],
+        [
+          0.5784,
+          0.51382,
+          0.55
+        ],
+        [
+          0.58083,
+          0.53708,
+          0.438
+        ],
+        [
+          0.58966,
+          0.56539,
+          0.325
+        ],
+        [
+          0.60312,
+          0.44814,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "cod",
+        "egy",
+        "eri",
+        "eth",
+        "ken",
+        "lby",
+        "tcd",
+        "uga"
+      ],
+      "sea_links": [
+        "eri",
+        "gbr"
+      ],
+      "air_links": [],
+      "gdp_usd": 6800451889,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "aus",
+      "code": "AUS",
+      "index": 44,
+      "name": "Australia",
+      "continent": "Oceania",
+      "is_island": true,
+      "climate": "arid",
+      "density": 0.31,
+      "infrastructure": 0.84,
+      "response_capacity": 0.891,
+      "synthetic_pop": 5400000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 1,
+      "uv_center": [
+        0.89539,
+        0.80933
+      ],
+      "uv_bounds": [
+        0.7688,
+        0.66553,
+        0.9668,
+        0.98779
+      ],
+      "uv_radius": 0.2345,
+      "districts": [
+        [
+          0.86966,
+          0.77291,
+          1.0
+        ],
+        [
+          0.87585,
+          0.78276,
+          0.887
+        ],
+        [
+          0.91828,
+          0.78924,
+          0.775
+        ],
+        [
+          0.84661,
+          0.78829,
+          0.662
+        ],
+        [
+          0.88266,
+          0.79185,
+          0.55
+        ],
+        [
+          0.90106,
+          0.85506,
+          0.438
+        ],
+        [
+          0.91397,
+          0.75748,
+          0.325
+        ],
+        [
+          0.87656,
+          0.8156,
+          0.213
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "gbr",
+        "idn",
+        "jpn",
+        "mdg",
+        "mys",
+        "nzl",
+        "pac",
+        "png"
+      ],
+      "air_links": [],
+      "gdp_usd": 59400000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "bgr",
+      "code": "BGR",
+      "index": 45,
+      "name": "Bulgaria",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.558,
+      "infrastructure": 0.874,
+      "response_capacity": 0.914,
+      "synthetic_pop": 5096778,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.57019,
+        0.28784
+      ],
+      "uv_bounds": [
+        0.56177,
+        0.2749,
+        0.57812,
+        0.29785
+      ],
+      "uv_radius": 0.01747,
+      "districts": [
+        [
+          0.56989,
+          0.28609,
+          1.0
+        ],
+        [
+          0.56358,
+          0.29133,
+          0.871
+        ],
+        [
+          0.56911,
+          0.27913,
+          0.743
+        ],
+        [
+          0.57032,
+          0.29385,
+          0.614
+        ],
+        [
+          0.56512,
+          0.28359,
+          0.486
+        ],
+        [
+          0.56321,
+          0.27682,
+          0.357
+        ],
+        [
+          0.57356,
+          0.28817,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "grc",
+        "rou",
+        "srb"
+      ],
+      "sea_links": [
+        "grc",
+        "rou",
+        "srb",
+        "wbk"
+      ],
+      "air_links": [],
+      "gdp_usd": 22883962300,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "per",
+      "code": "PER",
+      "index": 46,
+      "name": "Peru",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.5,
+      "infrastructure": 0.62,
+      "response_capacity": 0.742,
+      "synthetic_pop": 4949176,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.29773,
+        0.68335
+      ],
+      "uv_bounds": [
+        0.27393,
+        0.59473,
+        0.30933,
+        0.72412
+      ],
+      "uv_radius": 0.08317,
+      "districts": [
+        [
+          0.28946,
+          0.65979,
+          1.0
+        ],
+        [
+          0.27855,
+          0.64135,
+          0.887
+        ],
+        [
+          0.30289,
+          0.71273,
+          0.775
+        ],
+        [
+          0.30155,
+          0.68837,
+          0.662
+        ],
+        [
+          0.29145,
+          0.63626,
+          0.55
+        ],
+        [
+          0.29204,
+          0.69375,
+          0.438
+        ],
+        [
+          0.30301,
+          0.67878,
+          0.325
+        ],
+        [
+          0.29355,
+          0.60996,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bol",
+        "bra",
+        "chl",
+        "col",
+        "ecu"
+      ],
+      "sea_links": [
+        "bra",
+        "chl",
+        "ecu"
+      ],
+      "air_links": [],
+      "gdp_usd": 13361094897,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "che",
+      "code": "CHE",
+      "index": 47,
+      "name": "Switzerland",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.731,
+      "infrastructure": 0.84,
+      "response_capacity": 0.891,
+      "synthetic_pop": 4548525,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.52405,
+        0.25562
+      ],
+      "uv_bounds": [
+        0.51636,
+        0.24951,
+        0.52905,
+        0.26367
+      ],
+      "uv_radius": 0.01179,
+      "districts": [
+        [
+          0.5234,
+          0.25688,
+          1.0
+        ],
+        [
+          0.52379,
+          0.25223,
+          0.82
+        ],
+        [
+          0.51925,
+          0.2588,
+          0.64
+        ],
+        [
+          0.51983,
+          0.25403,
+          0.46
+        ],
+        [
+          0.52471,
+          0.26107,
+          0.28
+        ]
+      ],
+      "land_links": [
+        "aut",
+        "deu",
+        "fra",
+        "ita"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 43070766229,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "lka",
+      "code": "LKA",
+      "index": 48,
+      "name": "Ceylon",
+      "continent": "Asia",
+      "is_island": true,
+      "climate": "tropical",
+      "density": 0.78,
+      "infrastructure": 0.68,
+      "response_capacity": 0.782,
+      "synthetic_pop": 4500000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.72449,
+        0.54028
+      ],
+      "uv_bounds": [
+        0.72119,
+        0.52246,
+        0.72754,
+        0.55078
+      ],
+      "uv_radius": 0.01799,
+      "districts": [
+        [
+          0.72405,
+          0.53664,
+          1.0
+        ],
+        [
+          0.72199,
+          0.53208,
+          0.82
+        ],
+        [
+          0.72242,
+          0.52302,
+          0.64
+        ],
+        [
+          0.72265,
+          0.54904,
+          0.46
+        ],
+        [
+          0.72202,
+          0.54202,
+          0.28
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "gbr",
+        "ind",
+        "tha"
+      ],
+      "air_links": [],
+      "gdp_usd": 5850000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "mar",
+      "code": "MAR",
+      "index": 49,
+      "name": "Morocco",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.629,
+      "infrastructure": 0.38,
+      "response_capacity": 0.578,
+      "synthetic_pop": 4334186,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.4845,
+        0.35913
+      ],
+      "uv_bounds": [
+        0.46338,
+        0.33496,
+        0.49707,
+        0.39551
+      ],
+      "uv_radius": 0.04296,
+      "districts": [
+        [
+          0.472,
+          0.38955,
+          1.0
+        ],
+        [
+          0.48252,
+          0.37057,
+          0.82
+        ],
+        [
+          0.48977,
+          0.36411,
+          0.64
+        ],
+        [
+          0.47595,
+          0.36586,
+          0.46
+        ],
+        [
+          0.49326,
+          0.36045,
+          0.28
+        ]
+      ],
+      "land_links": [
+        "dza",
+        "spa"
+      ],
+      "sea_links": [
+        "fra",
+        "mli",
+        "spa"
+      ],
+      "air_links": [],
+      "gdp_usd": 5417732102,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "tza",
+      "code": "TZA",
+      "index": 50,
+      "name": "Tanganyika",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.591,
+      "infrastructure": 0.45,
+      "response_capacity": 0.626,
+      "synthetic_pop": 4088076,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.59558,
+        0.63257
+      ],
+      "uv_bounds": [
+        0.58228,
+        0.60205,
+        0.6123,
+        0.67822
+      ],
+      "uv_radius": 0.05076,
+      "districts": [
+        [
+          0.5951,
+          0.6393,
+          1.0
+        ],
+        [
+          0.60764,
+          0.64888,
+          0.85
+        ],
+        [
+          0.60157,
+          0.67049,
+          0.7
+        ],
+        [
+          0.59871,
+          0.6201,
+          0.55
+        ],
+        [
+          0.5896,
+          0.63608,
+          0.4
+        ],
+        [
+          0.60473,
+          0.64477,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "ken",
+        "moz",
+        "mwi",
+        "rwa",
+        "uga",
+        "zmb"
+      ],
+      "sea_links": [
+        "gbr",
+        "ken",
+        "mdg"
+      ],
+      "air_links": [],
+      "gdp_usd": 5110094901,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "chl",
+      "code": "CHL",
+      "index": 51,
+      "name": "Chile",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.518,
+      "infrastructure": 0.908,
+      "response_capacity": 0.938,
+      "synthetic_pop": 3896142,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.30872,
+        0.76245
+      ],
+      "uv_bounds": [
+        0.1958,
+        0.7168,
+        0.31567,
+        0.99609
+      ],
+      "uv_radius": 0.18843,
+      "districts": [
+        [
+          0.30138,
+          0.85025,
+          1.0
+        ],
+        [
+          0.29679,
+          0.89272,
+          0.887
+        ],
+        [
+          0.29283,
+          0.95197,
+          0.775
+        ],
+        [
+          0.30726,
+          0.98618,
+          0.662
+        ],
+        [
+          0.30232,
+          0.80905,
+          0.55
+        ],
+        [
+          0.30727,
+          0.77336,
+          0.438
+        ],
+        [
+          0.31135,
+          0.76294,
+          0.325
+        ],
+        [
+          0.3069,
+          0.75114,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "arg",
+        "bol",
+        "per"
+      ],
+      "sea_links": [
+        "arg",
+        "nzl",
+        "per",
+        "ury"
+      ],
+      "air_links": [],
+      "gdp_usd": 22643447374,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "cbn",
+      "code": "CBN",
+      "index": 52,
+      "name": "West Indies",
+      "continent": "North America",
+      "is_island": true,
+      "climate": "tropical",
+      "density": 0.757,
+      "infrastructure": 0.835,
+      "response_capacity": 0.888,
+      "synthetic_pop": 3818046,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.31555,
+        0.46265
+      ],
+      "uv_bounds": [
+        0.27368,
+        0.39941,
+        0.33203,
+        0.52148
+      ],
+      "uv_radius": 0.08389,
+      "districts": [
+        [
+          0.31554,
+          0.46235,
+          1.0
+        ],
+        [
+          0.32477,
+          0.46329,
+          0.82
+        ],
+        [
+          0.32985,
+          0.51846,
+          0.64
+        ],
+        [
+          0.28568,
+          0.46331,
+          0.46
+        ],
+        [
+          0.31987,
+          0.46585,
+          0.28
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "col",
+        "cub",
+        "dom",
+        "gbr",
+        "guy",
+        "hti",
+        "usa",
+        "ven"
+      ],
+      "air_links": [],
+      "gdp_usd": 13444539263,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "moz",
+      "code": "MOZ",
+      "index": 53,
+      "name": "Portuguese East Africa",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.551,
+      "infrastructure": 0.373,
+      "response_capacity": 0.574,
+      "synthetic_pop": 3696825,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.6051,
+        0.69214
+      ],
+      "uv_bounds": [
+        0.58423,
+        0.66797,
+        0.61353,
+        0.78809
+      ],
+      "uv_radius": 0.07666,
+      "districts": [
+        [
+          0.5963,
+          0.72778,
+          1.0
+        ],
+        [
+          0.59199,
+          0.70382,
+          0.85
+        ],
+        [
+          0.58917,
+          0.75241,
+          0.7
+        ],
+        [
+          0.60689,
+          0.71636,
+          0.55
+        ],
+        [
+          0.59215,
+          0.77394,
+          0.4
+        ],
+        [
+          0.60383,
+          0.68266,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "mwi",
+        "swz",
+        "tza",
+        "zaf",
+        "zmb",
+        "zwe"
+      ],
+      "sea_links": [
+        "mdg",
+        "prt"
+      ],
+      "air_links": [],
+      "gdp_usd": 4656667098,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Portugal"
+    },
+    {
+      "id": "mys",
+      "code": "MYS",
+      "index": 54,
+      "name": "British Malaya",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.69,
+      "infrastructure": 0.658,
+      "response_capacity": 0.767,
+      "synthetic_pop": 3689166,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.81531,
+        0.57642
+      ],
+      "uv_bounds": [
+        0.77686,
+        0.54053,
+        0.8313,
+        0.58838
+      ],
+      "uv_radius": 0.04494,
+      "districts": [
+        [
+          0.81821,
+          0.5659,
+          1.0
+        ],
+        [
+          0.8266,
+          0.55282,
+          0.871
+        ],
+        [
+          0.81008,
+          0.58288,
+          0.743
+        ],
+        [
+          0.82531,
+          0.54427,
+          0.614
+        ],
+        [
+          0.78134,
+          0.55838,
+          0.486
+        ],
+        [
+          0.78616,
+          0.56213,
+          0.357
+        ],
+        [
+          0.78763,
+          0.58267,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "idn",
+        "tha"
+      ],
+      "sea_links": [
+        "aus",
+        "chn",
+        "idn",
+        "ind",
+        "vnm"
+      ],
+      "air_links": [],
+      "gdp_usd": 4795915940,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "blr",
+      "code": "BLR",
+      "index": 55,
+      "name": "Byelorussia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.57,
+      "infrastructure": 0.85,
+      "response_capacity": 0.898,
+      "synthetic_pop": 3405257,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.58215,
+        0.20776
+      ],
+      "uv_bounds": [
+        0.5752,
+        0.18945,
+        0.59106,
+        0.22461
+      ],
+      "uv_radius": 0.02391,
+      "districts": [
+        [
+          0.57761,
+          0.20693,
+          1.0
+        ],
+        [
+          0.5819,
+          0.20719,
+          0.82
+        ],
+        [
+          0.58079,
+          0.19187,
+          0.64
+        ],
+        [
+          0.58395,
+          0.22222,
+          0.46
+        ],
+        [
+          0.58547,
+          0.19948,
+          0.28
+        ]
+      ],
+      "land_links": [
+        "lva",
+        "pol",
+        "rus",
+        "ukr"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 15293019773,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "mdg",
+      "code": "MDG",
+      "index": 56,
+      "name": "Madagascar",
+      "continent": "Africa",
+      "is_island": true,
+      "climate": "tropical",
+      "density": 0.57,
+      "infrastructure": 0.37,
+      "response_capacity": 0.572,
+      "synthetic_pop": 3400000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.62976,
+        0.72339
+      ],
+      "uv_bounds": [
+        0.61987,
+        0.62598,
+        0.6543,
+        0.77783
+      ],
+      "uv_radius": 0.09654,
+      "districts": [
+        [
+          0.62976,
+          0.72898,
+          1.0
+        ],
+        [
+          0.62663,
+          0.7434,
+          0.887
+        ],
+        [
+          0.62866,
+          0.76974,
+          0.775
+        ],
+        [
+          0.63725,
+          0.69761,
+          0.662
+        ],
+        [
+          0.63486,
+          0.72143,
+          0.55
+        ],
+        [
+          0.62275,
+          0.72095,
+          0.438
+        ],
+        [
+          0.6392,
+          0.70478,
+          0.325
+        ],
+        [
+          0.62534,
+          0.77265,
+          0.213
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "aus",
+        "fra",
+        "ind",
+        "moz",
+        "tza",
+        "zaf"
+      ],
+      "air_links": [],
+      "gdp_usd": 4250000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "irq",
+      "code": "IRQ",
+      "index": 57,
+      "name": "Mesopotamia",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.659,
+      "infrastructure": 0.589,
+      "response_capacity": 0.72,
+      "synthetic_pop": 3310891,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.61902,
+        0.35522
+      ],
+      "uv_bounds": [
+        0.59692,
+        0.3252,
+        0.63501,
+        0.38916
+      ],
+      "uv_radius": 0.04615,
+      "districts": [
+        [
+          0.61802,
+          0.35466,
+          1.0
+        ],
+        [
+          0.62352,
+          0.35941,
+          0.887
+        ],
+        [
+          0.60912,
+          0.36162,
+          0.775
+        ],
+        [
+          0.61175,
+          0.35146,
+          0.662
+        ],
+        [
+          0.62943,
+          0.37507,
+          0.55
+        ],
+        [
+          0.62481,
+          0.35213,
+          0.438
+        ],
+        [
+          0.61336,
+          0.361,
+          0.325
+        ],
+        [
+          0.61827,
+          0.37069,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "irn",
+        "isr",
+        "nej",
+        "sau",
+        "syr",
+        "tur"
+      ],
+      "sea_links": [
+        "egy",
+        "gbr",
+        "isr",
+        "syr"
+      ],
+      "air_links": [],
+      "gdp_usd": 4304158519,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "fin",
+      "code": "FIN",
+      "index": 58,
+      "name": "Finland",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.399,
+      "infrastructure": 0.88,
+      "response_capacity": 0.918,
+      "synthetic_pop": 3225819,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.57336,
+        0.11108
+      ],
+      "uv_bounds": [
+        0.5542,
+        0.08984,
+        0.59131,
+        0.16357
+      ],
+      "uv_radius": 0.05118,
+      "districts": [
+        [
+          0.57622,
+          0.12638,
+          1.0
+        ],
+        [
+          0.55979,
+          0.15129,
+          0.871
+        ],
+        [
+          0.56928,
+          0.1115,
+          0.743
+        ],
+        [
+          0.57443,
+          0.13387,
+          0.614
+        ],
+        [
+          0.57613,
+          0.15456,
+          0.486
+        ],
+        [
+          0.57871,
+          0.10813,
+          0.357
+        ],
+        [
+          0.56271,
+          0.1465,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "nor",
+        "rus",
+        "swe"
+      ],
+      "sea_links": [
+        "est",
+        "lva"
+      ],
+      "air_links": [],
+      "gdp_usd": 13646983510,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "rwa",
+      "code": "RWA",
+      "index": 59,
+      "name": "Ruanda-Urundi",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.801,
+      "infrastructure": 0.389,
+      "response_capacity": 0.585,
+      "synthetic_pop": 3076282,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.58264,
+        0.61108
+      ],
+      "uv_bounds": [
+        0.57983,
+        0.60156,
+        0.58594,
+        0.62695
+      ],
+      "uv_radius": 0.01619,
+      "districts": [
+        [
+          0.58326,
+          0.60729,
+          1.0
+        ],
+        [
+          0.5831,
+          0.61782,
+          0.775
+        ],
+        [
+          0.58292,
+          0.62465,
+          0.55
+        ],
+        [
+          0.58129,
+          0.61394,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "cod",
+        "tza",
+        "uga"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 3845352570,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Belgium"
+    },
+    {
+      "id": "uga",
+      "code": "UGA",
+      "index": 60,
+      "name": "Uganda",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.716,
+      "infrastructure": 0.419,
+      "response_capacity": 0.605,
+      "synthetic_pop": 3061970,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.59241,
+        0.57983
+      ],
+      "uv_bounds": [
+        0.58203,
+        0.56445,
+        0.59741,
+        0.60449
+      ],
+      "uv_radius": 0.02659,
+      "districts": [
+        [
+          0.59078,
+          0.58398,
+          1.0
+        ],
+        [
+          0.59449,
+          0.56785,
+          0.85
+        ],
+        [
+          0.58747,
+          0.573,
+          0.7
+        ],
+        [
+          0.59399,
+          0.57794,
+          0.55
+        ],
+        [
+          0.58296,
+          0.59909,
+          0.4
+        ],
+        [
+          0.58798,
+          0.58943,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "cod",
+        "ken",
+        "rwa",
+        "sdn",
+        "tza"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 3827462091,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "dnk",
+      "code": "DNK",
+      "index": 61,
+      "name": "Denmark",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "maritime",
+      "density": 0.64,
+      "infrastructure": 0.91,
+      "response_capacity": 0.939,
+      "synthetic_pop": 3061861,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.52576,
+        0.1897
+      ],
+      "uv_bounds": [
+        0.47925,
+        0.14453,
+        0.54224,
+        0.20068
+      ],
+      "uv_radius": 0.05232,
+      "districts": [
+        [
+          0.52573,
+          0.18875,
+          1.0
+        ],
+        [
+          0.52508,
+          0.19286,
+          0.775
+        ],
+        [
+          0.5284,
+          0.19673,
+          0.55
+        ],
+        [
+          0.53329,
+          0.1905,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "deu"
+      ],
+      "sea_links": [
+        "deu",
+        "gbr",
+        "grl",
+        "nld",
+        "nor"
+      ],
+      "air_links": [],
+      "gdp_usd": 29069801056,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ago",
+      "code": "AGO",
+      "index": 62,
+      "name": "Portuguese Angola",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.51,
+      "infrastructure": 0.399,
+      "response_capacity": 0.592,
+      "synthetic_pop": 3027528,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.55115,
+        0.67993
+      ],
+      "uv_bounds": [
+        0.53247,
+        0.62598,
+        0.56689,
+        0.72363
+      ],
+      "uv_radius": 0.06419,
+      "districts": [
+        [
+          0.55239,
+          0.67928,
+          1.0
+        ],
+        [
+          0.54523,
+          0.70267,
+          0.871
+        ],
+        [
+          0.54057,
+          0.7022,
+          0.743
+        ],
+        [
+          0.54968,
+          0.66084,
+          0.614
+        ],
+        [
+          0.55974,
+          0.67707,
+          0.486
+        ],
+        [
+          0.55034,
+          0.71433,
+          0.357
+        ],
+        [
+          0.54275,
+          0.69018,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "cod",
+        "tcd",
+        "zaf",
+        "zmb"
+      ],
+      "sea_links": [
+        "cod",
+        "prt"
+      ],
+      "air_links": [],
+      "gdp_usd": 3784409761,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Portugal"
+    },
+    {
+      "id": "cub",
+      "code": "CUB",
+      "index": 63,
+      "name": "Cuba",
+      "continent": "North America",
+      "is_island": true,
+      "climate": "temperate",
+      "density": 0.66,
+      "infrastructure": 0.76,
+      "response_capacity": 0.837,
+      "synthetic_pop": 2900000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.28772,
+        0.44507
+      ],
+      "uv_bounds": [
+        0.26416,
+        0.42627,
+        0.29419,
+        0.45068
+      ],
+      "uv_radius": 0.02399,
+      "districts": [
+        [
+          0.28345,
+          0.43866,
+          1.0
+        ],
+        [
+          0.26762,
+          0.42962,
+          0.85
+        ],
+        [
+          0.27522,
+          0.4274,
+          0.7
+        ],
+        [
+          0.28758,
+          0.44481,
+          0.55
+        ],
+        [
+          0.27785,
+          0.43319,
+          0.4
+        ],
+        [
+          0.26966,
+          0.43613,
+          0.25
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "cbn",
+        "dom",
+        "hti",
+        "mex",
+        "usa"
+      ],
+      "air_links": [],
+      "gdp_usd": 11600000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "sau",
+      "code": "SAU",
+      "index": 64,
+      "name": "Hejaz",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.544,
+      "infrastructure": 0.578,
+      "response_capacity": 0.714,
+      "synthetic_pop": 2821588,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.62292,
+        0.48267
+      ],
+      "uv_bounds": [
+        0.59595,
+        0.38086,
+        0.6272,
+        0.50244
+      ],
+      "uv_radius": 0.07783,
+      "districts": [
+        [
+          0.62334,
+          0.46946,
+          1.0
+        ],
+        [
+          0.59951,
+          0.38517,
+          0.55
+        ]
+      ],
+      "land_links": [
+        "irq",
+        "nej",
+        "yem"
+      ],
+      "sea_links": [
+        "bri",
+        "dji",
+        "eri",
+        "omn",
+        "yem"
+      ],
+      "air_links": [],
+      "gdp_usd": 3668063907,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "tcd",
+      "code": "TCD",
+      "index": 65,
+      "name": "French Equatorial Africa",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.44,
+      "infrastructure": 0.349,
+      "response_capacity": 0.557,
+      "synthetic_pop": 2773517,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.55261,
+        0.52808
+      ],
+      "uv_bounds": [
+        0.51782,
+        0.42578,
+        0.57593,
+        0.62939
+      ],
+      "uv_radius": 0.13128,
+      "districts": [
+        [
+          0.55149,
+          0.48275,
+          1.0
+        ],
+        [
+          0.54606,
+          0.43553,
+          0.887
+        ],
+        [
+          0.54948,
+          0.46862,
+          0.775
+        ],
+        [
+          0.55727,
+          0.54608,
+          0.662
+        ],
+        [
+          0.55064,
+          0.53765,
+          0.55
+        ],
+        [
+          0.54985,
+          0.45214,
+          0.438
+        ],
+        [
+          0.55693,
+          0.5321,
+          0.325
+        ],
+        [
+          0.54278,
+          0.47836,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "ago",
+        "cmr",
+        "cod",
+        "gnq",
+        "lby",
+        "mli",
+        "nga",
+        "sdn"
+      ],
+      "sea_links": [
+        "cod",
+        "fra",
+        "gnq"
+      ],
+      "air_links": [],
+      "gdp_usd": 3466896172,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "geo",
+      "code": "GEO",
+      "index": 66,
+      "name": "Georgia",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.589,
+      "infrastructure": 0.669,
+      "response_capacity": 0.775,
+      "synthetic_pop": 2711086,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.62073,
+        0.29126
+      ],
+      "uv_bounds": [
+        0.61133,
+        0.27979,
+        0.63013,
+        0.29834
+      ],
+      "uv_radius": 0.01637,
+      "districts": [
+        [
+          0.62121,
+          0.28924,
+          1.0
+        ],
+        [
+          0.62132,
+          0.29663,
+          0.85
+        ],
+        [
+          0.61566,
+          0.28764,
+          0.7
+        ],
+        [
+          0.61835,
+          0.29336,
+          0.55
+        ],
+        [
+          0.62523,
+          0.28957,
+          0.4
+        ],
+        [
+          0.63006,
+          0.29665,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "arm",
+        "aze",
+        "rus",
+        "tur"
+      ],
+      "sea_links": [
+        "rus",
+        "tur"
+      ],
+      "air_links": [],
+      "gdp_usd": 3624652161,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "nor",
+      "code": "NOR",
+      "index": 67,
+      "name": "Norway",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.383,
+      "infrastructure": 0.841,
+      "response_capacity": 0.892,
+      "synthetic_pop": 2681028,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.52673,
+        0.15063
+      ],
+      "uv_bounds": [
+        0.47461,
+        0.01416,
+        0.59351,
+        0.17627
+      ],
+      "uv_radius": 0.12464,
+      "districts": [
+        [
+          0.53425,
+          0.12917,
+          1.0
+        ],
+        [
+          0.54234,
+          0.0259,
+          0.871
+        ],
+        [
+          0.53775,
+          0.02591,
+          0.743
+        ],
+        [
+          0.54934,
+          0.0199,
+          0.614
+        ],
+        [
+          0.56611,
+          0.0898,
+          0.486
+        ],
+        [
+          0.52803,
+          0.15129,
+          0.357
+        ],
+        [
+          0.56196,
+          0.03108,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "fin",
+        "swe"
+      ],
+      "sea_links": [
+        "dnk",
+        "grl",
+        "isl",
+        "swe"
+      ],
+      "air_links": [],
+      "gdp_usd": 18225743262,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ken",
+      "code": "KEN",
+      "index": 68,
+      "name": "Kenya Colony",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.639,
+      "infrastructure": 0.344,
+      "response_capacity": 0.553,
+      "synthetic_pop": 2645658,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.60437,
+        0.59058
+      ],
+      "uv_bounds": [
+        0.59448,
+        0.56055,
+        0.61597,
+        0.62842
+      ],
+      "uv_radius": 0.04414,
+      "districts": [
+        [
+          0.60426,
+          0.59033,
+          1.0
+        ],
+        [
+          0.61007,
+          0.60399,
+          0.887
+        ],
+        [
+          0.60872,
+          0.57548,
+          0.775
+        ],
+        [
+          0.60779,
+          0.62031,
+          0.662
+        ],
+        [
+          0.59734,
+          0.57384,
+          0.55
+        ],
+        [
+          0.61202,
+          0.58825,
+          0.438
+        ],
+        [
+          0.6043,
+          0.5787,
+          0.325
+        ],
+        [
+          0.59453,
+          0.59146,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "eth",
+        "sdn",
+        "som",
+        "tza",
+        "uga"
+      ],
+      "sea_links": [
+        "cod",
+        "som",
+        "tza"
+      ],
+      "air_links": [],
+      "gdp_usd": 3307072607,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "syr",
+      "code": "SYR",
+      "index": 69,
+      "name": "Syria",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.667,
+      "infrastructure": 0.627,
+      "response_capacity": 0.746,
+      "synthetic_pop": 2620574,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.60657,
+        0.34253
+      ],
+      "uv_bounds": [
+        0.59741,
+        0.32471,
+        0.62427,
+        0.36182
+      ],
+      "uv_radius": 0.0284,
+      "districts": [
+        [
+          0.60709,
+          0.34296,
+          1.0
+        ],
+        [
+          0.59984,
+          0.34216,
+          0.887
+        ],
+        [
+          0.60595,
+          0.33352,
+          0.775
+        ],
+        [
+          0.60919,
+          0.34892,
+          0.662
+        ],
+        [
+          0.61341,
+          0.34358,
+          0.55
+        ],
+        [
+          0.60115,
+          0.33486,
+          0.438
+        ],
+        [
+          0.59978,
+          0.34987,
+          0.325
+        ],
+        [
+          0.61397,
+          0.33593,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "irq",
+        "isr",
+        "tur"
+      ],
+      "sea_links": [
+        "cyp",
+        "fra",
+        "irq",
+        "isr",
+        "tur"
+      ],
+      "air_links": [],
+      "gdp_usd": 3406746795,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "cmr",
+      "code": "CMR",
+      "index": 70,
+      "name": "Cameroun",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.612,
+      "infrastructure": 0.418,
+      "response_capacity": 0.605,
+      "synthetic_pop": 2581837,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.53259,
+        0.56079
+      ],
+      "uv_bounds": [
+        0.52368,
+        0.49951,
+        0.54468,
+        0.58203
+      ],
+      "uv_radius": 0.05279,
+      "districts": [
+        [
+          0.53782,
+          0.54044,
+          1.0
+        ],
+        [
+          0.541,
+          0.52013,
+          0.871
+        ],
+        [
+          0.52599,
+          0.54865,
+          0.743
+        ],
+        [
+          0.54014,
+          0.51256,
+          0.614
+        ],
+        [
+          0.5267,
+          0.56106,
+          0.486
+        ],
+        [
+          0.53552,
+          0.57263,
+          0.357
+        ],
+        [
+          0.53115,
+          0.5738,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "gnq",
+        "nga",
+        "tcd"
+      ],
+      "sea_links": [
+        "fra",
+        "gnq"
+      ],
+      "air_links": [],
+      "gdp_usd": 3227296203,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "aze",
+      "code": "AZE",
+      "index": 71,
+      "name": "Azerbaijan",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.651,
+      "infrastructure": 0.707,
+      "response_capacity": 0.801,
+      "synthetic_pop": 2466495,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.63293,
+        0.30591
+      ],
+      "uv_bounds": [
+        0.62085,
+        0.29199,
+        0.64014,
+        0.31836
+      ],
+      "uv_radius": 0.02026,
+      "districts": [
+        [
+          0.63259,
+          0.30475,
+          1.0
+        ],
+        [
+          0.62623,
+          0.29636,
+          0.871
+        ],
+        [
+          0.62754,
+          0.31343,
+          0.743
+        ],
+        [
+          0.63656,
+          0.30327,
+          0.614
+        ],
+        [
+          0.63496,
+          0.31383,
+          0.486
+        ],
+        [
+          0.62843,
+          0.30423,
+          0.357
+        ],
+        [
+          0.62548,
+          0.30948,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "arm",
+        "geo",
+        "irn",
+        "rus",
+        "tur"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 3240590375,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ven",
+      "code": "VEN",
+      "index": 72,
+      "name": "Venezuela",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.54,
+      "infrastructure": 0.521,
+      "response_capacity": 0.675,
+      "synthetic_pop": 2412245,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.32019,
+        0.54224
+      ],
+      "uv_bounds": [
+        0.29614,
+        0.50244,
+        0.33374,
+        0.58984
+      ],
+      "uv_radius": 0.05899,
+      "districts": [
+        [
+          0.3183,
+          0.54737,
+          1.0
+        ],
+        [
+          0.3118,
+          0.5397,
+          0.887
+        ],
+        [
+          0.32502,
+          0.52225,
+          0.775
+        ],
+        [
+          0.31561,
+          0.56957,
+          0.662
+        ],
+        [
+          0.32209,
+          0.53946,
+          0.55
+        ],
+        [
+          0.30723,
+          0.51539,
+          0.438
+        ],
+        [
+          0.32394,
+          0.55225,
+          0.325
+        ],
+        [
+          0.32789,
+          0.55031,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bra",
+        "col",
+        "guy"
+      ],
+      "sea_links": [
+        "cbn",
+        "col",
+        "fre",
+        "guy",
+        "sur"
+      ],
+      "air_links": [],
+      "gdp_usd": 6276831599,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "gha",
+      "code": "GHA",
+      "index": 73,
+      "name": "Gold Coast",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.651,
+      "infrastructure": 0.38,
+      "response_capacity": 0.578,
+      "synthetic_pop": 2272075,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.49548,
+        0.54858
+      ],
+      "uv_bounds": [
+        0.49097,
+        0.51318,
+        0.50317,
+        0.55957
+      ],
+      "uv_radius": 0.02974,
+      "districts": [
+        [
+          0.49703,
+          0.53614,
+          1.0
+        ],
+        [
+          0.49314,
+          0.54481,
+          0.887
+        ],
+        [
+          0.49918,
+          0.52161,
+          0.775
+        ],
+        [
+          0.49275,
+          0.51759,
+          0.662
+        ],
+        [
+          0.49306,
+          0.55351,
+          0.55
+        ],
+        [
+          0.49695,
+          0.52716,
+          0.438
+        ],
+        [
+          0.49919,
+          0.54264,
+          0.325
+        ],
+        [
+          0.49868,
+          0.51424,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "mli",
+        "tgo"
+      ],
+      "sea_links": [
+        "gbr",
+        "mli",
+        "tgo"
+      ],
+      "air_links": [],
+      "gdp_usd": 2840093569,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "ltu",
+      "code": "LTU",
+      "index": 74,
+      "name": "Lithuania",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.481,
+      "infrastructure": 0.811,
+      "response_capacity": 0.871,
+      "synthetic_pop": 2134236,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.56702,
+        0.19702
+      ],
+      "uv_bounds": [
+        0.55786,
+        0.1875,
+        0.57446,
+        0.20605
+      ],
+      "uv_radius": 0.01543,
+      "districts": [
+        [
+          0.56712,
+          0.19676,
+          1.0
+        ],
+        [
+          0.5719,
+          0.1951,
+          0.85
+        ],
+        [
+          0.56006,
+          0.19341,
+          0.7
+        ],
+        [
+          0.56427,
+          0.19092,
+          0.55
+        ],
+        [
+          0.56566,
+          0.20451,
+          0.4
+        ],
+        [
+          0.56872,
+          0.19046,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "deu",
+        "lva",
+        "pol"
+      ],
+      "sea_links": [
+        "est",
+        "lva",
+        "pol"
+      ],
+      "air_links": [],
+      "gdp_usd": 9598186747,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "tun",
+      "code": "TUN",
+      "index": 75,
+      "name": "Tunisia",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.629,
+      "infrastructure": 0.44,
+      "response_capacity": 0.619,
+      "synthetic_pop": 2092173,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.52576,
+        0.35376
+      ],
+      "uv_bounds": [
+        0.52075,
+        0.32471,
+        0.53198,
+        0.37646
+      ],
+      "uv_radius": 0.03283,
+      "districts": [
+        [
+          0.52466,
+          0.3505,
+          1.0
+        ],
+        [
+          0.52568,
+          0.33252,
+          0.887
+        ],
+        [
+          0.5287,
+          0.35631,
+          0.775
+        ],
+        [
+          0.5267,
+          0.36634,
+          0.662
+        ],
+        [
+          0.52714,
+          0.37436,
+          0.55
+        ],
+        [
+          0.52914,
+          0.32927,
+          0.438
+        ],
+        [
+          0.52435,
+          0.35917,
+          0.325
+        ],
+        [
+          0.52422,
+          0.33954,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "dza",
+        "lby"
+      ],
+      "sea_links": [
+        "dza",
+        "fra",
+        "ita",
+        "lby"
+      ],
+      "air_links": [],
+      "gdp_usd": 2615216300,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "hti",
+      "code": "HTI",
+      "index": 76,
+      "name": "Haiti",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.8,
+      "infrastructure": 0.341,
+      "response_capacity": 0.552,
+      "synthetic_pop": 2075739,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.29919,
+        0.4563
+      ],
+      "uv_bounds": [
+        0.29297,
+        0.44873,
+        0.30103,
+        0.46484
+      ],
+      "uv_radius": 0.01117,
+      "districts": [
+        [
+          0.29931,
+          0.45717,
+          1.0
+        ],
+        [
+          0.29431,
+          0.46141,
+          0.7
+        ],
+        [
+          0.29759,
+          0.45051,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "dom"
+      ],
+      "sea_links": [
+        "cbn",
+        "cub",
+        "dom"
+      ],
+      "air_links": [],
+      "gdp_usd": 6227218412,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "bol",
+      "code": "BOL",
+      "index": 77,
+      "name": "Bolivia",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.441,
+      "infrastructure": 0.59,
+      "response_capacity": 0.721,
+      "synthetic_pop": 2013191,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.32117,
+        0.71802
+      ],
+      "uv_bounds": [
+        0.30664,
+        0.66406,
+        0.34009,
+        0.7583
+      ],
+      "uv_radius": 0.062,
+      "districts": [
+        [
+          0.32204,
+          0.71081,
+          1.0
+        ],
+        [
+          0.31037,
+          0.67669,
+          0.887
+        ],
+        [
+          0.32407,
+          0.68528,
+          0.775
+        ],
+        [
+          0.30991,
+          0.69616,
+          0.662
+        ],
+        [
+          0.31532,
+          0.72033,
+          0.55
+        ],
+        [
+          0.31601,
+          0.69024,
+          0.438
+        ],
+        [
+          0.30924,
+          0.71917,
+          0.325
+        ],
+        [
+          0.33191,
+          0.70329,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "arg",
+        "bra",
+        "chl",
+        "per",
+        "pry"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 6047135265,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ecu",
+      "code": "ECU",
+      "index": 78,
+      "name": "Ecuador",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.609,
+      "infrastructure": 0.521,
+      "response_capacity": 0.675,
+      "synthetic_pop": 1904644,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.28284,
+        0.60181
+      ],
+      "uv_bounds": [
+        0.24536,
+        0.58398,
+        0.29126,
+        0.62988
+      ],
+      "uv_radius": 0.04025,
+      "districts": [
+        [
+          0.28255,
+          0.6063,
+          1.0
+        ],
+        [
+          0.27925,
+          0.59853,
+          0.887
+        ],
+        [
+          0.27864,
+          0.58652,
+          0.775
+        ],
+        [
+          0.28705,
+          0.59507,
+          0.662
+        ],
+        [
+          0.24852,
+          0.59794,
+          0.55
+        ],
+        [
+          0.27936,
+          0.61415,
+          0.438
+        ],
+        [
+          0.28332,
+          0.58881,
+          0.325
+        ],
+        [
+          0.28612,
+          0.60898,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "col",
+        "per"
+      ],
+      "sea_links": [
+        "col",
+        "per"
+      ],
+      "air_links": [],
+      "gdp_usd": 5709348005,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "yem",
+      "code": "YEM",
+      "index": 79,
+      "name": "Yemen",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.61,
+      "infrastructure": 0.411,
+      "response_capacity": 0.599,
+      "synthetic_pop": 1732315,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.63513,
+        0.47827
+      ],
+      "uv_bounds": [
+        0.61841,
+        0.45654,
+        0.65161,
+        0.50537
+      ],
+      "uv_radius": 0.03661,
+      "districts": [
+        [
+          0.63192,
+          0.47943,
+          1.0
+        ],
+        [
+          0.63894,
+          0.48367,
+          0.82
+        ],
+        [
+          0.63815,
+          0.46582,
+          0.64
+        ],
+        [
+          0.62478,
+          0.49324,
+          0.46
+        ],
+        [
+          0.64232,
+          0.47363,
+          0.28
+        ]
+      ],
+      "land_links": [
+        "nej",
+        "omn",
+        "sau"
+      ],
+      "sea_links": [
+        "bri",
+        "dji",
+        "eri",
+        "omn",
+        "sau"
+      ],
+      "air_links": [],
+      "gdp_usd": 2252009431,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "lva",
+      "code": "LVA",
+      "index": 80,
+      "name": "Latvia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.49,
+      "infrastructure": 0.84,
+      "response_capacity": 0.891,
+      "synthetic_pop": 1561642,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.57043,
+        0.18286
+      ],
+      "uv_bounds": [
+        0.55835,
+        0.17627,
+        0.57837,
+        0.19336
+      ],
+      "uv_radius": 0.01632,
+      "districts": [
+        [
+          0.56775,
+          0.18446,
+          1.0
+        ],
+        [
+          0.55861,
+          0.18695,
+          0.887
+        ],
+        [
+          0.57438,
+          0.18919,
+          0.775
+        ],
+        [
+          0.56945,
+          0.17735,
+          0.662
+        ],
+        [
+          0.56245,
+          0.18114,
+          0.55
+        ],
+        [
+          0.5746,
+          0.17987,
+          0.438
+        ],
+        [
+          0.5641,
+          0.1876,
+          0.325
+        ],
+        [
+          0.57823,
+          0.1879,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "blr",
+        "est",
+        "ltu",
+        "pol",
+        "rus"
+      ],
+      "sea_links": [
+        "est",
+        "fin",
+        "ltu",
+        "pol",
+        "rus"
+      ],
+      "air_links": [],
+      "gdp_usd": 7019189018,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "sle",
+      "code": "SLE",
+      "index": 81,
+      "name": "Sierra Leone",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.649,
+      "infrastructure": 0.429,
+      "response_capacity": 0.612,
+      "synthetic_pop": 1455425,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.46716,
+        0.53345
+      ],
+      "uv_bounds": [
+        0.46289,
+        0.52197,
+        0.47119,
+        0.54395
+      ],
+      "uv_radius": 0.01457,
+      "districts": [
+        [
+          0.46705,
+          0.53275,
+          1.0
+        ],
+        [
+          0.46654,
+          0.52603,
+          0.775
+        ],
+        [
+          0.46495,
+          0.53736,
+          0.55
+        ],
+        [
+          0.47006,
+          0.52927,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "lbr",
+        "mli"
+      ],
+      "sea_links": [
+        "gbr",
+        "lbr",
+        "mli"
+      ],
+      "air_links": [],
+      "gdp_usd": 1819281203,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "nej",
+      "code": "NEJ",
+      "index": 82,
+      "name": "Nejd",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.461,
+      "infrastructure": 0.791,
+      "response_capacity": 0.858,
+      "synthetic_pop": 1370065,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.62659,
+        0.41528
+      ],
+      "uv_bounds": [
+        0.60132,
+        0.3623,
+        0.65552,
+        0.48242
+      ],
+      "uv_radius": 0.0817,
+      "districts": [
+        [
+          0.62409,
+          0.41926,
+          1.0
+        ],
+        [
+          0.61765,
+          0.44202,
+          0.871
+        ],
+        [
+          0.63904,
+          0.42972,
+          0.743
+        ],
+        [
+          0.61791,
+          0.39724,
+          0.614
+        ],
+        [
+          0.61808,
+          0.42938,
+          0.486
+        ],
+        [
+          0.62243,
+          0.45423,
+          0.357
+        ],
+        [
+          0.62788,
+          0.4785,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "gul",
+        "irq",
+        "omn",
+        "sau",
+        "yem"
+      ],
+      "sea_links": [
+        "egy",
+        "gul"
+      ],
+      "air_links": [],
+      "gdp_usd": 1781083894,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "ury",
+      "code": "URY",
+      "index": 83,
+      "name": "Uruguay",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.52,
+      "infrastructure": 0.54,
+      "response_capacity": 0.687,
+      "synthetic_pop": 1357146,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.34509,
+        0.83032
+      ],
+      "uv_bounds": [
+        0.33765,
+        0.81104,
+        0.35181,
+        0.84521
+      ],
+      "uv_radius": 0.02293,
+      "districts": [
+        [
+          0.34498,
+          0.82759,
+          1.0
+        ],
+        [
+          0.34287,
+          0.8152,
+          0.871
+        ],
+        [
+          0.33877,
+          0.83934,
+          0.743
+        ],
+        [
+          0.34653,
+          0.83592,
+          0.614
+        ],
+        [
+          0.34991,
+          0.83002,
+          0.486
+        ],
+        [
+          0.33891,
+          0.83025,
+          0.357
+        ],
+        [
+          0.33971,
+          0.82137,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "arg",
+        "bra"
+      ],
+      "sea_links": [
+        "arg",
+        "chl"
+      ],
+      "air_links": [],
+      "gdp_usd": 9495289817,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "gtm",
+      "code": "GTM",
+      "index": 84,
+      "name": "Guatemala",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.67,
+      "infrastructure": 0.79,
+      "response_capacity": 0.857,
+      "synthetic_pop": 1302349,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.24841,
+        0.4856
+      ],
+      "uv_bounds": [
+        0.24365,
+        0.46484,
+        0.25488,
+        0.49463
+      ],
+      "uv_radius": 0.01974,
+      "districts": [
+        [
+          0.24922,
+          0.47996,
+          1.0
+        ],
+        [
+          0.25087,
+          0.48783,
+          0.887
+        ],
+        [
+          0.24776,
+          0.46575,
+          0.775
+        ],
+        [
+          0.25324,
+          0.48198,
+          0.662
+        ],
+        [
+          0.25111,
+          0.4716,
+          0.55
+        ],
+        [
+          0.24481,
+          0.47985,
+          0.438
+        ],
+        [
+          0.25167,
+          0.46759,
+          0.325
+        ],
+        [
+          0.24991,
+          0.49354,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "blz",
+        "hnd",
+        "mex",
+        "slv"
+      ],
+      "sea_links": [
+        "blz",
+        "mex",
+        "slv"
+      ],
+      "air_links": [],
+      "gdp_usd": 3932763544,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "mwi",
+      "code": "MWI",
+      "index": 85,
+      "name": "Nyasaland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.723,
+      "infrastructure": 0.379,
+      "response_capacity": 0.578,
+      "synthetic_pop": 1228860,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.59338,
+        0.69165
+      ],
+      "uv_bounds": [
+        0.59082,
+        0.6626,
+        0.59985,
+        0.71729
+      ],
+      "uv_radius": 0.03437,
+      "districts": [
+        [
+          0.59372,
+          0.68926,
+          1.0
+        ],
+        [
+          0.59367,
+          0.6789,
+          0.85
+        ],
+        [
+          0.59891,
+          0.707,
+          0.7
+        ],
+        [
+          0.59875,
+          0.69958,
+          0.55
+        ],
+        [
+          0.59458,
+          0.69732,
+          0.4
+        ],
+        [
+          0.59722,
+          0.71327,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "moz",
+        "tza",
+        "zmb"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 1536075070,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "nzl",
+      "code": "NZL",
+      "index": 86,
+      "name": "New Zealand",
+      "continent": "Oceania",
+      "is_island": true,
+      "climate": "maritime",
+      "density": 0.47,
+      "infrastructure": 0.92,
+      "response_capacity": 0.946,
+      "synthetic_pop": 1200000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.97034,
+        0.91772
+      ],
+      "uv_bounds": [
+        0.0,
+        0.65479,
+        1.0,
+        0.97217
+      ],
+      "uv_radius": 0.65048,
+      "districts": [
+        [
+          0.9757,
+          0.90684,
+          1.0
+        ],
+        [
+          0.96755,
+          0.9238,
+          0.887
+        ],
+        [
+          0.98597,
+          0.86141,
+          0.775
+        ],
+        [
+          0.97835,
+          0.893,
+          0.662
+        ],
+        [
+          0.98815,
+          0.88426,
+          0.55
+        ],
+        [
+          0.96627,
+          0.93143,
+          0.438
+        ],
+        [
+          0.99242,
+          0.86968,
+          0.325
+        ],
+        [
+          0.98041,
+          0.90814,
+          0.213
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "aus",
+        "chl",
+        "gbr",
+        "pac"
+      ],
+      "air_links": [],
+      "gdp_usd": 13200000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "slv",
+      "code": "SLV",
+      "index": 87,
+      "name": "El Salvador",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.76,
+      "infrastructure": 0.88,
+      "response_capacity": 0.918,
+      "synthetic_pop": 1188711,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.25232,
+        0.49341
+      ],
+      "uv_bounds": [
+        0.24951,
+        0.48926,
+        0.25635,
+        0.49902
+      ],
+      "uv_radius": 0.008,
+      "districts": [
+        [
+          0.25302,
+          0.49426,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "gtm",
+        "hnd"
+      ],
+      "sea_links": [
+        "gtm",
+        "hnd"
+      ],
+      "air_links": [],
+      "gdp_usd": 3566132810,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "est",
+      "code": "EST",
+      "index": 88,
+      "name": "Estonia",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.509,
+      "infrastructure": 0.821,
+      "response_capacity": 0.878,
+      "synthetic_pop": 1124036,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.57117,
+        0.17065
+      ],
+      "uv_bounds": [
+        0.56055,
+        0.16406,
+        0.57837,
+        0.18018
+      ],
+      "uv_radius": 0.0149,
+      "districts": [
+        [
+          0.57084,
+          0.17182,
+          1.0
+        ],
+        [
+          0.57803,
+          0.16652,
+          0.82
+        ],
+        [
+          0.57397,
+          0.17725,
+          0.64
+        ],
+        [
+          0.5613,
+          0.17428,
+          0.46
+        ],
+        [
+          0.56623,
+          0.1684,
+          0.28
+        ]
+      ],
+      "land_links": [
+        "lva",
+        "rus"
+      ],
+      "sea_links": [
+        "fin",
+        "ltu",
+        "lva"
+      ],
+      "air_links": [],
+      "gdp_usd": 5042113039,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "wbk",
+      "code": "WBK",
+      "index": 89,
+      "name": "Albania",
+      "continent": "Europe",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.621,
+      "infrastructure": 0.856,
+      "response_capacity": 0.902,
+      "synthetic_pop": 1042863,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.55603,
+        0.30005
+      ],
+      "uv_bounds": [
+        0.55347,
+        0.28711,
+        0.55859,
+        0.30908
+      ],
+      "uv_radius": 0.01399,
+      "districts": [
+        [
+          0.55557,
+          0.29725,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "grc",
+        "srb"
+      ],
+      "sea_links": [
+        "bgr",
+        "grc",
+        "srb"
+      ],
+      "air_links": [],
+      "gdp_usd": 4692883577,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "png",
+      "code": "PNG",
+      "index": 90,
+      "name": "Papua and New Guinea",
+      "continent": "Oceania",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.532,
+      "infrastructure": 0.798,
+      "response_capacity": 0.863,
+      "synthetic_pop": 1013976,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.89905,
+        0.6355
+      ],
+      "uv_bounds": [
+        0.8833,
+        0.5127,
+        0.97729,
+        0.67725
+      ],
+      "uv_radius": 0.11749,
+      "districts": [
+        [
+          0.901,
+          0.64127,
+          1.0
+        ],
+        [
+          0.91734,
+          0.61235,
+          0.887
+        ],
+        [
+          0.89362,
+          0.64591,
+          0.775
+        ],
+        [
+          0.89628,
+          0.61919,
+          0.662
+        ],
+        [
+          0.89304,
+          0.62232,
+          0.55
+        ],
+        [
+          0.90155,
+          0.63305,
+          0.438
+        ],
+        [
+          0.89428,
+          0.63484,
+          0.325
+        ],
+        [
+          0.91832,
+          0.63767,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "idn"
+      ],
+      "sea_links": [
+        "aus",
+        "gbr",
+        "idn",
+        "pac"
+      ],
+      "air_links": [],
+      "gdp_usd": 2518168288,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "zwe",
+      "code": "ZWE",
+      "index": 91,
+      "name": "Southern Rhodesia",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.559,
+      "infrastructure": 0.441,
+      "response_capacity": 0.62,
+      "synthetic_pop": 995213,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.58167,
+        0.7312
+      ],
+      "uv_bounds": [
+        0.57007,
+        0.70557,
+        0.59204,
+        0.75586
+      ],
+      "uv_radius": 0.03403,
+      "districts": [
+        [
+          0.58153,
+          0.73031,
+          1.0
+        ],
+        [
+          0.57612,
+          0.73989,
+          0.887
+        ],
+        [
+          0.58614,
+          0.75055,
+          0.775
+        ],
+        [
+          0.58471,
+          0.73595,
+          0.662
+        ],
+        [
+          0.58755,
+          0.71255,
+          0.55
+        ],
+        [
+          0.58779,
+          0.72134,
+          0.438
+        ],
+        [
+          0.58368,
+          0.71824,
+          0.325
+        ],
+        [
+          0.5799,
+          0.746,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bwa",
+        "moz",
+        "zaf",
+        "zmb"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 1251868442,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "zmb",
+      "code": "ZMB",
+      "index": 92,
+      "name": "Northern Rhodesia",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.483,
+      "infrastructure": 0.352,
+      "response_capacity": 0.559,
+      "synthetic_pop": 988589,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.5719,
+        0.70142
+      ],
+      "uv_bounds": [
+        0.56079,
+        0.65332,
+        0.59326,
+        0.72363
+      ],
+      "uv_radius": 0.04802,
+      "districts": [
+        [
+          0.57059,
+          0.68778,
+          1.0
+        ],
+        [
+          0.57672,
+          0.70827,
+          0.887
+        ],
+        [
+          0.58248,
+          0.69587,
+          0.775
+        ],
+        [
+          0.58774,
+          0.69032,
+          0.662
+        ],
+        [
+          0.58192,
+          0.70592,
+          0.55
+        ],
+        [
+          0.57248,
+          0.70706,
+          0.438
+        ],
+        [
+          0.5767,
+          0.68371,
+          0.325
+        ],
+        [
+          0.58565,
+          0.67051,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "ago",
+        "bwa",
+        "cod",
+        "moz",
+        "mwi",
+        "tza",
+        "zaf",
+        "zwe"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 1235736575,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "dom",
+      "code": "DOM",
+      "index": 93,
+      "name": "Dominican Republic",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.752,
+      "infrastructure": 0.776,
+      "response_capacity": 0.848,
+      "synthetic_pop": 924261,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.30432,
+        0.45728
+      ],
+      "uv_bounds": [
+        0.30029,
+        0.4502,
+        0.3103,
+        0.4668
+      ],
+      "uv_radius": 0.01202,
+      "districts": [
+        [
+          0.30521,
+          0.4585,
+          1.0
+        ],
+        [
+          0.30223,
+          0.46429,
+          0.7
+        ],
+        [
+          0.3019,
+          0.45421,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "hti"
+      ],
+      "sea_links": [
+        "cbn",
+        "cub",
+        "hti"
+      ],
+      "air_links": [],
+      "gdp_usd": 2772781588,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "fre",
+      "code": "FRE",
+      "index": 94,
+      "name": "French Guiana",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.659,
+      "infrastructure": 0.927,
+      "response_capacity": 0.95,
+      "synthetic_pop": 45000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.35291,
+        0.56323
+      ],
+      "uv_bounds": [
+        0.34888,
+        0.55176,
+        0.35669,
+        0.57959
+      ],
+      "uv_radius": 0.01792,
+      "districts": [
+        [
+          0.35291,
+          0.56323,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "bra",
+        "sur"
+      ],
+      "sea_links": [
+        "fra",
+        "guy",
+        "sur",
+        "ven"
+      ],
+      "air_links": [],
+      "gdp_usd": 304496868,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "arm",
+      "code": "ARM",
+      "index": 95,
+      "name": "Armenia",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.59,
+      "infrastructure": 0.6,
+      "response_capacity": 0.728,
+      "synthetic_pop": 899093,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.62415,
+        0.30249
+      ],
+      "uv_bounds": [
+        0.62085,
+        0.29688,
+        0.62915,
+        0.31348
+      ],
+      "uv_radius": 0.01151,
+      "districts": [
+        [
+          0.62455,
+          0.30513,
+          1.0
+        ],
+        [
+          0.6232,
+          0.29843,
+          0.7
+        ],
+        [
+          0.62834,
+          0.31095,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "aze",
+        "geo",
+        "tur"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 1168820440,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "mng",
+      "code": "MNG",
+      "index": 96,
+      "name": "Mongolia",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.372,
+      "infrastructure": 0.661,
+      "response_capacity": 0.769,
+      "synthetic_pop": 827087,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 2,
+      "uv_center": [
+        0.78113,
+        0.25415
+      ],
+      "uv_bounds": [
+        0.74414,
+        0.21875,
+        0.83276,
+        0.29443
+      ],
+      "uv_radius": 0.07225,
+      "districts": [
+        [
+          0.79283,
+          0.25666,
+          1.0
+        ],
+        [
+          0.80781,
+          0.26376,
+          0.887
+        ],
+        [
+          0.75688,
+          0.25939,
+          0.775
+        ],
+        [
+          0.7932,
+          0.28544,
+          0.662
+        ],
+        [
+          0.7823,
+          0.22572,
+          0.55
+        ],
+        [
+          0.82377,
+          0.25997,
+          0.438
+        ],
+        [
+          0.76457,
+          0.26274,
+          0.325
+        ],
+        [
+          0.79931,
+          0.23543,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "chn",
+        "rus"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 1138152976,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "hnd",
+      "code": "HND",
+      "index": 97,
+      "name": "Honduras",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.669,
+      "infrastructure": 0.772,
+      "response_capacity": 0.846,
+      "synthetic_pop": 811566,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.25818,
+        0.48853
+      ],
+      "uv_bounds": [
+        0.25195,
+        0.47461,
+        0.26904,
+        0.49951
+      ],
+      "uv_radius": 0.01872,
+      "districts": [
+        [
+          0.25765,
+          0.48926,
+          1.0
+        ],
+        [
+          0.26196,
+          0.4924,
+          0.887
+        ],
+        [
+          0.25413,
+          0.49253,
+          0.775
+        ],
+        [
+          0.25591,
+          0.48007,
+          0.662
+        ],
+        [
+          0.26839,
+          0.48415,
+          0.55
+        ],
+        [
+          0.25737,
+          0.49677,
+          0.438
+        ],
+        [
+          0.26038,
+          0.48036,
+          0.325
+        ],
+        [
+          0.26502,
+          0.47998,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "gtm",
+        "nic",
+        "slv"
+      ],
+      "sea_links": [
+        "blz",
+        "nic",
+        "slv"
+      ],
+      "air_links": [],
+      "gdp_usd": 2434698295,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "lby",
+      "code": "LBY",
+      "index": 98,
+      "name": "Italian Libya",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.312,
+      "infrastructure": 0.34,
+      "response_capacity": 0.551,
+      "synthetic_pop": 798886,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.54138,
+        0.39136
+      ],
+      "uv_bounds": [
+        0.52588,
+        0.35498,
+        0.57007,
+        0.45361
+      ],
+      "uv_radius": 0.06701,
+      "districts": [
+        [
+          0.54801,
+          0.4037,
+          1.0
+        ],
+        [
+          0.56359,
+          0.43817,
+          0.887
+        ],
+        [
+          0.54081,
+          0.42721,
+          0.775
+        ],
+        [
+          0.55456,
+          0.38425,
+          0.662
+        ],
+        [
+          0.55897,
+          0.36425,
+          0.55
+        ],
+        [
+          0.53004,
+          0.40802,
+          0.438
+        ],
+        [
+          0.56826,
+          0.38638,
+          0.325
+        ],
+        [
+          0.55396,
+          0.43321,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "dza",
+        "egy",
+        "mli",
+        "sdn",
+        "tcd",
+        "tun"
+      ],
+      "sea_links": [
+        "egy",
+        "ita",
+        "tun"
+      ],
+      "air_links": [],
+      "gdp_usd": 999687769,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Italy"
+    },
+    {
+      "id": "som",
+      "code": "SOM",
+      "index": 99,
+      "name": "Italian Somaliland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.49,
+      "infrastructure": 0.35,
+      "response_capacity": 0.558,
+      "synthetic_pop": 788210,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.62146,
+        0.573
+      ],
+      "uv_bounds": [
+        0.61377,
+        0.50684,
+        0.64282,
+        0.60596
+      ],
+      "uv_radius": 0.06404,
+      "districts": [
+        [
+          0.63025,
+          0.55548,
+          1.0
+        ],
+        [
+          0.64111,
+          0.50827,
+          0.85
+        ],
+        [
+          0.61842,
+          0.58689,
+          0.7
+        ],
+        [
+          0.63871,
+          0.53464,
+          0.55
+        ],
+        [
+          0.62127,
+          0.57152,
+          0.4
+        ],
+        [
+          0.63765,
+          0.52648,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "bri",
+        "eth",
+        "ken"
+      ],
+      "sea_links": [
+        "dji",
+        "ita",
+        "ken"
+      ],
+      "air_links": [],
+      "gdp_usd": 985262334,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Italy"
+    },
+    {
+      "id": "pry",
+      "code": "PRY",
+      "index": 100,
+      "name": "Paraguay",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.461,
+      "infrastructure": 0.592,
+      "response_capacity": 0.722,
+      "synthetic_pop": 768046,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.33459,
+        0.7561
+      ],
+      "uv_bounds": [
+        0.32593,
+        0.73193,
+        0.34961,
+        0.7915
+      ],
+      "uv_radius": 0.03974,
+      "districts": [
+        [
+          0.33755,
+          0.76213,
+          1.0
+        ],
+        [
+          0.34189,
+          0.7543,
+          0.887
+        ],
+        [
+          0.33704,
+          0.74812,
+          0.775
+        ],
+        [
+          0.33267,
+          0.73606,
+          0.662
+        ],
+        [
+          0.34075,
+          0.76878,
+          0.55
+        ],
+        [
+          0.3321,
+          0.75804,
+          0.438
+        ],
+        [
+          0.3411,
+          0.78106,
+          0.325
+        ],
+        [
+          0.34435,
+          0.78413,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "arg",
+        "bol",
+        "bra"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 2614827930,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "tgo",
+      "code": "TGO",
+      "index": 101,
+      "name": "Togoland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.745,
+      "infrastructure": 0.36,
+      "response_capacity": 0.565,
+      "synthetic_pop": 751733,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.50281,
+        0.52856
+      ],
+      "uv_bounds": [
+        0.49976,
+        0.51367,
+        0.50513,
+        0.5498
+      ],
+      "uv_radius": 0.02265,
+      "districts": [
+        [
+          0.50285,
+          0.53155,
+          1.0
+        ],
+        [
+          0.50405,
+          0.54393,
+          0.775
+        ],
+        [
+          0.50217,
+          0.53851,
+          0.55
+        ],
+        [
+          0.50222,
+          0.52379,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "gha",
+        "mli"
+      ],
+      "sea_links": [
+        "fra",
+        "gha",
+        "mli"
+      ],
+      "air_links": [],
+      "gdp_usd": 939666755,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "isr",
+      "code": "ISR",
+      "index": 102,
+      "name": "Palestine",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.781,
+      "infrastructure": 0.815,
+      "response_capacity": 0.874,
+      "synthetic_pop": 737589,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.5968,
+        0.3689
+      ],
+      "uv_bounds": [
+        0.59473,
+        0.35498,
+        0.59937,
+        0.38232
+      ],
+      "uv_radius": 0.01719,
+      "districts": [
+        [
+          0.59685,
+          0.36761,
+          1.0
+        ],
+        [
+          0.59794,
+          0.36227,
+          0.775
+        ],
+        [
+          0.5973,
+          0.37224,
+          0.55
+        ],
+        [
+          0.59824,
+          0.3562,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "egy",
+        "irq",
+        "syr"
+      ],
+      "sea_links": [
+        "cyp",
+        "egy",
+        "gbr",
+        "irn",
+        "irq",
+        "syr"
+      ],
+      "air_links": [],
+      "gdp_usd": 971882873,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "spa",
+      "code": "SPA",
+      "index": 103,
+      "name": "Spanish Sahara",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.628,
+      "infrastructure": 0.38,
+      "response_capacity": 0.578,
+      "synthetic_pop": 688152,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.4613,
+        0.42212
+      ],
+      "uv_bounds": [
+        0.45264,
+        0.39551,
+        0.47607,
+        0.44092
+      ],
+      "uv_radius": 0.03168,
+      "districts": [
+        [
+          0.46189,
+          0.42178,
+          1.0
+        ],
+        [
+          0.45803,
+          0.43583,
+          0.7
+        ],
+        [
+          0.45396,
+          0.43333,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "dza",
+        "mar",
+        "mli"
+      ],
+      "sea_links": [
+        "esp",
+        "mar",
+        "mli"
+      ],
+      "air_links": [],
+      "gdp_usd": 860189541,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Spain"
+    },
+    {
+      "id": "lbr",
+      "code": "LBR",
+      "index": 104,
+      "name": "Liberia",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.6,
+      "infrastructure": 0.41,
+      "response_capacity": 0.599,
+      "synthetic_pop": 676821,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.47302,
+        0.54614
+      ],
+      "uv_bounds": [
+        0.46826,
+        0.53271,
+        0.47974,
+        0.5625
+      ],
+      "uv_radius": 0.01979,
+      "districts": [
+        [
+          0.47325,
+          0.54723,
+          1.0
+        ],
+        [
+          0.47671,
+          0.54285,
+          0.85
+        ],
+        [
+          0.47887,
+          0.55375,
+          0.7
+        ],
+        [
+          0.47022,
+          0.54005,
+          0.55
+        ],
+        [
+          0.47568,
+          0.55654,
+          0.4
+        ],
+        [
+          0.47156,
+          0.53623,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "mli",
+        "sle"
+      ],
+      "sea_links": [
+        "mli",
+        "sle"
+      ],
+      "air_links": [],
+      "gdp_usd": 846026565,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "nic",
+      "code": "NIC",
+      "index": 105,
+      "name": "Nicaragua",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.58,
+      "infrastructure": 0.87,
+      "response_capacity": 0.912,
+      "synthetic_pop": 619646,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.26355,
+        0.50024
+      ],
+      "uv_bounds": [
+        0.25635,
+        0.48535,
+        0.26904,
+        0.51611
+      ],
+      "uv_radius": 0.02063,
+      "districts": [
+        [
+          0.26238,
+          0.50122,
+          1.0
+        ],
+        [
+          0.26533,
+          0.4927,
+          0.85
+        ],
+        [
+          0.26739,
+          0.50644,
+          0.7
+        ],
+        [
+          0.25955,
+          0.4963,
+          0.55
+        ],
+        [
+          0.25752,
+          0.50267,
+          0.4
+        ],
+        [
+          0.26656,
+          0.49939,
+          0.25
+        ]
+      ],
+      "land_links": [
+        "cri",
+        "hnd"
+      ],
+      "sea_links": [
+        "cri",
+        "hnd",
+        "pan"
+      ],
+      "air_links": [],
+      "gdp_usd": 1858938526,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "eri",
+      "code": "ERI",
+      "index": 106,
+      "name": "Italian Eritrea",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.615,
+      "infrastructure": 0.373,
+      "response_capacity": 0.574,
+      "synthetic_pop": 604224,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.60632,
+        0.48218
+      ],
+      "uv_bounds": [
+        0.60107,
+        0.46387,
+        0.61987,
+        0.50488
+      ],
+      "uv_radius": 0.02797,
+      "districts": [
+        [
+          0.60585,
+          0.48434,
+          1.0
+        ],
+        [
+          0.61702,
+          0.49714,
+          0.871
+        ],
+        [
+          0.61117,
+          0.48368,
+          0.743
+        ],
+        [
+          0.60726,
+          0.46919,
+          0.614
+        ],
+        [
+          0.60396,
+          0.47234,
+          0.486
+        ],
+        [
+          0.61399,
+          0.49121,
+          0.357
+        ],
+        [
+          0.61116,
+          0.47799,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "dji",
+        "eth",
+        "sdn"
+      ],
+      "sea_links": [
+        "dji",
+        "ita",
+        "sau",
+        "sdn",
+        "yem"
+      ],
+      "air_links": [],
+      "gdp_usd": 755280470,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Italy"
+    },
+    {
+      "id": "cri",
+      "code": "CRI",
+      "index": 107,
+      "name": "Costa Rica",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.649,
+      "infrastructure": 0.804,
+      "response_capacity": 0.866,
+      "synthetic_pop": 469948,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.26672,
+        0.52124
+      ],
+      "uv_bounds": [
+        0.26123,
+        0.5127,
+        0.27075,
+        0.53516
+      ],
+      "uv_radius": 0.01512,
+      "districts": [
+        [
+          0.26762,
+          0.52422,
+          1.0
+        ],
+        [
+          0.26464,
+          0.51782,
+          0.7
+        ],
+        [
+          0.26942,
+          0.53154,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "nic",
+        "pan"
+      ],
+      "sea_links": [
+        "nic",
+        "pan"
+      ],
+      "air_links": [],
+      "gdp_usd": 1409842687,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "omn",
+      "code": "OMN",
+      "index": 108,
+      "name": "Muscat and Oman",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.484,
+      "infrastructure": 0.636,
+      "response_capacity": 0.752,
+      "synthetic_pop": 452553,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.65198,
+        0.45776
+      ],
+      "uv_bounds": [
+        0.64404,
+        0.40381,
+        0.66626,
+        0.47363
+      ],
+      "uv_radius": 0.04543,
+      "districts": [
+        [
+          0.65831,
+          0.44348,
+          1.0
+        ],
+        [
+          0.65336,
+          0.4471,
+          0.887
+        ],
+        [
+          0.66374,
+          0.42942,
+          0.775
+        ],
+        [
+          0.6566,
+          0.40468,
+          0.662
+        ],
+        [
+          0.65925,
+          0.42208,
+          0.55
+        ],
+        [
+          0.66379,
+          0.44017,
+          0.438
+        ],
+        [
+          0.65749,
+          0.43111,
+          0.325
+        ],
+        [
+          0.64577,
+          0.46381,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "gul",
+        "nej",
+        "yem"
+      ],
+      "sea_links": [
+        "sau",
+        "yem"
+      ],
+      "air_links": [],
+      "gdp_usd": 588319143,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "pac",
+      "code": "PAC",
+      "index": 109,
+      "name": "Pacific Islands",
+      "continent": "Oceania",
+      "is_island": true,
+      "climate": "tropical",
+      "density": 0.624,
+      "infrastructure": 0.843,
+      "response_capacity": 0.894,
+      "synthetic_pop": 450000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.95764,
+        0.74292
+      ],
+      "uv_bounds": [
+        0.0,
+        0.56494,
+        1.0,
+        0.76953
+      ],
+      "uv_radius": 0.63284,
+      "districts": [
+        [
+          0.99438,
+          0.7216,
+          1.0
+        ],
+        [
+          0.99953,
+          0.71021,
+          0.85
+        ],
+        [
+          0.94487,
+          0.66268,
+          0.7
+        ],
+        [
+          0.96397,
+          0.70243,
+          0.55
+        ],
+        [
+          0.0848,
+          0.72053,
+          0.4
+        ],
+        [
+          0.95905,
+          0.74629,
+          0.25
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "aus",
+        "gbr",
+        "nzl",
+        "png"
+      ],
+      "air_links": [],
+      "gdp_usd": 1125000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "lso",
+      "code": "LSO",
+      "index": 110,
+      "name": "Basutoland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.609,
+      "infrastructure": 0.427,
+      "response_capacity": 0.611,
+      "synthetic_pop": 440672,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.57849,
+        0.8064
+      ],
+      "uv_bounds": [
+        0.5752,
+        0.7998,
+        0.58179,
+        0.81543
+      ],
+      "uv_radius": 0.01052,
+      "districts": [
+        [
+          0.57825,
+          0.80654,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "zaf"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 562651529,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "pan",
+      "code": "PAN",
+      "index": 111,
+      "name": "Panama",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.64,
+      "infrastructure": 0.889,
+      "response_capacity": 0.924,
+      "synthetic_pop": 437067,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.27625,
+        0.53149
+      ],
+      "uv_bounds": [
+        0.26953,
+        0.52441,
+        0.28589,
+        0.54199
+      ],
+      "uv_radius": 0.01489,
+      "districts": [
+        [
+          0.27367,
+          0.53301,
+          1.0
+        ],
+        [
+          0.28145,
+          0.52933,
+          0.7
+        ],
+        [
+          0.27592,
+          0.53989,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "col",
+        "cri"
+      ],
+      "sea_links": [
+        "cri",
+        "nic"
+      ],
+      "air_links": [],
+      "gdp_usd": 1311024744,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "btn",
+      "code": "BTN",
+      "index": 112,
+      "name": "Bhutan",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.606,
+      "infrastructure": 0.612,
+      "response_capacity": 0.736,
+      "synthetic_pop": 345369,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.75012,
+        0.39624
+      ],
+      "uv_bounds": [
+        0.74634,
+        0.38965,
+        0.75562,
+        0.40186
+      ],
+      "uv_radius": 0.00951,
+      "districts": [
+        [
+          0.75091,
+          0.39564,
+          1.0
+        ],
+        [
+          0.74888,
+          0.39918,
+          0.55
+        ]
+      ],
+      "land_links": [
+        "ind",
+        "tib"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 445965189,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "gul",
+      "code": "GUL",
+      "index": 113,
+      "name": "Trucial States",
+      "continent": "Asia",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.658,
+      "infrastructure": 0.792,
+      "response_capacity": 0.859,
+      "synthetic_pop": 327526,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.651,
+        0.42603
+      ],
+      "uv_bounds": [
+        0.64087,
+        0.40527,
+        0.65674,
+        0.43506
+      ],
+      "uv_radius": 0.02093,
+      "districts": [
+        [
+          0.65313,
+          0.41839,
+          1.0
+        ],
+        [
+          0.65132,
+          0.43013,
+          0.7
+        ],
+        [
+          0.64905,
+          0.42096,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "nej",
+        "omn"
+      ],
+      "sea_links": [
+        "irn",
+        "nej"
+      ],
+      "air_links": [],
+      "gdp_usd": 425784134,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "cyp",
+      "code": "CYP",
+      "index": 114,
+      "name": "Cyprus",
+      "continent": "Asia",
+      "is_island": true,
+      "climate": "temperate",
+      "density": 0.71,
+      "infrastructure": 0.64,
+      "response_capacity": 0.755,
+      "synthetic_pop": 310000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.59241,
+        0.34155
+      ],
+      "uv_bounds": [
+        0.5896,
+        0.33691,
+        0.59619,
+        0.34521
+      ],
+      "uv_radius": 0.008,
+      "districts": [
+        [
+          0.59231,
+          0.3409,
+          1.0
+        ],
+        [
+          0.59554,
+          0.3376,
+          0.55
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "gbr",
+        "isr",
+        "syr",
+        "tur"
+      ],
+      "air_links": [],
+      "gdp_usd": 403000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "bri",
+      "code": "BRI",
+      "index": 115,
+      "name": "British Somaliland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.499,
+      "infrastructure": 0.35,
+      "response_capacity": 0.558,
+      "synthetic_pop": 308192,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.62976,
+        0.52563
+      ],
+      "uv_bounds": [
+        0.61865,
+        0.51123,
+        0.63525,
+        0.53711
+      ],
+      "uv_radius": 0.01906,
+      "districts": [
+        [
+          0.62667,
+          0.51987,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "dji",
+        "eth",
+        "som"
+      ],
+      "sea_links": [
+        "dji",
+        "gbr",
+        "sau",
+        "yem"
+      ],
+      "air_links": [],
+      "gdp_usd": 385239780,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "gnb",
+      "code": "GNB",
+      "index": 116,
+      "name": "Portuguese Guinea",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.61,
+      "infrastructure": 0.38,
+      "response_capacity": 0.578,
+      "synthetic_pop": 293842,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.45886,
+        0.50708
+      ],
+      "uv_bounds": [
+        0.45386,
+        0.50244,
+        0.46216,
+        0.51465
+      ],
+      "uv_radius": 0.00915,
+      "districts": [
+        [
+          0.45942,
+          0.50862,
+          1.0
+        ],
+        [
+          0.46191,
+          0.50478,
+          0.775
+        ],
+        [
+          0.45741,
+          0.51308,
+          0.55
+        ],
+        [
+          0.45768,
+          0.50429,
+          0.325
+        ]
+      ],
+      "land_links": [
+        "mli"
+      ],
+      "sea_links": [
+        "mli",
+        "prt"
+      ],
+      "air_links": [],
+      "gdp_usd": 367301958,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Portugal"
+    },
+    {
+      "id": "guy",
+      "code": "GUY",
+      "index": 117,
+      "name": "British Guiana",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.331,
+      "infrastructure": 0.59,
+      "response_capacity": 0.721,
+      "synthetic_pop": 290446,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.3363,
+        0.55298
+      ],
+      "uv_bounds": [
+        0.32983,
+        0.5332,
+        0.34253,
+        0.58545
+      ],
+      "uv_radius": 0.03334,
+      "districts": [
+        [
+          0.33622,
+          0.55863,
+          1.0
+        ],
+        [
+          0.33386,
+          0.53411,
+          0.887
+        ],
+        [
+          0.33426,
+          0.57074,
+          0.775
+        ],
+        [
+          0.33173,
+          0.54659,
+          0.662
+        ],
+        [
+          0.33655,
+          0.55116,
+          0.55
+        ],
+        [
+          0.33762,
+          0.57557,
+          0.438
+        ],
+        [
+          0.33796,
+          0.56554,
+          0.325
+        ],
+        [
+          0.34041,
+          0.5537,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "bra",
+        "sur",
+        "ven"
+      ],
+      "sea_links": [
+        "cbn",
+        "fre",
+        "gbr",
+        "sur",
+        "ven"
+      ],
+      "air_links": [],
+      "gdp_usd": 869705627,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "new",
+      "code": "NEW",
+      "index": 118,
+      "name": "Newfoundland",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "polar",
+      "density": 0.29,
+      "infrastructure": 0.87,
+      "response_capacity": 0.912,
+      "synthetic_pop": 208145,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.32971,
+        0.20288
+      ],
+      "uv_bounds": [
+        0.3125,
+        0.15869,
+        0.35376,
+        0.2583
+      ],
+      "uv_radius": 0.06685,
+      "districts": [
+        [
+          0.32971,
+          0.20288,
+          1.0
+        ]
+      ],
+      "land_links": [
+        "can"
+      ],
+      "sea_links": [
+        "can",
+        "gbr",
+        "grl",
+        "isl"
+      ],
+      "air_links": [],
+      "gdp_usd": 1873305634,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "bwa",
+      "code": "BWA",
+      "index": 119,
+      "name": "Bechuanaland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.369,
+      "infrastructure": 0.482,
+      "response_capacity": 0.648,
+      "synthetic_pop": 183849,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.56824,
+        0.75464
+      ],
+      "uv_bounds": [
+        0.55493,
+        0.72119,
+        0.58105,
+        0.7876
+      ],
+      "uv_radius": 0.04424,
+      "districts": [
+        [
+          0.568,
+          0.75422,
+          1.0
+        ],
+        [
+          0.57514,
+          0.75756,
+          0.887
+        ],
+        [
+          0.56183,
+          0.74855,
+          0.775
+        ],
+        [
+          0.56895,
+          0.74272,
+          0.662
+        ],
+        [
+          0.56455,
+          0.76515,
+          0.55
+        ],
+        [
+          0.55794,
+          0.75865,
+          0.438
+        ],
+        [
+          0.55895,
+          0.77684,
+          0.325
+        ],
+        [
+          0.57044,
+          0.76346,
+          0.213
+        ]
+      ],
+      "land_links": [
+        "zaf",
+        "zmb",
+        "zwe"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 291438772,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "sur",
+      "code": "SUR",
+      "index": 120,
+      "name": "Dutch Guiana",
+      "continent": "South America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.421,
+      "infrastructure": 0.62,
+      "response_capacity": 0.742,
+      "synthetic_pop": 134424,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.34412,
+        0.56421
+      ],
+      "uv_bounds": [
+        0.33887,
+        0.55029,
+        0.35034,
+        0.58154
+      ],
+      "uv_radius": 0.02064,
+      "districts": [
+        [
+          0.34406,
+          0.5651,
+          1.0
+        ],
+        [
+          0.34361,
+          0.5532,
+          0.871
+        ],
+        [
+          0.34411,
+          0.57594,
+          0.743
+        ],
+        [
+          0.34689,
+          0.56944,
+          0.614
+        ],
+        [
+          0.34011,
+          0.56714,
+          0.486
+        ],
+        [
+          0.3411,
+          0.55959,
+          0.357
+        ],
+        [
+          0.34862,
+          0.5633,
+          0.229
+        ]
+      ],
+      "land_links": [
+        "bra",
+        "fre",
+        "guy"
+      ],
+      "sea_links": [
+        "bra",
+        "fre",
+        "guy",
+        "nld",
+        "ven"
+      ],
+      "air_links": [],
+      "gdp_usd": 482303972,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Netherlands"
+    },
+    {
+      "id": "swz",
+      "code": "SWZ",
+      "index": 121,
+      "name": "Swaziland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "temperate",
+      "density": 0.647,
+      "infrastructure": 0.452,
+      "response_capacity": 0.627,
+      "synthetic_pop": 125473,
+      "has_air_hub": false,
+      "has_sea_hub": false,
+      "label_tier": 3,
+      "uv_center": [
+        0.58728,
+        0.7854
+      ],
+      "uv_bounds": [
+        0.58545,
+        0.77881,
+        0.58936,
+        0.7915
+      ],
+      "uv_radius": 0.00823,
+      "districts": [
+        [
+          0.58735,
+          0.78465,
+          1.0
+        ],
+        [
+          0.58856,
+          0.78072,
+          0.7
+        ],
+        [
+          0.58865,
+          0.78974,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "moz",
+        "zaf"
+      ],
+      "sea_links": [],
+      "air_links": [],
+      "gdp_usd": 189223473,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "dji",
+      "code": "DJI",
+      "index": 122,
+      "name": "French Somaliland",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "arid",
+      "density": 0.623,
+      "infrastructure": 0.401,
+      "response_capacity": 0.593,
+      "synthetic_pop": 98090,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.6178,
+        0.51147
+      ],
+      "uv_bounds": [
+        0.61597,
+        0.50146,
+        0.62061,
+        0.51562
+      ],
+      "uv_radius": 0.00924,
+      "districts": [
+        [
+          0.61778,
+          0.50875,
+          1.0
+        ],
+        [
+          0.61957,
+          0.50445,
+          0.7
+        ],
+        [
+          0.61747,
+          0.51303,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "bri",
+        "eri",
+        "eth"
+      ],
+      "sea_links": [
+        "bri",
+        "eri",
+        "fra",
+        "sau",
+        "som",
+        "yem"
+      ],
+      "air_links": [],
+      "gdp_usd": 122612300,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "France"
+    },
+    {
+      "id": "isl",
+      "code": "ISL",
+      "index": 123,
+      "name": "Iceland",
+      "continent": "Europe",
+      "is_island": true,
+      "climate": "polar",
+      "density": 0.3,
+      "infrastructure": 0.83,
+      "response_capacity": 0.884,
+      "synthetic_pop": 95000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.44714,
+        0.1272
+      ],
+      "uv_bounds": [
+        0.43188,
+        0.11475,
+        0.4624,
+        0.1377
+      ],
+      "uv_radius": 0.02368,
+      "districts": [
+        [
+          0.44877,
+          0.12606,
+          1.0
+        ],
+        [
+          0.45653,
+          0.12367,
+          0.871
+        ],
+        [
+          0.45106,
+          0.11927,
+          0.743
+        ],
+        [
+          0.45499,
+          0.11686,
+          0.614
+        ],
+        [
+          0.44466,
+          0.12434,
+          0.486
+        ],
+        [
+          0.44165,
+          0.13402,
+          0.357
+        ],
+        [
+          0.4523,
+          0.12959,
+          0.229
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "gbr",
+        "grl",
+        "new",
+        "nld",
+        "nor"
+      ],
+      "air_links": [],
+      "gdp_usd": 475000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": ""
+    },
+    {
+      "id": "gnq",
+      "code": "GNQ",
+      "index": 124,
+      "name": "Spanish Guinea",
+      "continent": "Africa",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.605,
+      "infrastructure": 0.448,
+      "response_capacity": 0.625,
+      "synthetic_pop": 90057,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.52869,
+        0.58276
+      ],
+      "uv_bounds": [
+        0.52319,
+        0.56641,
+        0.53125,
+        0.5874
+      ],
+      "uv_radius": 0.01394,
+      "districts": [
+        [
+          0.52917,
+          0.58145,
+          1.0
+        ],
+        [
+          0.52878,
+          0.58552,
+          0.55
+        ]
+      ],
+      "land_links": [
+        "cmr",
+        "tcd"
+      ],
+      "sea_links": [
+        "cmr",
+        "esp",
+        "tcd"
+      ],
+      "air_links": [],
+      "gdp_usd": 112571713,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Spain"
+    },
+    {
+      "id": "blz",
+      "code": "BLZ",
+      "index": 125,
+      "name": "British Honduras",
+      "continent": "North America",
+      "is_island": false,
+      "climate": "tropical",
+      "density": 0.588,
+      "infrastructure": 0.804,
+      "response_capacity": 0.867,
+      "synthetic_pop": 71820,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 3,
+      "uv_center": [
+        0.25354,
+        0.46899
+      ],
+      "uv_bounds": [
+        0.25195,
+        0.46045,
+        0.25635,
+        0.47949
+      ],
+      "uv_radius": 0.01212,
+      "districts": [
+        [
+          0.25351,
+          0.47023,
+          1.0
+        ],
+        [
+          0.25225,
+          0.47548,
+          0.7
+        ],
+        [
+          0.25456,
+          0.46097,
+          0.4
+        ]
+      ],
+      "land_links": [
+        "gtm",
+        "mex"
+      ],
+      "sea_links": [
+        "gbr",
+        "gtm",
+        "hnd",
+        "mex"
+      ],
+      "air_links": [],
+      "gdp_usd": 223770189,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "United Kingdom"
+    },
+    {
+      "id": "grl",
+      "code": "GRL",
+      "index": 126,
+      "name": "Greenland",
+      "continent": "North America",
+      "is_island": true,
+      "climate": "polar",
+      "density": 0.15,
+      "infrastructure": 0.86,
+      "response_capacity": 0.905,
+      "synthetic_pop": 20000,
+      "has_air_hub": false,
+      "has_sea_hub": true,
+      "label_tier": 2,
+      "uv_center": [
+        0.39246,
+        0.06812
+      ],
+      "uv_bounds": [
+        0.29761,
+        0.0,
+        0.46851,
+        0.16357
+      ],
+      "uv_radius": 0.14667,
+      "districts": [
+        [
+          0.39545,
+          0.07769,
+          1.0
+        ],
+        [
+          0.40304,
+          0.09759,
+          0.887
+        ],
+        [
+          0.38286,
+          0.04123,
+          0.775
+        ],
+        [
+          0.39441,
+          0.00776,
+          0.662
+        ],
+        [
+          0.42669,
+          0.09901,
+          0.55
+        ],
+        [
+          0.34961,
+          0.05678,
+          0.438
+        ],
+        [
+          0.36976,
+          0.10153,
+          0.325
+        ],
+        [
+          0.37296,
+          0.1341,
+          0.213
+        ]
+      ],
+      "land_links": [],
+      "sea_links": [
+        "can",
+        "dnk",
+        "gbr",
+        "isl",
+        "new",
+        "nor"
+      ],
+      "air_links": [],
+      "gdp_usd": 42000000,
+      "gdp_year": 1919,
+      "gdp_source": "estimate, today's US$",
+      "pop_source": "estimate for 1919 (tools/eras)",
+      "owner": "Denmark"
+    }
+  ]
+}

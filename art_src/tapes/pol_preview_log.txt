@@ -1,0 +1,96 @@
+=== TAPE sy_insomnia
+22:47:39 | INFO: Data are loaded, start creating Blender stuff
+22:47:39 | INFO: Blender create Mesh node char1
+22:47:39 | INFO: glTF import finished in 0.16s
+C:\CladeZero\tools\tapes\tape_scene.py:215: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mt or not mt.use_nodes:
+00:01.937  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_0.png'
+00:02.031  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_1.png'
+00:02.140  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_2.png'
+00:02.234  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_3.png'
+00:02.328  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_4.png'
+00:02.437  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_5.png'
+00:02.547  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_6.png'
+00:02.640  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_insomnia\preview_7.png'
+PREVIEW sy_insomnia frames [1, 26, 52, 77, 103, 128, 154, 180] events [61, 106, 161]
+=== TAPE sy_anaemia
+22:47:41 | INFO: Data are loaded, start creating Blender stuff
+22:47:41 | INFO: Blender create Mesh node char1
+22:47:41 | INFO: glTF import finished in 0.16s
+00:03.312  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_0.png'
+00:03.422  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_1.png'
+00:03.515  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_2.png'
+00:03.625  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_3.png'
+00:03.734  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_4.png'
+00:03.859  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_5.png'
+00:03.953  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_6.png'
+00:04.062  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_anaemia\preview_7.png'
+PREVIEW sy_anaemia frames [1, 26, 52, 77, 103, 128, 154, 180] events [56, 71]
+=== TAPE sy_fever
+22:47:42 | INFO: Data are loaded, start creating Blender stuff
+22:47:42 | INFO: Blender create Mesh node Mesh_0
+22:47:42 | INFO: glTF import finished in 0.05s
+00:04.656  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_0.png'
+00:04.781  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_1.png'
+00:04.906  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_2.png'
+00:05.031  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_3.png'
+00:05.140  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_4.png'
+00:05.265  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_5.png'
+00:05.390  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_6.png'
+00:05.515  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_fever\preview_7.png'
+PREVIEW sy_fever frames [1, 22, 43, 64, 86, 107, 128, 150] events [4, 15, 28, 39, 54, 65, 78, 97, 109, 132]
+=== TAPE sy_paranoia
+22:47:44 | INFO: Data are loaded, start creating Blender stuff
+22:47:44 | INFO: Blender create Mesh node char1
+22:47:44 | INFO: glTF import finished in 0.08s
+00:06.078  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_0.png'
+00:06.187  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_1.png'
+00:06.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_2.png'
+00:06.406  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_3.png'
+00:06.515  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_4.png'
+00:06.625  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_5.png'
+00:06.734  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_6.png'
+00:06.843  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_paranoia\preview_7.png'
+PREVIEW sy_paranoia frames [1, 25, 50, 75, 100, 125, 150, 175] events [13, 54, 121, 147]
+=== TAPE sy_pulm_fibrosis
+22:47:45 | INFO: Data are loaded, start creating Blender stuff
+22:47:45 | INFO: Blender create Mesh node char1
+22:47:45 | INFO: glTF import finished in 0.13s
+00:07.484  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_0.png'
+00:07.593  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_1.png'
+00:07.734  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_2.png'
+00:07.843  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_3.png'
+00:07.953  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_4.png'
+00:08.062  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_5.png'
+00:08.172  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_6.png'
+00:08.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_pulm_fibrosis\preview_7.png'
+PREVIEW sy_pulm_fibrosis frames [1, 25, 49, 73, 97, 121, 145, 170] events [29, 40, 55, 82]
+=== TAPE sy_necrosis
+22:47:46 | INFO: Data are loaded, start creating Blender stuff
+22:47:46 | INFO: Blender create Mesh node char1
+22:47:47 | INFO: glTF import finished in 0.13s
+00:08.906  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_0.png'
+00:09.015  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_1.png'
+00:09.156  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_2.png'
+00:09.265  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_3.png'
+00:09.375  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_4.png'
+00:09.468  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_5.png'
+00:09.593  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_6.png'
+00:09.703  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_necrosis\preview_7.png'
+PREVIEW sy_necrosis frames [1, 25, 49, 73, 97, 121, 145, 170] events [29, 39, 62, 74, 85]
+=== TAPE sy_nausea
+22:47:48 | INFO: Data are loaded, start creating Blender stuff
+22:47:48 | INFO: Blender create Mesh node Mesh_0
+22:47:48 | INFO: glTF import finished in 0.05s
+00:10.297  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_0.png'
+00:10.406  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_1.png'
+00:10.531  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_2.png'
+00:10.640  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_3.png'
+00:10.750  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_4.png'
+00:10.859  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_5.png'
+00:10.968  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_6.png'
+00:11.078  render           | Saved: 'C:\CladeZero\art_src\tapes\frames\sy_nausea\preview_7.png'
+PREVIEW sy_nausea frames [1, 22, 43, 64, 86, 107, 128, 150] events [80]
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

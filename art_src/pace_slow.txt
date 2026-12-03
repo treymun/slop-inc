@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: GameState
+   at: GDScript::reload (res://src/ui/ThemeFactory.gd:204)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/ui/FormatUtil.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://tests/pace_probe.gd:0)
+ERROR: Failed to load script "res://tests/pace_probe.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+bacteria_stealth  standard chn end d 666 defeat_countermeasure  | inf 1k/1M/100M/1B/4B d[70, 179, 241, 269, 410] | dead d[381, 385, 403, 438] | origin 50% d265 | peak/day inf 125M dead 42.4M
+bacteria_stealth  standard usa end d 878 victory                | inf 1k/1M/100M/1B/4B d[101, 244, 316, 501, 610] | dead d[413, 445, 516, 574, 645] | origin 50% d325 | peak/day inf 117M dead 108M
+virus_chaos       standard chn end d 520 victory                | inf 1k/1M/100M/1B/4B d[70, 161, 212, 231, 322] | dead d[307, 313, 326, 348, 373] | origin 50% d228 | peak/day inf 198M dead 202M
+virus_chaos       standard usa end d 782 victory                | inf 1k/1M/100M/1B/4B d[97, 208, 255, 474, 542] | dead d[331, 348, 386, 509, 558] | origin 50% d260 | peak/day inf 404M dead 149M
+fungus_fortress   standard chn end d 455 defeat_countermeasure  | inf 1k/1M/100M/1B/4B d[47, 118, 155, 176, 261] | dead d[203, 205, 258, 330] | origin 50% d173 | peak/day inf 137M dead 76.5M
+fungus_fortress   standard usa end d 524 defeat_countermeasure  | inf 1k/1M/100M/1B/4B d[50, 123, 188, 293, 383] | dead d[223, 235, 341, 419] | origin 50% d260 | peak/day inf 247M dead 57.2M
+parasite_puppet   standard chn end d 675 defeat_countermeasure  | inf 1k/1M/100M/1B/4B d[77, 180, 239, 262, 448] | dead d[383, 392, 424, 477] | origin 50% d257 | peak/day inf 106M dead 61.9M
+parasite_puppet   standard usa end d 703 defeat_countermeasure  | inf 1k/1M/100M/1B/4B d[112, 246, 303, 460] | dead d[397, 425, 458, 538] | origin 50% d309 | peak/day inf 20.9M dead 20.9M
+prion_slowburn    standard chn end d 780 victory                | inf 1k/1M/100M/1B/4B d[82, 190, 237, 261, 460] | dead d[255, 267, 341, 436, 540] | origin 50% d256 | peak/day inf 87.3M dead 79.6M
+prion_slowburn    standard usa end d1044 victory                | inf 1k/1M/100M/1B/4B d[118, 271, 342, 647, 750] | dead d[363, 383, 490, 668, 765] | origin 50% d350 | peak/day inf 114M dead 61.2M

@@ -1,0 +1,26 @@
+ui_sounds_preview.wav - what plays when (tools/make_ui_sounds.py)
+
+  0.30 s  ui_click (modern) #1
+  0.70 s  ui_click (modern) #2
+  1.09 s  ui_click (modern) #3
+  1.49 s  ui_open (modern)
+  2.45 s  ui_close (modern)
+  3.79 s  ui_click_e2019 (2019) #1
+  4.17 s  ui_click_e2019 (2019) #2
+  4.56 s  ui_click_e2019 (2019) #3
+  4.94 s  ui_open_e2019 (2019)
+  5.86 s  ui_close_e2019 (2019)
+  7.18 s  ui_click_e1919 (1919) #1
+  7.60 s  ui_click_e1919 (1919) #2
+  8.02 s  ui_click_e1919 (1919) #3
+  8.44 s  ui_open_e1919 (1919)
+  9.38 s  ui_close_e1919 (1919)
+ 10.72 s  pop_dna (pitch 1.00)
+ 11.24 s  pop_dna (pitch 0.95)
+ 11.77 s  pop_dna (pitch 1.06)
+ 12.68 s  pop_cure (pitch 1.00)
+ 13.28 s  pop_cure (pitch 0.97)
+ 14.28 s  one DNA bubble: pop + 8 dna_tick motes (pitch 1.00 -> 1.42)
+ 15.58 s  Grab All: pop_dna + pop_cure, then 24 ticks every 45 ms (AudioManager stacking gain)
+ 17.48 s  collect_mp (milestone / result-screen star)
+ 18.38 s  evolve_purchase (tamed)

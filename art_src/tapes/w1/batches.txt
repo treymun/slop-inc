@@ -1,0 +1,3 @@
+sy_nausea,sy_insomnia,sy_vomiting,sy_sweating,sy_seizures,sy_haemophilia,sy_pulm_fibrosis,sy_immune_supp,sy_internal_haem,sy_haem_shock
+sy_coughing,sy_cysts,sy_pneumonia,sy_skin_lesions,sy_hypersens,sy_tumours,sy_pulm_oedema,sy_insanity,sy_systemic_inf,sy_coma
+sy_rash,sy_anaemia,sy_sneezing,sy_paranoia,sy_abscesses,sy_fever,sy_diarrhoea,sy_paralysis,sy_necrosis,sy_organ_failure

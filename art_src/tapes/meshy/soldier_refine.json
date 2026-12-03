@@ -1,0 +1,62 @@
+{
+ "id": "01a236ce-4f23-709f-a41c-0994cc7ad138",
+ "type": "text-to-3d-refine",
+ "mode": "refine",
+ "name": "",
+ "model_type": "smart-topology",
+ "seed": 1291774577,
+ "prompt": "Low poly PS1 style 3D character, young First World War British infantry soldier, khaki wool service tunic with brass buttons and breast pockets, khaki wool trousers, puttees wrapped from ankle to knee, brown leather ankle boots, leather webbing belt with ammunition pouches, round flat steel Brodie helmet, gaunt dirty face with a thin moustache, standing in A-pose, full body, 1990s game character",
+ "texture_prompt": "muddy faded khaki wool uniform, olive green puttees caked in mud, scuffed brown leather boots and webbing, dull green painted steel helmet, pale dirty unshaven skin, dark mud stains on knees and sleeves",
+ "texture_image_url": "",
+ "status": "SUCCEEDED",
+ "created_at": 1796215821691,
+ "progress": 100,
+ "started_at": 1796215821703,
+ "finished_at": 1796215862206,
+ "model_urls": {
+  "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.glb?Expires=4949769600&Signature=p68l3UBN2rXsad6GVN3GIRNKu6B1aeDFiKGFkGkXZ0-ZJHOEdqZXFl8es4Cky74uuh7-xrTxoFbUSafhCbZ5Xx34RR~KNbTLecVfK3RvAEDkXuB2p9mAwXeLqeB0w~8vKE3oMv76GjrYZnlBRCYZUXrPFez5tKwf4wKHkeGE91kPzx9RDidx2NWOST3hrbBWqiPQs~z1gF4-epM4UNU9c~v-lO28suTD4~NtuS35NZVzVbpbkm4Wx5UepF4COzZ4jjYSTVdQKqknd95BMItUZ-aynVigdH1uKVCrmULx5ijzp6XoFx-M3vDYs8OKTz-w6GBfQHFWKBP6oVNMEiXv3g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.fbx?Expires=4949769600&Signature=oBtEj~UUEWJ-vc5BSatEdBb9q2bcUGjfk17QZA4802yYwRxcvP2JvxoP4NgZcNl9-tZws8-96fq-5ZNtLK2O4TthCI3xpwzN5Vj988ZUCpWwnhb1epI4kg2urZ4X9mrkbyUnf-xmOo8SbwcMFdEpNI6BfFvhppiEufYe2f0TtR68Eg-KCxecn0spMrVf0g3fq06XL0CfxYz9tRCQICLmwR9qc3ERBY09ZMbKDVfKBNerAyrUKs5JVa85SkA60HQC9tBlFcOLm4S3kb3cOl7jojXCKqCjyttUJC5zVKtjeomNpY4KocDefIVjbWDWtBVilfH-1aqwcTA7tTA~WS7bYA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.usdz?Expires=4949769600&Signature=Rf7y6ARvsjuy95RMrOo50FiUhtzjo3lM8PoJV-n4-VID2cM~OOWg0vfQ0SNfHWdU5rUjnUeJFfvtpYRmVgJ8dmQ1t3QFS8wid7o1dVqm6Z0wFk6z37P0n49pbYOMJUlJrXZYCfLbS3fLbdcxAFkhwbim6yM3d93FwfC3Fu3hAXgQhR4eBNFIuNohmCNsC5gHKVdseW-kDypkEQkU1q1-RDNv-SHgTNfsmaA~BDRzNpJsIqevBqqH0QVsRM-jdnrf8DTfsJ-585qO78PKyyTu-Eo1B1nuGHWsKXAB6y9M3rmv5pxWpyyFs--qfWqxMShckVrNc~SrnyDpebCtLOOQTg__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.obj?Expires=4949769600&Signature=IjsTviX6EaXZad6c4rv7ovv93YLmU1Z8KKYgyg808wPuJMi66lguj7wY7oG7-RkUTHpa3zy6MeZeWzfSQ0WXAXeuaCKsP~Yq3oSY12r5cYSZ1pzXuM0Nk~HyR11mzCppqPn~HOaZwp3~-whtGGMCw4L~8Sdnu476mo0X0rWZaAxX5qoZ~tueIg6hjWtuQ-AzpRwFRdLcgm68djS5nSrZzxAMMkZXS0baUNWBKRCnKBfpZC4H8Z4ZEaUSol-0N3YbkfCIif9bJSndVkGcui8PU03rtAWJFgS~9odEQlfMYBLoY7c1ZQCEugjMD8tTjyI850lZwxCbh7m1eryQo5NgVQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "mtl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.mtl?Expires=4949769600&Signature=mwnA23J-u3T1A~RrrTH68G~tjv4gYtaqh0d~dqrdegZjoa7vJcOaLGvneViIo1df4HkdXXHLuIoAkKVbnRAQySufEJsw7apNRjm7-laUwZzqi47ecOd1ViX9PnVq0PQJD0~PNVT92179xS00Dzs2BoE63STV-jzieI9aOzE2ikadKX3Tkwp2MYFBg8LI0X7SCk~-s8wjAgpferUr9E4laOonjcfdZzyv~5OBgUZhpkvqA1oDlytXTeegOfOzPHTW2h9TZPfogx0KqvxlVURraOBLF8b7hXGa9gIhiPUgq9034jLXCxfbusdn4dgxB7a2ELT8HLCBO6dSKwc7z6t~4g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.stl?Expires=4949769600&Signature=OhnFEQ3NeRmKj19OxHeNqjT7bPhvk4A1jLvOUwermgux8kv1mRlL9DsiFR0WCxxJjRpIrwTeRd2RJG6CmXjg-9LU6XcDnLyYftu1uUAxSzDDnQIm6EXAUKfmNgHjjNImB90OzXA-M3U1DBh5S28pVOZuwMRU7HRNfJsPbMhRe0cjKf9ClxtIfrkbtyuSts3f2Gttclh8Vk9ZvK483HEmFnHBNDKlfprtDzmCHGTH1j4irNJH8rLZwczAjSmyVyFavNmEUuZZzVlW5MSCePS62HqXi3QFvxMYk8YofwSqnswxnRUUdZEj4m-juvvWkQsjRLBB9c0Kfl7H~mlbIRTP1w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ },
+ "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/preview.png?Expires=4949769600&Signature=lNI1T6At-nePKiTI3~BXgl31T-cZb7QL4NWghV0O1rrSxPwyYFbCJxkTElVo-HoV7H2a6JhCRHWfVokToaBdgwHHsqyT6vfGRSIrHVItGQFPC4peJDVCkfslH-k5B0iDxS64YhuADVhrf05DlcJAGQN-Fz8Bf9O3NNYBoDhBGvulPJfKq00GoMwTl65WK9FDHKzdI-8mxgx-l0VY6HwXgKyra5T21AFekkfYLMwGkFSSbF3qsJn0jvE5uIgdtbgo7YZbQ3a~-FJ7EMilQIDr1tE1P0nPrzlB3FUG5nf9mxSGdxbV2k6IJ7dydNjtmyoR8ro-27Y-WKahBH3OqB~KAQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+ "texture_urls": [
+  {
+   "base_color": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/texture_0.png?Expires=4949769600&Signature=kRuYjGJam132qc2n-j65c9z69CTshUCZpMctO9JzlOOL9949RedTgRRjtI-~dIETMvxujzx2nFAYEoN89q55v9Tofr1vnvJs0QsNTdcBe9U4M420nXKPaw-8E9JfHGnns82UpIM~etTuT0bW5tbJSbfHQuY1EsaIFfkcaGLipDd7CxhvL3EgmWvm2ntsBE39bmWYkT6a944cXKUcPaQzSPBV6mVDWmHd3p30hSVNHXMlKbvDA~zHcjz8gK7YniveKZbDKwvgQVYHeDfaEFA1HOQTrUtRMjiwWacwx1wx2R2vy95OgEWc~bKyliX1OhA4Is2HEdtKaTMzq4vo1~qmkQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  }
+ ],
+ "consumed_credits": 10,
+ "task_error": null,
+ "expires_at": null,
+ "input": {
+  "enable_pbr": false,
+  "mode": "refine",
+  "preview_task_id": "01a236cd-a460-71f5-9ee6-29260886244d",
+  "texture_prompt": "muddy faded khaki wool uniform, olive green puttees caked in mud, scuffed brown leather boots and webbing, dull green painted steel helmet, pale dirty unshaven skin, dark mud stains on knees and sleeves"
+ },
+ "output": {
+  "seed": 1291774577,
+  "model_urls": {
+   "fbx": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.fbx?Expires=4949769600&Signature=oBtEj~UUEWJ-vc5BSatEdBb9q2bcUGjfk17QZA4802yYwRxcvP2JvxoP4NgZcNl9-tZws8-96fq-5ZNtLK2O4TthCI3xpwzN5Vj988ZUCpWwnhb1epI4kg2urZ4X9mrkbyUnf-xmOo8SbwcMFdEpNI6BfFvhppiEufYe2f0TtR68Eg-KCxecn0spMrVf0g3fq06XL0CfxYz9tRCQICLmwR9qc3ERBY09ZMbKDVfKBNerAyrUKs5JVa85SkA60HQC9tBlFcOLm4S3kb3cOl7jojXCKqCjyttUJC5zVKtjeomNpY4KocDefIVjbWDWtBVilfH-1aqwcTA7tTA~WS7bYA__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "glb": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.glb?Expires=4949769600&Signature=p68l3UBN2rXsad6GVN3GIRNKu6B1aeDFiKGFkGkXZ0-ZJHOEdqZXFl8es4Cky74uuh7-xrTxoFbUSafhCbZ5Xx34RR~KNbTLecVfK3RvAEDkXuB2p9mAwXeLqeB0w~8vKE3oMv76GjrYZnlBRCYZUXrPFez5tKwf4wKHkeGE91kPzx9RDidx2NWOST3hrbBWqiPQs~z1gF4-epM4UNU9c~v-lO28suTD4~NtuS35NZVzVbpbkm4Wx5UepF4COzZ4jjYSTVdQKqknd95BMItUZ-aynVigdH1uKVCrmULx5ijzp6XoFx-M3vDYs8OKTz-w6GBfQHFWKBP6oVNMEiXv3g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "mtl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.mtl?Expires=4949769600&Signature=mwnA23J-u3T1A~RrrTH68G~tjv4gYtaqh0d~dqrdegZjoa7vJcOaLGvneViIo1df4HkdXXHLuIoAkKVbnRAQySufEJsw7apNRjm7-laUwZzqi47ecOd1ViX9PnVq0PQJD0~PNVT92179xS00Dzs2BoE63STV-jzieI9aOzE2ikadKX3Tkwp2MYFBg8LI0X7SCk~-s8wjAgpferUr9E4laOonjcfdZzyv~5OBgUZhpkvqA1oDlytXTeegOfOzPHTW2h9TZPfogx0KqvxlVURraOBLF8b7hXGa9gIhiPUgq9034jLXCxfbusdn4dgxB7a2ELT8HLCBO6dSKwc7z6t~4g__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "obj": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.obj?Expires=4949769600&Signature=IjsTviX6EaXZad6c4rv7ovv93YLmU1Z8KKYgyg808wPuJMi66lguj7wY7oG7-RkUTHpa3zy6MeZeWzfSQ0WXAXeuaCKsP~Yq3oSY12r5cYSZ1pzXuM0Nk~HyR11mzCppqPn~HOaZwp3~-whtGGMCw4L~8Sdnu476mo0X0rWZaAxX5qoZ~tueIg6hjWtuQ-AzpRwFRdLcgm68djS5nSrZzxAMMkZXS0baUNWBKRCnKBfpZC4H8Z4ZEaUSol-0N3YbkfCIif9bJSndVkGcui8PU03rtAWJFgS~9odEQlfMYBLoY7c1ZQCEugjMD8tTjyI850lZwxCbh7m1eryQo5NgVQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "stl": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.stl?Expires=4949769600&Signature=OhnFEQ3NeRmKj19OxHeNqjT7bPhvk4A1jLvOUwermgux8kv1mRlL9DsiFR0WCxxJjRpIrwTeRd2RJG6CmXjg-9LU6XcDnLyYftu1uUAxSzDDnQIm6EXAUKfmNgHjjNImB90OzXA-M3U1DBh5S28pVOZuwMRU7HRNfJsPbMhRe0cjKf9ClxtIfrkbtyuSts3f2Gttclh8Vk9ZvK483HEmFnHBNDKlfprtDzmCHGTH1j4irNJH8rLZwczAjSmyVyFavNmEUuZZzVlW5MSCePS62HqXi3QFvxMYk8YofwSqnswxnRUUdZEj4m-juvvWkQsjRLBB9c0Kfl7H~mlbIRTP1w__&Key-Pair-Id=K1VGYTHIYLM9UM",
+   "usdz": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/model.usdz?Expires=4949769600&Signature=Rf7y6ARvsjuy95RMrOo50FiUhtzjo3lM8PoJV-n4-VID2cM~OOWg0vfQ0SNfHWdU5rUjnUeJFfvtpYRmVgJ8dmQ1t3QFS8wid7o1dVqm6Z0wFk6z37P0n49pbYOMJUlJrXZYCfLbS3fLbdcxAFkhwbim6yM3d93FwfC3Fu3hAXgQhR4eBNFIuNohmCNsC5gHKVdseW-kDypkEQkU1q1-RDNv-SHgTNfsmaA~BDRzNpJsIqevBqqH0QVsRM-jdnrf8DTfsJ-585qO78PKyyTu-Eo1B1nuGHWsKXAB6y9M3rmv5pxWpyyFs--qfWqxMShckVrNc~SrnyDpebCtLOOQTg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+  },
+  "thumbnail_url": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/preview.png?Expires=4949769600&Signature=lNI1T6At-nePKiTI3~BXgl31T-cZb7QL4NWghV0O1rrSxPwyYFbCJxkTElVo-HoV7H2a6JhCRHWfVokToaBdgwHHsqyT6vfGRSIrHVItGQFPC4peJDVCkfslH-k5B0iDxS64YhuADVhrf05DlcJAGQN-Fz8Bf9O3NNYBoDhBGvulPJfKq00GoMwTl65WK9FDHKzdI-8mxgx-l0VY6HwXgKyra5T21AFekkfYLMwGkFSSbF3qsJn0jvE5uIgdtbgo7YZbQ3a~-FJ7EMilQIDr1tE1P0nPrzlB3FUG5nf9mxSGdxbV2k6IJ7dydNjtmyoR8ro-27Y-WKahBH3OqB~KAQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+  "alpha_thumbnail_url": null,
+  "texture_urls": [
+   {
+    "base_color": "https://assets.meshy.ai/aa1c0c6d-f2e1-4444-8a32-26774990807e/tasks/01a236ce-4f23-709f-a41c-0994cc7ad138/output/texture_0.png?Expires=4949769600&Signature=kRuYjGJam132qc2n-j65c9z69CTshUCZpMctO9JzlOOL9949RedTgRRjtI-~dIETMvxujzx2nFAYEoN89q55v9Tofr1vnvJs0QsNTdcBe9U4M420nXKPaw-8E9JfHGnns82UpIM~etTuT0bW5tbJSbfHQuY1EsaIFfkcaGLipDd7CxhvL3EgmWvm2ntsBE39bmWYkT6a944cXKUcPaQzSPBV6mVDWmHd3p30hSVNHXMlKbvDA~zHcjz8gK7YniveKZbDKwvgQVYHeDfaEFA1HOQTrUtRMjiwWacwx1wx2R2vy95OgEWc~bKyliX1OhA4Is2HEdtKaTMzq4vo1~qmkQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "metallic": null,
+    "roughness": null,
+    "normal": null,
+    "metallic_roughness": null,
+    "emission": null
+   }
+  ]
+ }
+}

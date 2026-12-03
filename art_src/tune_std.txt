@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bacteria_stealth   W 2/6  Rx-loss 4  Burn 0 | day  531  disc  328  rx 92.1%  reach 156.0  DNA  297  survivors 4449687711

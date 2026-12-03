@@ -5,111 +5,138 @@
       "id": "cat_metabolic",
       "slot": "catalyst",
       "name": "Metabolic Primer",
-      "desc": "Begin campaign with +6 Mutagen Points for rapid early branching.",
+      "desc": "Start with 6 extra DNA.",
       "unlock_condition": "default",
       "unlock_label": "Available from start",
-      "effects": { "starting_mp": 6 }
+      "effects": {
+        "starting_mp": 6
+      }
     },
     {
       "id": "cat_harvest",
       "slot": "catalyst",
       "name": "Catalytic Harvest",
-      "desc": "Collectible Surge Nodes and Outbreak Blooms yield +25% Mutagen Points.",
+      "desc": "DNA tokens give 25% more DNA.",
       "unlock_condition": "complete_any_1",
       "unlock_label": "Complete 1 campaign (win or lose)",
-      "effects": { "mp_bonus_mult": 0.25 }
+      "effects": {
+        "mp_bonus_mult": 0.25
+      }
     },
     {
       "id": "cat_recycler",
       "slot": "catalyst",
       "name": "Sequence Recycler",
-      "desc": "Devolving traits returns +20% extra refund (or cuts Virus suppression fee by 2 MP).",
+      "desc": "Removing a trait refunds 20% more DNA (Virus: costs 2 less).",
       "unlock_condition": "win_bacteria",
-      "unlock_label": "Achieve Victory with Bacteria",
-      "effects": { "refund_bonus": 0.20 }
+      "unlock_label": "Win a campaign as Bacteria",
+      "effects": {
+        "refund_bonus": 0.2
+      }
     },
     {
       "id": "cat_flux",
       "slot": "catalyst",
       "name": "Darwinian Flux",
-      "desc": "Increases spontaneous mutation rate by +45% and grants +2 MP per mutation.",
+      "desc": "Mutates much more often and gains 2 DNA per mutation.",
       "unlock_condition": "win_virus",
-      "unlock_label": "Achieve Victory with Virus",
-      "effects": { "mutation_rate_mult": 0.45, "mutation_mp_bonus": 2.0 }
+      "unlock_label": "Win a campaign as Virus",
+      "effects": {
+        "mutation_rate_mult": 0.45,
+        "mutation_mp_bonus": 2.0
+      }
     },
-
     {
       "id": "vec_maritime",
       "slot": "vector",
       "name": "Pelagic Anchor",
-      "desc": "Boosts fictional sea corridor affinity by +40% for earlier island infiltration.",
+      "desc": "Spreads 40% better by ship, so islands fall sooner.",
       "unlock_condition": "default",
       "unlock_label": "Available from start",
-      "effects": { "sea_affinity": 0.40 }
+      "effects": {
+        "sea_affinity": 0.4
+      }
     },
     {
       "id": "vec_aerostream",
       "slot": "vector",
       "name": "Jetstream Carrier",
-      "desc": "Boosts fictional air corridor affinity by +40% across transcontinental hubs.",
+      "desc": "Spreads 40% better by plane (no flights in 1919).",
       "unlock_condition": "reach_30_regions",
       "unlock_label": "Reach 30+ countries in a single campaign",
-      "effects": { "air_affinity": 0.40 }
+      "effects": {
+        "air_affinity": 0.4
+      }
     },
     {
       "id": "vec_frontier",
       "slot": "vector",
       "name": "Frontier Runner",
-      "desc": "Overland border jumps gain +45% speed and +12% screening bypass.",
+      "desc": "Crosses land borders 45% faster, even closed ones.",
       "unlock_condition": "win_any_1",
-      "unlock_label": "Achieve Victory with any archetype",
-      "effects": { "land_affinity": 0.45, "corridor_bypass": 0.12 }
+      "unlock_label": "Win any campaign",
+      "effects": {
+        "land_affinity": 0.45,
+        "corridor_bypass": 0.12
+      }
     },
     {
       "id": "vec_mycelial",
       "slot": "vector",
       "name": "Deep Root Network",
-      "desc": "Reduces active ability cooldowns by 25% and lowers baseline Salience by 2.",
+      "desc": "Your special ability recharges 25% faster, and the plague is harder to notice.",
       "unlock_condition": "win_fungus",
-      "unlock_label": "Achieve Victory with Fungus",
-      "effects": { "ability_cooldown_mult": 0.75, "salience": -2.0 }
+      "unlock_label": "Win a campaign as Fungus",
+      "effects": {
+        "ability_cooldown_mult": 0.75,
+        "salience": -2.0
+      }
     },
-
     {
       "id": "adp_cryophile",
       "slot": "adaptation",
       "name": "Cryophile Core",
-      "desc": "Substantial baseline Polar adaptation (+0.32) for cold-climate mastery.",
+      "desc": "Much better at surviving cold countries.",
       "unlock_condition": "default",
       "unlock_label": "Available from start",
-      "effects": { "polar_adapt": 0.32 }
+      "effects": {
+        "polar_adapt": 0.32
+      }
     },
     {
       "id": "adp_xerophile",
       "slot": "adaptation",
       "name": "Xerophile Core",
-      "desc": "Substantial baseline Arid adaptation (+0.32) for desert and dry-belt expansion.",
+      "desc": "Much better at surviving hot, dry countries.",
       "unlock_condition": "complete_any_1",
-      "unlock_label": "Complete 1 campaign",
-      "effects": { "arid_adapt": 0.32 }
+      "unlock_label": "Complete 1 campaign (win or lose)",
+      "effects": {
+        "arid_adapt": 0.32
+      }
     },
     {
       "id": "adp_stealth",
       "slot": "adaptation",
       "name": "Ghost Envelope",
-      "desc": "Reduces global Salience by 3.0 and delays detection threshold by 20%.",
+      "desc": "Symptoms show less, and the world takes longer to catch on.",
       "unlock_condition": "win_tactical",
-      "unlock_label": "Achieve Victory on Tactical or Apex difficulty",
-      "effects": { "salience": -3.0, "detection_mult": 1.20 }
+      "unlock_label": "Win on Brutal or Mega-Brutal",
+      "effects": {
+        "salience": -3.0,
+        "detection_mult": 1.2
+      }
     },
     {
       "id": "adp_shield",
       "slot": "adaptation",
       "name": "Hardened Genome",
-      "desc": "Reduces global countermeasure synthesis rate by 15% from Day 1.",
+      "desc": "The Cure is 15% slower from day one.",
       "unlock_condition": "win_all_3",
-      "unlock_label": "Achieve Victory with all 3 archetypes",
-      "effects": { "research_dampen": 0.15, "resilience": 6.0 }
+      "unlock_label": "Win with Bacteria, Virus and Fungus",
+      "effects": {
+        "research_dampen": 0.15,
+        "resilience": 6.0
+      }
     }
   ]
 }

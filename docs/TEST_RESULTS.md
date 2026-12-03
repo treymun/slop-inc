@@ -1,3 +1,52 @@
+# v5.7 Test Results (2026-12-01): five pathogen types
+
+- New types Parasite and Prion (see AI_HANDOFF A1b14). Sweep is now 8 strategies x 40 = 320 campaigns.
+- `tests/test_sim_smoke.gd`: ALL PASSED. `tests/run_balance_and_qa.gd`: 4/4 QA PASSED.
+- Difficulty: Casual 100%, Normal 73.8% (65-75), Brutal 46.3% (35-50), Mega-Brutal 25.0% (15-25); 0 timeouts; 71/74 traits used.
+- Per strategy: Bacteria stealth 40.0%, resonance 32.5%, Virus chaos 95.0%, controlled 85.0%, Fungus dormant 50.0%, fortress 62.5%, Parasite 60.0% (avg 617 days), Prion 87.5% (avg 652 days). Prion is the strongest bot line and both new types run long; candidates for the next tuning pass.
+
+---
+
+# v5.6 Test Results (2026-12-01)
+
+- Slower deaths (lethality `(0.15/6)*(vir/100)^1.8`, overflow x0.20), 1600x800 spread grid, vehicles v2, 3D trait icons, pop-up effects.
+- `cure_points_k`: casual 1.7, standard 3.5, tactical 3.75, apex 4.2.
+- `tests/run_balance_and_qa.gd`: 4/4 QA PASSED (Test 1 victory day 527, 156/156; Test 2 Cure defeat day 123). Sweep: Casual 100%, Normal 69.2%, Brutal 46.7%, Mega-Brutal 16.7%; 0 timeouts.
+
+---
+
+# v5.5 Test Results (2026-12-01)
+
+- Changes covered: real World Bank populations (world 8.12B), no natural recovery before the Cure, death curve 0.45 -> 0.30, overflow multiplier 0.45 -> 0.30, base transmission ~12% slower; `cure_points_k` standard 4.85, tactical (Brutal) 4.2 (casual 1.7, apex 4.6 unchanged). Higher `cure_points_k` = faster Cure.
+- `tests/test_sim_smoke.gd`: ALL PASSED.
+- `tests/run_balance_and_qa.gd`: 4/4 QA tests PASSED (Test 1 victory day 452, 156/156, Cure 28.1%; Test 2 Cure defeat day 112).
+- 240-campaign sweep: Casual 100.0%, Normal 66.7% (65-75), Brutal 45.0% (35-50), Mega-Brutal 20.0% (15-25); 0 timeouts; 65/68 traits used.
+- Per strategy: Bacteria stealth 52.5%, resonance 32.5%, Virus chaos 82.5%, controlled 77.5%, Fungus dormant 47.5%, fortress 65.0%.
+- `tools/pause_probe.tscn`: vehicle clock +0.00 s per real second while paused, +1.01 s at 1x, +10.26 s at 10x.
+
+---
+
+# v5.3 Test Results (2026-12-01)
+
+- Map: 156 regions (10 tiny/uninhabited countries removed, 23 small countries folded into 7 island/micro-state groups).
+- `tests/test_sim_smoke.gd`: ALL PASSED (determinism + save/resume, stealth, Cure sweep, combo unlock, archetypes, awareness detection, sealed-border leakage, extinction rule).
+- `tests/run_balance_and_qa.gd`: 4/4 QA tests PASSED (Test 1 victory on day 410, 156/156 reached, Cure 16.1%; Test 2 Cure defeat on day 113; corridor closing/reopening; bit-exact save/resume).
+- 240-campaign sweep (all targets met): Casual 96.7% (target ~95%), Normal 67.5% (65-75%), Brutal 43.3% (35-50%), Mega-Brutal 23.3% (15-25%); 0 timeouts; 65/68 traits used.
+- Per strategy: Bacteria stealth 60.0%, Bacteria resonance 52.5%, Virus chaos 75.0%, Virus controlled 72.5%, Fungus dormant 12.5%, Fungus fortress 85.0%. The bot's dormant-Fungus line is weak (35/40 losses to the Cure); Fungus played defensively is strong.
+- Export: `builds/win64/CladeZero.exe` + `.pck` rebuilt; a 600-frame run at 1920x1080 logged no script or shader errors.
+- Screenshots recaptured and inspected, including the new island group panel (`07f_island_group.png`) and the day-0 pin-point outbreak.
+
+---
+
+# v5.0 Test Results (2026-12-01)
+
+- `tests/test_sim_smoke.gd`: ALL PASSED (determinism + save/resume, zero-symptom stealth, Cure sweep 23 days, combo unlock, archetypes, **awareness detection 7 days**, **sealed-border leakage day 8**, **extinction rule**).
+- `tests/run_balance_and_qa.gd`: 4/4 QA tests PASSED (victory campaign won on day 498 at total extinction); 240-campaign sweep: Casual 93.3%, Normal 66.7%, Brutal 40.0%, Mega-Brutal 23.3%, 0 timeouts.
+- Screenshots: all 16 recaptured from the v5 build and inspected (`tools/CaptureScreenshots.tscn`; DNA/Cure are still staged for UI coverage).
+- Export: `builds/win64/CladeZero.exe` + `.pck` (Windows x64); `--main-pack` run at 1920x1080 shows no script or shader errors.
+
+---
+
 # Clade Zero — Automated Test & Balance Verification Report (v4.0 — Spatial Cellular Spread, True Stealth & Fast Cure Sweep)
 
 ## 1. Mandatory Representative Campaign Tests (`tests/run_balance_and_qa.gd`)

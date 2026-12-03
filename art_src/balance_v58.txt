@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== PART 1: 4 MANDATORY REPRESENTATIVE CAMPAIGN TESTS ===
+[PASS] Test 3: Dynamic fictional corridor restriction & reopening verified.
+[PASS] Test 4: Save/Resume with pending arrivals, collectibles, and active research is 100%% bit-exact!
+[PASS] Test 2: Valid Defeat campaign verified -> defeat_countermeasure on Day 150 (Research 100.0%)
+[PASS] Test 1: Valid Victory campaign verified -> status:victory Day:739 Reached:156/156 Col:100.0% Rx:74.4%
+
+=== PART 2: 240 AUTOMATED HEADLESS BALANCE CAMPAIGNS ===
+  [done] bacteria_stealth   | Wins: 18/40 | AvgDay: 667.7 | AvgReach: 132.1/156
+  [done] bacteria_resonance | Wins:  6/40 | AvgDay: 646.6 | AvgReach: 123.3/156
+  [done] virus_chaos        | Wins: 37/40 | AvgDay: 600.4 | AvgReach: 149.8/156
+  [done] virus_controlled   | Wins: 28/40 | AvgDay: 716.4 | AvgReach: 141.6/156
+  [done] fungus_dormant     | Wins:  5/40 | AvgDay: 461.0 | AvgReach: 154.0/156
+  [done] fungus_fortress    | Wins: 18/40 | AvgDay: 516.3 | AvgReach: 144.5/156
+  [done] parasite_puppet    | Wins: 16/40 | AvgDay: 774.5 | AvgReach: 127.2/156
+  [done] prion_slowburn     | Wins: 35/40 | AvgDay: 945.2 | AvgReach: 149.7/156
+
+--- STRATEGY & ARCHETYPE BREAKDOWN (240 CAMPAIGNS) ---
+  bacteria_stealth     | Win:  45.0% (18/40) | Days: 668.0 | Reach: 132.0/156 | Rx:  79.0% | Upg: 24.0 | Mut:  3.0 | DNA: 306.0 | Rx-loss: 22 Burn: 0
+  bacteria_resonance   | Win:  15.0% ( 6/40) | Days: 647.0 | Reach: 123.0/156 | Rx:  91.0% | Upg: 20.0 | Mut:  1.0 | DNA: 298.0 | Rx-loss: 34 Burn: 0
+  virus_chaos          | Win:  92.5% (37/40) | Days: 600.0 | Reach: 150.0/156 | Rx:  18.0% | Upg: 43.0 | Mut: 24.0 | DNA: 581.0 | Rx-loss: 3 Burn: 0
+  virus_controlled     | Win:  70.0% (28/40) | Days: 716.0 | Reach: 142.0/156 | Rx:  51.0% | Upg: 30.0 | Mut: 13.0 | DNA: 412.0 | Rx-loss: 12 Burn: 0
+  fungus_dormant       | Win:  12.5% ( 5/40) | Days: 461.0 | Reach: 154.0/156 | Rx:  93.0% | Upg: 21.0 | Mut:  4.0 | DNA: 296.0 | Rx-loss: 35 Burn: 0
+  fungus_fortress      | Win:  45.0% (18/40) | Days: 516.0 | Reach: 145.0/156 | Rx:  73.0% | Upg: 24.0 | Mut:  5.0 | DNA: 375.0 | Rx-loss: 22 Burn: 0
+  parasite_puppet      | Win:  40.0% (16/40) | Days: 774.0 | Reach: 127.0/156 | Rx:  79.0% | Upg: 19.0 | Mut:  2.0 | DNA: 316.0 | Rx-loss: 24 Burn: 0
+  prion_slowburn       | Win:  87.5% (35/40) | Days: 945.0 | Reach: 150.0/156 | Rx:  47.0% | Upg: 20.0 | Mut:  1.0 | DNA: 446.0 | Rx-loss: 5 Burn: 0
+
+--- DIFFICULTY WIN RATES ---
+  casual       | Win: 100.0% (40/40)
+  standard     | Win:  61.3% (98/160)
+  tactical     | Win:  25.0% (20/80)
+  apex         | Win:  12.5% (5/40)
+
+Avg First International Arrival: Day 126.5 | Distinct Upgrades Used: 72 / 74 | Timeouts: 0
+
+Total elapsed: 1716.46s (0.1 campaigns/sec)
+=== QA & BALANCE HARNESS COMPLETE ===

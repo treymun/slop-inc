@@ -6,3 +6,21 @@ tools/*.geojson
 tools/__pycache__/
 *.tmp
 *.log
+
+# Regenerable render intermediates (gigabytes of PNG frames)
+art_src/tapes/frames/
+art_src/tapes/vhs/
+art_src/tapes/inspect/
+art_src/tapes/probe/
+art_src/trailer/raw/
+art_src/trailer/review/
+art_src/veh/
+
+# More regenerable renders and oversized masters (GitHub refuses files over 100 MB)
+art_src/tapes/frames_1919/
+art_src/tapes/film/
+art_src/trailer/v2/
+art_src/trailer/SlopInc_Trailer_v2.mp4
+art_src/trailer/*_prepolish.mp4
+art_src/tapes/anims/log_*.txt
+override.cfg

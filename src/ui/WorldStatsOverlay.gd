@@ -3,7 +3,7 @@ extends Control
 
 ## Full-screen Global Surveillance & World Matrix overlay.
 ## Features structured KPI tiles, gradient TimelineChart, horizontal Research Consortium share bars,
-## styled event log, and an aligned 182-country interactive table (zero printf-padded buttons!).
+## styled event log, and a sortable table of every country.
 
 signal closed
 signal jump_to_region(region_id: String)
@@ -17,7 +17,9 @@ var _kpi_inf: Label
 var _kpi_dead: Label
 var _kpi_cure: Label
 var _kpi_nations: Label
+var _kpi_gdp: Label
 var _research_box: VBoxContainer
+var _econ_box: VBoxContainer
 var _region_list: VBoxContainer
 var _search_edit: LineEdit
 var _events_list: VBoxContainer
@@ -37,6 +39,7 @@ func _ready() -> void:
 func open(state_ref: SimState) -> void:
 	sim_state = state_ref
 	visible = true
+	ThemeFactory.pop_in(self)
 	refresh()
 	AudioManager.play_sfx("ui_open")
 
@@ -48,15 +51,21 @@ func close() -> void:
 
 
 func _build_ui() -> void:
-	add_child(ThemeFactory.make_backdrop(Color(0.10, 0.30, 0.48, 0.14)))
+	add_child(ThemeFactory.make_frosted_backdrop(Color(0.42, 0.06, 0.09, 0.10), 0.88))
 
+	# Scrolls only when it can't fit (large Interface Size); at 100% it fills the screen exactly
+	var page := ScrollContainer.new()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	add_child(page)
 	var m := MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.add_theme_constant_override("margin_left", 32)
 	m.add_theme_constant_override("margin_right", 32)
 	m.add_theme_constant_override("margin_top", 22)
 	m.add_theme_constant_override("margin_bottom", 22)
-	add_child(m)
+	page.add_child(m)
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 14)
@@ -68,12 +77,12 @@ func _build_ui() -> void:
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.add_theme_constant_override("separation", 0)
 	var t := Label.new()
-	t.text = "WORLD TELEMETRY"
+	t.text = EraStyle.get_s("world_title", "THE WORLD")
 	t.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	t.add_theme_font_size_override("font_size", 28)
 	tv.add_child(t)
 	var sub := Label.new()
-	sub.text = "LIVE GLOBAL SURVEILLANCE ACROSS 182 COUNTRIES"
+	sub.text = "EVERY COUNTRY, BY TELEGRAPH" if EraStyle.is_1919() else "EVERY COUNTRY, LIVE"
 	sub.add_theme_font_override("font", ThemeFactory.font_mono())
 	sub.add_theme_font_size_override("font_size", 10)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -93,10 +102,11 @@ func _build_ui() -> void:
 	var kpi_row := HBoxContainer.new()
 	kpi_row.add_theme_constant_override("separation", 10)
 	_kpi_day = _make_kpi(kpi_row, "ELAPSED", ThemeFactory.COL_TEXT)
-	_kpi_inf = _make_kpi(kpi_row, "ACTIVE INFECTED", ThemeFactory.COL_CRIMSON_HOT)
-	_kpi_dead = _make_kpi(kpi_row, "TOTAL DEAD", Color(0.76, 0.80, 0.84))
-	_kpi_cure = _make_kpi(kpi_row, "GLOBAL CURE", ThemeFactory.COL_CYAN)
-	_kpi_nations = _make_kpi(kpi_row, "COUNTRIES INFECTED", ThemeFactory.COL_AMBER)
+	_kpi_inf = _make_kpi(kpi_row, "INFECTED", ThemeFactory.COL_CRIMSON_HOT)
+	_kpi_dead = _make_kpi(kpi_row, "DEAD", Color(0.76, 0.80, 0.84))
+	_kpi_cure = _make_kpi(kpi_row, "CURE", ThemeFactory.COL_CYAN)
+	_kpi_nations = _make_kpi(kpi_row, "COUNTRIES", ThemeFactory.COL_TEXT)
+	_kpi_gdp = _make_kpi(kpi_row, "WORLD ECONOMY", ThemeFactory.COL_AMBER)
 	root.add_child(kpi_row)
 
 	# --- MAIN 2-COLUMN SPLIT ---
@@ -117,7 +127,7 @@ func _build_ui() -> void:
 	chart_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 12))
 	var cpv := VBoxContainer.new()
 	cpv.add_theme_constant_override("separation", 6)
-	cpv.add_child(ThemeFactory.make_section_header("GLOBAL OUTBREAK TRAJECTORY", ThemeFactory.COL_CRIMSON))
+	cpv.add_child(ThemeFactory.make_section_header("OVER TIME", ThemeFactory.COL_CRIMSON))
 	_chart = TimelineChart.new()
 	_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cpv.add_child(_chart)
@@ -135,10 +145,17 @@ func _build_ui() -> void:
 	res_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 8)
-	rv.add_child(ThemeFactory.make_section_header("CURE LAB LEADERS", ThemeFactory.COL_CYAN))
+	rv.add_child(ThemeFactory.make_section_header("WHO IS BUILDING THE CURE", ThemeFactory.COL_CYAN))
 	_research_box = VBoxContainer.new()
 	_research_box.add_theme_constant_override("separation", 8)
 	rv.add_child(_research_box)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	rv.add_child(gap)
+	rv.add_child(ThemeFactory.make_section_header("BIGGEST ECONOMIES", ThemeFactory.COL_AMBER))
+	_econ_box = VBoxContainer.new()
+	_econ_box.add_theme_constant_override("separation", 4)
+	rv.add_child(_econ_box)
 	res_panel.add_child(rv)
 	mid_h.add_child(res_panel)
 
@@ -148,7 +165,7 @@ func _build_ui() -> void:
 	ev_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
 	var evv := VBoxContainer.new()
 	evv.add_theme_constant_override("separation", 8)
-	evv.add_child(ThemeFactory.make_section_header("CAMPAIGN LOG", ThemeFactory.COL_AMBER))
+	evv.add_child(ThemeFactory.make_section_header("NEWS", ThemeFactory.COL_AMBER))
 	var ev_scroll := ScrollContainer.new()
 	ev_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_events_list = VBoxContainer.new()
@@ -170,17 +187,19 @@ func _build_ui() -> void:
 	rgv.add_theme_constant_override("separation", 8)
 	right_panel.add_child(rgv)
 
-	rgv.add_child(ThemeFactory.make_section_header("NATION DIRECTORY (182)", ThemeFactory.COL_TEXT))
+	rgv.add_child(ThemeFactory.make_section_header("COUNTRIES (%d)" % SimData.get_shared().regions.size(), ThemeFactory.COL_TEXT))
 
 	var bar_h := HBoxContainer.new()
 	bar_h.add_theme_constant_override("separation", 5)
 	_search_edit = LineEdit.new()
-	_search_edit.placeholder_text = "Filter country..."
+	_search_edit.placeholder_text = "Search countries"
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_edit.text_changed.connect(func(_s): _rebuild_region_rows())
 	bar_h.add_child(_search_edit)
 
-	for s_btn in [["active", "INFECTED"], ["collapsed", "DEAD"], ["response", "ALERT"], ["name", "A-Z"]]:
+	var sort_h := HBoxContainer.new()   # the sort options are one segmented control
+	bar_h.add_child(sort_h)
+	for s_btn in [["active", "INFECTED"], ["collapsed", "DEAD"], ["response", "RESPONSE"], ["name", "A-Z"]]:
 		var b := Button.new()
 		b.text = str(s_btn[1])
 		b.custom_minimum_size = Vector2(0, 30)
@@ -192,7 +211,7 @@ func _build_ui() -> void:
 			_rebuild_region_rows()
 		)
 		_sort_btns[mode_s] = b
-		bar_h.add_child(b)
+		sort_h.add_child(b)
 	rgv.add_child(bar_h)
 	_refresh_sort_btns()
 
@@ -202,7 +221,7 @@ func _build_ui() -> void:
 	var th_m := MarginContainer.new()
 	th_m.add_theme_constant_override("margin_left", 10)
 	th_m.add_theme_constant_override("margin_right", 14)
-	for col_hdr in [["COUNTRY", 164, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 70, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 82, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 62, HORIZONTAL_ALIGNMENT_RIGHT], ["ALERT", 52, HORIZONTAL_ALIGNMENT_RIGHT]]:
+	for col_hdr in [["COUNTRY", 164, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 70, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 82, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 62, HORIZONTAL_ALIGNMENT_RIGHT], ["GOV'T", 74, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := Label.new()
 		l.text = str(col_hdr[0])
 		l.custom_minimum_size = Vector2(int(col_hdr[1]), 0)
@@ -233,21 +252,26 @@ func _build_ui() -> void:
 func _make_kpi(parent: Control, hdr_s: String, col: Color) -> Label:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 10))
+	p.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(2, 10))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
+	v.add_theme_constant_override("separation", ThemeFactory.fig_gap())
 	var h := Label.new()
 	h.text = hdr_s
-	h.add_theme_font_override("font", ThemeFactory.font_mono())
-	h.add_theme_font_size_override("font_size", 10)
+	h.add_theme_font_override("font", ThemeFactory.font_caps())
+	h.add_theme_font_size_override("font_size", 11)
 	h.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	v.add_child(h)
 	var val := Label.new()
 	val.text = "0"
 	val.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	val.add_theme_font_size_override("font_size", 24)
+	val.add_theme_font_size_override("font_size", 30)
 	val.add_theme_color_override("font_color", col)
 	v.add_child(val)
+	var sp := _KpiSpark.new()
+	sp.col = col
+	sp.custom_minimum_size = Vector2(0, 18)
+	v.add_child(sp)
+	val.set_meta("spark", sp)
 	p.add_child(v)
 	parent.add_child(p)
 	return val
@@ -256,10 +280,7 @@ func _make_kpi(parent: Control, hdr_s: String, col: Color) -> Label:
 func _refresh_sort_btns() -> void:
 	for k in _sort_btns.keys():
 		var b: Button = _sort_btns[k]
-		if k == _sort_mode:
-			ThemeFactory.style_accent_button(b, ThemeFactory.COL_CYAN, 11)
-		else:
-			ThemeFactory.style_ghost_button(b, 10)
+		ThemeFactory.style_choice(b, k == _sort_mode, ThemeFactory.COL_BONE, 10)
 
 
 func refresh() -> void:
@@ -271,15 +292,22 @@ func refresh() -> void:
 	_kpi_dead.text = "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot)]
 	_kpi_cure.text = "%.1f%%" % sim_state.research_progress
 	_kpi_nations.text = "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()]
+	var g_ratio: float = sim_state.global_gdp / maxf(1.0, sim_state.global_gdp_base) if sim_state.global_gdp_base > 0.0 else 1.0
+	_kpi_gdp.text = "%s  %s" % [FormatUtil.format_money(sim_state.global_gdp), FormatUtil.format_change(g_ratio)] if g_ratio < 0.995 else FormatUtil.format_money(sim_state.global_gdp)
 
 	_chart.set_data(sim_state.snapshots)
+	for pair in [[_kpi_inf, "active_pct"], [_kpi_dead, "collapsed_pct"], [_kpi_cure, "research_pct"], [_kpi_gdp, "gdp_pct"]]:
+		var sp: _KpiSpark = (pair[0] as Label).get_meta("spark")
+		sp.set_series(sim_state.snapshots, str(pair[1]))
+	for lb in [_kpi_day, _kpi_nations]:
+		((lb as Label).get_meta("spark") as Control).modulate.a = 0.0 # keep the row heights equal
 
 	# Research contributors with clean share bars
 	for ch in _research_box.get_children():
 		ch.queue_free()
 	if sim_state.research_top_contributors.is_empty():
 		var l := Label.new()
-		l.text = "Pathogen undetected. Global Cure labs have not mobilized."
+		l.text = "Nobody has noticed the plague yet, so no one is working on a Cure."
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_size_override("font_size", 12)
 		l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
@@ -304,18 +332,53 @@ func refresh() -> void:
 			ih.add_child(pl)
 			iv.add_child(ih)
 			var pb := ProgressBar.new()
-			pb.max_value = top_share * 100.0
+			pb.max_value = maxf(top_share, 0.25) * 100.0
 			pb.value = share * 100.0
 			pb.show_percentage = false
 			pb.custom_minimum_size = Vector2(0, 5)
 			iv.add_child(pb)
 			_research_box.add_child(iv)
 
+	# Biggest economies today, with how far each has fallen
+	for ch in _econ_box.get_children():
+		ch.queue_free()
+	var econ: Array = []
+	for r_def in sim_data.regions:
+		var rs: Dictionary = sim_state.regions.get(str(r_def["id"]), {})
+		if rs.is_empty():
+			continue
+		var base: float = float(r_def.get("gdp_usd", 0.0))
+		econ.append([base * float(rs.get("eco_idx", 1.0)), str(r_def["name"]), float(rs.get("eco_idx", 1.0))])
+	econ.sort_custom(func(a, b): return float(a[0]) > float(b[0]))
+	for i in range(mini(6, econ.size())):
+		var eh := HBoxContainer.new()
+		eh.add_theme_constant_override("separation", 8)
+		var en := Label.new()
+		en.text = str(econ[i][1])
+		en.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		en.clip_text = true
+		en.add_theme_font_size_override("font_size", 12)
+		eh.add_child(en)
+		var ev_l := Label.new()
+		ev_l.text = FormatUtil.format_money(float(econ[i][0]))
+		ev_l.add_theme_font_override("font", ThemeFactory.font_mono())
+		ev_l.add_theme_font_size_override("font_size", 11)
+		eh.add_child(ev_l)
+		var ec := Label.new()
+		var idx: float = float(econ[i][2])
+		ec.text = FormatUtil.format_change(idx) if absf(idx - 1.0) >= 0.005 else "—"
+		ec.custom_minimum_size = Vector2(44, 0)
+		ec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		ec.add_theme_font_override("font", ThemeFactory.font_mono())
+		ec.add_theme_font_size_override("font_size", 11)
+		ec.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT if idx < 0.995 else ThemeFactory.COL_TEXT_MUTED)
+		eh.add_child(ec)
+		_econ_box.add_child(eh)
+
 	# Event log (newest first)
 	for ch in _events_list.get_children():
 		ch.queue_free()
-	for i in range(sim_state.event_log.size() - 1, maxi(-1, sim_state.event_log.size() - 45), -1):
-		var ev: Dictionary = sim_state.event_log[i]
+	for ev in _folded_news(sim_state.event_log, 45):
 		var rh := HBoxContainer.new()
 		rh.add_theme_constant_override("separation", 8)
 		var dl := Label.new()
@@ -326,23 +389,74 @@ func refresh() -> void:
 		dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		rh.add_child(dl)
 		var l := Label.new()
-		l.text = str(ev["text"])
+		l.text = EraStyle.voice(str(ev["text"]))
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_size_override("font_size", 12)
+		if EraStyle.get_b("telegram"):
+			l.add_theme_font_override("font", ThemeFactory.font_mono())
+			l.add_theme_font_size_override("font_size", 11)
 		var kind: String = str(ev.get("kind", "ambient"))
-		if kind in ["alert", "research"]:
-			l.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
-		elif kind in ["mutation", "ability", "combo"]:
-			l.add_theme_color_override("font_color", ThemeFactory.COL_VIOLET)
-		elif kind in ["milestone", "collapse"]:
-			l.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
-		else:
-			l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		var kc: Color = Color(0.60, 0.58, 0.54)
+		if kind in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
+		elif kind in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
+		elif kind in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
+		elif kind in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
+		elif kind == "response": kc = ThemeFactory.COL_BONE
+		# A small coloured tick says what kind of story it is; the text stays calm and readable
+		var tick := ColorRect.new()
+		tick.color = kc
+		tick.custom_minimum_size = Vector2(3, 12)
+		tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		rh.add_child(tick)
+		rh.move_child(tick, 0)
+		var important: bool = kind in ["collapse", "milestone", "outcome", "research"]
+		l.add_theme_color_override("font_color", Color(0.90, 0.88, 0.84) if important else Color(0.70, 0.68, 0.64))
 		rh.add_child(l)
 		_events_list.add_child(rh)
 
 	_rebuild_region_rows()
+
+
+## Newest-first news for the log. A run of border closures (tagged "fold" by SimEngine) becomes one line,
+## "Poland, Thailand and Mexico have closed their airports to slow X.", instead of a wall of near-identical rows.
+static func _folded_news(entries: Array, max_rows: int) -> Array:
+	var out: Array = []
+	var i: int = entries.size() - 1
+	while i >= 0 and out.size() < max_rows:
+		var ev: Dictionary = entries[i]
+		var fd: Dictionary = ev.get("fold", {})
+		if fd.is_empty():
+			out.append(ev)
+			i -= 1
+			continue
+		var who: Array = []
+		var j: int = i
+		while j >= 0:
+			var fj: Dictionary = (entries[j] as Dictionary).get("fold", {})
+			if fj.is_empty() or str(fj.get("mode", "")) != str(fd.get("mode", "")):
+				break
+			who.append(str(fj.get("who", "")))
+			j -= 1
+		if who.size() < 2:
+			out.append(ev)
+		else:
+			var names: Array = []
+			for k in range(who.size()):
+				var w: String = who[k]
+				names.append(("the" + w.substr(3)) if w.begins_with("The ") else w)
+			var shown: Array = names.slice(0, 5 if names.size() > 6 else 6)   # never "and 1 more": just name it
+			var list_s: String
+			if names.size() > 6:
+				list_s = ", ".join(shown) + " and %d more" % (names.size() - 5)
+			else:
+				list_s = ", ".join(shown.slice(0, shown.size() - 1)) + " and " + str(shown.back())
+			var e2: Dictionary = ev.duplicate()
+			var line: String = "%s have closed their %s to slow %s." % [list_s, str(fd.get("mode", "borders")), str(fd.get("strain", ""))]
+			e2["text"] = line.left(1).to_upper() + line.substr(1)
+			out.append(e2)
+		i = j
+	return out
 
 
 func _rebuild_region_rows() -> void:
@@ -366,6 +480,7 @@ func _rebuild_region_rows() -> void:
 			"col_r": float(rs["collapsed"]) / pop,
 			"rec_r": float(rs["recovered"]) / pop,
 			"resp": float(rs["response_level"]),
+			"stage": int(rs.get("govt_stage", 0)),
 		})
 
 	rows.sort_custom(func(a, b):
@@ -429,13 +544,20 @@ func _rebuild_region_rows() -> void:
 		rh.add_child(l_dead)
 
 		var l_resp := Label.new()
-		l_resp.text = "%d%%" % int(round(float(r["resp"]) * 100.0))
-		l_resp.custom_minimum_size = Vector2(50, 0)
+		var g_stage: int = clampi(int(r["stage"]), 0, 7)
+		l_resp.text = str(EraStyle.get_a("stage_short", ["CALM", "WATCH", "HYGIENE", "QUARANT.", "AIR SHUT", "PORTS", "SEALED", "ANARCHY"])[clampi(g_stage, 0, 7)])
+		l_resp.tooltip_text = "Government response %d%%" % int(round(float(r["resp"]) * 100.0))
+		l_resp.custom_minimum_size = Vector2(74, 0)
 		l_resp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l_resp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_resp.add_theme_font_override("font", ThemeFactory.font_mono())
 		l_resp.add_theme_font_size_override("font_size", 11)
-		l_resp.add_theme_color_override("font_color", ThemeFactory.COL_CYAN if float(r["resp"]) > 0.2 else ThemeFactory.COL_TEXT_MUTED)
+		var st_col: Color = ThemeFactory.COL_TEXT_MUTED
+		if g_stage >= 7: st_col = ThemeFactory.COL_CRIMSON_HOT
+		elif g_stage >= 4: st_col = ThemeFactory.COL_AMBER
+		elif g_stage >= 1: st_col = ThemeFactory.COL_CYAN
+		l_resp.add_theme_color_override("font_color", st_col)
+		l_resp.add_theme_font_size_override("font_size", 10)
 		rh.add_child(l_resp)
 
 		rm.add_child(rh)
@@ -460,7 +582,7 @@ class _MiniNationBar extends Control:
 	var c_r: float = 0.0
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.24, 0.27, 0.31, 0.85), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.282, 0.273, 0.251, 0.85), true)
 		var x: float = 0.0
 		var wd: float = size.x * clampf(d_r, 0.0, 1.0)
 		if wd > 0.5:
@@ -474,3 +596,38 @@ class _MiniNationBar extends Control:
 		var wc: float = size.x * clampf(c_r, 0.0, 1.0)
 		if wc > 0.5:
 			draw_rect(Rect2(x, 0, minf(wc, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
+
+
+class _KpiSpark extends Control:
+	## A small trend line under a headline figure: the whole campaign so far, with the latest point marked.
+	var col: Color = Color.WHITE
+	var vals: PackedFloat32Array = PackedFloat32Array()
+
+	func set_series(snaps: Array, key: String) -> void:
+		vals.resize(0)
+		var step: int = maxi(1, snaps.size() / 90)
+		for i in range(0, snaps.size(), step):
+			vals.append(clampf(float(snaps[i].get(key, 0.0)), 0.0, 1.0))
+		if not snaps.is_empty():
+			vals.append(clampf(float(snaps[snaps.size() - 1].get(key, 0.0)), 0.0, 1.0))
+		queue_redraw()
+
+	func _draw() -> void:
+		var n: int = vals.size()
+		var h: float = size.y - 3.0
+		var w: float = size.x * 0.9
+		draw_line(Vector2(0, size.y - 0.5), Vector2(w, size.y - 0.5), Color(0.925, 0.900, 0.855, 0.08), 1.0)
+		if n < 2:
+			return
+		var top: float = 0.0001
+		for v in vals:
+			top = maxf(top, v)
+		var pts := PackedVector2Array()
+		for i in range(n):
+			pts.append(Vector2(w * float(i) / float(n - 1), 1.5 + h * (1.0 - vals[i] / top)))
+		var poly := PackedVector2Array([Vector2(0, size.y)])
+		poly.append_array(pts)
+		poly.append(Vector2(w, size.y))
+		draw_colored_polygon(poly, Color(col.r, col.g, col.b, 0.10))
+		draw_polyline(pts, Color(col.r, col.g, col.b, 0.85), 1.3, true)
+		draw_circle(pts[n - 1], 2.2, col)

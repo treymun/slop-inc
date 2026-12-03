@@ -1,0 +1,300 @@
+{
+ "sy_nausea": {
+  "no": 1,
+  "date": "FEB 27 '97",
+  "music": "lullaby"
+ },
+ "sy_coughing": {
+  "no": 2,
+  "date": "MAR 3 '97",
+  "music": "lullaby"
+ },
+ "sy_rash": {
+  "no": 3,
+  "date": "MAR 4 '97",
+  "music": "lullaby"
+ },
+ "sy_insomnia": {
+  "no": 4,
+  "date": "MAR 6 '97",
+  "music": "lullaby"
+ },
+ "sy_cysts": {
+  "no": 5,
+  "date": "MAR 8 '97",
+  "music": "lullaby"
+ },
+ "sy_anaemia": {
+  "no": 6,
+  "date": "MAR 9 '97",
+  "music": "lullaby"
+ },
+ "sy_vomiting": {
+  "no": 7,
+  "date": "MAR 11 '97",
+  "music": "lullaby"
+ },
+ "sy_pneumonia": {
+  "no": 8,
+  "date": "MAR 12 '97",
+  "music": "lullaby"
+ },
+ "sy_sneezing": {
+  "no": 9,
+  "date": "MAR 13 '97",
+  "music": "lullaby"
+ },
+ "sy_sweating": {
+  "no": 10,
+  "date": "MAR 14 '97",
+  "music": "lullaby"
+ },
+ "sy_skin_lesions": {
+  "no": 11,
+  "date": "MAR 16 '97",
+  "music": "lullaby"
+ },
+ "sy_paranoia": {
+  "no": 12,
+  "date": "MAR 18 '97",
+  "music": "lullaby"
+ },
+ "sy_seizures": {
+  "no": 13,
+  "date": "MAR 19 '97",
+  "music": "lullaby"
+ },
+ "sy_hypersens": {
+  "no": 14,
+  "date": "MAR 20 '97",
+  "music": "lullaby"
+ },
+ "sy_abscesses": {
+  "no": 15,
+  "date": "MAR 22 '97",
+  "music": "lullaby"
+ },
+ "sy_haemophilia": {
+  "no": 16,
+  "date": "MAR 23 '97",
+  "music": "dread"
+ },
+ "sy_tumours": {
+  "no": 17,
+  "date": "MAR 25 '97",
+  "music": "dread"
+ },
+ "sy_fever": {
+  "no": 18,
+  "date": "MAR 26 '97",
+  "music": "dread"
+ },
+ "sy_pulm_fibrosis": {
+  "no": 19,
+  "date": "MAR 28 '97",
+  "music": "dread"
+ },
+ "sy_pulm_oedema": {
+  "no": 20,
+  "date": "MAR 29 '97",
+  "music": "dread"
+ },
+ "sy_diarrhoea": {
+  "no": 21,
+  "date": "MAR 30 '97",
+  "music": "dread"
+ },
+ "sy_immune_supp": {
+  "no": 22,
+  "date": "APR 1 '97",
+  "music": "dread"
+ },
+ "sy_insanity": {
+  "no": 23,
+  "date": "APR 3 '97",
+  "music": "dread"
+ },
+ "sy_paralysis": {
+  "no": 24,
+  "date": "APR 5 '97",
+  "music": "dread"
+ },
+ "sy_internal_haem": {
+  "no": 25,
+  "date": "APR 7 '97",
+  "music": "dread"
+ },
+ "sy_systemic_inf": {
+  "no": 26,
+  "date": "APR 9 '97",
+  "music": "dread"
+ },
+ "sy_necrosis": {
+  "no": 27,
+  "date": "APR 12 '97",
+  "music": "dread"
+ },
+ "sy_haem_shock": {
+  "no": 28,
+  "date": "APR 13 '97",
+  "music": "dread"
+ },
+ "sy_coma": {
+  "no": 29,
+  "date": "APR 15 '97",
+  "music": "dread"
+ },
+ "sy_organ_failure": {
+  "no": 30,
+  "date": "APR 19 '97",
+  "music": "dread"
+ },
+ "tx_air": {
+  "no": 31,
+  "date": "APR 2 '97",
+  "music": "dread",
+  "for": [
+   "tr_air_1",
+   "tr_air_2",
+   "tr_bioaerosol"
+  ],
+  "label": "AIRPORT"
+ },
+ "tx_water": {
+  "no": 32,
+  "date": "APR 5 '97",
+  "music": "dread",
+  "for": [
+   "tr_water_1",
+   "tr_water_2"
+  ],
+  "label": "TAP WATER"
+ },
+ "tx_rodent": {
+  "no": 33,
+  "date": "APR 9 '97",
+  "music": "dread",
+  "for": [
+   "tr_rodent_1",
+   "tr_rodent_2",
+   "tr_zoonosis"
+  ],
+  "label": "RATS"
+ },
+ "tx_insect": {
+  "no": 34,
+  "date": "APR 13 '97",
+  "music": "dread",
+  "for": [
+   "tr_insect_1",
+   "tr_insect_2",
+   "tr_hematophagy"
+  ],
+  "label": "MOSQUITOES"
+ },
+ "tx_barn": {
+  "no": 35,
+  "date": "APR 16 '97",
+  "music": "dread",
+  "for": [
+   "tr_bird_1",
+   "tr_bird_2",
+   "tr_livestock_1",
+   "tr_livestock_2"
+  ],
+  "label": "POULTRY FARM"
+ },
+ "tx_blood": {
+  "no": 36,
+  "date": "APR 20 '97",
+  "music": "dread",
+  "for": [
+   "tr_blood_1",
+   "tr_blood_2"
+  ],
+  "label": "TRANSFUSION"
+ },
+ "ab_cold": {
+  "no": 37,
+  "date": "APR 24 '97",
+  "music": "dread",
+  "for": [
+   "ab_cold_1",
+   "ab_cold_2"
+  ],
+  "label": "COLD STORAGE"
+ },
+ "ab_heat": {
+  "no": 38,
+  "date": "JUL 19 '97",
+  "music": "dread",
+  "for": [
+   "ab_heat_1",
+   "ab_heat_2"
+  ],
+  "label": "HEATWAVE"
+ },
+ "ab_lab": {
+  "no": 39,
+  "date": "MAY 1 '97",
+  "music": "dread",
+  "for": [
+   "ab_hardening_1",
+   "ab_hardening_2",
+   "ab_reshuffle_1",
+   "ab_reshuffle_2",
+   "ab_reshuffle_3",
+   "ab_vir_flux_1",
+   "ab_vir_flux_2",
+   "ab_vir_flux_3",
+   "ab_bac_shell_1",
+   "ab_bac_shell_2",
+   "ab_bac_shell_3",
+   "ab_pri_shell"
+  ],
+  "label": "LAB 3"
+ },
+ "ab_drug": {
+  "no": 40,
+  "date": "MAY 4 '97",
+  "music": "dread",
+  "for": [
+   "ab_drug_1",
+   "ab_drug_2"
+  ],
+  "label": "ANTIBIOTICS"
+ },
+ "ab_spore": {
+  "no": 41,
+  "date": "MAY 6 '97",
+  "music": "dread",
+  "for": [
+   "ab_fun_spore_1",
+   "ab_fun_spore_2",
+   "ab_fun_eruption",
+   "ab_fun_hardening"
+  ],
+  "label": "DAMP FLAT"
+ },
+ "ab_hive": {
+  "no": 42,
+  "date": "MAY 9 '97",
+  "music": "dread",
+  "for": [
+   "ab_par_hook_1",
+   "ab_par_hook_2",
+   "ab_par_hive"
+  ],
+  "label": "WARD 9"
+ },
+ "ab_prion": {
+  "no": 43,
+  "date": "MAY 12 '97",
+  "music": "dread",
+  "for": [
+   "ab_pri_fold_1",
+   "ab_pri_fold_2"
+  ],
+  "label": "NEURO OBS"
+ }
+}

@@ -1,0 +1,8 @@
+water components: 149 main size: 355003
+paths: 232
+repaired lanes: 49
+validation: longest stretch on land (px): 4
+validation: lanes touching land: 18 {'fra|vnm': 5, 'gbr|ken': 4, 'gbr|mys': 4, 'nic|slv': 4, 'gbr|ind': 3, 'cmr|nga': 3, 'irn|syr': 3, 'bgr|geo': 3, 'rus|ukr': 2, 'bel|fra': 2, 'irn|irq': 2, 'gul|ind': 1}
+era build: dropped 18 lanes that touch land
+ports: 104 lanes: 214 of 233
+dropped 18 sea links / docks: ['bel|fra', 'bgr|geo', 'cmr|nga', 'dnk|swe', 'dza|mar', 'dza|spa', 'egy|gbr', 'fra|vnm', 'gbr|ind', 'gbr|ken', 'gbr|mys', 'geo|syr', 'gul|ind', 'gul|omn', 'irn|irq', 'irn|syr', 'nic|slv', 'rus|ukr']

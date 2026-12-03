@@ -1,10 +1,10 @@
 class_name SimState
 extends RefCounted
 
-## Complete serializable state of a Clade Zero campaign.
+## Complete serializable state of a Slop Inc campaign.
 ## Supports versioned JSON save/resume and historical playback snapshots.
 
-const SAVE_SCHEMA_VERSION: int = 1
+const SAVE_SCHEMA_VERSION: int = 2
 
 # Campaign configuration
 var campaign_id: String = ""
@@ -15,6 +15,8 @@ var modifier_ids: Array[String] = []
 var starting_region_id: String = ""
 var initial_seed: int = 1337
 var is_tutorial: bool = false
+var era_id: String = "modern"   # e1919, e2019 or modern: see SimData.apply_era()
+var start_year: int = 0         # 0 = the balance file's start_year (saves from before eras)
 
 # Simulation clock & RNG
 var tick: int = 0
@@ -29,6 +31,9 @@ var mutation_count: int = 0
 var drift_meter: float = 0.0
 var ability_cooldown_ticks: int = 0
 var resonance_surge_ticks: int = 0
+var puppet_ticks: int = 0      # Parasite: Puppet Hosts active
+var dormancy_ticks: int = 0    # Prion: Dormancy active
+var prion_creep: float = 0.0   # Prion: Lethality gained on its own
 var resonance_tiers: int = 0
 
 # Computed current strain attributes (recomputed deterministically from archetype + modifiers + upgrades)
@@ -57,6 +62,20 @@ var research_milestones_hit: Array = []
 var research_top_contributors: Array = [] # Array of {region_id, share}
 var research_disruptions: int = 0
 var cure_deploy_ticks: int = 0
+# v2 Cure model: progress = research_points / cure_requirement
+var research_points: float = 0.0
+var cure_requirement: float = 0.0
+var cure_eta_days: float = -1.0
+# v2 detection: global awareness meter (discovery when it reaches the difficulty threshold)
+var awareness: float = 0.0
+var awareness_rate_per_day: float = 0.0
+# v2 DNA economy: fractional passive DNA bank + rolling outbreak signal for bubble spawns
+var dna_bank: float = 0.0
+# Economy: sum of every country's real GDP (US$) now vs. before the outbreak
+var global_gdp: float = 0.0
+var global_gdp_base: float = 0.0
+var dna_prev_affected: float = 0.0
+var dna_prev_dead: float = 0.0
 var unlocked_combos: Array = []
 var active_world_event: Dictionary = {} # {id, title, kind, region_id, expire_tick}
 var next_world_event_tick: int = 240
@@ -78,6 +97,10 @@ var milestones_triggered: Dictionary = {}
 var event_log: Array = [] # {tick, day, kind, title, text, region_id}
 var action_log: Array = [] # {tick, action, payload}
 var snapshots: Array = [] # Historical snapshots for timeline graphs & post-game map playback
+# News flavour (SimFlavor.gd): the name the press gives the disease once it is discovered ("the Lisbon Cough"),
+# and flavour bookkeeping (official's stage, jokes fired, last country standing, feat trackers...). Never read by the sim.
+var press_name: String = ""
+var flavor: Dictionary = {}
 
 # Campaign outcome
 var status: String = "ongoing" # ongoing, victory, defeat_countermeasure, defeat_burnout
@@ -94,7 +117,7 @@ func get_day() -> int:
 
 
 func get_date_string(balance: Dictionary) -> String:
-	var start_y: int = int(balance.get("start_year", 2028))
+	var start_y: int = start_year if start_year > 0 else int(balance.get("start_year", 2028))
 	var start_m: int = int(balance.get("start_month", 3))
 	var start_d: int = int(balance.get("start_day", 14))
 	var days: int = get_day()
@@ -128,6 +151,8 @@ func to_dict() -> Dictionary:
 		"starting_region_id": starting_region_id,
 		"initial_seed": initial_seed,
 		"is_tutorial": is_tutorial,
+		"era_id": era_id,
+		"start_year": start_year,
 		"tick": tick,
 		"rng_state": rng_state,
 		"mp": mp,
@@ -138,6 +163,9 @@ func to_dict() -> Dictionary:
 		"drift_meter": drift_meter,
 		"ability_cooldown_ticks": ability_cooldown_ticks,
 		"resonance_surge_ticks": resonance_surge_ticks,
+		"puppet_ticks": puppet_ticks,
+		"dormancy_ticks": dormancy_ticks,
+		"prion_creep": prion_creep,
 		"resonance_tiers": resonance_tiers,
 		"stats": stats.duplicate(true),
 		"regions": regions.duplicate(true),
@@ -154,6 +182,16 @@ func to_dict() -> Dictionary:
 		"research_top_contributors": research_top_contributors.duplicate(true),
 		"research_disruptions": research_disruptions,
 		"cure_deploy_ticks": cure_deploy_ticks,
+		"research_points": research_points,
+		"cure_requirement": cure_requirement,
+		"cure_eta_days": cure_eta_days,
+		"awareness": awareness,
+		"awareness_rate_per_day": awareness_rate_per_day,
+		"dna_bank": dna_bank,
+		"global_gdp": global_gdp,
+		"global_gdp_base": global_gdp_base,
+		"dna_prev_affected": dna_prev_affected,
+		"dna_prev_dead": dna_prev_dead,
 		"unlocked_combos": unlocked_combos.duplicate(),
 		"active_world_event": active_world_event.duplicate(true),
 		"next_world_event_tick": next_world_event_tick,
@@ -171,6 +209,8 @@ func to_dict() -> Dictionary:
 		"event_log": event_log.duplicate(true),
 		"action_log": action_log.duplicate(true),
 		"snapshots": snapshots.duplicate(true),
+		"press_name": press_name,
+		"flavor": flavor.duplicate(true),
 		"status": status,
 		"end_tick": end_tick,
 		"end_reason": end_reason,
@@ -193,6 +233,8 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.starting_region_id = str(d.get("starting_region_id", ""))
 	s.initial_seed = int(d.get("initial_seed", 1337))
 	s.is_tutorial = bool(d.get("is_tutorial", false))
+	s.era_id = str(d.get("era_id", "modern"))
+	s.start_year = int(d.get("start_year", 0))
 	s.tick = int(d.get("tick", 0))
 	s.rng_state = int(d.get("rng_state", 1))
 	s.mp = int(d.get("mp", 12))
@@ -203,6 +245,9 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.drift_meter = float(d.get("drift_meter", 0.0))
 	s.ability_cooldown_ticks = int(d.get("ability_cooldown_ticks", 0))
 	s.resonance_surge_ticks = int(d.get("resonance_surge_ticks", 0))
+	s.puppet_ticks = int(d.get("puppet_ticks", 0))
+	s.dormancy_ticks = int(d.get("dormancy_ticks", 0))
+	s.prion_creep = float(d.get("prion_creep", 0.0))
 	s.resonance_tiers = int(d.get("resonance_tiers", 0))
 	s.stats = (d.get("stats", {}) as Dictionary).duplicate(true)
 	s.regions = (d.get("regions", {}) as Dictionary).duplicate(true)
@@ -219,6 +264,16 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.research_top_contributors = (d.get("research_top_contributors", []) as Array).duplicate(true)
 	s.research_disruptions = int(d.get("research_disruptions", 0))
 	s.cure_deploy_ticks = int(d.get("cure_deploy_ticks", 0))
+	s.research_points = float(d.get("research_points", 0.0))
+	s.cure_requirement = float(d.get("cure_requirement", 0.0))
+	s.cure_eta_days = float(d.get("cure_eta_days", -1.0))
+	s.awareness = float(d.get("awareness", 0.0))
+	s.awareness_rate_per_day = float(d.get("awareness_rate_per_day", 0.0))
+	s.dna_bank = float(d.get("dna_bank", 0.0))
+	s.global_gdp = float(d.get("global_gdp", 0.0))
+	s.global_gdp_base = float(d.get("global_gdp_base", 0.0))
+	s.dna_prev_affected = float(d.get("dna_prev_affected", 0.0))
+	s.dna_prev_dead = float(d.get("dna_prev_dead", 0.0))
 	s.unlocked_combos = (d.get("unlocked_combos", []) as Array).duplicate()
 	s.active_world_event = (d.get("active_world_event", {}) as Dictionary).duplicate(true)
 	s.next_world_event_tick = int(d.get("next_world_event_tick", 240))
@@ -236,7 +291,9 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.event_log = (d.get("event_log", []) as Array).duplicate(true)
 	s.action_log = (d.get("action_log", []) as Array).duplicate(true)
 	s.snapshots = (d.get("snapshots", []) as Array).duplicate(true)
-	s.status = str(d.get("status", "ongoing"))
+	s.press_name = str(d.get("press_name", ""))
+	s.flavor = (d.get("flavor", {}) as Dictionary).duplicate(true) if typeof(d.get("flavor", {})) == TYPE_DICTIONARY else {}
+	s.status =str(d.get("status", "ongoing"))
 	s.end_tick = int(d.get("end_tick", -1))
 	s.end_reason = str(d.get("end_reason", ""))
 	s.final_score = int(d.get("final_score", 0))
