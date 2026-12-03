@@ -42,7 +42,8 @@ data/         balance.json (difficulties and era rules), geo/ (countries, era po
 assets/       map textures, shaders, art (specimens, portraits, result art), icons, fonts, audio, tapes (video)
 art_src/      sources and big intermediates (has .gdignore; some folders are git-ignored, see .gitignore)
 tools/        content pipelines (Python/Blender) and *_probe.tscn screen checks
-tests/        test_sim_smoke.gd (fast), run_balance_and_qa.gd (slow balance sweep)
+tests/        test_sim_smoke.gd (fast), run_balance_and_qa.gd (slow balance sweep), scenario_sweep.gd (scenarios,
+              era x pathogen, pathogen x gene)
 screenshots/  era_modern/, era_e2019/, era_e1919/: every screen, refreshed by CaptureScreenshots
 docs/media/   README images and trailer (tools/make_readme_media.py)
 ```
@@ -100,7 +101,8 @@ The Godot console binary on the owner's machine is
 | Play from source | `godot --path .` |
 | Re-scan classes (after adding a `class_name`) | `godot --headless --path . --import` |
 | Smoke tests (seconds) | `godot --headless --path . --script res://tests/test_sim_smoke.gd`. Should print "ALL SMOKE TESTS PASSED!" |
-| Balance sweep (minutes) | `godot --headless --path . --script res://tests/run_balance_and_qa.gd` |
+| Balance sweep (30 to 60 min) | `godot --headless --path . --script res://tests/run_balance_and_qa.gd`. Rewrites `docs/BALANCE_DATA.json` |
+| Scenario / era / gene sweep | `godot --headless --path . --script res://tests/scenario_sweep.gd -- mode=scen seeds=8` (see its header for `era`, `gene`, `scen=`, `set=` what-ifs). Shard it across processes for speed |
 | Every screen, one era | `godot --path . --windowed --resolution 1600x900 res://tools/CaptureScreenshots.tscn -- era=e2019` (also `scale=1.3`, `out=<abs dir>`) |
 | Export | `godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopInc.exe` |
 | Boot-check the export | `godot --main-pack builds/win64/SlopInc.exe --windowed --resolution 1600x900 --quit-after 600` |
@@ -124,6 +126,16 @@ output folder as the first user argument and `era=` / `scale=`. Useful ones:
   the others pixel-identical.
 - `scenario_probe`: boots each scenario. `menu_probe`, `setup_probe`, `hud_probe`, `globe_probe`, `tape_probe`
   and the rest are named for what they show.
+- `soak_probe`: the long one. Plays whole campaigns in every era and pathogen through the broadcast and results
+  back to the menu, then every scenario and the tutorial, with a Godot logger hooked in to catch any error. Writes
+  `soak_report.json` and screenshots (args in its header: `out=`, `games=all|e1919|era:arch[:diff[:origin]]`,
+  `scen=all|none|0,5,tut`, `perf`, ...). About 75 minutes for everything.
+- `token_edge_probe`: plants DNA and Cure tokens far off screen and under the country panel; they must pin to the
+  edge of the clear map without stacking.
+- `modal_probe`: every main-menu window; prints whether each fits the screen.
+
+Interface Size for a probe comes from the profile: point `APPDATA` at a scratch folder whose
+`Godot/app_userdata/Slop Inc/profile.json` is `{"settings":{"ui_scale":1.3}}`.
 
 Always look at the screenshots, at Interface Size 1.0 and 1.3 (`scale=1.3`): most layout bugs only show at 1.3.
 
@@ -138,6 +150,11 @@ Always look at the screenshots, at Interface Size 1.0 and 1.3 (`scale=1.3`): mos
   - `CampaignResultScreen` `_compact` below 840 px high.
   - `EvolutionScreen._fit_overview()`: smaller specimen and chart on a short page.
   - `TimelineChart`: fewer axis labels when short.
+  - `MainMenu._fit_modal()`: the menu windows (Scenarios, Genes, Career Record, Credits) never get taller than the
+    window; their lists scroll.
+  - `TapeArchive._fit_width()`: drops grid columns, then shrinks the player.
+  - `GameSession._set_counter_size()`: resize the rolling HUD counters with this, never with a bare font override
+    (the odometer that draws them keeps its own size, and would be clipped).
 - Add the same kind of fit, and a probe, for any new screen.
 
 ## 5. Art and media pipelines
@@ -164,14 +181,17 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
 
 ## 6. Gotchas
 
-- **Line endings.** Several scripts are CRLF (`GameSession.gd`, `WorldMapView.gd`, `world_map.gdshader`,
-  `GlobeView.gd`, `CampaignSetup.gd`, `CampaignResultScreen.gd`, `NewsBroadcast.gd`, `EvolutionScreen.gd`,
-  `TimelineChart.gd`). Edit them with a tool that keeps CRLF. A `sed -i` from Git Bash rewrites them as LF.
+- **Line endings.** About 50 files are CRLF in the working copy (most of `src/sim/`, `GameSession.gd`,
+  `WorldMapView.gd`, `EvolutionScreen.gd`, `world_map.gdshader`, `news_templates.json`, many probes) and the rest LF.
+  Keep each file's own endings: edit with a tool that preserves them, or in Python read bytes, detect `\r\n`, and
+  write back the same. Git Bash's `grep` and `cat -A` hide the `\r`, so check with Python. A `sed -i` rewrites as LF.
 - **HDR 2D.** The viewport uses HDR 2D. A screenshot read back with `get_texture().get_image()` must be converted:
   `img.convert(Image.FORMAT_RGBA8)` then `img.linear_to_srgb()`, or it saves too dark.
 - **New `class_name` scripts** are not found until `--headless --import` has run.
 - **Fonts** load at run time in `ThemeFactory`. Never set a project-wide custom font (it breaks headless runs).
 - **Determinism.** `SimRng` state stays within 31 bits so saves survive JSON. Don't use `randf()` in `src/sim/`.
+  Inside `SimRng`, call `self.seed()`: a bare `seed()` is Godot's global one. Until 6.2 that bug made every
+  campaign play one random stream whatever its seed, so balance numbers from before 6.2 came from a single stream.
 - **Freed nodes.** Fit functions can run after a rebuild; keep references untyped or check `is_instance_valid`.
 - **Unsigned exe.** Windows SmartScreen warns on first run ("More info" → "Run anyway"). The README says so.
 - **Secrets and paths.** Before any push, scan the diff for API keys and for local Windows paths with a username.
@@ -189,13 +209,70 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
 
 ## 8. Open ideas
 
+From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so small differences are noise):
+
+- **Fungus swings.** On Normal its fortress line wins almost every game and its games are the shortest (about 550
+  days against 720 to 900); on Brutal its best line wins well under half. Spore Burst puts it in a second country on
+  day 4 from any origin, so Madagascar Spores' "island far from everywhere" never bites. A design fix to try: let
+  Spore Burst work only once the origin is established (say 30 days, or 0.1% infected) in
+  `SimEngine.can_use_active_ability`, then retune. Single-number tweaks didn't help.
+- **Normal is a little generous**: 76 to 78% wins in the 6.2 sweeps against a 65 to 75% target. The lever is
+  `standard.cure_points_k` (2.4), but most scenarios run on Normal, so rerun `scenario_sweep.gd` after any change.
+- **Prion barely notices difficulty.** Its slow-burn line wins about 60% on both Brutal and Mega-Brutal (the others
+  drop to 0 to 30% on Mega-Brutal). Its long silent spread starts the Cure late whatever the settings.
+- **Strong starts make difficulty matter little.** A virus from China in 2019 wins nearly every game even on
+  Mega-Brutal (the 2019 world is slow to react). Novel Coronavirus says so in its text rather than pretend.
+- **Rare burnout with the world dead.** About one game in 2,000 ends in a burnout at 99.9% dead because one remote
+  country (New Zealand) was never reached. `_step_stray_carriers` could raise its roll as the last countries remain.
+- **World screen search** rebuilds about 1,250 controls each time (`WorldStatsOverlay._rebuild_region_rows`). 6.2
+  waits for a 0.15 s pause in typing first; reusing rows would make it instant.
+- **Scene changes** take 1 to 2 s behind the transition cover; the main menu (with its live globe) is the slowest.
+- **A resumed game starts running** behind the fade-in (two ticks pass before the screen shows). Resuming paused
+  is an option.
 - Code signing for the exe.
 - More scenarios; a custom-scenario loader from `user://scenarios/`.
 - Localisation (all text is in code and JSON today).
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.1 (this hand-off)
+## 9. Version 6.2 (this hand-off)
+
+A polish release. Nothing new to play; a lot put right.
+
+- **The seed bug.** `SimRng._init` never seeded the generator, so every campaign ran the same random sequence
+  whatever its seed (first flights, token drops, mutations). It now calls `self.seed(seed_value)`. Old saves store
+  the generator state, so they carry on exactly as before. Any balance numbers from before 6.2 came from one
+  sequence; `docs/BALANCE_DATA.json` was rebuilt after the fix.
+- **Balance.** Mega-Brutal's Cure is faster (`apex.cure_points_k` 2.35 to 2.6): with the same seeds and every
+  origin, it went from 33% wins to 20% (target 15 to 25), against Brutal's 46%. The main sweep's difficulty rows give
+  Mega-Brutal only five easy origins, so read them with care. East Asian Drift lost its free gene (it is labelled Brutal and now plays like it). Catalytic
+  Harvest is 15% more DNA per token (was 25%; it was the strongest gene by far). Novel Coronavirus stays Normal and
+  says it is the gentlest historical outbreak: it wins almost every game on any difficulty, so harder settings
+  only made the label dishonest.
+- **Victory counts the whole world dead.** When the last people die, any stragglers still counted as healthy,
+  sick or recovered are moved into the dead, so the end screens show 100%.
+- **Tokens.** `WorldMapView._layout_tokens()` places every DNA and Cure token once per frame. Off-screen tokens
+  pin to the edge of the clear map (never under the country panel) and step apart so they don't stack. On the
+  wrapped map a token shows on the copy of the world nearest the middle. Check with `token_edge_probe`.
+- **HUD counters.** The rolling digits (`_Odometer`) took the old font size when the console went compact, so it
+  read "0 DEA" at large Interface Sizes. `_set_counter_size()` sets both. Each digit is now placed by measuring
+  the text before it, so digits never drift.
+- **Windows that fit.** `TapeArchive._fit_width()` drops grid columns and shrinks the player on narrow windows.
+  `MainMenu._fit_modal()` caps Career Record, Scenarios, Genes and Credits to the screen height; their lists
+  scroll inside. Tape tiles without a label show the trait's name.
+- **Text.** A full proofreading pass: the scenario history notes are more accurate, British spelling throughout,
+  "Spore Burst" in headlines, "a month" not "one months", minus signs (−) in the Disease screen, 1919 telegram
+  wording ("PER CENT") and an era-styled news tooltip. The 1919 Cure no longer credits the League of Nations.
+- **1919 sense.** No Planes gauge in an era without flights; the tutorial says ports and railways.
+- **World screen search** waits for a pause in typing (or Enter) before rebuilding the list, so typing stays smooth.
+- **Cinematic date line.** A dark plate sits behind the "DAY n · date" line so it reads on a bright map.
+- **Captures show a real ending.** `CaptureScreenshots` plays a lethal bacteria to a true victory (seed 424242)
+  for the results and news screens rather than staging one. It prints `capture ending: ...`.
+- **New tests and probes.** `tests/scenario_sweep.gd` (bots on every scenario), `soak_probe`, `token_edge_probe`,
+  `modal_probe`. The smoke test switches off random mutation in its detection check, since real seeds can now
+  mutate a visible symptom.
+
+## 10. Version 6.1
 
 - Origin picker: the panel never runs off screen. Long names wrap, and it sheds detail on short screens.
 - The map scrolls past both edges and wraps, so East Asia, Japan and the Pacific can be centred and picked.

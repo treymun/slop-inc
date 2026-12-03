@@ -63,7 +63,7 @@ static func telegram(text: String) -> String:
 	var s: String = " " + text.strip_edges().to_upper() + " "
 	s = s.replace("…", "...").replace("...", " ").replace("\"", "").replace("“", "").replace("”", "")
 	s = s.replace("‘", "'").replace("’", "'")   # apostrophes stay: GERMANY'S reads better than GERMANYS
-	s = s.replace("%", " PERCENT").replace(" & ", " AND ").replace(" : ", " ").replace("; ", " STOP ").replace(": ", " STOP ")
+	s = s.replace("%", " PER CENT").replace(" & ", " AND ").replace(" : ", " ").replace("; ", " STOP ").replace(": ", " STOP ")
 	for ab in ["DR.", "MR.", "MRS.", "ST.", "NO.", "VS.", "E.G.", "I.E.", "U.S.", "U.K.", "ETC."]:
 		s = s.replace(" " + ab + " ", " " + ab.replace(".", "") + " ")
 	s = s.replace(". ", " STOP ").replace("! ", " STOP ").replace("? ", " STOP ")

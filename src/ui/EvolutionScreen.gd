@@ -391,6 +391,8 @@ func _build_disease_overview(parent: Control) -> void:
 	res_row.add_theme_constant_override("separation", 8)
 	for k in [["cold", "COLD"], ["heat", "HEAT"], ["rich", "RICH NATIONS"], ["air", "PLANES"], ["sea", "SHIPS"], ["land", "BORDERS"]]:
 		_ov_res[k[0]] = _make_ov_gauge(res_row, str(k[1]))
+	# 1919 has no passenger flights, so a planes gauge would only mislead
+	(_ov_res["air"]["box"] as Control).visible = bool(sim_data.era.get("flights", true))
 	rv.add_child(res_row)
 
 	# Evolved traits, one row each with its icon. A long run of traits scrolls in place instead of pushing
@@ -488,7 +490,7 @@ func _make_ov_gauge(parent: Control, hdr_s: String) -> Dictionary:
 	v.add_child(bar)
 	p.add_child(v)
 	parent.add_child(p)
-	return {"val": val, "bar": bar}
+	return {"val": val, "bar": bar, "box": p}
 
 
 ## Gives the evolved-trait lists the room left over after everything else on the overview, keeping at least
@@ -958,9 +960,9 @@ func _refresh_inspector() -> void:
 	for k in eff.keys():
 		var v: float = float(eff[k])
 		match str(k):
-			"dispersal": tags.append("%s%.1f Infectivity" % ["+" if v > 0 else "", v])
-			"salience": tags.append("%s%.1f Severity" % ["+" if v > 0 else "", v])
-			"severity", "virulence": tags.append("%s%.1f Lethality" % ["+" if v > 0 else "", v])
+			"dispersal": tags.append("%s%.1f Infectivity" % ["+" if v > 0 else "−", absf(v)])
+			"salience": tags.append("%s%.1f Severity" % ["+" if v > 0 else "−", absf(v)])
+			"severity", "virulence": tags.append("%s%.1f Lethality" % ["+" if v > 0 else "−", absf(v)])
 			"resilience": tags.append("+%d Toughness" % int(round(v)))
 			"air_affinity": tags.append(("+%d%% by plane (no flights yet)" if not bool(sim_data.era.get("flights", true)) else "+%d%% by plane") % int(v * 100))
 			"sea_affinity": tags.append("+%d%% by ship" % int(v * 100))
@@ -1019,10 +1021,10 @@ func _refresh_stat_preview() -> void:
 		if absf(diff_v) >= 0.2 and is_devolve_preview:
 			# Owned trait: show what devolving would do, in a neutral colour so it never reads as an error
 			dl.text = "%s%.1f" % ["+" if diff_v > 0.0 else "−", absf(diff_v)]
-			dl.tooltip_text = "If removed: %s%.1f" % ["+" if diff_v > 0.0 else "", diff_v]
+			dl.tooltip_text = "If removed: %s%.1f" % ["+" if diff_v > 0.0 else "−", absf(diff_v)]
 			dl.add_theme_color_override("font_color", Color(0.62, 0.70, 0.80))
 		elif absf(diff_v) >= 0.2:
-			dl.text = "%s%.1f" % ["+" if diff_v > 0.0 else "", diff_v]
+			dl.text = "%s%.1f" % ["+" if diff_v > 0.0 else "−", absf(diff_v)]
 			if key == "salience":
 				dl.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD if diff_v < 0.0 else ThemeFactory.COL_AMBER)
 			else:

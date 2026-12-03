@@ -489,7 +489,7 @@
     },
     "all_airports": {
       "e2019": ["Every airport on Earth has closed. Airlines start selling flights to nowhere, with a meal."],
-      "modern": ["Every airport is closed. Frequent fliers lose their status and, briefly, the will to live."]
+      "modern": ["Every airport is closed. Frequent flyers lose their status and, briefly, the will to live."]
     },
     "half_dead": {
       "e1919": ["Half of mankind is dead. Landlords report an unusual number of vacancies."],
@@ -645,7 +645,7 @@
       ],
       "modern": [
         "head of the vaccine platform team at {city} University",
-        "chief scientist at a {city} biotech start-up",
+        "chief scientist at a biotech start-up in {city}",
         "director of the {city} Pandemic Preparedness Institute",
         "lead of the national sequencing hub in {city}"
       ]
@@ -1218,7 +1218,7 @@
     },
     "tur": {
       "e1919": [
-        "{Country} closes its {mode}. The sultan is said to be unbothered."
+        "{Country} closes its {mode}. The Sultan is said to be unbothered."
       ],
       "now": [
         "{Country} closes its {mode}. The Bosphorus ferries keep running, out of habit."

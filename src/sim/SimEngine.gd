@@ -452,7 +452,7 @@ func evolve(node_id: String) -> bool:
 		var cnt: int = int(eff["instant_spore_targets"])
 		var launched: int = _launch_spore_volley(cnt, bool(state.stats.get("spore_prefer_islands", 0) > 0))
 		if launched > 0:
-			_add_news("ability", "MYCELIAL VOLLEY", _fmt_template("spore_volley", {"count": "1 new country" if launched == 1 else "%d new countries" % launched}), "")
+			_add_news("ability", "SPORE BURST", _fmt_template("spore_volley", {"count": "1 new country" if launched == 1 else "%d new countries" % launched}), "")
 
 	_emit({"type": "evolved", "node_id": node_id, "cost": cost, "name": node["name"]})
 	_check_symptom_combo_unlocks()
@@ -555,7 +555,7 @@ func use_active_ability() -> bool:
 	elif state.archetype_id == "fungus":
 		var power: int = int(state.stats.get("spore_volley_power", 2))
 		var launched: int = _launch_spore_volley(power, bool(state.stats.get("spore_prefer_islands", 0) > 0))
-		_add_news("ability", "SPORE VOLLEY", _fmt_template("spore_volley", {"count": "1 new country" if launched == 1 else "%d new countries" % launched}), "")
+		_add_news("ability", "SPORE BURST", _fmt_template("spore_volley", {"count": "1 new country" if launched == 1 else "%d new countries" % launched}), "")
 		_emit({"type": "ability_used", "id": "spore_volley", "count": launched})
 
 	state.rng_state = rng.get_state()
@@ -1821,7 +1821,7 @@ func _step_research() -> void:
 
 	if not state.research_mobilized:
 		state.research_mobilized = true
-		var leader_fallback: String = "the League of Nations" if float(data.era.get("old_world", 0.0)) > 0.5 else "the World Health Organization"
+		var leader_fallback: String = "Europe" if float(data.era.get("old_world", 0.0)) > 0.5 else "the World Health Organization"
 		var leader_name: String = data.news_name(str(state.research_top_contributors[0]["region_id"])) if not state.research_top_contributors.is_empty() else leader_fallback
 		_add_news("research", "CURE MOBILIZED", _fmt_template("research_started", {"leader": leader_name}), "")
 		if not state.flavor.is_empty() and not state.research_top_contributors.is_empty():
@@ -2344,6 +2344,15 @@ func _evaluate_outcome() -> void:
 	if most_rid != "" and not state.flavor.is_empty():
 		state.flavor["last_alive"] = most_rid
 	if alive < 1.0 and state.global_collapsed > 0.0:
+		# Fractions of a person can linger across the countries; count them dead so the results say 100%,
+		# not 99%, next to "Total extinction"
+		for rid in state.regions.keys():
+			var rs: Dictionary = state.regions[rid]
+			rs["collapsed"] = float(rs["collapsed"]) + float(rs["unexposed"]) + float(rs["active"]) + float(rs["recovered"])
+			rs["unexposed"] = 0.0
+			rs["active"] = 0.0
+			rs["recovered"] = 0.0
+		_aggregate_globals()
 		_conclude("victory", _fmt_template("end_victory", {}))
 		return
 

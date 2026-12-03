@@ -22,6 +22,7 @@ var _research_box: VBoxContainer
 var _econ_box: VBoxContainer
 var _region_list: VBoxContainer
 var _search_edit: LineEdit
+var _search_timer: Timer   # waits for a pause in typing, so the list is rebuilt once rather than per key
 var _events_list: VBoxContainer
 var _sort_mode: String = "active"
 var _sort_btns: Dictionary = {}
@@ -194,7 +195,15 @@ func _build_ui() -> void:
 	_search_edit = LineEdit.new()
 	_search_edit.placeholder_text = "Search countries"
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_search_edit.text_changed.connect(func(_s): _rebuild_region_rows())
+	_search_timer = Timer.new()
+	_search_timer.one_shot = true
+	_search_timer.wait_time = 0.15
+	_search_timer.timeout.connect(_rebuild_region_rows)
+	add_child(_search_timer)
+	_search_edit.text_changed.connect(func(_s): _search_timer.start())
+	_search_edit.text_submitted.connect(func(_s):
+		_search_timer.stop()
+		_rebuild_region_rows())
 	bar_h.add_child(_search_edit)
 
 	var sort_h := HBoxContainer.new()   # the sort options are one segmented control

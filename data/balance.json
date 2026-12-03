@@ -191,7 +191,7 @@
       "refund_bonus": -0.15,
       "score_mult": 1.75,
       "cure_requirement_base": 125.0,
-      "cure_points_k": 2.35,
+      "cure_points_k": 2.6,
       "cure_mobilise_cap": 0.5
     }
   },

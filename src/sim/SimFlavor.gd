@@ -1210,7 +1210,7 @@ static func _span_words(days: int) -> String:
 		return "%d days" % days
 	var months: int = int(round(float(days) / 30.44))
 	if months < 12:
-		return "%s months" % _num_word(months)
+		return "a month" if months <= 1 else "%s months" % _num_word(months)
 	var years: int = months / 12
 	var rem: int = months % 12
 	var ys: String = "a year" if years == 1 else "%s years" % _num_word(years)

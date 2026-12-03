@@ -16,11 +16,11 @@
       "id": "cat_harvest",
       "slot": "catalyst",
       "name": "Catalytic Harvest",
-      "desc": "DNA tokens give 25% more DNA.",
+      "desc": "DNA tokens give 15% more DNA.",
       "unlock_condition": "complete_any_1",
       "unlock_label": "Complete 1 campaign (win or lose)",
       "effects": {
-        "mp_bonus_mult": 0.25
+        "mp_bonus_mult": 0.15
       }
     },
     {

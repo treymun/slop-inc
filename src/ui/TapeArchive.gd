@@ -15,6 +15,13 @@ var _count: Label
 var _player: TapeMonitor
 var _player_box: Control
 var _tabs: Array = []
+var _margin_x: float = 70.0
+
+const TILE_W: float = 168.0
+const GRID_GAP: float = 14.0
+const BODY_GAP: float = 26.0
+const PLAYER_MAX: float = 520.0
+const PLAYER_MIN: float = 340.0
 
 
 func _ready() -> void:
@@ -24,7 +31,7 @@ func _ready() -> void:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + side, 70)
+		m.add_theme_constant_override("margin_" + side, int(_margin_x))
 	m.add_theme_constant_override("margin_top", 44)
 	m.add_theme_constant_override("margin_bottom", 40)
 	add_child(m)
@@ -87,12 +94,32 @@ func _ready() -> void:
 	sc.add_child(_grid)
 	# the player: a large monitor on the right
 	_player_box = Control.new()
-	_player_box.custom_minimum_size = Vector2(520, 0)
+	_player_box.custom_minimum_size = Vector2(PLAYER_MAX, 0)
 	body.add_child(_player_box)
 	_player = TapeMonitor.new()
 	_player_box.add_child(_player)
 	_player_box.resized.connect(_place_player)
+	resized.connect(_fit_width)
 	_rebuild()
+	_fit_width()
+
+
+## Five columns and a 520 px player need about 1580 px; a small window or a large Interface Size has less. Drop
+## columns first (the grid scrolls), keeping the player at least PLAYER_MIN wide, then give the player what is left.
+func _fit_width() -> void:
+	if _grid == null or _player_box == null:
+		return
+	var avail: float = size.x - _margin_x * 2.0
+	if avail <= 0.0:
+		return
+	var scroll_w: float = 12.0
+	var cols: int = clampi(int(floor((avail - BODY_GAP - PLAYER_MIN - scroll_w + GRID_GAP) / (TILE_W + GRID_GAP))), 2, 5)
+	var grid_w: float = float(cols) * TILE_W + float(cols - 1) * GRID_GAP + scroll_w
+	var player_w: float = clampf(avail - BODY_GAP - grid_w, 240.0, PLAYER_MAX)
+	if _grid.columns != cols:
+		_grid.columns = cols
+	if not is_equal_approx(_player_box.custom_minimum_size.x, player_w):
+		_player_box.custom_minimum_size.x = player_w
 
 
 func _place_player() -> void:
@@ -143,10 +170,13 @@ func _tile(id: String, info: Dictionary, got: bool) -> Control:
 	b.ignore_texture_size = true
 	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
 	var path: String = THUMB_DIR + ("film/" if _film else "vhs/") + id + ".jpg"
+	# Symptom tapes carry no label of their own: use the trait's name ("Internal Haemorrhaging", not "internal haem")
+	var trait_name: String = str((SimData.get_shared().upgrade_by_id.get(id, {}) as Dictionary).get("name", id.trim_prefix("sy_").replace("_", " ")))
+	var name_s: String = str(info.get("label", trait_name))
 	if got and ResourceLoader.exists(path):
 		b.texture_normal = load(path)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var title: String = str(info.get("label", id.trim_prefix("sy_").replace("_", " ")))
+		var title: String = name_s
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
 			_player.show_tape(id, title, 1 if _film else 0))
@@ -158,9 +188,10 @@ func _tile(id: String, info: Dictionary, got: bool) -> Control:
 	v.add_child(b)
 	var l := Label.new()
 	var no: int = int(info.get("no", 0))
-	var name_s: String = str(info.get("label", "")) if info.has("label") else id.trim_prefix("sy_").replace("_", " ")
 	l.text = ("%s %02d  ·  %s" % ["REEL" if _film else "TAPE", no, name_s.to_upper()]) if got else ("%s %02d  ·  NOT FOUND" % ["REEL" if _film else "TAPE", no])
-	l.clip_text = true
+	# Long names ("TOTAL ORGAN FAILURE") take a second line rather than an ellipsis
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.max_lines_visible = 2
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.custom_minimum_size = Vector2(168, 0)
 	l.add_theme_font_override("font", ThemeFactory.font_mono())

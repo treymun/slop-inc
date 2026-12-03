@@ -336,7 +336,7 @@ func _populate_controls() -> void:
 		["G", "Switch between the flat map and the globe"],
 		["SPACE", "Pause or resume"],
 		["1  /  2  /  3  /  4", "Game speed: 1×, 2.5×, 5× and 10×"],
-		["SCROLL WHEEL", "Zoom toward the cursor"],
+		["SCROLL WHEEL", "Zoom towards the cursor"],
 		["DRAG  /  WASD  /  ARROWS", "Move around the map"],
 		["R", "Zoom back out to the whole world"],
 		["H", "Photo mode: hide the interface (F12 saves a picture)"],

@@ -372,7 +372,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.1" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.2" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -450,6 +450,7 @@ func _build_modal() -> void:
 	card.custom_minimum_size = Vector2(940, 0)
 	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
 	ctr.add_child(card)
+	_modal_card = card
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
@@ -489,6 +490,7 @@ func _build_modal() -> void:
 	hdr.add_child(bx)
 	top_p.add_child(hdr)
 	v.add_child(top_p)
+	_modal_head = top_p
 
 	var body_m := MarginContainer.new()
 	body_m.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -521,14 +523,22 @@ func _open_modal(title_s: String, sub_s: String = "") -> void:
 
 
 var _modal_scroll: ScrollContainer = null
+var _modal_card: PanelContainer = null
+var _modal_head: Control = null
 
-## The modal fits its content (callers fill it right after opening), up to a comfortable height.
+## The modal fits its content (callers fill it right after opening), up to a comfortable height, and never
+## taller than the window: at a large Interface Size the screen is only about 690 px high, and the card used to
+## run off the bottom. Its list scrolls instead.
 func _fit_modal() -> void:
 	await get_tree().process_frame
 	if _modal_scroll == null or _modal_content == null:
 		return
 	var h: float = _modal_content.get_combined_minimum_size().y
-	_modal_scroll.custom_minimum_size.y = clampf(h + 4.0, 120.0, 640.0)
+	var cap: float = 640.0
+	if _modal_card != null and _modal_head != null and _modal_layer != null:
+		var chrome: float = _modal_head.get_combined_minimum_size().y + 26.0 + _modal_card.get_theme_stylebox("panel").get_minimum_size().y
+		cap = minf(cap, _modal_layer.size.y - 48.0 - chrome)
+	_modal_scroll.custom_minimum_size.y = clampf(h + 4.0, 120.0, maxf(120.0, cap))
 
 
 func _refresh_continue_state() -> void:
@@ -629,7 +639,7 @@ func _original_scenarios() -> Array:
 			"tag": "MODERN DAY  ·  VIRUS  ·  BRUTAL  ·  ORIGIN: CHINA",
 			"accent": ThemeFactory.COL_CRIMSON,
 			"desc": "A fast-mutating virus in the most crowded corner of the world, on Brutal. Its free mutations will get it noticed early, so spread before the labs catch up.",
-			"cfg": {"strain_name": "Virex-Delta", "archetype_id": "virus", "difficulty_id": "tactical", "starting_region_id": "chn", "modifier_ids": ["cat_metabolic"], "seed": 54321, "skip_origin_picker": true},
+			"cfg": {"strain_name": "Virex-Delta", "archetype_id": "virus", "difficulty_id": "tactical", "starting_region_id": "chn", "modifier_ids": [], "seed": 54321, "skip_origin_picker": true},
 		},
 		{
 			"title": "MADAGASCAR SPORES",
@@ -679,7 +689,7 @@ func _historical_scenarios() -> Array:
 			"title": "THE SPANISH FLU", "years": "1918–20",
 			"tag": "1919  ·  VIRUS  ·  NORMAL  ·  ORIGIN: UNITED STATES",
 			"accent": c19,
-			"history": "Influenza. One of the first recorded outbreaks was at Camp Funston, an army camp in Kansas, in March 1918. It went on to infect about a third of the world and killed somewhere between 17 and 50 million people.",
+			"history": "Influenza. One of the first recorded outbreaks was at Camp Funston, an army camp in Kansas, in March 1918. It went on to infect about a third of the world and killed an estimated 17 to 50 million people, possibly more.",
 			"desc": "The last wave is breaking as the troops come home. Ride the crowded troopships before the ports learn to close, and keep it mild until every continent has it.",
 			"cfg": {"strain_name": "H1N1-1918", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "usa", "modifier_ids": [], "seed": 19180304, "skip_origin_picker": true, "era": "e1919"},
 		},
@@ -703,7 +713,7 @@ func _historical_scenarios() -> Array:
 			"title": "THE MANCHURIAN PLAGUE", "years": "1910–21",
 			"tag": "1919  ·  BACTERIA  ·  BRUTAL  ·  ORIGIN: REPUBLIC OF CHINA",
 			"accent": c19,
-			"history": "Pneumonic plague, caught from marmot trappers and carried along the Manchurian railways. Dr Wu Lien-teh's gauze masks and quarantines held the 1920–21 outbreak to about 9,300 deaths.",
+			"history": "Pneumonic plague, first caught by marmot trappers and carried along the Manchurian railways. Dr Wu Lien-teh's gauze masks and quarantines held the 1920–21 outbreak to about 9,300 deaths.",
 			"desc": "The plague that taught the world to wear masks. The doctors here know how to fight it, so it is Brutal: reach the railways before the quarantines go up.",
 			"cfg": {"strain_name": "Pestis-21", "archetype_id": "bacteria", "difficulty_id": "tactical", "starting_region_id": "chn", "modifier_ids": ["adp_cryophile"], "seed": 19201020, "skip_origin_picker": true, "era": "e1919"},
 		},
@@ -711,7 +721,7 @@ func _historical_scenarios() -> Array:
 			"title": "SLEEPING SICKNESS", "years": "1896–1920s",
 			"tag": "1919  ·  PARASITE  ·  NORMAL  ·  ORIGIN: BELGIAN CONGO",
 			"accent": c19,
-			"history": "African trypanosomiasis, a parasite carried by the tsetse fly. Epidemics around Lake Victoria and the Congo basin killed hundreds of thousands of people in the early 1900s.",
+			"history": "African trypanosomiasis, caused by a parasite carried by the tsetse fly. Epidemics around Lake Victoria and the Congo basin killed hundreds of thousands of people in the early 1900s.",
 			"desc": "Slow, quiet and deep in the interior, with few ships out. Build insect transmission and let Puppet Hosts carry it past the closed borders.",
 			"cfg": {"strain_name": "Trypanosoma", "archetype_id": "parasite", "difficulty_id": "standard", "starting_region_id": "cod", "modifier_ids": [], "seed": 19010815, "skip_origin_picker": true, "era": "e1919"},
 		},
@@ -719,8 +729,8 @@ func _historical_scenarios() -> Array:
 			"title": "NOVEL CORONAVIRUS", "years": "2019–23",
 			"tag": "2019  ·  VIRUS  ·  NORMAL  ·  ORIGIN: CHINA",
 			"accent": c20,
-			"history": "A new coronavirus was reported in Wuhan, a city of eleven million, weeks before Lunar New Year, the biggest yearly migration on Earth. The WHO has counted about seven million reported deaths.",
-			"desc": "Most people who catch it will barely feel ill, and that is the point. Stay mild and ride the holiday crowds and the busiest skies ever before anyone takes it seriously.",
+			"history": "A new coronavirus was reported in Wuhan, a city of eleven million, weeks before the Lunar New Year travel rush, the biggest yearly migration on Earth. The WHO has counted about seven million reported deaths.",
+			"desc": "Most people who catch it will barely feel ill, and that is the point. Stay mild and ride the holiday crowds and the busiest skies ever before anyone takes it seriously. The gentlest of the historical outbreaks: a good first one.",
 			"cfg": {"strain_name": "nCoV-2019", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "chn", "modifier_ids": ["adp_stealth"], "seed": 20191231, "skip_origin_picker": true, "era": "e2019"},
 		},
 		{
@@ -751,7 +761,7 @@ func _historical_scenarios() -> Array:
 			"title": "MPOX CLADE IB", "years": "2023 on",
 			"tag": "MODERN DAY  ·  VIRUS  ·  NORMAL  ·  ORIGIN: DR CONGO",
 			"accent": ThemeFactory.COL_AMBER,
-			"history": "A new strain of mpox spread from eastern DR Congo to its neighbours, and in August 2024 the WHO declared it a global health emergency.",
+			"history": "A new strain of mpox spread from eastern DR Congo to its neighbours, and in August 2024 the WHO declared it a global health emergency. It lifted the emergency in September 2025.",
 			"desc": "Slow and spread by close contact, in a region with few flights out. Build land transmission and reach East Africa's airports before the vaccines arrive.",
 			"cfg": {"strain_name": "Mpox-Ib", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "cod", "modifier_ids": ["vec_frontier"], "seed": 20230915, "skip_origin_picker": true},
 		},
@@ -1068,7 +1078,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.1  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.2  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()
@@ -1096,7 +1106,7 @@ func _show_credits_modal() -> void:
 	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rt.add_theme_font_size_override("font_size", 13)
 	rt.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	rt.text = "Pathogen and result art: built and rendered procedurally in Blender (Cycles) by the game's own tools.\n\nFound tapes: patients and their movements made with Meshy, filmed in Blender (Eevee) and aged into VHS by the game's own tools.\n\nMusic, the tapes' score, sound effects and announcer voice made with ElevenLabs. SNN, The Slop Gazette and their newspapers are fictional. Historical populations for 1919 are rough estimates for today's borders.\n\nFonts: Barlow, IBM Plex Mono, Old Standard TT, Oswald and Inter (SIL Open Font License 1.1); Special Elite (Apache License 2.0)."
+	rt.text = "Pathogen and result art: built and rendered procedurally in Blender (Cycles) by the game's own tools.\n\nFound tapes: patients and their movements made with Meshy, filmed in Blender (Eevee) and aged into VHS or 1919 film by the game's own tools.\n\nMusic, the tapes' score, sound effects and announcer voice made with ElevenLabs. SNN, The Slop Gazette and their newspapers are fictional. Historical populations for 1919 are rough estimates for the borders of the time.\n\nFonts: Barlow, IBM Plex Mono, Old Standard TT, Oswald and Inter (SIL Open Font License 1.1); Special Elite (Apache License 2.0)."
 	rv.add_child(rt)
 	right_p.add_child(rv)
 	cols.add_child(right_p)

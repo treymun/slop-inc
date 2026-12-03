@@ -140,7 +140,7 @@ func _build_ui() -> void:
 	btns.alignment = BoxContainer.ALIGNMENT_END
 	btns.add_theme_constant_override("separation", 4)
 	var btn_focus := Button.new()
-	btn_focus.text = "CENTER"
+	btn_focus.text = "CENTRE"
 	btn_focus.custom_minimum_size = Vector2(68, 26)
 	ThemeFactory.style_ghost_button(btn_focus, 10)
 	btn_focus.add_theme_stylebox_override("normal", _over_photo_style())

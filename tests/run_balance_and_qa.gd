@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Comprehensive Automated QA & 240-Campaign Balance Harness for Clade Zero.
-## Runs 4 mandatory representative tests + 240 headless campaigns across 3 archetypes x 2 strategies x difficulties x origins.
+## Automated QA and 320-campaign balance harness for Slop Inc.
+## Runs 4 representative tests, then 320 headless campaigns: 8 bot strategies (5 pathogens) x 8 origins x 4 difficulties.
 
 var sdata: SimData
 
@@ -16,7 +16,7 @@ func _init() -> void:
 	_test_defeat_conditions()
 	_test_victory_campaign()
 
-	print("\n=== PART 2: 240 AUTOMATED HEADLESS BALANCE CAMPAIGNS ===")
+	print("\n=== PART 2: 320 AUTOMATED HEADLESS BALANCE CAMPAIGNS ===")
 	var report: Dictionary = _run_balance_sweep()
 	var elapsed_s: float = float(Time.get_ticks_msec() - t0) / 1000.0
 	report["elapsed_seconds"] = snappedf(elapsed_s, 0.01)
@@ -27,7 +27,7 @@ func _init() -> void:
 		f.store_string(JSON.stringify(report, "\t"))
 		f.close()
 
-	print("\nTotal elapsed: %.2fs (%.1f campaigns/sec)" % [elapsed_s, 240.0 / maxf(0.01, elapsed_s)])
+	print("\nTotal elapsed: %.2fs (%.1f campaigns/sec)" % [elapsed_s, 320.0 / maxf(0.01, elapsed_s)])
 	print("=== QA & BALANCE HARNESS COMPLETE ===")
 	quit(0)
 
@@ -181,7 +181,8 @@ func _run_balance_sweep() -> Dictionary:
 	var upgrade_counts: Dictionary = {}
 	var timeouts: int = 0
 
-	for s_pair in strategies:
+	for s_idx in range(strategies.size()):
+		var s_pair: Array = strategies[s_idx]
 		var arch: String = s_pair[0]
 		var strat: String = s_pair[1]
 		by_strat[strat] = {
@@ -189,10 +190,13 @@ func _run_balance_sweep() -> Dictionary:
 			"runs": 0, "wins": 0, "defeat_rx": 0, "defeat_burn": 0,
 			"avg_days": 0.0, "avg_reached": 0.0, "avg_rx": 0.0, "avg_upgrades": 0.0, "avg_mutations": 0.0,
 		}
-		# 40 runs per strategy x 6 strategies = 240 campaigns!
+		# 40 runs per strategy x 8 strategies = 320 campaigns
 		for run_i in range(40):
 			var origin: String = origins[run_i % origins.size()]
-			var diff: String = diffs[run_i % diffs.size()]
+			# Shift the difficulty one step every 8 runs, and by 5 more for each strategy: with the same index as the
+			# origin, each difficulty only ever started in one or two countries, and without the strategy offset
+			# Mega-Brutal only ever saw the same five (easy) origins
+			var diff: String = diffs[(run_i + run_i / origins.size() + s_idx * 5) % diffs.size()]
 			var seed_val: int = 10000 + total_runs * 7919
 			var e := SimEngine.new(sdata)
 			e.start_new_campaign({
@@ -251,7 +255,7 @@ func _run_balance_sweep() -> Dictionary:
 		])
 
 	# Finalize averages & print clean table
-	print("\n--- STRATEGY & ARCHETYPE BREAKDOWN (240 CAMPAIGNS) ---")
+	print("\n--- STRATEGY & ARCHETYPE BREAKDOWN (320 CAMPAIGNS) ---")
 	for strat in by_strat.keys():
 		var r: Dictionary = by_strat[strat]
 		var n: float = maxf(1.0, float(r["runs"]))

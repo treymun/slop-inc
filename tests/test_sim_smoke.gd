@@ -160,6 +160,9 @@ func _init() -> void:
 		det.evolve(nid)
 	var guard: int = 0
 	while (det.state.global_active + det.state.global_collapsed) / det.state.total_pop < 0.05 and guard < 3000:
+		# No spontaneous mutations here: a mutated symptom would (rightly) get the strain noticed, and with real
+		# seeds (6.2) some seeds mutate one before 5%
+		det.state.stats["mutation_rate_mult"] = 0.0
 		det.step_tick()
 		guard += 1
 	assert(not det.state.research_discovered, "Symptomless strain must still be hidden at 5%% infected")

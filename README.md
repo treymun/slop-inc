@@ -106,7 +106,7 @@ Seven **original starts** too, such as Greenland Zero, Silent Passengers and The
 | `G` | Flat map or globe |
 | `Space` | Pause or resume |
 | `1` `2` `3` `4` | Speed: 1×, 2.5×, 5× and 10× |
-| Scroll wheel | Zoom toward the pointer |
+| Scroll wheel | Zoom towards the pointer |
 | Drag, `WASD` or arrow keys | Move around the map |
 | `R` | Zoom back out to the whole world |
 | `H` | Photo mode (then `F12` saves a picture) |
@@ -128,6 +128,7 @@ The preset embeds the game data in the exe.
 | Task | Command |
 |---|---|
 | Smoke tests | `godot --headless --path . --script res://tests/test_sim_smoke.gd` |
+| Balance sweep (bots, about 40 min) | `godot --headless --path . --script res://tests/run_balance_and_qa.gd` |
 | Every screen in one era | `godot --path . res://tools/CaptureScreenshots.tscn -- era=<e1919\|e2019\|modern>` |
 | README images | `python tools/make_readme_media.py` |
 | Found-footage tapes | Blender scenes and VHS/film passes in `tools/tapes/` |

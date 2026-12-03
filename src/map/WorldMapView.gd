@@ -1591,10 +1591,54 @@ func _zoom_at_point(screen_pt: Vector2, factor: float) -> void:
 	_clamp_camera()
 
 
+var _token_pos: Dictionary = {}   # collectible id -> screen spot, laid out once a frame
+var _token_pos_frame: int = -1
+
+
 func _collectible_screen_pos(c: Dictionary) -> Vector2:
-	# Bubbles stay fully on screen and clear of the HUD bars so they can always be reached.
-	var pos: Vector2 = uv_to_screen(Vector2(float(c["uv_x"]), float(c["uv_y"])))
-	return Vector2(clampf(pos.x, 34.0, maxf(34.0, size.x - 34.0)), clampf(pos.y, 92.0, maxf(92.0, size.y - 128.0)))
+	var f: int = Engine.get_process_frames()
+	if f != _token_pos_frame or not _token_pos.has(int(c["id"])):
+		_token_pos_frame = f
+		_layout_tokens()
+	return _token_pos.get(int(c["id"]), Vector2.ZERO)
+
+
+## Places every DNA and Cure token for this frame. A token sits on its spot (on whichever copy of the wrapped map
+## is on screen); one whose spot is off screen or under the HUD is pinned to the edge of the clear area, and pinned
+## tokens step aside along that edge so they never stack.
+func _layout_tokens() -> void:
+	_token_pos.clear()
+	if sim_state == null:
+		return
+	var r: Rect2 = _get_map_draw_rect()
+	var lo := Vector2(34.0 + view_insets.x, maxf(92.0, view_insets.y + 46.0))
+	var hi := Vector2(size.x - 34.0 - view_insets.z, size.y - maxf(128.0, view_insets.w + 34.0))
+	hi = Vector2(maxf(hi.x, lo.x), maxf(hi.y, lo.y))
+	var mid: Vector2 = (lo + hi) * 0.5
+	var pinned: Array[Vector2] = []
+	for c in sim_state.collectibles:
+		var pos: Vector2 = uv_to_screen(Vector2(float(c["uv_x"]), float(c["uv_y"])))
+		if not globe_active:
+			for k in [-1.0, 1.0]:
+				var alt: float = pos.x + k * r.size.x
+				if absf(alt - mid.x) < absf(pos.x - mid.x):
+					pos.x = alt
+		var cl := Vector2(clampf(pos.x, lo.x, hi.x), clampf(pos.y, lo.y, hi.y))
+		if not cl.is_equal_approx(pos):
+			# Slide along the edge it is pinned to (down a side edge, across the top or bottom) until clear
+			var side: bool = cl.x != pos.x
+			var step: Vector2 = Vector2(0.0, 48.0 if cl.y < mid.y else -48.0) if side else Vector2(48.0 if cl.x < mid.x else -48.0, 0.0)
+			for _n in range(12):
+				var hit: bool = false
+				for q in pinned:
+					if q.distance_to(cl) < 46.0:
+						hit = true
+						break
+				if not hit:
+					break
+				cl = Vector2(clampf(cl.x + step.x, lo.x, hi.x), clampf(cl.y + step.y, lo.y, hi.y))
+			pinned.append(cl)
+		_token_pos[int(c["id"])] = cl
 
 
 func _pick_collectible(screen_pt: Vector2) -> int:

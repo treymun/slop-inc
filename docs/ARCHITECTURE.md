@@ -31,7 +31,7 @@ C:\CladeZero\
 │   ├── audio/                        # 3 seamless OGG music loops + 10 WAV SFX
 │   └── fonts/                        # Bundled SIL OFL fonts (Rajdhani, Barlow, IBM Plex Mono)
 ├── tools/                            # Atlas builder, Blender renderer, art polish, audio synth, screenshot QA
-├── tests/                            # Headless smoke test + 4 QA tests + 240-campaign balance harness
+├── tests/                            # Headless smoke test + 4 QA tests + 320-campaign balance harness
 ├── docs/                             # Project docs & empirical balance JSON
 └── builds/win64/                     # Native Windows x64 executable & companion release .pck
 ```

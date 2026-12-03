@@ -8,7 +8,9 @@ var _state: int = 1
 
 
 func _init(seed_value: int = 123456789) -> void:
-	seed(seed_value)
+	# self. matters: a bare seed() is Godot's global seed(), which left every campaign on state 1 whatever its
+	# seed (fixed in 6.2). Loading a save restores the exact state with set_state, so old saves are unaffected.
+	self.seed(seed_value)
 
 
 func seed(seed_value: int) -> void:

@@ -482,7 +482,11 @@ func _paint_chrome(ci: Control, sz: Vector2, t: float) -> void:
 			ci.draw_rect(Rect2(vx, 26, vw, 24), Color(0, 0, 0, 0.55 * a))
 			ci.draw_string(f_caps, Vector2(vx + 11.0, 42.5), vs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 * a))
 	var day: int = _snap_day if t < REPLAY_END else st.get_day()
-	ci.draw_string(f_mono, Vector2(26, 76), "DAY %d  ·  %s" % [day, _date_for_day(day)], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.75 * a))
+	var date_s: String = "DAY %d  ·  %s" % [day, _date_for_day(day)]
+	# A soft dark plate under the date, so map labels behind it (Canada sits right there) never cross it
+	var date_w: float = f_mono.get_string_size(date_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	ci.draw_rect(Rect2(18, 61, date_w + 16.0, 21), Color(0, 0, 0, 0.45 * a))
+	ci.draw_string(f_mono, Vector2(26, 76), date_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.75 * a))
 
 	# Lower third: red tag, the headline on a white bar, the live line under it
 	var slide: float = 0.0 if _reduced else (1.0 - smoothstep(INTRO_END, INTRO_END + 0.5, t)) * 60.0

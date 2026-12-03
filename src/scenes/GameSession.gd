@@ -1186,8 +1186,8 @@ func _fit_console() -> void:
 		_cure_section.custom_minimum_size.x = 214.0 if narrow else 270.0
 	_btn_cure_panel.text = "TAB" if narrow else "WORLD [TAB]"
 	_lbl_healthy_big.visible = not narrow
-	_lbl_infected_big.add_theme_font_size_override("font_size", 21 if narrow else 24)
-	_lbl_dead_big.add_theme_font_size_override("font_size", 18 if narrow else 21)
+	_set_counter_size(_lbl_infected_big, 21 if narrow else 24)
+	_set_counter_size(_lbl_dead_big, 18 if narrow else 21)
 	if engine != null and engine.state != null and not _in_origin_pick:
 		_refresh_hud()
 
@@ -1555,6 +1555,16 @@ func _attach_odometer(lbl: Label) -> void:
 	lbl.add_child(od)
 
 
+## Resizes a rolling counter: the label (which sets the layout) and the odometer that draws it must agree, or the
+## odometer draws past the label and its last letters are clipped.
+func _set_counter_size(lbl: Label, px: int) -> void:
+	lbl.add_theme_font_size_override("font_size", px)
+	var od := lbl.get_node_or_null("Odometer") as _Odometer
+	if od != null and od.font_size != px:
+		od.font_size = px
+		od.queue_redraw()
+
+
 func _set_rolling(lbl: Label, txt: String) -> void:
 	lbl.text = txt
 	var od := lbl.get_node_or_null("Odometer") as _Odometer
@@ -1618,7 +1628,7 @@ func _refresh_hud() -> void:
 			_news_key = nkey
 			_news_tag.text = EraStyle.title(str(last_ev.get("title", "NEWS")))
 			_news_text.set_headline(EraStyle.voice(str(last_ev.get("text", ""))))
-			_news_btn.tooltip_text = "%s: %s\n(click for the world overview)" % [str(last_ev.get("title", "NEWS")), str(last_ev.get("text", ""))]
+			_news_btn.tooltip_text = "%s: %s\n(click for the world overview)" % [EraStyle.title(str(last_ev.get("title", "NEWS"))), EraStyle.voice(str(last_ev.get("text", "")))]
 			# Tag colour follows the kind of story; the new headline fades up
 			var kind_cols: Dictionary = {
 				"collapse": ThemeFactory.COL_CRIMSON_HOT, "response": ThemeFactory.COL_AMBER,
@@ -1716,7 +1726,7 @@ func _refresh_hud() -> void:
 	_btn_collect_all.visible = (c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)
 	if _btn_collect_all.visible:
 		_btn_collect_all.text = ("GRAB ALL %d" if _console_w > 0.0 and _console_w < 1440.0 else "GRAB ALL %d  ·  HALF DNA") % c_cnt
-		_btn_collect_all.tooltip_text = "Collect every token at once for half the DNA. Click them one by one for the full amount."
+		_btn_collect_all.tooltip_text = "Collect every token at once for half the DNA. Sweep the pointer over them one by one for the full amount."
 
 
 func _update_evolve_btn_label() -> void:
@@ -1937,7 +1947,7 @@ func _show_tutorial_step() -> void:
 			_tutorial_body.text = "Press the red EVOLVE button (bottom left, or Q) to spend DNA on Transmission, Symptoms and Abilities."
 		3:
 			_tutorial_title.text = "STEP 3 OF 4  ·  WATCH THE WORLD"
-			_tutorial_body.text = "Point at a country to see its numbers, or click it and press DETAILS to see its borders, ports and airports."
+			_tutorial_body.text = "Point at a country to see its numbers, or click it and press DETAILS to see its borders, ports%s." % (" and railways" if not bool(sim_data.era.get("flights", true)) else " and airports")
 		4:
 			_tutorial_title.text = "STEP 4 OF 4  ·  BEAT THE CURE"
 			_tutorial_body.text = "Reach every country quietly before you raise Lethality. If the blue Cure bar fills, you lose."
@@ -2277,17 +2287,18 @@ class _Odometer extends Control:
 		var h: float = font.get_height(font_size)
 		var base_y: float = (size.y - h) * 0.5 + asc
 		var e: float = 1.0 - pow(1.0 - _p, 3.0)
-		var x: float = 0.0
 		for i in range(_new.length()):
 			var c: String = _new[i]
-			var w: float = font.get_char_size(c.unicode_at(0), font_size).x
+			# Place each character where the whole string would put it (kerning and sub-pixel advances), so the
+			# text is exactly as wide as the label sized for it; summing per-character widths ran a few px over
+			# and the clip ate the last letter ("1.41B DEAC").
+			var x: float = font.get_string_size(_new.left(i), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			if _p < 1.0 and i < _old.length() and _old[i] != c:
 				var o: String = _old[i]
 				draw_string(font, Vector2(x, base_y - h * e), o, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, color.a * (1.0 - e)))
 				draw_string(font, Vector2(x, base_y + h * (1.0 - e)), c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, color.a * e))
 			else:
 				draw_string(font, Vector2(x, base_y), c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-			x += w
 
 
 class _ConsoleDivider extends Control:

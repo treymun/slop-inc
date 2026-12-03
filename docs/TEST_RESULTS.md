@@ -1,3 +1,21 @@
+# v6.2 Test Results (2026-12-03): seeded RNG, Mega-Brutal Cure
+
+- `SimRng` now seeds itself, so these are the first numbers where each campaign plays its own random sequence.
+  The sweep now spreads every difficulty over all eight origins (before, Mega-Brutal only ever started in five easy ones).
+- `tests/test_sim_smoke.gd`: ALL PASSED. `tests/run_balance_and_qa.gd`: 4/4 QA PASSED (Test 1 victory day 665, 156/156).
+- Sweep (320 campaigns): Casual 100%, Normal 77.5% (65-75), Brutal 42.5% (35-50), Mega-Brutal 32.5% (15-25, 40 games);
+  0 timeouts; 71/74 traits used.
+- Per strategy: Bacteria stealth 72.5%, resonance 47.5%, Virus chaos 52.5%, controlled 87.5%, Fungus dormant 37.5%,
+  fortress 75.0%, Parasite 80.0%, Prion 75.0%.
+- Controlled difficulty check (`scenario_sweep.gd mode=era era=modern seeds=16`, 8 strategies, every origin twice,
+  same seeds; 128 games each): Brutal 46%; Mega-Brutal 33% at `cure_points_k` 2.35, 20% at 2.6 (shipped), 16% at 2.8.
+- Soak (`tools/soak_probe`): whole campaigns in every era and pathogen through the broadcast and results, every
+  scenario and the tutorial: 0 errors.
+- Captures: all three eras, 39 screens each, endings are real victories (days 334, 348, 372).
+- Export: `builds/win64/SlopInc.exe` boots and runs 600 frames with no errors.
+
+---
+
 # v5.7 Test Results (2026-12-01): five pathogen types
 
 - New types Parasite and Prion (see AI_HANDOFF A1b14). Sweep is now 8 strategies x 40 = 320 campaigns.

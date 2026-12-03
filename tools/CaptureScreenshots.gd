@@ -335,9 +335,14 @@ func _run_captures() -> void:
 		await get_tree().process_frame
 	await _snap("09_decline_recovery.png")
 
-	# 9. Campaign Result Screen with Historical Map Playback
-	gs.engine._conclude("victory", "PAX-Zero wiped out every last human before the Cure could reach them. (Staged capture.)")
-	GameState.last_completed_state = gs.engine.state
+	# 9. Campaign Result Screen with Historical Map Playback. The session above was staged (DNA handed out, Cure
+	# forced), so its numbers can't make an ending. Play the same strain through to a real extinction instead,
+	# so the broadcast, the replay and the score all agree.
+	var won: SimState = _play_to_extinction(_era if _era != "" else "modern")
+	if won == null:
+		gs.engine._conclude("victory", "PAX-Zero wiped out every last human before the Cure could reach them.")
+		won = gs.engine.state
+	GameState.last_completed_state = won
 	GameState.newly_unlocked_modifiers = ["cat_harvest", "vec_aerostream"]
 	GameState.settings["end_broadcast"] = true
 	await _swap("res://src/scenes/CampaignResultScreen.tscn")
@@ -363,3 +368,24 @@ func _find_broadcasts(n: Node) -> Array:
 	for c in n.get_children():
 		out.append_array(_find_broadcasts(c))
 	return out
+
+
+## Plays a lethal PAX-Zero (bacteria, France, standard) in the bare sim until it ends. Returns the state if the world
+## died, null otherwise (the caller then falls back to a staged ending).
+func _play_to_extinction(era: String) -> SimState:
+	var e := SimEngine.new(SimData.get_shared())
+	e.start_new_campaign({"strain_name": "PAX-Zero", "archetype_id": "bacteria", "difficulty_id": "standard", "modifier_ids": ["cat_metabolic", "vec_maritime", "adp_cryophile"], "starting_region_id": "fra", "seed": 424242, "era": era})
+	var order: Array = ["tr_air_1", "tr_water_1", "tr_air_2", "tr_water_2", "tr_bird_1", "tr_rodent_1", "ab_cold_1", "ab_heat_1", "ab_drug_1", "ab_cold_2", "ab_heat_2", "ab_drug_2", "ab_hardening_1", "ab_hardening_2", "sy_coughing", "sy_sneezing", "sy_fever", "sy_pneumonia", "sy_insomnia", "sy_paranoia", "sy_immune_supp", "sy_systemic_inf", "sy_internal_haem", "sy_organ_failure", "sy_haem_shock", "sy_coma", "sy_necrosis"]
+	var ticks: int = 0
+	while e.state.status == "ongoing" and ticks < 20000:
+		e.step_tick()
+		ticks += 1
+		if e.state.tick % 20 == 0:
+			e.collect_all_bubbles()
+			if e.state.mp < 400:   # the bot's DNA top-up counts as earned, so "DNA spent" stays honest
+				e.state.total_mp_earned += 400 - e.state.mp
+				e.state.mp = 400
+			for nid in order:
+				e.evolve(nid)
+	print("capture ending: ", e.state.status, " day ", e.state.get_day())
+	return e.state if e.state.status == "victory" else null
