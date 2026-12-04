@@ -73,7 +73,7 @@ func _run_captures() -> void:
 		for _f in range(6):
 			await get_tree().process_frame
 		await _snap("01h_options_gameplay.png")
-		for tab in ["audio", "access", "controls"]:
+		for tab in ["map", "display", "audio", "access", "controls"]:
 			mm._options_modal._select_tab(tab)
 			for _f in range(6):
 				await get_tree().process_frame

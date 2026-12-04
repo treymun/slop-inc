@@ -10,13 +10,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
-def read_polylines(shp_path):
-    """Yield a list of parts (each a list of (lon, lat)) per record, in file order."""
+def read_polylines(shp_path, polygons=False):
+    """Yield a list of parts (each a list of (lon, lat)) per record, in file order. With polygons=True, reads a
+    polygon shapefile instead (same layout: each part is a ring)."""
     with open(shp_path, "rb") as f:
         data = f.read()
     shape_type = struct.unpack("<i", data[32:36])[0]
-    if shape_type not in (3, 13, 23):
-        raise ValueError(f"{shp_path}: not a polyline shapefile (type {shape_type})")
+    if shape_type not in ((5, 15, 25) if polygons else (3, 13, 23)):
+        raise ValueError(f"{shp_path}: not a {'polygon' if polygons else 'polyline'} shapefile (type {shape_type})")
     pos = 100
     out = []
     n = len(data)

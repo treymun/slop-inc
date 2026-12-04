@@ -136,7 +136,7 @@ func apply_volumes() -> void:
 	for i in range(_sfx_players.size()):
 		_sfx_players[i].volume_db = _sfx_db + _sfx_gain_db[i]
 	if _voice_player != null:
-		_voice_player.volume_db = linear_to_db(maxf(0.0001, master * maxf(sfx, 0.6))) + 1.5
+		_voice_player.volume_db = linear_to_db(maxf(0.0001, master * clampf(float(GameState.settings.get("voice_volume", 0.85)), 0.0, 1.0))) + 1.5
 	_apply_ambience_volume()
 	# the soundscape switch (if Options grows one) takes effect at once
 	var amb: bool = _ambience_enabled()
@@ -460,7 +460,7 @@ func _set_ambience_fade(v: float) -> void:
 func _apply_ambience_volume() -> void:
 	if _amb_player == null:
 		return
-	var db: float = _sfx_db + AMBIENCE_TRIM_DB + _amb_duck_db + linear_to_db(maxf(0.0001, _amb_fade))
+	var db: float = _sfx_db + AMBIENCE_TRIM_DB + _amb_duck_db + linear_to_db(maxf(0.0001, _amb_fade * clampf(float(GameState.settings.get("ambience_volume", 1.0)), 0.0, 1.0)))
 	_amb_player.volume_db = db
 	_amb_accent.volume_db = db + _amb_accent_db
 

@@ -363,7 +363,7 @@ func _build_top_bar() -> void:
 	_news_peek = _NewsPeek.new()
 	_news_peek.anchor_btn = _news_btn
 	_hud_layer.add_child(_news_peek)
-	_news_btn.mouse_entered.connect(func(): _news_peek.hovering = true)
+	_news_btn.mouse_entered.connect(func(): _news_peek.hovering = bool(GameState.settings.get("news_peek", true)))
 	_news_btn.mouse_exited.connect(func(): _news_peek.hovering = false)
 	_news_btn.pressed.connect(func(): _news_peek.hovering = false)
 	_hud_idle_nodes.append(mode_h)
@@ -1371,7 +1371,7 @@ func _process(delta: float) -> void:
 		_fit_console()
 		_fit_top_bar()
 	if _tension_vignette != null:
-		var show_vig: bool = not _in_origin_pick and not _photo_mode and not evolution_screen.visible and not stats_overlay.visible
+		var show_vig: bool = not _in_origin_pick and not _photo_mode and not evolution_screen.visible and not stats_overlay.visible and bool(GameState.settings.get("screen_vignette", true))
 		if _tension_vignette.visible != show_vig:
 			_tension_vignette.visible = show_vig
 	if _in_origin_pick or engine == null: return
@@ -1816,6 +1816,13 @@ func _on_active_ability_pressed() -> void:
 		_handle_sim_events(engine.last_events)
 		map_view.refresh_gpu_state()
 		_refresh_hud()
+
+
+## Options > Gameplay > Pause When Window Loses Focus
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and bool(GameState.settings.get("pause_unfocused", false)):
+		if not _in_origin_pick and speed_index > 0 and not _speed_btns.is_empty():
+			_set_speed(0)
 
 
 func _set_speed(idx: int) -> void:

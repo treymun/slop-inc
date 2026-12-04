@@ -5,38 +5,68 @@ extends Node
 const PROFILE_PATH: String = "user://profile.json"
 const AUTOSAVE_PATH: String = "user://saves/autosave.json"
 
-var settings: Dictionary = {
+## Every setting and its default. `settings` starts as a copy, a saved profile overrides it key by key (so older
+## profiles pick up new settings at their defaults), and Options resets single rows, pages or everything from here.
+const DEFAULT_SETTINGS: Dictionary = {
+	# Display
+	"display_mode": "windowed", # "windowed", "borderless", "fullscreen"
+	"resolution": "1600x900",   # "1280x720", "1600x900", "1920x1080", "2560x1440"
+	"monitor": -1,              # screen index, -1 = wherever the window opens
+	"vsync": true,
+	"fullscreen": false,
+	"max_fps": 0,               # 0 = no limit
+	"bg_fps_saver": false,      # drop to 15 fps while another window has focus
+	"msaa_2d": "off",           # "off", "2x", "4x": smooths lines, routes and outlines drawn on the map
+	"show_fps": false,
+	# Graphics
+	"graphics_quality": "high",
+	"map_detail": true,
+	"bloom": true,
+	"bloom_strength": 1.0,
+	"daynight": true,
+	"weather": true,
+	"film_grain": true,
+	"screen_vignette": true,
+	"map_brightness": 1.0,
+	"traffic": "full",
+	"cinematics": true,
+	# Audio
 	"master_volume": 0.85,
 	"music_volume": 0.65,
 	"sfx_volume": 0.85,
+	"voice_volume": 0.85,
+	"ambience_volume": 1.0,
 	"mute_unfocused": false,
-	"reduced_motion": false,
-	"high_contrast": false,
+	"tape_sound": true,
+	"ambience": true,
+	"announcer": true,
+	# Gameplay
 	"auto_pause_alerts": false,
 	"auto_pause_mutations": false,
+	"pause_unfocused": false,
 	"auto_collect": false,
-	"show_hover_tooltip": true,
-	"announcer": true,
-	"daynight": true,
-	"bloom": true, "ambience": true,
-	"weather": true,
-	"cinematics": true,
-	"era_intro": true,
-	"film_grain": true,
-	"traffic": "full",
-	"graphics_quality": "high",
-	"show_port_badges": true,
 	"symptom_tapes": true,
 	"event_tapes": true,
-	"tape_sound": true,
 	"end_broadcast": true,
+	"era_intro": true,
+	# Map and camera
+	"show_hover_tooltip": true,
+	"show_port_badges": true,
+	"news_peek": true,
+	"map_labels": "all",        # "all", "major", "off"
+	"label_scale": 1.0,
 	"camera_pan_speed": 1.0,
-	"display_mode": "windowed", # "windowed", "borderless", "fullscreen"
-	"resolution": "1600x900",   # "1280x720", "1600x900", "1920x1080", "2560x1440"
-	"vsync": true,
-	"fullscreen": false,
+	"zoom_speed": 1.0,
+	"invert_zoom": false,
+	"edge_pan": false,
+	# Accessibility
+	"high_contrast": false,
+	"reduced_motion": false,
+	"reduce_flashing": false,
 	"ui_scale": 1.0,
 }
+
+var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 
 var career: Dictionary = {
 	"campaigns_started": 0,
@@ -67,6 +97,7 @@ var last_feats: Array = []   # titles the last finished campaign earned: [{id, t
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://saves"))
 	_migrate_old_user_dir()
+	set_process(false)
 	load_profile()
 	apply_settings()
 
@@ -118,45 +149,43 @@ func save_profile() -> void:
 
 
 func reset_settings_to_defaults() -> void:
-	settings = {
-		"master_volume": 0.85,
-		"music_volume": 0.65,
-		"sfx_volume": 0.85,
-		"mute_unfocused": false,
-		"reduced_motion": false,
-		"high_contrast": false,
-		"auto_pause_alerts": false,
-		"auto_pause_mutations": false,
-		"auto_collect": false,
-		"show_hover_tooltip": true,
-		"announcer": true,
-		"daynight": true,
-		"bloom": true, "ambience": true,
-		"weather": true,
-		"cinematics": true,
-		"era_intro": true,
-		"film_grain": true,
-		"traffic": "full",
-		"graphics_quality": "high",
-		"show_port_badges": true,
-		"symptom_tapes": true,
-		"event_tapes": true,
-		"tape_sound": true,
-		"end_broadcast": true,
-		"camera_pan_speed": 1.0,
-		"display_mode": "windowed",
-		"resolution": "1600x900",
-		"vsync": true,
-		"fullscreen": false,
-		"ui_scale": 1.0,
-	}
+	settings = DEFAULT_SETTINGS.duplicate(true)
 	apply_settings()
 	save_profile()
+
+
+## Put the given settings back to their defaults (one row, or one page of Options).
+func reset_settings_keys(keys: Array) -> void:
+	for k in keys:
+		if DEFAULT_SETTINGS.has(k):
+			settings[k] = DEFAULT_SETTINGS[k]
+	if keys.has("display_mode"):
+		settings["fullscreen"] = false
+	apply_settings()
+	save_profile()
+
+
+func is_setting_default(key: String) -> bool:
+	if not DEFAULT_SETTINGS.has(key):
+		return true
+	var a: Variant = settings.get(key, DEFAULT_SETTINGS[key])
+	var b: Variant = DEFAULT_SETTINGS[key]
+	if typeof(b) == TYPE_FLOAT or typeof(a) == TYPE_FLOAT:
+		return absf(float(a) - float(b)) < 0.001
+	if typeof(b) == TYPE_INT:
+		return int(a) == int(b)
+	return a == b
 
 
 func apply_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	var mon: int = int(settings.get("monitor", -1))
+	if mon >= 0 and mon < DisplayServer.get_screen_count() and DisplayServer.window_get_current_screen() != mon:
+		var was_full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		if was_full:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_current_screen(mon)
 	var dmode: String = str(settings.get("display_mode", "fullscreen" if bool(settings.get("fullscreen", false)) else "windowed"))
 	if dmode == "fullscreen":
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN and DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
@@ -181,7 +210,68 @@ func apply_settings() -> void:
 		get_node("/root/AudioManager").apply_volumes()
 	_apply_bloom()
 	_apply_grain()
+	_apply_frame_rate()
+	get_tree().root.msaa_2d = {"2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}.get(str(settings.get("msaa_2d", "off")), Viewport.MSAA_DISABLED)
+	_apply_fps_overlay()
 	get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale", 1.0)), 0.8, 1.3)
+
+
+var _app_focused: bool = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_app_focused = false
+		_apply_frame_rate()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_app_focused = true
+		_apply_frame_rate()
+
+
+## Frame rate cap from Options; while another window has focus, "Save Power in Background" drops it to 15.
+func _apply_frame_rate() -> void:
+	var cap: int = maxi(0, int(settings.get("max_fps", 0)))
+	if not _app_focused and bool(settings.get("bg_fps_saver", false)):
+		cap = 15 if cap == 0 else mini(cap, 15)
+	Engine.max_fps = cap
+
+
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
+var _fps_t: float = 0.0
+
+## A small frame counter in the top-right corner of every screen.
+func _apply_fps_overlay() -> void:
+	var on: bool = bool(settings.get("show_fps", false))
+	if on and _fps_layer == null:
+		_fps_layer = CanvasLayer.new()
+		_fps_layer.name = "FpsCounter"
+		_fps_layer.layer = 120
+		_fps_label = Label.new()
+		_fps_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		_fps_label.offset_left = -96.0
+		_fps_label.offset_right = -10.0
+		_fps_label.offset_top = 6.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fps_label.add_theme_font_override("font", ThemeFactory.font_mono())
+		_fps_label.add_theme_font_size_override("font_size", 11)
+		_fps_label.add_theme_color_override("font_color", Color(0.86, 0.92, 0.80, 0.85))
+		_fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_layer.add_child(_fps_label)
+		get_tree().root.add_child.call_deferred(_fps_layer)
+	if _fps_layer != null:
+		_fps_layer.visible = on
+	set_process(on)
+
+
+func _process(delta: float) -> void:
+	if _fps_label == null:
+		return
+	_fps_t -= delta
+	if _fps_t <= 0.0:
+		_fps_t = 0.25
+		_fps_label.text = "%d FPS" % int(Engine.get_frames_per_second())
 
 
 var _world_env: WorldEnvironment = null
@@ -211,6 +301,7 @@ func _apply_bloom() -> void:
 		_world_env.environment = env
 		get_tree().root.add_child.call_deferred(_world_env)
 	_world_env.environment.glow_enabled = bool(settings.get("bloom", true))
+	_world_env.environment.glow_intensity = 0.65 * clampf(float(settings.get("bloom_strength", 1.0)), 0.3, 1.6)
 
 
 var _grain_layer: CanvasLayer = null
@@ -327,6 +418,8 @@ func apply_window_resolution(res_str: String) -> void:
 		var h: int = clampi(int(parts[1]), 540, 2160)
 		var scr: Vector2i = DisplayServer.screen_get_size()
 		var target := Vector2i(mini(w, scr.x), mini(h, scr.y))
+		if DisplayServer.window_get_size() == target:
+			return   # already that size: don't snap a window the player moved back to the centre
 		DisplayServer.window_set_size(target)
 		DisplayServer.window_set_position(DisplayServer.screen_get_position() + (scr - target) / 2)
 

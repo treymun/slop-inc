@@ -201,6 +201,8 @@ func _setup_gpu_map() -> void:
 
 	_shader_mat.set_shader_parameter("pop_tex", load("res://assets/map/world_population.png"))
 	_shader_mat.set_shader_parameter("terrain_tex", load("res://assets/map/world_terrain.png"))
+	_shader_mat.set_shader_parameter("relief_hd_tex", load("res://assets/map/world_relief_hd.png"))
+	_shader_mat.set_shader_parameter("river_hd_tex", load("res://assets/map/world_rivers_hd.png"))
 	_spread_id_tex = load(sim_data.atlas_path("res://assets/map/spread_id.png"))
 	_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
 	var rank_tex: Texture2D = load(sim_data.atlas_path("res://assets/map/spread_ranks.png"))
@@ -1131,7 +1133,7 @@ func reset_camera() -> void:
 func trigger_arrival_fx(to_id: String, mode: String, from_id: String = "", entry_uv: Vector2 = Vector2(-1.0, -1.0)) -> void:
 	if not sim_data.region_by_id.has(to_id):
 		return
-	_region_flash[to_id] = 1.0
+	_region_flash[to_id] = 0.3 if bool(GameState.settings.get("reduce_flashing", false)) else 1.0
 	var c: Array = sim_data.region_by_id[to_id]["uv_center"]
 	var dst_uv: Vector2 = entry_uv if entry_uv.x >= 0.0 else Vector2(float(c[0]), float(c[1]))
 	if mode == "land" and from_id != "" and sim_state != null:
@@ -1185,7 +1187,7 @@ func trigger_closure_fx(rid: String, kind: String) -> void:
 	if sim_data == null or not sim_data.region_by_id.has(rid):
 		return
 	var r_def: Dictionary = sim_data.region_by_id[rid]
-	_border_snap_t[rid] = 1.0
+	_border_snap_t[rid] = 0.35 if bool(GameState.settings.get("reduce_flashing", false)) else 1.0
 	var uv: Vector2
 	var lbl: String = "SEALED"
 	match kind:
@@ -1302,6 +1304,16 @@ func _process(delta: float) -> void:
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): pan_dir.x += 1.0
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): pan_dir.y -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): pan_dir.y += 1.0
+		if pan_dir == Vector2.ZERO and bool(GameState.settings.get("edge_pan", false)) and not _dragging and _cine.is_empty() 				and DisplayServer.window_is_focused() and get_viewport().gui_get_hovered_control() == self:
+			# Edge panning: the pointer resting at the edge of the window moves the map that way
+			var mp: Vector2 = get_viewport().get_mouse_position()
+			var vs: Vector2 = get_viewport_rect().size
+			var em: float = 10.0
+			if mp.x >= 0.0 and mp.y >= 0.0 and mp.x <= vs.x and mp.y <= vs.y:
+				if mp.x < em: pan_dir.x -= 1.0
+				elif mp.x > vs.x - em: pan_dir.x += 1.0
+				if mp.y < em: pan_dir.y -= 1.0
+				elif mp.y > vs.y - em: pan_dir.y += 1.0
 		if pan_dir != Vector2.ZERO:
 			var pan_mult: float = clampf(float(GameState.settings.get("camera_pan_speed", 1.0)), 0.4, 2.0)
 			target_cam_center += pan_dir.normalized() * (0.44 * pan_mult / zoom) * delta
@@ -1488,6 +1500,9 @@ func _process(delta: float) -> void:
 		_shader_mat.set_shader_parameter("high_contrast", 1.0 if hc else 0.0)
 		_shader_mat.set_shader_parameter("reduced_motion", 1.0 if reduced else 0.0)
 		_shader_mat.set_shader_parameter("zoom_level", zoom)
+		_shader_mat.set_shader_parameter("map_detail", 1.0 if bool(GameState.settings.get("map_detail", true)) else 0.0)
+		_shader_mat.set_shader_parameter("map_brightness", clampf(float(GameState.settings.get("map_brightness", 1.0)), 0.7, 1.4))
+		_shader_mat.set_shader_parameter("screen_vignette", 1.0 if bool(GameState.settings.get("screen_vignette", true)) else 0.0)
 		_shader_mat.set_shader_parameter("map_px", _get_base_map_size() * zoom) # pins map-space patterns at a fixed on-screen size
 		_shader_mat.set_shader_parameter("emissive_gain", GameState.emissive_gain())
 		_shader_mat.set_shader_parameter("old_world", float(sim_data.era.get("old_world", 0.0)))
@@ -1660,11 +1675,11 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_zoom_at_point(mb.position, 1.20)
-			accept_event()
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_zoom_at_point(mb.position, 1.0 / 1.20)
+		if (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN) and mb.pressed:
+			# Options > Map & Camera: zoom speed and direction
+			var zstep: float = pow(1.20, clampf(float(GameState.settings.get("zoom_speed", 1.0)), 0.4, 2.5))
+			var zin: bool = (mb.button_index == MOUSE_BUTTON_WHEEL_UP) != bool(GameState.settings.get("invert_zoom", false))
+			_zoom_at_point(mb.position, zstep if zin else 1.0 / zstep)
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
@@ -3772,6 +3787,8 @@ var _label_order_src: Array = []
 
 func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 	var f_lbl: Font = ThemeFactory.font_caps()
+	var lbl_mode: String = str(GameState.settings.get("map_labels", "all"))
+	var lbl_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
 	# Within a tier, bigger countries claim their spot first (the data order is arbitrary, so a small
 	# neighbour used to push a large country's name off the map)
 	if not is_same(_label_order_src, sim_data.regions) or _label_order.size() != sim_data.regions.size():
@@ -3789,6 +3806,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				if not is_sel: continue
 			else:
 				if is_sel or is_hov or tier != pass_tier: continue
+				if lbl_mode == "off" or (lbl_mode == "major" and tier > 1): continue
 				if tier == 2 and zoom < 1.85: continue
 				if tier >= 3 and zoom < 2.85: continue
 
@@ -3798,7 +3816,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				continue
 
 			var label_txt: String = str(r_def["name"]).to_upper()
-			var fsize: int = 12 if is_sel else (10 if tier == 1 else 9)
+			var fsize: int = int(round((12.0 if is_sel else (10.0 if tier == 1 else 9.0)) * lbl_scale))
 			var tsize: Vector2 = f_lbl.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
 			var draw_pos: Vector2 = pos + Vector2(-tsize.x * 0.5, 4.0)
 			var bbox := Rect2(draw_pos - Vector2(4.0, tsize.y + 2.0), tsize + Vector2(8.0, 5.0))
@@ -3844,6 +3862,8 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				if _first_case.has(rid) and playback_snapshot.is_empty():
 					var ft: float = float(_first_case[rid]) / FIRST_CASE_SECS
 					fc = (1.0 - ft) * (1.0 - ft) * (0.75 + 0.25 * sin(float(_first_case[rid]) * 9.0))
+					if bool(GameState.settings.get("reduce_flashing", false)):
+						fc = (1.0 - ft) * 0.55   # one steady fade, no flicker
 					lcol = lcol.lerp(Color(1.0, 0.36, 0.28, 1.0), clampf(fc * 1.2, 0.0, 1.0))
 				draw_string_outline(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 4, Color(0.03, 0.03, 0.035, 0.70 * lcol.a / a_lbl))
 				draw_string(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, lcol)

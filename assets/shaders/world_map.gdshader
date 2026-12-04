@@ -13,7 +13,9 @@ uniform sampler2D terrain_tex : filter_linear_mipmap; // R hillshade, G elevatio
 uniform sampler2D state_tex : filter_nearest;         // 256 x 8 RGBAF per-country state
 uniform sampler2D spread_id_tex : filter_nearest;     // 1600 x 800 R8 country index + 1
 uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RGB8 16-bit arrival ranks: 0-7 entry cities, 8 Cure, 9-16 entry along each land border
-uniform sampler2D detail_tex : filter_linear_mipmap;  // 8192 x 4096: R 3 km night lights, G roads/rail, B urban footprint
+uniform sampler2D detail_tex : filter_linear_mipmap;  // 16384 x 8192: R night lights (Black Marble 2016), G roads/rail, B urban footprint, A land
+uniform sampler2D relief_hd_tex : filter_linear_mipmap; // 16384 x 8192 BC4: hillshade from NOAA ETOPO 2022 (~2 km), same scale as terrain_tex.r
+uniform sampler2D river_hd_tex : filter_linear_mipmap;  // 8192 x 4096 BC4: Natural Earth 10m rivers, brighter = larger
 uniform float emissive_gain = 1.0;
 uniform float weather = 1.0;       // clouds follow the season, cyclones, snow cover
 uniform vec4 storms[4];            // u, v, radius (uv), strength; strength 0 = inactive // > 1 when bloom is on: lights and fronts go past white and glow
@@ -28,6 +30,9 @@ uniform vec3 light_tint = vec3(1.00, 0.80, 0.52);
 uniform float light_gain = 1.0;
 uniform float reduced_motion = 0.0;
 uniform float zoom_level = 1.0;
+uniform float map_brightness = 1.0; // Options > Graphics > Map Brightness
+uniform float screen_vignette = 1.0; // Options > Graphics > Screen Vignette
+uniform float map_detail = 1.0; // Options > Graphics > Close-up Detail: smooth country edges, crisp borders and rivers, 2 km relief
 uniform float globe_mode = 0.0;
 uniform float sun_lon = 0.0;   // subsolar longitude (radians), driven by the game clock
 uniform float sun_dec = 0.0;   // solar declination (radians), follows the date
@@ -75,7 +80,7 @@ vec2 hash22(vec2 p) {
 // Screen vignette: frames the map like a monitor in a dark ops room (1919: an old print, darker and browner
 // toward the edges of the sheet)
 vec3 vignette(vec2 suv) {
-	if (globe_mode > 0.5) return vec3(1.0);
+	if (globe_mode > 0.5 || screen_vignette < 0.5) return vec3(1.0);
 	vec2 d = (suv - 0.5) * vec2(1.25, 1.1);
 	float v = smoothstep(0.95, 0.25, length(d));
 	vec3 edge = mix(vec3(0.70), vec3(0.60, 0.55, 0.48), old_world);
@@ -150,6 +155,86 @@ float gnoise_w(vec2 p, float per) {
 	float n01 = dot(grad2w(vec2(x0, i.y + 1.0)), f - vec2(0.0, 1.0));
 	float n11 = dot(grad2w(vec2(x1, i.y + 1.0)), f - vec2(1.0, 1.0));
 	return 0.5 + 0.7 * mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Close-up detail. The atlas is 4096 wide (about 10 km a texel); at full zoom a texel covers ~7 screen pixels.
+// ---------------------------------------------------------------------------------------------------------
+
+// Uniform cubic B-spline weights for the four taps around a sample point (fraction t)
+vec4 bspline_w(float t) {
+	float t2 = t * t;
+	float t3 = t2 * t;
+	return vec4((1.0 - t) * (1.0 - t) * (1.0 - t), 3.0 * t3 - 6.0 * t2 + 4.0, -3.0 * t3 + 3.0 * t2 + 3.0 * t + 1.0, t3) / 6.0;
+}
+
+// Smooth bicubic (B-spline) filtering from four bilinear taps: no diamond-shaped bilinear facets when magnified
+vec4 tex_bicubic(sampler2D tex, vec2 uv, vec2 res) {
+	vec2 p = uv * res - 0.5;
+	vec2 f = fract(p);
+	p -= f;
+	vec4 xw = bspline_w(f.x);
+	vec4 yw = bspline_w(f.y);
+	vec4 c = p.xxyy + vec2(-0.5, 1.5).xyxy;
+	vec4 sw = vec4(xw.xz + xw.yw, yw.xz + yw.yw);
+	vec4 off = (c + vec4(xw.yw, yw.yw) / sw) / res.xxyy;
+	vec4 s0 = textureLod(tex, off.xz, 0.0);
+	vec4 s1 = textureLod(tex, off.yz, 0.0);
+	vec4 s2 = textureLod(tex, off.xw, 0.0);
+	vec4 s3 = textureLod(tex, off.yw, 0.0);
+	float sx = sw.x / (sw.x + sw.y);
+	float sy = sw.z / (sw.z + sw.w);
+	return mix(mix(s3, s2, sx), mix(s1, s0, sx), sy);
+}
+
+// Which country a point belongs to, decided by a B-spline-weighted vote of the 4x4 nearest country texels, so
+// borders and the edge of an outbreak run as smooth curves instead of 7-pixel stair steps. `margin` is the
+// winner's lead over the runner-up (0 right on a border), `runner` the runner-up's id (0 = sea / none).
+int region_vote(vec2 uv, out float margin, out int runner) {
+	vec2 res = vec2(4096.0, 2048.0);
+	vec2 p = uv * res - 0.5;
+	vec2 ip = floor(p);
+	vec2 f = p - ip;
+	vec4 wx = bspline_w(f.x);
+	vec4 wy = bspline_w(f.y);
+	int labs[16];
+	float acc[16];
+	int n = 0;
+	for (int j = 0; j < 4; j++) {
+		int cy = int(clamp(ip.y + float(j) - 1.0, 0.0, res.y - 1.0));
+		for (int i = 0; i < 4; i++) {
+			int cx = int(mod(ip.x + float(i) - 1.0, res.x));
+			int l = int(floor(texelFetch(region_id_tex, ivec2(cx, cy), 0).r * 255.0 + 0.5));
+			float w = wx[i] * wy[j];
+			bool found = false;
+			for (int k = 0; k < 16; k++) {
+				if (k >= n) break;
+				if (labs[k] == l) { acc[k] += w; found = true; break; }
+			}
+			if (!found) { labs[n] = l; acc[n] = w; n++; }
+		}
+	}
+	int best = 0;
+	float bw = -1.0;
+	int sec = 0;
+	float sw2 = 0.0;
+	for (int k = 0; k < 16; k++) {
+		if (k >= n) break;
+		if (acc[k] > bw) { sec = best; sw2 = max(bw, 0.0); best = labs[k]; bw = acc[k]; }
+		else if (acc[k] > sw2) { sec = labs[k]; sw2 = acc[k]; }
+	}
+	margin = bw - sw2;
+	runner = sec;
+	// sea won but there is land in the vote: report the strongest country as runner-up so a caller that knows
+	// (from the hi-res land mask) that this pixel is land can take it
+	if (best == 0 && sec == 0 && n > 1) {
+		float b2 = -1.0;
+		for (int k = 0; k < 16; k++) {
+			if (k >= n) break;
+			if (labs[k] > 0 && acc[k] > b2) { b2 = acc[k]; runner = labs[k]; }
+		}
+	}
+	return best;
 }
 
 // 1919: an old print. Weighted away from saturated colours, so infection reds and the Cure's cyan stay vivid
@@ -357,6 +442,55 @@ float sample_rank(vec2 uv, int rid, int layer, out float valid) {
 	return wsum > 0.0 ? acc / wsum : 1.0;
 }
 
+// Close-up Detail: the same country-masked lookup over the 4x4 cells around the point, with cubic B-spline weights,
+// so fronts come out as round curves instead of following the 25 km spread cells in steps. Which of the 16 cells
+// belong to this country is fetched once per pixel (a bit mask) and shared by every outbreak layer.
+int spread_mask(vec2 uv, int rid, out vec2 g0, out vec2 gf) {
+	vec2 gpos = uv * vec2(GRID) - vec2(0.5);
+	g0 = floor(gpos);
+	gf = gpos - g0;
+	int m = 0;
+	for (int dy = -1; dy <= 2; dy++) {
+		int gy = clamp(int(g0.y) + dy, 0, GRID.y - 1);
+		for (int dx = -1; dx <= 2; dx++) {
+			int gx = (int(g0.x) + dx + GRID.x * 2) % GRID.x;
+			int tid = int(floor(texelFetch(spread_id_tex, ivec2(gx, gy), 0).r * 255.0 + 0.5));
+			if (tid == rid) m |= 1 << ((dy + 1) * 4 + dx + 1);
+		}
+	}
+	return m;
+}
+
+float sample_rank_m(vec2 g0, vec2 gf, int m, int layer, out float valid) {
+	vec4 wx = bspline_w(gf.x);
+	vec4 wy = bspline_w(gf.y);
+	float acc = 0.0;
+	float wsum = 0.0;
+	for (int dy = 0; dy < 4; dy++) {
+		int gy = clamp(int(g0.y) + dy - 1, 0, GRID.y - 1);
+		for (int dx = 0; dx < 4; dx++) {
+			if (((m >> (dy * 4 + dx)) & 1) == 0) continue;
+			int gx = (int(g0.x) + dx - 1 + GRID.x * 2) % GRID.x;
+			vec3 e = texelFetch(rank_tex, ivec2(gx, gy + layer * GRID.y), 0).rgb;
+			float r = (floor(e.r * 255.0 + 0.5) * 256.0 + floor(e.g * 255.0 + 0.5)) / 65535.0;
+			float w = wx[dx] * wy[dy];
+			acc += r * w;
+			wsum += w;
+		}
+	}
+	// B-spline weights sum to 1 over all 16 cells: half of them in this country is as good as all of them
+	valid = clamp(wsum * 2.0, 0.0, 1.0);
+	return wsum > 1e-5 ? acc / wsum : 1.0;
+}
+
+float sample_rank_any(vec2 uv, int rid, int layer, bool smooth_r, out float valid) {
+	if (!smooth_r) return sample_rank(uv, rid, layer, valid);
+	vec2 g0;
+	vec2 gf;
+	int m = spread_mask(uv, rid, g0, gf);
+	return sample_rank_m(g0, gf, m, layer, valid);
+}
+
 // Open water: baked continental-shelf glow, faint graticule, slow swell, lifted on the day side
 vec3 ocean_color(vec2 uv, float t, float px) {
 	float shelf = texture(pop_tex, uv).a;
@@ -424,12 +558,28 @@ void fragment() {
 	float px = max(fwidth(uv.x) * 4096.0, 0.25); // atlas texels per screen pixel
 	// The country map is nearest-sampled; the land mask is smooth. Where the mask says land but the
 	// id texel is sea, take the neighbouring country so close-zoom coastlines are curves, not steps.
-	// Close zoom: the 8192-wide antialiased coastline (detail alpha) replaces the 4096 land mask
+	// Close zoom: the 16384-wide antialiased coastline (detail alpha) replaces the 4096 land mask
 	float land_a = mask.a;
 	float dzc = clamp((1.7 - px) / 1.3, 0.0, 1.0);
 	if (dzc > 0.001) {
 		land_a = mix(mask.a, texture(detail_tex, uv).a, dzc);
 	}
+	// Close zoom: the country comes from a smooth vote of the nearest texels (see region_vote), so a border, and
+	// the edge of an outbreak stopped at it, is a curve rather than a staircase of 7-pixel steps
+	float hd_c = dzc * map_detail;
+	float vote_margin = 1.0;
+	int vote_runner = 0;
+	bool vote_on = hd_c > 0.15;
+	if (vote_on) {
+		int rv = region_vote(uv, vote_margin, vote_runner);
+		if (rv <= 0 && vote_runner > 0 && land_a > 0.05) {
+			rv = vote_runner;     // the hi-res land mask says land here: take the country, the shoreline blends it
+			vote_runner = 0;
+			vote_margin = 1.0;    // and draw no border on the coast
+		}
+		rid = rv;
+	}
+	float fw_vm = fwidth(vote_margin);
 	if (rid <= 0 && land_a > 0.45) {
 		vec2 ts = vec2(1.0 / 4096.0, 1.0 / 2048.0) * (dzc > 0.5 ? 1.5 : 1.0);
 		for (int k = 0; k < 8; k++) {
@@ -444,7 +594,7 @@ void fragment() {
 		vec3 col = ocean_color(uv, t, px);
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
 		col *= 1.0 + 0.14 * replay_lift;
-		col = era_grade(col, uv) * vignette(SCREEN_UV);
+		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));
 		COLOR = vec4(linear_out > 0.5 ? to_linear(col) : col, 1.0);
 	} else {
@@ -485,15 +635,27 @@ void fragment() {
 		float blocks = 0.0;
 		if (dz > 0.001) {
 			vec3 det = texture(detail_tex, uv).rgb;
+			float hdd = dz * map_detail;
+			float soft_roads = 0.55;
+			if (hdd > 0.001) {
+				// Close-up Detail: B-spline lights (round glows, not bilinear squares) and roads re-sharpened from
+				// the smoothed web into thin, even lines; the blurred far-zoom road glow is mostly let go
+				vec3 detc = tex_bicubic(detail_tex, uv, vec2(textureSize(detail_tex, 0))).rgb;
+				float frd = max(fwidth(detc.g), 0.01);
+				float road_c = smoothstep(0.36 - frd, 0.36 + frd, detc.g) * (0.55 + 0.45 * smoothstep(0.45, 0.85, detc.g));
+				det = mix(det, vec3(detc.r, max(road_c, detc.g * 0.25), detc.b), hdd);
+				soft_roads = mix(0.55, 0.22, hdd);
+			}
 			lights = mix(lights, max(lights * 0.45, det.r), dz);
-			roads = mix(roads, max(roads * 0.55, det.g * 0.85), dz);
+			roads = mix(roads, max(roads * soft_roads, det.g * 0.85), dz);
 			urban = det.b;
 			float bz = clamp((1.05 - px) / 0.55, 0.0, 1.0); // blocks only once they are a few pixels wide
 			if (bz > 0.001 && urban > 0.02) {
 				// Organic street web: a jittered cell pattern (Voronoi) on a warped domain, so blocks come in
 				// uneven sizes and every orientation like real towns. The old square grid read as graph paper.
 				vec2 gq = uv * vec2(3200.0, 1600.0);
-				gq += vec2(gnoise(uv * vec2(900.0, 450.0)), gnoise(uv * vec2(900.0, 450.0) + 7.7)) * 1.2;
+				gq += vec2(gnoise(uv * vec2(900.0, 450.0)), gnoise(uv * vec2(900.0, 450.0) + 7.7)) * 1.6
+					+ vec2(gnoise(gq * 0.37 + 3.1), gnoise(gq * 0.37 + 9.4)) * 0.55; // cell-scale bend: no grid-aligned rows
 				vec2 ip = floor(gq);
 				vec2 fp = fract(gq);
 				float d1 = 9.0;
@@ -502,7 +664,7 @@ void fragment() {
 				for (int j = -1; j <= 1; j++) {
 					for (int i = -1; i <= 1; i++) {
 						vec2 g = vec2(float(i), float(j));
-						vec2 o = g + 0.12 + 0.76 * hash22(ip + g) - fp;
+						vec2 o = g + 0.03 + 0.94 * hash22(ip + g) - fp;
 						float dd = dot(o, o);
 						if (dd < d1) { d2 = d1; d1 = dd; cid = ip + g; } else if (dd < d2) { d2 = dd; }
 					}
@@ -519,6 +681,22 @@ void fragment() {
 		float lum = dot(base, vec3(0.299, 0.587, 0.114));
 		vec4 ter = texture(terrain_tex, uv);
 		float relief = clamp((ter.r - 0.30) / 0.55, 0.0, 1.0);
+		float river_v = ter.b;
+		float hd = dz * map_detail;
+		if (hd > 0.001) {
+			// Close-up ground: real ~2 km relief (NOAA ETOPO 2022) in place of the 10 km atlas hillshade, elevation
+			// smoothed bicubically, and rivers traced as crisp narrow channels from a 5 km river layer
+			vec4 terc = tex_bicubic(terrain_tex, uv, vec2(4096.0, 2048.0));
+			// (contrast lifted about flat ground, 0.595: the finer relief is gentler per texel than the old 10 km layer's)
+			float relief_h = clamp(0.595 + ((texture(relief_hd_tex, uv).r - 0.30) / 0.55 - 0.595) * 1.55, 0.0, 1.0);
+			relief = mix(relief, relief_h, hd);
+			ter.g = mix(ter.g, terc.g, hd);
+			float rb = tex_bicubic(river_hd_tex, uv, vec2(8192.0, 4096.0)).r;
+			float fwr = max(fwidth(rb), 0.004);
+			float main_r = smoothstep(0.30 - fwr, 0.30 + fwr, rb);
+			float minor_r = smoothstep(0.06, 0.30, rb) * 0.35;
+			river_v = mix(ter.b, max(main_r * (0.70 + 0.30 * smoothstep(0.30, 0.65, rb)), minor_r), hd);
+		}
 		float elev = ter.g;
 		vec3 tint = (base - vec3(lum)) * 0.55;
 		vec3 land = vec3(0.140, 0.160, 0.178) * (0.70 + 0.55 * relief) + tint * 0.18;
@@ -598,9 +776,14 @@ void fragment() {
 			if (w_hi < 0.999) wn = mix(vec2(gnoise(uv * vec2(850.0, 425.0) + 2.1), gnoise(uv * vec2(850.0, 425.0) + 7.9)), wn, w_hi);
 			vec2 ruv = uv + (wn - 0.5) * (1.0 - 0.7 * smoothstep(1.3, 2.4, px)) * vec2(1.4 / 1600.0, 1.4 / 800.0);
 			float v_min = 1.0;
+			bool smooth_r = map_detail > 0.5 && px < 1.0;
+			vec2 sg0 = vec2(0.0);
+			vec2 sgf = vec2(0.0);
+			int smask = 0;
+			if (smooth_r) smask = spread_mask(ruv, rid, sg0, sgf);
 			if (inf_cov > 0.0002) {
 				float v0 = 0.0;
-				float rk0 = sample_rank(ruv, rid, clamp(int(s2.b + 0.5), 0, 16), v0);
+				float rk0 = smooth_r ? sample_rank_m(sg0, sgf, smask, clamp(int(s2.b + 0.5), 0, 16), v0) : sample_rank(ruv, rid, clamp(int(s2.b + 0.5), 0, 16), v0);
 				v_min = min(v_min, v0);
 				if (v0 < 0.001) rk0 = 1.0 - clamp(inf_cov * 1.4, 0.0, 1.0) + 0.001;
 				g_cell = clamp(fwidth(rk0) / max(px * GRID_PER_TEXEL, 0.02), 0.0005, 0.25);
@@ -611,7 +794,7 @@ void fragment() {
 			}
 			if (s5.g > 0.0002 && s5.r > -0.5) {
 				float v1 = 0.0;
-				float rk1 = sample_rank(ruv, rid, clamp(int(s5.r + 0.5), 0, 16), v1);
+				float rk1 = smooth_r ? sample_rank_m(sg0, sgf, smask, clamp(int(s5.r + 0.5), 0, 16), v1) : sample_rank(ruv, rid, clamp(int(s5.r + 0.5), 0, 16), v1);
 				if (v1 > 0.001) {
 					if (inf_cov <= 0.0002) g_cell = clamp(fwidth(rk1) / max(px * GRID_PER_TEXEL, 0.02), 0.0005, 0.25);
 					float th1 = s5.g - rk1;
@@ -621,7 +804,7 @@ void fragment() {
 			}
 			if (s5.a > 0.0002 && s5.b > -0.5) {
 				float v2 = 0.0;
-				float rk2 = sample_rank(ruv, rid, clamp(int(s5.b + 0.5), 0, 16), v2);
+				float rk2 = smooth_r ? sample_rank_m(sg0, sgf, smask, clamp(int(s5.b + 0.5), 0, 16), v2) : sample_rank(ruv, rid, clamp(int(s5.b + 0.5), 0, 16), v2);
 				if (v2 > 0.001) {
 					float th2 = s5.a - rk2;
 					if (th2 > best_thr) { best_thr = th2; best_rk = rk2; best_w = s6.b; }
@@ -756,7 +939,7 @@ void fragment() {
 				// Cure sweep: cyan wave from the capital outward over surviving cells
 				if (cure_cov > 0.0002) {
 					float vc = 0.0;
-					float rc = sample_rank(uv, rid, CURE_LAYER, vc);
+					float rc = sample_rank_any(uv, rid, CURE_LAYER, map_detail > 0.5 && px < 1.0, vc);
 					if (vc < 0.001) rc = 1.0 - clamp(cure_cov * 1.4, 0.0, 1.0) + 0.001;
 					float gc = clamp(fwidth(rc) / max(px * GRID_PER_TEXEL, 0.02), 0.0005, 0.25);
 					float ampc = clamp(gc * 2.6, 0.003, 0.075);
@@ -939,7 +1122,7 @@ void fragment() {
 			}
 		}
 		col += vec3(0.06, 0.045, 0.03) * roads * healthy_w * 0.55 * (1.0 - 0.5 * dayf); // faint healthy transport grid
-		col += mix(vec3(0.05, 0.10, 0.15), vec3(-0.035, -0.035, -0.040), old_world) * ter.b * (0.6 + 0.6 * dayf) * (1.0 - dead_w * 0.7); // rivers (1919: inked darker lines, not modern blue)
+		col += mix(vec3(0.05, 0.10, 0.15), vec3(-0.035, -0.035, -0.040), old_world) * river_v * (0.6 + 0.6 * dayf) * (1.0 - dead_w * 0.7); // rivers (1919: inked darker lines, not modern blue)
 		col += red * roads * ahead * 0.55 * tw;                   // contagion racing ahead along roads
 		float ember_fl = 0.55 + 0.45 * vnoise(uv * vec2(1800.0, 900.0) + vec2(t * 2.2, t * 1.3));
 		col += vec3(0.32, 0.08, 0.03) * (lights + micro * 0.5) * dead_w * 0.07 * ember_fl;   // smouldering embers in the dead
@@ -1035,6 +1218,11 @@ void fragment() {
 
 		// --- Borders & coastlines ---
 		float border = clamp(mask.g, 0.0, 1.0);
+		if (vote_on) {
+			// A crisp, antialiased line exactly where the vote changes hands between two countries
+			float crisp_b = vote_runner > 0 ? 1.0 - smoothstep(max(fw_vm, 1e-4) * 0.7, max(fw_vm, 1e-4) * 1.9, vote_margin) : 0.0;
+			border = mix(border, crisp_b * 0.95, clamp((hd_c - 0.15) / 0.35, 0.0, 1.0));
+		}
 		float coast = clamp(mask.r, 0.0, 1.0);
 		if (dzc > 0.001) {
 			// Crisp shoreline traced from the hi-res land edge
@@ -1140,7 +1328,7 @@ void fragment() {
 		}
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
 		col *= 1.0 + 0.22 * replay_lift;
-		col = era_grade(col, uv) * vignette(SCREEN_UV);
+		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));
 		COLOR = vec4(linear_out > 0.5 ? to_linear(col) : col, 1.0);
 	}

@@ -181,6 +181,23 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
   frame folders under `art_src/tapes/` are git-ignored and can be regenerated.
 - **Portraits, plates and icons**: `tools/eras/make_era_portraits.py`, `tools/render_country_plates.py`,
   `tools/render_trait_icons.py`, `tools/make_app_icon.py` (also writes the `.ico` the export uses).
+- **Close-zoom map layers**: `python tools/build_terrain_hd.py <ETOPO_2022_v1_60s_N90W180_surface.tif> <ne_dir>`
+  (needs rasterio; the 466 MB ETOPO GeoTIFF and the Natural Earth 10m rivers are downloads, not kept in the repo:
+  URLs in the script). Writes `world_relief_hd.png` (16384x8192 hillshade) and `world_rivers_hd.png` (8192x4096).
+  Both are red-only images imported with VRAM compression, mipmaps and **channel pack = Optimized**, which makes
+  Godot store them as one-channel BC4 (89 MB and 22 MB of video memory). With the default channel pack they come out
+  as BC1 and the shading bands; with "high quality" on they double in size as BC7. `*.import` is git-ignored, so
+  these two `.import` files are force-added (`git add -f`): a fresh clone would otherwise import the relief
+  uncompressed, without mipmaps (384 MB of video memory and shimmering when zoomed out).
+- **Close-zoom detail layer**: `python tools/build_detail_hd.py <bm2016_dir> <ne_dir>` writes `world_detail.png`
+  at 16384x8192 RGBA (R night lights, G roads + railways, B urban footprint, A land). Lights come from the eight NASA
+  **Black Marble 2016** 500 m colour tiles (`BlackMarble_2016_{A..D}{1,2}.jpg`, URL in the script), decoded at half
+  size and mosaicked; the moonlit ground is removed with a morphological opening that is **capped at 0.12** (without
+  the cap a big city is wider than the opening and subtracts itself into a flat grey disc), and a warmth gate drops
+  snow and bare desert. Urban = Natural Earth 10m urban areas joined with clustered lights. Needs ~6 GB of RAM, ~1
+  minute. Imported as BC7 (high quality; ~170 MB of video memory with mipmaps). The shader reads its size with
+  `textureSize`, so it does not care whether the layer is 8k or 16k. `tools/build_city_detail.py` (the old 8k
+  layer from the 3 km 2012 lights) is superseded.
 - **Audio**: ElevenLabs scripts in `tools/elevenlabs_*.py` and `tools/tapes/tape_sounds.py`. They need a key at run
   time; keys are never stored in the repo.
 - **Trailer**: `tools/trailer/trailer2.gd` (in-game camera script), `record2.sh` (capture), `edit2.py` (cut).
@@ -243,7 +260,42 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.5.0 (this hand-off): readability, fewer boxes, live specimen, Auto-Collect
+## 9. Version 6.6.0: close-up map detail and a new Options window
+
+No gameplay or balance changes; the smoke tests pass unchanged.
+
+- **Map close-up** (`world_map.gdshader`, all behind `map_detail`, Options > Graphics > Close-Up Detail, off on
+  the Low preset). Zoomed in (`dz`/`dzc`): real ~2 km relief from `relief_hd_tex` (contrast lifted about flat
+  ground) in place of the 10 km hillshade; rivers from `river_hd_tex` traced crisp with a bicubic sample and an
+  `fwidth` threshold; roads re-sharpened the same way from `detail_tex` and the blurred far-zoom road glow mostly
+  dropped; city lights bicubic. Country fill and borders use `region_vote` (a 4x4 B-spline-weighted vote over the
+  nearest-sampled region ids) so they follow curves instead of atlas texels, and borders are drawn from the vote
+  margin. Below `px < 1.0` the spread ranks use `spread_mask` + `sample_rank_m`: the country-masked lookup over 4x4
+  cells with B-spline weights (one id mask per pixel shared by all outbreak layers), so fronts are curves, not
+  25 km cell steps. The old procedural ridge noise is gone. At MAX_ZOOM on 900p an atlas texel is ~2 px and a
+  spread cell ~5 px; the 16k relief is ~0.5 px per texel there (1:1 at 4K).
+- **Close-up lights and towns.** `world_detail.png` is now 16384x8192 from the 500 m Black Marble 2016 tiles (was
+  8192 from the 3 km 2012 composite), so towns are points and city shapes rather than smeared veins. The procedural
+  city-block Voronoi uses full jitter plus a cell-scale warp so blocks don't line up in rows (they read as square
+  pixels at QHD). Checked at 2560x1600 with a profile whose resolution is 2560x1600 (`--resolution` alone is
+  overridden by the saved profile).
+- **Settings.** `GameState.DEFAULT_SETTINGS` is the one list of settings and defaults (`settings` copies it, the
+  reset uses it, `reset_settings_keys()` / `is_setting_default()` serve Options). New: monitor, frame rate limit
+  (`Engine.max_fps`), save power in background (15 fps unfocused, `GameState._notification`), FPS counter
+  (`_apply_fps_overlay`), line MSAA (`root.msaa_2d`), glow strength, map brightness and screen vignette (shader
+  uniforms; the vignette switch also hides the HUD tension vignette), country names all/large/none and name size,
+  zoom speed, invert zoom, edge panning, news preview toggle, announcer and ambience volumes (`AudioManager`),
+  pause when the window loses focus (`GameSession._notification`) and reduce flashing (country arrival flash,
+  border snap and first-case flicker in `WorldMapView`). `apply_window_resolution` no longer re-centres a window
+  that is already the right size (it used to snap back on every volume change).
+- **Options window** (`OptionsModal.gd`, rewritten). Every row is one entry in `_schema()`; pages, search
+  (Ctrl+F, matches titles, descriptions and tags across pages), the amber "changed" dot, the per-row reset arrow,
+  dimmed dependent rows (`on` / `on_val` / `on_not`), Reset This Page and Reset Everything (each needs a second
+  press) all come from it. New page Map & Camera. Ctrl+Tab cycles pages. Sliders save 0.4 s after they settle;
+  Interface Size applies when the slider is let go. `tools/options_probe.tscn -- <out> [scale]` captures the states
+  the screenshot run does not reach.
+
+## 9a. Version 6.5.0: readability, fewer boxes, live specimen, Auto-Collect
 
 No gameplay or balance changes; the smoke tests pass unchanged.
 
