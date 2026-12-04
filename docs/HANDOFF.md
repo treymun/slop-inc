@@ -277,7 +277,29 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.8.0: the news and the flavour
+## 9. Version 6.9.0: calmer, better-spaced traffic
+
+No balance changes; the smoke tests pass. All in `src/map/WorldMapView.gd` (and the globe's copy in `GlobeView.gd`).
+
+- **Fewer routes** (`_init_ambient_traffic`): candidates are ranked (major-to-major first, then routes touching a
+  major hub, long hauls ahead of short) and no hub takes more than its share: five air or sea routes for a tier-1
+  country, two for the rest (one more each in 2019's busy skies). Short hops (under 0.03 map widths for planes, 0.02
+  for ships) are dropped, as are most minor links. About 75 air and 100 sea routes in the modern world, down from
+  about 130 and 180, mostly with one carrier. Planes fly a little slower.
+- **On-screen spacing** (`_draw_ambient_traffic`): carriers never sit closer than about 40 to 50 px, never cluster
+  more than two to a 230 px patch of screen, keep clear of the plague's own carriers and the Cure's (last frame's
+  positions in `_prio_pts`), and stay under a budget scaled by window size. Each carrier has a `crowd` value eased
+  in `_process` on real time, so ones that lose their place fade rather than pop. Ones already showing keep flying
+  unless they all but overlap another (no vanishing mid-route); a carrier that lands, leaves the screen or is hidden
+  by zoom starts again as a newcomer. Ships anchored off a shut port are exempt (the queue is the point).
+- **Quieter look**: ordinary planes and ships are a little smaller and softer, so the red and cyan carriers stand
+  out. The dotted flown-path behind each carrier now waits for zoom 2.8 and fades in.
+- **Globe**: the traffic setting is now honoured (it read a setting that does not exist), at most 18 carriers
+  (10 on Light) with the same spacing, fading toward the planet's edge.
+- `tools/vehicle_probe.tscn -- <out dir> [era=<id>] [hud]` captures six views (world, Europe, Asia, Atlantic, two
+  close-ups) for checking traffic.
+
+## 9a. Version 6.8.0: the news and the flavour
 
 No balance changes; the smoke tests pass (plus a new almanac check).
 

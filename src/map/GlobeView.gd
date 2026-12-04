@@ -924,7 +924,7 @@ func _draw_globe_ship(pos: Vector2, dir: Vector2, col: Color, sz: float, wake_co
 
 
 func _draw_globe_ambient_traffic() -> void:
-	var traffic_mode: String = str(GameState.settings.get("traffic_density", "normal"))
+	var traffic_mode: String = str(GameState.settings.get("traffic", "full"))
 	if traffic_mode == "off" or map_view._ambient_traffic.is_empty():
 		return
 	var cam_dir: Vector3 = _cam.position.normalized()
@@ -932,7 +932,10 @@ func _draw_globe_ambient_traffic() -> void:
 	var b: Basis = _basis()
 	var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.68, 1.20)
 	var drawn: int = 0
-	var max_v: int = 16 if traffic_mode == "light" else 34
+	# Same rules as the flat map: a modest number on the visible face, none bunched together
+	var max_v: int = 10 if traffic_mode == "light" else 18
+	var placed := PackedVector2Array()
+	var sep2: float = pow(40.0 * g_sc, 2.0)
 	for tr in map_view._ambient_traffic:
 		if not bool(tr.get("major", false)):
 			continue
@@ -974,6 +977,16 @@ func _draw_globe_ambient_traffic() -> void:
 		var wp_p: Vector3 = b * p_prev
 		var sp_p: Vector2 = _cam.unproject_position(wp_p) + _off
 		var hdir: Vector2 = (sp_n - sp_p).normalized() if sp_n.distance_squared_to(sp_p) > 0.25 else Vector2.RIGHT
+		var crowded: bool = false
+		for q in placed:
+			if q.distance_squared_to(sp_n) < sep2:
+				crowded = true
+				break
+		if crowded:
+			continue
+		placed.append(sp_n)
+		# fade out toward the limb, so carriers don't crowd the planet's edge where everything is foreshortened
+		vis *= smoothstep(horizon_dot, horizon_dot + 0.12, wp_n.dot(cam_dir))
 		if is_air:
 			if wp_p.dot(cam_dir) >= horizon_dot:
 				draw_line(sp_p, sp_n, Color(0.90, 0.94, 1.0, 0.20 * vis), 1.0, true)

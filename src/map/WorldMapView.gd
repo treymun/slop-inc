@@ -135,6 +135,9 @@ var _ports: Dictionary = {}     # country id -> Vector2 uv of its dock (data/geo
 var _lanes_raw: Dictionary = {} # "a|b" -> Array of [u, v], a < b
 var _lane_cache: Dictionary = {}
 var _arc_cache: Dictionary = {}  # flight paths: "a>b" uv key -> lane-shaped dict (see _air_arc)
+# Screen positions of the plague's own carriers and the Cure's, from the last frame: ordinary traffic keeps clear
+var _prio_pts := PackedVector2Array()
+var _prio_pts_next := PackedVector2Array()
 
 # Cinematic moments: a short, skippable camera push-in with letterbox bars and a title card
 const CINE_DUR: float = 4.6
@@ -698,12 +701,16 @@ func _polyline_wrapped(pts: PackedVector2Array, cols: PackedColorArray, width: f
 
 
 func _init_ambient_traffic() -> void:
-	## Every real air and sea link becomes a route with a few carriers. Routes fade out when either end
-	## closes its airports/ports, so lockdowns are something you can see happen.
+	## Real air and sea links become routes with a carrier or two. Routes fade out when either end closes
+	## its airports/ports, so lockdowns are something you can see happen. Kept sparse on purpose: the busiest
+	## links first, short hops left out, and no airport or port serving more than a few routes, so the map
+	## reads as a handful of clean lanes rather than a swarm.
 	_ambient_traffic.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 918273
 	var seen: Dictionary = {}
+	var cands: Array = []
+	var sky: float = float(sim_data.era.get("air_traffic", 1.0))
 	for r_def in sim_data.regions:
 		var fid: String = str(r_def["id"])
 		for mode in ["air", "sea"]:
@@ -729,43 +736,65 @@ func _init_ambient_traffic() -> void:
 					if lane.is_empty():
 						continue # no water route: ships never cut across land
 					d = float(lane["total"])
-					if d < 0.012:
-						continue
-				elif d < 0.025 or d > 0.55:
-					continue
+					if d < 0.02:
+						continue # a ferry hop a few pixels long only adds clutter at the coast
+				elif d < 0.03 or d > 0.55:
+					continue # short hops crowd Europe with planes that never get anywhere
 				if mode == "air":
 					lane = _air_arc(fu, tu)
 				var big: bool = int(r_def["label_tier"]) == 1 or int(sim_data.region_by_id[tid]["label_tier"]) == 1
 				var both_big: bool = int(r_def["label_tier"]) == 1 and int(sim_data.region_by_id[tid]["label_tier"]) == 1
-				# Keep the sky readable: every major-to-major air route, a third of the rest (2019's packed skies keep more)
-				var sky: float = float(sim_data.era.get("air_traffic", 1.0))
-				if mode == "air" and not both_big and rng.randf() > (0.28 if big else 0.14) * sky:
+				var roll: float = rng.randf()
+				if mode == "air" and not both_big and roll > (0.18 if big else 0.07) * sky:
 					continue
-				if mode == "sea" and not big and rng.randf() > 0.6:
+				if mode == "sea" and not big and roll > 0.55:
 					continue
 				var n_car: int = 1
-				if both_big and rng.randf() < 0.5:
+				if both_big and rng.randf() < (0.30 if mode == "air" else 0.20) * minf(sky, 1.4):
 					n_car = 2
-				if mode == "air" and float(sim_data.era.get("air_traffic", 1.0)) > 1.2 and rng.randf() < 0.5:
-					n_car += 1
-				var phases: Array = []
-				var dirs: Array = []
-				var live: Array = []
-				var ph0: float = rng.randf()
-				for _i in range(n_car):
-					phases.append(fposmod(ph0 + float(_i) / float(n_car), 1.0)) # evenly spaced, never bunched
-					dirs.append(1.0)
-					live.append(1.0)
-				_ambient_traffic.append({
-					"from_id": a_id, "to_id": b_id, "from_uv": fu, "to_uv": tu, "mode": mode,
-					"phases": phases, "dirs": dirs, "live": live, "open": 1.0,
-					"block_from": false, "block_to": false, "closed_t": 0.0,
-					"lane": lane,
-					"major": both_big,
-					# Planes: a share of the route per second; ships: a steady speed in map units per second
-					"speed": (rng.randf_range(0.040, 0.070) * clampf(0.25 / maxf(d, 0.05), 0.5, 2.2)) if mode == "air" else (rng.randf_range(0.0035, 0.0055) / d),
-					"lift": clampf(d * (0.22 if mode == "air" else 0.06), 0.004, 0.08),
-				})
+				cands.append({"a": a_id, "b": b_id, "fu": fu, "tu": tu, "mode": mode, "d": d, "lane": lane,
+					"major": both_big, "big": big, "n_car": n_car,
+					# busiest first: major-to-major, then routes touching a major hub, long hauls ahead of short
+					"prio": (2.0 if both_big else (1.0 if big else 0.0)) + minf(d, 0.4) + rng.randf() * 0.35})
+	cands.sort_custom(func(x, y): return float(x["prio"]) > float(y["prio"]))
+	# No hub serves more than a few routes: big hubs five, everyone else two (2019's packed skies one more)
+	var hub_load: Dictionary = {}
+	var extra: int = 1 if sky > 1.2 else 0
+	for c in cands:
+		var cap_a: int = (5 if int(sim_data.region_by_id[c["a"]]["label_tier"]) == 1 else 2) + extra
+		var cap_b: int = (5 if int(sim_data.region_by_id[c["b"]]["label_tier"]) == 1 else 2) + extra
+		var ka: String = str(c["mode"]) + ":" + str(c["a"])
+		var kb: String = str(c["mode"]) + ":" + str(c["b"])
+		if int(hub_load.get(ka, 0)) >= cap_a or int(hub_load.get(kb, 0)) >= cap_b:
+			continue
+		hub_load[ka] = int(hub_load.get(ka, 0)) + 1
+		hub_load[kb] = int(hub_load.get(kb, 0)) + 1
+		var n_car: int = int(c["n_car"])
+		var d: float = float(c["d"])
+		var mode: String = str(c["mode"])
+		var phases: Array = []
+		var dirs: Array = []
+		var live: Array = []
+		var crowd: Array = []
+		var ph0: float = rng.randf()
+		for _i in range(n_car):
+			phases.append(fposmod(ph0 + float(_i) / float(n_car), 1.0)) # evenly spaced, never bunched
+			dirs.append(1.0)
+			live.append(1.0)
+			crowd.append(0.0)   # everyone starts unseen and is let in by the spacing pass
+		_ambient_traffic.append({
+			"from_id": c["a"], "to_id": c["b"], "from_uv": c["fu"], "to_uv": c["tu"], "mode": mode,
+			"phases": phases, "dirs": dirs, "live": live, "open": 1.0,
+			# crowd: per carrier, eased 0..1; set each frame by the on-screen spacing pass (see _draw_ambient_traffic)
+			"crowd": crowd, "crowd_tgt": crowd.duplicate(),
+			"block_from": false, "block_to": false, "closed_t": 0.0,
+			"lane": c["lane"],
+			"major": bool(c["major"]),
+			# Planes: a share of the route per second (unhurried: a long haul takes most of a minute);
+			# ships: a steady speed in map units per second
+			"speed": (rng.randf_range(0.030, 0.048) * clampf(0.25 / maxf(d, 0.05), 0.5, 1.8)) if mode == "air" else (rng.randf_range(0.0030, 0.0045) / d),
+			"lift": clampf(d * (0.22 if mode == "air" else 0.06), 0.004, 0.08),
+		})
 
 
 func bind_state(state_ref: SimState) -> void:
@@ -1333,6 +1362,13 @@ func _process(delta: float) -> void:
 	# wait at anchor offshore, planes bound for a shut airport turn back, and nothing leaves a shut hub.
 	var vdt: float = delta * maxf(world_speed, 0.0)
 	_veh_t += vdt
+	# On-screen spacing: carriers crowded out by a closer neighbour (or over the screen's budget) fade out
+	# and back in gently, on real time, so panning while paused settles too
+	for tr in _ambient_traffic:
+		var cr: Array = tr["crowd"]
+		var ct: Array = tr["crowd_tgt"]
+		for i in range(cr.size()):
+			cr[i] = float(ct[i]) if reduced else move_toward(float(cr[i]), float(ct[i]), delta * (0.9 if float(ct[i]) > float(cr[i]) else 1.6))
 	if not reduced and vdt > 0.0:
 		for tr in _ambient_traffic:
 			var ph: Array = tr["phases"]
@@ -1362,6 +1398,9 @@ func _process(delta: float) -> void:
 					u += spd
 					if u >= 1.0:
 						u = fposmod(u, 1.0)
+						# landed: the next departure has to earn its place on screen again
+						(tr["crowd"] as Array)[i] = 0.0
+						(tr["crowd_tgt"] as Array)[i] = 0.0
 					lv = move_toward(lv, 1.0, vdt * 0.8)
 				elif b_to and d > 0.0:
 					if is_air:
@@ -2028,6 +2067,8 @@ func refresh_gpu_state() -> void:
 
 func _draw() -> void:
 	var r0: Rect2 = _get_map_draw_rect()
+	_prio_pts = _prio_pts_next
+	_prio_pts_next = PackedVector2Array()
 	var shifts: Array[float] = [0.0]
 	if not globe_active and sim_data != null:
 		if r0.position.x > 0.5:
@@ -2491,188 +2532,247 @@ func _draw_ambient_traffic() -> void:
 	var busy_sky: bool = float(sim_data.era.get("air_traffic", 1.0)) > 1.2
 	var holds: Dictionary = {}
 	var booms: Dictionary = {}
-	for tr in _ambient_traffic:
-		var is_air: bool = str(tr["mode"]) == "air"
-		if (far or traffic_mode == "light") and not bool(tr.get("major", false)):
-			continue
-		var openness: float = float(tr["open"])
-		var lane: Dictionary = tr.get("lane", {})
-		var p0: Vector2 = uv_to_screen(tr["from_uv"])
-		var p2: Vector2 = uv_to_screen(tr["to_uv"])
-		var box := Rect2(p0, Vector2.ZERO).expand(p2).grow(80.0)
-		if not lane.is_empty():
-			# The lane's bounds in map space never change: work them out once, not by projecting every point
-			# each frame. Same box, since the map-to-screen projection is only a scale and an offset.
-			var ub: Rect2
-			if tr.has("uv_box"):
-				ub = tr["uv_box"]
-			else:
-				var lp: PackedVector2Array = lane["pts"]
-				ub = Rect2(lp[0], Vector2.ZERO)
-				for q in lp:
-					ub = ub.expand(Vector2(fposmod(q.x, 1.0), q.y))
-				tr["uv_box"] = ub
-			box = Rect2(uv_to_screen(ub.position), Vector2.ZERO).expand(uv_to_screen(ub.end)).grow(30.0)
-		if not view.intersects(box):
-			continue
-		var lift_px: float = float(tr["lift"]) * map_h
-		var mid: Vector2 = (p0 + p2) * 0.5 + Vector2(0.0, -lift_px)
-		var route_px: float = maxf(1.0, p0.distance_to(p2)) if lane.is_empty() else maxf(1.0, float(lane["total"]) * map_w)
-		var ph: Array = tr["phases"]
-		var dirs: Array = tr["dirs"]
-		var live: Array = tr["live"]
-		var n_show: int = 1 if far else maxi(1, int(ceil(float(ph.size()) * activity)))
-		# Below close zoom the minor lanes carry one quiet vehicle each, so the big routes and the plague's own
-		# traffic (orange: carriers turned back, cyan: the Cure) stand out instead of a sky full of white crosses
-		var minor_dim: float = 1.0
-		if not far and not bool(tr.get("major", false)) and zoom < 3.0:
-			n_show = 1
-			minor_dim = lerpf(0.55, 1.0, smoothstep(2.2, 3.0, zoom))
-		var blocked: bool = bool(tr["block_from"]) or bool(tr["block_to"])
-		var q_n: int = 0   # ships drawn waiting in this lane's queue (alternate sides)
-		if blocked and not is_air and bool(tr["block_to"]) and not far and not booms.has(tr["to_id"]) and not lane.is_empty():
-			# A closed port: a red-and-white boom strung across the approach, just off the harbour
-			booms[tr["to_id"]] = true
-			var gap: float = _queue_gap(tr)
-			var qf: float = clampf(float(tr["closed_t"]) / 6.0, 0.0, 1.0)   # the boom and the queue appear as the port shuts
-			var bh: Array = _route_at(tr, _ease_route(QUEUE_HEAD + gap * 0.8, false), p0, mid, p2)
-			var bp: Vector2 = bh[0]
-			var bn: Vector2 = (bh[1] as Vector2).orthogonal()
-			var half: float = 9.0 * sz
-			draw_line(bp + bn * (half + 1.0), bp - bn * (half + 1.0), Color(0.0, 0.0, 0.0, 0.55 * qf), 3.6, true)
-			for k in range(6):
-				var a0: float = -1.0 + float(k) / 3.0
-				var bc: Color = Color(1.0, 0.30, 0.24, 0.95 * qf) if k % 2 == 0 else Color(0.96, 0.94, 0.90, 0.85 * qf)
-				draw_line(bp + bn * half * a0, bp + bn * half * (a0 + 1.0 / 3.0), bc, 2.0, true)
-			_dot(bp + bn * half, 1.8, Color(1.0, 0.30, 0.24, qf))
-			_dot(bp - bn * half, 1.8, Color(1.0, 0.30, 0.24, qf))
-			# Freighters already turned away wait at anchor in a line back out to sea (the lane's own ships join behind)
-			for k in range(QUEUE_WAITING):
-				var qa: float = qf * clampf(float(tr["closed_t"]) / 6.0 - float(k) * 0.6, 0.0, 1.0)
-				if qa <= 0.02:
-					continue
-				var qh: Array = _route_at(tr, _ease_route(QUEUE_HEAD - gap * float(k), false), p0, mid, p2)
-				var qd: Vector2 = (qh[1] as Vector2).rotated(sin(_veh_t * 0.35 + float(k) * 1.9) * 0.22)
-				var qs: Vector2 = (qh[1] as Vector2).orthogonal() * (1.0 if k % 2 == 0 else -1.0) * 2.2 * sz
-				var qb: Vector2 = Vector2(sin(_veh_t * 0.8 + float(k) * 2.3), cos(_veh_t * 0.6 + float(k))) * 0.7
-				_draw_ship_icon(qh[0] + qs + qb, qd, Color(1.0, 0.80, 0.60, 0.85 * qa), 4.6 * sz, false)
-		for car_i in range(mini(n_show, ph.size())):
-			var lv: float = float(live[car_i])
-			if lv <= 0.02:
+	# Spacing: no two carriers closer than `sep` on screen, none near the plague's own vehicles or the Cure's
+	# (last frame's positions), at most two in any patch of screen (so traffic spreads evenly rather than
+	# swarming the busy hubs) and at most `budget` in all. Major routes come first in the list, so when
+	# something has to give it is a minor lane's carrier, and it fades rather than pops.
+	var sep: float = lerpf(52.0, 40.0, smoothstep(1.4, 4.0, zoom))
+	var sep2: float = sep * sep
+	var area_k: float = clampf(sqrt(size.x * size.y / 1440000.0), 1.0, 1.8)
+	var budget: int = int(round((24.0 if far else 36.0) * area_k * (0.75 if traffic_mode == "light" else 1.0)))
+	const CELL_PX: float = 230.0
+	var per_cell: int = 2
+	var cells: Dictionary = {}
+	var placed := PackedVector2Array()
+	var prio_r2: float = (sep * 1.15) * (sep * 1.15)
+	for pass_i in range(2):   # carriers already showing claim their space first, then newcomers fill the gaps
+		for tr in _ambient_traffic:
+			var is_air: bool = str(tr["mode"]) == "air"
+			if (far or traffic_mode == "light") and not bool(tr.get("major", false)):
+				if pass_i == 0:
+					# hidden at this zoom: start from nothing, so they fade in when the view comes back to them
+					(tr["crowd"] as Array).fill(0.0)
+					(tr["crowd_tgt"] as Array).fill(0.0)
 				continue
-			var u: float = float(ph[car_i])
-			var d: float = float(dirs[car_i])
-			# Ease in out of the port / airport so nothing pops into existence mid-air
-			var edge_fade: float = smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
-			var vis: float = lv * maxf(openness, 0.6 if blocked else openness) * edge_fade * minor_dim
-			var anchored: bool = blocked and not is_air and bool(tr["block_to"]) and d > 0.0 and u >= _queue_hold(tr, car_i) - 0.002
-			if anchored:
-				vis = lv * maxf(openness, 0.6)
-				if far:
-					continue
-			if vis <= 0.02:
-				continue
-			var ue: float = _ease_route(u, is_air)
-			if anchored:
-				q_n += 1
-			if not far and not anchored and zoom >= 2.4:
-				# Plague Inc style: the path behind (dotted) and the path ahead (faint dashes), origin to destination
-				var pc: Color = Color(0.92, 0.94, 0.98) if is_air else Color(0.72, 0.86, 0.96)
-				if d >= 0.0:
-					_draw_route_path(tr, 0.0, ue, p0, mid, p2, Color(pc.r, pc.g, pc.b, 0.18 * vis), true)
+			var openness: float = float(tr["open"])
+			var lane: Dictionary = tr.get("lane", {})
+			var p0: Vector2 = uv_to_screen(tr["from_uv"])
+			var p2: Vector2 = uv_to_screen(tr["to_uv"])
+			var box := Rect2(p0, Vector2.ZERO).expand(p2).grow(80.0)
+			if not lane.is_empty():
+				# The lane's bounds in map space never change: work them out once, not by projecting every point
+				# each frame. Same box, since the map-to-screen projection is only a scale and an offset.
+				var ub: Rect2
+				if tr.has("uv_box"):
+					ub = tr["uv_box"]
 				else:
-					_draw_route_path(tr, ue, 1.0, p0, mid, p2, Color(1.0, 0.78, 0.55, 0.26 * vis), true)
-			var head: Array = _route_at(tr, ue, p0, mid, p2)
-			var hp: Vector2 = head[0]
-			var hd: Vector2 = (head[1] as Vector2) * (1.0 if d >= 0.0 else -1.0)
-			var turned: bool = d < 0.0
-			# Planes climb after take-off and descend to land: a touch bigger and further from their shadow mid-flight
-			var alt: float = sin(clampf(u, 0.0, 1.0) * PI)
-			if is_air:
-				var col: Color = Color(1.0, 0.78, 0.55) if turned else Color(0.93, 0.95, 0.98)
-				if not far or busy_sky:
-					# Contrail: a thin pale line that fades to nothing behind the plane (2019: longer, over a soft haze)
-					# up close the trail stretches out and spreads into a soft haze behind the twin lines
-					var close_t: float = smoothstep(2.6, 5.0, zoom)
-					var px_len: float = lerpf(14.0, 30.0, close_t) if not busy_sky else lerpf(46.0, 26.0, smoothstep(1.8, 4.0, zoom))
-					var trail_u: float = minf(0.04 if not busy_sky else 0.12, px_len * sz / route_px)
-					var n_pts: int = 4 if far else 7
-					var cpts := PackedVector2Array()
-					var ccols := PackedColorArray()
-					var scols := PackedColorArray()
-					var tot: float = float(lane.get("total", 0.0))
-					var core_a: float = (0.20 if not busy_sky else (0.12 if far else 0.17)) * vis * (0.3 + 0.7 * alt)
-					for k in range(n_pts):
-						var f: float = float(k) / float(n_pts - 1)
-						var uu: float = _ease_route(clampf(u - trail_u * (1.0 - f) * d, 0.0, 1.0), true)
-						# planes always fly an arc: one lookup on it (same point _route_at gives, without the heading)
-						cpts.append(_wrap_screen(_lane_point(lane, uu * tot)) if tot > 0.0 else _route_at(tr, uu, p0, mid, p2)[0])
-						ccols.append(Color(col.r, col.g, col.b, core_a * f * f))
-						if busy_sky:
-							scols.append(Color(col.r, col.g, col.b, 0.055 * vis * f * (0.4 + 0.6 * alt)))
-						elif close_t > 0.01:
-							# the haze is widest and faintest where the trail is oldest
-							scols.append(Color(col.r, col.g, col.b, 0.07 * close_t * vis * sin(f * PI) * (0.4 + 0.6 * alt)))
-					if busy_sky:
-						_polyline_wrapped(cpts, scols, 2.4 if far else 3.4)
-					elif close_t > 0.01 and not far:
-						_polyline_wrapped(cpts, scols, 4.0 * sz)
-					if zoom >= 1.55 and not far and cpts.size() >= 2:
-						# Delicate twin-engine parallel contrails offset along wing axis
-						var wing_p := Vector2(-hd.y, hd.x) * (1.55 * sz)
-						var cpts_l := PackedVector2Array()
-						var cpts_r := PackedVector2Array()
-						for ci in range(cpts.size()):
-							cpts_l.append(cpts[ci] + wing_p)
-							cpts_r.append(cpts[ci] - wing_p)
-						_polyline_wrapped(cpts_l, ccols, 0.95)
-						_polyline_wrapped(cpts_r, ccols, 0.95)
-					else:
-						_polyline_wrapped(cpts, ccols, 1.0)
-				# zoomed out a plane keeps a faint ground shadow too (without one the 3 px silhouettes read as
-				# scattered white crosses, unlike the rimmed ships next to them)
-				_draw_airplane_icon(hp, hd, Color(col.r, col.g, col.b, (0.95 if turned else 0.80) * vis), (4.2 if far else 5.0) * sz * (0.86 + 0.18 * alt), true, 0.35 + 0.65 * alt)
-			else:
-				var scol: Color = Color(1.0, 0.80, 0.60) if (turned or anchored) else Color(0.86, 0.91, 0.95)
+					var lp: PackedVector2Array = lane["pts"]
+					ub = Rect2(lp[0], Vector2.ZERO)
+					for q in lp:
+						ub = ub.expand(Vector2(fposmod(q.x, 1.0), q.y))
+					tr["uv_box"] = ub
+				box = Rect2(uv_to_screen(ub.position), Vector2.ZERO).expand(uv_to_screen(ub.end)).grow(30.0)
+			if not view.intersects(box):
+				continue
+			var lift_px: float = float(tr["lift"]) * map_h
+			var mid: Vector2 = (p0 + p2) * 0.5 + Vector2(0.0, -lift_px)
+			var route_px: float = maxf(1.0, p0.distance_to(p2)) if lane.is_empty() else maxf(1.0, float(lane["total"]) * map_w)
+			var ph: Array = tr["phases"]
+			var dirs: Array = tr["dirs"]
+			var live: Array = tr["live"]
+			var crowd: Array = tr["crowd"]
+			var crowd_tgt: Array = tr["crowd_tgt"]
+			var n_show: int = 1 if far else maxi(1, int(ceil(float(ph.size()) * activity)))
+			# Below close zoom the minor lanes carry one quiet vehicle each, so the big routes and the plague's own
+			# traffic (orange: carriers turned back, cyan: the Cure) stand out instead of a sky full of white crosses
+			var minor_dim: float = 1.0
+			if not far and not bool(tr.get("major", false)) and zoom < 3.0:
+				n_show = 1
+				minor_dim = lerpf(0.55, 1.0, smoothstep(2.2, 3.0, zoom))
+			var blocked: bool = bool(tr["block_from"]) or bool(tr["block_to"])
+			var q_n: int = 0   # ships drawn waiting in this lane's queue (alternate sides)
+			if blocked and not is_air and bool(tr["block_to"]) and not far and not booms.has(tr["to_id"]) and not lane.is_empty():
+				# A closed port: a red-and-white boom strung across the approach, just off the harbour
+				booms[tr["to_id"]] = true
+				var gap: float = _queue_gap(tr)
+				var qf: float = clampf(float(tr["closed_t"]) / 6.0, 0.0, 1.0)   # the boom and the queue appear as the port shuts
+				var bh: Array = _route_at(tr, _ease_route(QUEUE_HEAD + gap * 0.8, false), p0, mid, p2)
+				var bp: Vector2 = bh[0]
+				var bn: Vector2 = (bh[1] as Vector2).orthogonal()
+				var half: float = 9.0 * sz
+				draw_line(bp + bn * (half + 1.0), bp - bn * (half + 1.0), Color(0.0, 0.0, 0.0, 0.55 * qf), 3.6, true)
+				for k in range(6):
+					var a0: float = -1.0 + float(k) / 3.0
+					var bc: Color = Color(1.0, 0.30, 0.24, 0.95 * qf) if k % 2 == 0 else Color(0.96, 0.94, 0.90, 0.85 * qf)
+					draw_line(bp + bn * half * a0, bp + bn * half * (a0 + 1.0 / 3.0), bc, 2.0, true)
+				_dot(bp + bn * half, 1.8, Color(1.0, 0.30, 0.24, qf))
+				_dot(bp - bn * half, 1.8, Color(1.0, 0.30, 0.24, qf))
+				# Freighters already turned away wait at anchor in a line back out to sea (the lane's own ships join behind)
+				for k in range(QUEUE_WAITING):
+					var qa: float = qf * clampf(float(tr["closed_t"]) / 6.0 - float(k) * 0.6, 0.0, 1.0)
+					if qa <= 0.02:
+						continue
+					var qh: Array = _route_at(tr, _ease_route(QUEUE_HEAD - gap * float(k), false), p0, mid, p2)
+					var qd: Vector2 = (qh[1] as Vector2).rotated(sin(_veh_t * 0.35 + float(k) * 1.9) * 0.22)
+					var qs: Vector2 = (qh[1] as Vector2).orthogonal() * (1.0 if k % 2 == 0 else -1.0) * 2.2 * sz
+					var qb: Vector2 = Vector2(sin(_veh_t * 0.8 + float(k) * 2.3), cos(_veh_t * 0.6 + float(k))) * 0.7
+					_draw_ship_icon(qh[0] + qs + qb, qd, Color(1.0, 0.80, 0.60, 0.85 * qa), 4.6 * sz, false)
+			for car_i in range(mini(n_show, ph.size())):
+				var lv: float = float(live[car_i])
+				if lv <= 0.02:
+					continue
+				var u: float = float(ph[car_i])
+				var d: float = float(dirs[car_i])
+				# Ease in out of the port / airport so nothing pops into existence mid-air
+				var edge_fade: float = smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
+				var vis: float = lv * maxf(openness, 0.6 if blocked else openness) * edge_fade * minor_dim
+				var anchored: bool = blocked and not is_air and bool(tr["block_to"]) and d > 0.0 and u >= _queue_hold(tr, car_i) - 0.002
 				if anchored:
-					# Slight stagger and a slow swing at anchor, so the queue reads as moored ships, not a frozen convoy
-					var side: Vector2 = hd.orthogonal() * (1.0 if q_n % 2 == 0 else -1.0) * 2.2 * sz
-					var bob: Vector2 = Vector2(sin(_veh_t * 0.9 + float(car_i) * 2.1), cos(_veh_t * 0.7 + float(car_i))) * 0.8
-					var swing: Vector2 = hd.rotated(sin(_veh_t * 0.35 + float(car_i) * 1.7) * 0.22)
-					_draw_ship_icon(hp + side + bob, swing, Color(scol.r, scol.g, scol.b, 0.9 * vis), 4.6 * sz, false)
+					vis = lv * maxf(openness, 0.6)
+					if far:
+						continue
+				if vis <= 0.02:
+					continue
+				# Ships at anchor off a shut port always show (the queue is the point); everyone else takes a turn
+				var incumbent: bool = anchored or float(crowd[car_i]) >= 0.5
+				if (pass_i == 0) != incumbent:
+					continue
+				var ue: float = _ease_route(u, is_air)
+				var head: Array = _route_at(tr, ue, p0, mid, p2)
+				var hp: Vector2 = head[0]
+				if not anchored:
+					if not view.has_point(hp):
+						# off screen: it comes in as a newcomer, fading up at the edge if there is room for it
+						crowd[car_i] = 0.0
+						crowd_tgt[car_i] = 0.0
+						continue
+					# A carrier already showing keeps flying unless it all but sits on another (a plane never
+					# vanishes mid-route just for crossing a busy patch); a newcomer needs the full spacing
+					var keep: bool = float(crowd_tgt[car_i]) > 0.5
+					var cell := Vector2i(int(floor(hp.x / CELL_PX)), int(floor(hp.y / CELL_PX)))
+					var room: bool = keep or (placed.size() < budget and int(cells.get(cell, 0)) < per_cell)
+					var r2: float = sep2 * (0.2 if keep else 1.0)
+					if room:
+						for q in placed:
+							if q.distance_squared_to(hp) < r2:
+								room = false
+								break
+					if room:
+						var pr2: float = prio_r2 * (0.35 if keep else 1.0)
+						for q in _prio_pts:
+							if q.distance_squared_to(hp) < pr2:
+								room = false
+								break
+					crowd_tgt[car_i] = 1.0 if room else 0.0
+					vis *= float(crowd[car_i])
+					if not room and vis <= 0.02:
+						continue
+					if room:
+						placed.append(hp)
+						cells[cell] = int(cells.get(cell, 0)) + 1
 				else:
-					var tot_s: float = float(lane.get("total", 0.0))
-					if not far and zoom >= 2.6 and tot_s > 0.0:
-						# A fading line of churned foam along the lane behind the ship
-						var wake_u: float = minf(0.05, 26.0 * sz / route_px)
-						var wpts := PackedVector2Array()
-						var wcols := PackedColorArray()
-						var wa: float = 0.16 * vis * smoothstep(2.6, 3.4, zoom)
-						for k in range(6):
-							var f: float = float(k) / 5.0
-							var uw: float = _ease_route(clampf(u - wake_u * (1.0 - f) * d, 0.0, 1.0), false)
-							wpts.append(_wrap_screen(_lane_point(lane, uw * tot_s)))
-							wcols.append(Color(0.80, 0.90, 0.97, wa * f * f))
-						_polyline_wrapped(wpts, wcols, 1.2 * sz)
-					_draw_ship_icon(hp, hd, Color(scol.r, scol.g, scol.b, (0.95 if turned else 0.82) * vis), (3.6 if far else 4.8) * sz, not far)
-		# Holding pattern over a newly shut airport
-		if is_air and not far and bool(tr["block_to"]) and float(tr["closed_t"]) < 30.0 and zoom >= 2.0 and not holds.has(tr["to_id"]) and holds.size() < 4:
-			holds[tr["to_id"]] = true
-			var fade: float = 1.0 - float(tr["closed_t"]) / 30.0
-			var rad: float = 9.0 + zoom * 1.5
-			var r_map: Rect2 = _get_map_draw_rect()
-			var d_hold := p0 - p2
-			if r_map.size.x > 1.0:
-				d_hold.x = fmod(d_hold.x + r_map.size.x * 1.5, r_map.size.x) - r_map.size.x * 0.5
-			var dir_hold: Vector2 = d_hold.normalized() if d_hold.length_squared() > 0.001 else Vector2.LEFT
-			var c0: Vector2 = p2 + dir_hold * rad * 2.2
-			var a0: float = _veh_t * 1.6
-			var arc := PackedVector2Array()
-			for k in range(9):
-				var a2: float = a0 - float(k) * 0.22
-				arc.append(c0 + Vector2(cos(a2), sin(a2) * 0.6) * rad)
-			draw_polyline(arc, Color(1.0, 0.78, 0.55, 0.22 * fade), 1.0, true)
-			_draw_airplane_icon(arc[0], (arc[0] - arc[1]).normalized(), Color(1.0, 0.80, 0.58, 0.9 * fade), 5.0 * sz, true)
+					placed.append(hp)
+				if vis <= 0.02:
+					continue
+				if anchored:
+					q_n += 1
+				if not far and not anchored and zoom >= 2.8:
+					# Plague Inc style: the path flown so far, as faint dots from the origin (fading in with zoom)
+					var pc: Color = Color(0.92, 0.94, 0.98) if is_air else Color(0.72, 0.86, 0.96)
+					var path_a: float = vis * smoothstep(2.8, 3.6, zoom)
+					if d >= 0.0:
+						_draw_route_path(tr, 0.0, ue, p0, mid, p2, Color(pc.r, pc.g, pc.b, 0.13 * path_a), true)
+					else:
+						_draw_route_path(tr, ue, 1.0, p0, mid, p2, Color(1.0, 0.78, 0.55, 0.22 * path_a), true)
+				var hd: Vector2 = (head[1] as Vector2) * (1.0 if d >= 0.0 else -1.0)
+				var turned: bool = d < 0.0
+				# Planes climb after take-off and descend to land: a touch bigger and further from their shadow mid-flight
+				var alt: float = sin(clampf(u, 0.0, 1.0) * PI)
+				if is_air:
+					var col: Color = Color(1.0, 0.78, 0.55) if turned else Color(0.93, 0.95, 0.98)
+					if not far or busy_sky:
+						# Contrail: a thin pale line that fades to nothing behind the plane (2019: longer, over a soft haze)
+						# up close the trail stretches out and spreads into a soft haze behind the twin lines
+						var close_t: float = smoothstep(2.6, 5.0, zoom)
+						var px_len: float = lerpf(14.0, 30.0, close_t) if not busy_sky else lerpf(46.0, 26.0, smoothstep(1.8, 4.0, zoom))
+						var trail_u: float = minf(0.04 if not busy_sky else 0.12, px_len * sz / route_px)
+						var n_pts: int = 4 if far else 7
+						var cpts := PackedVector2Array()
+						var ccols := PackedColorArray()
+						var scols := PackedColorArray()
+						var tot: float = float(lane.get("total", 0.0))
+						var core_a: float = (0.20 if not busy_sky else (0.12 if far else 0.17)) * vis * (0.3 + 0.7 * alt)
+						for k in range(n_pts):
+							var f: float = float(k) / float(n_pts - 1)
+							var uu: float = _ease_route(clampf(u - trail_u * (1.0 - f) * d, 0.0, 1.0), true)
+							# planes always fly an arc: one lookup on it (same point _route_at gives, without the heading)
+							cpts.append(_wrap_screen(_lane_point(lane, uu * tot)) if tot > 0.0 else _route_at(tr, uu, p0, mid, p2)[0])
+							ccols.append(Color(col.r, col.g, col.b, core_a * f * f))
+							if busy_sky:
+								scols.append(Color(col.r, col.g, col.b, 0.055 * vis * f * (0.4 + 0.6 * alt)))
+							elif close_t > 0.01:
+								# the haze is widest and faintest where the trail is oldest
+								scols.append(Color(col.r, col.g, col.b, 0.07 * close_t * vis * sin(f * PI) * (0.4 + 0.6 * alt)))
+						if busy_sky:
+							_polyline_wrapped(cpts, scols, 2.4 if far else 3.4)
+						elif close_t > 0.01 and not far:
+							_polyline_wrapped(cpts, scols, 4.0 * sz)
+						if zoom >= 1.55 and not far and cpts.size() >= 2:
+							# Delicate twin-engine parallel contrails offset along wing axis
+							var wing_p := Vector2(-hd.y, hd.x) * (1.55 * sz)
+							var cpts_l := PackedVector2Array()
+							var cpts_r := PackedVector2Array()
+							for ci in range(cpts.size()):
+								cpts_l.append(cpts[ci] + wing_p)
+								cpts_r.append(cpts[ci] - wing_p)
+							_polyline_wrapped(cpts_l, ccols, 0.95)
+							_polyline_wrapped(cpts_r, ccols, 0.95)
+						else:
+							_polyline_wrapped(cpts, ccols, 1.0)
+					# zoomed out a plane keeps a faint ground shadow too (without one the 3 px silhouettes read as
+					# scattered white crosses, unlike the rimmed ships next to them)
+					_draw_airplane_icon(hp, hd, Color(col.r, col.g, col.b, (0.95 if turned else 0.74) * vis), (3.9 if far else 4.6) * sz * (0.86 + 0.18 * alt), true, 0.35 + 0.65 * alt)
+				else:
+					var scol: Color = Color(1.0, 0.80, 0.60) if (turned or anchored) else Color(0.86, 0.91, 0.95)
+					if anchored:
+						# Slight stagger and a slow swing at anchor, so the queue reads as moored ships, not a frozen convoy
+						var side: Vector2 = hd.orthogonal() * (1.0 if q_n % 2 == 0 else -1.0) * 2.2 * sz
+						var bob: Vector2 = Vector2(sin(_veh_t * 0.9 + float(car_i) * 2.1), cos(_veh_t * 0.7 + float(car_i))) * 0.8
+						var swing: Vector2 = hd.rotated(sin(_veh_t * 0.35 + float(car_i) * 1.7) * 0.22)
+						_draw_ship_icon(hp + side + bob, swing, Color(scol.r, scol.g, scol.b, 0.9 * vis), 4.6 * sz, false)
+					else:
+						var tot_s: float = float(lane.get("total", 0.0))
+						if not far and zoom >= 2.6 and tot_s > 0.0:
+							# A fading line of churned foam along the lane behind the ship
+							var wake_u: float = minf(0.05, 26.0 * sz / route_px)
+							var wpts := PackedVector2Array()
+							var wcols := PackedColorArray()
+							var wa: float = 0.16 * vis * smoothstep(2.6, 3.4, zoom)
+							for k in range(6):
+								var f: float = float(k) / 5.0
+								var uw: float = _ease_route(clampf(u - wake_u * (1.0 - f) * d, 0.0, 1.0), false)
+								wpts.append(_wrap_screen(_lane_point(lane, uw * tot_s)))
+								wcols.append(Color(0.80, 0.90, 0.97, wa * f * f))
+							_polyline_wrapped(wpts, wcols, 1.2 * sz)
+						_draw_ship_icon(hp, hd, Color(scol.r, scol.g, scol.b, (0.95 if turned else 0.78) * vis), (3.4 if far else 4.3) * sz, not far)
+			# Holding pattern over a newly shut airport
+			if is_air and not far and bool(tr["block_to"]) and float(tr["closed_t"]) < 30.0 and zoom >= 2.0 and not holds.has(tr["to_id"]) and holds.size() < 4:
+				holds[tr["to_id"]] = true
+				var fade: float = 1.0 - float(tr["closed_t"]) / 30.0
+				var rad: float = 9.0 + zoom * 1.5
+				var r_map: Rect2 = _get_map_draw_rect()
+				var d_hold := p0 - p2
+				if r_map.size.x > 1.0:
+					d_hold.x = fmod(d_hold.x + r_map.size.x * 1.5, r_map.size.x) - r_map.size.x * 0.5
+				var dir_hold: Vector2 = d_hold.normalized() if d_hold.length_squared() > 0.001 else Vector2.LEFT
+				var c0: Vector2 = p2 + dir_hold * rad * 2.2
+				var a0: float = _veh_t * 1.6
+				var arc := PackedVector2Array()
+				for k in range(9):
+					var a2: float = a0 - float(k) * 0.22
+					arc.append(c0 + Vector2(cos(a2), sin(a2) * 0.6) * rad)
+				draw_polyline(arc, Color(1.0, 0.78, 0.55, 0.22 * fade), 1.0, true)
+				_draw_airplane_icon(arc[0], (arc[0] - arc[1]).normalized(), Color(1.0, 0.80, 0.58, 0.9 * fade), 5.0 * sz, true)
 
 func _draw_hub_status_markers() -> void:
 	var f_s: float = clampf(0.62 + zoom * 0.09, 0.75, 1.2)
@@ -2904,6 +3004,7 @@ func _draw_infected_transits(t: float) -> void:
 		var hh: Array = _route_at(tr_i, prog_e, p0, p1, p2)
 		var head: Vector2 = hh[0]
 		var dir: Vector2 = hh[1]
+		_prio_pts_next.append(head)
 
 		# Infected carriers: red plane, red ship, green spore cloud, each on a dark halo with a slow beacon ring
 		var beat: float = fposmod(t * 0.9 + float(dep) * 0.37, 1.0)
@@ -3500,6 +3601,7 @@ func _draw_cure_planes(t: float) -> void:
 		var la: Array = _lane_at(arc, ue)
 		var pos: Vector2 = _wrap_screen(la[0])
 		var dir: Vector2 = _uv_dir_to_screen(la[1])
+		_prio_pts_next.append(pos)
 
 		# Continuous Cure flight arc: faint full route plus a bright fading trail behind the plane
 		var route := PackedVector2Array()
