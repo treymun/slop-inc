@@ -17,6 +17,7 @@ func _ready() -> void:
 	var tag: String = args[2] if args.size() > 2 else "a"
 	var shader_path: String = args[3] if args.size() > 3 else ""
 	GameState.settings["high_contrast"] = args.has("hc")
+	GameState.settings["cb_mode"] = "rg" if args.has("hc") else "off"
 	GameState.settings["reduced_motion"] = args.has("reduced")
 	GameState.settings["show_hover_tooltip"] = false
 	GameState.settings["daynight"] = false

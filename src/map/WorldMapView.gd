@@ -203,6 +203,7 @@ func _setup_gpu_map() -> void:
 	_shader_mat.set_shader_parameter("terrain_tex", load("res://assets/map/world_terrain.png"))
 	_shader_mat.set_shader_parameter("relief_hd_tex", load("res://assets/map/world_relief_hd.png"))
 	_shader_mat.set_shader_parameter("river_hd_tex", load("res://assets/map/world_rivers_hd.png"))
+	_shader_mat.set_shader_parameter("bathy_tex", load("res://assets/map/world_bathy.png"))
 	_spread_id_tex = load(sim_data.atlas_path("res://assets/map/spread_id.png"))
 	_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
 	var rank_tex: Texture2D = load(sim_data.atlas_path("res://assets/map/spread_ranks.png"))
@@ -1014,7 +1015,7 @@ func _advance_pip(delta: float) -> void:
 	_pip_map.size = map_sz
 	_pip_map.position = r.size * 0.5 - c * map_sz
 	_pip_ev["screen_c"] = r.size * 0.5 + (Vector2(_pip_ev["uv"]) - c) * map_sz
-	for key in ["map_mode", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "reduced_motion", "emissive_gain", "old_world", "light_tint", "light_gain"]:
+	for key in ["map_mode", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "cb_mode", "reduced_motion", "emissive_gain", "old_world", "light_tint", "light_gain"]:
 		_pip_mat.set_shader_parameter(key, _shader_mat.get_shader_parameter(key))
 	_pip_mat.set_shader_parameter("zoom_level", map_w / maxf(1.0, _get_base_map_size().x))
 	_pip_mat.set_shader_parameter("map_px", map_sz)
@@ -1511,6 +1512,8 @@ func _process(delta: float) -> void:
 			lt = [0.96, 0.94, 0.86]   # colourblind colours: paper-white towns, so red infection never blends into them
 		_shader_mat.set_shader_parameter("light_tint", Vector3(float(lt[0]), float(lt[1]), float(lt[2])))
 		_shader_mat.set_shader_parameter("light_gain", float(sim_data.era.get("light_gain", 1.0)))
+		var cbm: String = str(GameState.settings.get("cb_mode", "off"))
+		_shader_mat.set_shader_parameter("cb_mode", 1 if cbm == "rg" else (2 if cbm == "by" else 0))
 
 	# Era ambience fades out under overlays: other map lenses, cinematics, the origin picker, replays, the globe
 	var fx_on: bool = map_mode == 0 and not origin_selection_mode and playback_snapshot.is_empty() and _cine.is_empty() and not globe_active
@@ -2033,6 +2036,7 @@ func _draw() -> void:
 			shifts.append(r0.size.x)
 	var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else _time_sec
 	var label_placed: Array[Rect2] = []
+	_city_grid.fill(0)
 	_marker_rects.clear()
 	_marker_rects.append_array(extra_marker_rects)
 	if sim_state != null and playback_snapshot.is_empty():
@@ -2137,6 +2141,7 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 	# 6. Zoom-LOD Country Labels
 	if _cine.is_empty() or float(_cine["t"]) > CINE_DUR - 0.6:
 		_draw_country_labels(label_placed)
+		_draw_city_labels(label_placed)
 
 
 func _draw_screen_overlays(t: float) -> void:
@@ -2474,7 +2479,7 @@ func _draw_ambient_traffic() -> void:
 		return
 	var view := Rect2(Vector2(-40, -40), size + Vector2(80, 80))
 	var far: bool = zoom < 1.8          # zoomed out: only the big routes, small icons, no trails
-	var sz: float = clampf(0.55 + zoom * 0.17, 0.72, 1.55)
+	var sz: float = clampf(0.55 + zoom * 0.17, 0.72, 1.55) * lerpf(1.0, 1.22, smoothstep(4.0, MAX_ZOOM, zoom))   # a touch larger right up close
 	var activity: float = 1.0
 	if sim_state != null and sim_state.global_gdp_base > 0.0:
 		var alive: float = 1.0 - sim_state.global_collapsed / maxf(1.0, sim_state.total_pop)
@@ -2587,7 +2592,9 @@ func _draw_ambient_traffic() -> void:
 				var col: Color = Color(1.0, 0.78, 0.55) if turned else Color(0.93, 0.95, 0.98)
 				if not far or busy_sky:
 					# Contrail: a thin pale line that fades to nothing behind the plane (2019: longer, over a soft haze)
-					var px_len: float = 14.0 if not busy_sky else lerpf(46.0, 20.0, smoothstep(1.8, 4.0, zoom))
+					# up close the trail stretches out and spreads into a soft haze behind the twin lines
+					var close_t: float = smoothstep(2.6, 5.0, zoom)
+					var px_len: float = lerpf(14.0, 30.0, close_t) if not busy_sky else lerpf(46.0, 26.0, smoothstep(1.8, 4.0, zoom))
 					var trail_u: float = minf(0.04 if not busy_sky else 0.12, px_len * sz / route_px)
 					var n_pts: int = 4 if far else 7
 					var cpts := PackedVector2Array()
@@ -2603,8 +2610,13 @@ func _draw_ambient_traffic() -> void:
 						ccols.append(Color(col.r, col.g, col.b, core_a * f * f))
 						if busy_sky:
 							scols.append(Color(col.r, col.g, col.b, 0.055 * vis * f * (0.4 + 0.6 * alt)))
+						elif close_t > 0.01:
+							# the haze is widest and faintest where the trail is oldest
+							scols.append(Color(col.r, col.g, col.b, 0.07 * close_t * vis * sin(f * PI) * (0.4 + 0.6 * alt)))
 					if busy_sky:
 						_polyline_wrapped(cpts, scols, 2.4 if far else 3.4)
+					elif close_t > 0.01 and not far:
+						_polyline_wrapped(cpts, scols, 4.0 * sz)
 					if zoom >= 1.55 and not far and cpts.size() >= 2:
 						# Delicate twin-engine parallel contrails offset along wing axis
 						var wing_p := Vector2(-hd.y, hd.x) * (1.55 * sz)
@@ -2629,6 +2641,19 @@ func _draw_ambient_traffic() -> void:
 					var swing: Vector2 = hd.rotated(sin(_veh_t * 0.35 + float(car_i) * 1.7) * 0.22)
 					_draw_ship_icon(hp + side + bob, swing, Color(scol.r, scol.g, scol.b, 0.9 * vis), 4.6 * sz, false)
 				else:
+					var tot_s: float = float(lane.get("total", 0.0))
+					if not far and zoom >= 2.6 and tot_s > 0.0:
+						# A fading line of churned foam along the lane behind the ship
+						var wake_u: float = minf(0.05, 26.0 * sz / route_px)
+						var wpts := PackedVector2Array()
+						var wcols := PackedColorArray()
+						var wa: float = 0.16 * vis * smoothstep(2.6, 3.4, zoom)
+						for k in range(6):
+							var f: float = float(k) / 5.0
+							var uw: float = _ease_route(clampf(u - wake_u * (1.0 - f) * d, 0.0, 1.0), false)
+							wpts.append(_wrap_screen(_lane_point(lane, uw * tot_s)))
+							wcols.append(Color(0.80, 0.90, 0.97, wa * f * f))
+						_polyline_wrapped(wpts, wcols, 1.2 * sz)
 					_draw_ship_icon(hp, hd, Color(scol.r, scol.g, scol.b, (0.95 if turned else 0.82) * vis), (3.6 if far else 4.8) * sz, not far)
 		# Holding pattern over a newly shut airport
 		if is_air and not far and bool(tr["block_to"]) and float(tr["closed_t"]) < 30.0 and zoom >= 2.0 and not holds.has(tr["to_id"]) and holds.size() < 4:
@@ -3873,6 +3898,156 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 					draw_rect(Rect2(draw_pos + Vector2(0.0, 3.0), Vector2(tsize.x * grow, 2.0)), Color(ThemeFactory.COL_CRIMSON_HOT, clampf(fc * 1.3, 0.0, 1.0)), true)
 
 
+## City names (data/geo/cities.json, from Natural Earth): the biggest cities appear around continent zoom and
+## smaller ones join as you zoom in, under the country names. Collisions use a coarse occupancy grid over the
+## screen instead of testing every placed box, so a full screen of names costs a few hundred cell lookups.
+const CITY_CELL: Vector2 = Vector2(16.0, 8.0)
+const CITY_MAX: int = 70
+var _cities: Array = []             # [name, uv, pop, capital]
+var _city_era_1919: bool = false    # which era's names _cities holds
+var _city_rid: PackedStringArray = PackedStringArray()
+var _city_w: PackedFloat32Array = PackedFloat32Array()   # name widths at _city_w_size
+var _city_w_size: int = -1
+var _city_grid: PackedByteArray = PackedByteArray()
+var _city_grid_w: int = 0
+var _city_grid_h: int = 0
+
+
+func _load_cities() -> void:
+	_cities = []
+	var f := FileAccess.open("res://data/geo/cities.json", FileAccess.READ)
+	if f == null:
+		return
+	var doc: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(doc) != TYPE_DICTIONARY:
+		return
+	# 1919: period names (Petrograd, Danzig, Bombay) and no cities that were not founded yet
+	var rename: Dictionary = {}
+	var drop: Dictionary = {}
+	if EraStyle.is_1919():
+		var ef := FileAccess.open("res://data/geo/era_1919/city_names.json", FileAccess.READ)
+		if ef != null:
+			var ed: Variant = JSON.parse_string(ef.get_as_text())
+			if typeof(ed) == TYPE_DICTIONARY:
+				rename = (ed as Dictionary).get("rename", {})
+				for n in (ed as Dictionary).get("drop", []):
+					drop[str(n)] = true
+	_city_era_1919 = EraStyle.is_1919()
+	for c in (doc as Dictionary).get("cities", []):
+		var nm: String = str(c[0])
+		if drop.has(nm):
+			continue
+		var at_lon: String = "%s@%d" % [nm, roundi(float(c[1]))]
+		if rename.has(at_lon):
+			nm = str(rename[at_lon])
+		elif rename.has(nm):
+			nm = str(rename[nm])
+		_cities.append([nm, _lonlat_uv(float(c[1]), float(c[2])), float(c[3]), int(c[4]) == 1])
+	_city_w_size = -1
+	_city_rid.resize(0)
+
+
+func _city_grid_mark(r: Rect2, check: bool) -> bool:
+	var x0: int = maxi(0, int(r.position.x / CITY_CELL.x))
+	var y0: int = maxi(0, int(r.position.y / CITY_CELL.y))
+	var x1: int = mini(_city_grid_w - 1, int(r.end.x / CITY_CELL.x))
+	var y1: int = mini(_city_grid_h - 1, int(r.end.y / CITY_CELL.y))
+	if x1 < x0 or y1 < y0:
+		return not check
+	if check:
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				if _city_grid[y * _city_grid_w + x] != 0:
+					return false
+		return true
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			_city_grid[y * _city_grid_w + x] = 1
+	return true
+
+
+func _draw_city_labels(placed: Array[Rect2]) -> void:
+	if not bool(GameState.settings.get("city_names", true)) or str(GameState.settings.get("map_labels", "all")) != "all":
+		return
+	if zoom < 2.45 or origin_selection_mode:
+		return
+	if _cities.is_empty() or _city_era_1919 != EraStyle.is_1919():
+		_load_cities()
+		if _cities.is_empty():
+			return
+	var gw: int = int(ceil(size.x / CITY_CELL.x)) + 1
+	var gh: int = int(ceil(size.y / CITY_CELL.y)) + 1
+	if gw != _city_grid_w or gh != _city_grid_h:
+		_city_grid_w = gw
+		_city_grid_h = gh
+		_city_grid.resize(gw * gh)
+		_city_grid.fill(0)
+	# Country names and markers first: cities only take the space left over
+	for q in placed:
+		_city_grid_mark(q.grow(2.0), false)
+	for m in _marker_rects:
+		_city_grid_mark(m, false)
+	if _city_rid.size() != _cities.size():
+		_city_rid.resize(_cities.size())
+		for i in range(_cities.size()):
+			_city_rid[i] = pick_region_at_uv(_cities[i][1])
+	var lbl_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
+	var fsize: int = int(round(10.0 * lbl_scale))
+	var f_city: Font = ThemeFactory.font_body()
+	if _city_w_size != fsize or _city_w.size() != _cities.size():
+		_city_w_size = fsize
+		_city_w.resize(_cities.size())
+		for i in range(_cities.size()):
+			_city_w[i] = f_city.get_string_size(str(_cities[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+	# Population needed to be named: ~6 million at continent zoom down to 150,000 at full zoom
+	var zt: float = clampf((zoom - 2.45) / (MAX_ZOOM - 0.6 - 2.45), 0.0, 1.0)
+	var min_pop: float = pow(10.0, lerpf(6.8, 5.17, zt))
+	var fade_in: float = clampf((zoom - 2.45) / 0.35, 0.0, 1.0)
+	var live: bool = sim_state != null and playback_snapshot.is_empty() and map_mode == 0
+	var asc: float = f_city.get_ascent(fsize)
+	var n: int = 0
+	for i in range(_cities.size()):
+		var c: Array = _cities[i]
+		var pop: float = float(c[2])
+		var is_cap: bool = bool(c[3])
+		if pop < min_pop and not (is_cap and pop >= min_pop * 0.35):
+			if pop < min_pop * 0.35:
+				break   # sorted biggest first: nothing further down qualifies
+			continue
+		var pos: Vector2 = uv_to_screen(c[1])
+		if pos.x < label_clip_left + 6.0 or pos.x > size.x - label_clip_right - 6.0 or pos.y < 60.0 or pos.y > size.y - 112.0:
+			continue
+		var tw: float = _city_w[i]
+		# Name to the right of its dot, or to the left when that side is taken
+		var box := Rect2(pos + Vector2(5.0, -asc * 0.5 - 1.0), Vector2(tw + 3.0, asc + 3.0))
+		if not _city_grid_mark(box, true):
+			box.position.x = pos.x - 5.0 - box.size.x
+			if not _city_grid_mark(box, true):
+				continue
+		var dot_r := Rect2(pos - Vector2(3.0, 3.0), Vector2(6.0, 6.0))
+		_city_grid_mark(box.merge(dot_r).grow(3.0), false)
+		var a: float = fade_in * (0.80 if is_cap else 0.66) * lerpf(0.82, 1.0, clampf(log(pop / min_pop) / 2.3, 0.0, 1.0))
+		var col := Color(0.90, 0.88, 0.84, a)
+		if live and _city_rid[i] != "" and sim_state.regions.has(_city_rid[i]):
+			var rs: Dictionary = sim_state.regions[_city_rid[i]]
+			var rp: float = maxf(1.0, float(rs["pop"]))
+			col = col.lerp(Color(1.0, 0.66, 0.58, a), clampf(float(rs["active"]) / rp * 3.0, 0.0, 1.0) * 0.6)
+			col.a = a * lerpf(1.0, 0.5, smoothstep(0.6, 0.98, float(rs["collapsed"]) / rp))
+		# A dot for a city, a small ringed square for a capital
+		if is_cap:
+			draw_rect(Rect2(pos - Vector2(2.6, 2.6), Vector2(5.2, 5.2)), Color(0.02, 0.02, 0.03, col.a * 0.8), true)
+			draw_rect(Rect2(pos - Vector2(1.8, 1.8), Vector2(3.6, 3.6)), col, false, 1.0)
+		else:
+			_dot(pos, 2.4, Color(0.02, 0.02, 0.03, col.a * 0.7))
+			_dot(pos, 1.5, col)
+		var tp := Vector2(box.position.x + 1.5, pos.y + asc * 0.5 - 1.0)
+		draw_string_outline(f_city, tp, str(c[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 5, Color(0.02, 0.02, 0.03, minf(1.0, col.a * 1.25)))
+		draw_string(f_city, tp, str(c[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
+		n += 1
+		if n >= CITY_MAX:
+			break
+
+
 func _marker_hit(r: Rect2) -> Rect2:
 	for m in _marker_rects:
 		if m.intersects(r):
@@ -3990,7 +4165,8 @@ func _draw_hover_tooltip() -> void:
 		h_max = maxf(h_max, hv)
 	var spark_h: float = 38.0 if (hist.size() >= 3 and h_max >= 0.5) else 0.0
 	var w: float = 260.0
-	var h: float = 112.0 + spark_h + (12.0 + 17.0 * float(reasons.size()) if not reasons.is_empty() else 0.0)
+	var routes_h: float = 20.0
+	var h: float = 112.0 + routes_h + spark_h + (12.0 + 17.0 * float(reasons.size()) if not reasons.is_empty() else 0.0)
 	var right_lim: float = size.x - w - 12.0 - tooltip_avoid_right
 	var bx: float = _mouse_pos.x + 20.0
 	if bx > right_lim:
@@ -4058,15 +4234,50 @@ func _draw_hover_tooltip() -> void:
 	if eco_i < 0.995:
 		line_e += "  %s" % FormatUtil.format_change(eco_i)
 	draw_string(fb, Vector2(x, by + 100.0), line_e, HORIZONTAL_ALIGNMENT_LEFT, tw, 12, ThemeFactory.COL_AMBER if eco_i < 0.995 else ThemeFactory.COL_TEXT_MUTED)
+	_draw_hover_routes(r_def, rs, Vector2(x, by + 120.0), tw)
 	if spark_h > 0.0:
-		_draw_hover_spark(hist, h_max, Rect2(x, by + 113.0, tw, 24.0))
+		_draw_hover_spark(hist, h_max, Rect2(x, by + 113.0 + routes_h, tw, 24.0))
 	if not reasons.is_empty():
-		var ly: float = by + 112.0 + spark_h
+		var ly: float = by + 112.0 + routes_h + spark_h
 		draw_line(Vector2(x, ly), Vector2(bx + w - 14.0, ly), Color(0.925, 0.900, 0.855, 0.10), 1.0)
 		for i in range(reasons.size()):
 			var ry: float = ly + 18.0 + 17.0 * float(i)
 			draw_rect(Rect2(x + 1.0, ry - 7.0, 4.0, 4.0), ThemeFactory.COL_AMBER, true)
 			draw_string(fb, Vector2(x + 11.0, ry), str(reasons[i]), HORIZONTAL_ALIGNMENT_LEFT, tw - 12.0, 12, Color(0.86, 0.84, 0.80))
+
+
+## The hover card's gates: air, sea and land, each open (bone), shut (amber, struck through) or absent (dim dash).
+func _draw_hover_routes(r_def: Dictionary, rs: Dictionary, at: Vector2, tw: float) -> void:
+	var fcap: Font = ThemeFactory.font_caps()
+	var flights: bool = bool(sim_data.era.get("flights", true))
+	var gates: Array = [
+		["AIR", bool(r_def.get("has_air_hub", false)) and flights, bool(rs.get("air_open", true))],
+		["SEA", bool(r_def.get("has_sea_hub", false)), bool(rs.get("sea_open", true))],
+		["LAND", not (r_def.get("land_links", []) as Array).is_empty(), bool(rs.get("land_open", true))],
+	]
+	var x: float = at.x
+	var slot: float = tw / 3.0
+	for g in gates:
+		var has: bool = bool(g[1])
+		var open: bool = bool(g[2])
+		var col: Color = Color(0.925, 0.900, 0.855, 0.26)
+		var word: String = "NONE"
+		if has:
+			col = Color(0.88, 0.86, 0.82, 0.92) if open else ThemeFactory.COL_AMBER
+			word = "OPEN" if open else "SHUT"
+		# a small status pip, the gate's name, then its state
+		if has and open:
+			_dot(Vector2(x + 3.0, at.y - 4.0), 3.0, col)
+		elif has:
+			draw_rect(Rect2(x, at.y - 7.0, 6.0, 6.0), col, false, 1.4)
+			draw_line(Vector2(x - 0.5, at.y - 0.5), Vector2(x + 6.5, at.y - 7.5), col, 1.4, true)
+		else:
+			draw_rect(Rect2(x, at.y - 4.5, 6.0, 1.5), col, true)
+		var nm: String = str(g[0])
+		draw_string(fcap, Vector2(x + 11.0, at.y), nm, HORIZONTAL_ALIGNMENT_LEFT, slot - 12.0, 10, Color(0.70, 0.68, 0.64, 0.9 if has else 0.4))
+		var nw: float = fcap.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string(fcap, Vector2(x + 15.0 + nw, at.y), word, HORIZONTAL_ALIGNMENT_LEFT, maxf(8.0, slot - 18.0 - nw), 10, col)
+		x += slot
 
 
 ## The hover card's infection curve: daily infected over the last HIST_DAYS days (newest at the right edge),

@@ -16,6 +16,7 @@ uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RGB8 16-bi
 uniform sampler2D detail_tex : filter_linear_mipmap;  // 16384 x 8192: R night lights (Black Marble 2016), G roads/rail, B urban footprint, A land
 uniform sampler2D relief_hd_tex : filter_linear_mipmap; // 16384 x 8192 BC4: hillshade from NOAA ETOPO 2022 (~2 km), same scale as terrain_tex.r
 uniform sampler2D river_hd_tex : filter_linear_mipmap;  // 8192 x 4096 BC4: Natural Earth 10m rivers, brighter = larger
+uniform sampler2D bathy_tex : filter_linear_mipmap;     // 8192 x 4096 BC5: R sea depth (log, 0 coast .. 1 = 8 km), G sea-floor hillshade (flat 0.63)
 uniform float emissive_gain = 1.0;
 uniform float weather = 1.0;       // clouds follow the season, cyclones, snow cover
 uniform vec4 storms[4];            // u, v, radius (uv), strength; strength 0 = inactive // > 1 when bloom is on: lights and fronts go past white and glow
@@ -23,6 +24,7 @@ uniform vec4 storms[4];            // u, v, radius (uv), strength; strength 0 = 
 uniform float time_sec = 0.0;
 uniform int map_mode = 0; // 0 = Active Infection, 1 = Historical Reach, 2 = Cure & Response
 uniform float high_contrast = 0.0;
+uniform int cb_mode = 0;          // colour-blind palettes for the data lenses: 1 red-green (blue to yellow), 2 blue-yellow (grey to red)
 uniform float replay_lift = 0.0; // end-of-game broadcast and results replay: the dead read as lit rust, the night side and the whole map sit lighter
 uniform float old_world = 0.0;    // 1 in the 1919 era: a light sepia grade
 // Healthy street lights by era: 1919 dim gaslight amber, 2019 sodium orange, modern day white LED
@@ -264,6 +266,22 @@ float light_hash(vec2 uv, vec2 warp, float seed, float blocks, float bid) {
 	return 0.03 + 0.94 * h;
 }
 
+// Cosine of the sun's zenith angle: > 0 on the day side
+float sun_cz(vec2 uv) {
+	float lat = radians(82.5 - uv.y * 139.0);
+	float lon = (uv.x - 0.5) * 6.28318530718;
+	return sin(lat) * sin(sun_dec) + cos(lat) * cos(sun_dec) * cos(lon - sun_lon);
+}
+
+// Golden hour: a narrow warm band right on the terminator, over land and sea alike
+vec3 terminator_glow(vec2 uv, float on_land) {
+	if (daynight < 0.5) return vec3(0.0);
+	float cz = sun_cz(uv);
+	float g = exp(-pow((cz - 0.04) / mix(0.060, 0.042, on_land), 2.0));
+	// over water a faint warm sheen on the lit side (a strong band read as a brown streak down the ocean)
+	return mix(vec3(0.030, 0.026, 0.020), vec3(0.120, 0.068, 0.026), on_land) * g * (1.0 - 0.6 * old_world) * daynight;
+}
+
 // 1 on the sunlit side, 0 at night, soft twilight in between
 float day_factor(vec2 uv) {
 	float lat = radians(82.5 - uv.y * 139.0);
@@ -310,7 +328,9 @@ vec2 cloud_climate(vec2 uv) {
 // and shared by the cloud and its shadow tap (0.015 warp cells apart: the same warp to the eye).
 vec2 cloud_warp(vec2 uv) {
 	vec2 q = vec2(uv.x * 12.0, uv.y * 7.0);
-	return vec2(gnoise_w(q * 0.5 + vec2(0.0, 1.7), 6.0), gnoise_w(q * 0.5 + vec2(3.0, 8.3), 6.0)) * 1.6 - 0.8;
+	// +-0.5 cells: at +-0.8 the warp's stretch passed 1 where the noise was steep, so it folded over and the fine
+	// octaves came out as combed, fingerprint-like streaks (worst over the tropical Atlantic)
+	return vec2(gnoise_w(q * 0.5 + vec2(0.0, 1.7), 6.0), gnoise_w(q * 0.5 + vec2(3.0, 8.3), 6.0)) * 1.0 - 0.5;
 }
 
 // cov: cloud_climate().x. fine 0: only the two broad octaves (the shadow tap, which only needs the cloud's body)
@@ -327,13 +347,13 @@ float cloud_density(vec2 uv, float t, vec2 warp, float cov, float fine) {
 	n += (fine > 0.5 ? gnoise_w(q3 - drift * 0.7 + vec2(0.0, 9.3), 60.0) : 0.5) * 0.15;
 	// Fine detail eats into the edges: billows and ragged margins instead of soft-edged smudges
 	float det = fine > 0.5 ? gnoise_w(q4 + drift * 2.4 + vec2(0.0, 2.9), 132.0) : 0.5;
-	n += (det - 0.5) * 0.13;
+	n += (det - 0.5) * 0.17;
 	float d;
 	if (weather > 0.5) {
 		// Capped, and textured inside by the detail octave: the wettest regions (a monsoon, the Congo in its wet
 		// season) went to one flat overcast sheet that read as a pale smudge over the land
 		float lo = 0.66 - min(cov, 0.95) * 0.26;
-		d = smoothstep(lo, lo + 0.17, n) * (0.80 + 0.20 * smoothstep(0.30, 0.70, det));
+		d = smoothstep(lo, lo + 0.12, n) * (0.78 + 0.22 * smoothstep(0.30, 0.70, det));
 		// Cyclones: banded spirals around a clear eye, turning the right way for their hemisphere
 		for (int i = 0; i < 4; i++) {
 			vec4 sm = storms[i];
@@ -343,8 +363,10 @@ float cloud_density(vec2 uv, float t, vec2 warp, float cov, float fine) {
 			if (r > 2.2) continue;
 			float hemi = sm.y < 0.5935 ? 1.0 : -1.0; // equator at uv.y = 82.5 / 139
 			float ang = atan(dv.y, dv.x) * hemi;
-			float arms = 0.5 + 0.5 * sin(ang * 2.0 + log(r + 0.04) * 7.0 + t * 0.6 * hemi);
-			float body = exp(-r * r * 1.4) * (0.45 + 0.55 * arms) * (0.75 + 0.25 * n);
+			// The cloud's own noise bends and breaks the arms: a pure sine spiral read as evenly combed stripes
+			float arms = 0.5 + 0.5 * sin(ang * 2.0 + log(r + 0.04) * 6.0 + (n - 0.5) * 4.5 + t * 0.6 * hemi);
+			arms = smoothstep(0.10, 0.90, arms) * (0.55 + 0.45 * smoothstep(0.25, 0.75, det));
+			float body = exp(-r * r * 1.7) * (0.50 + 0.50 * arms) * (0.62 + 0.38 * n);
 			float eye = smoothstep(0.06, 0.16, r);
 			d = max(d, clamp(body * 1.5 * sm.w, 0.0, 1.0) * eye);
 		}
@@ -372,7 +394,7 @@ vec3 apply_clouds(vec3 col, vec2 uv, float t, float px) {
 	// Sunlit tops: brighter where the cloud thickens toward the light, greyer on the far side, so a cloud
 	// reads as a body with form, not a flat grey smear
 	float form = clamp((c - sh) * 2.2, -1.0, 1.0);
-	vec3 day_c = vec3(0.78, 0.80, 0.84) * (0.88 + 0.16 * form);
+	vec3 day_c = vec3(0.78, 0.80, 0.84) * (0.84 + 0.24 * form);
 	// At night a cloud is not a grey veil: it hides the lights under it and its top catches a little moonlight
 	vec3 night_c = col * 0.30 + vec3(0.030, 0.036, 0.048) * (0.85 + 0.35 * form);
 	vec3 cc = mix(night_c, day_c, dayc);
@@ -491,11 +513,21 @@ float sample_rank_any(vec2 uv, int rid, int layer, bool smooth_r, out float vali
 	return sample_rank_m(g0, gf, m, layer, valid);
 }
 
-// Open water: baked continental-shelf glow, faint graticule, slow swell, lifted on the day side
+// Open water: real depth (NOAA ETOPO 2022): lit shallow shelves falling away down the continental slope to dark
+// abyssal plains, the sea floor's ridges and trenches shaded under it; faint graticule, slow swell, lit by day
 vec3 ocean_color(vec2 uv, float t, float px) {
 	float shelf = texture(pop_tex, uv).a;
 	float sh3 = shelf * shelf * (3.0 - 2.0 * shelf);
-	vec3 col = vec3(0.028, 0.056, 0.090) + vec3(0.060, 0.135, 0.190) * sh3;
+	vec2 bt = texture(bathy_tex, uv).rg;
+	// log depth: 0.33 is the shelf edge (~200 m), 0.75 the foot of the slope (~2 km), 0.9 the abyss (~4.7 km)
+	float shallow = 1.0 - smoothstep(0.22, 0.80, bt.r);
+	shallow = max(shallow * shallow * (0.6 + 0.4 * shallow), sh3 * 0.30);
+	float trench = smoothstep(0.90, 0.985, bt.r);
+	vec3 col = vec3(0.020, 0.042, 0.074) + vec3(0.046, 0.102, 0.140) * shallow;
+	col *= 1.0 - 0.38 * trench;
+	// sea-floor relief: a quiet shading, a little stronger close up where the ridges have room to read
+	float sea_hs = clamp((bt.g - 0.63) * mix(0.70, 1.05, 1.0 - smoothstep(0.6, 1.6, px)), -0.30, 0.30);
+	col *= 1.0 + sea_hs * (1.0 - 0.25 * shallow);
 	vec3 grat_c = vec3(0.10, 0.18, 0.26);
 	vec2 grat = abs(fract(uv * vec2(18.0, 9.0) + 0.5) - 0.5);
 	float gw = 0.0016 * px;
@@ -503,7 +535,7 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 	if (old_world > 0.5) {
 		// 1919: the sea of an old chart. Sepia ink instead of navy, a warm wash over the shallows, a brass
 		// graticule, and water-lines: the engraver's thin parallel lines that follow the shore out to sea
-		col = vec3(0.060, 0.056, 0.048) + vec3(0.086, 0.072, 0.048) * sh3; // dark umber, not black: still paper under the ink
+		col = (vec3(0.060, 0.056, 0.048) + vec3(0.086, 0.072, 0.048) * sh3) * (1.0 + sea_hs * 0.55); // dark umber, not black: still paper under the ink
 		grat_c = vec3(0.34, 0.27, 0.15);
 		float wl_u = shelf * 9.0;
 		float wl_w = max(fwidth(wl_u), 1e-4);
@@ -592,6 +624,7 @@ void fragment() {
 
 	if (rid <= 0) {
 		vec3 col = ocean_color(uv, t, px);
+		col += terminator_glow(uv, 0.0);
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
 		col *= 1.0 + 0.14 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
@@ -735,6 +768,7 @@ void fragment() {
 		float l_hash = 0.5;
 		float light_alive = 1.0;  // 0 once this light has gone dark in a dying country
 		float light_fail = 0.0;   // 0..1 just before it goes: the light browns out and sputters
+		float light_ember = 0.0;  // just after it goes: the town smoulders a while as an ember
 		float cure_lit = 1.0;     // 0 until the Cure has relit this light
 		float relit_glow = 0.0;   // a relit light's warm surge, settling over a few seconds
 		float relit_cool = 0.0;   // a light that has only just come back still carries the sweep's cyan
@@ -866,7 +900,9 @@ void fragment() {
 				blood = mix(blood, vec3(0.54, 0.13, 0.05), high_contrast * 0.6);
 				// Ground taken weeks ago settles back a little, so the land's relief reads through it and the eye goes to
 				// the moving fronts (a half-infected world was one flat slab of red)
-				col = mix(col, blood * (0.60 + 0.72 * relief), clamp(wash * (1.0 + 0.24 * dayf), 0.0, mix(0.74, 0.88, fresh)));
+				// The red is laid over the ground's own shading (hillshade range widened under it), so mountains, valleys
+				// and the 2 km close-up relief all stay readable through an infected country
+				col = mix(col, blood * (0.34 + 1.12 * relief), clamp(wash * (1.0 + 0.24 * dayf), 0.0, mix(0.74, 0.88, fresh)));
 				// The fresh rim glows faintly by itself, strongest where people live
 				col += vec3(0.30, 0.045, 0.025) * fresh * covered * (0.10 + 0.35 * dens + 0.25 * lights) * (0.4 + 0.6 * share) * advancing;
 				col += vec3(0.55, 0.05, 0.06) * roads * covered * (0.17 + 0.13 * fresh) * share;
@@ -904,6 +940,7 @@ void fragment() {
 					float l_off = smoothstep(l_hash - 0.012, l_hash + 0.012, lev);
 					light_alive = 1.0 - l_off;
 					light_fail = smoothstep(l_hash - 0.07, l_hash, lev) * light_alive;
+					light_ember = l_off * (1.0 - smoothstep(l_hash + 0.012, l_hash + 0.11, lev));
 					dead_rim = (1.0 - smoothstep(0.0, bw * 0.8 + aad, abs(thr_d))) * step(dead_frac, 0.997) * clamp(share * 4.0, 0.0, 1.0) * covered;
 					float smoke = vnoise(q * 95.0 + vec2(t * 0.025, -t * 0.012)) * 0.6 + vnoise(rot * q * 260.0 - vec2(t * 0.04, 0.0)) * 0.4;
 					// octaves finer than ~3 px fall back to a coarser one / the mean: they were per-pixel grain
@@ -932,7 +969,10 @@ void fragment() {
 					// plague's) instead of going black
 					// (lifted from the ash's own grey, not its cool tint: tinting the bluish ash red made a pastel mauve)
 					float ash_l = dot(ash, vec3(0.30, 0.59, 0.11));
-					ash = mix(ash, vec3(ash_l) * 1.55 + vec3(0.122, 0.070, 0.044) * (0.50 + 1.05 * relief), replay_lift);
+					// (rust-red, not tan: a tan lift read as a healthy sepia satellite map under "HUMANITY IS GONE")
+					vec3 rust = vec3(ash_l) * 1.30 + mix(vec3(0.138, 0.050, 0.034), vec3(0.128, 0.068, 0.040), old_world) * (0.45 + 1.10 * relief);
+					rust += vec3(0.30, 0.075, 0.015) * smoothstep(0.80, 0.97, soot) * 0.45;   // the odd ember still glowing
+					ash = mix(ash, rust, replay_lift);
 					col = mix(col, ash, dcov * 0.92);
 				}
 
@@ -988,7 +1028,15 @@ void fragment() {
 					float covered = smoothstep(-aa, aa, best_thr);
 					float moving = smoothstep(0.04, 0.55, rate);
 					vec3 fast = mix(vec3(0.88, 0.56, 0.16), vec3(1.0, 0.30, 0.10), smoothstep(0.35, 0.9, rate));
-					vec3 fill = mix(vec3(0.36, 0.21, 0.29), fast * 0.64, moving);
+					vec3 hold_c = vec3(0.36, 0.21, 0.29);
+					if (cb_mode == 1) {
+						fast = mix(vec3(0.90, 0.78, 0.22), vec3(1.0, 0.95, 0.60), smoothstep(0.35, 0.9, rate));
+						hold_c = vec3(0.20, 0.26, 0.46);
+					} else if (cb_mode == 2) {
+						fast = mix(vec3(0.95, 0.40, 0.48), vec3(1.0, 0.18, 0.28), smoothstep(0.35, 0.9, rate));
+						hold_c = vec3(0.30, 0.30, 0.33);
+					}
+					vec3 fill = mix(hold_c, fast * 0.64, moving);
 					col = mix(col, fill * shade, covered * mix(0.72, 0.80, moving));
 					float edge_l = 1.0 - smoothstep(0.0, bw * 0.7 + aa * 1.5, abs(best_thr));
 					col += fast * edge_l * (0.12 + 0.70 * moving) * (1.0 - step(0.997, max(inf_cov, max(s5.g, s5.a))));
@@ -1009,8 +1057,13 @@ void fragment() {
 				float reach = clamp(max(s0.a, s0.r + s0.g + s0.b), 0.0, 1.0);
 				float lr = reach > 0.0001 ? clamp(log(1.0 + reach * 80.0) / log(81.0), 0.0, 1.0) : 0.0;
 				if (lr > 0.01) {
-					vec3 r_col = mix(vec3(0.46, 0.33, 0.15), vec3(0.78, 0.43, 0.14), smoothstep(0.0, 0.5, lr));
-					r_col = mix(r_col, vec3(0.58, 0.10, 0.12), smoothstep(0.45, 1.0, lr));
+					vec3 rc0 = vec3(0.46, 0.33, 0.15);
+					vec3 rc1 = vec3(0.78, 0.43, 0.14);
+					vec3 rc2 = vec3(0.58, 0.10, 0.12);
+					if (cb_mode == 1) { rc0 = vec3(0.22, 0.30, 0.52); rc1 = vec3(0.16, 0.58, 0.62); rc2 = vec3(0.92, 0.86, 0.32); }
+					else if (cb_mode == 2) { rc0 = vec3(0.45, 0.32, 0.36); rc1 = vec3(0.85, 0.35, 0.40); rc2 = vec3(0.78, 0.10, 0.16); }
+					vec3 r_col = mix(rc0, rc1, smoothstep(0.0, 0.5, lr));
+					r_col = mix(r_col, rc2, smoothstep(0.45, 1.0, lr));
 					col = mix(col, r_col * shade, 0.34 + 0.44 * smoothstep(0.0, 0.35, lr));
 				}
 				healthy_w = 0.25;
@@ -1018,8 +1071,12 @@ void fragment() {
 				// CURE: how hard each government is fighting back, slate to a clear cyan
 				float response = clamp(s1.r, 0.0, 1.0);
 				if (response > 0.01) {
-					vec3 resp_col = mix(vec3(0.15, 0.24, 0.30), vec3(0.10, 0.40, 0.50), smoothstep(0.0, 0.55, response));
-					resp_col = mix(resp_col, vec3(0.17, 0.56, 0.66), smoothstep(0.55, 1.0, response));
+					vec3 cc0 = vec3(0.15, 0.24, 0.30);
+					vec3 cc1 = vec3(0.10, 0.40, 0.50);
+					vec3 cc2 = vec3(0.17, 0.56, 0.66);
+					if (cb_mode == 2) { cc0 = vec3(0.22, 0.24, 0.28); cc1 = vec3(0.50, 0.55, 0.62); cc2 = vec3(0.90, 0.92, 0.96); }
+					vec3 resp_col = mix(cc0, cc1, smoothstep(0.0, 0.55, response));
+					resp_col = mix(resp_col, cc2, smoothstep(0.55, 1.0, response));
 					col = mix(col, resp_col * shade, 0.34 + 0.44 * smoothstep(0.0, 0.35, response));
 				}
 				healthy_w = 0.25;
@@ -1126,6 +1183,12 @@ void fragment() {
 		col += red * roads * ahead * 0.55 * tw;                   // contagion racing ahead along roads
 		float ember_fl = 0.55 + 0.45 * vnoise(uv * vec2(1800.0, 900.0) + vec2(t * 2.2, t * 1.3));
 		col += vec3(0.32, 0.08, 0.03) * (lights + micro * 0.5) * dead_w * 0.07 * ember_fl;   // smouldering embers in the dead
+		// A light that has just gone out cools through orange to a dull red over the next stretch of the death front
+		if (light_ember > 0.001) {
+			float e_fl = 0.70 + 0.30 * vnoise(vec2(t * 1.3 + l_hash * 61.0, l_hash * 37.0)) * (1.0 - reduced_motion);
+			vec3 e_col = mix(vec3(0.55, 0.10, 0.03), vec3(1.0, 0.40, 0.10), light_ember);
+			col += e_col * light_ember * clamp(lights_c * 1.2 + micro * 0.6 + city * 0.5, 0.0, 1.0) * e_fl * (1.0 - 0.80 * dayf) * 0.55 * emissive_gain;
+		}
 		col += vec3(0.20, 0.23, 0.28) * lights_c * dead_w * 0.07 * (1.0 - dayf); // ghost of the cities that were there
 
 		// Anarchy: city fires flicker and smoke drifts over the country
@@ -1214,7 +1277,8 @@ void fragment() {
 
 		// Twilight: a thin warm band along the terminator
 		float twi = dayf * (1.0 - dayf) * 4.0;
-		col += vec3(0.10, 0.045, 0.015) * twi * 0.35;
+		col += vec3(0.10, 0.045, 0.015) * twi * 0.22;
+		col += terminator_glow(uv, 1.0);
 
 		// --- Borders & coastlines ---
 		float border = clamp(mask.g, 0.0, 1.0);
@@ -1253,8 +1317,11 @@ void fragment() {
 			vec2 mpx = globe_mode > 0.5 ? vec2(3072.0, 1536.0) : map_px;
 			if (mpx.x < 1.0) mpx = vec2(4096.0, 2048.0) / px;
 			float sp = uv.x * mpx.x + uv.y * mpx.y;
-			float sdist = abs(fract(sp / 9.0) - 0.5) * 9.0 * 0.7071; // px from the middle of a stripe
-			float stripe = clamp(1.6 - sdist + 0.5, 0.0, 1.0);
+			// thin hairline stripes, packed a little closer up close (they read as heavy bars on a big screen)
+			float s_close = 1.0 - smoothstep(0.35, 1.4, px);
+			float s_per = mix(8.0, 6.0, s_close);
+			float sdist = abs(fract(sp / s_per) - 0.5) * s_per * 0.7071; // px from the middle of a stripe
+			float stripe = clamp(mix(1.15, 0.85, s_close) - sdist + 0.5, 0.0, 1.0);
 			// Closed land borders / lockdown: amber hazard tape along the inside of the border.
 			// Row 7.r packs steady closure (>= 0.75) + transient lockdown snap flash (0..0.45) with zero overlap.
 			float closed_b = step(0.75, s7.r);

@@ -1018,7 +1018,8 @@ class _EraArt extends Control:
 	# The art lives in the tile's right half and fades out towards the text; the labels carry a dark knock-out
 	# outline (like map labels), so where a line does pass behind a word it stops short of the letters.
 	func _fade(p: Vector2) -> float:
-		return smoothstep(0.52, 0.90, p.x / maxf(1.0, size.x))
+		# (the era's one-line pitch runs to ~85% of the tile, so the art only comes up past the text's end)
+		return smoothstep(0.70, 0.97, p.x / maxf(1.0, size.x))
 
 	func _bez(rt: Dictionary, t: float) -> Vector2:
 		var a: Vector2 = (rt["a"] as Vector2) * size

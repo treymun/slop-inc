@@ -55,12 +55,14 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"news_peek": true,
 	"map_labels": "all",        # "all", "major", "off"
 	"label_scale": 1.0,
+	"city_names": true,         # city names when zoomed in (needs Country Names on All)
 	"camera_pan_speed": 1.0,
 	"zoom_speed": 1.0,
 	"invert_zoom": false,
 	"edge_pan": false,
 	# Accessibility
-	"high_contrast": false,
+	"high_contrast": false,     # derived from cb_mode (kept for older saves and the many places that read it)
+	"cb_mode": "off",           # colour-blind palette: "off", "rg" (red-green), "by" (blue-yellow)
 	"reduced_motion": false,
 	"reduce_flashing": false,
 	"ui_scale": 1.0,
@@ -100,6 +102,126 @@ func _ready() -> void:
 	set_process(false)
 	load_profile()
 	apply_settings()
+	_setup_keyboard_nav()
+
+
+# --- Keyboard navigation ----------------------------------------------------------------------------------------
+# Menus can be driven from the keyboard: an arrow key (or Tab outside a campaign) with nothing focused puts focus on
+# the first button of the open window, arrows then move between controls and Enter / Space presses them. A ring is
+# drawn round the focused control while the keyboard is in use, and hidden again as soon as the mouse moves.
+# Windows that should take keyboard focus inside a campaign join the "kb_nav_root" group (Options, the pause menu);
+# with none open, the arrows keep panning the map.
+var _kb_nav: bool = false
+var _focus_layer: CanvasLayer = null
+
+
+func _setup_keyboard_nav() -> void:
+	_focus_layer = CanvasLayer.new()
+	_focus_layer.layer = 126
+	var ring := _FocusRing.new()
+	ring.gs = self
+	_focus_layer.add_child(ring)
+	add_child(_focus_layer)
+
+
+func keyboard_nav_active() -> bool:
+	return _kb_nav
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		if _kb_nav and (not (event is InputEventMouseMotion) or (event as InputEventMouseMotion).relative.length() > 2.0):
+			_kb_nav = false
+		return
+	if not (event is InputEventKey) or not event.pressed:
+		return
+	var k: int = (event as InputEventKey).keycode
+	var arrows: bool = k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+	if not arrows and k != KEY_TAB and k != KEY_ENTER and k != KEY_SPACE:
+		return
+	var vp: Viewport = get_viewport()
+	var fo: Control = vp.gui_get_focus_owner()
+	if fo != null and fo.is_visible_in_tree():
+		if arrows or k == KEY_TAB:
+			_kb_nav = true
+		return
+	var root: Node = _kb_nav_root()
+	if root == null:
+		return
+	var in_campaign: bool = root != get_tree().current_scene or str(get_tree().current_scene.scene_file_path).ends_with("GameSession.tscn")
+	if k == KEY_TAB and in_campaign:
+		return   # Tab opens the World screen in a campaign
+	if not arrows and k != KEY_TAB:
+		return
+	var first: Control = _first_focusable(root)
+	if first != null:
+		first.grab_focus()
+		_kb_nav = true
+		vp.set_input_as_handled()
+
+
+## The window the keyboard should land in: the last open "kb_nav_root", else the screen itself outside a campaign.
+func _kb_nav_root() -> Node:
+	var best: Node = null
+	for n in get_tree().get_nodes_in_group("kb_nav_root"):
+		if n is CanvasItem and (n as CanvasItem).is_visible_in_tree():
+			best = n
+	if best != null:
+		return best
+	var cs: Node = get_tree().current_scene
+	if cs == null or str(cs.scene_file_path).ends_with("GameSession.tscn"):
+		return null
+	return cs
+
+
+func _first_focusable(n: Node) -> Control:
+	for ch in n.get_children():
+		if ch is CanvasItem and not (ch as CanvasItem).visible:
+			continue
+		if ch is BaseButton and (ch as Control).focus_mode != Control.FOCUS_NONE and not (ch as BaseButton).disabled and (ch as Control).is_visible_in_tree():
+			return ch as Control
+		var deeper: Control = _first_focusable(ch)
+		if deeper != null:
+			return deeper
+	return null
+
+
+class _FocusRing extends Control:
+	var gs: Node = null
+	var _rect: Rect2 = Rect2()
+	var _shown: float = 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func _process(delta: float) -> void:
+		var fo: Control = get_viewport().gui_get_focus_owner()
+		var want: bool = gs != null and gs.keyboard_nav_active() and fo != null and fo.is_visible_in_tree() and not (fo is LineEdit) and not (fo is TextEdit)
+		if want:
+			var r: Rect2 = fo.get_global_rect()
+			# eases from control to control instead of jumping
+			_rect = r if _shown < 0.01 else Rect2(_rect.position.lerp(r.position, clampf(delta * 22.0, 0.0, 1.0)), _rect.size.lerp(r.size, clampf(delta * 22.0, 0.0, 1.0)))
+		_shown = move_toward(_shown, 1.0 if want else 0.0, delta * 8.0)
+		if _shown > 0.0 or want:
+			queue_redraw()
+
+	func _draw() -> void:
+		if _shown <= 0.0:
+			return
+		var r: Rect2 = _rect.grow(3.0)
+		var c: Color = Color(ThemeFactory.COL_AMBER, 0.95 * _shown)
+		var sb := StyleBoxFlat.new()
+		sb.draw_center = false
+		sb.set_border_width_all(2)
+		sb.border_color = c
+		sb.set_corner_radius_all(4)
+		sb.anti_aliasing = true
+		draw_style_box(sb, r)
+		var g := sb.duplicate() as StyleBoxFlat
+		g.border_color = Color(c, 0.22 * _shown)
+		g.set_border_width_all(5)
+		draw_style_box(g, r.grow(2.0))
 
 
 ## The game was called Clade Zero before; its profile and autosave lived in a folder of that name.
@@ -131,6 +253,10 @@ func load_profile() -> void:
 	if d.has("settings") and typeof(d["settings"]) == TYPE_DICTIONARY:
 		for k in (d["settings"] as Dictionary).keys():
 			settings[k] = d["settings"][k]
+		# Older profiles had a single Colourblind Mode switch, made for red-green colour blindness
+		if not (d["settings"] as Dictionary).has("cb_mode") and bool(settings.get("high_contrast", false)):
+			settings["cb_mode"] = "rg"
+		settings["high_contrast"] = str(settings.get("cb_mode", "off")) != "off"
 	if d.has("career") and typeof(d["career"]) == TYPE_DICTIONARY:
 		for k in (d["career"] as Dictionary).keys():
 			career[k] = d["career"][k]
@@ -178,6 +304,7 @@ func is_setting_default(key: String) -> bool:
 
 
 func apply_settings() -> void:
+	settings["high_contrast"] = str(settings.get("cb_mode", "off")) != "off"
 	if DisplayServer.get_name() == "headless":
 		return
 	var mon: int = int(settings.get("monitor", -1))

@@ -189,6 +189,15 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
   as BC1 and the shading bands; with "high quality" on they double in size as BC7. `*.import` is git-ignored, so
   these two `.import` files are force-added (`git add -f`): a fresh clone would otherwise import the relief
   uncompressed, without mipmaps (384 MB of video memory and shimmering when zoomed out).
+- **Ocean depth**: `python tools/build_terrain_hd.py <etopo.tif> <ne_dir> only=bathy` writes only
+  `world_bathy.png` (8192x4096; R = log depth, G = sea-floor hillshade); a full run writes it too. Imported as BC5
+  (RG, `channel_pack=1`, high quality off, ~45 MB); its `.import` is force-added like the relief's.
+- **City names**: `python tools/build_cities.py <ne_10m_populated_places_simple.dbf>` writes `data/geo/cities.json`
+  (`[name, lon, lat, pop, capital]`, sorted by population; over 150k people or a capital; names outside Latin-1 use
+  the ASCII name because the label font lacks those glyphs).
+- **Node glyphs** (`assets/icons/node_*.png`): 192 px, made from the 128 px masters of
+  `tools/generate_node_icons.py` with an alpha S-curve so edges stay crisp at 150% scale. Every icon `.import` has
+  `mipmaps/generate=true` (the canvas filter is linear-mipmap, so without mipmaps small icons shimmer).
 - **Close-zoom detail layer**: `python tools/build_detail_hd.py <bm2016_dir> <ne_dir>` writes `world_detail.png`
   at 16384x8192 RGBA (R night lights, G roads + railways, B urban footprint, A land). Lights come from the eight NASA
   **Black Marble 2016** 500 m colour tiles (`BlackMarble_2016_{A..D}{1,2}.jpg`, URL in the script), decoded at half
@@ -229,8 +238,16 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
    and credits).
 2. Run the smoke tests, refresh captures for all three eras, `--import`, export, boot-check.
 3. Copy `builds/win64/SlopInc.exe` to the owner's desktop folder (`Desktop\Slop Inc\`), which is where they play.
-4. Rebuild the README images if the look changed, commit, tag `vX.Y.Z`, push, then
-   `gh release create vX.Y.Z builds/win64/SlopInc.exe` with notes and the exe's SHA-256.
+4. Rebuild the README images if the look changed (`python tools/make_readme_media.py`, which also writes the
+   site's shots), commit, tag `vX.Y.Z`, push, then `gh release create vX.Y.Z builds/win64/SlopInc.exe` with notes
+   and the exe's SHA-256.
+5. The website (https://treymun.github.io/slop-inc/) redeploys by itself: `.github/workflows/pages.yml` runs on
+   any push that touches `site/` or `docs/media/`. It assembles `site/` with `docs/media`, the game's fonts and
+   the app icon (a sparse checkout; the repository is several GB), so the site holds no copies of its own. The
+   page reads the latest release's tag, date and size from the GitHub API and links straight to
+   `releases/latest/download/SlopInc.exe`, so it needs no edit per release. Its era switch re-skins the whole page
+   (`html[data-era]`, the words in `ERA` in `site/app.js`). Preview it locally by assembling the same folder and
+   serving it with `python -m http.server`.
 
 ## 8. Open ideas
 
@@ -260,7 +277,47 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.6.0: close-up map detail and a new Options window
+## 9. Version 6.7.0: map and interface polish, and a website
+
+No gameplay or balance changes; the smoke tests pass unchanged.
+
+- **Ocean** (`ocean_color` in `world_map.gdshader`): shelves, slopes and trenches from `bathy_tex`, with a faint
+  sea-floor hillshade that strengthens as you zoom in. 1919 gets a muted version.
+- **Infected land** keeps its relief (`blood * (0.34 + 1.12 * relief)`), so mountains read through the red.
+- **Closed-border stripes** are thinner and tighter close up (`s_close`).
+- **Clouds** have crisper edges and more form; the **day/night line** has a golden glow (`terminator_glow`, warmer on
+  land, dimmed in 1919).
+- **Dying cities** fade through an ember glow (`light_ember`) instead of blinking straight off.
+- **City names** (`WorldMapView._draw_city_labels`): from zoom 2.45 with country names set to All and the
+  `city_names` setting on (Options > Map & Camera). The population floor drops as you zoom; at most `CITY_MAX` per
+  frame, placed on a coarse grid (`_city_grid`) that also respects country labels. Red when the country is
+  infected, dim when it is dead; capitals get a square. In 1919 `data/geo/era_1919/city_names.json` gives period
+  names (Petrograd, Danzig, Bombay; `Name@lon` tells apart two places with one name) and drops cities not founded yet.
+- **Traffic**: planes and ships grow slightly near MAX_ZOOM; longer contrails with a haze; ships leave a foam wake
+  along their lane from zoom 2.6.
+- **Hover card** has a routes row (air, sea and land: open, closed or none) above the trend line.
+- **Modals** (`ThemeFactory.pop_in`): the root fades and the main card (`_main_card`, the largest panel) slides up
+  16 px and scales from 0.98. Uses metas `pop_tw` / `pop_y0`; always check `has_meta` before `get_meta`.
+- **Disease screen**: the purchase ripple follows the curved links, and newly affordable traits flash a ring.
+- **Notices**: a repeated notice bumps "xN" on the card that is showing instead of queueing again. The last 30
+  (`NOTICE_HIST_MAX`) are kept; a NOTICES chip in the corner or the N key opens the list (Esc closes it).
+- **Colourblind mode** is now a choice, `cb_mode` = off / rg / by. `high_contrast` is derived from it in
+  `apply_settings()` and still drives the healthy-town colour; old profiles with high contrast on migrate to `rg`.
+  The shader's `cb_mode` uniform swaps the Spread, Reach and Cure ramps, and `_LensLegend.CB_RAMPS` matches them.
+- **Fixes from a full screenshot review.** `ThemeFactory.pop_in` waits one frame before the rise (the card's
+  container had not centred it yet, so Options opened stuck to the top edge). The HUD odometers clip to the line of
+  text (`_Odometer.fit()`; rolling digits used to show above and below the counter). `MainMenu._fit_left_col()`
+  drops the globe readout and then wire-feed lines until Quit to Desktop fits (it fell off the screen at 1.3x and
+  in 2019). The cloud domain warp is +-0.5 cells (at +-0.8 it folded and combed the clouds into streaks); cyclone
+  arms are broken up by the cloud noise. The end-of-game dead world (`replay_lift`) is rust-red with the odd ember
+  instead of tan. Era tiles on the setup screen keep their line art clear of the text. Trait names in the Disease
+  overview have tooltips (a narrow column trims them).
+- **Keyboard navigation** (`GameState._setup_keyboard_nav`): arrows, Tab or Enter with nothing focused grab the
+  first button of the top `kb_nav_root` node (Options, the pause menu, the main menu's modal layer; else the
+  scene, but not GameSession). An amber ring (`_FocusRing`, CanvasLayer 126) eases between focused controls and
+  hides as soon as the mouse moves.
+
+## 9a. Version 6.6.0: close-up map detail and a new Options window
 
 No gameplay or balance changes; the smoke tests pass unchanged.
 

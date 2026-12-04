@@ -93,6 +93,9 @@ func _ready() -> void:
 		await _shot("mid_world_hc", Vector2(0.5, 0.42), 1.05, 0, {"hc": true})
 		await _shot("mid_europe_hc", EUROPE, 2.6, 0, {"hc": true})
 		await _shot("mid_europe_spread_hc", EUROPE, 2.6, 3, {"hc": true})
+		await _shot("mid_europe_reach_hc", EUROPE, 2.6, 1, {"hc": true})
+		for m in [[3, "spread"], [1, "reach"], [2, "cure"]]:
+			await _shot("mid_europe_%s_by" % m[1], EUROPE, 2.6, m[0], {"cb": "by"})
 		await _globe("mid_globe_europe", Vector2(0.53, 0.30))
 		await _globe("mid_globe_dateline", Vector2(0.995, 0.38))
 	if shimmer:
@@ -166,6 +169,8 @@ func _apply(opts: Dictionary) -> void:
 	GameState.settings["weather"] = bool(opts.get("weather", true))
 	GameState.settings["daynight"] = bool(opts.get("daynight", true))
 	GameState.settings["high_contrast"] = bool(opts.get("hc", false))
+	GameState.settings["cb_mode"] = str(opts.get("cb", "rg" if bool(opts.get("hc", false)) else "off"))
+	GameState.settings["high_contrast"] = GameState.settings["cb_mode"] != "off"
 	GameState.settings["reduced_motion"] = bool(opts.get("reduced", false))
 	gs.map_view.sun_lon_override = float(opts.get("sun", NAN))
 

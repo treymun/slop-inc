@@ -690,6 +690,8 @@ func _fill_trait_col(rows: GridContainer, items: Array, empty_s: String) -> void
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.clip_text = true
 		n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		n.tooltip_text = str(it["name"])   # a narrow column (big Interface Size) trims long names
+		n.mouse_filter = Control.MOUSE_FILTER_PASS
 		n.custom_minimum_size = Vector2(60, 0)
 		n.add_theme_font_size_override("font_size", 13)
 		r.add_child(n)
@@ -1718,18 +1720,39 @@ class _ProgressiveHexCanvas extends Control:
 				if fill > 0.35:
 					_draw_hex(bp, node_r * (0.35 + 0.65 * (fill - 0.35) / 0.65), Color(cat_col.r, cat_col.g, cat_col.b, 0.55), Color(0, 0, 0, 0), 0.0)
 				continue
-			# ripple: a bright pulse runs out along every link to and from this trait
-			if age < 0.6:
-				var rp: float = age / 0.6
+			# ripple: a bright pulse runs out along every link to and from this trait, following the same curve the
+			# link is drawn on, and each trait it reaches that can now be bought lights up as the pulse arrives
+			if age < 0.95:
+				var rp: float = clampf(age / 0.6, 0.0, 1.0)
+				var bid: String = str(b["id"])
 				for n2 in visible_nodes:
-					var linked: bool = str(b["id"]) in n2.get("prereqs", []) or str(n2["id"]) in (by_id[b["id"]] as Dictionary).get("prereqs", [])
-					if not linked:
+					var nid2: String = str(n2["id"])
+					var out_link: bool = bid in n2.get("prereqs", [])        # this trait leads on to n2
+					var in_link: bool = nid2 in (by_id[bid] as Dictionary).get("prereqs", [])
+					if not out_link and not in_link:
 						continue
-					var p2b: Vector2 = _node_pos(n2)
+					var src_id: String = bid if out_link else nid2
+					var dst_id: String = nid2 if out_link else bid
+					var ps: Vector2 = _node_pos(by_id[src_id])
+					var pd: Vector2 = _node_pos(by_id[dst_id])
+					var bend2: float = 10.0 if ((dst_id.hash() + src_id.hash()) % 2 == 0) else -10.0
+					var ctrl2: Vector2 = (ps + pd) * 0.5 + (pd - ps).orthogonal().normalized() * bend2
 					var e2: float = 1.0 - pow(1.0 - rp, 2.0)
-					var head: Vector2 = bp.lerp(p2b, e2)
-					draw_line(bp.lerp(p2b, maxf(0.0, e2 - 0.18)), head, Color(1.0, 0.95, 0.85, 0.7 * (1.0 - rp)), 3.0, true)
-					draw_circle(head, 4.0 * (1.0 - rp) + 1.5, Color(1.0, 0.97, 0.9, 0.9 * (1.0 - rp)))
+					if rp < 1.0:
+						var seg := PackedVector2Array()
+						for k in range(7):
+							var uk: float = clampf(e2 - 0.22 * (1.0 - float(k) / 6.0), 0.0, 1.0)
+							var uu: float = uk if out_link else 1.0 - uk
+							seg.append(ps.lerp(ctrl2, uu).lerp(ctrl2.lerp(pd, uu), uu))
+						draw_polyline(seg, Color(1.0, 0.95, 0.85, 0.7 * (1.0 - rp)), 3.0, true)
+						draw_circle(seg[6], 4.0 * (1.0 - rp) + 1.5, Color(1.0, 0.97, 0.9, 0.9 * (1.0 - rp)))
+					# arrival: a trait this purchase just opened up flashes a ring
+					if out_link and age > 0.45 and not engine.state.owned_upgrades.has(nid2) and bool(engine.can_evolve(nid2)["ok"]):
+						var fa: float = clampf((age - 0.45) / 0.5, 0.0, 1.0)
+						var fe: float = 1.0 - pow(1.0 - fa, 2.0)
+						_draw_hex(pd, node_r * lerpf(1.0, 1.55, fe), Color(0, 0, 0, 0), Color(1.0, 0.92, 0.70, 0.85 * (1.0 - fa)), 2.4)
+						if fa < 0.3:
+							_draw_hex(pd, node_r * 0.98, Color(1.0, 0.95, 0.82, 0.22 * (1.0 - fa / 0.3)), Color(0, 0, 0, 0), 0.0)
 			if age >= 0.72:
 				continue
 			var frac: float = age / 0.72

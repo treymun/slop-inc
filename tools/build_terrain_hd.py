@@ -10,10 +10,12 @@ Outputs
       world_terrain.png's R (flat ground = 0.63), so the shader can cross-fade between them. G = B = 0: Godot then
       imports it as a one-channel BC4 texture (85 MB of video memory with mipmaps instead of 512 MB).
   assets/map/world_rivers_hd.png  8192x4096 RGB. R = rivers, anti-aliased, brighter = larger river. G = B = 0.
+  assets/map/world_bathy.png      8192x4096 RGB. R = sea depth on a log scale (0 = coast, 1 = 8 km), G = sea-floor
+      hillshade (flat = 0.63, land = 0.63), B = 0: imported as two-channel BC5.
 
 Same equirectangular crop as every other map layer: longitude -180..180, latitude 82.5..-56.5.
 
-Run from the repo root:  python tools/build_terrain_hd.py <etopo_tif> <ne_dir>
+Run from the repo root:  python tools/build_terrain_hd.py <etopo_tif> <ne_dir> [only=bathy]
 Needs numpy, Pillow and rasterio.
 """
 
@@ -77,6 +79,30 @@ def build_relief(e: np.ndarray) -> np.ndarray:
     return out
 
 
+BW, BH = 8192, 4096    # bathymetry
+
+
+def build_bathy(e: np.ndarray) -> np.ndarray:
+    """Sea depth and a sea-floor hillshade: shelves, ridges, trenches and seamounts for the ocean shader."""
+    d = np.maximum(-e, 0.0)
+    d = np.asarray(Image.fromarray(d.astype(np.float32), "F").resize((BW, BH), Image.Resampling.LANCZOS), np.float32)
+    d = np.maximum(d, 0.0)
+    depth = np.log1p(d / 40.0) / np.log1p(8000.0 / 40.0)
+    # Shade a curved depth so the continental slope, mid-ocean ridges and trenches all read without the abyssal
+    # plains going noisy. Texels per metre scaled like the land relief (this layer is half as wide).
+    h = -6400.0 * np.power(d / 6400.0 + 1e-6, 0.6) * (60.0 / 6400.0 / 2.0 * 1.6)
+    gy, gx = np.gradient(h)
+    gx[:, 0] = (h[:, 1] - h[:, -1]) * 0.5
+    gx[:, -1] = (h[:, 0] - h[:, -2]) * 0.5
+    inv = 1.0 / np.sqrt(gx * gx + gy * gy + 1.0)
+    shade = np.clip((-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) * inv, 0.0, 1.0)
+    out = np.zeros((BH, BW, 3), np.uint8)
+    out[:, :, 0] = np.clip(depth * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    out[:, :, 1] = np.clip(shade * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    print("bathy depth mean", float(depth[d > 0].mean()), "shade std", float(shade[d > 0].std()))
+    return out
+
+
 def build_rivers(ne_dir: str) -> np.ndarray:
     rl = ne_lines.read_polylines(os.path.join(ne_dir, "ne_10m_rivers_lake_centerlines.shp"))
     rr = ne_lines.read_dbf(os.path.join(ne_dir, "ne_10m_rivers_lake_centerlines.dbf"), {"scalerank"})
@@ -104,7 +130,15 @@ def main() -> None:
         print(__doc__)
         sys.exit(1)
     etopo, ne_dir = sys.argv[1], sys.argv[2]
-    relief = build_relief(read_elevation(etopo))
+    only = sys.argv[3].split("=", 1)[1] if len(sys.argv) > 3 and sys.argv[3].startswith("only=") else ""
+    e = read_elevation(etopo)
+    b = build_bathy(e)
+    Image.fromarray(b, "RGB").save("assets/map/world_bathy.png", optimize=True)
+    print("wrote assets/map/world_bathy.png", os.path.getsize("assets/map/world_bathy.png") // 1024, "KB")
+    del b
+    if only == "bathy":
+        return
+    relief = build_relief(e)
     land = relief != int(LIGHT[2] * 255.0 + 0.5)
     print("relief land median", float(np.median(relief[land])) / 255.0, "std", float(relief[land].std()) / 255.0)
     save_r("assets/map/world_relief_hd.png", relief)

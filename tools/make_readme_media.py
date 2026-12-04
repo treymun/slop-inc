@@ -4,8 +4,9 @@ Run after CaptureScreenshots has refreshed screenshots/era_modern, era_e2019 and
 
     python tools/make_readme_media.py [path/to/trailer.webp]
 
-Writes banner.png (title art), one wide shot per era, a set of gameplay shots, tapes.webp (six found-footage tapes
-playing side by side, decoded from assets/ with ffmpeg) and copies the trailer if given.
+Writes banner.png (title art), one wide shot per era, a set of gameplay shots, full-size shots for the project
+site (site/, published to GitHub Pages by .github/workflows/pages.yml), tapes.webp (six found-footage tapes playing
+side by side, decoded from assets/ with ffmpeg) and copies the trailer if given.
 Fonts come from assets/fonts so the page matches the game's 2019 skin (Oswald, IBM Plex Mono).
 """
 import os
@@ -150,6 +151,27 @@ def gameplay():
         im.save(os.path.join(OUT, out + ".jpg"), quality=86, optimize=True)
 
 
+def site_shots():
+    """Extra shots for the project site (site/): each era's world map at full size for the hero, and a few more."""
+    picks = [
+        ("modern", "07_global_wave_world.png", "era_modern"),
+        ("e2019", "07_global_wave_world.png", "era_2019"),
+        ("e1919", "07_global_wave_world.png", "era_1919"),
+        ("modern", "04c_city_zoom.png", "city_zoom"),
+        ("e1919", "04c_city_zoom.png", "city_zoom_1919"),
+        ("modern", "02_campaign_setup.png", "setup"),
+        ("modern", "05c_evolution_disease_overview.png", "disease"),
+        ("e1919", "10b_news_front_pages.png", "news_1919"),
+        ("modern", "07i_reach_mode.png", "reach"),
+    ]
+    for era, name, out in picks:
+        im = shot(era, name)
+        if out.startswith("era_"):
+            # the hero sits behind the page's own bar and console: drop the game's top bar and console
+            im = im.crop((0, round(im.height * 0.045), im.width, round(im.height * 0.875)))
+        im.save(os.path.join(OUT, out + ".jpg"), quality=84, optimize=True, progressive=True)
+
+
 # The reel on the README: (tape file under assets/, seconds to skip past the tape's lead-in)
 REEL = [
     ("tapes/ev_lockdown.ogv", 0.4), ("tapes/hi_notredame.ogv", 0.4), ("tapes_1919/hi_versailles.ogv", 0.2),
@@ -189,6 +211,7 @@ def main():
     banner()
     era_strip()
     gameplay()
+    site_shots()
     tape_reel()
     if len(sys.argv) > 1:
         shutil.copyfile(sys.argv[1], os.path.join(OUT, "trailer.webp"))

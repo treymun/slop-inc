@@ -499,12 +499,74 @@ static func add_button_feel(b: BaseButton) -> void:
 static func pop_in(c: Control, dur: float = 0.20) -> void:
 	if c == null or _reduced_motion():
 		return
-	c.pivot_offset = c.size * 0.5
 	c.modulate.a = 0.0
-	c.scale = Vector2.ONE * 0.985
 	var t := c.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(c, "modulate:a", 1.0, dur)
-	t.parallel().tween_property(c, "scale", Vector2.ONE, dur * 1.2)
+	# The dim backdrop fades while the window itself rises a little into place (a full-screen modal scaled as one
+	# piece only ever read as a pop)
+	var card: Control = _main_card(c)
+	if card == null:
+		c.pivot_offset = c.size * 0.5
+		c.scale = Vector2.ONE * 0.985
+		t.parallel().tween_property(c, "scale", Vector2.ONE, dur * 1.2)
+		return
+	# Wait a frame: a container sorts its children deferred too, so before then the card is still at the top-left
+	# and the rise would end there (the window sat on the top edge of the screen until something re-sorted it)
+	var old_t: Variant = card.get_meta("pop_tw") if card.has_meta("pop_tw") else null
+	if not (old_t is Tween and (old_t as Tween).is_valid()):
+		card.modulate.a = 0.0
+	(func() -> void:
+		if not is_instance_valid(card) or not card.is_inside_tree():
+			if is_instance_valid(card):
+				card.modulate.a = 1.0
+			return
+		await card.get_tree().process_frame
+		if not is_instance_valid(card):
+			return
+		card.modulate.a = 1.0
+		var old: Variant = card.get_meta("pop_tw") if card.has_meta("pop_tw") else null
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()
+		var par: Control = card.get_parent() as Control
+		var y0: float = card.position.y
+		if card.has_meta("pop_y0") and old is Tween:
+			y0 = float(card.get_meta("pop_y0"))   # re-opened mid-rise: start from where it belongs
+		card.set_meta("pop_y0", y0)
+		card.pivot_offset = Vector2(card.size.x * 0.5, 0.0)
+		card.position.y = y0 + 16.0
+		card.scale = Vector2.ONE * 0.98
+		var t2 := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t2.tween_property(card, "position:y", y0, dur * 1.5)
+		t2.parallel().tween_property(card, "scale", Vector2.ONE, dur * 1.5)
+		if par is Container:
+			t2.tween_callback(func() -> void:
+				if is_instance_valid(par):
+					(par as Container).queue_sort())
+		card.set_meta("pop_tw", t2)
+	).call_deferred()
+
+
+## The window inside a full-screen modal: the biggest panel a few levels down that isn't itself full screen.
+static func _main_card(root: Control) -> Control:
+	var area: float = maxf(1.0, root.size.x * root.size.y)
+	var best: Control = null
+	var best_a: float = 0.0
+	var queue: Array = [[root, 0]]
+	while not queue.is_empty():
+		var it: Array = queue.pop_front()
+		var n: Node = it[0]
+		var depth: int = int(it[1])
+		for ch in n.get_children():
+			if not (ch is Control) or not (ch as Control).visible:
+				continue
+			var cc := ch as Control
+			var a: float = cc.size.x * cc.size.y
+			if cc is PanelContainer and a > area * 0.10 and a < area * 0.92 and a > best_a:
+				best = cc
+				best_a = a
+			if depth < 4:
+				queue.append([cc, depth + 1])
+	return best
 
 
 ## Side panels slide in a few pixels from the right as they fade up.

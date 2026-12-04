@@ -78,6 +78,18 @@ var _lbl_cure_sub: Label
 var _bar_cure: _CureBar
 
 var _toast_box: VBoxContainer
+# The notice on screen (repeats merge into it with a count) and the history behind the Notices chip / N key
+var _toast_card: Control = null
+var _toast_title: String = ""
+var _toast_title_lbl: Label = null
+var _toast_body_lbl: Label = null
+var _toast_count: int = 1
+var _toast_tw: Tween = null
+var _toast_hist: Array = []       # {title, body, accent, date, count}, oldest first
+var _notice_chip: Button = null
+var _notice_panel: PanelContainer = null
+var _notice_list: VBoxContainer = null
+const NOTICE_HIST_MAX: int = 30
 var _origin_portrait: TextureRect
 var _origin_portrait_ok: bool = false
 var _tutorial_pips: Array[ColorRect] = []
@@ -724,6 +736,96 @@ func _build_toast_stack() -> void:
 	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_box.add_theme_constant_override("separation", 6)
 	_hud_layer.add_child(_toast_box)
+	# Notices chip: sits where the notices appear, only while none is showing; opens the recent ones
+	_notice_chip = Button.new()
+	_notice_chip.anchor_left = 1.0
+	_notice_chip.anchor_right = 1.0
+	_notice_chip.offset_top = 58
+	_notice_chip.offset_bottom = 82
+	_notice_chip.offset_right = -14
+	_notice_chip.offset_left = -134
+	_notice_chip.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_notice_chip.focus_mode = Control.FOCUS_NONE
+	ThemeFactory.style_ghost_button(_notice_chip, 11)
+	_notice_chip.tooltip_text = "Recent notices (N)"
+	_notice_chip.visible = false
+	_notice_chip.modulate.a = 0.72
+	_notice_chip.pressed.connect(_toggle_notice_panel)
+	_hud_layer.add_child(_notice_chip)
+	_notice_panel = PanelContainer.new()
+	_notice_panel.anchor_left = 1.0
+	_notice_panel.anchor_right = 1.0
+	_notice_panel.offset_top = 86
+	_notice_panel.offset_right = -14
+	_notice_panel.offset_left = -380
+	_notice_panel.visible = false
+	_notice_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(Color(ThemeFactory.COL_PANEL_SOLID, 0.97), Color(0.76, 0.84, 0.94, 0.20), 1, 2, 12, 10))
+	var nscroll := ScrollContainer.new()
+	nscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	nscroll.custom_minimum_size = Vector2(340, 0)
+	_notice_list = VBoxContainer.new()
+	_notice_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_notice_list.add_theme_constant_override("separation", 8)
+	nscroll.add_child(_notice_list)
+	_notice_panel.add_child(nscroll)
+	_hud_layer.add_child(_notice_panel)
+
+
+func _toggle_notice_panel() -> void:
+	if _notice_panel == null:
+		return
+	if _notice_panel.visible:
+		_notice_panel.visible = false
+		AudioManager.play_sfx("ui_close")
+		return
+	_fill_notice_panel()
+	_notice_panel.visible = true
+	ThemeFactory.pop_in(_notice_panel, 0.16)
+	AudioManager.play_sfx("ui_open")
+
+
+## The recent notices, newest first: date, title (with how many times it came up) and the last text.
+func _fill_notice_panel() -> void:
+	for ch in _notice_list.get_children():
+		ch.queue_free()
+	var head := Label.new()
+	head.text = "RECENT NOTICES"
+	head.add_theme_font_override("font", ThemeFactory.font_caps())
+	head.add_theme_font_size_override("font_size", 11)
+	head.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_notice_list.add_child(head)
+	for i in range(_toast_hist.size() - 1, -1, -1):
+		var e: Dictionary = _toast_hist[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 9)
+		var bar := ColorRect.new()
+		bar.color = e["accent"]
+		bar.custom_minimum_size = Vector2(3, 0)
+		row.add_child(bar)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 1)
+		var t := Label.new()
+		var cnt: int = int(e["count"])
+		t.text = "%s   %s%s" % [str(e["date"]), str(e["title"]), ("  ×%d" % cnt) if cnt > 1 else ""]
+		t.add_theme_font_override("font", ThemeFactory.font_caps())
+		t.add_theme_font_size_override("font_size", 11)
+		t.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		t.custom_minimum_size = Vector2(300, 0)
+		v.add_child(t)
+		var b := Label.new()
+		b.text = str(e["body"])
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(300, 0)
+		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 0.82))
+		v.add_child(b)
+		row.add_child(v)
+		_notice_list.add_child(row)
+	# tall enough for the list, up to about half the screen
+	var sc := _notice_list.get_parent() as ScrollContainer
+	sc.custom_minimum_size.y = clampf(30.0 + 52.0 * float(_toast_hist.size()), 80.0, get_viewport_rect().size.y * 0.5)
 
 
 func _build_tutorial_coach() -> void:
@@ -1005,6 +1107,7 @@ func _select_origin_region(rid: String) -> void:
 
 func _build_pause_modal() -> void:
 	_pause_modal = Control.new()
+	_pause_modal.add_to_group("kb_nav_root")
 	_pause_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pause_modal.visible = false
 	add_child(_pause_modal)
@@ -1364,6 +1467,23 @@ func _process(delta: float) -> void:
 		if absf(_toast_box.offset_right - want_r) > 0.5:
 			_toast_box.offset_right = lerpf(_toast_box.offset_right, want_r, clampf(delta * 12.0, 0.0, 1.0))
 			_toast_box.offset_left = _toast_box.offset_right - 366.0
+		if _notice_chip != null:
+			_notice_chip.offset_right = _toast_box.offset_right
+			_notice_chip.offset_left = _toast_box.offset_right - 120.0
+			_notice_panel.offset_right = _toast_box.offset_right
+			_notice_panel.offset_left = _toast_box.offset_right - 366.0
+			var showing: bool = is_instance_valid(_toast_card) and not _toast_card.is_queued_for_deletion()
+			var want_chip: bool = not _toast_hist.is_empty() and not showing and not _photo_mode
+			if _notice_chip.visible != want_chip:
+				_notice_chip.visible = want_chip
+			if want_chip:
+				var chip_s: String = "NOTICES  %d" % _toast_hist.size()
+				if _notice_chip.text != chip_s:
+					_notice_chip.text = chip_s
+			if showing and _notice_panel.visible:
+				_notice_panel.offset_top = 58.0 + _toast_card.size.y + 8.0
+			elif _notice_panel.visible:
+				_notice_panel.offset_top = 86.0
 	_update_map_insets()
 	var vw: float = get_viewport_rect().size.x
 	if absf(vw - _console_w) > 0.5:
@@ -1904,6 +2024,7 @@ func _set_counter_size(lbl: Label, px: int) -> void:
 	var od := lbl.get_node_or_null("Odometer") as _Odometer
 	if od != null and od.font_size != px:
 		od.font_size = px
+		od.fit()
 		od.queue_redraw()
 
 
@@ -2132,13 +2253,49 @@ func _update_evolve_btn_label() -> void:
 
 
 func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
-	# Keep HUD clean and unobtrusive: max 1 sleek notification banner at a time!
-	for old in _toast_box.get_children():
-		old.queue_free()
 	# Each era has its own notice: a telegram slip (1919), a cable-news card with the SNN bug (2019),
 	# a phone push notification (modern day)
 	var style: String = EraStyle.get_s("toast_style", "cable")
 	title_s = EraStyle.title(title_s)
+	var body_shown: String = EraStyle.telegram(body_s) if style == "telegram" else body_s
+	if title_s != "SAVED":
+		var date_s: String = engine.state.get_date_string(sim_data.balance) if engine != null else ""
+		if not _toast_hist.is_empty() and str(_toast_hist[-1]["title"]) == title_s and is_instance_valid(_toast_card) and _toast_title == title_s:
+			_toast_hist[-1]["count"] = int(_toast_hist[-1]["count"]) + 1
+			_toast_hist[-1]["body"] = body_shown
+			_toast_hist[-1]["date"] = date_s
+		else:
+			_toast_hist.append({"title": title_s, "body": body_shown, "accent": accent, "date": date_s, "count": 1})
+			if _toast_hist.size() > NOTICE_HIST_MAX:
+				_toast_hist.pop_front()
+		if _notice_panel != null and _notice_panel.visible:
+			_fill_notice_panel()
+	# The same notice again while it is still up (a run of combos, cure milestones in a row): count it on the card
+	# that is showing instead of replacing it
+	if is_instance_valid(_toast_card) and not _toast_card.is_queued_for_deletion() and _toast_title == title_s and title_s != "SAVED":
+		_toast_count += 1
+		if _toast_title_lbl != null:
+			_toast_title_lbl.text = (("TELEGRAM  ·  " + title_s) if style == "telegram" else title_s) + "  ×%d" % _toast_count
+		if _toast_body_lbl != null:
+			_toast_body_lbl.text = body_shown
+		if _toast_tw != null and _toast_tw.is_valid():
+			_toast_tw.kill()
+		_toast_card.modulate.a = 1.0
+		_toast_tw = _toast_card.create_tween()
+		_toast_tw.tween_interval(2.8)
+		_toast_tw.tween_property(_toast_card, "modulate:a", 0.0, 0.35)
+		_toast_tw.tween_callback(_toast_card.queue_free)
+		if not bool(GameState.settings.get("reduced_motion", false)):
+			_toast_card.pivot_offset = _toast_card.size * 0.5
+			var bump := _toast_card.create_tween()
+			bump.tween_property(_toast_card, "scale", Vector2.ONE * 1.025, 0.06)
+			bump.tween_property(_toast_card, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
+	# Keep HUD clean and unobtrusive: max 1 sleek notification banner at a time!
+	for old in _toast_box.get_children():
+		old.queue_free()
+	_toast_count = 1
+	_toast_title = title_s
 	# Each era's notice has its own sound: a telegraph sounder, a news whoosh, a phone ping
 	var ns: String = EraStyle.get_s("notice_sound", "")
 	if ns != "" and title_s != "SAVED":
@@ -2251,6 +2408,10 @@ func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 	tw.tween_interval(2.8)
 	tw.tween_property(card, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(card.queue_free)
+	_toast_card = card
+	_toast_title_lbl = t
+	_toast_body_lbl = b
+	_toast_tw = tw
 	var dt := card.create_tween()
 	dt.tween_interval(0.05)
 	dt.tween_callback(func(): drain.pivot_offset = Vector2.ZERO)
@@ -2409,6 +2570,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_photo_mode(not _photo_mode)
 		elif k == KEY_F12 and _photo_mode:
 			_save_photo()
+		elif k == KEY_ESCAPE and _notice_panel != null and _notice_panel.visible and not modal_open:
+			_toggle_notice_panel()
 		elif k == KEY_ESCAPE:
 			if _options_modal.visible: _options_modal.close()
 			elif evolution_screen.visible: evolution_screen.close()
@@ -2425,6 +2588,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif k == KEY_4 and not modal_open: _set_speed(4)
 		elif k == KEY_G and not modal_open:
 			_toggle_globe()
+		elif k == KEY_N and not modal_open and not _toast_hist.is_empty():
+			_toggle_notice_panel()
 		elif k == KEY_R and not modal_open:
 			if globe_view != null and globe_view.active:
 				globe_view.reset_camera()
@@ -2669,6 +2834,22 @@ class _Odometer extends Control:
 	func _ready() -> void:
 		clip_contents = true
 		set_process(false)
+		fit()
+
+	## Clip to the line of text itself, not the whole label: the label is taller than its glyphs, so a digit rolling
+	## a full line up or down stayed visible above and below the counter ("2.³⁶B", "19⁶M").
+	func fit() -> void:
+		if font == null:
+			return
+		var h: float = font.get_height(font_size)
+		anchor_left = 0.0
+		anchor_right = 1.0
+		anchor_top = 0.5
+		anchor_bottom = 0.5
+		offset_left = 0.0
+		offset_right = 0.0
+		offset_top = -ceilf(h * 0.5)
+		offset_bottom = ceilf(h * 0.5)
 
 	func roll_to(txt: String) -> void:
 		if txt == _new:
@@ -2681,7 +2862,7 @@ class _Odometer extends Control:
 		queue_redraw()
 
 	func _process(delta: float) -> void:
-		_p = minf(1.0, _p + delta / 0.26)
+		_p = minf(1.0, _p + delta / 0.22)
 		queue_redraw()
 		if _p >= 1.0:
 			set_process(false)
@@ -3121,6 +3302,15 @@ class _LensLegend extends Control:
 		2: ["CURE", "HOW HARD EACH GOVERNMENT FIGHTS BACK", "NOTHING YET", "ALL-OUT",
 			[Color(0.20, 0.30, 0.37), Color(0.13, 0.49, 0.60), Color(0.24, 0.70, 0.80)]],
 	}
+	# The same ramps in the colour-blind palettes (world_map.gdshader's cb_mode)
+	const CB_RAMPS := {
+		"rg": {3: [Color(0.24, 0.30, 0.50), Color(0.92, 0.80, 0.25), Color(1.0, 0.96, 0.62)],
+			1: [Color(0.22, 0.30, 0.52), Color(0.16, 0.58, 0.62), Color(0.92, 0.86, 0.32)]},
+		"by": {3: [Color(0.34, 0.34, 0.37), Color(0.95, 0.42, 0.50), Color(1.0, 0.20, 0.30)],
+			1: [Color(0.45, 0.32, 0.36), Color(0.85, 0.35, 0.40), Color(0.78, 0.10, 0.16)],
+			2: [Color(0.22, 0.24, 0.28), Color(0.50, 0.55, 0.62), Color(0.90, 0.92, 0.96)]},
+	}
+	var _cb_seen: String = ""
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3138,6 +3328,10 @@ class _LensLegend extends Control:
 		if not want.is_equal_approx(global_position):
 			global_position = want
 		modulate.a = follow.modulate.a   # idles away with the buttons it explains
+		var cbm: String = str(GameState.settings.get("cb_mode", "off"))
+		if cbm != _cb_seen:
+			_cb_seen = cbm
+			queue_redraw()
 
 	func _draw() -> void:
 		if not KEYS.has(mode):
@@ -3153,6 +3347,9 @@ class _LensLegend extends Control:
 		# a soft dark plate, no outline
 		draw_rect(Rect2(Vector2(-8, -6), Vector2(w + 16, 56)), Color(ThemeFactory.COL_BG_DEEP, 0.74), true)
 		var ramp: Array = k[4]
+		var cb_r: Dictionary = CB_RAMPS.get(str(GameState.settings.get("cb_mode", "off")), {})
+		if cb_r.has(mode):
+			ramp = cb_r[mode]
 		var acc: Color = ramp[2]
 		draw_string(f_caps, Vector2(0, 9), str(k[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, acc.lightened(0.25))
 		draw_string(f_caps, Vector2(tw + 8.0, 9), str(k[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.95))

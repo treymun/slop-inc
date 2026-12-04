@@ -35,6 +35,8 @@ const BINDS: Array = [
 	["H", "Photo mode: hide the interface"],
 	["F12", "Save a picture in photo mode"],
 	["POINT", "Collect DNA, or set the Cure back: move the pointer over a token"],
+	["N", "Recent notices"],
+	["ARROWS|ENTER", "Move between buttons in menus and press one"],
 	["ESC", "Close what is open, or pause"],
 	["CTRL+TAB", "Next page of Options (with Shift, the page before)"],
 	["CTRL+F", "Search Options"],
@@ -63,6 +65,7 @@ var _sb_row_hover: StyleBoxFlat
 
 
 func _ready() -> void:
+	add_to_group("kb_nav_root")
 	theme = ThemeFactory.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -183,7 +186,9 @@ func _schema() -> Array:
 		"desc": "Every country, only the large ones, or none. The country you select is always named.",
 		"choices": [["all", "ALL"], ["major", "LARGE ONLY"], ["off", "NONE"]], "rebuild": true, "tags": "labels text"})
 	S.append({"tab": "map", "kind": "slider", "key": "label_scale", "title": "Name Size", "min": 0.8, "max": 1.5, "step": 0.05, "fmt": "pct", "on": "map_labels", "on_not": "off",
-		"desc": "How big country names are drawn on the map.", "tags": "labels text font"})
+		"desc": "How big country and city names are drawn on the map.", "tags": "labels text font"})
+	S.append({"tab": "map", "kind": "switch", "key": "city_names", "title": "City Names", "accent": C_B, "on": "map_labels", "on_val": "all",
+		"desc": "Names the biggest cities as you zoom in, and more of them the closer you get. Capitals have a small square.", "tags": "labels text towns"})
 	S.append({"tab": "map", "kind": "section", "title": "INFORMATION"})
 	S.append({"tab": "map", "kind": "switch", "key": "show_hover_tooltip", "title": "Country Info on Hover", "accent": C_B,
 		"desc": "Shows a small card with a country's numbers when you point at it.", "tags": "tooltip card"})
@@ -250,8 +255,9 @@ func _schema() -> Array:
 
 	# ACCESSIBILITY
 	S.append({"tab": "access", "kind": "section", "title": "SEEING"})
-	S.append({"tab": "access", "kind": "switch", "key": "high_contrast", "title": "Colourblind Mode", "accent": C_A,
-		"desc": "Healthy towns glow paper-white instead of warm yellow and the infection is a pure red, so the two stay apart with red-green colour blindness.", "tags": "color colour contrast"})
+	S.append({"tab": "access", "kind": "choice", "key": "cb_mode", "title": "Colourblind Mode",
+		"desc": "Red-green: healthy towns glow paper-white instead of yellow and the Spread and Reach maps run blue to yellow. Blue-yellow: the Spread and Reach maps run grey to red and the Cure map grey to white.",
+		"choices": [["off", "OFF"], ["rg", "RED-GREEN"], ["by", "BLUE-YELLOW"]], "rebuild": true, "tags": "color colour contrast deuteranopia protanopia tritanopia"})
 	S.append({"tab": "access", "kind": "slider", "key": "ui_scale", "title": "Interface Size", "min": 0.8, "max": 1.3, "step": 0.05, "fmt": "pct",
 		"desc": "Makes every menu and panel bigger or smaller. Applies when you let go of the slider.", "tags": "text font scale zoom"})
 	S.append({"tab": "access", "kind": "section", "title": "MOTION AND LIGHT"})
@@ -778,6 +784,9 @@ func _pick_choice(d: Dictionary, val: Variant) -> void:
 				for k in (QUALITY[val] as Dictionary).keys():
 					GameState.settings[k] = QUALITY[val][k]
 			GameState.settings["graphics_quality"] = val
+		"cb_mode":
+			GameState.settings["cb_mode"] = val
+			GameState.settings["high_contrast"] = str(val) != "off"
 		_:
 			GameState.settings[key] = val
 	_after_change(d)

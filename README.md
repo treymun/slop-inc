@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/treymun/slop-inc/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20.exe-c8102e?style=for-the-badge" alt="Download for Windows"></a>
+  <a href="https://treymun.github.io/slop-inc/"><img src="https://img.shields.io/badge/WEBSITE-treymun.github.io%2Fslop--inc-1f2230?style=for-the-badge" alt="The Slop Inc website"></a>
   <img src="https://img.shields.io/badge/Godot-4.7-1f2230?style=for-the-badge" alt="Made with Godot 4.7">
   <img src="https://img.shields.io/badge/Eras-1919%20%C2%B7%202019%20%C2%B7%20Today-1f2230?style=for-the-badge" alt="Three eras">
 </p>
@@ -19,6 +20,8 @@
 </p>
 
 ## Play
+
+More pictures, the eras and the scenarios are on the **[website](https://treymun.github.io/slop-inc/)**.
 
 1. Download **SlopInc.exe** from the [latest release](https://github.com/treymun/slop-inc/releases/latest).
 2. Run it. Nothing to install: the game data is inside the exe.
@@ -84,7 +87,7 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
     <td><img src="docs/media/globe.jpg" alt="The 3D globe"></td>
   </tr>
   <tr>
-    <td><b>Watch it spread.</b> Borders, ports and airports close one by one, and the cities go dark.</td>
+    <td><b>Watch it spread.</b> Borders, ports and airports close one by one, and the cities burn out like embers.</td>
     <td><b>Flat map or globe.</b> Press G to switch.</td>
   </tr>
   <tr>
@@ -119,7 +122,10 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 - Four difficulties, from Casual to Mega-Brutal.
 - Period adverts, letters home and in-character border closures.
 - Career titles, genes and photo mode.
-- Colourblind mode, Reduced Motion, an Interface Size slider and an optional Auto-Collect for tokens.
+- The real Earth up close: 2 km relief, rivers, roads, town lights, the depth of the sea floor and the names of more
+  than 2,500 cities (with their 1919 names in 1919: Petrograd, Danzig, Bombay).
+- Red-green and blue-yellow colourblind palettes, Reduced Motion, Reduce Flashing, an Interface Size slider, menus
+  you can drive from the keyboard and an optional Auto-Collect for tokens.
 
 ## Controls
 
@@ -133,9 +139,11 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 | Scroll wheel | Zoom towards the pointer |
 | Drag, `WASD` or arrow keys | Move around the map |
 | `R` | Zoom back out to the whole world |
+| `N` | Recent notices |
 | `H` | Photo mode (then `F12` saves a picture) |
 | Point at a token | Collect DNA, or set the Cure back (Options can collect them for you) |
 | `Esc` | Close what is open, or pause |
+| Arrows, `Tab`, `Enter` | Move between buttons in menus and press one |
 
 ## Building from source
 

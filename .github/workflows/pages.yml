@@ -1,0 +1,58 @@
+# Publishes the project site (site/) to GitHub Pages. The pictures, fonts and icon come from the game's own
+# folders at build time, so the repository holds one copy of each.
+name: Site
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - "docs/media/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Only what the site needs: the full repository is several GB of art and map data
+          sparse-checkout: |
+            site
+            docs/media
+            assets/fonts
+            assets/icons/app_icon.png
+          sparse-checkout-cone-mode: false
+      - name: Assemble
+        run: |
+          mkdir -p _site/fonts
+          cp -r site/. _site/
+          cp -r docs/media _site/media
+          cp assets/fonts/*.ttf _site/fonts/
+          cp -r assets/fonts/licenses _site/fonts/licenses
+          cp assets/icons/app_icon.png _site/icon.png
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

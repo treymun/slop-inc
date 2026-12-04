@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-era="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slop Inc: a global outbreak strategy game</title>
+<meta name="description" content="Design a plague, pick the country it starts in and reach every person on Earth before the world finishes a Cure. Three eras, ten historical outbreaks, free for Windows.">
+<meta property="og:title" content="Slop Inc: a global outbreak strategy game">
+<meta property="og:description" content="Design a plague across 1919, 2019 and today. Free for Windows.">
+<meta property="og:image" content="media/banner.png">
+<meta name="theme-color" content="#090a10">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the page</a>
+
+<!-- The wire: a news crawl along the very top, in the voice of the era that is showing -->
+<div class="wire" aria-hidden="true">
+  <span class="wire-tag" data-t="wire_tag">SNN</span>
+  <span class="wire-kind" data-t="wire_kind">BREAKING</span>
+  <div class="wire-track"><div class="wire-run" id="wire-run"></div></div>
+</div>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Slop Inc, back to the top">
+    <img src="icon.png" alt="" width="34" height="34">
+    <span class="brand-word" data-t="wordmark">SLOP <b>INC</b></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#how">How it plays</a>
+    <a href="#eras">Eras</a>
+    <a href="#scenarios">Scenarios</a>
+    <a href="#tapes">Tapes</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#controls">Controls</a>
+  </nav>
+  <div class="era-switch" role="radiogroup" aria-label="Show the page as">
+    <button role="radio" data-era="e1919" aria-checked="false">1919</button>
+    <button role="radio" data-era="e2019" aria-checked="false">2019</button>
+    <button role="radio" data-era="modern" aria-checked="true">Today</button>
+  </div>
+  <a class="btn btn-hot btn-small" href="https://github.com/treymun/slop-inc/releases/latest/download/SlopInc.exe">Download</a>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-map" aria-hidden="true">
+    <img class="hero-img" data-era-img="modern" src="media/era_modern.jpg" alt="">
+    <img class="hero-img" data-era-img="e2019" src="media/era_2019.jpg" alt="" loading="lazy">
+    <img class="hero-img" data-era-img="e1919" src="media/era_1919.jpg" alt="" loading="lazy">
+    <div class="hero-shade"></div>
+    <div class="scan"></div>
+  </div>
+  <div class="hero-body">
+    <p class="kicker"><span class="dot"></span><span data-t="kicker">Live · global outbreak simulation</span></p>
+    <h1 class="title" data-t="title">SLOP <b>INC</b></h1>
+    <p class="lede">Design a plague. Pick the country it starts in. Reach every person on Earth before the world finishes a Cure.</p>
+    <div class="cta">
+      <a class="btn btn-hot" href="https://github.com/treymun/slop-inc/releases/latest/download/SlopInc.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/treymun/slop-inc">Source on GitHub</a>
+    </div>
+    <p class="meta" id="rel-meta">Free · 64-bit Windows 10 and 11 · nothing to install</p>
+  </div>
+
+  <!-- A console like the one under the map in the game, counting up -->
+  <div class="console" aria-hidden="true">
+    <div class="cell"><span class="k">Day</span><span class="v" id="c-day">1</span></div>
+    <div class="cell hot"><span class="k">Infected</span><span class="v" id="c-inf">1</span></div>
+    <div class="cell"><span class="k">Countries</span><span class="v"><span id="c-cty">1</span><small>/<span id="c-cty-n">156</span></small></span></div>
+    <div class="cell"><span class="k">Dead</span><span class="v" id="c-dead">0</span></div>
+    <div class="cell cure"><span class="k">Cure</span><span class="v" id="c-cure">0%</span><i class="bar-fill" id="c-cure-bar"></i></div>
+  </div>
+</section>
+
+<!-- TRAILER -->
+<section class="sect trailer-sect">
+  <figure class="monitor">
+    <div class="monitor-top"><span class="live"><i></i> LIVE</span><span data-t="feed">SNN · WORLD FEED</span><span class="rec">REC</span></div>
+    <img src="media/trailer.webp" alt="The Slop Inc trailer: an outbreak spreading across the world map, borders closing and the cities going dark" loading="lazy">
+    <figcaption class="chyron"><b data-t="chyron_tag">BREAKING</b><span>An illness nobody can name is moving faster than the news about it.</span></figcaption>
+  </figure>
+</section>
+
+<!-- HOW IT PLAYS -->
+<section class="sect" id="how">
+  <header class="sect-head"><span class="num">01</span><h2>How it plays</h2><p>Three moves, repeated until somebody wins.</p></header>
+  <div class="steps">
+    <article class="step">
+      <img src="media/setup.jpg" alt="The new campaign screen: an era, a pathogen, a difficulty and a name" loading="lazy">
+      <div class="step-body">
+        <h3><span>01</span>Design it</h3>
+        <p>Pick an era and one of five pathogens, set the difficulty and name your strain. Bacteria, virus, fungus, parasite or prion: each plays its own way and has a special ability of its own.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="media/origin.jpg" alt="Choosing the first country on the world map" loading="lazy">
+      <div class="step-body">
+        <h3><span>02</span>Start it</h3>
+        <p>Choose the first country out of 156 on a live night-earth map. A quiet, well-connected country buys you time. An island buys you a headache later.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="media/evolution.jpg" alt="The symptom tree in the Evolve screen" loading="lazy">
+      <div class="step-body">
+        <h3><span>03</span>Outrun the Cure</h3>
+        <p>Spend DNA on transmissions, symptoms and abilities while borders, ports and airports close one by one. Spread quietly first. Once the world notices, it starts building a Cure.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ERAS -->
+<section class="sect" id="eras">
+  <header class="sect-head"><span class="num">02</span><h2>Three eras</h2><p>Each has its own world, rules and look. Pick one above and this page changes with it.</p></header>
+  <div class="eras">
+    <button class="era-card" data-era="e1919">
+      <img src="media/era_1919.jpg" alt="" loading="lazy">
+      <span class="era-year">1919</span>
+      <span class="era-name">After the Great War</span>
+      <span class="era-text">Steamships and railways, no flights and weak medicine. News comes by telegram, the map is sepia and the whole world holds 1.8 billion people in 127 countries.</span>
+      <span class="era-tags"><i>No flights</i><i>Telegrams</i><i>Newsreels</i></span>
+    </button>
+    <button class="era-card" data-era="e2019">
+      <img src="media/era_2019.jpg" alt="" loading="lazy">
+      <span class="era-year">2019</span>
+      <span class="era-name">Before the pandemic</span>
+      <span class="era-text">The busiest skies there have ever been, and a world that isn't ready. Slow to react, quick to fly somewhere for the holidays, with rolling-news chyrons.</span>
+      <span class="era-tags"><i>Busy skies</i><i>Cable news</i><i>VHS tapes</i></span>
+    </button>
+    <button class="era-card" data-era="modern">
+      <img src="media/era_modern.jpg" alt="" loading="lazy">
+      <span class="era-year">Today</span>
+      <span class="era-name">Fast labs, tired people</span>
+      <span class="era-text">Years after the last pandemic. Labs move fast, people are tired of lockdowns, and the news comes in a feed that never stops.</span>
+      <span class="era-tags"><i>Fast labs</i><i>Lockdown fatigue</i><i>The feed</i></span>
+    </button>
+  </div>
+</section>
+
+<!-- CLOSE UP -->
+<section class="sect split">
+  <div class="split-text">
+    <header class="sect-head left"><span class="num">03</span><h2>Zoom right in</h2></header>
+    <p>The map is the real Earth. Zoom from the whole planet down to a single region: 2 km relief, rivers, roads and railways, the lights of every town from NASA's Black Marble, the depth of the sea floor and the names of more than 2,500 cities.</p>
+    <p>Infection runs along roads and between towns, planes and ships carry it between countries, and dying cities flicker out like embers. Press <kbd>G</kbd> for the 3D globe.</p>
+    <ul class="ticks">
+      <li>156 countries on real Natural Earth borders, 127 in 1919</li>
+      <li>Day and night, seasons, cyclones and snow</li>
+      <li>Infection, Spread, Reach and Cure views</li>
+    </ul>
+  </div>
+  <figure class="split-img">
+    <img data-era-img="modern" src="media/city_zoom.jpg" alt="Close zoom over Europe: France infected, city lights and named cities, ships and planes" loading="lazy">
+    <img data-era-img="e2019" src="media/city_zoom.jpg" alt="" loading="lazy">
+    <img data-era-img="e1919" src="media/city_zoom_1919.jpg" alt="Close zoom over Europe in 1919, with Danzig, Breslau and Kattowitz on the map" loading="lazy">
+  </figure>
+</section>
+
+<!-- SCENARIOS -->
+<section class="sect" id="scenarios">
+  <header class="sect-head"><span class="num">04</span><h2>Ten historical outbreaks</h2><p>Each starts where the real one did and tells you what happened next. Seven original starts as well, such as Greenland Zero, Silent Passengers and The Slow Fold.</p></header>
+  <div class="scen">
+    <div class="scen-col">
+      <h3 class="scen-era">1919</h3>
+      <ol>
+        <li><b>The Spanish Flu</b><span>1918–20</span></li>
+        <li><b>Typhus in the East</b><span>1918–22</span></li>
+        <li><b>Cholera on the Ganges</b><span>1899–1923</span></li>
+        <li><b>The Manchurian Plague</b><span>1910–21</span></li>
+        <li><b>Sleeping Sickness</b><span>1896–1920s</span></li>
+      </ol>
+    </div>
+    <div class="scen-col">
+      <h3 class="scen-era">Today</h3>
+      <ol>
+        <li><b>Novel Coronavirus</b><span>2019–23</span></li>
+        <li><b>Ebola in Kivu</b><span>2018–20</span></li>
+        <li><b><i>Candida auris</i></b><span>2009 on</span></li>
+        <li><b>Bird Flu in the Herds</b><span>2024 on</span></li>
+        <li><b>Mpox Clade Ib</b><span>2023 on</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- TAPES -->
+<section class="sect" id="tapes">
+  <header class="sect-head"><span class="num">05</span><h2>Found footage</h2><p>The game is full of short tapes, rendered in 3D and run through a worn camcorder or old film. 2019 and today get VHS tapes from 1997; 1919 gets newsreels.</p></header>
+  <figure class="reel">
+    <img src="media/tapes.webp" alt="Six of the game's tapes playing: a departures board flipping to CANCELLED, Notre-Dame burning, the treaty signed at Versailles, a 1919 inoculation tent, fireworks over tall ships, and a votes-for-women march" loading="lazy">
+  </figure>
+  <div class="trio">
+    <div><h3>Every trait</h3><p>Point at a symptom, transmission or ability in the Evolve screen and its tape plays.</p></div>
+    <div><h3>The big moments</h3><p>The first case abroad, the first death, a border closing, a riot, a nation falling, the Cure. Each slides in under the ticker as the story breaks.</p></div>
+    <div><h3>Real events</h3><p>Versailles, Prohibition, Tutankhamun's tomb, the first picture of a black hole, the eclipse of the century: each plays on its real date in the campaign.</p></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="sect" id="gallery">
+  <header class="sect-head"><span class="num">06</span><h2>In the game</h2><p>Click a picture to see it full size.</p></header>
+  <div class="gallery">
+    <figure class="g-wide"><img src="media/world.jpg" alt="The world screen: every country, who is building the Cure, the news and the economy" loading="lazy"><figcaption>The world screen: every country, the Cure, the news and the economy.</figcaption></figure>
+    <figure><img src="media/globe.jpg" alt="The 3D globe" loading="lazy"><figcaption>Flat map or globe.</figcaption></figure>
+    <figure><img src="media/disease.jpg" alt="The disease overview with the specimen under the microscope" loading="lazy"><figcaption>Your strain under the microscope.</figcaption></figure>
+    <figure><img src="media/spread_1919.jpg" alt="An outbreak spreading through Europe in 1919" loading="lazy"><figcaption>Europe, 1919, by steamship and rail.</figcaption></figure>
+    <figure><img src="media/event_tape.jpg" alt="A tape of a departures board playing as France shuts its borders" loading="lazy"><figcaption>Breaking news, on tape.</figcaption></figure>
+    <figure class="g-wide"><img src="media/results.jpg" alt="The results screen with a replay of the outbreak" loading="lazy"><figcaption>The ending: a replay of the whole outbreak and a history-book epilogue.</figcaption></figure>
+    <figure><img src="media/news.jpg" alt="The end-of-game front pages" loading="lazy"><figcaption>The papers keep score.</figcaption></figure>
+    <figure><img src="media/news_1919.jpg" alt="The 1919 front pages" loading="lazy"><figcaption>So did the papers of 1919.</figcaption></figure>
+    <figure><img src="media/reach.jpg" alt="The Reach view of the map" loading="lazy"><figcaption>The Reach view: who has been touched.</figcaption></figure>
+    <figure><img src="media/menu_1919.jpg" alt="The main menu in 1919" loading="lazy"><figcaption>Each era has its own skin.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ALSO -->
+<section class="sect" id="also">
+  <header class="sect-head"><span class="num">07</span><h2>Also in the box</h2></header>
+  <div class="feats">
+    <div class="feat"><b>5</b><span>pathogens, each with a special ability</span></div>
+    <div class="feat"><b>4</b><span>difficulties, from Casual to Mega-Brutal</span></div>
+    <div class="feat"><b>12</b><span>genes to unlock and 16 career titles to earn</span></div>
+    <div class="feat"><b>2</b><span>colourblind palettes, plus Reduced Motion, Reduce Flashing and an Interface Size slider</span></div>
+  </div>
+  <p class="also-line">Period adverts, letters home and in-character border closures. Photo mode. Keyboard menus. Auto-Collect for tokens if you'd rather watch than chase.</p>
+</section>
+
+<!-- CONTROLS -->
+<section class="sect" id="controls">
+  <header class="sect-head"><span class="num">08</span><h2>Controls</h2></header>
+  <dl class="keys">
+    <div><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Open or close the Evolve screen</dd></div>
+    <div><dt><kbd>Tab</kbd></dt><dd>The World screen</dd></div>
+    <div><dt><kbd>G</kbd></dt><dd>Flat map or globe</dd></div>
+    <div><dt><kbd>Space</kbd></dt><dd>Pause or resume</dd></div>
+    <div><dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>Speed: 1×, 2.5×, 5× and 10×</dd></div>
+    <div><dt><kbd>Wheel</kbd></dt><dd>Zoom towards the pointer</dd></div>
+    <div><dt><kbd>Drag</kbd><kbd>WASD</kbd></dt><dd>Move around the map</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>Zoom back out to the whole world</dd></div>
+    <div><dt><kbd>N</kbd></dt><dd>Recent notices</dd></div>
+    <div><dt><kbd>H</kbd><kbd>F12</kbd></dt><dd>Photo mode, then save a picture</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Close what is open, or pause</dd></div>
+  </dl>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="sect get" id="download">
+  <div class="get-card">
+    <h2>Play it</h2>
+    <ol class="get-steps">
+      <li>Download <b>SlopInc.exe</b> from the latest release.</li>
+      <li>Run it. The game data is inside the exe: nothing to install.</li>
+      <li>Windows may warn about an unsigned app. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
+    </ol>
+    <a class="btn btn-hot btn-big" href="https://github.com/treymun/slop-inc/releases/latest/download/SlopInc.exe">Download SlopInc.exe</a>
+    <p class="meta"><span id="rel-line">Latest release</span> · <a href="https://github.com/treymun/slop-inc/releases">All releases and checksums</a></p>
+    <p class="req">Needs 64-bit Windows 10 or 11 and a graphics card that supports Vulkan or DirectX 12.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-row">
+    <span class="brand-word small" data-t="wordmark">SLOP <b>INC</b></span>
+    <span>Made with <a href="https://godotengine.org">Godot 4.7</a>. A homage to <i>Plague Inc.</i>, with its own world, writing and art; not affiliated with Ndemic Creations.</span>
+  </div>
+  <div class="foot-row muted">
+    <span>Map data: Natural Earth (public domain). Night lights and relief: NASA and NOAA. 1919 borders: historical-basemaps (GPL-3.0). The disease, its traits and the Cure are fictional.</span>
+    <a href="https://github.com/treymun/slop-inc/blob/master/docs/ASSET_CREDITS.md">Full credits</a>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Picture">
+  <img alt="">
+  <p></p>
+  <button class="lb-close" aria-label="Close">×</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

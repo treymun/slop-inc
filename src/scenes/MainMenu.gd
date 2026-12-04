@@ -400,7 +400,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.6.0" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.7.0" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -475,12 +475,7 @@ func _rotate_bulletin() -> void:
 
 
 func _process(delta: float) -> void:
-	if _globe_readout != null:
-		# short windows (a large Interface Size): the menu column needs the room
-		var roomy: bool = get_viewport_rect().size.y >= 780.0
-		if _globe_readout.visible != roomy:
-			_globe_readout.visible = roomy
-			(_globe_readout.get_meta("gap") as Control).visible = roomy
+	_fit_left_col()
 	_bulletin_t += delta
 	if _bulletin_t >= 6.0:
 		_bulletin_t = 0.0
@@ -491,6 +486,49 @@ func _process(delta: float) -> void:
 	# The background globe turns by itself (GlobeView.set_cinematic); here its tilt only breathes a little
 	if _bg_map.globe != null:
 		_bg_map.globe._t_pitch = 0.34 + sin(_drift_t * 0.05) * 0.04
+
+
+## Short windows (a large Interface Size): the extras give way so Quit to Desktop stays on screen. The globe
+## readout goes first, then the wire feed a line at a time. (At 1.3x on a 900p screen the feed pushed Quit and the
+## footer off the bottom.)
+func _fit_left_col() -> void:
+	if _left_col == null or _globe_readout == null or _bulletin == null:
+		return
+	var avail: float = get_viewport_rect().size.y - 84.0   # the rail's top and bottom margins
+	var sep: float = float(_left_col.get_theme_constant("separation"))
+	var gap: Control = _globe_readout.get_meta("gap") as Control
+	var base: float = 0.0
+	var n_vis: int = 0
+	for ch in _left_col.get_children():
+		if ch == _globe_readout or ch == gap or ch == _bulletin or not (ch is Control):
+			continue
+		base += (ch as Control).get_combined_minimum_size().y
+		n_vis += 1
+	base += sep * float(n_vis - 1)
+	var bsep: float = float(_bulletin.get_theme_constant("separation"))
+	var head: float = (_bulletin.get_child(0) as Control).get_combined_minimum_size().y
+	var lines: int = 0
+	var bh: float = 0.0
+	if not _bulletin_items.is_empty():
+		var acc: float = head
+		for k in range(_bulletin_lines.size()):
+			var lh: float = _bulletin_lines[k].get_combined_minimum_size().y + bsep
+			if base + acc + lh + sep > avail:
+				break
+			acc += lh
+			lines = k + 1
+		if lines > 0:
+			bh = acc + sep
+	var show_rd: bool = base + bh + _globe_readout.get_combined_minimum_size().y + gap.custom_minimum_size.y + sep * 2.0 <= avail
+	if _globe_readout.visible != show_rd:
+		_globe_readout.visible = show_rd
+		gap.visible = show_rd
+	if _bulletin.visible != (lines > 0):
+		_bulletin.visible = lines > 0
+	for k in range(_bulletin_lines.size()):
+		var on: bool = k < lines
+		if _bulletin_lines[k].visible != on:
+			_bulletin_lines[k].visible = on
 
 
 ## An unboxed column marked by a short stroke of its colour along the top.
@@ -506,6 +544,7 @@ func _stroke_style(col: Color) -> StyleBoxFlat:
 
 func _build_modal() -> void:
 	_modal_layer = Control.new()
+	_modal_layer.add_to_group("kb_nav_root")
 	_modal_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_layer.visible = false
 	add_child(_modal_layer)
@@ -1165,7 +1204,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.6.0  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.7.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()
