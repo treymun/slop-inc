@@ -74,10 +74,11 @@ const PALETTES := {
 	},
 }
 
-# Fonts per skin: [file, weight (variable fonts) or 0, glyph spacing, line trim px (tall faces)]
+# Fonts per skin: [file, weight (variable fonts) or 0, glyph spacing, line trim px (tall faces), optional extra
+# word space px (Barlow's bold caps sit so close that "PATIENT ZERO" read as one word)]
 const FONTS := {
 	"modern": {
-		"display": ["Barlow-SemiBold.ttf", 0, 0, 0], "display_bold": ["Barlow-Bold.ttf", 0, -1, 0],
+		"display": ["Barlow-SemiBold.ttf", 0, 0, 0, 2], "display_bold": ["Barlow-Bold.ttf", 0, 0, 0, 3],
 		"caps": ["Barlow-SemiBold.ttf", 0, 1, 0], "body": ["Barlow-Regular.ttf", 0, 0, 0],
 		"body_semi": ["Barlow-SemiBold.ttf", 0, 0, 0], "mono": ["IBMPlexMono-SemiBold.ttf", 0, 0, 0],
 	},
@@ -163,13 +164,16 @@ static func _font(role: String) -> Font:
 	var spec: Array = FONTS[skin][role]
 	var base: Font = _load_font("res://assets/fonts/" + str(spec[0]))
 	var f: Font = base
-	if DisplayServer.get_name() != "headless" and (int(spec[1]) > 0 or int(spec[2]) != 0 or int(spec[3]) != 0):
+	var word_gap: int = int(spec[4]) if spec.size() > 4 else 0
+	if DisplayServer.get_name() != "headless" and (int(spec[1]) > 0 or int(spec[2]) != 0 or int(spec[3]) != 0 or word_gap != 0):
 		var fv := FontVariation.new()
 		fv.base_font = base
 		if int(spec[1]) > 0:
 			fv.variation_opentype = {"wght": int(spec[1])}
 		if int(spec[2]) != 0:
 			fv.set_spacing(TextServer.SPACING_GLYPH, int(spec[2]))
+		if word_gap != 0:
+			fv.set_spacing(TextServer.SPACING_SPACE, word_gap)
 		if int(spec[3]) != 0:
 			# Tall faces (Oswald, Old Standard) would make every row taller than the layouts expect
 			fv.set_spacing(TextServer.SPACING_TOP, -int(spec[3]))
@@ -582,15 +586,17 @@ static func make_panel_style(bg: Color = COL_PANEL, border: Color = COL_BORDER, 
 	var neutral: bool = _neutral_line(border)
 	match _skin():
 		"modern":
+			# No outlined boxes: a sheet is a tone floating on its shadow with one lit top edge; a sheet inside a
+			# sheet is only a darker tone
 			if inner:
 				sb.bg_color = Color(0.032, 0.039, 0.050, 0.72)
 				if neutral:
-					sb.set_border_width_all(1)
-					sb.border_color = Color(0.76, 0.84, 0.94, 0.09)
+					sb.set_border_width_all(0)
 			else:
 				if neutral:
-					sb.set_border_width_all(1)
-					sb.border_color = Color(0.76, 0.84, 0.94, 0.15)
+					sb.set_border_width_all(0)
+					sb.border_width_top = 1
+					sb.border_color = Color(0.80, 0.88, 0.98, 0.17)
 				sb.shadow_color = Color(0.0, 0.0, 0.0, 0.50)
 				sb.shadow_size = 16
 				sb.shadow_offset = Vector2(0, 6)
@@ -667,10 +673,10 @@ static func make_well_style(pad_h: int = 12, pad_v: int = 10) -> StyleBoxFlat:
 	## A recessed patch for a figure or a field: a quiet instrument bay with crisp framing.
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.032, 0.039, 0.050, 0.72) if _skin() == "modern" else (Color(0, 0, 0, 0.22) if _skin() == "e2019" else Color(0, 0, 0, 0.14))
-	sb.border_color = Color(COL_BORDER_BRIGHT, 0.35) if _skin() == "e1919" else Color(0.76, 0.84, 0.94, 0.10)
-	sb.set_border_width_all(1 if _skin() == "modern" else 0)
-	if _skin() == "e1919":
-		sb.border_width_bottom = 1
+	sb.border_color = Color(COL_BORDER_BRIGHT, 0.35) if _skin() == "e1919" else Color(0.76, 0.84, 0.94, 0.16)
+	sb.set_border_width_all(0)
+	if _skin() != "e2019":
+		sb.border_width_bottom = 1   # a recessed bay with a floor line, not a framed box
 	sb.content_margin_left = pad_h
 	sb.content_margin_right = pad_h
 	sb.content_margin_top = pad_v
@@ -799,10 +805,13 @@ static func style_ghost_button(btn: Button, font_sz: int = 14) -> void:
 	# red. 1919: a ruled line under the words, like a form field, that warms to brass.
 	match _skin():
 		"modern":
-			var n := make_button_style(Color(0.76, 0.84, 0.94, 0.045), Color(0.76, 0.84, 0.94, 0.16), 0, 1)
-			var h := make_button_style(Color(0.76, 0.84, 0.94, 0.11), Color(0.84, 0.90, 0.98, 0.38), 0, 1)
-			var pr := make_button_style(Color(0.76, 0.84, 0.94, 0.18), COL_BONE, 0, 1)
-			var d := make_button_style(Color(0, 0, 0, 0), Color(0.76, 0.84, 0.94, 0.06), 0, 1)
+			# a soft filled chip, no outline; hover lifts the fill and lights its floor
+			var n := make_button_style(Color(0.76, 0.84, 0.94, 0.075), Color(0, 0, 0, 0), 0, 0)
+			var h := make_button_style(Color(0.76, 0.84, 0.94, 0.14), Color(0.88, 0.93, 0.99, 0.55), 0, 0)
+			h.border_width_bottom = 1
+			var pr := make_button_style(Color(0.76, 0.84, 0.94, 0.20), COL_BONE, 0, 0)
+			pr.border_width_bottom = 1
+			var d := make_button_style(Color(0.76, 0.84, 0.94, 0.025), Color(0, 0, 0, 0), 0, 0)
 			btn.add_theme_stylebox_override("normal", n)
 			btn.add_theme_stylebox_override("hover", h)
 			btn.add_theme_stylebox_override("pressed", pr)
@@ -900,19 +909,15 @@ static func style_choice(btn: Button, selected: bool, accent: Color = COL_CRIMSO
 				sb.corner_radius_top_right = r if last else 0
 				sb.corner_radius_bottom_right = r if last else 0
 				sb.corner_detail = 3
+				# One dark trough, no outlines: the options sit in it as words, the chosen one as a filled thumb
+				# with a lit top edge; a faint tick parts neighbours that are both unchosen
 				if on:
 					var top_c: Color = Color(0.92, 0.94, 0.98, 0.85) if (accent.is_equal_approx(COL_BONE) or accent.s < 0.15) else accent.lightened(0.28)
 					sb.border_color = top_c
 					sb.border_width_top = 2
-					sb.border_width_bottom = 1
-					sb.border_width_left = 1 if first else 0
-					sb.border_width_right = 1 if last else 0
 				else:
-					sb.border_color = Color(0.76, 0.84, 0.94, 0.16)
-					sb.border_width_top = 1
-					sb.border_width_bottom = 1
-					sb.border_width_left = 1 if first else 0
-					sb.border_width_right = 1
+					sb.border_color = Color(0.76, 0.84, 0.94, 0.07)
+					sb.border_width_right = 0 if last else 1
 			"e2019":
 				sb.bg_color = fill if on else (Color(1, 1, 1, 0.07) if hover else track)
 				sb.skew = Vector2(0.16, 0)
@@ -1164,21 +1169,24 @@ static func get_theme() -> Theme:
 	t.set_stylebox("panel", "PanelContainer", make_panel_style())
 	t.set_stylebox("panel", "Panel", make_panel_style())
 	var line: Color = COL_BORDER_BRIGHT
-	t.set_stylebox("normal", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.045) if sk == "modern" else Color(1, 1, 1, 0.025), Color(line, 0.5), 0, 1))
-	t.set_stylebox("hover", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.10) if sk == "modern" else Color(1, 1, 1, 0.08), line, 0, 1))
-	t.set_stylebox("pressed", "Button", make_button_style(Color(1, 1, 1, 0.14), COL_BONE, 0, 1))
-	t.set_stylebox("disabled", "Button", make_button_style(Color(0, 0, 0, 0), Color(line, 0.12), 0, 1))
-	t.set_stylebox("focus", "Button", make_button_style(Color(1, 1, 1, 0.08), line, 0, 1))
+	# Modern: a plain button is a filled chip with no outline (the other skins keep their ruled edges)
+	var bw: int = 0 if sk == "modern" else 1
+	t.set_stylebox("normal", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.075) if sk == "modern" else Color(1, 1, 1, 0.025), Color(line, 0.5), 0, bw))
+	t.set_stylebox("hover", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.14) if sk == "modern" else Color(1, 1, 1, 0.08), line, 0, bw))
+	t.set_stylebox("pressed", "Button", make_button_style(Color(1, 1, 1, 0.18) if sk == "modern" else Color(1, 1, 1, 0.14), COL_BONE, 0, bw))
+	t.set_stylebox("disabled", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.02) if sk == "modern" else Color(0, 0, 0, 0), Color(line, 0.12), 0, bw))
+	t.set_stylebox("focus", "Button", make_button_style(Color(1, 1, 1, 0.08), line, 0, bw))
 
 	# Inputs: underlined fields (1919, 2019) or recessed instrument fields (modern)
 	var le_n := StyleBoxFlat.new()
 	le_n.bg_color = Color(0.032, 0.039, 0.052, 0.92) if sk == "modern" else Color(1, 1, 1, 0.03)
 	le_n.border_color = Color(0.76, 0.84, 0.94, 0.22) if sk == "modern" else Color(COL_TEXT, 0.28)
+	# a recessed field with a floor line (modern) or an underline (the others), never a framed box
+	le_n.border_width_bottom = 1
 	if sk == "modern":
-		le_n.set_border_width_all(1)
 		le_n.set_corner_radius_all(2)
-	else:
-		le_n.border_width_bottom = 1
+		le_n.corner_radius_bottom_left = 0
+		le_n.corner_radius_bottom_right = 0
 	le_n.content_margin_left = 10
 	le_n.content_margin_right = 10
 	le_n.content_margin_top = 7

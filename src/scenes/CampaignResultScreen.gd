@@ -537,6 +537,17 @@ func _build_ui() -> void:
 			l.add_theme_font_size_override("font_size", 11)
 		l.add_theme_color_override("font_color", Color(0.86, 0.84, 0.80) if kind in ["collapse", "milestone", "outcome", "research"] else Color(0.70, 0.68, 0.64))
 		row.add_child(l)
+		# click a line to jump the replay to that day
+		var ev_day: int = int(ev["day"])
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		row.tooltip_text = "Show day %d in the replay" % ev_day
+		row.mouse_entered.connect(func(): dl.add_theme_color_override("font_color", ThemeFactory.COL_BONE))
+		row.mouse_exited.connect(func(): dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED))
+		row.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				_jump_to_day(ev_day)
+		)
 		list_v.add_child(row)
 	sc_ev.add_child(list_v)
 	evv.add_child(sc_ev)
@@ -623,6 +634,21 @@ func _add_epilogue(parent: Control) -> void:
 	qv.add_child(cite)
 	cite.visible = not _compact
 	parent.add_child(quote)
+
+
+## "How it happened": a clicked line pauses the replay on the first frame of its day.
+func _jump_to_day(day: int) -> void:
+	if sim_state.snapshots.is_empty():
+		return
+	var best: int = sim_state.snapshots.size() - 1
+	for i in range(sim_state.snapshots.size()):
+		if int(sim_state.snapshots[i].get("day", 0)) >= day:
+			best = i
+			break
+	_playing = false
+	_btn_play.text = "▶ PLAY"
+	AudioManager.play_sfx("ui_click")
+	_set_frame(best)
 
 
 func _set_frame(idx: int) -> void:
@@ -862,8 +888,13 @@ class _ReplayHudOverlay extends Control:
 				var otxt: String = "ORIGIN  ·  %s" % origin_name if origin_name != "" else "ORIGIN ZERO"
 				var otw: float = f_caps.get_string_size(otxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
 				var obox := Rect2(clampf(op.x - otw * 0.5, 8.0, size.x - otw - 8.0), maxf(8.0, op.y - 26.0), otw, 13.0)
+				# country names on the map step around the reticle and this tag (same coordinates: this layer covers the map)
+				var want: Array[Rect2] = [obox.grow(2.0), Rect2(op - Vector2(12, 12), Vector2(24, 24))]
+				if map_view.extra_marker_rects != want:
+					map_view.extra_marker_rects = want
+					map_view.queue_redraw()
 				draw_rect(obox, Color(0.04, 0.04, 0.05, 0.86), true)
-				draw_rect(obox, Color(cr.r, cr.g, cr.b, 0.65), false, 1.0)
+				draw_rect(Rect2(obox.position, Vector2(2.0, obox.size.y)), cr, true)
 				draw_string(f_caps, Vector2(obox.position.x + 5.0, obox.position.y + 9.5), otxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, cr.lightened(0.25))
 		# 2. Translucent documentary telemetry pill in the bottom-left corner of the replay map
 		var parts: Array = [

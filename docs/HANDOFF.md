@@ -243,7 +243,40 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.4.0 (this hand-off): visual, spectacle & anti-slop UI overhaul
+## 9. Version 6.5.0 (this hand-off): readability, fewer boxes, live specimen, Auto-Collect
+
+No gameplay or balance changes; the smoke tests pass unchanged.
+
+- **Fixes.** Closure tags at one spot group into one ("3 PORTS SHUT", `WorldMapView._draw_closure_flashes`); the
+  Modern display font keeps its word spaces (`ThemeFactory.FONTS` takes a 5th "extra word space" value); the globe's
+  cloud shell no longer tears (`GlobeView` shell hash); country names step off markers (`_marker_rects`,
+  `extra_marker_rects` for overlays such as the results origin tag).
+- **Map.** Calmer settled red, thinner zoomed-out traffic, border tape softer from far away; Spread, Reach and Cure
+  each show a colour key under the mode buttons (`GameSession._LensLegend`). A country's name flares red with a rule
+  under it for a few seconds at its first case (`WorldMapView._scan_first_cases`).
+- **Fewer outlined boxes (Modern).** Gene chips (padlock icon for locked ones), tabs, buttons, cards, panels, text
+  fields and picker chips lose their outlines; the ready pulse on HUD buttons is a soft glow fill with a lit left
+  edge instead of a breathing outline (`GameSession._PulseRim`).
+- **Filled space.** Setup shows the special ability and how the pathogen plays side by side, plus a STARTING
+  STRENGTHS strip (`CampaignSetup._StrengthStrip`); the menu shows the globe's own outbreak; the Disease page shows the
+  ability and whether it is ready.
+- **Live specimen.** The Disease page's well (`EvolutionScreen._OverviewAperture`) is a microscope field: cells of
+  the pathogen's own shape thicken as the world gets sicker, the stain follows infectivity/severity/lethality, the
+  specimen reddens with lethality, and a ring of ticks inside the rim records every trait (amber transmission, red
+  symptoms, blue abilities, violet for its own mutations).
+- **Charts** scale to their data (`TimelineChart._scale_top`, economy plotted as ECON. LOST); a very short chart keeps
+  just the floor and top labels.
+- **World screen** BORDERS column: air, sea and land gates as icons, struck through when shut (`_GateStrip`).
+- **End game.** Front pages print the campaign's own reports; when the event log (last 140 entries) no longer holds
+  an early edition's dates, its copy is written from the snapshots (`NewsBroadcast._paper_body_from_figures`).
+  The replay tint is a warm sepia. Clicking a "How it happened" line jumps the replay to that day.
+- **HUD news peek.** Resting the pointer on the headline drops the last six reports under the bar (`_NewsPeek`).
+- **Auto-Collect Tokens** (Options > Gameplay, `auto_collect`, off by default, with a warning that it can flatten a
+  game). Tokens are collected through `SimEngine.collect_bubble`, the same as a click, for the full amount and with no
+  score cost, a beat after they appear (`GameSession._auto_collect_tick`); GRAB ALL hides while it is on.
+- `CaptureScreenshots` adds `07l_news_peek.png` and prints an `AUTO-COLLECT:` line as a check.
+
+## 9a. Version 6.4.0: visual, spectacle & anti-slop UI overhaul
 
 Three consecutive high-craft visual and UI passes over the entire game while preserving simulation determinism, accessibility (`reduced_motion`, `high_contrast`), Photo Mode (`H`), and distinct era identities (`1919`, `2019`, `Modern`):
 

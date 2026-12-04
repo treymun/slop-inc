@@ -681,10 +681,12 @@ void fragment() {
 				vec3 blood_new = mix(vec3(0.420, 0.048, 0.034), vec3(0.620, 0.082, 0.045), dens) * mottle;
 				vec3 blood = mix(blood_old, blood_new, fresh);
 				blood = mix(blood, vec3(0.54, 0.13, 0.05), high_contrast * 0.6);
-				col = mix(col, blood * (0.60 + 0.72 * relief), clamp(wash * (1.0 + 0.24 * dayf), 0.0, 0.88));
+				// Ground taken weeks ago settles back a little, so the land's relief reads through it and the eye goes to
+				// the moving fronts (a half-infected world was one flat slab of red)
+				col = mix(col, blood * (0.60 + 0.72 * relief), clamp(wash * (1.0 + 0.24 * dayf), 0.0, mix(0.74, 0.88, fresh)));
 				// The fresh rim glows faintly by itself, strongest where people live
 				col += vec3(0.30, 0.045, 0.025) * fresh * covered * (0.10 + 0.35 * dens + 0.25 * lights) * (0.4 + 0.6 * share) * advancing;
-				col += vec3(0.55, 0.05, 0.06) * roads * covered * 0.30 * share;
+				col += vec3(0.55, 0.05, 0.06) * roads * covered * (0.17 + 0.13 * fresh) * share;
 				col += vec3(0.40, 0.05, 0.04) * ripple * (0.10 + 0.25 * dens) * share * (1.0 - reduced_motion);
 
 				// Quarantine line: a pale barrier just ahead of a stalled front, flickering where it's breached
@@ -745,7 +747,9 @@ void fragment() {
 					// A won game ends with nearly every country dead: in the end-of-game broadcast and the results
 					// replay the ash is lifted to a relief-lit rust, so the dead world stays readable (and reads as the
 					// plague's) instead of going black
-					ash = mix(ash, ash * 1.65 + vec3(0.132, 0.062, 0.052) * (0.50 + 1.05 * relief), replay_lift);
+					// (lifted from the ash's own grey, not its cool tint: tinting the bluish ash red made a pastel mauve)
+					float ash_l = dot(ash, vec3(0.30, 0.59, 0.11));
+					ash = mix(ash, vec3(ash_l) * 1.55 + vec3(0.122, 0.070, 0.044) * (0.50 + 1.05 * relief), replay_lift);
 					col = mix(col, ash, dcov * 0.92);
 				}
 
@@ -967,7 +971,7 @@ void fragment() {
 				// Pulses flowing along the road and rail network, like a bloodstream
 				float ph = gnoise(uv * vec2(420.0, 210.0)) * 18.0 + gnoise(uv * vec2(1300.0, 650.0)) * 4.0;
 				float pulse = smoothstep(0.78, 1.0, 0.5 + 0.5 * sin(ph - t * 2.2));
-				col += vec3(0.95, 0.14, 0.07) * roads * pulse * infl * 0.42 * emissive_gain;
+				col += vec3(0.95, 0.14, 0.07) * roads * pulse * infl * (0.24 + 0.18 * fresh) * emissive_gain;
 				// The whole country throbs very slightly, out of step with its neighbours
 				col *= 1.0 + 0.05 * sin(t * 1.9 + float(idx) * 1.7) * infl * settled;
 			}
@@ -1068,9 +1072,11 @@ void fragment() {
 			float closed_b = step(0.75, s7.r);
 			float snap_f = clamp((s7.r - closed_b) / 0.45, 0.0, 1.0);
 			float tape = max(closed_b, s7.g * 0.75);
+			// Zoomed out, every closed country in the world wore a glowing amber outline: quieter there, full up close
+			float tape_near = mix(0.55, 1.0, 1.0 - smoothstep(1.2, 2.4, px));
 			if (tape > 0.01) {
-				col = mix(col, vec3(0.95, 0.62, 0.12), bnd * stripe * tape * 0.34);
-				col += vec3(0.32, 0.18, 0.03) * bnd * tape * 0.08;
+				col = mix(col, vec3(0.95, 0.62, 0.12), bnd * stripe * tape * 0.34 * tape_near);
+				col += vec3(0.32, 0.18, 0.03) * bnd * tape * 0.08 * tape_near;
 			}
 			// Transient border-lockdown snap pulse when a country slams shut (visible at world zoom)
 			if (snap_f > 0.01) {
@@ -1081,7 +1087,7 @@ void fragment() {
 			}
 			// Strictest lockdown: the perimeter itself pulses red, slowly
 			if (s7.b > 0.5) {
-				col += vec3(0.85, 0.10, 0.07) * bnd * (0.5 + 0.5 * sin(t * 2.4 + float(idx))) * 0.48;
+				col += vec3(0.85, 0.10, 0.07) * bnd * (0.5 + 0.5 * sin(t * 2.4 + float(idx))) * 0.48 * tape_near;
 			}
 			// Anarchy: the edge burns and flickers while living; once dead, a charred dark-crimson rim remains
 			if (s4.r > 0.5) {

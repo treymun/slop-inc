@@ -182,9 +182,11 @@ varying vec3 v_loc;
 varying vec3 v_wnorm;
 varying vec3 v_wpos;
 
+// Hash of a whole-number lattice cell. (The first version scaled by 127.1 / 311.7 / 74.7, which on whole numbers
+// keeps only the tenths: values repeated every 10 cells and lined up, so the clouds tore along straight cell edges.)
 float h3(vec3 p) {
-	p = fract(p * vec3(127.1, 311.7, 74.7));
-	p += dot(p, p.yzx + 19.19);
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
 	return fract((p.x + p.y) * p.z);
 }
 float n3(vec3 p) {

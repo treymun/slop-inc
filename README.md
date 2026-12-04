@@ -77,7 +77,7 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
   </tr>
   <tr>
     <td><b>Pick the first country.</b> 156 countries on a live night-earth map. Drag to scroll right round the world.</td>
-    <td><b>Evolve.</b> Transmission, symptom and ability trees, symptom combos and genes.</td>
+    <td><b>Evolve.</b> Transmission, symptom and ability trees, symptom combos and genes. Your strain grows under the microscope as it spreads.</td>
   </tr>
   <tr>
     <td><img src="docs/media/spread_1919.jpg" alt="An outbreak spreading through Europe in 1919"></td>
@@ -119,7 +119,7 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 - Four difficulties, from Casual to Mega-Brutal.
 - Period adverts, letters home and in-character border closures.
 - Career titles, genes and photo mode.
-- Colourblind mode, Reduced Motion and an Interface Size slider.
+- Colourblind mode, Reduced Motion, an Interface Size slider and an optional Auto-Collect for tokens.
 
 ## Controls
 
@@ -134,7 +134,7 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 | Drag, `WASD` or arrow keys | Move around the map |
 | `R` | Zoom back out to the whole world |
 | `H` | Photo mode (then `F12` saves a picture) |
-| Point at a token | Collect DNA, or set the Cure back |
+| Point at a token | Collect DNA, or set the Cure back (Options can collect them for you) |
 | `Esc` | Close what is open, or pause |
 
 ## Building from source

@@ -111,6 +111,12 @@ var _border_snap_t: Dictionary = {}  # rid -> float 0..1 transient border-lockdo
 var _prev_hub_state: Dictionary = {} # rid -> [land_open, air_open, sea_open, govt_stage]
 var _closure_flashes: Array = []     # {rid, uv, kind, label, age, dur}
 var _lab_pulses: Array = []          # {rid, uv, kind, age, dur} ("disrupt" | "cure_launch")
+# Screen boxes of this frame's markers (Cure labs, Patient Zero, closure plates, tokens). Country names step
+# around them rather than sit underneath; rebuilt every _draw().
+var _marker_rects: Array[Rect2] = []
+## Markers drawn over the map by someone else (the results replay's origin tag), in this view's coordinates:
+## country names step around these too.
+var extra_marker_rects: Array[Rect2] = []
 var _ability_fx: Array = []          # {id, uv, targets, age, dur} archetype active-ability bursts
 var _shockwaves: Array = []
 var _border_sparks: Array = [] # {from_uv: Vector2, to_uv: Vector2, age: float, duration: float}
@@ -1252,8 +1258,41 @@ func spawn_float_text(uv: Vector2, text: String, color: Color, amount: int = 0, 
 				"age": 0.0, "dur": randf_range(0.55, 0.75), "delay": 0.10 + float(i) * 0.045, "is_cure": is_cure, "idx": i})
 
 
+## A country's name flares red for a few seconds when it reports its first case (seen by scanning the state a few
+## times a second; countries already sick when a game loads don't flash).
+var _first_case: Dictionary = {}   # rid -> seconds since its first case
+var _sick_seen: Dictionary = {}
+var _sick_scan_t: float = 0.0
+var _sick_state_ref: SimState = null
+const FIRST_CASE_SECS := 3.4
+
+func _scan_first_cases(delta: float) -> void:
+	for rid in _first_case.keys():
+		_first_case[rid] = float(_first_case[rid]) + delta
+		if float(_first_case[rid]) > FIRST_CASE_SECS:
+			_first_case.erase(rid)
+	_sick_scan_t -= delta
+	if _sick_scan_t > 0.0 or sim_state == null or not playback_snapshot.is_empty():
+		return
+	_sick_scan_t = 0.25
+	var fresh: bool = _sick_state_ref != sim_state
+	if fresh:
+		_sick_seen.clear()
+		_first_case.clear()
+		_sick_state_ref = sim_state
+	for rid in sim_state.regions:
+		if _sick_seen.has(rid):
+			continue
+		var rs: Dictionary = sim_state.regions[rid]
+		if float(rs.get("active", 0.0)) + float(rs.get("collapsed", 0.0)) >= 1.0:
+			_sick_seen[rid] = true
+			if not fresh:
+				_first_case[rid] = 0.0
+
+
 func _process(delta: float) -> void:
 	_time_sec += delta
+	_scan_first_cases(delta)
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var hc: bool = bool(GameState.settings.get("high_contrast", false))
 
@@ -1979,6 +2018,11 @@ func _draw() -> void:
 			shifts.append(r0.size.x)
 	var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else _time_sec
 	var label_placed: Array[Rect2] = []
+	_marker_rects.clear()
+	_marker_rects.append_array(extra_marker_rects)
+	if sim_state != null and playback_snapshot.is_empty():
+		for tp in _token_pos.values():
+			_marker_rects.append(Rect2(tp + Vector2(-17.0, -30.0), Vector2(34.0, 36.0)))   # tokens float just above their spot
 	_draw_rect_frozen = true
 	for sx in shifts:
 		_draw_rect_cache = Rect2(r0.position + Vector2(sx, 0.0), r0.size)
@@ -2458,6 +2502,12 @@ func _draw_ambient_traffic() -> void:
 		var dirs: Array = tr["dirs"]
 		var live: Array = tr["live"]
 		var n_show: int = 1 if far else maxi(1, int(ceil(float(ph.size()) * activity)))
+		# Below close zoom the minor lanes carry one quiet vehicle each, so the big routes and the plague's own
+		# traffic (orange: carriers turned back, cyan: the Cure) stand out instead of a sky full of white crosses
+		var minor_dim: float = 1.0
+		if not far and not bool(tr.get("major", false)) and zoom < 3.0:
+			n_show = 1
+			minor_dim = lerpf(0.55, 1.0, smoothstep(2.2, 3.0, zoom))
 		var blocked: bool = bool(tr["block_from"]) or bool(tr["block_to"])
 		var q_n: int = 0   # ships drawn waiting in this lane's queue (alternate sides)
 		if blocked and not is_air and bool(tr["block_to"]) and not far and not booms.has(tr["to_id"]) and not lane.is_empty():
@@ -2494,7 +2544,7 @@ func _draw_ambient_traffic() -> void:
 			var d: float = float(dirs[car_i])
 			# Ease in out of the port / airport so nothing pops into existence mid-air
 			var edge_fade: float = smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
-			var vis: float = lv * maxf(openness, 0.6 if blocked else openness) * edge_fade
+			var vis: float = lv * maxf(openness, 0.6 if blocked else openness) * edge_fade * minor_dim
 			var anchored: bool = blocked and not is_air and bool(tr["block_to"]) and d > 0.0 and u >= _queue_hold(tr, car_i) - 0.002
 			if anchored:
 				vis = lv * maxf(openness, 0.6)
@@ -2554,7 +2604,7 @@ func _draw_ambient_traffic() -> void:
 						_polyline_wrapped(cpts, ccols, 1.0)
 				# zoomed out a plane keeps a faint ground shadow too (without one the 3 px silhouettes read as
 				# scattered white crosses, unlike the rimmed ships next to them)
-				_draw_airplane_icon(hp, hd, Color(col.r, col.g, col.b, 0.95 * vis), (4.2 if far else 5.0) * sz * (0.86 + 0.18 * alt), true, 0.35 + 0.65 * alt)
+				_draw_airplane_icon(hp, hd, Color(col.r, col.g, col.b, (0.95 if turned else 0.80) * vis), (4.2 if far else 5.0) * sz * (0.86 + 0.18 * alt), true, 0.35 + 0.65 * alt)
 			else:
 				var scol: Color = Color(1.0, 0.80, 0.60) if (turned or anchored) else Color(0.86, 0.91, 0.95)
 				if anchored:
@@ -2564,7 +2614,7 @@ func _draw_ambient_traffic() -> void:
 					var swing: Vector2 = hd.rotated(sin(_veh_t * 0.35 + float(car_i) * 1.7) * 0.22)
 					_draw_ship_icon(hp + side + bob, swing, Color(scol.r, scol.g, scol.b, 0.9 * vis), 4.6 * sz, false)
 				else:
-					_draw_ship_icon(hp, hd, Color(scol.r, scol.g, scol.b, 0.95 * vis), (3.6 if far else 4.8) * sz, not far)
+					_draw_ship_icon(hp, hd, Color(scol.r, scol.g, scol.b, (0.95 if turned else 0.82) * vis), (3.6 if far else 4.8) * sz, not far)
 		# Holding pattern over a newly shut airport
 		if is_air and not far and bool(tr["block_to"]) and float(tr["closed_t"]) < 30.0 and zoom >= 2.0 and not holds.has(tr["to_id"]) and holds.size() < 4:
 			holds[tr["to_id"]] = true
@@ -2735,6 +2785,7 @@ func _draw_origin_zero_marker(t: float) -> void:
 	var cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
 	var r_ret: float = 15.0
 	var rot: float = 0.0 if reduced else (t * 0.45)
+	_marker_rects.append(Rect2(pos - Vector2(r_ret + 5.0, r_ret + 5.0), Vector2(r_ret + 5.0, r_ret + 5.0) * 2.0))
 	for seg in range(4):
 		var a0: float = rot + float(seg) * (TAU * 0.25) + 0.22
 		draw_arc(pos, r_ret, a0, a0 + (TAU * 0.25) - 0.44, 10, Color(cr.r, cr.g, cr.b, 0.68 * fade), 1.3, true)
@@ -2746,6 +2797,7 @@ func _draw_origin_zero_marker(t: float) -> void:
 		var lbl_s: String = "INDEX CASE" if EraStyle.is_1919() else "PATIENT ZERO"
 		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
 		var box := Rect2(pos.x - lw * 0.5, pos.y - r_ret - 20.0, lw, 13.0)
+		_marker_rects.append(box)
 		draw_rect(box, Color(0.04, 0.03, 0.035, 0.86 * fade), true)
 		draw_rect(box, Color(cr.r, cr.g, cr.b, 0.68 * fade), false, 1.0)
 		draw_string(f_caps, Vector2(box.position.x + 5.0, box.position.y + 9.5), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.88, 0.84, 0.96 * fade))
@@ -2890,6 +2942,7 @@ func _draw_cure_labs(t: float) -> void:
 		# Rotating segmented targeting arcs
 		var rot: float = 0.0 if reduced else t * (0.72 if rank == 0 else -0.58) + float(rank) * 1.2
 		var r_ring: float = r_core + 4.8 * sc
+		_marker_rects.append(Rect2(pos - Vector2(r_ring + 2.0, r_ring + 2.0), Vector2(r_ring + 2.0, r_ring + 2.0) * 2.0))
 		for seg in range(3):
 			var a0: float = rot + float(seg) * (TAU / 3.0) + 0.20
 			var a1: float = a0 + (TAU / 3.0) - 0.58
@@ -2912,6 +2965,7 @@ func _draw_cure_labs(t: float) -> void:
 			var tag_s: String = ("%s · %d%%" % ["SERUM LAB" if old else "LEAD LAB", int(round(share_v * 100.0))]) if share_v > 0.04 else ("SERUM LAB" if old else "LEAD LAB")
 			var tw: float = f_caps.get_string_size(tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 10.0
 			var pr := Rect2(pos.x - tw * 0.5, pos.y + r_ring + 3.0, tw, 14.0)
+			_marker_rects.append(pr)
 			draw_rect(pr, Color(0.025, 0.045, 0.065, 0.86), true)
 			draw_rect(pr, Color(base_col.r, base_col.g, base_col.b, 0.55), false, 1.0)
 			draw_string(f_caps, Vector2(pr.position.x + 5.0, pr.position.y + 10.5), tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, base_col.lightened(0.25))
@@ -2968,11 +3022,28 @@ func _draw_closure_flashes(t: float) -> void:
 		return
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var f_caps: Font = ThemeFactory.font_caps()
-	for cf in _closure_flashes:
-		var p: float = clampf(float(cf["age"]) / maxf(0.01, float(cf["dur"])), 0.0, 1.0)
-		var pos: Vector2 = uv_to_screen(cf["uv"])
-		if pos.x < -70.0 or pos.x > size.x + 70.0 or pos.y < 44.0 or pos.y > size.y - 104.0:
+	# Closures that land close together (a coast of ports shutting the same week) share one plate and one tag
+	# ("3 PORTS SHUT") instead of stacking their tags into an unreadable pile. The newest leads its group.
+	var groups: Array = []   # [lead flash, screen pos, [kinds]]
+	for i in range(_closure_flashes.size() - 1, -1, -1):
+		var gf: Dictionary = _closure_flashes[i]
+		var gp: Vector2 = uv_to_screen(gf["uv"])
+		if gp.x < -70.0 or gp.x > size.x + 70.0 or gp.y < 44.0 or gp.y > size.y - 104.0:
 			continue
+		var joined: bool = false
+		for og in groups:
+			if (og[1] as Vector2).distance_to(gp) < 58.0:
+				(og[2] as Array).append(str(gf["kind"]))
+				joined = true
+				break
+		if not joined:
+			groups.append([gf, gp, [str(gf["kind"])]])
+	var tags_placed: Array[Rect2] = []
+	for grp in groups:
+		var cf: Dictionary = grp[0]
+		var p: float = clampf(float(cf["age"]) / maxf(0.01, float(cf["dur"])), 0.0, 1.0)
+		var pos: Vector2 = grp[1]
+		var kinds: Array = grp[2]
 		var kind_s: String = str(cf["kind"])
 		var col: Color = Color(1.0, 0.28, 0.20) if kind_s in ["air", "anarchy"] else Color(1.0, 0.58, 0.16)
 		var a_in: float = smoothstep(0.0, 0.07, p)
@@ -3021,13 +3092,37 @@ func _draw_closure_flashes(t: float) -> void:
 			draw_line(pos + Vector2(g * 0.35, -g * 0.65), pos + Vector2(g * 0.35, g * 0.65), gc, 1.3, true)
 		if kind_s != "anarchy":
 			draw_line(pos + Vector2(-r_h * 0.62, r_h * 0.62), pos + Vector2(r_h * 0.62, -r_h * 0.62), Color(1.0, 0.25, 0.18, alpha), 1.8, true)
-		# Crisp micro-tag pill above shutter
-		var lbl_s: String = str(cf["label"])
+		# Crisp micro-tag pill above shutter (below it, or left out, if another group's tag is already there)
+		var lbl_s: String = str(cf["label"]) if kinds.size() == 1 else _closure_group_label(kinds)
 		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 10.0
+		_marker_rects.append(Rect2(pos - Vector2(br + 2.0, br + 2.0), Vector2(br + 2.0, br + 2.0) * 2.0))
 		var box := Rect2(pos.x - lw * 0.5, pos.y - r_h - 19.0, lw, 14.0)
+		if _rect_hits(box, tags_placed):
+			box.position.y = pos.y + r_h + 5.0
+			if _rect_hits(box, tags_placed):
+				continue
+		tags_placed.append(box)
+		_marker_rects.append(box)
 		draw_rect(box, Color(0.05, 0.03, 0.03, alpha * 0.88), true)
 		draw_rect(box, Color(col.r, col.g, col.b, alpha * 0.78), false, 1.0)
 		draw_string(f_caps, Vector2(box.position.x + 5.0, box.position.y + 10.5), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, col.lightened(0.25))
+
+
+## The tag for several closures shown as one: "3 PORTS SHUT" when they are all one kind, else "3 CLOSURES".
+func _closure_group_label(kinds: Array) -> String:
+	var n: int = kinds.size()
+	var k0: String = str(kinds[0])
+	for k in kinds:
+		if str(k) != k0:
+			return "%d CLOSURES" % n
+	match k0:
+		"air":
+			return "%d AIRPORTS SHUT" % n
+		"sea":
+			return "%d PORTS SHUT" % n
+		"anarchy":
+			return "%d IN ANARCHY" % n
+	return ("%d QUARANTINES" % n) if EraStyle.is_1919() else ("%d BORDERS SHUT" % n)
 
 
 func _top_infected_uvs(max_n: int = 6) -> Array:
@@ -3710,14 +3805,24 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 			if bbox.position.x < label_clip_left or bbox.end.x > size.x - label_clip_right:
 				continue   # under an overlay (menu column, side panel): a half-hidden name looks broken
 
-			if not is_sel:
-				var collides: bool = false
-				for pr in placed:
-					if pr.intersects(bbox):
-						collides = true
-						break
-				if collides:
+			# A marker (lab, token, Patient Zero, closure plate) on the name: step the name just below it, or above
+			var mk: Rect2 = _marker_hit(bbox)
+			if mk.has_area():
+				var moved: bool = false
+				for cand_y in [mk.end.y + 2.0, mk.position.y - bbox.size.y - 2.0]:
+					var cb := Rect2(Vector2(bbox.position.x, cand_y), bbox.size)
+					if _marker_hit(cb).has_area() or (not is_sel and _rect_hits(cb, placed)):
+						continue
+					draw_pos.y += cand_y - bbox.position.y
+					bbox = cb
+					moved = true
+					break
+				if not moved and not is_sel:
 					continue
+			elif not is_sel and _rect_hits(bbox, placed):
+				continue
+			if bbox.position.y < 50.0 or bbox.end.y > size.y - 108.0:
+				continue
 			placed.append(bbox)
 
 			if is_sel:
@@ -3735,8 +3840,31 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 					var dead_s: float = clampf(float(lrs["collapsed"]) / lpop, 0.0, 1.0)
 					lcol = lcol.lerp(Color(1.0, 0.70, 0.62, a_lbl), inf_s * 0.55)
 					lcol.a = a_lbl * lerpf(1.0, 0.55, smoothstep(0.6, 0.98, dead_s))
+				var fc: float = 0.0
+				if _first_case.has(rid) and playback_snapshot.is_empty():
+					var ft: float = float(_first_case[rid]) / FIRST_CASE_SECS
+					fc = (1.0 - ft) * (1.0 - ft) * (0.75 + 0.25 * sin(float(_first_case[rid]) * 9.0))
+					lcol = lcol.lerp(Color(1.0, 0.36, 0.28, 1.0), clampf(fc * 1.2, 0.0, 1.0))
 				draw_string_outline(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 4, Color(0.03, 0.03, 0.035, 0.70 * lcol.a / a_lbl))
 				draw_string(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, lcol)
+				if fc > 0.02:
+					# a red rule draws out under the name, then fades
+					var grow: float = clampf(float(_first_case[rid]) / 0.5, 0.0, 1.0)
+					draw_rect(Rect2(draw_pos + Vector2(0.0, 3.0), Vector2(tsize.x * grow, 2.0)), Color(ThemeFactory.COL_CRIMSON_HOT, clampf(fc * 1.3, 0.0, 1.0)), true)
+
+
+func _marker_hit(r: Rect2) -> Rect2:
+	for m in _marker_rects:
+		if m.intersects(r):
+			return m
+	return Rect2()
+
+
+func _rect_hits(r: Rect2, rects: Array[Rect2]) -> bool:
+	for q in rects:
+		if q.intersects(r):
+			return true
+	return false
 
 
 ## The hover card's numbers tick once per game day with the HUD (GameSession calls this at day change).

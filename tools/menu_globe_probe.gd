@@ -2,7 +2,7 @@ extends Node
 
 ## Manual check: the main menu's background globe in an era. Saves two frames 6 s apart (the turn) and
 ## prints the average frame time (vsync off).
-## Run: godot --path . tools/menu_globe_probe.tscn -- <out_dir> <e1919|e2019|modern> [reduced]
+## Run: godot --path . tools/menu_globe_probe.tscn -- <out_dir> <e1919|e2019|modern> [reduced] [tex]
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -25,8 +25,17 @@ func _ready() -> void:
 		mv.sun_lon_override = NAN
 		tag += "_flat"
 		await get_tree().create_timer(1.0).timeout
+	if args.has("noshell"):   # hide the 3D cloud shell, to tell its clouds from the map's own
+		mv.globe._clouds.layers = 0   # (visible is reset every frame from the weather setting)
+		tag += "_noshell"
+		await get_tree().create_timer(0.3).timeout
 	print("sun_lon %.3f override %.3f yaw %.3f daynight %s" % [mv._sun_lon, mv.sun_lon_override, mv.globe._yaw, str(GameState.settings.get("daynight"))])
 	await _snap(out_dir.path_join("menu_%s_a.png" % tag))
+	if args.has("tex"):   # the flat map the globe wraps, as it was drawn this frame
+		var ti: Image = mv.globe._map_vp.get_texture().get_image()
+		ti.convert(Image.FORMAT_RGBA8)
+		ti.linear_to_srgb()
+		ti.save_png(out_dir.path_join("menu_%s_tex.png" % tag))
 	var t0: int = Time.get_ticks_usec()
 	var n: int = 0
 	var end: int = t0 + 6000000

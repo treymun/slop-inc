@@ -16,6 +16,7 @@ var _btn_continue: Button
 var _continue_card: PanelContainer
 var _continue_info: Label
 var _bulletin: VBoxContainer
+var _globe_readout: Control = null
 var _bulletin_lines: Array[Label] = []
 var _bulletin_items: Array[String] = []
 var _bulletin_pos: int = 0
@@ -309,6 +310,15 @@ func _build_ui() -> void:
 	sp_bot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_v.add_child(sp_bot)
 
+	# What the globe is showing: the demo outbreak's own numbers, set as three figures (the gap between the menu
+	# and the wire feed was empty)
+	_globe_readout = _build_globe_readout()
+	left_v.add_child(_globe_readout)
+	var sp_mid := Control.new()
+	sp_mid.custom_minimum_size = Vector2(0, 18)
+	left_v.add_child(sp_mid)
+	_globe_readout.set_meta("gap", sp_mid)
+
 	# A quiet wire feed from the outbreak running behind the menu (the SNN bulletin)
 	_bulletin = VBoxContainer.new()
 	_bulletin.custom_minimum_size = Vector2(300, 0)
@@ -390,7 +400,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.4.0" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.5.0" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -406,6 +416,45 @@ func _build_ui() -> void:
 	_build_modal()
 	_options_modal = OptionsModal.new()
 	add_child(_options_modal)
+
+
+func _build_globe_readout() -> Control:
+	var st: SimState = _demo_engine.state
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var hd := Label.new()
+	var era_word: String = "ON THE GLOBE" if not EraStyle.is_1919() else "ON THE GLOBE, BY WIRE"
+	hd.text = "%s  ·  %s" % [st.strain_name.to_upper(), era_word]
+	hd.add_theme_font_override("font", ThemeFactory.font_caps())
+	hd.add_theme_font_size_override("font_size", 11)
+	hd.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	v.add_child(hd)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	var dead_share: float = st.global_collapsed / maxf(1.0, st.total_pop)
+	for fig in [
+		["DAY", str(st.get_day()), ThemeFactory.COL_TEXT],
+		["COUNTRIES", str(st.regions_reached), ThemeFactory.COL_AMBER],
+		["INFECTED", FormatUtil.format_pop(st.global_active), ThemeFactory.COL_CRIMSON_HOT],
+		["DEAD", FormatUtil.format_pct(dead_share), Color(ThemeFactory.COL_TEXT, 0.75)],
+	]:
+		var fv := VBoxContainer.new()
+		fv.add_theme_constant_override("separation", 0)
+		var n := Label.new()
+		n.text = str(fig[1])
+		n.add_theme_font_override("font", ThemeFactory.font_display_bold())
+		n.add_theme_font_size_override("font_size", 22)
+		n.add_theme_color_override("font_color", fig[2])
+		fv.add_child(n)
+		var k := Label.new()
+		k.text = str(fig[0])
+		k.add_theme_font_override("font", ThemeFactory.font_caps())
+		k.add_theme_font_size_override("font_size", 9)
+		k.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		fv.add_child(k)
+		row.add_child(fv)
+	v.add_child(row)
+	return v
 
 
 func _rotate_bulletin() -> void:
@@ -426,6 +475,12 @@ func _rotate_bulletin() -> void:
 
 
 func _process(delta: float) -> void:
+	if _globe_readout != null:
+		# short windows (a large Interface Size): the menu column needs the room
+		var roomy: bool = get_viewport_rect().size.y >= 780.0
+		if _globe_readout.visible != roomy:
+			_globe_readout.visible = roomy
+			(_globe_readout.get_meta("gap") as Control).visible = roomy
 	_bulletin_t += delta
 	if _bulletin_t >= 6.0:
 		_bulletin_t = 0.0
@@ -1110,7 +1165,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.4.0  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.5.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()

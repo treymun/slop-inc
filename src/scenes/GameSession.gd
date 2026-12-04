@@ -42,6 +42,7 @@ var _evolve_rim: Control = null
 var _ability_rim: Control = null
 var _ability_timer_bar: _AbilityTimerBar = null
 var _breaking_fx: _BreakingBarFx = null
+var _lens_legend: _LensLegend = null
 var _tension_vignette: _TensionVignette = null
 var _pause_sub: Label
 var _pause_figs: Dictionary = {}
@@ -81,6 +82,7 @@ var _origin_portrait: TextureRect
 var _origin_portrait_ok: bool = false
 var _tutorial_pips: Array[ColorRect] = []
 var _news_btn: Button
+var _news_peek: _NewsPeek
 var _date_month: String = ""
 var _photo_mode: bool = false
 var _event_tapes: EventTapeFeed   # found tapes of the campaign's big moments, under the news ticker
@@ -353,6 +355,17 @@ func _build_top_bar() -> void:
 	_btn_globe.pressed.connect(_toggle_globe)
 	h.add_child(mode_h)
 	h.add_child(_btn_globe)
+	# The data lenses get a key, hung just under their buttons (Infection reads by itself)
+	_lens_legend = _LensLegend.new()
+	_lens_legend.follow = mode_h
+	_lens_legend.visible = false
+	_hud_layer.add_child(_lens_legend)
+	_news_peek = _NewsPeek.new()
+	_news_peek.anchor_btn = _news_btn
+	_hud_layer.add_child(_news_peek)
+	_news_btn.mouse_entered.connect(func(): _news_peek.hovering = true)
+	_news_btn.mouse_exited.connect(func(): _news_peek.hovering = false)
+	_news_btn.pressed.connect(func(): _news_peek.hovering = false)
 	_hud_idle_nodes.append(mode_h)
 	_hud_idle_nodes.append(_btn_globe)
 	h.add_child(ThemeFactory.make_divider(true))
@@ -1331,6 +1344,8 @@ func _enter_live_campaign() -> void:
 
 
 func _process(delta: float) -> void:
+	if _news_peek != null and engine != null:
+		_news_peek.tick(delta, engine.state, _in_origin_pick or _photo_mode or (evolution_screen != null and evolution_screen.visible) or (stats_overlay != null and stats_overlay.visible))
 	_tick_hud_numbers(delta)
 	_update_hud_idle(delta)
 	if map_view != null and country_inspector != null:
@@ -1376,6 +1391,7 @@ func _process(delta: float) -> void:
 	if halted:
 		return
 	if spd <= 0.0: return
+	_auto_collect_tick(delta, spd)
 
 	var tps: float = float(sim_data.balance.get("base_ticks_per_second", 4.2)) * spd
 	_tick_accum += delta * tps
@@ -1692,6 +1708,42 @@ func _on_map_collectible_clicked(cid: int, _screen_pos: Vector2) -> void:
 	_advance_tutorial_check()
 
 
+## Options > Auto-Collect Tokens: each token is picked up for the full amount a beat after it shows up (it never
+## vanishes the instant it spawns, so the player still sees where it was). No score cost.
+var _auto_seen: Dictionary = {}   # collectible id -> seconds on screen
+
+func _auto_collect_tick(delta: float, spd: float) -> void:
+	if not bool(GameState.settings.get("auto_collect", false)) or _in_origin_pick:
+		if not _auto_seen.is_empty():
+			_auto_seen.clear()
+		return
+	var st: SimState = engine.state
+	if st.collectibles.is_empty():
+		_auto_seen.clear()
+		return
+	var wait: float = 0.7 / maxf(1.0, spd * 0.5)
+	var live: Dictionary = {}
+	var ready: Array[int] = []
+	for c in st.collectibles:
+		var cid: int = int(c["id"])
+		var t: float = float(_auto_seen.get(cid, 0.0)) + delta
+		live[cid] = t
+		if t >= wait:
+			ready.append(cid)
+	_auto_seen = live
+	if ready.is_empty():
+		return
+	var fx: Array = []
+	for cid in ready:
+		if not engine.collect_bubble(cid).is_empty():
+			fx.append_array(engine.last_events)
+		_auto_seen.erase(cid)
+	if not fx.is_empty():
+		_spawn_collect_fx(fx)
+		_refresh_hud()
+		_advance_tutorial_check()
+
+
 func _on_collect_all_pressed() -> void:
 	var res: Dictionary = engine.collect_all_bubbles()
 	if int(res.get("count", 0)) > 0:
@@ -1788,6 +1840,8 @@ func _toggle_globe() -> void:
 
 func _set_map_mode(midx: int) -> void:
 	map_view.set_map_mode(midx)
+	if _lens_legend != null:
+		_lens_legend.set_mode(midx)
 	var order: Array[int] = [0, 3, 1, 2] # button position -> map mode
 	for i in range(_mode_btns.size()):
 		var m: int = order[i] if i < order.size() else i
@@ -2051,7 +2105,7 @@ func _refresh_hud() -> void:
 		_ability_timer_bar.set_buff(buff_frac, buff_col)
 
 	var c_cnt: int = st.collectibles.size()
-	_btn_collect_all.visible = (c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)
+	_btn_collect_all.visible = ((c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)) and not bool(GameState.settings.get("auto_collect", false))
 	if _btn_collect_all.visible:
 		_btn_collect_all.text = ("GRAB ALL %d" if _console_w > 0.0 and _console_w < 1440.0 else "GRAB ALL %d  ·  HALF DNA") % c_cnt
 		_btn_collect_all.tooltip_text = "Collect every token at once for half the DNA. Sweep the pointer over them one by one for the full amount."
@@ -2771,7 +2825,21 @@ class _PulseRim extends Control:
 		# Trace the button's own shape (rounded in modern, slanted in 2019, square in 1919), not a plain box
 		var btn := get_parent() as Control
 		var base: StyleBoxFlat = btn.get_theme_stylebox("normal") as StyleBoxFlat if btn != null else null
-		if base == null:
+		if ThemeFactory.skin == "modern":
+			# Modern draws no outlines: the ready button breathes as a soft glow in its own shape, with a lit left edge
+			if base != null:
+				if _outer == null or _base_ref != base:
+					_base_ref = base
+					_outer = base.duplicate() as StyleBoxFlat
+					_outer.shadow_size = 0
+					_outer.set_border_width_all(0)
+				_outer.draw_center = true
+				_outer.bg_color = Color(tint.r, tint.g, tint.b, 0.05 + 0.09 * ph)
+				_outer.shadow_color = Color(tint.r, tint.g, tint.b, 0.10 + 0.14 * ph)
+				_outer.shadow_size = int(4.0 + 6.0 * ph)
+				draw_style_box(_outer, Rect2(Vector2.ZERO, size))
+			draw_rect(Rect2(0.0, 3.0, 3.0, size.y - 6.0), Color(tl.r, tl.g, tl.b, 0.55 + 0.40 * ph))
+		elif base == null:
 			draw_rect(Rect2(Vector2(-g, -g), size + Vector2(g, g) * 2.0), c, false, 1.5)
 			draw_rect(Rect2(Vector2(-g * 0.4, -g * 0.4), size + Vector2(g, g) * 0.8), c2, false, 1.0)
 		else:
@@ -3031,3 +3099,180 @@ class _EasePips extends Control:
 			var on: bool = i < level
 			var c: Color = Color(0.47, 0.76, 0.54, 0.9) if level == 3 else (Color(0.90, 0.64, 0.25, 0.9) if level == 2 else Color(1.0, 0.34, 0.26, 0.9))
 			draw_rect(Rect2(4.0 + float(i) * 7.0, cy - 4.0, 4.0, 8.0), c if on else Color(0.925, 0.900, 0.855, 0.12), true)
+
+
+## A small key under the map-lens buttons: what the Spread, Reach and Cure colours mean. No box: a soft dark
+## plate, the lens's own colour ramp as a row of ticks, and the two ends named.
+class _LensLegend extends Control:
+	var follow: Control = null
+	var mode: int = 0
+	const KEYS := {
+		3: ["SPREAD", "HOW FAST EACH FRONT MOVES", "HOLDING", "RACING",
+			[Color(0.43, 0.25, 0.35), Color(0.95, 0.62, 0.20), Color(1.0, 0.36, 0.12)]],
+		1: ["REACH", "SHARE OF EACH COUNTRY EVER INFECTED", "TOUCHED", "SWEPT",
+			[Color(0.55, 0.40, 0.19), Color(0.90, 0.52, 0.17), Color(0.72, 0.13, 0.15)]],
+		2: ["CURE", "HOW HARD EACH GOVERNMENT FIGHTS BACK", "NOTHING YET", "ALL-OUT",
+			[Color(0.20, 0.30, 0.37), Color(0.13, 0.49, 0.60), Color(0.24, 0.70, 0.80)]],
+	}
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = Vector2(250, 46)
+
+	func set_mode(m: int) -> void:
+		mode = m
+		visible = KEYS.has(m)
+		queue_redraw()
+
+	func _process(_dt: float) -> void:
+		if not visible or follow == null or not is_instance_valid(follow):
+			return
+		var want: Vector2 = Vector2(follow.global_position.x, follow.global_position.y + follow.size.y + 16.0)
+		if not want.is_equal_approx(global_position):
+			global_position = want
+		modulate.a = follow.modulate.a   # idles away with the buttons it explains
+
+	func _draw() -> void:
+		if not KEYS.has(mode):
+			return
+		var k: Array = KEYS[mode]
+		var f_caps: Font = ThemeFactory.font_caps()
+		var f_mono: Font = ThemeFactory.font_mono()
+		var w: float = maxf(follow.size.x if follow != null and is_instance_valid(follow) else 250.0, 230.0)
+		var tw: float = f_caps.get_string_size(str(k[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var sub_w: float = f_caps.get_string_size(str(k[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		w = maxf(w, tw + sub_w + 8.0)
+		size = Vector2(w, 46.0)
+		# a soft dark plate, no outline
+		draw_rect(Rect2(Vector2(-8, -6), Vector2(w + 16, 56)), Color(ThemeFactory.COL_BG_DEEP, 0.74), true)
+		var ramp: Array = k[4]
+		var acc: Color = ramp[2]
+		draw_string(f_caps, Vector2(0, 9), str(k[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, acc.lightened(0.25))
+		draw_string(f_caps, Vector2(tw + 8.0, 9), str(k[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.95))
+		var n: int = 18
+		var gap: float = 2.0
+		var seg: float = (w - gap * float(n - 1)) / float(n)
+		for i in range(n):
+			var f: float = float(i) / float(n - 1)
+			var c: Color = (ramp[0] as Color).lerp(ramp[1], clampf(f * 2.0, 0.0, 1.0)) if f < 0.5 else (ramp[1] as Color).lerp(ramp[2], (f - 0.5) * 2.0)
+			draw_rect(Rect2(Vector2(float(i) * (seg + gap), 17.0), Vector2(seg, 6.0)), c, true)
+		draw_string(f_mono, Vector2(0, 38), str(k[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.9))
+		var ew: float = f_mono.get_string_size(str(k[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+		draw_string(f_mono, Vector2(w - ew, 38), str(k[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(ThemeFactory.COL_TEXT, 0.9))
+
+
+class _NewsPeek extends PanelContainer:
+	## Rest the pointer on the headline and the last few reports drop down under the bar (click still opens the
+	## World screen with the full feed). Read-only: it never takes the mouse.
+	var anchor_btn: Control = null
+	var hovering: bool = false
+	var _held: float = 0.0
+	var _list: VBoxContainer
+	var _shown_n: int = -1
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.035, 0.040, 0.050, 0.94) if ThemeFactory.skin != "e1919" else Color(0.07, 0.055, 0.04, 0.95)
+		sb.set_corner_radius_all(4 if ThemeFactory.skin == "modern" else 0)
+		sb.shadow_color = Color(0, 0, 0, 0.45)
+		sb.shadow_size = 14
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		sb.content_margin_top = 10
+		sb.content_margin_bottom = 12
+		if ThemeFactory.skin != "modern":
+			sb.border_width_top = 2
+			sb.border_color = Color(ThemeFactory.COL_CRIMSON, 0.8)
+		add_theme_stylebox_override("panel", sb)
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 6)
+		var hd := Label.new()
+		hd.text = "LATEST  ·  CLICK FOR THE WORLD SCREEN"
+		hd.add_theme_font_override("font", ThemeFactory.font_caps())
+		hd.add_theme_font_size_override("font_size", 10)
+		hd.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		v.add_child(hd)
+		_list = VBoxContainer.new()
+		_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_list.add_theme_constant_override("separation", 5)
+		v.add_child(_list)
+		add_child(v)
+
+	func tick(delta: float, st: SimState, blocked: bool) -> void:
+		if blocked or not hovering or st == null:
+			_held = 0.0
+			if visible:
+				visible = false
+			return
+		_held += delta
+		if _held < 0.35:
+			return
+		if not visible or _shown_n != st.event_log.size():
+			_fill(st)
+		if anchor_btn != null:
+			var r: Rect2 = anchor_btn.get_global_rect()
+			var w: float = clampf(r.size.x, 380.0, 560.0)
+			custom_minimum_size.x = w
+			size = Vector2(w, 0)
+			global_position = Vector2(r.position.x, r.end.y + 6.0)
+		visible = true
+
+	func _fill(st: SimState) -> void:
+		_shown_n = st.event_log.size()
+		for c in _list.get_children():
+			c.queue_free()
+		var picked: Array = []
+		for i in range(st.event_log.size() - 1, -1, -1):
+			var ev: Dictionary = st.event_log[i]
+			var kind: String = str(ev.get("kind", ""))
+			if kind == "ambient" and not (str(ev.get("tag", "")) in ["official", "joke"]):
+				continue
+			picked.append(ev)
+			if picked.size() >= 6:
+				break
+		if picked.is_empty():
+			var none := Label.new()
+			none.text = "No news yet."
+			none.add_theme_font_size_override("font_size", 12)
+			none.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+			_list.add_child(none)
+			return
+		for k in range(picked.size()):
+			var ev2: Dictionary = picked[k]
+			var kind2: String = str(ev2.get("kind", ""))
+			var kc: Color = Color(0.60, 0.58, 0.54)
+			if kind2 in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
+			elif kind2 in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
+			elif kind2 in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
+			elif kind2 in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
+			var row := HBoxContainer.new()
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_theme_constant_override("separation", 8)
+			var tk := ColorRect.new()
+			tk.color = kc
+			tk.custom_minimum_size = Vector2(3, 12)
+			tk.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			tk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(tk)
+			var dl := Label.new()
+			dl.text = "D%d" % int(ev2.get("day", 0))
+			dl.custom_minimum_size = Vector2(38, 0)
+			dl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			dl.add_theme_font_override("font", ThemeFactory.font_mono())
+			dl.add_theme_font_size_override("font_size", 11)
+			dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+			row.add_child(dl)
+			var l := Label.new()
+			l.text = EraStyle.voice(str(ev2.get("text", "")))
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.add_theme_font_size_override("font_size", 12)
+			if EraStyle.get_b("telegram"):
+				l.add_theme_font_override("font", ThemeFactory.font_mono())
+				l.add_theme_font_size_override("font_size", 11)
+			l.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 1.0 - 0.09 * float(k)))
+			row.add_child(l)
+			_list.add_child(row)

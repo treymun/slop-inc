@@ -235,7 +235,7 @@ func _build_ui() -> void:
 	var th_m := MarginContainer.new()
 	th_m.add_theme_constant_override("margin_left", 10)
 	th_m.add_theme_constant_override("margin_right", 14)
-	for col_hdr in [["COUNTRY", 136, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 62, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 72, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 54, HORIZONTAL_ALIGNMENT_RIGHT], ["GOV'T", 68, HORIZONTAL_ALIGNMENT_RIGHT]]:
+	for col_hdr in [["COUNTRY", 136, HORIZONTAL_ALIGNMENT_LEFT], ["STATUS", 62, HORIZONTAL_ALIGNMENT_LEFT], ["INFECTED", 72, HORIZONTAL_ALIGNMENT_RIGHT], ["DEAD", 54, HORIZONTAL_ALIGNMENT_RIGHT], ["BORDERS", 68, HORIZONTAL_ALIGNMENT_RIGHT]]:
 		var l := Label.new()
 		l.text = str(col_hdr[0])
 		l.custom_minimum_size = Vector2(int(col_hdr[1]), 0)
@@ -511,6 +511,11 @@ func _rebuild_region_rows() -> void:
 			"rec_r": float(rs["recovered"]) / pop,
 			"resp": float(rs["response_level"]),
 			"stage": int(rs.get("govt_stage", 0)),
+			"gates": [
+				0 if not bool(r_def["has_air_hub"]) else (1 if bool(rs["air_open"]) else 2),
+				0 if not bool(r_def["has_sea_hub"]) else (1 if bool(rs["sea_open"]) else 2),
+				0 if (r_def["land_links"] as Array).is_empty() else (1 if bool(rs.get("land_open", true)) else 2),
+			],
 		})
 
 	rows.sort_custom(func(a, b):
@@ -557,8 +562,6 @@ func _rebuild_region_rows() -> void:
 			l_lab.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
 			var lsb := StyleBoxFlat.new()
 			lsb.bg_color = Color(0.08, 0.30, 0.40, 0.45)
-			lsb.border_color = Color(ThemeFactory.COL_CYAN, 0.60)
-			lsb.set_border_width_all(1)
 			lsb.content_margin_left = 4
 			lsb.content_margin_right = 4
 			lsb.content_margin_top = 1
@@ -595,22 +598,21 @@ func _rebuild_region_rows() -> void:
 		l_dead.add_theme_color_override("font_color", Color(0.75, 0.78, 0.82) if float(r["col_r"]) > 0.001 else ThemeFactory.COL_TEXT_MUTED)
 		rh.add_child(l_dead)
 
-		var l_resp := Label.new()
+		# Government: which ways out are shut (air, sea, land: lit and struck through when closed, faint when
+		# open, absent when the country has none) over a thin bar of how hard it is responding. A whole column of
+		# "SEALED" said almost nothing; this shows which doors are shut. The stage is in the tooltip.
 		var g_stage: int = clampi(int(r["stage"]), 0, 7)
-		l_resp.text = str(EraStyle.get_a("stage_short", ["CALM", "WATCH", "HYGIENE", "QUARANT.", "AIR SHUT", "PORTS", "SEALED", "ANARCHY"])[clampi(g_stage, 0, 7)])
-		l_resp.tooltip_text = "Government response %d%%" % int(round(float(r["resp"]) * 100.0))
-		l_resp.custom_minimum_size = Vector2(68, 0)
-		l_resp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		l_resp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l_resp.add_theme_font_override("font", ThemeFactory.font_mono())
-		l_resp.add_theme_font_size_override("font_size", 11)
-		var st_col: Color = ThemeFactory.COL_TEXT_MUTED
-		if g_stage >= 7: st_col = ThemeFactory.COL_CRIMSON_HOT
-		elif g_stage >= 4: st_col = ThemeFactory.COL_AMBER
-		elif g_stage >= 1: st_col = ThemeFactory.COL_CYAN
-		l_resp.add_theme_color_override("font_color", st_col)
-		l_resp.add_theme_font_size_override("font_size", 10)
-		rh.add_child(l_resp)
+		var gates := _GateStrip.new()
+		gates.gates = r["gates"]
+		gates.resp = float(r["resp"])
+		gates.anarchy = g_stage >= 7
+		gates.custom_minimum_size = Vector2(68, 18)
+		gates.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		gates.mouse_filter = Control.MOUSE_FILTER_PASS
+		gates.tooltip_text = "%s  ·  government response %d%%" % [
+			str(EraStyle.get_a("stage_short", ["CALM", "WATCH", "HYGIENE", "QUARANT.", "AIR SHUT", "PORTS", "SEALED", "ANARCHY"])[g_stage]),
+			int(round(float(r["resp"]) * 100.0))]
+		rh.add_child(gates)
 
 		rm.add_child(rh)
 		btn.add_child(rm)
@@ -642,6 +644,45 @@ class _ConsortiumBar extends Control:
 		draw_rect(Rect2(maxf(0.0, fw - 2.0), 0, minf(2.0, fw), size.y), Color(0.88, 0.99, 1.0, 0.95 if is_lead else 0.65), true)
 
 
+class _GateStrip extends Control:
+	var gates: Array = [0, 0, 0]   # air, sea, land: 0 none, 1 open, 2 shut
+	var resp: float = 0.0
+	var anarchy: bool = false
+
+	func _draw() -> void:
+		var shut_c: Color = ThemeFactory.COL_AMBER
+		var open_c: Color = Color(ThemeFactory.COL_TEXT, 0.22)
+		var x: float = size.x - 3.0 * 20.0
+		for i in range(3):
+			var st: int = int(gates[i])
+			var c := Vector2(x + 10.0 + float(i) * 20.0, 7.0)
+			if st == 0:
+				draw_line(c + Vector2(-2, 0), c + Vector2(2, 0), Color(ThemeFactory.COL_TEXT, 0.12), 1.0)
+				continue
+			var col: Color = (ThemeFactory.COL_CRIMSON_HOT if anarchy else shut_c) if st == 2 else open_c
+			match i:
+				0:   # a plane, seen from above
+					draw_line(c + Vector2(0, -5), c + Vector2(0, 5), col, 1.4, true)
+					draw_line(c + Vector2(-5, 0.5), c + Vector2(5, 0.5), col, 1.4, true)
+					draw_line(c + Vector2(-2.5, 4.5), c + Vector2(2.5, 4.5), col, 1.2, true)
+				1:   # an anchor
+					draw_line(c + Vector2(0, -5), c + Vector2(0, 4), col, 1.3, true)
+					draw_line(c + Vector2(-2.5, -2.5), c + Vector2(2.5, -2.5), col, 1.2, true)
+					draw_arc(c + Vector2(0, 0.5), 4.0, PI * 0.15, PI * 0.85, 8, col, 1.3, true)
+				2:   # a barrier
+					draw_line(c + Vector2(-5, -2), c + Vector2(5, -2), col, 1.3, true)
+					draw_line(c + Vector2(-5, 2), c + Vector2(5, 2), col, 1.3, true)
+					draw_line(c + Vector2(-3, -5), c + Vector2(-3, 5), col, 1.2, true)
+					draw_line(c + Vector2(3, -5), c + Vector2(3, 5), col, 1.2, true)
+			if st == 2:
+				draw_line(c + Vector2(-6, 6), c + Vector2(6, -6), Color(1.0, 0.30, 0.22, 0.95), 1.4, true)
+		# how hard the government is responding
+		var by: float = size.y - 2.0
+		draw_rect(Rect2(Vector2(x + 2.0, by), Vector2(56.0, 2.0)), Color(ThemeFactory.COL_TEXT, 0.10), true)
+		var rc: Color = ThemeFactory.COL_CRIMSON_HOT if anarchy else ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0))
+		draw_rect(Rect2(Vector2(x + 2.0, by), Vector2(56.0 * clampf(resp, 0.0, 1.0), 2.0)), rc, true)
+
+
 class _MiniNationBar extends Control:
 	var a_r: float = 0.0
 	var d_r: float = 0.0
@@ -665,7 +706,6 @@ class _MiniNationBar extends Control:
 		if wc > 0.5 and size.x - x > 0.5:
 			draw_rect(Rect2(x, 0, minf(wc, size.x - x), size.y), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0)), true)
 		draw_rect(Rect2(0, 0, size.x, size.y * 0.38), Color(1, 1, 1, 0.07), true)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.12), false, 1.0)
 
 
 class _KpiSpark extends Control:

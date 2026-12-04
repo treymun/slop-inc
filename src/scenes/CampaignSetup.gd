@@ -29,6 +29,12 @@ var _feat_bars: Array = []
 var _feat_ab_rule: ColorRect
 var _feat_ab_title: Label
 var _feat_ab_desc: Label
+var _feat_ab_meta: Label
+var _feat_how_rule: ColorRect
+var _feat_how_title: Label
+var _feat_how_desc: Label
+var _feat_how_meta: Label
+var _feat_strip: _StrengthStrip
 # Layout pieces that narrow on small windows / large Interface Size (see _fit_layout)
 var _lay: Dictionary = {}
 
@@ -275,9 +281,11 @@ func _build_ui() -> void:
 			var mid: String = str(mod["id"])
 			var unlocked: bool = GameState.is_modifier_unlocked(mid)
 			var btn := Button.new()
-			btn.text = str(mod["name"]).to_upper() if unlocked else (str(mod["name"]).to_upper() + "  ·  LOCKED")
+			btn.text = str(mod["name"]).to_upper()
 			if not unlocked:
-				btn.tooltip_text = "Play more campaigns to unlock this gene."
+				btn.tooltip_text = "Locked. Play more campaigns to unlock this gene."
+				btn.icon = _lock_icon()
+				btn.expand_icon = false
 			btn.disabled = not unlocked
 			_style_gene_chip(btn, unlocked, false, slot_cols[slot])
 			btn.custom_minimum_size = Vector2(0, 30)
@@ -403,30 +411,62 @@ func _build_feature() -> Control:
 		bars.add_child(mb)
 		_feat_bars.append(mb)
 
-	# The special ability as a pull quote, halfway down the space left over
+	# Two pull quotes side by side, halfway down the space left over: the special ability, and how the
+	# pathogen's own rule plays (with its numbers), so the middle of the page isn't an empty gap
 	var mid_fill := Control.new()
 	mid_fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mid_fill.size_flags_stretch_ratio = 0.6
+	mid_fill.size_flags_stretch_ratio = 0.45
 	fv.add_child(mid_fill)
-	var ab := HBoxContainer.new()
-	ab.add_theme_constant_override("separation", 14)
-	_feat_ab_rule = ColorRect.new()
-	_feat_ab_rule.custom_minimum_size = Vector2(3, 0)
-	ab.add_child(_feat_ab_rule)
-	var abv := VBoxContainer.new()
-	abv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	abv.add_theme_constant_override("separation", 3)
-	_feat_ab_title = Label.new()
-	_feat_ab_title.add_theme_font_override("font", ThemeFactory.font_caps())
-	_feat_ab_title.add_theme_font_size_override("font_size", 12)
-	abv.add_child(_feat_ab_title)
-	_feat_ab_desc = Label.new()
-	_feat_ab_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var quotes := HBoxContainer.new()
+	quotes.add_theme_constant_override("separation", 28)
+	var mkq := func() -> Array:
+		var qh := HBoxContainer.new()
+		qh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qh.add_theme_constant_override("separation", 14)
+		var rule := ColorRect.new()
+		rule.custom_minimum_size = Vector2(3, 0)
+		qh.add_child(rule)
+		var qv := VBoxContainer.new()
+		qv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qv.add_theme_constant_override("separation", 4)
+		var tl := Label.new()
+		tl.add_theme_font_override("font", ThemeFactory.font_caps())
+		tl.add_theme_font_size_override("font_size", 12)
+		qv.add_child(tl)
+		var dl := Label.new()
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		qv.add_child(dl)
+		var ml := Label.new()
+		ml.add_theme_font_override("font", ThemeFactory.font_mono())
+		ml.add_theme_font_size_override("font_size", 11)
+		ml.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		qv.add_child(ml)
+		qh.add_child(qv)
+		quotes.add_child(qh)
+		return [rule, tl, dl, ml]
+	var qa: Array = mkq.call()
+	_feat_ab_rule = qa[0]
+	_feat_ab_title = qa[1]
+	_feat_ab_desc = qa[2]
+	_feat_ab_meta = qa[3]
 	_feat_ab_desc.add_theme_font_override("font", ThemeFactory.font_display())
-	_feat_ab_desc.add_theme_font_size_override("font_size", 18)
-	abv.add_child(_feat_ab_desc)
-	ab.add_child(abv)
-	fv.add_child(ab)
+	_feat_ab_desc.add_theme_font_size_override("font_size", 17)
+	var qb: Array = mkq.call()
+	_feat_how_rule = qb[0]
+	_feat_how_title = qb[1]
+	_feat_how_desc = qb[2]
+	_feat_how_meta = qb[3]
+	_feat_how_desc.add_theme_font_size_override("font_size", 14)
+	_feat_how_desc.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 0.82))
+	fv.add_child(quotes)
+	# What the pathogen starts out good at: climate and routes, the same gauges as the Disease page
+	var strip_gap := Control.new()
+	strip_gap.custom_minimum_size = Vector2(0, 18)
+	fv.add_child(strip_gap)
+	fv.add_child(ThemeFactory.make_section_header("STARTING STRENGTHS", ThemeFactory.COL_TEXT_MUTED))
+	_feat_strip = _StrengthStrip.new()
+	_feat_strip.custom_minimum_size = Vector2(0, 28)
+	fv.add_child(_feat_strip)
 
 	# A three-line primer for first-time players anchored inside a structured footer rail
 	var fill := Control.new()
@@ -701,6 +741,15 @@ func _select_archetype(aid: String) -> void:
 	_feat_ab_title.text = "SPECIAL ABILITY  ·  " + str(arch["active_ability_name"]).to_upper()
 	_feat_ab_title.add_theme_color_override("font_color", acc)
 	_feat_ab_desc.text = str(arch["active_ability_desc"])
+	_feat_ab_meta.text = "%d DNA  ·  READY AGAIN AFTER %d DAYS" % [int(arch.get("active_ability_cost", 0)), int(arch.get("active_ability_cooldown_days", 0))]
+	_feat_how_rule.color = Color(acc, 0.45)
+	_feat_how_title.text = "HOW IT PLAYS  ·  " + str(arch["mechanic_title"]).to_upper()
+	_feat_how_title.add_theme_color_override("font_color", acc.lerp(ThemeFactory.COL_TEXT, 0.35))
+	_feat_how_desc.text = str(arch.get("mechanic_desc", ""))
+	var bs: Dictionary = arch.get("base_stats", {})
+	_feat_how_meta.text = "%s  ·  STARTS WITH %d DNA" % [str(arch.get("codename", "")).to_upper(), int(bs.get("starting_mp", 0))]
+	if _feat_strip != null:
+		_feat_strip.set_stats(bs, acc)
 	var art_path: String = str(arch["specimen_art"])
 	_feat_stage.set_specimen(load(art_path) if ResourceLoader.exists(art_path) else null, acc, changed)
 
@@ -721,17 +770,19 @@ func _select_difficulty(did: String) -> void:
 	]
 
 
+## Gene chips are shapes, not outlined boxes: an available gene is a soft filled chip, the chosen one fills with
+## its row's colour and carries a bar down its left side, and a locked gene is only dim words behind a padlock.
 func _style_gene_chip(btn: Button, unlocked: bool, selected: bool, col: Color) -> void:
 	btn.add_theme_font_override("font", ThemeFactory.font_caps())
 	btn.add_theme_font_size_override("font_size", 11)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 	var sk: String = ThemeFactory.skin
-	var mk := func(bg: Color, bdr: Color, left_w: int = 1) -> StyleBoxFlat:
+	var base: Color = Color(0.76, 0.84, 0.94) if sk == "modern" else (Color(0.62, 0.72, 0.95) if sk == "e2019" else Color(ThemeFactory.COL_AMBER))
+	var mk := func(bg: Color, bar: Color, bar_w: int) -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = bg
-		sb.border_color = bdr
-		sb.set_border_width_all(1)
-		sb.border_width_left = left_w
+		sb.border_color = bar
+		sb.border_width_left = bar_w
 		sb.content_margin_left = 10
 		sb.content_margin_right = 10
 		sb.content_margin_top = 5
@@ -742,19 +793,20 @@ func _style_gene_chip(btn: Button, unlocked: bool, selected: bool, col: Color) -
 			sb.set_corner_radius_all(2)
 		return sb
 	if not unlocked:
-		var sd: StyleBoxFlat = mk.call(Color(0, 0, 0, 0.24), Color(ThemeFactory.COL_TEXT, 0.09), 1)
+		var sd: StyleBoxFlat = mk.call(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
+		sd.content_margin_left = 2
 		btn.add_theme_stylebox_override("disabled", sd)
 		btn.add_theme_stylebox_override("normal", sd)
-		btn.add_theme_color_override("font_disabled_color", Color(ThemeFactory.COL_TEXT_MUTED, 0.50))
+		btn.add_theme_color_override("font_disabled_color", Color(ThemeFactory.COL_TEXT_MUTED, 0.46))
+		btn.add_theme_color_override("icon_disabled_color", Color(ThemeFactory.COL_TEXT_MUTED, 0.46))
+		btn.add_theme_constant_override("h_separation", 6)
 		return
 	var sn: StyleBoxFlat = mk.call(
-		Color(col.r, col.g, col.b, 0.22) if selected else Color(0.036, 0.044, 0.058, 0.85),
-		col if selected else Color(ThemeFactory.COL_TEXT, 0.18),
-		3 if selected else 1)
+		Color(col.r, col.g, col.b, 0.26) if selected else Color(base, 0.075),
+		col, 3 if selected else 0)
 	var sh: StyleBoxFlat = mk.call(
-		Color(col.r, col.g, col.b, 0.30) if selected else Color(col.r, col.g, col.b, 0.10),
-		col.lightened(0.20) if selected else Color(col, 0.55),
-		3 if selected else 2)
+		Color(col.r, col.g, col.b, 0.34) if selected else Color(col.r, col.g, col.b, 0.14),
+		col.lightened(0.20), 3)
 	btn.add_theme_stylebox_override("normal", sn)
 	btn.add_theme_stylebox_override("hover", sh)
 	btn.add_theme_stylebox_override("pressed", sh)
@@ -762,6 +814,40 @@ func _style_gene_chip(btn: Button, unlocked: bool, selected: bool, col: Color) -
 	btn.add_theme_color_override("font_color", ThemeFactory.COL_BONE if selected else Color(ThemeFactory.COL_TEXT, 0.82))
 	btn.add_theme_color_override("font_hover_color", ThemeFactory.COL_BONE)
 	btn.add_theme_color_override("font_pressed_color", ThemeFactory.COL_BONE)
+
+
+static var _lock_tex: Texture2D = null
+
+## A small padlock, drawn once (shown at 12 px, drawn at 2x).
+static func _lock_icon() -> Texture2D:
+	if _lock_tex != null:
+		return _lock_tex
+	var n: int = 24
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(n):
+		for x in range(n):
+			var px := Vector2(float(x) + 0.5, float(y) + 0.5)
+			var a: float = 0.0
+			# body: a rounded block
+			var bx: float = maxf(absf(px.x - 12.0) - 7.0, 0.0)
+			var by: float = maxf(absf(px.y - 16.0) - 5.0, 0.0)
+			a = maxf(a, clampf(2.0 - Vector2(bx, by).length() * 1.6 - 0.6, 0.0, 1.0) if Vector2(bx, by).length() < 1.4 else 0.0)
+			if absf(px.x - 12.0) <= 7.0 and absf(px.y - 16.0) <= 5.0:
+				a = 1.0
+			# shackle: an arch above the body
+			if px.y < 12.0:
+				var d: float = absf(px.distance_to(Vector2(12.0, 10.0)) - 4.6)
+				if px.y <= 10.0 or absf(px.x - 12.0) > 3.0:
+					a = maxf(a, clampf(1.6 - d, 0.0, 1.0))
+			# keyhole
+			if px.distance_to(Vector2(12.0, 15.5)) < 1.5 or (absf(px.x - 12.0) < 0.7 and px.y > 15.5 and px.y < 18.5):
+				a = 0.0
+			if a > 0.0:
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+	img.resize(12, 12, Image.INTERPOLATE_LANCZOS)
+	_lock_tex = ImageTexture.create_from_image(img)
+	return _lock_tex
 
 
 func _toggle_modifier(slot: String, mid: String) -> void:
@@ -1002,3 +1088,37 @@ class _EraArt extends Control:
 				var tail: Vector2 = _bez(rt, maxf(0.0, prog - 0.06))
 				draw_line(tail, head, Color(col.r, col.g, col.b, 0.45 * a), 1.4, true)
 				draw_circle(head, 2.2, Color(col.r, col.g, col.b, 0.85 * a))
+
+
+class _StrengthStrip extends Control:
+	## STARTING STRENGTHS: six thin gauges (cold, heat, tropics, then air, sea and land routes), under the era's header.
+	var cells: Array = []   # [label, value text, fill 0..1]
+	var acc := Color(1.0, 0.62, 0.17)
+
+	func set_stats(bs: Dictionary, p_acc: Color) -> void:
+		acc = p_acc
+		cells = []
+		for c in [["COLD", "polar_adapt"], ["HEAT", "arid_adapt"], ["TROPICS", "tropical_adapt"]]:
+			var v: float = float(bs.get(c[1], 0.0))
+			cells.append([c[0], "%d%%" % int(round(v * 100.0)), clampf(v, 0.0, 1.0)])
+		for c in [["AIR", "air_affinity"], ["SEA", "sea_affinity"], ["LAND", "land_affinity"]]:
+			var v2: float = float(bs.get(c[1], 1.0))
+			cells.append([c[0], "×%.2f" % v2 if absf(v2 * 10.0 - round(v2 * 10.0)) > 0.01 else "×%.1f" % v2, clampf(v2 / 3.0, 0.0, 1.0)])
+		queue_redraw()
+
+	func _draw() -> void:
+		if cells.is_empty() or size.x < 120.0:
+			return
+		var mf: Font = ThemeFactory.font_mono()
+		var gap: float = 14.0
+		var n: int = cells.size()
+		var cw: float = (size.x - gap * float(n - 1)) / float(n)
+		for i in range(n):
+			var x: float = float(i) * (cw + gap)
+			var c: Array = cells[i]
+			var y: float = 14.0
+			draw_string(mf, Vector2(x, y), str(c[0]), HORIZONTAL_ALIGNMENT_LEFT, cw, 10, ThemeFactory.COL_TEXT_MUTED)
+			draw_string(mf, Vector2(x, y), str(c[1]), HORIZONTAL_ALIGNMENT_RIGHT, cw, 11, ThemeFactory.COL_BONE)
+			var bar_y: float = y + 7.0
+			draw_rect(Rect2(x, bar_y, cw, 3.0), Color(ThemeFactory.COL_TEXT_MUTED, 0.22))
+			draw_rect(Rect2(x, bar_y, cw * float(c[2]), 3.0), Color(acc, 0.9) if i < 3 else Color(ThemeFactory.COL_BONE, 0.85))

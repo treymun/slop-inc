@@ -82,8 +82,7 @@ func _headline_for(day: int) -> Dictionary:
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	draw_rect(rect, ThemeFactory.COL_PANEL_WELL, true)
-	draw_rect(rect, ThemeFactory.COL_BORDER, false, 1.0)
+	draw_rect(rect, ThemeFactory.COL_PANEL_WELL, true)   # a recessed tone, no outline
 
 	var pad_l: float = PAD_L
 	var plot: Rect2 = _plot_rect()
@@ -101,8 +100,11 @@ func _draw() -> void:
 		["collapsed_pct", dead_c, "DEAD"],
 		["recovered_pct", rec_c, "CURED"],
 		["research_pct", cure_c, "CURE %"],
-		["gdp_pct", eco_c, "ECONOMY"],
+		["gdp_pct", eco_c, "ECON. LOST"],
 	]
+	# Every series is drawn as something that grows from zero (the economy as the share of it lost), so the chart
+	# can scale to the biggest value so far: early in a game the lines no longer hug the floor of a 0-100% chart
+	var y_top: float = _scale_top(series)
 	var lx: float = pad_l
 	var l_step: float = minf(82.0, maxf(58.0, plot.size.x / 5.0))
 	for s_info in series:
@@ -114,6 +116,10 @@ func _draw() -> void:
 
 	# Horizontal gridlines (0%..100%): quarters, or just halves when the chart is too short to label every quarter
 	var steps: int = 4 if plot.size.y >= 64.0 else 2
+	if is_equal_approx(y_top, 0.1) or is_equal_approx(y_top, 0.2):
+		steps = 2   # whole-number labels (5%, 10%)
+	if plot.size.y < 40.0:
+		steps = 1   # a strip of a chart (big Interface Size): just the floor and the top
 	for i in range(steps + 1):
 		var frac: float = float(i) / float(steps)
 		var y: float = floor(plot.position.y + plot.size.y * (1.0 - frac)) + 0.5
@@ -124,7 +130,9 @@ func _draw() -> void:
 			while gx < plot.end.x:
 				draw_line(Vector2(gx, y), Vector2(minf(gx + 3.0, plot.end.x), y), Color(0.925, 0.900, 0.855, 0.09), 1.0)
 				gx += 7.0
-		draw_string(f_mono, Vector2(6.0, y + 4.0), "%d%%" % int(frac * 100), HORIZONTAL_ALIGNMENT_LEFT, 36, 10, Color(ThemeFactory.COL_TEXT_MUTED, 0.75))
+		var gv: float = frac * y_top * 100.0
+		var g_s: String = ("%d%%" % int(round(gv))) if absf(gv - round(gv)) < 0.05 else ("%.1f%%" % gv)
+		draw_string(f_mono, Vector2(6.0, y + 4.0), g_s, HORIZONTAL_ALIGNMENT_LEFT, 36, 10, Color(ThemeFactory.COL_TEXT_MUTED, 0.75))
 
 	if snapshots.size() < 2:
 		draw_string(ThemeFactory.font_body(), plot.position + Vector2(12, plot.size.y * 0.5), "The chart fills in as the days go by.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ThemeFactory.COL_TEXT_MUTED)
@@ -139,8 +147,8 @@ func _draw() -> void:
 		var pts := PackedVector2Array()
 		for i in range(n):
 			var x: float = plot.position.x + plot.size.x * (float(i) / float(n - 1))
-			var v: float = clampf(float(snapshots[i].get(key, 0.0)), 0.0, 1.0)
-			var y: float = plot.position.y + plot.size.y * (1.0 - v)
+			var v: float = _series_value(snapshots[i], key)
+			var y: float = plot.position.y + plot.size.y * (1.0 - clampf(v / y_top, 0.0, 1.0))
 			pts.append(Vector2(x, y))
 		# Area under Infected and Cure fades from the line down to the axis
 		if key == "active_pct" or key == "research_pct":
@@ -156,7 +164,7 @@ func _draw() -> void:
 		var last_p: Vector2 = pts[pts.size() - 1]
 		draw_circle(last_p, 4.5, Color(col.r, col.g, col.b, 0.25))
 		draw_circle(last_p, 2.6, col)
-		ends.append([last_p.y, col, clampf(float(snapshots[n - 1].get(key, 0.0)), 0.0, 1.0)])
+		ends.append([last_p.y, col, _series_value(snapshots[n - 1], key)])
 
 	# Current values at the right edge, deduplicating stacked 0% readouts and staying clear of D-axis labels
 	var shown_ends: Array = []
@@ -217,6 +225,26 @@ func _draw() -> void:
 
 	if _hover >= 0 and _hover < n:
 		_draw_hover(plot, all_pts, f_mono)
+
+
+## A series' value on a snapshot, 0..1, as drawn: the economy as the share of it lost.
+static func _series_value(snap: Dictionary, key: String) -> float:
+	var v: float = clampf(float(snap.get(key, 0.0)), 0.0, 1.0)
+	if key == "gdp_pct":
+		return clampf(1.0 - float(snap.get(key, 1.0)), 0.0, 1.0)
+	return v
+
+
+## The chart's top: the smallest of 10, 20, 50 or 100% that holds every value so far.
+func _scale_top(series: Array) -> float:
+	var hi: float = 0.0
+	for snap in snapshots:
+		for s_info in series:
+			hi = maxf(hi, _series_value(snap, str(s_info[0])))
+	for top in [0.1, 0.2, 0.5]:
+		if hi <= top * 0.96:
+			return top
+	return 1.0
 
 
 func _draw_hover(plot: Rect2, all_pts: Array, f_mono: Font) -> void:
@@ -352,5 +380,5 @@ func _draw_milestones(plot: Rect2, f_mono: Font) -> void:
 			var ty: float = plot.position.y + 3.0 + float(row_i) * 14.0
 			var box := Rect2(tx, ty, tw, 12.0)
 			draw_rect(box, Color(0.04, 0.045, 0.055, 0.86), true)
-			draw_rect(box, Color(col.r, col.g, col.b, 0.65), false, 1.0)
+			draw_rect(Rect2(box.position, Vector2(2.0, box.size.y)), col, true)   # a coloured tab, not a frame
 			draw_string(f_mono, Vector2(tx + 4.0, ty + 9.2), tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col.lightened(0.24))

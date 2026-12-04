@@ -31,8 +31,13 @@ var _graph_canvas: _ProgressiveHexCanvas
 
 # Disease Overview Tab widgets
 var _ov_specimen: TextureRect
+var _ov_aperture: _OverviewAperture
 var _ov_title: Label
 var _ov_mech: Label
+var _ov_ab_title: Label
+var _ov_ab_desc: Label
+var _ov_ab_state: Label
+var _ov_ab_rule: ColorRect
 var _ov_figs: Dictionary = {}
 var _ov_res: Dictionary = {}
 var _ov_trait_scroll: ScrollContainer
@@ -379,6 +384,7 @@ func _build_disease_overview(parent: Control) -> void:
 	var spec_p := PanelContainer.new()
 	spec_p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var spec_reticle := _OverviewAperture.new()
+	_ov_aperture = spec_reticle
 	spec_reticle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	spec_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spec_p.add_child(spec_reticle)
@@ -408,6 +414,35 @@ func _build_disease_overview(parent: Control) -> void:
 	_ov_mech.add_theme_font_size_override("font_size", 13)
 	_ov_mech.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	lv.add_child(_ov_mech)
+
+	# The special ability under the strain's rule: what it does and whether it can be used now (the column
+	# below the specimen was empty)
+	var ab_gap := Control.new()
+	ab_gap.custom_minimum_size = Vector2(0, 8)
+	lv.add_child(ab_gap)
+	var ab_h := HBoxContainer.new()
+	ab_h.add_theme_constant_override("separation", 12)
+	_ov_ab_rule = ColorRect.new()
+	_ov_ab_rule.custom_minimum_size = Vector2(3, 0)
+	ab_h.add_child(_ov_ab_rule)
+	var ab_v := VBoxContainer.new()
+	ab_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ab_v.add_theme_constant_override("separation", 3)
+	_ov_ab_title = Label.new()
+	_ov_ab_title.add_theme_font_override("font", ThemeFactory.font_caps())
+	_ov_ab_title.add_theme_font_size_override("font_size", 12)
+	ab_v.add_child(_ov_ab_title)
+	_ov_ab_desc = Label.new()
+	_ov_ab_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ov_ab_desc.add_theme_font_override("font", ThemeFactory.font_display())
+	_ov_ab_desc.add_theme_font_size_override("font_size", 15)
+	ab_v.add_child(_ov_ab_desc)
+	_ov_ab_state = Label.new()
+	_ov_ab_state.add_theme_font_override("font", ThemeFactory.font_mono())
+	_ov_ab_state.add_theme_font_size_override("font_size", 11)
+	ab_v.add_child(_ov_ab_state)
+	ab_h.add_child(ab_v)
+	lv.add_child(ab_h)
 
 	# Right: Spread Summary, Climate/Vector Resistances, and Active Evolved Traits Summary
 	var rv := VBoxContainer.new()
@@ -565,6 +600,8 @@ func _fit_overview() -> void:
 	# chart would leave the trait lists less than about three rows; otherwise nothing changes
 	var tight: bool = avail - fixed - OV_CHART_MIN < minf(want, OV_TRAITS_MIN)
 	var spec_min := Vector2(210, 140) if tight else Vector2(288, 228)
+	if _ov_ab_desc != null:
+		_ov_ab_desc.visible = not tight   # a short page keeps the ability's name and state, not its description
 	if _ov_specimen.custom_minimum_size != spec_min:
 		_ov_specimen.custom_minimum_size = spec_min
 	var chart_min: float = 84.0 if tight else 140.0
@@ -908,6 +945,19 @@ func _refresh_disease_overview() -> void:
 		_ov_specimen.texture = load(art_path)
 	_ov_title.text = "%s  ·  %s" % [st.strain_name.to_upper(), str(arch["name"]).to_upper()]
 	_ov_mech.text = "%s: %s" % [str(arch["mechanic_title"]), str(arch["mechanic_desc"])]
+	if _ov_ab_title != null:
+		var acc := Color(str(arch.get("accent_color", "#ff9e2c")))
+		_ov_ab_rule.color = acc
+		_ov_ab_title.text = "SPECIAL ABILITY  ·  " + str(arch.get("active_ability_name", "")).to_upper()
+		_ov_ab_title.add_theme_color_override("font_color", acc)
+		_ov_ab_desc.text = str(arch.get("active_ability_desc", ""))
+		var use: Dictionary = engine.can_use_active_ability()
+		if bool(use.get("ok", false)):
+			_ov_ab_state.text = "READY  ·  %d DNA  ·  USE IT FROM THE MAP" % int(use.get("cost", 0))
+			_ov_ab_state.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+		else:
+			_ov_ab_state.text = "%s  ·  %d DNA" % [str(use.get("reason", "")).to_upper(), int(use.get("cost", 0))]
+			_ov_ab_state.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	var tot: float = maxf(1.0, st.total_pop)
 	_ov_figs["inf"].text = FormatUtil.format_exact_short(st.global_active)
 	(_ov_figs["inf"].get_meta("sub") as Label).text = "%s of the world" % FormatUtil.format_pct(st.global_active / tot)
@@ -946,6 +996,19 @@ func _refresh_disease_overview() -> void:
 			"transmission": tr_l.append(it)
 			"symptoms": sy_l.append(it)
 			_: ab_l.append(it)
+	if _ov_aperture != null:
+		var tk: Array = []
+		var groups: Array = [[tr_l, Color(1.0, 0.76, 0.30)], [sy_l, Color(0.95, 0.30, 0.28)], [ab_l, Color(0.62, 0.88, 1.0)]]
+		for g in groups:
+			if not (g[0] as Array).is_empty() and not tk.is_empty():
+				tk.append(null)
+			for it2 in g[0]:
+				tk.append(ThemeFactory.COL_VIOLET if bool(it2["mutated"]) else g[1])
+		var mixv := Vector3(maxf(0.0, float(st.stats.get("dispersal", 0.0))), maxf(0.0, float(st.stats.get("salience", 0.0))) * 1.6,
+			maxf(0.0, float(st.stats.get("virulence", 0.0))) * 1.6)
+		_ov_aperture.set_state(st.global_active / tot, mixv, st.archetype_id, tk, st.strain_name.hash())
+		var leth: float = clampf(mixv.z / maxf(1.0, mixv.x + mixv.y + mixv.z), 0.0, 1.0)
+		_ov_specimen.self_modulate = Color(1.0, 1.0 - 0.30 * leth, 1.0 - 0.36 * leth)
 	_fill_trait_col(_ov_traits_tr, tr_l, "None yet. Transmission spreads the disease further.")
 	_fill_trait_col(_ov_traits_sy, sy_l, "None yet. Symptoms make it deadlier, and get it noticed.")
 	_fill_trait_col(_ov_traits_ab, ab_l, "None yet. Abilities beat cold, heat, drugs and the Cure.")
@@ -1930,6 +1993,49 @@ class _HexIcon extends Control:
 
 ## Dark-field microscope reticle framing the 3D specimen on the Disease Overview tab.
 class _OverviewAperture extends Control:
+	## A live microscope field behind the specimen: the colony thickens as the world gets sicker, the stain follows
+	## the strain's build (pale when it spreads quietly, amber with severity, red with lethality) and a ring of ticks
+	## inside the rim records every trait evolved, coloured by tree (violet for ones it mutated on its own).
+	var share: float = 0.0           # fraction of the world infected
+	var mix := Vector3(1.0, 0.0, 0.0) # infectivity, severity, lethality
+	var arch: String = "bacteria"
+	var ticks: Array = []            # Array of Color, in tree order, with null for a gap between trees
+	var seed_i: int = 1
+	var _t: float = 0.0
+	var _redraw_acc: float = 0.0
+
+	func set_state(p_share: float, p_mix: Vector3, p_arch: String, p_ticks: Array, p_seed: int) -> void:
+		share = clampf(p_share, 0.0, 1.0)
+		mix = p_mix
+		arch = p_arch
+		ticks = p_ticks
+		seed_i = p_seed
+		queue_redraw()
+
+	func _ready() -> void:
+		set_process(true)
+
+	func _process(delta: float) -> void:
+		if not is_visible_in_tree() or bool(GameState.settings.get("reduced_motion", false)):
+			return
+		_t += delta
+		_redraw_acc += delta
+		if _redraw_acc >= 1.0 / 30.0:
+			_redraw_acc = 0.0
+			queue_redraw()
+
+	func stain() -> Color:
+		var tot: float = maxf(0.001, mix.x + mix.y + mix.z)
+		var w := mix / tot
+		var pale := Color(0.70, 0.78, 0.86) if ThemeFactory.skin != "e1919" else Color(0.80, 0.74, 0.60)
+		var c: Color = pale * w.x + Color(0.95, 0.64, 0.22) * w.y + Color(0.88, 0.16, 0.16) * w.z
+		return Color(c.r, c.g, c.b, 1.0)
+
+	static func _h(i: int, k: int, sd: int) -> float:
+		var x: int = (i * 73856093) ^ (k * 19349663) ^ (sd * 83492791)
+		x = (x ^ (x >> 13)) * 1274126177
+		return float((x ^ (x >> 16)) & 0xFFFF) / 65535.0
+
 	func _draw() -> void:
 		if size.x < 40.0 or size.y < 40.0:
 			return
@@ -1938,13 +2044,76 @@ class _OverviewAperture extends Control:
 		var sk: String = ThemeFactory.skin
 		var well_col: Color = Color(0.042, 0.034, 0.025, 0.90) if sk == "e1919" else Color(0.022, 0.028, 0.038, 0.92)
 		var rim_col: Color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.45) if sk == "e1919" else Color(0.76, 0.84, 0.96, 0.20)
+		var st_col: Color = stain()
 		draw_circle(c, rad, well_col)
+		# a faint wash of stain, stronger the sicker the world is
+		draw_circle(c, rad * 0.98, Color(st_col, 0.035 + 0.07 * sqrt(share)))
+		# the colony: a few drifting cells at first, a crowded field by the end
+		var n: int = clampi(6 + int(sqrt(share) * 90.0), 6, 96)
+		var cell_r: float = clampf(rad * 0.036, 2.6, 5.2)
+		for i in range(n):
+			var a0: float = _h(i, 1, seed_i) * TAU
+			# the field around the specimen: cells keep to the outer ring of the well, clear of the specimen itself
+			var r0: float = lerpf(rad * 0.60, rad * 0.86 - cell_r * 1.5, sqrt(_h(i, 2, seed_i)))
+			var sp: float = 0.10 + 0.22 * _h(i, 3, seed_i)
+			var p := c + Vector2(cos(a0), sin(a0)) * r0 + Vector2(sin(_t * sp + a0 * 3.0), cos(_t * sp * 0.8 + a0)) * (cell_r * 0.9)
+			var rot: float = _h(i, 4, seed_i) * TAU + _t * 0.05 * (1.0 if i % 2 == 0 else -1.0)
+			var depth: float = 0.45 + 0.55 * _h(i, 5, seed_i)   # out-of-focus cells are fainter
+			_draw_cell(p, rot, cell_r, Color(st_col, 0.14 + 0.26 * depth), depth)
 		draw_arc(c, rad, 0.0, TAU, 64, rim_col, 1.2, true)
 		draw_arc(c, rad * 0.72, 0.0, TAU, 48, Color(rim_col, rim_col.a * 0.42), 1.0, true)
 		for k in range(4):
 			var a: float = float(k) * (TAU / 4.0)
 			var dir := Vector2(cos(a), sin(a))
-			draw_line(c + dir * (rad * 0.88), c + dir * (rad * 1.04), Color(rim_col, rim_col.a * 1.3), 1.2, true)
+			draw_line(c + dir * (rad * 1.0), c + dir * (rad * 1.07), Color(rim_col, rim_col.a * 1.3), 1.2, true)
+		# trait ring: one tick per trait, clockwise from the top
+		var slots: int = maxi(64, ticks.size())
+		var step: float = TAU / float(slots)
+		for k in range(ticks.size()):
+			if ticks[k] == null:
+				continue
+			var a: float = -PI * 0.5 + step * float(k)
+			var dir := Vector2(cos(a), sin(a))
+			draw_line(c + dir * (rad * 0.905), c + dir * (rad * 0.975), ticks[k], 2.0, true)
 		var mf: Font = ThemeFactory.font_mono()
 		var cap_y: float = minf(size.y - 2.0, c.y + rad + 15.0)
-		draw_string(mf, Vector2(0.0, cap_y), "SPECIMEN  ·  LIVE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.72))
+		var n_tr: int = 0
+		for tk in ticks:
+			if tk != null:
+				n_tr += 1
+		var cap: String = "SPECIMEN  ·  LIVE" if n_tr == 0 else "SPECIMEN  ·  LIVE  ·  %d TRAITS" % n_tr
+		draw_string(mf, Vector2(0.0, cap_y), cap, HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.72))
+
+	func _draw_cell(p: Vector2, rot: float, r: float, col: Color, depth: float) -> void:
+		draw_set_transform(p, rot, Vector2.ONE)
+		match arch:
+			"bacteria":
+				var pts := PackedVector2Array()
+				for q in range(14):
+					var a: float = float(q) / 14.0 * TAU
+					pts.append(Vector2(cos(a) * r * 1.9, sin(a) * r * 0.75))
+				draw_colored_polygon(pts, col)
+			"virus":
+				draw_circle(Vector2.ZERO, r * 0.85, col)
+				for q in range(8):
+					var a: float = float(q) / 8.0 * TAU
+					var d := Vector2(cos(a), sin(a))
+					draw_line(d * r * 0.85, d * r * 1.35, Color(col, col.a * 0.9), 1.0, true)
+			"fungus":
+				for q in range(3):
+					draw_circle(Vector2(float(q - 1) * r * 1.1, 0.0), r * (0.62 - 0.08 * absf(float(q - 1))), col)
+			"parasite":
+				var pts2 := PackedVector2Array()
+				for q in range(9):
+					var x: float = (float(q) / 8.0 - 0.5) * r * 3.4
+					pts2.append(Vector2(x, sin(float(q) * 0.9) * r * 0.45))
+				draw_polyline(pts2, col, maxf(1.5, r * 0.5), true)
+			_:
+				var pts3 := PackedVector2Array()
+				for q in range(7):
+					var a: float = float(q) / 7.0 * TAU
+					pts3.append(Vector2(cos(a), sin(a)) * r * (0.6 + 0.35 * float((q * 5) % 3) / 2.0))
+				draw_colored_polygon(pts3, col)
+		if depth > 0.7:
+			draw_circle(Vector2.ZERO, r * 0.22, Color(col.lightened(0.4), col.a * 0.8))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

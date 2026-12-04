@@ -207,6 +207,12 @@ func _build_story() -> void:
 	_papers.append({"mast": "THE SLOP GAZETTE" if _old else "THE GLOBAL SLOP", "head": last_head, "sub": last_sub, "day": days, "rot": -0.015, "off": Vector2(0, 30),
 		"photo": "dead" if st.status == "victory" else ("cure" if st.status == "defeat_countermeasure" else "chaos")})
 
+	# Each front page's column is real copy: the campaign's own reports from around that day (the last edition
+	# looks back over the final weeks), not grey filler lines
+	for pi in range(_papers.size()):
+		var pd: Dictionary = _papers[pi]
+		pd["body"] = _paper_body(st, int(pd["day"]), str(pd["sub"]), pi == _papers.size() - 1)
+
 	# Bottom crawl: the story's own headlines
 	var parts: Array[String] = []
 	for ev in st.event_log:
@@ -581,6 +587,69 @@ func _paint_papers(ci: Control, sz: Vector2, t: float) -> void:
 static var _photos: Dictionary = {}
 
 
+## A few of the campaign's own reports near `day`, as one paragraph of newsprint copy.
+func _paper_body(st: SimState, day: int, skip: String, look_back: bool) -> String:
+	var lo: int = day - 45 if look_back else day
+	var hi: int = day if look_back else day + 40
+	var picked: Array[String] = []
+	for ev in st.event_log:
+		var d: int = int(ev.get("day", 0))
+		if d < lo or d > hi:
+			continue
+		if not (str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "response", "world_event", "economy"]):
+			continue
+		var tx: String = EraStyle.voice(str(ev.get("text", ""))).strip_edges()
+		if tx == "" or tx == skip or skip.contains(tx) or picked.has(tx):
+			continue
+		picked.append(tx)
+	if look_back and picked.size() > 5:
+		picked = picked.slice(picked.size() - 5)
+	elif picked.size() > 5:
+		picked = picked.slice(0, 5)
+	if picked.is_empty():
+		return _paper_body_from_figures(st, hi if not look_back else day)
+	return " ".join(picked)
+
+
+## The event log only keeps its last 140 reports, so an early edition can find none left. Write its copy from
+## the campaign's own figures instead (snapshots cover the whole run).
+func _paper_body_from_figures(st: SimState, day: int) -> String:
+	if st.snapshots.is_empty():
+		return ""
+	var snap: Dictionary = st.snapshots[0]
+	for s in st.snapshots:
+		if int(s.get("day", 0)) > day:
+			break
+		snap = s
+	var d: int = int(snap.get("day", day))
+	var pop: float = maxf(1.0, st.total_pop)
+	var inf: float = float(snap.get("active_pct", 0.0)) * pop
+	var dead: float = float(snap.get("collapsed_pct", 0.0)) * pop
+	var n_reached: int = int(snap.get("regions_reached", 1))
+	var cure: float = float(snap.get("research_pct", 0.0))
+	var gdp: float = float(snap.get("gdp_pct", 1.0))
+	var lines: Array[String] = []
+	if n_reached <= 1:
+		lines.append("By day %d there is still only one country with cases, and officials say there is no cause for alarm." % d)
+	else:
+		lines.append("By day %d %s had been found in %d countries." % [d, st.strain_name, n_reached])
+	if inf >= 1000.0:
+		lines.append("Doctors count %s people infected." % FormatUtil.format_pop(inf))
+	else:
+		lines.append("Doctors say only a handful of people are ill, and most of them feel fine.")
+	if dead >= 1.0:
+		lines.append("%s have died." % FormatUtil.format_pop(dead))
+	if cure >= 0.01:
+		lines.append("The Cure is %s done." % FormatUtil.format_pct(cure))
+	else:
+		lines.append("Nobody is working on a cure yet.")
+	if gdp < 0.97:
+		lines.append("World markets are down %d%%." % int(round((1.0 - gdp) * 100.0)))
+	else:
+		lines.append("The exchanges shrug. Gentlemen of the press ask the public to keep calm and carry on." if EraStyle.is_1919() else "Markets shrug. Experts on television ask everyone to stay calm and keep shopping.")
+	return EraStyle.voice(" ".join(lines))
+
+
 ## Front-page photo for a story kind, the 1919 print in 1919 (falls back to another 1919 picture, never a modern one).
 func _news_photo(kind: String) -> Texture2D:
 	if kind == "":
@@ -680,13 +749,22 @@ func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictiona
 		sub_fs = 12
 		sub_h = f_body.get_multiline_string_size(sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7).y
 	ci.draw_multiline_string(f_body, Vector2(tx, y_body + 14.0), sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7, Color(ink, 0.9 * alpha))
-	var ly: float = maxf(y_body + 82.0, y_body + 8.0 + sub_h)
-	var n: int = 0
-	while ly < H * 0.5 - 20.0:
-		var lw: float = tw * (0.62 if n % 5 == 4 else 0.97)
-		ci.draw_rect(Rect2(tx, ly, lw, 2.2), Color(ink, 0.28 * alpha))
-		ly += 7.0
-		n += 1
+	var ly: float = maxf(y_body + 40.0, y_body + 12.0 + sub_h)
+	var body_s: String = str(pp.get("body", ""))
+	var body_fs: int = 9
+	var line_h: float = f_body.get_height(body_fs)
+	var max_lines: int = int(floor((H * 0.5 - 22.0 - ly) / line_h))
+	if body_s != "" and max_lines >= 1:
+		# justified newsprint copy, cut off at the foot of the page like a story continued inside
+		ci.draw_multiline_string(f_body, Vector2(tx, ly + f_body.get_ascent(body_fs)), body_s, HORIZONTAL_ALIGNMENT_FILL, tw, body_fs, max_lines,
+			Color(ink, 0.62 * alpha), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_WORD_BOUND | TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_SKIP_LAST_LINE)
+	else:
+		var n: int = 0
+		while ly < H * 0.5 - 20.0 and n < 6:
+			var lw: float = tw * (0.62 if n % 5 == 4 else 0.97)
+			ci.draw_rect(Rect2(tx, ly, lw, 2.2), Color(ink, 0.28 * alpha))
+			ly += 7.0
+			n += 1
 	# 1919 papers shout EXTRA! across the corner; today's print the website along the foot
 	var banner: String = EraStyle.get_s("paper_banner", "")
 	if banner != "":

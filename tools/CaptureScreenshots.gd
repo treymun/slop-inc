@@ -230,6 +230,20 @@ func _run_captures() -> void:
 	gs._event_tapes._switch_off(true)
 	GameState.settings["event_tapes"] = false
 
+	# Resting the pointer on the headline drops the latest reports under the bar
+	gs._news_peek.hovering = true
+	await get_tree().create_timer(0.6).timeout
+	await _snap("07l_news_peek.png")
+	gs._news_peek.hovering = false
+
+	# Auto-collect: tokens on the map are picked up for the full amount a beat after they appear
+	var tok_before: int = gs.engine.state.collectibles.size()
+	var mp_before: int = gs.engine.state.mp
+	GameState.settings["auto_collect"] = true
+	await get_tree().create_timer(1.2).timeout
+	print("AUTO-COLLECT: tokens %d -> %d, DNA %d -> %d" % [tok_before, gs.engine.state.collectibles.size(), mp_before, gs.engine.state.mp])
+	GameState.settings["auto_collect"] = false
+
 	# 5C. PROGRESSIVE SYMPTOMS MID-PATH — Unfurl inward toward Total Organ Failure!
 	gs.engine.state.mp = 260
 	gs.engine.state.total_mp_earned += 260

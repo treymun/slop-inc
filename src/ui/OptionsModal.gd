@@ -333,6 +333,9 @@ func _populate_gameplay() -> void:
 	_add_section("TIME")
 	_add_switch_row("Pause When Discovered", "Stops the clock when doctors identify your disease.", "auto_pause_alerts", ThemeFactory.COL_AMBER)
 	_add_switch_row("Pause on Mutations", "Stops the clock whenever your disease mutates on its own.", "auto_pause_mutations", ThemeFactory.COL_VIOLET)
+	_add_section("TOKENS")
+	_add_switch_row("Auto-Collect Tokens", "DNA and Cure tokens are picked up for you a moment after they appear, for the full amount. Nothing is taken off your score.", "auto_collect", ThemeFactory.COL_AMBER)
+	_add_row_warning("Chasing tokens is a big part of how the game feels. With this on, a campaign can play itself and feel flat. Try it with this off first.")
 	_add_section("MAP")
 	_add_switch_row("Country Info on Hover", "Shows a small card with a country's numbers when you point at it.", "show_hover_tooltip", ThemeFactory.COL_BONE)
 	_add_switch_row("Ports and Airports", "Marks each country's ports and airports when zoomed in, struck through when closed.", "show_port_badges", ThemeFactory.COL_BONE)
@@ -428,6 +431,18 @@ func _add_switch_row(title_s: String, desc_s: String, key: String, accent: Color
 			_select_tab.call_deferred("graphics")
 	)
 	h.add_child(btn)
+
+
+## A caution line tucked under the row above it (the last row added to the body).
+func _add_row_warning(text_s: String) -> void:
+	var last: Control = _body_box.get_child(_body_box.get_child_count() - 1) as Control
+	var lv: VBoxContainer = last.get_child(0).get_child(0) as VBoxContainer
+	var wl := Label.new()
+	wl.text = "⚠  " + text_s
+	wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wl.add_theme_font_size_override("font_size", 12)
+	wl.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
+	lv.add_child(wl)
 
 
 func _add_slider_row(title_s: String, desc_s: String, key: String, min_v: float, max_v: float, step_v: float) -> void:
