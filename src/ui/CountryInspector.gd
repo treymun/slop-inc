@@ -32,12 +32,17 @@ var _tag_hosp: Dictionary = {}
 var _events_lbl: Label
 var _state_rule: ColorRect
 var _stamp: Label
+var _portrait_hud: _PortraitHud
+var _lab_ribbon: PanelContainer
+var _lab_ribbon_lbl: Label
+var _hub_strip: _HubStatusStrip
 
 
 func _ready() -> void:
 	sim_data = SimData.get_shared()
 	theme = ThemeFactory.get_theme()
 	add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 16, 14))
+	ThemeFactory.decorate_panel(self)
 	custom_minimum_size = Vector2(368, 0)
 	_build_ui()
 	visible = false
@@ -87,18 +92,56 @@ func _build_ui() -> void:
 	_stamp.add_theme_font_size_override("font_size", 10)
 	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stamp_sb := StyleBoxFlat.new()
-	stamp_sb.bg_color = Color(0.03, 0.03, 0.035, 0.70)
-	stamp_sb.set_border_width_all(1 if ThemeFactory._skin() == "e1919" else 0)
-	stamp_sb.content_margin_left = 6
-	stamp_sb.content_margin_right = 6
+	stamp_sb.bg_color = Color(0.03, 0.035, 0.045, 0.80)
+	stamp_sb.set_border_width_all(1)
+	stamp_sb.content_margin_left = 7
+	stamp_sb.content_margin_right = 7
 	if ThemeFactory._skin() == "modern":
-		stamp_sb.set_corner_radius_all(999)
-		stamp_sb.content_margin_left = 9
-		stamp_sb.content_margin_right = 9
+		stamp_sb.set_corner_radius_all(2)
 	stamp_sb.content_margin_top = 2
 	stamp_sb.content_margin_bottom = 2
 	_stamp.add_theme_stylebox_override("normal", stamp_sb)
 	_portrait.add_child(_stamp)
+
+	# Glowing Cure Lab contributor ribbon tucked directly below the dossier stamp
+	_lab_ribbon = PanelContainer.new()
+	_lab_ribbon.position = Vector2(10, 32)
+	_lab_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lab_ribbon.visible = false
+	var lab_sb := StyleBoxFlat.new()
+	lab_sb.bg_color = Color(0.02, 0.08, 0.12, 0.88)
+	lab_sb.border_color = Color(0.32, 0.86, 1.0, 0.78)
+	lab_sb.set_border_width_all(1)
+	if ThemeFactory._skin() == "modern":
+		lab_sb.set_corner_radius_all(2)
+	lab_sb.content_margin_left = 6
+	lab_sb.content_margin_right = 7
+	lab_sb.content_margin_top = 2
+	lab_sb.content_margin_bottom = 2
+	_lab_ribbon.add_theme_stylebox_override("panel", lab_sb)
+	var lab_h := HBoxContainer.new()
+	lab_h.add_theme_constant_override("separation", 5)
+	lab_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lab_dot := ColorRect.new()
+	lab_dot.custom_minimum_size = Vector2(6, 6)
+	lab_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lab_dot.color = Color(0.38, 0.92, 1.0)
+	lab_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lab_h.add_child(lab_dot)
+	_lab_ribbon_lbl = Label.new()
+	_lab_ribbon_lbl.add_theme_font_override("font", ThemeFactory.font_caps())
+	_lab_ribbon_lbl.add_theme_font_size_override("font_size", 9)
+	_lab_ribbon_lbl.add_theme_color_override("font_color", Color(0.76, 0.96, 1.0))
+	_lab_ribbon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lab_h.add_child(_lab_ribbon_lbl)
+	_lab_ribbon.add_child(lab_h)
+	_portrait.add_child(_lab_ribbon)
+
+	# Era-matched tactical viewfinder / archival plate corner overlay
+	_portrait_hud = _PortraitHud.new()
+	_portrait_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.add_child(_portrait_hud)
 
 	var tv := VBoxContainer.new()
 	tv.anchor_left = 0.0
@@ -168,6 +211,11 @@ func _build_ui() -> void:
 	_stacked_bar = _StackedPopBar.new()
 	_stacked_bar.custom_minimum_size = Vector2(0, 12)
 	v.add_child(_stacked_bar)
+
+	# 3-Hub Live Tactical Strip: Airport / Seaport / Borders (or Rail in 1919)
+	_hub_strip = _HubStatusStrip.new()
+	_hub_strip.custom_minimum_size = Vector2(0, 26)
+	v.add_child(_hub_strip)
 
 	# 2x2 Recessed Micro-Telemetry Tiles (Zero raw padded printf strings!)
 	var grid := GridContainer.new()
@@ -244,11 +292,11 @@ func _build_ui() -> void:
 	v.add_child(ev_well)
 
 
-## Dark backing for the small buttons that sit on the country picture (a pill in the modern skin).
+## Dark backing for the small buttons that sit on the country picture.
 func _over_photo_style() -> StyleBoxFlat:
-	var sb := ThemeFactory.make_button_style(Color(0.03, 0.03, 0.035, 0.66), Color(0.925, 0.900, 0.855, 0.22), 0, 1 if ThemeFactory.skin == "e1919" else 0)
-	if ThemeFactory.skin == "modern":
-		sb.set_corner_radius_all(999)
+	var sb := ThemeFactory.make_button_style(Color(0.03, 0.035, 0.045, 0.78), Color(0.84, 0.90, 0.98, 0.24), 0, 1)
+	if ThemeFactory._skin() == "modern":
+		sb.set_corner_radius_all(2)
 	return sb
 
 
@@ -290,8 +338,9 @@ func _make_tag(parent: Control) -> Dictionary:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := ThemeFactory.make_well_style(6, 4)
-	if ThemeFactory.skin == "modern":
-		sb.set_corner_radius_all(999)
+	sb.set_border_width_all(1)
+	if ThemeFactory._skin() == "modern":
+		sb.set_corner_radius_all(2)
 	p.add_theme_stylebox_override("panel", sb)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -387,6 +436,7 @@ func refresh(sim_state: SimState) -> void:
 	_portrait_mat.set_shader_parameter("cured", (rec / pop) if sim_state.research_deployed else 0.0)
 	_portrait_mat.set_shader_parameter("anarchy", 1.0 if int(rs.get("govt_stage", 0)) >= 7 else 0.0)
 	_portrait_mat.set_shader_parameter("motion", 0.0 if bool(GameState.settings.get("reduced_motion", false)) else 1.0)
+	_portrait_mat.set_shader_parameter("old_world", float(sim_data.era.get("old_world", 0.0)))
 
 	# Dossier stamp and state rule
 	var st_s: String = "NO CASES"
@@ -404,6 +454,32 @@ func refresh(sim_state: SimState) -> void:
 	_stamp.add_theme_color_override("font_color", st_c)
 	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Color(st_c.r, st_c.g, st_c.b, 0.55)
 	_state_rule.color = Color(st_c.r, st_c.g, st_c.b, 0.85)
+	if _portrait_hud != null:
+		_portrait_hud.accent = st_c
+		_portrait_hud.queue_redraw()
+
+	# Cure Lab ribbon when inspecting a leading active Cure contributor
+	var lab_rank: int = -1
+	var lab_share: float = 0.0
+	if sim_state.research_mobilized and col / pop < 0.88 and int(rs.get("govt_stage", 0)) < 7:
+		for i_c in range(sim_state.research_top_contributors.size()):
+			var ce: Dictionary = sim_state.research_top_contributors[i_c]
+			if str(ce.get("region_id", "")) == current_region_id:
+				lab_rank = i_c + 1
+				lab_share = float(ce.get("share", 0.0))
+				break
+	if _lab_ribbon != null:
+		_lab_ribbon.visible = lab_rank > 0
+		if lab_rank > 0:
+			var lab_word: String = "SERUM LAB" if EraStyle.is_1919() else "CURE LAB"
+			_lab_ribbon_lbl.text = "%s  ·  #%d (%d%%)" % [lab_word, lab_rank, int(round(lab_share * 100.0))]
+
+	# 3-Hub Live Tactical Strip
+	if _hub_strip != null:
+		var has_air: bool = bool(r_def["has_air_hub"]) and bool(sim_data.era.get("flights", true))
+		var has_sea: bool = bool(r_def["has_sea_hub"])
+		var has_land: bool = not (r_def["land_links"] as Array).is_empty()
+		_hub_strip.set_hubs(has_air, bool(rs["air_open"]), has_sea, bool(rs["sea_open"]), has_land, bool(rs["land_open"]), EraStyle.is_1919())
 
 	# Economy
 	var base_gdp: float = float(r_def.get("gdp_usd", 0.0))
@@ -434,21 +510,26 @@ func refresh(sim_state: SimState) -> void:
 	_set_tag(_tag_govt, EraStyle.stage_name(g_stage), g_col,
 		"Government response: %d%% of its full effort." % int(round(float(rs["response_level"]) * 100.0)))
 
-	# Travel: what is closed, in one phrase
-	var shut: Array[String] = []
-	if bool(r_def["has_air_hub"]) and not bool(rs["air_open"]): shut.append("AIR")
-	if bool(r_def["has_sea_hub"]) and not bool(rs["sea_open"]): shut.append("SEA")
-	if not bool(r_def["is_island"]) and not bool(rs["land_open"]): shut.append("RAIL" if EraStyle.is_1919() else "LAND")
-	var possible: int = int(bool(r_def["has_air_hub"])) + int(bool(r_def["has_sea_hub"])) + int(not bool(r_def["is_island"]))
-	var tr_s: String = "OPEN BORDERS"
-	var tr_col: Color = ThemeFactory.COL_EMERALD
-	if shut.size() > 0 and shut.size() >= possible:
-		tr_s = "SEALED"
-		tr_col = ThemeFactory.COL_CRIMSON_HOT
-	elif shut.size() > 0:
-		tr_s = " + ".join(shut) + " SHUT"
-		tr_col = ThemeFactory.COL_AMBER
-	_set_tag(_tag_travel, tr_s, tr_col, ("Ports and rail borders (no flights in 1919)." if EraStyle.is_1919() else "Airports, ports and land borders.") + " Closed routes stop the disease crossing.")
+	# Cure / Response mobilization (replaces duplicate travel status, since the 3-hub strip displays open/closed ports)
+	var resp_pct: int = int(round(clampf(float(rs.get("response_level", 0.0)), 0.0, 1.0) * 100.0))
+	var res_out: float = float(rs.get("research_output", 0.0))
+	var tr_s: String = "UNALERTED"
+	var tr_col: Color = ThemeFactory.COL_TEXT_MUTED
+	var tr_tip: String = "No active containment or Cure research from this country yet."
+	if lab_rank > 0:
+		var lw: String = "SERUM" if EraStyle.is_1919() else "CURE"
+		tr_s = "%s %d%%" % [lw, int(round(lab_share * 100.0))]
+		tr_col = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.84, 1.0))
+		tr_tip = "Top #%d global Cure contributor (%d%% of worldwide research speed)." % [lab_rank, int(round(lab_share * 100.0))]
+	elif sim_state.research_mobilized and res_out > 0.01 and col / pop < 0.88 and g_stage < 7:
+		tr_s = "RESEARCH"
+		tr_col = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.84, 1.0))
+		tr_tip = "Contributing to the global Cure effort."
+	elif resp_pct > 0:
+		tr_s = "ALERT %d%%" % resp_pct
+		tr_col = ThemeFactory.COL_CRIMSON_HOT if resp_pct >= 80 else (ThemeFactory.COL_AMBER if resp_pct >= 40 else ThemeFactory.COL_BONE)
+		tr_tip = "National public-health response mobilization (%d%% of full emergency posture)." % resp_pct
+	_set_tag(_tag_travel, tr_s, tr_col, tr_tip)
 
 	# Hospitals
 	var overflow: float = float(rs.get("overflow", 0.0))
@@ -497,28 +578,58 @@ class _StackedPopBar extends Control:
 	var a_r: float = 0.0
 	var c_r: float = 0.0
 	var r_r: float = 0.0
+	var _a_d: float = 0.0
+	var _c_d: float = 0.0
+	var _r_d: float = 0.0
+	var _init_set: bool = false
+
+	func _ready() -> void:
+		set_process(false)
 
 	func set_ratios(active: float, collapsed: float, recovered: float) -> void:
 		a_r = clampf(active, 0.0, 1.0)
 		c_r = clampf(collapsed, 0.0, 1.0)
 		r_r = clampf(recovered, 0.0, 1.0)
+		if not _init_set or bool(GameState.settings.get("reduced_motion", false)):
+			_init_set = true
+			_a_d = a_r
+			_c_d = c_r
+			_r_d = r_r
+			queue_redraw()
+		else:
+			set_process(true)
+
+	func _process(delta: float) -> void:
+		var k: float = clampf(delta * 10.0, 0.0, 1.0)
+		_a_d = lerpf(_a_d, a_r, k)
+		_c_d = lerpf(_c_d, c_r, k)
+		_r_d = lerpf(_r_d, r_r, k)
+		if absf(_a_d - a_r) < 0.002 and absf(_c_d - c_r) < 0.002 and absf(_r_d - r_r) < 0.002:
+			_a_d = a_r
+			_c_d = c_r
+			_r_d = r_r
+			set_process(false)
 		queue_redraw()
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.12), true)
 		var x: float = 0.0
-		var w_c: float = minf(size.x - x, size.x * c_r)
+		var w_c: float = minf(size.x - x, size.x * _c_d)
 		if w_c > 0.5:
-			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.50, 0.52, 0.55, 1.0), true)
+			draw_rect(Rect2(x, 0, w_c, size.y), Color(0.50, 0.52, 0.56, 1.0), true)
 			x += w_c
-		var w_a: float = size.x * a_r
-		if a_r > 0.0 and size.x - x > 0.5:
+		var w_a: float = size.x * _a_d
+		if _a_d > 0.001 and size.x - x > 0.5:
 			var w_draw: float = minf(size.x - x, maxf(2.0, w_a))
 			draw_rect(Rect2(x, 0, w_draw, size.y), ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16)), true)
 			x += w_draw
-		var w_r: float = size.x * r_r
+		var w_r: float = size.x * _r_d
 		if w_r > 0.5 and size.x - x > 0.5:
 			draw_rect(Rect2(x, 0, minf(w_r, size.x - x), size.y), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0)), true)
+		# Crisp upper specular highlight + subtle quarter notches
+		draw_rect(Rect2(0, 0, size.x, size.y * 0.38), Color(1, 1, 1, 0.08), true)
+		for q in [0.25, 0.5, 0.75]:
+			draw_line(Vector2(floor(size.x * q) + 0.5, 0), Vector2(floor(size.x * q) + 0.5, size.y), Color(ThemeFactory.COL_PANEL_SOLID, 0.65), 1.0)
 
 
 class _SparklineControl extends Control:
@@ -540,13 +651,14 @@ class _SparklineControl extends Control:
 		var n: int = econ.size()
 		for i in range(n):
 			var x: float = 4.0 + (size.x - 8.0) * (float(i) / float(n - 1))
-			var y: float = size.y - 4.0 - (size.y - 10.0) * clampf(float(econ[i]), 0.0, 1.0)
+			var y: float = size.y - 4.0 - (size.y - 16.0) * clampf(float(econ[i]), 0.0, 1.0)
 			pts.append(Vector2(x, y))
 		draw_polyline(pts, ThemeFactory.COL_AMBER, 1.6, true)
 		draw_circle(pts[n - 1], 2.5, ThemeFactory.COL_AMBER)
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.16), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.18), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.07), false, 1.0)
 		# Subtle horizontal gridlines
 		for i in range(1, 4):
 			var gy: float = size.y * float(i) * 0.25
@@ -554,20 +666,30 @@ class _SparklineControl extends Control:
 			while gx < size.x - 2.0:
 				draw_line(Vector2(gx, floor(gy) + 0.5), Vector2(minf(gx + 3.0, size.x - 2.0), floor(gy) + 0.5), Color(0.925, 0.900, 0.855, 0.08), 1.0)
 				gx += 7.0
+		var f_mono: Font = ThemeFactory.font_mono()
+		var cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
+		# Inline micro legend top-left
+		draw_rect(Rect2(6, 5, 7, 2.5), cr, true)
+		draw_string(f_mono, Vector2(16, 9.5), "INF", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(cr, 0.85))
+		draw_rect(Rect2(40, 5, 7, 2.5), ThemeFactory.COL_AMBER, true)
+		draw_string(f_mono, Vector2(50, 9.5), "GDP", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(ThemeFactory.COL_AMBER, 0.85))
 		if vals.size() < 2:
 			_draw_econ()
 			return
 		var pts := PackedVector2Array()
-		var poly := PackedVector2Array()
 		var n: int = vals.size()
+		var peak_i: int = 0
+		var peak_v: float = -1.0
 		for i in range(n):
 			var x: float = 4.0 + (size.x - 8.0) * (float(i) / float(n - 1))
 			var v: float = clampf(float(vals[i]), 0.0, 1.0)
-			var y: float = size.y - 4.0 - (size.y - 10.0) * v
+			if v > peak_v:
+				peak_v = v
+				peak_i = i
+			var y: float = size.y - 4.0 - (size.y - 16.0) * v
 			pts.append(Vector2(x, y))
 		# Fill fades from the line down to the floor; a soft wide stroke under the line
 		var floor_y: float = size.y - 2.0
-		var cr := ThemeFactory.COL_CRIMSON_HOT
 		for i in range(n - 1):
 			var q := PackedVector2Array([pts[i], pts[i + 1], Vector2(pts[i + 1].x, floor_y), Vector2(pts[i].x, floor_y)])
 			var tc := Color(cr.r, cr.g, cr.b, 0.30)
@@ -578,3 +700,119 @@ class _SparklineControl extends Control:
 		draw_circle(pts[n - 1], 4.5, Color(cr.r, cr.g, cr.b, 0.25))
 		draw_circle(pts[n - 1], 2.6, Color(1.0, 0.92, 0.88))
 		_draw_econ()
+		# Peak infection callout dot + compact tag when peak > 5%
+		if peak_v > 0.05:
+			var pp: Vector2 = pts[peak_i]
+			draw_line(Vector2(pp.x, pp.y), Vector2(pp.x, floor_y), Color(cr.r, cr.g, cr.b, 0.25), 1.0)
+			draw_circle(pp, 4.2, Color(cr.r, cr.g, cr.b, 0.32))
+			draw_circle(pp, 2.2, Color(1.0, 0.94, 0.88))
+			var ptxt: String = "PEAK %d%%" % int(round(peak_v * 100.0))
+			var tw: float = f_mono.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 6.0
+			var tx: float = clampf(pp.x - tw * 0.5, 78.0, size.x - tw - 4.0)
+			var ty: float = maxf(2.0, minf(pp.y - 13.0, size.y - 15.0))
+			draw_rect(Rect2(tx, ty, tw, 11.0), Color(0.04, 0.035, 0.04, 0.84), true)
+			draw_rect(Rect2(tx, ty, tw, 11.0), Color(cr.r, cr.g, cr.b, 0.55), false, 1.0)
+			draw_string(f_mono, Vector2(tx + 3.0, ty + 8.5), ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.88, 0.84))
+
+
+class _PortraitHud extends Control:
+	## Era-matched viewfinder corner brackets (modern/2019) or archival photo mounts (1919).
+	var accent: Color = Color(0.85, 0.22, 0.20)
+
+	func _draw() -> void:
+		if size.x < 40.0 or size.y < 40.0:
+			return
+		var sk: String = ThemeFactory._skin()
+		var arm: float = 10.0
+		var pad: float = 5.0
+		if sk == "e1919":
+			var br := Color(ThemeFactory.COL_BORDER_BRIGHT.r, ThemeFactory.COL_BORDER_BRIGHT.g, ThemeFactory.COL_BORDER_BRIGHT.b, 0.55)
+			draw_rect(Rect2(pad, pad, size.x - pad * 2.0, size.y - pad * 2.0), Color(br, 0.28), false, 1.0)
+			for cn in [
+				[Vector2(pad, pad), Vector2(1, 0), Vector2(0, 1)],
+				[Vector2(size.x - pad, pad), Vector2(-1, 0), Vector2(0, 1)],
+				[Vector2(pad, size.y - pad), Vector2(1, 0), Vector2(0, -1)],
+				[Vector2(size.x - pad, size.y - pad), Vector2(-1, 0), Vector2(0, -1)],
+			]:
+				draw_line(cn[0], cn[0] + cn[1] * arm, br, 1.6)
+				draw_line(cn[0], cn[0] + cn[2] * arm, br, 1.6)
+		else:
+			var tc := Color(accent.r, accent.g, accent.b, 0.45)
+			for cn in [
+				[Vector2(pad, pad), Vector2(1, 0), Vector2(0, 1)],
+				[Vector2(size.x - pad, pad), Vector2(-1, 0), Vector2(0, 1)],
+				[Vector2(pad, size.y - pad), Vector2(1, 0), Vector2(0, -1)],
+				[Vector2(size.x - pad, size.y - pad), Vector2(-1, 0), Vector2(0, -1)],
+			]:
+				draw_line(cn[0], cn[0] + cn[1] * arm, tc, 1.4)
+				draw_line(cn[0], cn[0] + cn[2] * arm, tc, 1.4)
+
+
+class _HubStatusStrip extends Control:
+	## 3 crisp inline hub badges (AIRPORT | SEAPORT | BORDERS/RAIL) with open/slashed-red glyphs.
+	var _has_air: bool = true
+	var _air_open: bool = true
+	var _has_sea: bool = true
+	var _sea_open: bool = true
+	var _has_land: bool = true
+	var _land_open: bool = true
+	var _old: bool = false
+
+	func set_hubs(h_air: bool, a_op: bool, h_sea: bool, s_op: bool, h_land: bool, l_op: bool, is_old: bool) -> void:
+		_has_air = h_air
+		_air_open = a_op
+		_has_sea = h_sea
+		_sea_open = s_op
+		_has_land = h_land
+		_land_open = l_op
+		_old = is_old
+		queue_redraw()
+
+	func _draw() -> void:
+		if size.x < 90.0:
+			return
+		var f_caps: Font = ThemeFactory.font_caps()
+		var gap: float = 6.0
+		var cell_w: float = (size.x - gap * 2.0) / 3.0
+		var items: Array = [
+			["air", "NO AIR" if _old else "AIRPORT", _has_air, _air_open],
+			["sea", "SEAPORT", _has_sea, _sea_open],
+			["land", "RAIL" if _old else "BORDERS", _has_land, _land_open],
+		]
+		var col_ok: Color = ThemeFactory.cb_color(ThemeFactory.COL_EMERALD, Color(0.32, 0.86, 0.62))
+		var col_shut: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
+		var col_na := Color(ThemeFactory.COL_TEXT_MUTED.r, ThemeFactory.COL_TEXT_MUTED.g, ThemeFactory.COL_TEXT_MUTED.b, 0.55)
+		for i in range(3):
+			var it: Array = items[i]
+			var kind: String = str(it[0])
+			var lbl: String = str(it[1])
+			var has_h: bool = bool(it[2])
+			var is_open: bool = bool(it[3])
+			var rx: float = float(i) * (cell_w + gap)
+			var r := Rect2(rx, 0.0, cell_w, size.y)
+			var col: Color = col_na if not has_h else (col_ok if is_open else col_shut)
+			draw_rect(r, Color(col.r, col.g, col.b, 0.06 if not has_h else (0.10 if is_open else 0.16)), true)
+			draw_rect(r, Color(col.r, col.g, col.b, 0.22 if not has_h else (0.42 if is_open else 0.68)), false, 1.0)
+			# Crisp vector glyph on the left of each hub badge
+			var ic := Vector2(rx + 14.0, size.y * 0.5)
+			var g: float = 6.0
+			if kind == "air":
+				draw_line(ic + Vector2(-g, 0), ic + Vector2(g, 0), col, 1.5, true)
+				draw_line(ic + Vector2(-1.0, -g * 0.9), ic + Vector2(-2.0, g * 0.9), col, 1.5, true)
+				draw_line(ic + Vector2(-g * 0.8, -g * 0.45), ic + Vector2(-g * 0.8, g * 0.45), col, 1.2, true)
+			elif kind == "sea":
+				draw_line(ic + Vector2(0, -g * 0.85), ic + Vector2(0, g * 0.72), col, 1.4, true)
+				draw_line(ic + Vector2(-g * 0.45, -g * 0.4), ic + Vector2(g * 0.45, -g * 0.4), col, 1.3, true)
+				draw_arc(ic + Vector2(0, g * 0.08), g * 0.68, PI * 0.15, PI * 0.85, 10, col, 1.3, true)
+			else:
+				draw_line(ic + Vector2(-g * 0.75, -g * 0.35), ic + Vector2(g * 0.75, -g * 0.35), col, 1.4, true)
+				draw_line(ic + Vector2(-g * 0.75, g * 0.35), ic + Vector2(g * 0.75, g * 0.35), col, 1.4, true)
+				draw_line(ic + Vector2(-g * 0.35, -g * 0.7), ic + Vector2(-g * 0.35, g * 0.7), col, 1.2, true)
+				draw_line(ic + Vector2(g * 0.35, -g * 0.7), ic + Vector2(g * 0.35, g * 0.7), col, 1.2, true)
+			if has_h and not is_open:
+				draw_line(ic + Vector2(-g * 0.95, g * 0.85), ic + Vector2(g * 0.95, -g * 0.85), col_shut, 1.8, true)
+			var status_s: String = "N/A" if not has_h else ("OPEN" if is_open else "SHUT")
+			if kind == "land" and not has_h:
+				status_s = "ISLAND"
+			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 - 1.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 8, Color(ThemeFactory.COL_TEXT, 0.82 if has_h else 0.45))
+			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 + 8.5), status_s, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 8, col)

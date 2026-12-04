@@ -39,6 +39,10 @@ var _btn_launch_origin: Button
 var _hud_layer: Control
 var _news_key: String = ""
 var _evolve_rim: Control = null
+var _ability_rim: Control = null
+var _ability_timer_bar: _AbilityTimerBar = null
+var _breaking_fx: _BreakingBarFx = null
+var _tension_vignette: _TensionVignette = null
 var _pause_sub: Label
 var _pause_figs: Dictionary = {}
 var _last_arrival_id: String = ""
@@ -180,6 +184,11 @@ func _build_world_and_ui() -> void:
 	_hud_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hud_layer)
 
+	_tension_vignette = _TensionVignette.new()
+	_tension_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tension_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(_tension_vignette)
+
 	_build_top_bar()
 	_build_bottom_hud()
 	_build_toast_stack()
@@ -249,12 +258,24 @@ func _build_top_bar() -> void:
 	tb_sb.set_corner_radius_all(0)   # flush with the top of the screen: square, with a hairline underneath
 	tb_sb.set_border_width_all(0)
 	tb_sb.border_width_bottom = 1
-	tb_sb.border_color = Color(ThemeFactory.COL_TEXT, 0.06) if ThemeFactory.skin != "e1919" else Color(ThemeFactory.COL_BORDER_BRIGHT, 0.5)
+	tb_sb.border_color = Color(0.76, 0.84, 0.94, 0.16) if ThemeFactory.skin == "modern" else (Color(ThemeFactory.COL_TEXT, 0.08) if ThemeFactory.skin != "e1919" else Color(ThemeFactory.COL_BORDER_BRIGHT, 0.5))
 	tb_sb.shadow_size = 10
 	tb_sb.shadow_offset = Vector2(0, 2)
 	top_bar.add_theme_stylebox_override("panel", tb_sb)
 	_hud_layer.add_child(top_bar)
 	_top_bar = top_bar
+
+	_breaking_fx = _BreakingBarFx.new()
+	_breaking_fx.anchor_left = 0.0
+	_breaking_fx.anchor_right = 1.0
+	_breaking_fx.anchor_top = 0.0
+	_breaking_fx.anchor_bottom = 0.0
+	_breaking_fx.offset_left = 0
+	_breaking_fx.offset_right = 0
+	_breaking_fx.offset_top = 0
+	_breaking_fx.offset_bottom = 48
+	_breaking_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(_breaking_fx)
 
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
@@ -339,11 +360,12 @@ func _build_top_bar() -> void:
 	# Date & Day (wrapped in a clipping container so calendar flips stay inside the top bar)
 	_date_clip = Control.new()
 	_date_clip.clip_contents = true
-	_date_clip.custom_minimum_size = Vector2(160, 36)
+	_date_clip.custom_minimum_size = Vector2(204, 36)
 	_date_clip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_date_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_date_lbl = Label.new()
 	_date_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_date_lbl.offset_right = -6.0
 	_date_lbl.text = "MAR 14, 2028"
 	_date_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_date_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -401,6 +423,7 @@ func _build_bottom_hud() -> void:
 	console.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cs := ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 7, 7)
 	console.add_theme_stylebox_override("panel", cs)
+	ThemeFactory.decorate_panel(console)
 	_hud_layer.add_child(console)
 	_console = console
 	var dock := HBoxContainer.new()
@@ -417,13 +440,6 @@ func _build_bottom_hud() -> void:
 	_btn_evolve.text = "EVOLVE  [Q]\n14 DNA"
 	_btn_evolve.custom_minimum_size = Vector2(186, 86)
 	ThemeFactory.style_accent_button(_btn_evolve, ThemeFactory.COL_CRIMSON, 17)
-	if ThemeFactory.skin == "modern":
-		# inside the console the main key is a rounded block, not a pill; its glow stays tight to it
-		for st_name in ["normal", "hover", "pressed", "disabled"]:
-			var eb: StyleBoxFlat = (_btn_evolve.get_theme_stylebox(st_name) as StyleBoxFlat).duplicate()
-			eb.set_corner_radius_all(12)
-			eb.shadow_size = mini(eb.shadow_size, 6)
-			_btn_evolve.add_theme_stylebox_override(st_name, eb)
 	_btn_evolve.icon = load("res://assets/icons/node_dna.png")
 	_btn_evolve.expand_icon = true
 	_btn_evolve.add_theme_constant_override("icon_max_width", 24)
@@ -757,6 +773,7 @@ func _build_origin_picker() -> void:
 	# Fixed width: a long country name wraps or shrinks instead of pushing the panel off the right edge
 	_origin_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_origin_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 18, 16))
+	ThemeFactory.decorate_panel(_origin_panel)
 	add_child(_origin_panel)
 	_origin_panel.resized.connect(func(): _fit_origin_panel.call_deferred())
 
@@ -853,6 +870,13 @@ func _build_origin_picker() -> void:
 		var qb := Button.new()
 		qb.text = str(q_item[1]) if str(q_item[1]) != "" else str(sim_data.region_by_id[q_item[0]]["name"])
 		ThemeFactory.style_ghost_button(qb, 11)
+		for stn in ["normal", "hover", "pressed"]:
+			var qsb := qb.get_theme_stylebox(stn) as StyleBoxFlat
+			if qsb != null:
+				qsb.content_margin_left = 10
+				qsb.content_margin_right = 10
+				qsb.content_margin_top = 4
+				qsb.content_margin_bottom = 4
 		var qrid: String = str(q_item[0])
 		qb.pressed.connect(func():
 			AudioManager.play_sfx("ui_click")
@@ -984,11 +1008,19 @@ func _build_pause_modal() -> void:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(420, 0)
 	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 24, 22))
+	ThemeFactory.decorate_panel(card)
 	ctr.add_child(card)
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	card.add_child(v)
+
+	var kicker := Label.new()
+	kicker.text = "SIMULATION SUSPENDED"
+	kicker.add_theme_font_override("font", ThemeFactory.font_mono())
+	kicker.add_theme_font_size_override("font_size", 10)
+	kicker.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
+	v.add_child(kicker)
 
 	var title := Label.new()
 	title.text = "PAUSED"
@@ -1267,7 +1299,7 @@ func _fit_top_bar() -> void:
 	for sb_btn in _speed_btns:
 		sb_btn.custom_minimum_size.x = 28.0 if tight else (32.0 if compact else 36.0)
 	if _date_clip != null:
-		_date_clip.custom_minimum_size.x = 96.0 if tight else (130.0 if compact else 160.0)
+		_date_clip.custom_minimum_size.x = 112.0 if tight else (156.0 if compact else 204.0)
 	if _btn_menu != null:
 		_btn_menu.custom_minimum_size.x = 54.0 if tight else 64.0
 
@@ -1323,6 +1355,10 @@ func _process(delta: float) -> void:
 		_console_w = vw
 		_fit_console()
 		_fit_top_bar()
+	if _tension_vignette != null:
+		var show_vig: bool = not _in_origin_pick and not _photo_mode and not evolution_screen.visible and not stats_overlay.visible
+		if _tension_vignette.visible != show_vig:
+			_tension_vignette.visible = show_vig
 	if _in_origin_pick or engine == null: return
 	_update_event_tapes()
 	if map_view != null and _tutorial_panel != null:
@@ -1391,6 +1427,10 @@ func _handle_sim_events(events: Array) -> void:
 				if title_n == "NAMED BY THE PRESS":
 					_push_toast(EraStyle.title(title_n), EraStyle.voice(str(entry_n.get("text", ""))), ThemeFactory.COL_AMBER)
 				# Cinematic moments for the turning points
+				if title_n in ["SPREAD ALERT", "NATION COLLAPSED", "NATIONS COLLAPSING", "GLOBAL ANARCHY", "NO SAFE HARBOURS"]:
+					_trigger_breaking_flash(ThemeFactory.COL_CRIMSON_HOT)
+				elif title_n == "LOCKDOWN":
+					_trigger_breaking_flash(ThemeFactory.COL_AMBER)
 				if title_n in ["NATION COLLAPSED", "NATIONS COLLAPSING"]:
 					AudioManager.play_sfx("nation_fallen", 0.03)
 				if title_n == "NATION COLLAPSED" and rid_n != "" and sim_data.region_by_id.has(rid_n) and int(sim_data.region_by_id[rid_n]["label_tier"]) == 1:
@@ -1399,7 +1439,32 @@ func _handle_sim_events(events: Array) -> void:
 					map_view.play_cinematic(_last_arrival_id, "EVERY COUNTRY INFECTED", "%s has reached the last nation on Earth" % engine.state.strain_name, ThemeFactory.COL_CRIMSON)
 			"combo_unlocked":
 				AudioManager.play_sfx("evolve_purchase")
+				_trigger_breaking_flash(ThemeFactory.COL_AMBER)
 				_push_toast("SYMPTOM COMBO", "%s  ·  %s" % [str(ev["name"]), str(ev["desc"])], ThemeFactory.COL_AMBER)
+			"research_rollback":
+				if map_view != null:
+					map_view.trigger_cure_disrupt_fx()
+				if _bar_cure != null:
+					_bar_cure.trigger_disrupt()
+				_trigger_breaking_flash(ThemeFactory.COL_AMBER)
+			"ability_used":
+				var aid: String = str(ev.get("id", ""))
+				_update_fly_targets()
+				if map_view != null:
+					map_view.trigger_ability_fx(aid)
+				var ab_col: Color = ThemeFactory.COL_AMBER
+				if aid == "stabilize_drift" or aid == "puppet_hosts":
+					ab_col = ThemeFactory.COL_VIOLET
+				elif aid == "dormancy":
+					ab_col = Color(0.48, 0.78, 1.0)
+				elif aid == "spore_volley":
+					ab_col = ThemeFactory.COL_EMERALD
+				_trigger_breaking_flash(ab_col)
+				if aid == "stabilize_drift" and not engine.state.research_deployed and engine.state.research_progress > 0.0:
+					if map_view != null:
+						map_view.trigger_cure_disrupt_fx()
+					if _bar_cure != null:
+						_bar_cure.trigger_disrupt()
 			"world_event":
 				# Reported cleanly in top news ticker without cluttering the map with popups!
 				pass
@@ -1409,23 +1474,31 @@ func _handle_sim_events(events: Array) -> void:
 					map_view.play_cinematic(hot_id, "%s IDENTIFIED" % engine.state.strain_name.to_upper(), EraStyle.get_s("discover_cine", "Doctors in %s have named the disease. The world is watching.") % sim_data.news_name(hot_id), ThemeFactory.COL_AMBER)
 				AudioManager.play_sfx("alert_alarm")
 				AudioManager.play_voice("discovered")
+				_trigger_breaking_flash(ThemeFactory.COL_AMBER)
 				_event_tapes.trigger("ev_discovered", "Disease named" if EraStyle.is_1919() else "New disease identified")
 				_push_toast("DISEASE DISCOVERED", EraStyle.get_s("discover_toast", "Scientists have identified %s.") % engine.state.strain_name, ThemeFactory.COL_CRIMSON_HOT)
 				if bool(GameState.settings.get("auto_pause_alerts", false)): _set_speed(0)
 			"research_started":
 				AudioManager.play_voice("research_started")
+				_trigger_breaking_flash(ThemeFactory.COL_CYAN)
 				_event_tapes.trigger("ev_research", "The hunt for a serum" if EraStyle.is_1919() else "The race for a Cure")
 				# Top news ticker announces Cure mobilization cleanly; avoid double popup right after Discovery
 			"research_milestone":
 				var pct: int = int(ev.get("percent", 0))
 				if pct == 50 or pct == 90:
 					AudioManager.play_sfx("alert_alarm")
+					_trigger_breaking_flash(ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
 					var c_body: String = EraStyle.get_s("cure_half_toast", "The Cure is half finished.") if pct == 50 else EraStyle.get_s("cure_late_toast", "The Cure is %d%% done. Time is running out.") % pct
 					_push_toast(EraStyle.get_s("cure_toast_title", "CURE %d%%") % pct, c_body, ThemeFactory.COL_CYAN if pct < 90 else ThemeFactory.COL_CRIMSON_HOT)
 				if pct == 50: AudioManager.play_voice("cure_50")
 				elif pct == 90: AudioManager.play_voice("cure_90")
 				elif pct == 100: AudioManager.play_voice("cure_released")
-				if pct == 100: AudioManager.play_music("endgame_crisis")
+				if pct == 100:
+					AudioManager.play_music("endgame_crisis")
+					_trigger_breaking_flash(ThemeFactory.COL_CYAN)
+					var lab_id_fx: String = _top_lab_region()
+					if map_view != null:
+						map_view.trigger_cure_release_fx(lab_id_fx)
 				if pct == 100: _event_tapes.trigger("ev_cure", "The serum is ready" if EraStyle.is_1919() else "The Cure is out")
 				if pct == 50: _event_tapes.trigger("ev_cure_half", "The serum is half made" if EraStyle.is_1919() else "The Cure is half done")
 				if pct == 100:
@@ -1467,13 +1540,22 @@ func _check_death_tapes() -> void:
 		return
 	if frac > 0.0 and _dead_frac_seen <= 0.0:
 		_event_tapes.trigger("ev_first_death", "The first death")
+		_trigger_breaking_flash(ThemeFactory.COL_CRIMSON_HOT)
 	if frac >= 0.01 and _dead_frac_seen < 0.01:
 		_event_tapes.trigger("ev_hospitals", "The sick fill the halls" if EraStyle.is_1919() else "Hospitals overwhelmed")
+		_trigger_breaking_flash(ThemeFactory.COL_CRIMSON_HOT)
 	if frac >= 0.10 and _dead_frac_seen < 0.10:
 		_event_tapes.trigger("ev_graves", "A tenth of mankind is dead" if EraStyle.is_1919() else "A tenth of the world is dead")
+		_trigger_breaking_flash(ThemeFactory.COL_CRIMSON_HOT)
 	if frac >= 0.50 and _dead_frac_seen < 0.50:
 		_event_tapes.trigger("ev_half_dead", "Half of mankind is dead" if EraStyle.is_1919() else "Half the world is dead")
+		_trigger_breaking_flash(ThemeFactory.COL_CRIMSON_HOT)
 	_dead_frac_seen = frac
+
+
+func _trigger_breaking_flash(col: Color) -> void:
+	if _breaking_fx != null and not _in_origin_pick and not _photo_mode:
+		_breaking_fx.trigger(col)
 
 
 ## Real events of the era on their dates (the treaty at Versailles, the Suez Canal blocked, the World Cup): the
@@ -1631,17 +1713,30 @@ func _spawn_collect_fx(events: Array) -> void:
 	_update_fly_targets()
 	var any_cure: bool = false
 	var any_dna: bool = false
+	var any_disrupt: bool = false
 	for ev in events:
-		if str(ev.get("type", "")) != "collected":
+		var et: String = str(ev.get("type", ""))
+		if et == "collected_group":
+			if float(ev.get("disrupted", 0.0)) > 0.0:
+				any_disrupt = true
+			continue
+		if et != "collected":
 			continue
 		var is_cure: bool = str(ev["kind"]) == "disruptor"
 		any_cure = any_cure or is_cure
 		any_dna = any_dna or not is_cure
 		var txt: String = "+%d" % int(ev["mp"])
-		if float(ev.get("disrupted", 0.0)) > 0.0: txt += "  CURE −"
+		if float(ev.get("disrupted", 0.0)) > 0.0:
+			txt += "  CURE −"
+			any_disrupt = true
 		map_view.spawn_float_text(Vector2(float(ev["uv_x"]), float(ev["uv_y"])), txt, ThemeFactory.COL_CYAN if is_cure else ThemeFactory.COL_AMBER, int(ev["mp"]), is_cure)
 	if any_dna: AudioManager.play_sfx("pop_dna", 0.08)
 	if any_cure: AudioManager.play_sfx("pop_cure", 0.05)
+	if any_disrupt:
+		if map_view != null:
+			map_view.trigger_cure_disrupt_fx()
+		if _bar_cure != null:
+			_bar_cure.trigger_disrupt()
 
 
 var _tick_last_ms: int = 0
@@ -1840,11 +1935,12 @@ func _refresh_hud() -> void:
 	_date_month = month_s
 	_date_lbl.text = date_s
 
-	# --- UPDATE BOTTOM-CENTER HUGE INFECTED / DEAD / HEALTHY CONSOLE (once per game day) ---
+	# --- UPDATE BOTTOM-CENTER HUGE INFECTED / DEAD / HEALTHY CONSOLE (day turn + noticeable sub-day surges) ---
 	var rid: String = map_view.selected_region_id
 	var scope_now: String = rid if (rid != "" and st.regions.has(rid)) else ""
-	var hud_due: bool = st.get_day() != _hud_day or scope_now != _hud_scope
-	if hud_due:
+	var day_changed: bool = st.get_day() != _hud_day
+	var hud_due: bool = day_changed or scope_now != _hud_scope
+	if day_changed:
 		_hud_day = st.get_day()
 		map_view.take_day_snapshot()
 	if rid != "" and st.regions.has(rid):
@@ -1866,7 +1962,8 @@ func _refresh_hud() -> void:
 		_btn_world_scope.visible = true
 
 		var cured_mode: bool = rec > 1000.0 and st.research_deployed
-		if hud_due:
+		var sub_moved: bool = absf(inf - _hud_t.x) >= maxf(50.0, _hud_t.x * 0.005) or absf(dead - _hud_t.y) >= maxf(50.0, _hud_t.y * 0.005)
+		if hud_due or sub_moved:
 			_set_hud_targets(rid, inf, dead, rec if cured_mode else hlth + (0.0 if st.research_deployed else rec), pop, cured_mode)
 			_pop_bar.set_ratios(inf / pop, dead / pop, (rec / pop) if st.research_deployed else 0.0)
 	else:
@@ -1878,9 +1975,16 @@ func _refresh_hud() -> void:
 		_btn_world_scope.visible = false
 
 		var cured_w: bool = st.global_recovered > 50000.0 and st.research_deployed
-		if hud_due:
+		var sub_moved_w: bool = absf(st.global_active - _hud_t.x) >= maxf(50.0, _hud_t.x * 0.005) or absf(st.global_collapsed - _hud_t.y) >= maxf(50.0, _hud_t.y * 0.005)
+		if hud_due or sub_moved_w:
 			_set_hud_targets("", st.global_active, st.global_collapsed, st.global_recovered if cured_w else st.global_unexposed + (0.0 if st.research_deployed else st.global_recovered), tot, cured_w)
 			_pop_bar.set_ratios(st.global_active / tot, st.global_collapsed / tot, (st.global_recovered / tot) if st.research_deployed else 0.0)
+
+	# Reactive screen-edge endgame tension vignette (Cure danger > 70%, mass mortality > 45%)
+	if _tension_vignette != null:
+		var c_lvl: float = 1.0 if st.research_deployed else smoothstep(70.0, 100.0, st.research_progress)
+		var d_lvl: float = smoothstep(0.45, 0.92, st.global_collapsed / maxf(1.0, st.total_pop))
+		_tension_vignette.set_levels(c_lvl, d_lvl)
 
 	# --- UPDATE BOTTOM-RIGHT BLUE CURE PANEL ---
 	var disp_cure: int = 100 if st.research_deployed else int(floor(st.research_progress))
@@ -1907,10 +2011,44 @@ func _refresh_hud() -> void:
 
 	var arch: Dictionary = sim_data.archetype_by_id[st.archetype_id]
 	var ab_chk: Dictionary = engine.can_use_active_ability()
-	_btn_ability.disabled = not bool(ab_chk["ok"])
-	_btn_ability.text = "%s  ·  %d DNA" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])] if bool(ab_chk["ok"]) else ("%s" % str(ab_chk["reason"]).to_upper())
-	if _console_w > 0.0 and _console_w < 1440.0 and bool(ab_chk["ok"]):
+	var ab_ok: bool = bool(ab_chk["ok"])
+	var buff_frac: float = 0.0
+	var buff_col: Color = ThemeFactory.COL_AMBER
+	var buff_txt: String = ""
+	if st.resonance_surge_ticks > 0:
+		buff_frac = clampf(float(st.resonance_surge_ticks) / 150.0, 0.0, 1.0)
+		buff_col = ThemeFactory.COL_AMBER
+		buff_txt = "SURGE ACTIVE  ·  %dD" % int(ceil(float(st.resonance_surge_ticks) / 6.0))
+	elif st.puppet_ticks > 0:
+		buff_frac = clampf(float(st.puppet_ticks) / 120.0, 0.0, 1.0)
+		buff_col = Color(0.92, 0.36, 0.88)
+		buff_txt = "PUPPETS ACTIVE  ·  %dD" % int(ceil(float(st.puppet_ticks) / 6.0))
+	elif st.dormancy_ticks > 0:
+		buff_frac = clampf(float(st.dormancy_ticks) / 180.0, 0.0, 1.0)
+		buff_col = Color(0.48, 0.78, 1.0)
+		buff_txt = "DORMANCY  ·  %dD" % int(ceil(float(st.dormancy_ticks) / 6.0))
+	_btn_ability.disabled = not ab_ok
+	if buff_frac > 0.0:
+		_btn_ability.text = buff_txt
+		_btn_ability.add_theme_color_override("font_disabled_color", buff_col.lightened(0.28))
+	else:
+		_btn_ability.text = "%s  ·  %d DNA" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])] if ab_ok else ("%s" % str(ab_chk["reason"]).to_upper())
+		_btn_ability.remove_theme_color_override("font_disabled_color")
+	if _console_w > 0.0 and _console_w < 1440.0 and ab_ok:
 		_btn_ability.text = "%s  ·  %d" % [str(arch["active_ability_name"]).to_upper(), int(ab_chk["cost"])]
+	if _ability_rim == null and _btn_ability != null:
+		_ability_rim = _PulseRim.new()
+		_ability_rim.tint = ThemeFactory.COL_VIOLET.lightened(0.25)
+		_ability_rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_btn_ability.add_child(_ability_rim)
+	if _ability_rim != null:
+		_ability_rim.active = ab_ok
+	if _ability_timer_bar == null and _btn_ability != null:
+		_ability_timer_bar = _AbilityTimerBar.new()
+		_ability_timer_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_btn_ability.add_child(_ability_timer_bar)
+	if _ability_timer_bar != null:
+		_ability_timer_bar.set_buff(buff_frac, buff_col)
 
 	var c_cnt: int = st.collectibles.size()
 	_btn_collect_all.visible = (c_cnt >= 2) or (c_cnt >= 1 and speed_index >= 3)
@@ -1961,10 +2099,10 @@ func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 		card.add_theme_stylebox_override("panel", sbt)
 	elif style == "push":
 		var sbp := StyleBoxFlat.new()
-		sbp.bg_color = Color(0.125, 0.125, 0.135, 0.97)
-		sbp.border_color = Color(1, 1, 1, 0.10)
+		sbp.bg_color = Color(ThemeFactory.COL_PANEL_SOLID, 0.97)
+		sbp.border_color = Color(0.76, 0.84, 0.94, 0.20)
 		sbp.set_border_width_all(1)
-		sbp.set_corner_radius_all(12)
+		sbp.set_corner_radius_all(2)
 		sbp.shadow_color = Color(0, 0, 0, 0.5)
 		sbp.shadow_size = 10
 		sbp.shadow_offset = Vector2(0, 3)
@@ -1978,7 +2116,7 @@ func _push_toast(title_s: String, body_s: String, accent: Color) -> void:
 	stripe.color = accent
 	stripe.custom_minimum_size = Vector2(3, 0)
 	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stripe.visible = style == "cable"
+	stripe.visible = style != "telegraph"
 	h.add_child(stripe)
 	var cm := MarginContainer.new()
 	cm.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2530,8 +2668,8 @@ class _ConsoleDivider extends Control:
 
 
 class _CureBar extends Control:
-	## The Cure's progress: eases to its value, notches at the 50% and 90% warnings, a bright
-	## leading edge, and a slow shimmer once it is being deployed.
+	## The Cure's progress: eases to its value, notches at the 50% and 90% warnings, an accelerating
+	## cyan urgency shimmer past 75%, and red-amber interference glitches when disrupted.
 	var value: float = 0.0:
 		set(v):
 			value = clampf(v, 0.0, 100.0)
@@ -2539,31 +2677,66 @@ class _CureBar extends Control:
 				_shown = value
 			queue_redraw()
 	var _shown: float = -1.0
+	var _disrupt_t: float = 0.0
 
 	func _ready() -> void:
 		set_process(true)
 
+	func trigger_disrupt() -> void:
+		_disrupt_t = 0.72
+		queue_redraw()
+
 	func _process(delta: float) -> void:
+		var dirty: bool = false
 		if absf(_shown - value) > 0.01:
 			_shown = lerpf(_shown, value, clampf(delta * 5.0, 0.0, 1.0))
-			queue_redraw()
-		elif value >= 99.9:
+			dirty = true
+		if _disrupt_t > 0.0:
+			_disrupt_t = maxf(0.0, _disrupt_t - delta)
+			dirty = true
+		if value >= 75.0 and not bool(GameState.settings.get("reduced_motion", false)):
+			dirty = true
+		if dirty:
 			queue_redraw()
 
 	func _draw() -> void:
 		var w: float = size.x
 		var h: float = size.y
-		var cy := ThemeFactory.COL_CYAN
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var cy: Color = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.30, 0.86, 1.0))
 		draw_rect(Rect2(0, 0, w, h), Color(ThemeFactory.COL_TEXT, 0.07), true)
 		var fw: float = w * maxf(_shown, 0.0) / 100.0
 		if fw > 0.5:
-			draw_rect(Rect2(0, 0, fw, h), Color(cy.r * 0.75, cy.g * 0.75, cy.b * 0.75), true)
-			draw_rect(Rect2(0, 0, fw, h * 0.45), Color(1, 1, 1, 0.10), true)
-			if value >= 99.9 and not bool(GameState.settings.get("reduced_motion", false)):
-				var sx: float = fposmod(float(Time.get_ticks_msec()) / 1000.0 * 0.35, 1.3) * w - 0.15 * w
-				draw_rect(Rect2(clampf(sx, 0.0, w), 0, minf(0.12 * w, maxf(0.0, w - sx)), h), Color(1, 1, 1, 0.16), true)
-			else:
-				draw_rect(Rect2(maxf(0.0, fw - 2.0), 0, minf(2.0, fw), h), Color(0.85, 0.98, 1.0, 0.95), true)
+			var urg: float = smoothstep(75.0, 100.0, value)
+			var base_c: Color = Color(cy.r * 0.75, cy.g * 0.75, cy.b * 0.75).lerp(cy.lightened(0.14), urg * 0.55)
+			if _disrupt_t > 0.0:
+				var df: float = clampf(_disrupt_t / 0.72, 0.0, 1.0)
+				base_c = base_c.lerp(Color(1.0, 0.42, 0.24), df * 0.55)
+			draw_rect(Rect2(0, 0, fw, h), base_c, true)
+			draw_rect(Rect2(0, 0, fw, h * 0.45), Color(1, 1, 1, 0.12 + 0.08 * urg), true)
+			if value >= 75.0 and not reduced:
+				var sec: float = float(Time.get_ticks_msec()) / 1000.0
+				var spd: float = lerpf(0.42, 1.15, urg)
+				var sw: float = lerpf(0.10, 0.16, urg) * w
+				var sx: float = fposmod(sec * spd, 1.35) * fw - sw
+				var x0: float = clampf(sx, 0.0, fw)
+				var x1: float = clampf(sx + sw, 0.0, fw)
+				if x1 > x0 + 0.5:
+					draw_rect(Rect2(x0, 0, x1 - x0, h), Color(0.88, 0.99, 1.0, 0.22 + 0.20 * urg), true)
+			if value < 99.9:
+				var lead_w: float = minf(2.0 + 3.5 * urg, fw)
+				draw_rect(Rect2(maxf(0.0, fw - lead_w), 0, lead_w, h), Color(0.85, 0.98, 1.0, 0.95), true)
+		# Red-amber disruption interference bands when Cure is rolled back
+		if _disrupt_t > 0.0:
+			var df2: float = clampf(_disrupt_t / 0.72, 0.0, 1.0)
+			var dc: Color = ThemeFactory.cb_color(Color(1.0, 0.34, 0.22), Color(1.0, 0.54, 0.18))
+			draw_rect(Rect2(0, -1, w, h + 2), Color(dc.r, dc.g, dc.b, df2 * 0.65), false, 1.4)
+			if not reduced:
+				var sec_d: float = float(Time.get_ticks_msec()) / 1000.0
+				for k in range(5):
+					var gx: float = fposmod(sin(sec_d * 28.0 + float(k) * 3.7) * 0.5 + 0.5, 1.0) * maxf(fw, w * 0.35)
+					var gw: float = 6.0 + 12.0 * absf(cos(float(k) * 2.1 + sec_d * 19.0))
+					draw_rect(Rect2(clampf(gx, 0.0, w - 4.0), 0, minf(gw, w - gx), h), Color(1.0, 0.72, 0.28, df2 * 0.85), true)
 		for m in [50.0, 90.0]:
 			var mx: float = floor(w * m / 100.0) + 0.5
 			var past: bool = _shown >= m
@@ -2571,7 +2744,8 @@ class _CureBar extends Control:
 
 
 class _PulseRim extends Control:
-	## A slow breathing outline on the Evolve button while there is something you can afford.
+	## A slow breathing outline + periodic diagonal light sheen on actionable HUD buttons.
+	var tint: Color = Color(1.0, 0.55, 0.45)
 	var _outer: StyleBoxFlat = null
 	var _inner: StyleBoxFlat = null
 	var _base_ref: StyleBox = null
@@ -2588,34 +2762,262 @@ class _PulseRim extends Control:
 	func _draw() -> void:
 		if bool(GameState.settings.get("reduced_motion", false)):
 			return
-		var ph: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * 2.4)
+		var sec: float = float(Time.get_ticks_msec()) / 1000.0
+		var ph: float = 0.5 + 0.5 * sin(sec * 2.4)
 		var g: float = 2.0 + ph * 4.0
-		var c := Color(1.0, 0.55, 0.45, 0.10 + 0.22 * ph)
-		var c2 := Color(1.0, 0.75, 0.65, 0.08 + 0.12 * ph)
+		var c := Color(tint.r, tint.g, tint.b, 0.12 + 0.24 * ph)
+		var tl: Color = tint.lightened(0.32)
+		var c2 := Color(tl.r, tl.g, tl.b, 0.10 + 0.14 * ph)
 		# Trace the button's own shape (rounded in modern, slanted in 2019, square in 1919), not a plain box
 		var btn := get_parent() as Control
 		var base: StyleBoxFlat = btn.get_theme_stylebox("normal") as StyleBoxFlat if btn != null else null
 		if base == null:
 			draw_rect(Rect2(Vector2(-g, -g), size + Vector2(g, g) * 2.0), c, false, 1.5)
 			draw_rect(Rect2(Vector2(-g * 0.4, -g * 0.4), size + Vector2(g, g) * 0.8), c2, false, 1.0)
+		else:
+			if _outer == null or _base_ref != base:
+				_base_ref = base
+				_outer = base.duplicate() as StyleBoxFlat
+				_outer.draw_center = false
+				_outer.shadow_size = 0
+				_inner = _outer.duplicate() as StyleBoxFlat
+			for pair in [[_outer, g, 2, c], [_inner, g * 0.4, 1, c2]]:
+				var sb: StyleBoxFlat = pair[0]
+				var grow: float = pair[1]
+				sb.set_border_width_all(int(pair[2]))
+				sb.border_color = pair[3]
+				sb.set_expand_margin_all(grow)
+				sb.corner_radius_top_left = base.corner_radius_top_left + int(round(grow)) if base.corner_radius_top_left > 0 else 0
+				sb.corner_radius_top_right = base.corner_radius_top_right + int(round(grow)) if base.corner_radius_top_right > 0 else 0
+				sb.corner_radius_bottom_left = base.corner_radius_bottom_left + int(round(grow)) if base.corner_radius_bottom_left > 0 else 0
+				sb.corner_radius_bottom_right = base.corner_radius_bottom_right + int(round(grow)) if base.corner_radius_bottom_right > 0 else 0
+				draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		# Subtle diagonal sheen sweeping across the button face every ~2.8s
+		var cyc: float = fposmod(sec + float(get_instance_id() % 13) * 0.21, 2.8)
+		if cyc < 0.62 and size.x > 16.0 and size.y > 12.0:
+			var sf: float = cyc / 0.62
+			var slant: float = minf(size.y * 0.42, 22.0)
+			var bw: float = clampf(size.x * 0.18, 16.0, 32.0)
+			var cx: float = lerpf(-bw - slant, size.x + bw, sf)
+			var x_tl: float = clampf(cx, 2.0, size.x - 2.0)
+			var x_tr: float = clampf(cx + bw, 2.0, size.x - 2.0)
+			var x_br: float = clampf(cx + bw - slant, 2.0, size.x - 2.0)
+			var x_bl: float = clampf(cx - slant, 2.0, size.x - 2.0)
+			if x_tr > x_tl + 1.0 or x_br > x_bl + 1.0:
+				var sa: float = sin(sf * PI) * 0.16
+				var poly := PackedVector2Array([
+					Vector2(x_tl, 2.0), Vector2(x_tr, 2.0),
+					Vector2(x_br, size.y - 2.0), Vector2(x_bl, size.y - 2.0),
+				])
+				draw_colored_polygon(poly, Color(1.0, 0.98, 0.95, sa))
+
+
+class _BreakingBarFx extends Control:
+	## Era-specific breaking-news light sweep over the top bar on major campaign milestones.
+	var _t: float = 1.0
+	var _dur: float = 1.15
+	var _col: Color = Color(1.0, 0.3, 0.25)
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+		set_process(false)
+
+	func trigger(col: Color) -> void:
+		_col = col
+		_t = 0.0
+		_dur = 0.85 if bool(GameState.settings.get("reduced_motion", false)) else 1.20
+		set_process(true)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta / maxf(0.01, _dur)
+		if _t >= 1.0:
+			_t = 1.0
+			set_process(false)
+		queue_redraw()
+
+	func _draw() -> void:
+		if _t >= 1.0 or size.x < 10.0:
 			return
-		if _outer == null or _base_ref != base:
-			_base_ref = base
-			_outer = base.duplicate() as StyleBoxFlat
-			_outer.draw_center = false
-			_outer.shadow_size = 0
-			_inner = _outer.duplicate() as StyleBoxFlat
-		for pair in [[_outer, g, 2, c], [_inner, g * 0.4, 1, c2]]:
-			var sb: StyleBoxFlat = pair[0]
-			var grow: float = pair[1]
-			sb.set_border_width_all(int(pair[2]))
-			sb.border_color = pair[3]
-			sb.set_expand_margin_all(grow)
-			sb.corner_radius_top_left = base.corner_radius_top_left + int(round(grow)) if base.corner_radius_top_left > 0 else 0
-			sb.corner_radius_top_right = base.corner_radius_top_right + int(round(grow)) if base.corner_radius_top_right > 0 else 0
-			sb.corner_radius_bottom_left = base.corner_radius_bottom_left + int(round(grow)) if base.corner_radius_bottom_left > 0 else 0
-			sb.corner_radius_bottom_right = base.corner_radius_bottom_right + int(round(grow)) if base.corner_radius_bottom_right > 0 else 0
-			draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var w: float = size.x
+		var h: float = size.y
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var fade: float = 1.0 - smoothstep(0.35, 1.0, _t)
+		var sk: String = ThemeFactory._skin()
+		if reduced:
+			draw_rect(Rect2(0, 0, w, h), Color(_col.r, _col.g, _col.b, 0.11 * fade), true)
+			draw_rect(Rect2(0, h - 2.0, w, 2.0), Color(_col.r, _col.g, _col.b, 0.78 * fade), true)
+			return
+		var ef: float = 1.0 - pow(1.0 - _t, 2.2)
+		if sk == "e1919":
+			# Telegraph bar double-rule ink/brass highlight stamp
+			var wc: Color = Color(0.84, 0.60, 0.24) if _col.b < 0.6 else Color(0.35, 0.70, 0.66)
+			draw_rect(Rect2(0, 0, w, h), Color(wc.r, wc.g, wc.b, 0.13 * fade), true)
+			var rw: float = w * clampf(ef * 1.45, 0.0, 1.0)
+			draw_rect(Rect2(0, 1.0, rw, 1.5), Color(wc.r, wc.g, wc.b, 0.72 * fade), true)
+			draw_rect(Rect2(0, h - 3.5, rw, 1.5), Color(wc.r, wc.g, wc.b, 0.85 * fade), true)
+			draw_rect(Rect2(0, h - 1.5, rw, 1.0), Color(_col.r, _col.g, _col.b, 0.65 * fade), true)
+		elif sk == "e2019":
+			# Broadcast cable-news angled breaking slash + chyron underline
+			var bw: float = clampf(w * 0.20, 140.0, 280.0)
+			var cx: float = lerpf(-bw - 30.0, w + 40.0, ef)
+			var sl: float = 22.0
+			var poly := PackedVector2Array([
+				Vector2(cx, 0), Vector2(cx + bw, 0),
+				Vector2(cx + bw - sl, h), Vector2(cx - sl, h),
+			])
+			draw_colored_polygon(poly, Color(_col.r, _col.g, _col.b, 0.22 * fade))
+			draw_line(Vector2(cx + bw, 0), Vector2(cx + bw - sl, h), Color(1.0, 0.96, 0.92, 0.65 * fade), 2.2, true)
+			draw_rect(Rect2(0, h - 2.5, w * clampf(ef * 1.35, 0.0, 1.0), 2.5), Color(_col.r, _col.g, _col.b, 0.88 * fade), true)
+		else:
+			# Modern sleek luminous sweep bloom + glowing bottom rail
+			var bw2: float = clampf(w * 0.28, 200.0, 380.0)
+			var cx2: float = lerpf(-bw2, w + bw2 * 0.2, ef)
+			var c0 := Color(_col.r, _col.g, _col.b, 0.0)
+			var c1 := Color(_col.r, _col.g, _col.b, 0.22 * fade)
+			var c2 := Color(1.0, 0.97, 0.94, 0.16 * fade)
+			var mid_x: float = cx2 + bw2 * 0.68
+			draw_polygon(PackedVector2Array([Vector2(cx2, 0), Vector2(mid_x, 0), Vector2(mid_x, h), Vector2(cx2, h)]),
+				PackedColorArray([c0, c1, c1, c0]))
+			draw_polygon(PackedVector2Array([Vector2(mid_x, 0), Vector2(cx2 + bw2, 0), Vector2(cx2 + bw2, h), Vector2(mid_x, h)]),
+				PackedColorArray([c2, c0, c0, c2]))
+			draw_rect(Rect2(0, h - 2.0, w, 2.0), Color(_col.r, _col.g, _col.b, 0.85 * fade), true)
+
+
+class _TensionVignette extends Control:
+	## Subtle breathing screen-edge endgame warning glow: surgical cyan (>70% Cure) and arterial
+	## crimson (>45% dead), leaving the central world map 100% clear.
+	var _cure_t: float = 0.0
+	var _dead_t: float = 0.0
+	var _cure_v: float = 0.0
+	var _dead_v: float = 0.0
+	var _t: float = 0.0
+	var _rad_tex: GradientTexture2D = null
+	var _edge_tex_l: GradientTexture2D = null
+	var _edge_tex_r: GradientTexture2D = null
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+
+	func set_levels(cure_lvl: float, dead_lvl: float) -> void:
+		_cure_t = clampf(cure_lvl, 0.0, 1.0)
+		_dead_t = clampf(dead_lvl, 0.0, 1.0)
+		if bool(GameState.settings.get("reduced_motion", false)):
+			_cure_v = _cure_t
+			_dead_v = _dead_t
+		queue_redraw()
+
+	func _ensure_textures() -> void:
+		if _rad_tex == null:
+			var g := Gradient.new()
+			g.set_color(0, Color(1, 1, 1, 0.0))
+			g.set_color(1, Color(1, 1, 1, 1.0))
+			g.add_point(0.64, Color(1, 1, 1, 0.0))
+			g.add_point(0.86, Color(1, 1, 1, 0.24))
+			_rad_tex = GradientTexture2D.new()
+			_rad_tex.gradient = g
+			_rad_tex.fill = GradientTexture2D.FILL_RADIAL
+			_rad_tex.fill_from = Vector2(0.5, 0.5)
+			_rad_tex.fill_to = Vector2(1.0, 1.0)
+			_rad_tex.width = 256
+			_rad_tex.height = 256
+		if _edge_tex_l == null:
+			var g2 := Gradient.new()
+			g2.set_color(0, Color(1, 1, 1, 1.0))
+			g2.set_color(1, Color(1, 1, 1, 0.0))
+			g2.add_point(0.35, Color(1, 1, 1, 0.20))
+			_edge_tex_l = GradientTexture2D.new()
+			_edge_tex_l.gradient = g2
+			_edge_tex_l.fill = GradientTexture2D.FILL_LINEAR
+			_edge_tex_l.fill_from = Vector2(0.0, 0.5)
+			_edge_tex_l.fill_to = Vector2(1.0, 0.5)
+			_edge_tex_l.width = 128
+			_edge_tex_l.height = 8
+			_edge_tex_r = GradientTexture2D.new()
+			_edge_tex_r.gradient = g2
+			_edge_tex_r.fill = GradientTexture2D.FILL_LINEAR
+			_edge_tex_r.fill_from = Vector2(1.0, 0.5)
+			_edge_tex_r.fill_to = Vector2(0.0, 0.5)
+			_edge_tex_r.width = 128
+			_edge_tex_r.height = 8
+
+	func _process(delta: float) -> void:
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var k: float = clampf(delta * 3.5, 0.0, 1.0)
+		var dirty: bool = false
+		if absf(_cure_v - _cure_t) > 0.002:
+			_cure_v = _cure_t if reduced else lerpf(_cure_v, _cure_t, k)
+			dirty = true
+		if absf(_dead_v - _dead_t) > 0.002:
+			_dead_v = _dead_t if reduced else lerpf(_dead_v, _dead_t, k)
+			dirty = true
+		if (_cure_v > 0.01 or _dead_v > 0.01) and not reduced:
+			_t += delta
+			dirty = true
+		if dirty and visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		if _cure_v <= 0.01 and _dead_v <= 0.01:
+			return
+		_ensure_textures()
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var is_old: bool = EraStyle.is_1919()
+		var cy: Color = ThemeFactory.cb_color(Color(0.32, 0.66, 0.62) if is_old else Color(0.24, 0.84, 1.0), Color(0.28, 0.86, 1.0))
+		var cr: Color = ThemeFactory.cb_color(Color(0.76, 0.14, 0.12) if is_old else Color(0.92, 0.14, 0.16), Color(0.95, 0.34, 0.14))
+		var rect := Rect2(Vector2.ZERO, size)
+		var edge_w: float = clampf(size.x * 0.045, 36.0, 74.0)
+		if _dead_v > 0.01:
+			var db: float = 0.75 if reduced else (0.62 + 0.38 * (0.5 + 0.5 * sin(_t * 1.65)))
+			var da: float = _dead_v * 0.10 * db
+			draw_texture_rect(_rad_tex, rect, false, Color(cr.r, cr.g, cr.b, da))
+			draw_texture_rect(_edge_tex_l, Rect2(0, 0, edge_w, size.y), false, Color(cr.r, cr.g, cr.b, da * 0.85))
+		if _cure_v > 0.01:
+			var cb: float = 0.75 if reduced else (0.58 + 0.42 * (0.5 + 0.5 * sin(_t * (2.2 + 2.4 * _cure_v))))
+			var ca: float = _cure_v * 0.11 * cb
+			draw_texture_rect(_rad_tex, rect, false, Color(cy.r, cy.g, cy.b, ca))
+			draw_texture_rect(_edge_tex_r, Rect2(size.x - edge_w, 0, edge_w, size.y), false, Color(cy.r, cy.g, cy.b, ca * 0.90))
+			# Crisp glowing hairline along top & bottom HUD rails so Cure alarm reads sharply without washing out the ocean
+			draw_rect(Rect2(0, 48.0, size.x, 1.5), Color(cy.r, cy.g, cy.b, clampf(ca * 3.4, 0.0, 0.48)), true)
+			draw_rect(Rect2(0, size.y - 112.0, size.x, 1.5), Color(cy.r, cy.g, cy.b, clampf(ca * 3.4, 0.0, 0.48)), true)
+
+
+class _AbilityTimerBar extends Control:
+	## Luminous countdown progress rail & active-buff border drawn on the HUD ability button while active.
+	var _frac: float = 0.0
+	var _col: Color = Color(1.0, 0.72, 0.24)
+	var _t: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(false)
+		visible = false
+
+	func set_buff(frac: float, col: Color) -> void:
+		_frac = clampf(frac, 0.0, 1.0)
+		_col = col
+		var on: bool = _frac > 0.001
+		visible = on
+		set_process(on and not bool(GameState.settings.get("reduced_motion", false)))
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if _frac <= 0.001 or size.x < 12.0:
+			return
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var pulse: float = 0.65 if reduced else (0.55 + 0.45 * (0.5 + 0.5 * sin(_t * 4.2)))
+		# Soft background wash + pulsing perimeter border + crisp draining countdown rail along bottom edge
+		draw_rect(Rect2(1, 1, size.x - 2.0, size.y - 2.0), Color(_col.r, _col.g, _col.b, 0.11 * pulse), true)
+		draw_rect(Rect2(0.5, 0.5, size.x - 1.0, size.y - 1.0), Color(_col.r, _col.g, _col.b, 0.42 + 0.34 * pulse), false, 1.3)
+		var bar_w: float = maxf(2.0, (size.x - 8.0) * _frac)
+		draw_rect(Rect2(4.0, size.y - 4.0, size.x - 8.0, 2.5), Color(_col.r, _col.g, _col.b, 0.18), true)
+		draw_rect(Rect2(4.0, size.y - 4.0, bar_w, 2.5), Color(_col.lightened(0.20), 0.94), true)
 
 
 class _EasePips extends Control:

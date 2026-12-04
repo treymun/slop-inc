@@ -243,7 +243,15 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.3.2 (this hand-off): bug-fix release
+## 9. Version 6.4.0 (this hand-off): visual, spectacle & anti-slop UI overhaul
+
+Three consecutive high-craft visual and UI passes over the entire game while preserving simulation determinism, accessibility (`reduced_motion`, `high_contrast`), Photo Mode (`H`), and distinct era identities (`1919`, `2019`, `Modern`):
+
+- **Wave 1 — Core Visual Clarity & World Feedback (`WorldMapView.gd`, `world_map.gdshader`, `EvolutionScreen.gd`, `GameSession.gd`)**: Added live Cure Lab beacons, disruption glitch bursts, and Cure-release radial shockwaves; reshaped 4-state global map contrast curves (uninfected, infected, fallen, cured); added visible border-lockdown and quarantine snap animations; added living bio-flow pulses and golden symptom combo bridges in the Evolution hex web; added reactive HUD tension vignette and era-matched breaking-news sweep bar.
+- **Wave 2 — Spectacle, Globe Parity, Dossiers & Micro-Juice (`GlobeView.gd`, `WorldMapView.gd`, `CountryInspector.gd`, `country_portrait.gdshader`, `TimelineChart.gd`, `WorldStatsOverlay.gd`, `CampaignResultScreen.gd`, `GameSession.gd`)**: Built archetype signature active-ability map/globe FX + HUD buff timer rail; brought 3D Globe to parity with Cure flights, oriented aircraft/steamers, ambient traffic, and elevated 3D cloud parallax; upgraded Country Inspector with era viewfinder overlays, Cure Lab ribbons, 3-Hub open/closed icon strips, and peak sparklines; added milestone timeline pins, consortium research bars, and results verdict spotlight + origin replay HUD; added glass bio-bubbles, ship Kelvin bow wakes, twin jet contrails, and early Patient Zero crosshair.
+- **Wave 3 — Whole-Game Anti-Slop UI Overhaul (`ThemeFactory.gd`, `MainMenu.gd`, `CampaignSetup.gd`, `OptionsModal.gd`, `GameSession.gd`, `CountryInspector.gd`, `EvolutionScreen.gd`, `WorldStatsOverlay.gd`, `TimelineChart.gd`, `CampaignResultScreen.gd`, `WorldMapView.gd`)**: Replaced generic dark-mode SaaS styling in the Modern skin (`Inter`, `14–999px` rounded pills, white iOS segmented thumbs, red neon CTA halos, iOS toggle bubbles) with a precision-machined "Crisis Ops" visual language (`Barlow-Bold`/`SemiBold` + `IBM Plex Mono SemiBold`, `2–3px` bevels, hairline steel frames, arterial crimson plates, machined alloy slide switches, subtle corner registration ticks); replaced Campaign Setup's orange specimen glow with a dark-field electron microscope aperture; unified Era tabs and Gene chips; fixed Evolution Disease tab symptom clipping, uneven trait columns, and double-boxed chart; deduplicated Country Inspector's middle tag to show live Cure/Response status; shifted `TimelineChart`'s playhead tag clear of milestone pins; updated `export_presets.cfg` so `Barlow-Bold.ttf` and `IBMPlexMono-SemiBold.ttf` ship in the Windows export.
+
+## 9a. Version 6.3.2: bug-fix release
 
 A broad review and bug-fix pass across simulation data, gameplay logic, audio/session wiring, HDR 2D shaders, map/globe overlays, and responsive UI:
 

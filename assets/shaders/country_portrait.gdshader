@@ -12,6 +12,7 @@ uniform float dead = 0.0;     // share of the population dead
 uniform float cured = 0.0;    // share recovered after the Cure is released
 uniform float anarchy = 0.0;
 uniform float motion = 1.0;   // 0 with Reduced Motion
+uniform float old_world = 0.0; // 1.0 in 1919: warm sepia archival plate grade
 
 uniform float linear_out = 1.0;
 
@@ -88,6 +89,19 @@ void fragment() {
 	// Cure: survivors' towns relight, steady and cool
 	float cure_on = smoothstep(h - 0.03, h + 0.005, cured);
 	c = mix(c, c * vec3(0.80, 1.02, 1.12) + vec3(0.03, 0.08, 0.10) * light, cure_on * light * 0.7);
+
+	// Era-authentic recon plate grade: sepia vignette & archival grain in 1919, subtle optical scan texture in modern/2019
+	float vig = smoothstep(0.32, 0.92, length((UV - 0.5) * vec2(1.15, 1.35)));
+	if (old_world > 0.01) {
+		float l_old = dot(c, vec3(0.299, 0.587, 0.114));
+		vec3 sep = l_old * vec3(1.12, 0.94, 0.72);
+		float grain = (hash21(floor(UV * vec2(320.0, 180.0)) + floor(t * 4.0) * 1.7) - 0.5) * 0.045;
+		c = mix(c, sep + vec3(grain), old_world * 0.62);
+		c *= 1.0 - vig * 0.34 * old_world;
+	} else {
+		float scan = sin(UV.y * 240.0) * 0.014;
+		c *= (1.0 - vig * 0.22) + scan;
+	}
 
 	// Legibility fade at the bottom
 	float fade = smoothstep(0.38, 1.0, UV.y);

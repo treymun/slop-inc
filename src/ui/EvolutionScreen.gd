@@ -196,12 +196,13 @@ func _build_ui() -> void:
 	th.add_child(sp2)
 
 	var mp_p := PanelContainer.new()
-	var mp_sb := ThemeFactory.make_panel_style(Color(0.24, 0.11, 0.03, 0.96), ThemeFactory.COL_AMBER, 2, 1, 16, 5)
+	var mp_sb := ThemeFactory.make_panel_style(Color(0.24, 0.11, 0.03, 0.96), ThemeFactory.COL_AMBER, 2, 1, 14, 5)
 	mp_sb.shadow_size = 0
 	if ThemeFactory._skin() == "modern":
-		mp_sb.set_corner_radius_all(999)
-		mp_sb.set_border_width_all(0)
-		mp_sb.bg_color = Color(1.0, 0.70, 0.25, 0.14)
+		mp_sb.set_corner_radius_all(2)
+		mp_sb.set_border_width_all(1)
+		mp_sb.border_color = Color(ThemeFactory.COL_AMBER, 0.55)
+		mp_sb.bg_color = Color(ThemeFactory.COL_AMBER.r, ThemeFactory.COL_AMBER.g, ThemeFactory.COL_AMBER.b, 0.12)
 	mp_p.add_theme_stylebox_override("panel", mp_sb)
 	_mp_label = Label.new()
 	_mp_label.text = "14 DNA"
@@ -229,6 +230,7 @@ func _build_ui() -> void:
 	_tree_view = PanelContainer.new()
 	_tree_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_tree_view.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 2, 1, 4, 4))
+	ThemeFactory.decorate_panel(_tree_view)
 	mid_stack.add_child(_tree_view)
 
 	_graph_canvas = _ProgressiveHexCanvas.new()
@@ -246,6 +248,7 @@ func _build_ui() -> void:
 	var bot_p := PanelContainer.new()
 	bot_p.custom_minimum_size = Vector2(0, 126)
 	bot_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 16, 10))
+	ThemeFactory.decorate_panel(bot_p)
 	root_v.add_child(bot_p)
 
 	var bh := HBoxContainer.new()
@@ -358,7 +361,8 @@ func _build_ui() -> void:
 func _build_disease_overview(parent: Control) -> void:
 	_disease_view = PanelContainer.new()
 	_disease_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_disease_view.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 2, 1, 24, 20))
+	_disease_view.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL, ThemeFactory.COL_BORDER, 2, 1, 24, 18))
+	ThemeFactory.decorate_panel(_disease_view)
 	_disease_view.visible = false
 	parent.add_child(_disease_view)
 
@@ -368,20 +372,30 @@ func _build_disease_overview(parent: Control) -> void:
 
 	# Left: 3D Specimen Chamber + Core Info
 	var lv := VBoxContainer.new()
-	lv.custom_minimum_size = Vector2(360, 0)
+	lv.custom_minimum_size = Vector2(348, 0)
 	lv.add_theme_constant_override("separation", 12)
 	h.add_child(lv)
 
 	var spec_p := PanelContainer.new()
-	spec_p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # the specimen floats on the page
+	spec_p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var spec_reticle := _OverviewAperture.new()
+	spec_reticle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	spec_reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spec_p.add_child(spec_reticle)
+	var spec_m := MarginContainer.new()
+	spec_m.add_theme_constant_override("margin_top", 8)
+	spec_m.add_theme_constant_override("margin_bottom", 24)
+	spec_m.add_theme_constant_override("margin_left", 16)
+	spec_m.add_theme_constant_override("margin_right", 16)
 	_ov_specimen = TextureRect.new()
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD   # its black studio backdrop drops away
 	_ov_specimen.material = add_mat
 	_ov_specimen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ov_specimen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ov_specimen.custom_minimum_size = Vector2(320, 260)
-	spec_p.add_child(_ov_specimen)
+	_ov_specimen.custom_minimum_size = Vector2(288, 228)
+	spec_m.add_child(_ov_specimen)
+	spec_p.add_child(spec_m)
 	lv.add_child(spec_p)
 
 	_ov_title = Label.new()
@@ -434,17 +448,17 @@ func _build_disease_overview(parent: Control) -> void:
 	rv.resized.connect(func(): call_deferred("_fit_overview"))
 	parent.resized.connect(func(): call_deferred("_fit_overview"))
 
-	# How the outbreak has gone so far, filling the rest of the page
+	# How the outbreak has gone so far, filling the rest of the page (clean unboxed section header + chart)
 	var chart_p := PanelContainer.new()
 	_ov_chart_panel = chart_p
 	chart_p.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	chart_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, ThemeFactory.COL_BORDER, 2, 1, 14, 10))
+	chart_p.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 6)
 	cv.add_child(ThemeFactory.make_section_header("HOW IT HAS GONE", ThemeFactory.COL_CRIMSON))
 	_ov_chart = TimelineChart.new()
 	_ov_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_ov_chart.custom_minimum_size = Vector2(0, 160)
+	_ov_chart.custom_minimum_size = Vector2(0, 140)
 	cv.add_child(_ov_chart)
 	chart_p.add_child(cv)
 	rv.add_child(chart_p)
@@ -520,7 +534,7 @@ func _make_ov_gauge(parent: Control, hdr_s: String) -> Dictionary:
 
 ## Gives the evolved-trait lists the room left over after everything else on the overview, keeping at least
 ## OV_CHART_MIN for the chart; the lists scroll when they hold more than that.
-const OV_CHART_MIN: float = 176.0
+const OV_CHART_MIN: float = 152.0
 const OV_TRAITS_MIN: float = 170.0   # the trait lists' header and about three rows
 
 
@@ -546,17 +560,17 @@ func _fit_overview() -> void:
 			if c != _ov_trait_scroll and c != _ov_chart_panel:
 				others += (c as Control).get_combined_minimum_size().y
 	var fixed: float = others + sep * float(maxi(0, n - 1))
-	var want: float = _ov_trait_box.get_combined_minimum_size().y
+	var want: float = _ov_trait_box.get_combined_minimum_size().y + 6.0
 	# A short page (big Interface Size or a low window) gets a smaller specimen and chart, but only when the full
 	# chart would leave the trait lists less than about three rows; otherwise nothing changes
 	var tight: bool = avail - fixed - OV_CHART_MIN < minf(want, OV_TRAITS_MIN)
-	var spec_min := Vector2(230, 150) if tight else Vector2(320, 260)
+	var spec_min := Vector2(210, 140) if tight else Vector2(288, 228)
 	if _ov_specimen.custom_minimum_size != spec_min:
 		_ov_specimen.custom_minimum_size = spec_min
-	var chart_min: float = 84.0 if tight else 160.0
+	var chart_min: float = 84.0 if tight else 140.0
 	if absf(_ov_chart.custom_minimum_size.y - chart_min) > 0.5:
 		_ov_chart.custom_minimum_size.y = chart_min
-	var chart_room: float = maxf(118.0 if tight else OV_CHART_MIN, _ov_chart_panel.get_combined_minimum_size().y)
+	var chart_room: float = maxf(110.0 if tight else OV_CHART_MIN, _ov_chart_panel.get_combined_minimum_size().y)
 	var room: float = avail - fixed - chart_room
 	var h: float = clampf(want, 60.0, maxf(60.0, room))
 	if absf(_ov_trait_scroll.custom_minimum_size.y - h) > 0.5:
@@ -566,16 +580,16 @@ func _fit_overview() -> void:
 func _make_trait_col(parent: Control, hdr_s: String, col: Color) -> GridContainer:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, ThemeFactory.COL_BORDER, 2, 1, 12, 10))
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, ThemeFactory.COL_BORDER, 2, 1, 12, 8))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 5)
 	var hh := HBoxContainer.new()
 	var h := Label.new()
 	h.text = hdr_s
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_override("font", ThemeFactory.font_caps())
-	h.add_theme_font_size_override("font_size", 14)
+	h.add_theme_font_size_override("font_size", 13)
 	h.add_theme_color_override("font_color", col)
 	hh.add_child(h)
 	var cnt := Label.new()
@@ -587,8 +601,8 @@ func _make_trait_col(parent: Control, hdr_s: String, col: Color) -> GridContaine
 	v.add_child(ThemeFactory.make_divider(false))
 	var rows := GridContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("h_separation", 14)
-	rows.add_theme_constant_override("v_separation", 4)
+	rows.add_theme_constant_override("h_separation", 12)
+	rows.add_theme_constant_override("v_separation", 2)
 	rows.set_meta("count", cnt)
 	rows.set_meta("col", col)
 	v.add_child(rows)
@@ -1378,9 +1392,9 @@ class _ProgressiveHexCanvas extends Control:
 		var wm_w: float = f_wm.get_string_size(wm, HORIZONTAL_ALIGNMENT_LEFT, -1, wm_size).x
 		draw_string(f_wm, Vector2(size.x - wm_w - 26.0, size.y - 34.0), wm, HORIZONTAL_ALIGNMENT_LEFT, -1, wm_size,
 			Color(cat_col.r, cat_col.g, cat_col.b, 0.017))
-		var sk: String = ThemeFactory.skin
+		var sk: String = ThemeFactory._skin()
 		if sk == "e1919":
-			# 1919: a page from a pathologist's casebook. Ruled lines, a margin rule, and no lab glow
+			# 1919: a page from a pathologist's casebook. Ruled lines, a margin rule, brass specimen arcs
 			var ink := ThemeFactory.COL_BORDER_BRIGHT
 			var ry: float = 28.0
 			while ry < size.y:
@@ -1388,12 +1402,44 @@ class _ProgressiveHexCanvas extends Control:
 				ry += 28.0
 			draw_line(Vector2(54, 0), Vector2(54, size.y), Color(0.62, 0.20, 0.14, 0.20), 1.0)
 			draw_line(Vector2(57, 0), Vector2(57, size.y), Color(0.62, 0.20, 0.14, 0.12), 1.0)
+			var br_r: float = minf(size.x, size.y) * 0.42
+			draw_arc(glow_c, br_r, 0.0, TAU, 72, Color(ink, 0.09), 1.0, true)
+			draw_arc(glow_c, br_r * 0.68, 0.0, TAU, 56, Color(ink, 0.06), 1.0, true)
+			for tk in range(12):
+				var ta: float = float(tk) * TAU / 12.0
+				var dv := Vector2(cos(ta), sin(ta))
+				draw_line(glow_c + dv * (br_r - 5.0), glow_c + dv * (br_r + 5.0), Color(ink, 0.11), 1.0, true)
+			for cx in [18.0, size.x - 18.0]:
+				for cy in [18.0, size.y - 18.0]:
+					draw_line(Vector2(cx - 7.0, cy), Vector2(cx + 7.0, cy), Color(ink, 0.18), 1.0)
+					draw_line(Vector2(cx, cy - 7.0), Vector2(cx, cy + 7.0), Color(ink, 0.18), 1.0)
 		elif sk == "e2019":
-			# 2019: a newsroom video wall: fine horizontal scan lines and a slow sweeping band
+			# 2019: a newsroom video wall: fine horizontal scan lines, corner broadcast safe brackets
 			var sly: float = 0.0
 			while sly < size.y:
 				draw_line(Vector2(0, sly), Vector2(size.x, sly), Color(0.4, 0.55, 0.9, 0.025), 1.0)
 				sly += 4.0
+			var bc_c := Color(0.45, 0.65, 1.0, 0.14)
+			var m_in: float = 16.0
+			var arm: float = 18.0
+			draw_line(Vector2(m_in, m_in), Vector2(m_in + arm, m_in), bc_c, 1.4)
+			draw_line(Vector2(m_in, m_in), Vector2(m_in, m_in + arm), bc_c, 1.4)
+			draw_line(Vector2(size.x - m_in, m_in), Vector2(size.x - m_in - arm, m_in), bc_c, 1.4)
+			draw_line(Vector2(size.x - m_in, m_in), Vector2(size.x - m_in, m_in + arm), bc_c, 1.4)
+			draw_line(Vector2(m_in, size.y - m_in), Vector2(m_in + arm, size.y - m_in), bc_c, 1.4)
+			draw_line(Vector2(m_in, size.y - m_in), Vector2(m_in, size.y - m_in - arm), bc_c, 1.4)
+			draw_line(Vector2(size.x - m_in, size.y - m_in), Vector2(size.x - m_in - arm, size.y - m_in), bc_c, 1.4)
+			draw_line(Vector2(size.x - m_in, size.y - m_in), Vector2(size.x - m_in, size.y - m_in - arm), bc_c, 1.4)
+		else:
+			# Modern: lit bio-specimen dish concentric optical refraction rings
+			var dish_r: float = minf(size.x, size.y) * 0.44
+			draw_arc(glow_c, dish_r, 0.0, TAU, 80, Color(cat_col.r, cat_col.g, cat_col.b, 0.055 * breathe), 1.2, true)
+			draw_arc(glow_c, dish_r * 0.68, 0.0, TAU, 64, Color(cat_col.r, cat_col.g, cat_col.b, 0.042 * breathe), 1.0, true)
+			draw_arc(glow_c, dish_r * 0.36, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, 0.025 * breathe), 1.0, true)
+			var rot_d: float = 0.0 if reduced_bg else (_t * 0.06)
+			for tk in range(6):
+				var a0: float = rot_d + float(tk) * (TAU / 6.0)
+				draw_arc(glow_c, dish_r + 6.0, a0, a0 + 0.16, 8, Color(cat_col.r, cat_col.g, cat_col.b, 0.10), 1.4, true)
 		for k in range(38 if sk == "modern" else 0):
 			var sx: float = fposmod(float(k) * 0.6180339 + 0.13, 1.0)
 			var sy: float = fposmod(float(k) * 0.3819660 + 0.71, 1.0)
@@ -1465,6 +1511,8 @@ class _ProgressiveHexCanvas extends Control:
 
 
 		# 1. Draw glowing synaptic connections ONLY between revealed nodes!
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var bead_col: Color = Color(1.0, 0.88, 0.56) if category == "transmission" else (Color(1.0, 0.72, 0.72) if category == "symptoms" else Color(0.76, 0.94, 1.0))
 		for n in visible_nodes:
 			var nid: String = str(n["id"])
 			var p2: Vector2 = _node_pos(n)
@@ -1479,24 +1527,109 @@ class _ProgressiveHexCanvas extends Control:
 				var bend: float = 10.0 if ((nid.hash() + str(pid).hash()) % 2 == 0) else -10.0
 				var ctrl: Vector2 = mid + perp * bend
 				var pts := PackedVector2Array()
-				for s in range(13):
-					var u: float = float(s) / 12.0
+				for s in range(17):
+					var u: float = float(s) / 16.0
 					pts.append(p1.lerp(ctrl, u).lerp(ctrl.lerp(p2, u), u))
 
 				if owned_src and owned_dst:
-					draw_polyline(pts, Color(cat_col.r, cat_col.g, cat_col.b, 0.22), 6.0, true)
-					draw_polyline(pts, cat_col, 2.2, true)
-					# A small pulse travels from the earlier trait to the later one
-					if not bool(GameState.settings.get("reduced_motion", false)):
-						var ph: float = fposmod(_t * 0.45 + float(abs(nid.hash() % 97)) / 97.0, 1.0)
-						var fi: float = ph * 12.0
-						var i0: int = mini(int(fi), 11)
-						var pp: Vector2 = pts[i0].lerp(pts[i0 + 1], fi - float(i0))
-						draw_circle(pp, 3.4, Color(1.0, 0.95, 0.85, 0.25))
-						draw_circle(pp, 1.8, Color(1.0, 0.97, 0.90, 0.9))
+					var vessel_b: float = 0.5 if reduced else (0.5 + 0.5 * sin(_t * 1.9 + float(abs(nid.hash() % 41)) * 0.23))
+					draw_polyline(pts, Color(cat_col.r, cat_col.g, cat_col.b, 0.16 + 0.08 * vessel_b), 7.2 + 1.6 * vessel_b, true)
+					draw_polyline(pts, cat_col.lightened(0.08), 2.3, true)
+					# Staggered traveling bio-signal beads with fading comet tails
+					if not reduced:
+						var seed_off: float = float(abs((nid + str(pid)).hash() % 97)) / 97.0
+						for bi in range(3):
+							var ph: float = fposmod(_t * 0.42 + seed_off + float(bi) / 3.0, 1.0)
+							# 3-step fading comet tail behind the bead
+							for tk in range(3, 0, -1):
+								var tu: float = ph - float(tk) * 0.042
+								if tu < 0.0: continue
+								var tp: Vector2 = p1.lerp(ctrl, tu).lerp(ctrl.lerp(p2, tu), tu)
+								var ta: float = (1.0 - float(tk) / 4.0) * 0.42
+								draw_circle(tp, 2.2 - float(tk) * 0.35, Color(bead_col.r, bead_col.g, bead_col.b, ta))
+							var pp: Vector2 = p1.lerp(ctrl, ph).lerp(ctrl.lerp(p2, ph), ph)
+							draw_circle(pp, 4.4, Color(bead_col.r, bead_col.g, bead_col.b, 0.24))
+							draw_circle(pp, 2.0, Color(1.0, 0.98, 0.92, 0.95))
 				else:
-					for s in range(0, 12, 2):
-						draw_line(pts[s], pts[s + 1], Color(cat_col.r, cat_col.g, cat_col.b, 0.55), 1.6, true)
+					var can_buy_end: bool = (owned_src and not owned_dst and bool(engine.can_evolve(nid)["ok"])) \
+						or (owned_dst and not owned_src and bool(engine.can_evolve(str(pid))["ok"]))
+					if can_buy_end:
+						draw_polyline(pts, Color(cat_col.r, cat_col.g, cat_col.b, 0.22), 3.6, true)
+						# Marching guide beads flowing toward the affordable hex
+						var from_p: Vector2 = p1 if owned_src else p2
+						var to_p: Vector2 = p2 if owned_src else p1
+						var m_off: float = 0.0 if reduced else fposmod(_t * 0.55, 1.0)
+						for k in range(6):
+							var mu: float = fposmod((float(k) + m_off) / 6.0, 1.0)
+							var mp: Vector2 = from_p.lerp(ctrl, mu).lerp(ctrl.lerp(to_p, mu), mu)
+							var ma: float = (0.35 + 0.50 * sin(mu * PI))
+							draw_circle(mp, 2.3, Color(cat_col.lightened(0.25).r, cat_col.lightened(0.25).g, cat_col.lightened(0.25).b, ma))
+					else:
+						for s in range(0, 16, 2):
+							draw_line(pts[s], pts[s + 1], Color(cat_col.r, cat_col.g, cat_col.b, 0.42), 1.5, true)
+
+		# 1b. Golden Symptom Combo Bridges (unlocked glowing arcs + faint dotted hint arcs for 1/2 synergies)
+		var combo_pills: Array = []
+		if category == "symptoms":
+			var gold_c: Color = Color(0.86, 0.64, 0.22) if sk == "e1919" else Color(1.0, 0.78, 0.24)
+			var gold_hi: Color = Color(0.98, 0.88, 0.54) if sk == "e1919" else Color(1.0, 0.96, 0.74)
+			for cdef in SimEngine.SYMPTOM_COMBOS:
+				var reqs: Array = cdef.get("reqs", [])
+				var in_tab: Array = []
+				for rq in reqs:
+					var rqs: String = str(rq)
+					if by_id.has(rqs):
+						in_tab.append(rqs)
+				if in_tab.size() != 2 or reqs.size() != 2:
+					continue
+				var r0: String = str(in_tab[0])
+				var r1: String = str(in_tab[1])
+				var o0: bool = engine.state.owned_upgrades.has(r0)
+				var o1: bool = engine.state.owned_upgrades.has(r1)
+				if not o0 and not o1:
+					continue
+				var cp1: Vector2 = _node_pos(by_id[r0])
+				var cp2: Vector2 = _node_pos(by_id[r1])
+				var cmid: Vector2 = (cp1 + cp2) * 0.5
+				var cdir: Vector2 = cp2 - cp1
+				var cdist: float = cdir.length()
+				if cdist < 4.0:
+					continue
+				var cperp: Vector2 = cdir.orthogonal().normalized()
+				# Arch outward away from web centre so golden bridges sweep gracefully around the tree
+				if (cmid + cperp * 24.0).distance_to(glow_c) < (cmid - cperp * 24.0).distance_to(glow_c):
+					cperp = -cperp
+				var arch_h: float = clampf(cdist * 0.26, 26.0, 68.0)
+				var cctrl: Vector2 = cmid + cperp * arch_h
+				var cid: String = str(cdef["id"])
+				var unlocked: bool = engine.state.unlocked_combos.has(cid) or (o0 and o1)
+				if unlocked:
+					var cpts := PackedVector2Array()
+					for s in range(25):
+						var u: float = float(s) / 24.0
+						cpts.append(cp1.lerp(cctrl, u).lerp(cctrl.lerp(cp2, u), u))
+					var g_pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(_t * 2.4 + float(abs(cid.hash() % 23))))
+					draw_polyline(cpts, Color(gold_c.r, gold_c.g, gold_c.b, 0.16 + 0.08 * g_pulse), 9.0, true)
+					draw_polyline(cpts, Color(gold_c.r, gold_c.g, gold_c.b, 0.78), 2.8, true)
+					draw_polyline(cpts, Color(gold_hi.r, gold_hi.g, gold_hi.b, 0.88), 1.2, true)
+					if not reduced:
+						var s_off: float = float(abs(cid.hash() % 53)) / 53.0
+						for bi in range(2):
+							var u_f: float = fposmod(_t * 0.36 + s_off + float(bi) * 0.5, 1.0)
+							var u_val: float = u_f if bi == 0 else (1.0 - u_f)
+							var gp_s: Vector2 = cp1.lerp(cctrl, u_val).lerp(cctrl.lerp(cp2, u_val), u_val)
+							draw_circle(gp_s, 5.2, Color(gold_c.r, gold_c.g, gold_c.b, 0.28))
+							draw_circle(gp_s, 2.2, Color(1.0, 0.98, 0.86, 0.96))
+					var apex: Vector2 = cp1.lerp(cctrl, 0.5).lerp(cctrl.lerp(cp2, 0.5), 0.5)
+					combo_pills.append({"name": str(cdef["name"]).to_upper(), "pos": apex, "perp": cperp, "p1": cp1, "ctrl": cctrl, "p2": cp2})
+				else:
+					# Half-unlocked synergy hint: subtle dotted golden arc teasing the latent combo
+					var dots: int = maxi(8, int(cdist / 12.0))
+					var hint_a: float = 0.22 if reduced else (0.16 + 0.12 * (0.5 + 0.5 * sin(_t * 2.1 + float(abs(cid.hash() % 19)))))
+					for dk in range(1, dots):
+						var du: float = float(dk) / float(dots)
+						var dp: Vector2 = cp1.lerp(cctrl, du).lerp(cctrl.lerp(cp2, du), du)
+						draw_circle(dp, 1.45, Color(gold_c.r, gold_c.g, gold_c.b, hint_a * sin(du * PI)))
 
 		# 2. Purchase: DNA flow, fill, ripple along the links, burst rings
 		for b in _bursts:
@@ -1552,7 +1685,6 @@ class _ProgressiveHexCanvas extends Control:
 		# 3. Draw the revealed hex nodes (unrevealed ones are the ghost cells above)
 		var f_lbl: Font = ThemeFactory.font_caps()
 		var f_mono: Font = ThemeFactory.font_mono()
-		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 
 		for n in visible_nodes:
 			var nid: String = str(n["id"])
@@ -1589,6 +1721,16 @@ class _ProgressiveHexCanvas extends Control:
 				var gc: Color = ThemeFactory.COL_VIOLET if mutated else cat_col
 				_draw_hex(pos, r + 7.0, Color(gc.r, gc.g, gc.b, 0.07), Color(0, 0, 0, 0), 0.0)
 				_draw_hex(pos, r + 3.5, Color(gc.r, gc.g, gc.b, 0.10), Color(0, 0, 0, 0), 0.0)
+				# Arterial lub-dub double-beat heartbeat aura on lethal Tier-3 symptoms
+				var vir: float = float((n.get("effects", {}) as Dictionary).get("virulence", 0.0))
+				if category == "symptoms" and vir >= 8.0:
+					var cyc: float = fposmod(_t * 1.15 + float(abs(nid.hash() % 29)) * 0.11, 1.0)
+					var beat1: float = exp(-pow((cyc - 0.14) / 0.055, 2.0))
+					var beat2: float = 0.72 * exp(-pow((cyc - 0.31) / 0.065, 2.0))
+					var hb: float = 0.52 if reduced else clampf(beat1 + beat2, 0.0, 1.0)
+					var art_c: Color = ThemeFactory.cb_color(Color(1.0, 0.22, 0.24), Color(1.0, 0.46, 0.18))
+					_draw_hex(pos, r + 8.5 + hb * 7.5, Color(art_c.r, art_c.g, art_c.b, 0.05 + hb * 0.14), Color(0, 0, 0, 0), 0.0)
+					_draw_hex(pos, r + 4.2 + hb * 3.8, Color(0, 0, 0, 0), Color(art_c.r, art_c.g, art_c.b, 0.28 + hb * 0.54), 1.6)
 			_draw_hex(pos, r, fill_c, rim_c, rim_w)
 			if owned:
 				# Lit cell: a lighter upper face and a darker lower face give the hex some depth
@@ -1626,6 +1768,64 @@ class _ProgressiveHexCanvas extends Control:
 				draw_string(f_mono, pos + Vector2(-34, r + 27), "MUTATED", HORIZONTAL_ALIGNMENT_CENTER, 68, 9, ThemeFactory.COL_VIOLET)
 			elif not owned:
 				draw_string(f_mono, pos + Vector2(-30, r + 27), sub_s, HORIZONTAL_ALIGNMENT_CENTER, 60, 9, ThemeFactory.COL_AMBER if can_buy else ThemeFactory.COL_TEXT_MUTED)
+
+		# 4. Golden Symptom Combo name pills placed cleanly away from hex nodes & plates
+		if not combo_pills.is_empty():
+			var pill_bg: Color = Color(0.14, 0.10, 0.05, 0.94) if sk == "e1919" else Color(0.05, 0.04, 0.02, 0.90)
+			var pill_bd: Color = Color(0.84, 0.62, 0.22, 0.92) if sk == "e1919" else Color(1.0, 0.80, 0.26, 0.92)
+			var pill_tx: Color = Color(0.98, 0.88, 0.56, 0.98) if sk == "e1919" else Color(1.0, 0.94, 0.68, 0.98)
+			var placed_pills: Array[Rect2] = []
+			for cp in combo_pills:
+				var cname: String = str(cp["name"])
+				var tw_c: float = f_lbl.get_string_size(cname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+				var pw_c: float = tw_c + 22.0
+				var ph_c: float = 17.0
+				var base_p: Vector2 = cp["pos"] as Vector2
+				var cperp: Vector2 = cp["perp"] as Vector2
+				var bp1: Vector2 = cp["p1"] as Vector2
+				var bctrl: Vector2 = cp["ctrl"] as Vector2
+				var bp2: Vector2 = cp["p2"] as Vector2
+				var chosen_p: Vector2 = base_p
+				var anchor_p: Vector2 = base_p
+				var best_score: float = INF
+				for u_cand in [0.50, 0.36, 0.64, 0.28, 0.72]:
+					var arc_pt: Vector2 = bp1.lerp(bctrl, u_cand).lerp(bctrl.lerp(bp2, u_cand), u_cand)
+					for off_p in [0.0, 18.0, -18.0, 34.0, -34.0, 52.0, -52.0]:
+						var cand: Vector2 = arc_pt + cperp * off_p
+						cand.x = clampf(cand.x, pw_c * 0.5 + 10.0, size.x - pw_c * 0.5 - 10.0)
+						cand.y = clampf(cand.y, ph_c * 0.5 + 10.0, size.y - ph_c * 0.5 - 30.0)
+						var crect := Rect2(cand.x - pw_c * 0.5, cand.y - ph_c * 0.5, pw_c, ph_c)
+						var pen: float = absf(u_cand - 0.5) * 28.0 + absf(off_p) * 0.6
+						for vn in visible_nodes:
+							var np: Vector2 = _node_pos(vn)
+							var vtxt: String = str(vn.get("short", vn["name"])).to_upper()
+							var hw_n: float = maxf(node_r + 6.0, f_lbl.get_string_size(vtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x * 0.5 + 10.0)
+							var nbox := Rect2(np.x - hw_n, np.y - node_r - 3.0, hw_n * 2.0, node_r * 2.0 + 36.0)
+							var inter: Rect2 = crect.intersection(nbox)
+							if inter.has_area():
+								pen += 10000.0 + inter.get_area() * 4.0
+						for pr in placed_pills:
+							var inter2: Rect2 = crect.intersection(pr.grow(4.0))
+							if inter2.has_area():
+								pen += 10000.0 + inter2.get_area() * 4.0
+						if pen < best_score:
+							best_score = pen
+							chosen_p = cand
+							anchor_p = arc_pt
+				var pbox := Rect2(chosen_p.x - pw_c * 0.5, chosen_p.y - ph_c * 0.5, pw_c, ph_c)
+				placed_pills.append(pbox)
+				# Tiny connector dot if the pill nudged away from the arc
+				if chosen_p.distance_to(anchor_p) > 8.0:
+					draw_line(anchor_p, chosen_p, Color(pill_bd.r, pill_bd.g, pill_bd.b, 0.42), 1.0, true)
+					draw_circle(anchor_p, 2.0, pill_bd)
+				draw_rect(Rect2(pbox.position + Vector2(1.0, 2.0), pbox.size), Color(0, 0, 0, 0.55), true)
+				draw_rect(pbox, pill_bg, true)
+				draw_rect(pbox, pill_bd, false, 1.2)
+				# Miniature golden diamond star on the left of the combo pill
+				var dc := Vector2(pbox.position.x + 8.0, chosen_p.y)
+				var diam := PackedVector2Array([dc + Vector2(0, -3.5), dc + Vector2(3.5, 0), dc + Vector2(0, 3.5), dc + Vector2(-3.5, 0)])
+				draw_colored_polygon(diam, pill_bd)
+				draw_string(f_lbl, Vector2(pbox.position.x + 15.0, chosen_p.y + 3.5), cname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, pill_tx)
 
 		# Subtle progressive discovery indicator in bottom-right corner
 		var noun: String = {"transmission": "transmission", "symptoms": "symptom", "abilities": "ability"}.get(category, category)
@@ -1693,17 +1893,10 @@ class _TabBadge extends Control:
 		var w: float = maxf(18.0, f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10.0)
 		# inside the tab at its right end, vertically centred (it used to hang off the top edge)
 		var r := Rect2(Vector2(parent_c.size.x - w - 6.0, (parent_c.size.y - 16.0) * 0.5), Vector2(w, 16.0))
-		var bg: Color = Color(0.95, 0.66, 0.2) if is_ready else Color(0.12, 0.12, 0.13)
-		var fg: Color = Color(0.08, 0.06, 0.03) if is_ready else Color(col.r, col.g, col.b, 0.95)
-		if ThemeFactory.skin == "modern":
-			# a pill: two caps and a bar
-			var rr: float = r.size.y * 0.5
-			draw_circle(r.position + Vector2(rr, rr), rr, bg)
-			draw_circle(r.position + Vector2(r.size.x - rr, rr), rr, bg)
-			draw_rect(Rect2(r.position.x + rr, r.position.y, r.size.x - rr * 2.0, r.size.y), bg)
-		else:
-			draw_rect(r, bg)
-			draw_rect(r, Color(col.r, col.g, col.b, 0.85) if not is_ready else Color(1.0, 0.85, 0.5), false, 1.0)
+		var bg: Color = ThemeFactory.COL_AMBER if is_ready else Color(0.05, 0.06, 0.08, 0.96)
+		var fg: Color = Color(0.07, 0.06, 0.04) if is_ready else Color(col.r, col.g, col.b, 0.95)
+		draw_rect(r, bg)
+		draw_rect(r, Color(col.r, col.g, col.b, 0.85) if not is_ready else Color(1.0, 0.88, 0.55), false, 1.0)
 		draw_string(f, Vector2(r.position.x, r.position.y + 12.0), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 10, fg)
 		if is_ready and not bool(GameState.settings.get("reduced_motion", false)):
 			var a: float = 0.5 + 0.5 * sin(_t * 4.0)
@@ -1733,3 +1926,25 @@ class _HexIcon extends Control:
 		if tex != null:
 			var isz: float = r * 1.15
 			draw_texture_rect(tex, Rect2(ctr - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false, Color(1.0, 0.98, 0.95))
+
+
+## Dark-field microscope reticle framing the 3D specimen on the Disease Overview tab.
+class _OverviewAperture extends Control:
+	func _draw() -> void:
+		if size.x < 40.0 or size.y < 40.0:
+			return
+		var c := Vector2(size.x * 0.5, (size.y - 16.0) * 0.5)
+		var rad: float = minf(size.x * 0.45, (size.y - 22.0) * 0.47)
+		var sk: String = ThemeFactory.skin
+		var well_col: Color = Color(0.042, 0.034, 0.025, 0.90) if sk == "e1919" else Color(0.022, 0.028, 0.038, 0.92)
+		var rim_col: Color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.45) if sk == "e1919" else Color(0.76, 0.84, 0.96, 0.20)
+		draw_circle(c, rad, well_col)
+		draw_arc(c, rad, 0.0, TAU, 64, rim_col, 1.2, true)
+		draw_arc(c, rad * 0.72, 0.0, TAU, 48, Color(rim_col, rim_col.a * 0.42), 1.0, true)
+		for k in range(4):
+			var a: float = float(k) * (TAU / 4.0)
+			var dir := Vector2(cos(a), sin(a))
+			draw_line(c + dir * (rad * 0.88), c + dir * (rad * 1.04), Color(rim_col, rim_col.a * 1.3), 1.2, true)
+		var mf: Font = ThemeFactory.font_mono()
+		var cap_y: float = minf(size.y - 2.0, c.y + rad + 15.0)
+		draw_string(mf, Vector2(0.0, cap_y), "SPECIMEN  ·  LIVE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.72))

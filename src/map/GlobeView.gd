@@ -21,6 +21,8 @@ var _vp3d: SubViewport
 var _cam: Camera3D
 var _globe: Node3D
 var _sphere_mat: ShaderMaterial
+var _clouds: MeshInstance3D
+var _cloud_mat: ShaderMaterial
 var _atmo_mat: ShaderMaterial
 var _stars: ColorRect
 var _era_ow: float = -1.0   # old_world of the era the globe was last tinted for
@@ -161,6 +163,77 @@ void fragment(){
 	_sphere_mat.set_shader_parameter("map_tex", _map_vp.get_texture())
 	sphere.material_override = _sphere_mat
 	_globe.add_child(sphere)
+
+	# Elevated translucent 3D cloud shell (radius 1.014) for genuine atmospheric parallax & terminator rim light
+	_clouds = MeshInstance3D.new()
+	var cm := SphereMesh.new()
+	cm.radius = 1.014
+	cm.height = 2.028
+	cm.radial_segments = 96
+	cm.rings = 48
+	_clouds.mesh = cm
+	var cloud_sh := Shader.new()
+	cloud_sh.code = """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back;
+uniform vec3 sun_dir = vec3(0.4, 0.3, 0.85);
+uniform float old_world = 0.0;
+uniform float drift = 0.0;
+varying vec3 v_loc;
+varying vec3 v_wnorm;
+varying vec3 v_wpos;
+
+float h3(vec3 p) {
+	p = fract(p * vec3(127.1, 311.7, 74.7));
+	p += dot(p, p.yzx + 19.19);
+	return fract((p.x + p.y) * p.z);
+}
+float n3(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float n000 = h3(i + vec3(0,0,0)); float n100 = h3(i + vec3(1,0,0));
+	float n010 = h3(i + vec3(0,1,0)); float n110 = h3(i + vec3(1,1,0));
+	float n001 = h3(i + vec3(0,0,1)); float n101 = h3(i + vec3(1,0,1));
+	float n011 = h3(i + vec3(0,1,1)); float n111 = h3(i + vec3(1,1,1));
+	float nx00 = mix(n000, n100, f.x); float nx10 = mix(n010, n110, f.x);
+	float nx01 = mix(n001, n101, f.x); float nx11 = mix(n011, n111, f.x);
+	return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
+}
+float fbm(vec3 p) {
+	float v = 0.0; float a = 0.52;
+	for (int i = 0; i < 4; i++) { v += a * n3(p); p = p * 2.07 + vec3(3.1, -1.7, 2.4); a *= 0.48; }
+	return v;
+}
+void vertex() {
+	v_loc = normalize(VERTEX);
+	v_wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float ca = cos(drift); float sa = sin(drift);
+	vec3 q = vec3(v_loc.x * ca - v_loc.z * sa, v_loc.y, v_loc.x * sa + v_loc.z * ca);
+	// Slight shear along trade-wind / jet-stream latitude bands
+	float swirl = fbm(q * 2.8 + vec3(0.0, q.y * 1.4, 0.0));
+	float c_raw = fbm(q * vec3(3.6, 5.2, 3.6) + vec3(swirl * 1.35, 0.0, -swirl * 1.1));
+	float polar_fade = 1.0 - smoothstep(0.76, 0.96, abs(v_loc.y));
+	float wisp = smoothstep(0.55, 0.82, c_raw) * (0.45 + 0.55 * polar_fade);
+	float ndl = dot(normalize(v_wnorm), normalize(sun_dir));
+	float dayf = smoothstep(-0.18, 0.32, ndl);
+	float term = exp(-pow((ndl + 0.02) / 0.16, 2.0));
+	vec3 vdir = normalize(CAMERA_POSITION_WORLD - v_wpos);
+	float fres = pow(1.0 - clamp(dot(normalize(v_wnorm), vdir), 0.0, 1.0), 2.4);
+	vec3 day_c = mix(vec3(0.90, 0.94, 0.98), vec3(0.86, 0.79, 0.66), old_world);
+	vec3 night_c = mix(vec3(0.14, 0.20, 0.32), vec3(0.22, 0.17, 0.12), old_world);
+	vec3 rim_c = mix(vec3(0.95, 0.62, 0.42), vec3(0.84, 0.64, 0.38), old_world);
+	vec3 col = mix(night_c, day_c, dayf) + rim_c * term * 0.24 + vec3(0.45, 0.68, 0.95) * (1.0 - old_world) * fres * 0.20;
+	float alpha = wisp * mix(0.16, 0.28, dayf) * (1.0 + 0.32 * fres);
+	ALBEDO = col;
+	ALPHA = clamp(alpha, 0.0, 0.32);
+}"""
+	_cloud_mat = ShaderMaterial.new()
+	_cloud_mat.shader = cloud_sh
+	_clouds.material_override = _cloud_mat
+	_globe.add_child(_clouds)
 
 	var atmo := MeshInstance3D.new()
 	var am := SphereMesh.new()
@@ -327,6 +400,8 @@ func _process(delta: float) -> void:
 		_era_ow = ow
 		sm.set_shader_parameter("old_world", ow)
 		_sphere_mat.set_shader_parameter("old_world", ow)
+		if _cloud_mat != null:
+			_cloud_mat.set_shader_parameter("old_world", ow)
 		_atmo_mat.set_shader_parameter("glow_color", Color(0.30, 0.48, 0.70).lerp(Color(0.50, 0.40, 0.26), ow))
 	sm.set_shader_parameter("aspect", size.x / maxf(1.0, size.y))
 	# Off-centre framing: slide the 3D view right (its background is transparent, so no edge shows) and tell
@@ -340,7 +415,12 @@ func _process(delta: float) -> void:
 	sm.set_shader_parameter("centre", (get_global_rect().get_center() + _off) / Vector2(maxf(1.0, vp_size.x), maxf(1.0, vp_size.y)))
 	# Sun circles slowly (real time) so the terminator drifts across the globe
 	var sa: float = _time * 0.05
-	_sphere_mat.set_shader_parameter("sun_dir", Vector3(sin(sa), 0.30, cos(sa)))
+	var sdir := Vector3(sin(sa), 0.30, cos(sa))
+	_sphere_mat.set_shader_parameter("sun_dir", sdir)
+	if _clouds != null and _cloud_mat != null:
+		_clouds.visible = bool(GameState.settings.get("weather", true))
+		_cloud_mat.set_shader_parameter("sun_dir", sdir)
+		_cloud_mat.set_shader_parameter("drift", 0.0 if reduced else (_time * 0.006))
 	queue_redraw()
 
 
@@ -452,10 +532,14 @@ func _draw() -> void:
 	var f_lbl: Font = ThemeFactory.font_caps()
 	if map_view.sim_data.era_id == "modern":
 		_draw_orbits()
+	# Sparse ambient air & sea traffic on the visible hemisphere (thins out naturally as hubs close)
+	if not cinematic:
+		_draw_globe_ambient_traffic()
 	# In-flight infections as great-circle arcs (split across horizon segments so arcs never cut across the globe)
 	if st != null and not cinematic:
 		var cam_dir: Vector3 = _cam.position.normalized()
 		var horizon_dot: float = 1.0 / _dist - 0.05
+		var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.72, 1.35)
 		for arr in st.arrivals:
 			var fd: Dictionary = map_view.sim_data.region_by_id.get(arr["from_id"], {})
 			var td: Dictionary = map_view.sim_data.region_by_id.get(arr["to_id"], {})
@@ -477,14 +561,16 @@ func _draw() -> void:
 			var seg_pts := PackedVector2Array()
 			var seg_cols := PackedColorArray()
 			var head_pos := Vector2.ZERO
+			var prev_pos := Vector2.ZERO
 			var head_vis: bool = false
-			var steps: int = 40 if not lane.is_empty() else 16
+			var has_prev: bool = false
+			var steps: int = 40 if not lane.is_empty() else 18
 			for k in range(steps + 1):
 				var f: float = minf(float(k) / float(steps), prog)
 				var is_last: bool = (f >= prog - 0.0001) or (k == steps)
 				var p: Vector3
 				if lane.is_empty():
-					p = a.slerp(b, f) * (1.0 + 0.06 * sin(f * PI))
+					p = a.slerp(b, f) * (1.0 + 0.065 * sin(f * PI))
 				else:
 					var luv: Vector2 = map_view._lane_at(lane, f)[0]
 					p = uv_to_local(Vector2(fposmod(luv.x, 1.0), luv.y)) * 1.004
@@ -493,21 +579,40 @@ func _draw() -> void:
 				if vis:
 					var sp_pt: Vector2 = _cam.unproject_position(wp) + _off
 					seg_pts.append(sp_pt)
-					seg_cols.append(Color(col.r, col.g, col.b, 0.25 + 0.7 * f / maxf(prog, 0.01)))
+					seg_cols.append(Color(col.r, col.g, col.b, 0.22 + 0.74 * f / maxf(prog, 0.01)))
 					if is_last:
 						head_pos = sp_pt
 						head_vis = true
+					else:
+						prev_pos = sp_pt
+						has_prev = true
 				if (not vis or is_last) and seg_pts.size() >= 2:
-					draw_polyline_colors(seg_pts, seg_cols, 2.0, true)
+					draw_polyline_colors(seg_pts, seg_cols, 2.2, true)
 				if not vis:
 					seg_pts = PackedVector2Array()
 					seg_cols = PackedColorArray()
 				if is_last:
 					break
 			if head_vis:
-				draw_circle(head_pos, 3.5, col)
-	# Labels in priority order: selected country first, then Tier 1, then Tier 2 when zoomed in
+				var hdir: Vector2 = (head_pos - prev_pos).normalized() if (has_prev and head_pos.distance_squared_to(prev_pos) > 0.25) else Vector2.RIGHT
+				draw_circle(head_pos, 7.5 * g_sc, Color(col.r, col.g, col.b, 0.20))
+				if mode_s == "air":
+					_draw_globe_plane(head_pos, hdir, Color(1.0, 0.30, 0.24, 0.98), 6.2 * g_sc)
+				elif mode_s == "sea":
+					_draw_globe_ship(head_pos, hdir, Color(1.0, 0.44, 0.22, 0.98), 5.8 * g_sc, Color(1.0, 0.30, 0.16, 0.45))
+				elif mode_s == "spore":
+					draw_circle(head_pos, 4.5 * g_sc, Color(0.55, 1.0, 0.72, 0.96))
+				else:
+					draw_circle(head_pos, 3.6 * g_sc, col)
+		# Live blue Cure research / delivery flights curving across the globe!
+		_draw_globe_cure_flights(st)
+		# Archetype active-ability bursts & persistent buffs on the globe
+		_draw_globe_ability_fx(st)
+	# Live Cure Lab Beacons & Disruption/Release FX on visible hemisphere
 	var placed: Array[Rect2] = []
+	if st != null and not cinematic:
+		_draw_cure_labs(st, placed)
+	# Labels in priority order: selected country first, then Tier 1, then Tier 2 when zoomed in
 	if show_labels:
 		var pass_list: Array[int] = [0, 1]
 		if _dist < 2.2:
@@ -523,6 +628,8 @@ func _draw() -> void:
 					if is_sel or tier != pass_t: continue
 				var sp: Vector2 = uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
 				if sp.x < 0.0:
+					continue
+				if not is_sel and (sp.y < 56.0 or sp.y > size.y - 114.0):
 					continue
 				var txt: String = str(r_def["name"]).to_upper()
 				var fs: int = 11 if is_sel else (9 if tier == 1 else 8)
@@ -659,3 +766,372 @@ static func _behind_globe(c: Vector3, p: Vector3) -> bool:
 		return false
 	var t0: float = -bb - sqrt(disc)
 	return t0 > 0.0 and t0 < l
+
+
+func _draw_flask_glyph(pos: Vector2, rad: float, col: Color) -> void:
+	var nw: float = rad * 0.24
+	var neck_y: float = -rad * 0.62
+	var sh_y: float = -rad * 0.14
+	var bw: float = rad * 0.68
+	var bot_y: float = rad * 0.58
+	var poly := PackedVector2Array([
+		pos + Vector2(-nw, neck_y),
+		pos + Vector2(nw, neck_y),
+		pos + Vector2(nw, sh_y),
+		pos + Vector2(bw, bot_y),
+		pos + Vector2(-bw, bot_y),
+		pos + Vector2(-nw, sh_y),
+	])
+	draw_colored_polygon(poly, Color(col.r, col.g, col.b, 0.26))
+	var liq := PackedVector2Array([
+		pos + Vector2(-bw * 0.58, rad * 0.16),
+		pos + Vector2(bw * 0.58, rad * 0.16),
+		pos + Vector2(bw * 0.90, bot_y - 0.6),
+		pos + Vector2(-bw * 0.90, bot_y - 0.6),
+	])
+	draw_colored_polygon(liq, Color(col.r, col.g, col.b, 0.85))
+	poly.append(poly[0])
+	draw_polyline(poly, col, 1.25, true)
+	draw_line(pos + Vector2(-nw * 1.45, neck_y), pos + Vector2(nw * 1.45, neck_y), col, 1.35, true)
+
+
+func _draw_cure_labs(st: SimState, placed: Array[Rect2]) -> void:
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var t: float = 0.0 if reduced else _time
+	var is_old: bool = EraStyle.is_1919()
+	var cy: Color = ThemeFactory.cb_color(Color(0.32, 0.86, 1.0) if not is_old else Color(0.55, 0.86, 0.80), Color(0.32, 0.88, 1.0))
+	var f_lbl: Font = ThemeFactory.font_caps()
+	var f_mono: Font = ThemeFactory.font_mono()
+	var prog: float = clampf(st.research_progress / 100.0, 0.0, 1.0)
+
+	if st.research_mobilized or st.research_deployed:
+		var drawn: int = 0
+		for entry in st.research_top_contributors:
+			var cid: String = str(entry.get("region_id", ""))
+			if not st.regions.has(cid):
+				continue
+			var rs: Dictionary = st.regions[cid]
+			var pop: float = maxf(1.0, float(rs["pop"]))
+			if float(rs["collapsed"]) / pop > 0.78 or int(rs["govt_stage"]) >= 7:
+				continue
+			var luv: Vector2 = map_view._lab_uv(cid)
+			var sp: Vector2 = uv_to_screen(luv)
+			if sp.x < 0.0 or sp.y < 52.0 or sp.y > size.y - 112.0:
+				continue
+			var is_lead: bool = (drawn == 0)
+			var zoom_s: float = clampf(2.35 / maxf(1.2, _dist), 0.72, 1.28)
+			var r_core: float = (11.5 if is_lead else 8.8) * zoom_s
+			var pulse: float = 0.5 + 0.5 * sin(t * (3.6 if is_lead else 2.5) + float(drawn) * 1.7)
+			if not reduced:
+				var ring_f: float = fposmod(t * (0.48 if is_lead else 0.36) + float(drawn) * 0.33, 1.0)
+				draw_arc(sp, lerpf(r_core * 1.1, r_core * (2.5 if is_lead else 2.0), ring_f), 0.0, TAU, 28, Color(cy.r, cy.g, cy.b, (1.0 - ring_f) * (0.42 if is_lead else 0.28)), 1.4, true)
+			draw_circle(sp, r_core * 1.45, Color(cy.r, cy.g, cy.b, 0.14 + 0.08 * pulse))
+			# Rotating segmented reticle
+			var rot_a: float = t * (0.85 if is_lead else -0.58)
+			var r_ret: float = r_core * 1.38
+			for k in range(3):
+				var a0: float = rot_a + float(k) * (TAU / 3.0)
+				draw_arc(sp, r_ret, a0, a0 + 0.82, 12, Color(cy.r, cy.g, cy.b, 0.78 if is_lead else 0.52), 1.4, true)
+			if is_lead:
+				var rot_b: float = -t * 0.52
+				for k in range(4):
+					var b0: float = rot_b + float(k) * (TAU * 0.25)
+					draw_arc(sp, r_ret + 3.4, b0, b0 + 0.42, 8, Color(cy.r, cy.g, cy.b, 0.36), 1.1, true)
+			# Dark hex plate
+			var hex := PackedVector2Array()
+			for i in range(6):
+				var ang: float = PI / 6.0 + float(i) * (TAU / 6.0)
+				hex.append(sp + Vector2(cos(ang), sin(ang)) * r_core)
+			draw_colored_polygon(hex, Color(0.03, 0.07, 0.10, 0.92))
+			hex.append(hex[0])
+			draw_polyline(hex, Color(cy.r, cy.g, cy.b, 0.85 if is_lead else 0.65), 1.3, true)
+			if prog > 0.01:
+				draw_arc(sp, r_core - 2.1, -PI * 0.5, -PI * 0.5 + TAU * prog, 24, Color(0.82, 0.98, 1.0, 0.92), 1.7, true)
+			_draw_flask_glyph(sp, r_core * 0.66, Color(0.86, 0.98, 1.0, 0.96))
+			if is_lead and sp.y + r_core + 20.0 < size.y - 114.0:
+				var tag_s: String = "SERUM LAB" if is_old else "LEAD LAB"
+				var tw: float = f_lbl.get_string_size(tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+				var pw: float = tw + 10.0
+				var py: float = sp.y + r_core + 4.0
+				var box := Rect2(sp.x - pw * 0.5, py, pw, 13.0)
+				draw_rect(box, Color(0.02, 0.06, 0.09, 0.86), true)
+				draw_rect(box, Color(cy.r, cy.g, cy.b, 0.68), false, 1.0)
+				draw_string(f_lbl, Vector2(sp.x - tw * 0.5, py + 9.5), tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.84, 0.97, 1.0, 0.96))
+				placed.append(box.grow(3.0))
+			placed.append(Rect2(sp - Vector2(r_core + 4.0, r_core + 4.0), Vector2((r_core + 4.0) * 2.0, (r_core + 4.0) * 2.0)))
+			drawn += 1
+			if drawn >= 3:
+				break
+
+	# Project active disruption / Cure-release shockwaves onto the globe
+	for lp in map_view._lab_pulses:
+		var sp_p: Vector2 = uv_to_screen(lp["uv"] as Vector2)
+		if sp_p.x < 0.0:
+			continue
+		var age: float = float(lp["age"])
+		var dur: float = maxf(0.01, float(lp["dur"]))
+		var f: float = clampf(age / dur, 0.0, 1.0)
+		var ef: float = 1.0 - pow(1.0 - f, 3.0)
+		var kind: String = str(lp["kind"])
+		if kind == "disrupt":
+			var dc: Color = ThemeFactory.cb_color(Color(1.0, 0.34, 0.22), Color(1.0, 0.52, 0.16))
+			var am := Color(1.0, 0.76, 0.28)
+			draw_arc(sp_p, lerpf(10.0, 48.0, ef), 0.0, TAU, 32, Color(dc.r, dc.g, dc.b, (1.0 - f) * 0.85), 2.4, true)
+			draw_arc(sp_p, lerpf(6.0, 32.0, ef), 0.0, TAU, 24, Color(am.r, am.g, am.b, (1.0 - f) * 0.65), 1.4, true)
+			if not reduced and f < 0.72:
+				var ga: float = (1.0 - f / 0.72) * 0.85
+				for k in range(4):
+					var gy: float = sp_p.y + (float(k) - 1.5) * 6.5
+					var jx: float = sin(t * 42.0 + float(k) * 5.7) * 9.0
+					var gw: float = 16.0 + 10.0 * absf(cos(float(k) * 2.3 + t * 18.0))
+					draw_rect(Rect2(sp_p.x - gw * 0.5 + jx, gy, gw, 2.0), Color(dc.r, dc.g, dc.b, ga), true)
+			var txt: String = "−CURE"
+			var tw_d: float = f_mono.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var ty_d: float = sp_p.y - 16.0 - 20.0 * ef
+			var ta_d: float = (1.0 - smoothstep(0.55, 1.0, f)) * 0.95
+			draw_string_outline(f_mono, Vector2(sp_p.x - tw_d * 0.5, ty_d), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.04, 0.02, 0.02, ta_d))
+			draw_string(f_mono, Vector2(sp_p.x - tw_d * 0.5, ty_d), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.72, 0.36, ta_d))
+		elif kind == "cure_launch":
+			for k in range(3):
+				var f2: float = clampf((f - float(k) * 0.14) / 0.72, 0.0, 1.0)
+				if f2 <= 0.0 or f2 >= 1.0:
+					continue
+				var ef2: float = 1.0 - pow(1.0 - f2, 2.6)
+				draw_arc(sp_p, lerpf(10.0, 74.0 + float(k) * 20.0, ef2), 0.0, TAU, 40, Color(cy.r, cy.g, cy.b, (1.0 - f2) * 0.76), 2.5 - float(k) * 0.4, true)
+			if f < 0.35:
+				draw_circle(sp_p, lerpf(16.0, 6.0, f / 0.35), Color(0.88, 0.99, 1.0, (1.0 - f / 0.35) * 0.65))
+
+
+func _draw_globe_plane(pos: Vector2, dir: Vector2, col: Color, sz: float) -> void:
+	var p := Vector2(-dir.y, dir.x)
+	var xf := Transform2D(dir * sz, p * sz, pos)
+	var mesh: ArrayMesh = WorldMapView._shape_mesh("plane", [WorldMapView.PLANE_BODY])
+	draw_mesh(mesh, null, xf.translated(Vector2(sz * 0.4, sz * 0.55)), Color(0.0, 0.0, 0.0, 0.35 * col.a))
+	draw_mesh(mesh, null, xf, col)
+
+
+func _draw_globe_ship(pos: Vector2, dir: Vector2, col: Color, sz: float, wake_col: Color = Color(0.75, 0.88, 0.96, 0.24)) -> void:
+	var p := Vector2(-dir.y, dir.x)
+	if WorldMapView._ship_hull.is_empty():
+		WorldMapView._build_ship_shapes()
+	var xf := Transform2D(dir * sz, p * sz, pos)
+	if wake_col.a > 0.01:
+		draw_mesh(WorldMapView._m_ship["wake"], null, xf, Color(wake_col.r, wake_col.g, wake_col.b, wake_col.a * col.a))
+	draw_mesh(WorldMapView._m_ship["rim"], null, xf, Color(0.02, 0.03, 0.04, 0.55 * col.a))
+	draw_mesh(WorldMapView._m_ship["hull"], null, xf, col)
+
+
+func _draw_globe_ambient_traffic() -> void:
+	var traffic_mode: String = str(GameState.settings.get("traffic_density", "normal"))
+	if traffic_mode == "off" or map_view._ambient_traffic.is_empty():
+		return
+	var cam_dir: Vector3 = _cam.position.normalized()
+	var horizon_dot: float = 1.0 / _dist - 0.02
+	var b: Basis = _basis()
+	var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.68, 1.20)
+	var drawn: int = 0
+	var max_v: int = 16 if traffic_mode == "light" else 34
+	for tr in map_view._ambient_traffic:
+		if not bool(tr.get("major", false)):
+			continue
+		var openness: float = float(tr["open"])
+		if openness <= 0.15:
+			continue
+		var is_air: bool = str(tr["mode"]) == "air"
+		var lane: Dictionary = tr.get("lane", {})
+		var ph: Array = tr["phases"]
+		var dirs: Array = tr["dirs"]
+		var live: Array = tr["live"]
+		if ph.is_empty() or float(live[0]) <= 0.05:
+			continue
+		var u: float = float(ph[0])
+		var d: float = float(dirs[0])
+		var edge_fade: float = smoothstep(0.0, 0.06, u) * smoothstep(1.0, 0.94, u)
+		var vis: float = float(live[0]) * openness * edge_fade
+		if vis <= 0.08:
+			continue
+		var p_now: Vector3
+		var p_prev: Vector3
+		if is_air:
+			var a3: Vector3 = uv_to_local(tr["from_uv"] as Vector2)
+			var b3: Vector3 = uv_to_local(tr["to_uv"] as Vector2)
+			var u2: float = clampf(u - 0.035 * d, 0.0, 1.0)
+			p_now = a3.slerp(b3, u) * (1.0 + 0.048 * sin(u * PI))
+			p_prev = a3.slerp(b3, u2) * (1.0 + 0.048 * sin(u2 * PI))
+		else:
+			if lane.is_empty():
+				continue
+			var l1: Vector2 = map_view._lane_at(lane, u)[0]
+			var l0: Vector2 = map_view._lane_at(lane, clampf(u - 0.025 * d, 0.0, 1.0))[0]
+			p_now = uv_to_local(Vector2(fposmod(l1.x, 1.0), l1.y)) * 1.003
+			p_prev = uv_to_local(Vector2(fposmod(l0.x, 1.0), l0.y)) * 1.003
+		var wp_n: Vector3 = b * p_now
+		if wp_n.dot(cam_dir) < horizon_dot:
+			continue
+		var sp_n: Vector2 = _cam.unproject_position(wp_n) + _off
+		var wp_p: Vector3 = b * p_prev
+		var sp_p: Vector2 = _cam.unproject_position(wp_p) + _off
+		var hdir: Vector2 = (sp_n - sp_p).normalized() if sp_n.distance_squared_to(sp_p) > 0.25 else Vector2.RIGHT
+		if is_air:
+			if wp_p.dot(cam_dir) >= horizon_dot:
+				draw_line(sp_p, sp_n, Color(0.90, 0.94, 1.0, 0.20 * vis), 1.0, true)
+			_draw_globe_plane(sp_n, hdir, Color(0.92, 0.95, 0.98, 0.78 * vis), 4.2 * g_sc)
+		else:
+			_draw_globe_ship(sp_n, hdir, Color(0.84, 0.90, 0.95, 0.78 * vis), 3.8 * g_sc, Color(0.75, 0.88, 0.98, 0.22 * vis))
+		drawn += 1
+		if drawn >= max_v:
+			break
+
+
+func _draw_globe_cure_flights(st: SimState) -> void:
+	if not st.research_mobilized or st.research_top_contributors.is_empty():
+		return
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var vt: float = 0.0 if reduced else map_view._veh_t
+	var ships: bool = not bool(map_view.sim_data.era.get("flights", true))
+	var lead_id: String = str(st.research_top_contributors[0]["region_id"])
+	if ships:
+		for ce in st.research_top_contributors:
+			var cid: String = str(ce["region_id"])
+			var cd: Dictionary = map_view.sim_data.region_by_id.get(cid, {})
+			if not cd.is_empty() and not (cd.get("sea_links", []) as Array).is_empty() and map_view._ports.has(cid):
+				lead_id = cid
+				break
+	if not map_view.sim_data.region_by_id.has(lead_id):
+		return
+	var lead_def: Dictionary = map_view.sim_data.region_by_id[lead_id]
+	var count: int = 8 if st.research_deployed else mini(3, st.research_top_contributors.size())
+	var targets: Array = ["usa", "gbr", "deu", "jpn", "chn", "bra", "aus", "zaf", "ind", "fra"]
+	if ships:
+		var sea_t: Array = []
+		for lv in (lead_def.get("sea_links", []) as Array):
+			var lid: String = str(lv)
+			if map_view.sim_data.region_by_id.has(lid) and map_view._ports.has(lid):
+				sea_t.append(lid)
+		if sea_t.is_empty():
+			return
+		targets = sea_t.slice(0, 8)
+		count = mini(count, targets.size())
+	elif st.research_deployed:
+		var sick: Array = []
+		for r_def2 in map_view.sim_data.regions:
+			var a2: float = float(st.regions[str(r_def2["id"])]["active"])
+			if a2 >= 1000.0:
+				sick.append([a2, str(r_def2["id"])])
+		sick.sort_custom(func(x, y): return float(x[0]) > float(y[0]))
+		if not sick.is_empty():
+			targets.clear()
+			for k in range(mini(10, sick.size())):
+				targets.append(sick[k][1])
+
+	var cam_dir: Vector3 = _cam.position.normalized()
+	var horizon_dot: float = 1.0 / _dist - 0.04
+	var b: Basis = _basis()
+	var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.72, 1.35)
+	var cy: Color = ThemeFactory.cb_color(Color(0.35, 0.90, 1.0), Color(0.32, 0.88, 1.0))
+
+	for i in range(count):
+		var tid: String = str(targets[i % targets.size()]) if ships else (str(st.research_top_contributors[i]["region_id"]) if (not st.research_deployed and i < st.research_top_contributors.size()) else str(targets[i % targets.size()]))
+		if tid == lead_id or not map_view.sim_data.region_by_id.has(tid):
+			continue
+		var lane: Dictionary = map_view._lane(lead_id, tid) if ships else {}
+		if ships and lane.is_empty():
+			continue
+		var a3: Vector3 = uv_to_local(map_view._airport_uv(lead_def)) if not ships else Vector3.ZERO
+		var b3: Vector3 = uv_to_local(map_view._airport_uv(map_view.sim_data.region_by_id[tid])) if not ships else Vector3.ZERO
+		var u: float = fposmod(vt * (0.20 if st.research_deployed else 0.11) * (0.45 if ships else 1.0) + float(i) * 0.23, 1.0)
+		var u_start: float = maxf(0.0, u - 0.24)
+		# Faint full-route guide arc
+		var r_pts := PackedVector2Array()
+		var r_cols := PackedColorArray()
+		var r_steps: int = 28
+		for s in range(r_steps + 1):
+			var fu: float = float(s) / float(r_steps)
+			var p3: Vector3
+			if ships:
+				var luv: Vector2 = map_view._lane_at(lane, fu)[0]
+				p3 = uv_to_local(Vector2(fposmod(luv.x, 1.0), luv.y)) * 1.004
+			else:
+				p3 = a3.slerp(b3, fu) * (1.0 + 0.068 * sin(fu * PI))
+			var wp: Vector3 = b * p3
+			var vis: bool = wp.dot(cam_dir) >= horizon_dot
+			if vis:
+				r_pts.append(_cam.unproject_position(wp) + _off)
+				r_cols.append(Color(cy.r, cy.g, cy.b, 0.11 if st.research_deployed else 0.07))
+			if (not vis or s == r_steps) and r_pts.size() >= 2:
+				draw_polyline_colors(r_pts, r_cols, 1.0, true)
+			if not vis:
+				r_pts = PackedVector2Array()
+				r_cols = PackedColorArray()
+		# Luminous surgical-cyan contrail + oriented Cure plane / 1919 steamer
+		var t_pts := PackedVector2Array()
+		var t_cols := PackedColorArray()
+		var head_pos := Vector2.ZERO
+		var prev_pos := Vector2.ZERO
+		var head_vis: bool = false
+		var has_prev: bool = false
+		var t_steps: int = 14
+		for s in range(t_steps + 1):
+			var frac: float = float(s) / float(t_steps)
+			var fu2: float = lerpf(u_start, u, frac)
+			var p3_t: Vector3
+			if ships:
+				var luv2: Vector2 = map_view._lane_at(lane, fu2)[0]
+				p3_t = uv_to_local(Vector2(fposmod(luv2.x, 1.0), luv2.y)) * 1.004
+			else:
+				p3_t = a3.slerp(b3, fu2) * (1.0 + 0.068 * sin(fu2 * PI))
+			var wp_t: Vector3 = b * p3_t
+			var vis_t: bool = wp_t.dot(cam_dir) >= horizon_dot
+			if vis_t:
+				var sp_t: Vector2 = _cam.unproject_position(wp_t) + _off
+				t_pts.append(sp_t)
+				t_cols.append(Color(cy.r, cy.g, cy.b, 0.78 * frac * frac))
+				if s == t_steps:
+					head_pos = sp_t
+					head_vis = true
+				else:
+					prev_pos = sp_t
+					has_prev = true
+			if (not vis_t or s == t_steps) and t_pts.size() >= 2:
+				draw_polyline_colors(t_pts, t_cols, 1.9, true)
+			if not vis_t:
+				t_pts = PackedVector2Array()
+				t_cols = PackedColorArray()
+		if head_vis:
+			var hdir: Vector2 = (head_pos - prev_pos).normalized() if (has_prev and head_pos.distance_squared_to(prev_pos) > 0.25) else Vector2.RIGHT
+			draw_circle(head_pos, 7.0 * g_sc, Color(cy.r, cy.g, cy.b, 0.22))
+			if ships:
+				_draw_globe_ship(head_pos, hdir, Color(0.58, 0.95, 1.0, 0.96), 5.6 * g_sc, Color(0.40, 0.90, 1.0, 0.45))
+			else:
+				_draw_globe_plane(head_pos, hdir, Color(0.58, 0.96, 1.0, 0.98), 6.0 * g_sc)
+
+
+func _draw_globe_ability_fx(st: SimState) -> void:
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.72, 1.35)
+	# Persistent buff halos on visible hemisphere
+	if st.resonance_surge_ticks > 0 or st.puppet_ticks > 0 or st.dormancy_ticks > 0:
+		var hot: Array = map_view._top_infected_uvs(5)
+		var bc: Color = ThemeFactory.COL_AMBER if st.resonance_surge_ticks > 0 else (Color(0.92, 0.36, 0.88) if st.puppet_ticks > 0 else Color(0.46, 0.74, 1.0))
+		var pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(_time * 3.0))
+		for h in hot:
+			var sp: Vector2 = uv_to_screen(h["uv"] as Vector2)
+			if sp.x < 0.0: continue
+			draw_arc(sp, (14.0 + 3.0 * pulse) * g_sc, 0.0, TAU, 24, Color(bc.r, bc.g, bc.b, 0.48), 1.5, true)
+	# Active one-shot trigger bursts
+	for af in map_view._ability_fx:
+		var sp_e: Vector2 = uv_to_screen(af["uv"] as Vector2)
+		if sp_e.x < 0.0:
+			continue
+		var p: float = clampf(float(af["age"]) / maxf(0.01, float(af["dur"])), 0.0, 1.0)
+		var ef: float = 1.0 - pow(1.0 - p, 2.6)
+		var fade: float = (1.0 - p) * (1.0 - p)
+		var aid: String = str(af["id"])
+		var col: Color = ThemeFactory.COL_AMBER
+		if aid == "stabilize_drift": col = ThemeFactory.COL_VIOLET.lightened(0.24)
+		elif aid == "puppet_hosts": col = Color(0.92, 0.36, 0.88)
+		elif aid == "dormancy": col = Color(0.48, 0.78, 1.0)
+		elif aid == "spore_volley": col = ThemeFactory.COL_EMERALD
+		var r_wave: float = lerpf(105.0 * g_sc, 14.0 * g_sc, ef) if aid == "dormancy" else lerpf(12.0 * g_sc, 118.0 * g_sc, ef)
+		draw_arc(sp_e, r_wave, 0.0, TAU, 36, Color(col.r, col.g, col.b, fade * 0.84), 2.4, true)
+		draw_arc(sp_e, r_wave * 0.65, 0.0, TAU, 28, Color(col.r, col.g, col.b, fade * 0.48), 1.4, true)

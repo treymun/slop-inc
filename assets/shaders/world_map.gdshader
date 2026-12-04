@@ -676,12 +676,12 @@ void fragment() {
 				// live, mottled by slow noise) instead of a flat pink wash; fresh ground runs hotter
 				float mottle = 0.80 + 0.40 * gnoise(uv * vec2(320.0, 160.0) + 2.7) * (0.6 + 0.4 * mix(0.5, gnoise(uv * vec2(1100.0, 550.0)), 1.0 - smoothstep(0.9, 1.6, px)));
 				// Empty land takes a light tint; the strong red sits where people live
-				float wash = covered * (0.26 + 0.16 * fresh + 0.40 * clamp(dens * 1.3 + lights_soft * 0.5, 0.0, 1.0)) * (0.55 + 0.45 * share);
-				vec3 blood_old = mix(vec3(0.110, 0.012, 0.020), vec3(0.230, 0.022, 0.030), dens) * mottle;
-				vec3 blood_new = mix(vec3(0.360, 0.038, 0.032), vec3(0.560, 0.070, 0.042), dens) * mottle;
+				float wash = covered * (0.31 + 0.18 * fresh + 0.42 * clamp(dens * 1.3 + lights_soft * 0.5, 0.0, 1.0)) * (0.58 + 0.42 * share);
+				vec3 blood_old = mix(vec3(0.165, 0.018, 0.028), vec3(0.305, 0.030, 0.038), dens) * mottle;
+				vec3 blood_new = mix(vec3(0.420, 0.048, 0.034), vec3(0.620, 0.082, 0.045), dens) * mottle;
 				vec3 blood = mix(blood_old, blood_new, fresh);
-				blood = mix(blood, vec3(0.50, 0.12, 0.05), high_contrast * 0.6);
-				col = mix(col, blood * (0.58 + 0.70 * relief), clamp(wash * (1.0 + 0.25 * dayf), 0.0, 0.86));
+				blood = mix(blood, vec3(0.54, 0.13, 0.05), high_contrast * 0.6);
+				col = mix(col, blood * (0.60 + 0.72 * relief), clamp(wash * (1.0 + 0.24 * dayf), 0.0, 0.88));
 				// The fresh rim glows faintly by itself, strongest where people live
 				col += vec3(0.30, 0.045, 0.025) * fresh * covered * (0.10 + 0.35 * dens + 0.25 * lights) * (0.4 + 0.6 * share) * advancing;
 				col += vec3(0.55, 0.05, 0.06) * roads * covered * 0.30 * share;
@@ -728,23 +728,24 @@ void fragment() {
 					float soot = mix(gnoise(uv * vec2(420.0, 210.0) + 1.3), gnoise(uv * vec2(1400.0, 700.0) + vec2(t * 0.01, 0.0)), sf1) * 0.6
 						+ mix(0.5, gnoise(uv * vec2(4200.0, 2100.0)), sf2) * 0.4;
 					float lg = dot(land, vec3(0.30, 0.59, 0.11));
-					// Ash: darker than living land and a burnt brown-grey, so the dead never read as untouched country
-					vec3 ash = vec3(0.082, 0.073, 0.068) * (0.40 + 1.05 * relief) + vec3(lg) * vec3(0.66, 0.58, 0.54) * 0.24 + vec3(0.012, 0.009, 0.008) * smoke;
-					ash *= 0.78 + 0.44 * soot;
+					// Ash: cold obsidian-charcoal ash with sculpted topographic relief so dead continents stay unmistakable
+					// on both day and night sides (clearly separate from pale healthy land, dark ocean, and living crimson)
+					vec3 ash_base = mix(vec3(0.088, 0.082, 0.094), vec3(0.086, 0.075, 0.066), old_world);
+					vec3 ash = ash_base * (0.48 + 1.18 * relief) + vec3(lg) * mix(vec3(0.46, 0.45, 0.52), vec3(0.56, 0.49, 0.44), old_world) * 0.24 + vec3(0.012, 0.010, 0.014) * smoke;
+					ash *= 0.80 + 0.40 * soot;
 					// Drifts of pale ash and charred patches, so dead land has texture instead of reading as a hole
-					ash = mix(ash, vec3(0.150, 0.140, 0.132) * (0.6 + 0.6 * relief), smoothstep(0.62, 0.86, soot) * 0.40);
-					ash = mix(ash, vec3(0.030, 0.026, 0.025), (1.0 - smoothstep(0.12, 0.30, soot)) * 0.45);
-					ash = mix(ash, ash * 2.1 + vec3(0.02, 0.018, 0.016), dayf * 0.6);
-					// A scorched band just inside the dead edge, where the last of the infected burned out
-					float scorch = smoothstep(0.0, bw * 3.0, thr_d) * (1.0 - smoothstep(bw * 3.0, bw * 9.0, thr_d));
-					ash = mix(ash, vec3(0.080, 0.030, 0.026) * (0.7 + 0.5 * relief), scorch * 0.35 * step(dead_frac, 0.997));
-					// 1919: on the night side the ash sat at the umber sea's own level, so dead continents vanished into
-					// it; a faint relief-shaded wash keeps it a step above the water (still darker than living land)
-					ash += vec3(0.011, 0.0095, 0.0075) * (0.6 + 0.8 * relief) * (1.0 - dayf) * old_world;
+					ash = mix(ash, vec3(0.165, 0.158, 0.172) * (0.60 + 0.62 * relief), smoothstep(0.60, 0.86, soot) * 0.38);
+					ash = mix(ash, vec3(0.036, 0.033, 0.038), (1.0 - smoothstep(0.12, 0.30, soot)) * 0.42);
+					ash = mix(ash, ash * 1.85 + vec3(0.016, 0.015, 0.018), dayf * 0.54);
+					// Night-side sculpted relief lift so dead regions never collapse into flat ocean darkness
+					ash += mix(vec3(0.019, 0.017, 0.024), vec3(0.017, 0.014, 0.011), old_world) * (0.48 + 0.92 * relief) * (1.0 - dayf);
+					// A smouldering scorched band just inside the dead edge, where the last of the infected burned out
+					float scorch = smoothstep(0.0, bw * 3.2, thr_d) * (1.0 - smoothstep(bw * 3.2, bw * 9.5, thr_d));
+					ash = mix(ash, vec3(0.220, 0.064, 0.028) * (0.72 + 0.55 * relief), scorch * 0.52 * step(dead_frac, 0.997));
 					// A won game ends with nearly every country dead: in the end-of-game broadcast and the results
 					// replay the ash is lifted to a relief-lit rust, so the dead world stays readable (and reads as the
 					// plague's) instead of going black
-					ash = mix(ash, ash * 1.7 + vec3(0.128, 0.060, 0.052) * (0.50 + 1.05 * relief), replay_lift);
+					ash = mix(ash, ash * 1.65 + vec3(0.132, 0.062, 0.052) * (0.50 + 1.05 * relief), replay_lift);
 					col = mix(col, ash, dcov * 0.92);
 				}
 
@@ -776,8 +777,9 @@ void fragment() {
 					relit_glow = cure_lit * gl * gl * (1.0 - done);
 					relit_cool = cure_lit * (1.0 - smoothstep(0.0, 0.02, since)) * (1.0 - done);
 					cure_lit = mix(cure_lit, 1.0, done);
-					vec3 calm = vec3(0.035, 0.150, 0.190) * (0.80 + 0.40 * relief) + vec3(0.04, 0.10, 0.12) * dens;
-					col = mix(col, calm, ccov * 0.85);
+					vec3 calm = vec3(0.052, 0.210, 0.265) * (0.82 + 0.44 * relief) + vec3(0.055, 0.145, 0.180) * dens;
+					calm = mix(calm, vec3(0.085, 0.255, 0.365) * (0.85 + 0.40 * relief), high_contrast * 0.45);
+					col = mix(col, calm, ccov * 0.87);
 				}
 			}
 			if (heat > 0.01) {
@@ -1013,8 +1015,8 @@ void fragment() {
 		float fk = front_glow * (0.30 + 0.55 * dens + 0.6 * lights);
 		fk = fk < 0.6 ? fk : 0.6 + 0.55 * (1.0 - exp(-(fk - 0.6) / 0.55));
 		col += front_col * fk * (1.0 - dead_w) * mix(1.0, emissive_gain, 0.6);
-		col += vec3(1.0, 0.42, 0.14) * dead_rim * 0.30;
-		col += vec3(0.45, 0.95, 1.0) * cure_rim * (0.25 + 0.5 * dens + 0.5 * lights);
+		col += vec3(1.0, 0.48, 0.14) * dead_rim * 0.50 * mix(1.0, emissive_gain, 0.45);
+		col += vec3(0.45, 0.96, 1.0) * cure_rim * (0.36 + 0.55 * dens + 0.55 * lights) * mix(1.0, emissive_gain, 0.35);
 
 		// Arrival flash: brief bright lift, not a flat fill
 		float flash = clamp(s1.b, 0.0, 1.0);
@@ -1061,27 +1063,39 @@ void fragment() {
 			float sp = uv.x * mpx.x + uv.y * mpx.y;
 			float sdist = abs(fract(sp / 9.0) - 0.5) * 9.0 * 0.7071; // px from the middle of a stripe
 			float stripe = clamp(1.6 - sdist + 0.5, 0.0, 1.0);
-			// Closed land borders / lockdown: amber hazard tape along the inside of the border
-			float tape = max(s7.r, s7.g * 0.75);
+			// Closed land borders / lockdown: amber hazard tape along the inside of the border.
+			// Row 7.r packs steady closure (>= 0.75) + transient lockdown snap flash (0..0.45) with zero overlap.
+			float closed_b = step(0.75, s7.r);
+			float snap_f = clamp((s7.r - closed_b) / 0.45, 0.0, 1.0);
+			float tape = max(closed_b, s7.g * 0.75);
 			if (tape > 0.01) {
-				col = mix(col, vec3(0.95, 0.62, 0.12), bnd * stripe * tape * 0.30);
-				col += vec3(0.30, 0.18, 0.03) * bnd * tape * 0.06;
+				col = mix(col, vec3(0.95, 0.62, 0.12), bnd * stripe * tape * 0.34);
+				col += vec3(0.32, 0.18, 0.03) * bnd * tape * 0.08;
+			}
+			// Transient border-lockdown snap pulse when a country slams shut (visible at world zoom)
+			if (snap_f > 0.01) {
+				float snap_edge = clamp(border + coast, 0.0, 1.0);
+				float snap_pulse = 1.0 - 0.35 * (1.0 - reduced_motion) * (0.5 - 0.5 * sin(t * 14.0 + float(idx)));
+				vec3 snap_col = mix(vec3(1.0, 0.56, 0.14), vec3(1.0, 0.24, 0.14), s7.b);
+				col += snap_col * (bnd * 0.55 + snap_edge * 0.85) * snap_f * snap_pulse * mix(1.0, emissive_gain, 0.45);
 			}
 			// Strictest lockdown: the perimeter itself pulses red, slowly
 			if (s7.b > 0.5) {
-				col += vec3(0.85, 0.10, 0.07) * bnd * (0.5 + 0.5 * sin(t * 2.4 + float(idx))) * 0.45;
+				col += vec3(0.85, 0.10, 0.07) * bnd * (0.5 + 0.5 * sin(t * 2.4 + float(idx))) * 0.48;
 			}
-			// Anarchy: the edge burns and flickers
+			// Anarchy: the edge burns and flickers while living; once dead, a charred dark-crimson rim remains
 			if (s4.r > 0.5) {
 				float fl = vnoise(uv * vec2(900.0, 450.0) + vec2(t * 4.0, -t * 2.0));
-				col += vec3(1.0, 0.42, 0.10) * bnd * smoothstep(0.55, 0.95, fl) * 0.55;
+				col += vec3(1.0, 0.42, 0.10) * bnd * smoothstep(0.55, 0.95, fl) * 0.60;
+				float a_edge = clamp(border + coast, 0.0, 1.0);
+				col = mix(col, vec3(0.42, 0.10, 0.08), a_edge * 0.42 * (1.0 - alive_c));
 			}
 			// The Cure rolling out: cyan bands sweep outward through the cured ground
 			if (s7.a > 0.5 && cure_w > 0.01) {
 				// three soft wavefronts ripple just behind the leading edge (not contour rings over the whole country)
-				float behind = 1.0 - smoothstep(0.0, 0.14, cure_edge);
-				float sweep = smoothstep(0.80, 1.0, fract(cure_edge * 22.0 - t * 0.9)) * behind;
-				col += vec3(0.30, 0.85, 1.0) * sweep * cure_w * 0.26;
+				float behind = 1.0 - smoothstep(0.0, 0.15, cure_edge);
+				float sweep = smoothstep(0.78, 1.0, fract(cure_edge * 22.0 - t * 0.95)) * behind;
+				col += vec3(0.32, 0.88, 1.0) * sweep * cure_w * 0.34;
 			}
 		}
 		// Summer dust haze over the Sahara and Arabia; heat haze where the shimmer is

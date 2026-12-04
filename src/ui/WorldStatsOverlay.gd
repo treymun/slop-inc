@@ -126,10 +126,12 @@ func _build_ui() -> void:
 	var chart_panel := PanelContainer.new()
 	chart_panel.custom_minimum_size = Vector2(0, 232)
 	chart_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 12))
+	ThemeFactory.decorate_panel(chart_panel)
 	var cpv := VBoxContainer.new()
 	cpv.add_theme_constant_override("separation", 6)
 	cpv.add_child(ThemeFactory.make_section_header("OVER TIME", ThemeFactory.COL_CRIMSON))
 	_chart = TimelineChart.new()
+	_chart.interactive = true
 	_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cpv.add_child(_chart)
 	chart_panel.add_child(cpv)
@@ -144,6 +146,7 @@ func _build_ui() -> void:
 	var res_panel := PanelContainer.new()
 	res_panel.custom_minimum_size = Vector2(290, 0)
 	res_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
+	ThemeFactory.decorate_panel(res_panel)
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 8)
 	rv.add_child(ThemeFactory.make_section_header("WHO IS BUILDING THE CURE", ThemeFactory.COL_CYAN))
@@ -164,6 +167,7 @@ func _build_ui() -> void:
 	var ev_panel := PanelContainer.new()
 	ev_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ev_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
+	ThemeFactory.decorate_panel(ev_panel)
 	var evv := VBoxContainer.new()
 	evv.add_theme_constant_override("separation", 8)
 	evv.add_child(ThemeFactory.make_section_header("NEWS", ThemeFactory.COL_AMBER))
@@ -182,6 +186,7 @@ func _build_ui() -> void:
 	right_panel.custom_minimum_size = Vector2(510, 0)
 	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
+	ThemeFactory.decorate_panel(right_panel)
 	cols.add_child(right_panel)
 
 	var rgv := VBoxContainer.new()
@@ -304,6 +309,11 @@ func refresh() -> void:
 	var g_ratio: float = sim_state.global_gdp / maxf(1.0, sim_state.global_gdp_base) if sim_state.global_gdp_base > 0.0 else 1.0
 	_kpi_gdp.text = "%s  %s" % [FormatUtil.format_money(sim_state.global_gdp), FormatUtil.format_change(g_ratio)] if g_ratio < 0.995 else FormatUtil.format_money(sim_state.global_gdp)
 
+	var notable: Array = []
+	for ev_c in sim_state.event_log:
+		if str(ev_c.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery", "combo"]:
+			notable.append(ev_c)
+	_chart.events = notable
 	_chart.set_data(sim_state.snapshots)
 	for pair in [[_kpi_inf, "active_pct"], [_kpi_dead, "collapsed_pct"], [_kpi_cure, "research_pct"], [_kpi_gdp, "gdp_pct"]]:
 		var sp: _KpiSpark = (pair[0] as Label).get_meta("spark")
@@ -311,7 +321,7 @@ func refresh() -> void:
 	for lb in [_kpi_day, _kpi_nations]:
 		((lb as Label).get_meta("spark") as Control).modulate.a = 0.0 # keep the row heights equal
 
-	# Research contributors with clean share bars
+	# Research contributors with sleek ranked cyan consortium bars
 	for ch in _research_box.get_children():
 		ch.queue_free()
 	if sim_state.research_top_contributors.is_empty():
@@ -323,15 +333,27 @@ func refresh() -> void:
 		_research_box.add_child(l)
 	else:
 		var top_share: float = maxf(0.01, float(sim_state.research_top_contributors[0]["share"]))
-		for item in sim_state.research_top_contributors:
+		for r_idx in range(sim_state.research_top_contributors.size()):
+			var item: Dictionary = sim_state.research_top_contributors[r_idx]
 			var share: float = float(item["share"])
 			var iv := VBoxContainer.new()
 			iv.add_theme_constant_override("separation", 3)
 			var ih := HBoxContainer.new()
+			ih.add_theme_constant_override("separation", 6)
+			var rk := Label.new()
+			rk.text = "#%d" % (r_idx + 1)
+			rk.custom_minimum_size = Vector2(22, 0)
+			rk.add_theme_font_override("font", ThemeFactory.font_mono())
+			rk.add_theme_font_size_override("font_size", 10)
+			rk.add_theme_color_override("font_color", ThemeFactory.COL_CYAN if r_idx == 0 else ThemeFactory.COL_TEXT_MUTED)
+			ih.add_child(rk)
 			var nl := Label.new()
 			nl.text = str(item["name"])
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			nl.clip_text = true
 			nl.add_theme_font_size_override("font_size", 12)
+			if r_idx == 0:
+				nl.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 			ih.add_child(nl)
 			var pl := Label.new()
 			pl.text = "%.1f%%" % (share * 100.0)
@@ -340,12 +362,11 @@ func refresh() -> void:
 			pl.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
 			ih.add_child(pl)
 			iv.add_child(ih)
-			var pb := ProgressBar.new()
-			pb.max_value = maxf(top_share, 0.25) * 100.0
-			pb.value = share * 100.0
-			pb.show_percentage = false
-			pb.custom_minimum_size = Vector2(0, 5)
-			iv.add_child(pb)
+			var cb := _ConsortiumBar.new()
+			cb.frac = clampf(share / maxf(top_share, 0.20), 0.0, 1.0)
+			cb.is_lead = (r_idx == 0)
+			cb.custom_minimum_size = Vector2(0, 6)
+			iv.add_child(cb)
 			_research_box.add_child(iv)
 
 	# Biggest economies today, with how far each has fallen
@@ -500,6 +521,10 @@ func _rebuild_region_rows() -> void:
 			_: return float(a["active_abs"]) > float(b["active_abs"])
 	)
 
+	var lab_ids: Dictionary = {}
+	for lc in sim_state.research_top_contributors:
+		lab_ids[str(lc.get("region_id", ""))] = true
+
 	for r in rows:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(0, 28)
@@ -522,6 +547,24 @@ func _rebuild_region_rows() -> void:
 		l_nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l_nm.add_theme_font_size_override("font_size", 12)
 		rh.add_child(l_nm)
+
+		if lab_ids.has(str(r["id"])):
+			var l_lab := Label.new()
+			l_lab.text = "LAB"
+			l_lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			l_lab.add_theme_font_override("font", ThemeFactory.font_mono())
+			l_lab.add_theme_font_size_override("font_size", 8)
+			l_lab.add_theme_color_override("font_color", ThemeFactory.COL_CYAN)
+			var lsb := StyleBoxFlat.new()
+			lsb.bg_color = Color(0.08, 0.30, 0.40, 0.45)
+			lsb.border_color = Color(ThemeFactory.COL_CYAN, 0.60)
+			lsb.set_border_width_all(1)
+			lsb.content_margin_left = 4
+			lsb.content_margin_right = 4
+			lsb.content_margin_top = 1
+			lsb.content_margin_bottom = 1
+			l_lab.add_theme_stylebox_override("normal", lsb)
+			rh.add_child(l_lab)
 
 		var mini_bar := _MiniNationBar.new()
 		mini_bar.a_r = float(r["active_r"])
@@ -585,26 +628,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+class _ConsortiumBar extends Control:
+	## Sleek glowing cyan Cure consortium contribution bar with subtle specular highlight.
+	var frac: float = 0.0
+	var is_lead: bool = false
+
+	func _draw() -> void:
+		var cy: Color = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.08), true)
+		var fw: float = maxf(2.0, size.x * clampf(frac, 0.0, 1.0))
+		draw_rect(Rect2(0, 0, fw, size.y), Color(cy.r, cy.g, cy.b, 0.90 if is_lead else 0.62), true)
+		draw_rect(Rect2(0, 0, fw, size.y * 0.42), Color(1, 1, 1, 0.16 if is_lead else 0.10), true)
+		draw_rect(Rect2(maxf(0.0, fw - 2.0), 0, minf(2.0, fw), size.y), Color(0.88, 0.99, 1.0, 0.95 if is_lead else 0.65), true)
+
+
 class _MiniNationBar extends Control:
 	var a_r: float = 0.0
 	var d_r: float = 0.0
 	var c_r: float = 0.0
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.282, 0.273, 0.251, 0.85), true)
+		# Healthy base track
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.22, 0.23, 0.24, 0.62), true)
 		var x: float = 0.0
 		var wd: float = size.x * clampf(d_r, 0.0, 1.0)
 		if wd > 0.5:
-			draw_rect(Rect2(x, 0, wd, size.y), Color(0.05, 0.06, 0.07, 1.0), true)
+			# Crisp obsidian-slate dead bar so 99% fallen countries read unmistakably on dark rows
+			draw_rect(Rect2(x, 0, wd, size.y), Color(0.50, 0.54, 0.60, 0.95), true)
 			x += wd
 		var wa: float = size.x * clampf(a_r, 0.0, 1.0)
-		if a_r > 0.0:
+		if a_r > 0.0 and size.x - x > 0.5:
 			wa = maxf(2.0, wa)
-			draw_rect(Rect2(x, 0, minf(wa, size.x - x), size.y), ThemeFactory.COL_CRIMSON_HOT, true)
+			draw_rect(Rect2(x, 0, minf(wa, size.x - x), size.y), ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16)), true)
 			x += wa
 		var wc: float = size.x * clampf(c_r, 0.0, 1.0)
-		if wc > 0.5:
-			draw_rect(Rect2(x, 0, minf(wc, size.x - x), size.y), ThemeFactory.COL_CYAN, true)
+		if wc > 0.5 and size.x - x > 0.5:
+			draw_rect(Rect2(x, 0, minf(wc, size.x - x), size.y), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0)), true)
+		draw_rect(Rect2(0, 0, size.x, size.y * 0.38), Color(1, 1, 1, 0.07), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(ThemeFactory.COL_TEXT, 0.12), false, 1.0)
 
 
 class _KpiSpark extends Control:

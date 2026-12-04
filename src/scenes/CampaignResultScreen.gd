@@ -7,6 +7,7 @@ var sim_state: SimState
 var sim_data: SimData
 
 var _playback_map: WorldMapView
+var _replay_hud: _ReplayHudOverlay = null
 var _chart: TimelineChart
 var _scrub: HSlider
 var _btn_play: Button
@@ -102,6 +103,10 @@ func _build_ui() -> void:
 	if ResourceLoader.exists(art_path):
 		var frame := PanelContainer.new()
 		frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		var spot := _VerdictSpotlight.new()
+		spot.col = accent
+		spot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		frame.add_child(spot)
 		var tr := TextureRect.new()
 		tr.texture = load(art_path)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -299,6 +304,7 @@ func _build_ui() -> void:
 	pb_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pb_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pb_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 16, 12))
+	ThemeFactory.decorate_panel(pb_panel)
 	body.add_child(pb_panel)
 
 	var pbv := VBoxContainer.new()
@@ -340,6 +346,15 @@ func _build_ui() -> void:
 	_playback_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_playback_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pbv.add_child(_playback_map)
+	_replay_hud = _ReplayHudOverlay.new()
+	_replay_hud.map_view = _playback_map
+	if sim_data.region_by_id.has(sim_state.starting_region_id):
+		var sr_o: Dictionary = sim_data.region_by_id[sim_state.starting_region_id]
+		_replay_hud.origin_uv = Vector2(float(sr_o["uv_center"][0]), float(sr_o["uv_center"][1]))
+		_replay_hud.origin_name = str(sr_o["name"]).to_upper()
+	_replay_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_replay_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_playback_map.add_child(_replay_hud)
 
 	var ctrl_h := HBoxContainer.new()
 	ctrl_h.add_theme_constant_override("separation", 12)
@@ -384,14 +399,17 @@ func _build_ui() -> void:
 	kgrid.columns = 3
 	kgrid.add_theme_constant_override("h_separation", 8)
 	kgrid.add_theme_constant_override("v_separation", 8)
-	for kt in [
-		["DURATION", "%d DAYS" % sim_state.get_day(), ThemeFactory.COL_TEXT],
-		["COUNTRIES", "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()], ThemeFactory.COL_TEXT],
-		["TOTAL DEAD", "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot)], ThemeFactory.COL_CRIMSON_HOT],
-		["FINAL CURE", "%.1f%%" % sim_state.research_progress, ThemeFactory.COL_CYAN],
-		["TRAITS", "%d  (%d mutated)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count], ThemeFactory.COL_TEXT],
-		["DNA SPENT", "%d of %d" % [sim_state.total_mp_spent, sim_state.total_mp_earned], ThemeFactory.COL_AMBER],
-	]:
+	var anim_kpi: bool = not bool(GameState.settings.get("reduced_motion", false)) and DisplayServer.get_name() != "headless"
+	var kpi_specs: Array = [
+		["DURATION", "%d DAYS" % sim_state.get_day(), ThemeFactory.COL_TEXT, "day"],
+		["COUNTRIES", "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()], ThemeFactory.COL_TEXT, "nations"],
+		["TOTAL DEAD", "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot)], ThemeFactory.COL_CRIMSON_HOT, "dead"],
+		["FINAL CURE", "%.1f%%" % sim_state.research_progress, ThemeFactory.COL_CYAN, "cure"],
+		["TRAITS", "%d  (%d mutated)" % [sim_state.owned_upgrades.size(), sim_state.mutation_count], ThemeFactory.COL_TEXT, "traits"],
+		["DNA SPENT", "%d of %d" % [sim_state.total_mp_spent, sim_state.total_mp_earned], ThemeFactory.COL_AMBER, "dna"],
+	]
+	for ki in range(kpi_specs.size()):
+		var kt: Array = kpi_specs[ki]
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.add_theme_stylebox_override("panel", ThemeFactory.make_figure_style(2, 8))
@@ -411,6 +429,30 @@ func _build_ui() -> void:
 		tv.add_child(vl)
 		tile.add_child(tv)
 		kgrid.add_child(tile)
+		if anim_kpi:
+			var kkind: String = str(kt[3])
+			var d_final: float = float(sim_state.get_day())
+			var r_final: float = float(sim_state.regions_reached)
+			var r_tot: int = sim_data.regions.size()
+			var dead_final: float = sim_state.global_collapsed
+			var cure_final: float = sim_state.research_progress
+			var tr_final: float = float(sim_state.owned_upgrades.size())
+			var mut_cnt: int = sim_state.mutation_count
+			var sp_final: float = float(sim_state.total_mp_spent)
+			var earn_cnt: int = sim_state.total_mp_earned
+			var ktw := create_tween()
+			ktw.tween_interval(0.18 + float(ki) * 0.07)
+			ktw.tween_method(func(f: float):
+				match kkind:
+					"day": vl.text = "%d DAYS" % int(round(d_final * f))
+					"nations": vl.text = "%d / %d" % [int(round(r_final * f)), r_tot]
+					"dead":
+						var dv: float = dead_final * f
+						vl.text = "%s (%s)" % [FormatUtil.format_exact_short(dv), FormatUtil.format_pct(dv / tot)]
+					"cure": vl.text = "%.1f%%" % (cure_final * f)
+					"traits": vl.text = "%d  (%d mutated)" % [int(round(tr_final * f)), int(round(float(mut_cnt) * f))]
+					"dna": vl.text = "%d of %d" % [int(round(sp_final * f)), earn_cnt]
+			, 0.0, 1.0, 0.72).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	right_v.add_child(kgrid)
 
 	_chart = TimelineChart.new()
@@ -422,7 +464,7 @@ func _build_ui() -> void:
 	_chart.tooltip_text = ""
 	var notable: Array = []
 	for ev in sim_state.event_log:
-		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery"] or str(ev.get("tag", "")) in ["official", "scientist", "letter", "joke"]:
+		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery", "combo"] or str(ev.get("tag", "")) in ["official", "scientist", "letter", "joke"]:
 			notable.append(ev)
 	_chart.events = notable
 	_chart.scrubbed.connect(func(i: int):
@@ -446,6 +488,7 @@ func _build_ui() -> void:
 	ev_p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ev_p.visible = not _compact
 	ev_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER, 2, 1, 14, 10))
+	ThemeFactory.decorate_panel(ev_p)
 	var evv := VBoxContainer.new()
 	evv.add_theme_constant_override("separation", 6)
 	evv.add_child(ThemeFactory.make_section_header("HOW IT HAPPENED", ThemeFactory.COL_AMBER))
@@ -588,6 +631,8 @@ func _set_frame(idx: int) -> void:
 	_frame_idx = clampi(idx, 0, sim_state.snapshots.size() - 1)
 	var snap: Dictionary = sim_state.snapshots[_frame_idx]
 	_playback_map.set_playback_snapshot(snap)
+	if _replay_hud != null:
+		_replay_hud.set_snapshot(snap)
 	_chart.set_data(sim_state.snapshots, _frame_idx)
 	_scrub.set_value_no_signal(_frame_idx)
 	_lbl_frame.text = "DAY %d  ·  %d/%d  ·  CURE %d%%" % [
@@ -627,6 +672,8 @@ func _save_card() -> void:
 	_playback_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_playback_map.hovered_region_id = ""
 	_playback_map.selected_region_id = ""
+	if _replay_hud != null:
+		_replay_hud.visible = false
 	_playback_map.refresh_gpu_state()
 	await get_tree().create_timer(1.4).timeout   # displayed coverage eases toward the frame (~1 s)
 	if not is_inside_tree():
@@ -636,6 +683,8 @@ func _save_card() -> void:
 		return
 	var vp: Viewport = get_viewport()
 	var shot: Image = vp.get_texture().get_image()
+	if _replay_hud != null:
+		_replay_hud.visible = true
 	_playback_map.mouse_filter = old_filter
 	_playback_map.selected_region_id = old_sel
 	_playback_map.refresh_gpu_state()
@@ -727,3 +776,113 @@ class _RatingPips extends Control:
 				draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.36 * k, r * 0.24 * k, ic)
 			draw_circle(c, r * 0.17 * k, Color(0.08, 0.06, 0.03) if on else Color(0.08, 0.08, 0.085))
 			draw_circle(c, r * 0.09 * k, ic)
+
+
+class _VerdictSpotlight extends Control:
+	## Soft breathing radial spotlight halo behind the victory/defeat emblem.
+	var col: Color = Color(1.0, 0.72, 0.25)
+	var _t: float = 0.0
+	var _tex: GradientTexture2D = null
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(not bool(GameState.settings.get("reduced_motion", false)))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if _tex == null:
+			var g := Gradient.new()
+			g.set_color(0, Color(1, 1, 1, 1.0))
+			g.set_color(1, Color(1, 1, 1, 0.0))
+			g.add_point(0.45, Color(1, 1, 1, 0.32))
+			_tex = GradientTexture2D.new()
+			_tex.gradient = g
+			_tex.fill = GradientTexture2D.FILL_RADIAL
+			_tex.fill_from = Vector2(0.5, 0.5)
+			_tex.fill_to = Vector2(1.0, 0.5)
+			_tex.width = 128
+			_tex.height = 128
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		var pulse: float = 0.78 if reduced else (0.72 + 0.28 * (0.5 + 0.5 * sin(_t * 1.8)))
+		var rx: float = size.x * 0.50
+		var ry: float = size.y * 0.50
+		var c: Vector2 = size * 0.5
+		draw_texture_rect(_tex, Rect2(c - Vector2(rx, ry), Vector2(rx * 2.0, ry * 2.0)), false, Color(col.r, col.g, col.b, 0.30 * pulse))
+
+
+class _ReplayHudOverlay extends Control:
+	## Documentary overlay on the Results playback map: Origin Zero pin + live bottom-left replay readout.
+	var map_view: WorldMapView = null
+	var origin_uv: Vector2 = Vector2(-1.0, -1.0)
+	var origin_name: String = ""
+	var _day: int = 0
+	var _inf_pct: float = 0.0
+	var _dead_pct: float = 0.0
+	var _cure_pct: float = 0.0
+	var _t: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+
+	func set_snapshot(snap: Dictionary) -> void:
+		_day = int(snap.get("day", 0))
+		_inf_pct = clampf(float(snap.get("active_pct", 0.0)) * 100.0, 0.0, 100.0)
+		_dead_pct = clampf(float(snap.get("collapsed_pct", 0.0)) * 100.0, 0.0, 100.0)
+		_cure_pct = clampf(float(snap.get("research_pct", 0.0)) * 100.0, 0.0, 100.0)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		if not bool(GameState.settings.get("reduced_motion", false)):
+			_t += delta
+			queue_redraw()
+
+	func _draw() -> void:
+		if map_view == null or size.x < 120.0:
+			return
+		var f_mono: Font = ThemeFactory.font_mono()
+		var f_caps: Font = ThemeFactory.font_caps()
+		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+		# 1. Pulsing Origin Zero reticle pinned on Patient Zero's starting country
+		if origin_uv.x >= 0.0:
+			var op: Vector2 = map_view.uv_to_screen(origin_uv)
+			if op.x > 16.0 and op.x < size.x - 16.0 and op.y > 16.0 and op.y < size.y - 36.0:
+				var cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.22))
+				var ring_f: float = 0.45 if reduced else fposmod(_t * 0.55, 1.0)
+				draw_arc(op, lerpf(6.0, 22.0, ring_f), 0.0, TAU, 28, Color(cr.r, cr.g, cr.b, (1.0 - ring_f) * 0.78), 1.5, true)
+				draw_arc(op, 7.0, 0.0, TAU, 20, Color(cr.r, cr.g, cr.b, 0.88), 1.3, true)
+				draw_line(op + Vector2(-10.0, 0), op + Vector2(-4.0, 0), cr, 1.2)
+				draw_line(op + Vector2(4.0, 0), op + Vector2(10.0, 0), cr, 1.2)
+				draw_line(op + Vector2(0, -10.0), op + Vector2(0, -4.0), cr, 1.2)
+				draw_line(op + Vector2(0, 4.0), op + Vector2(0, 10.0), cr, 1.2)
+				draw_circle(op, 2.2, Color(1.0, 0.96, 0.82))
+				var otxt: String = "ORIGIN  ·  %s" % origin_name if origin_name != "" else "ORIGIN ZERO"
+				var otw: float = f_caps.get_string_size(otxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
+				var obox := Rect2(clampf(op.x - otw * 0.5, 8.0, size.x - otw - 8.0), maxf(8.0, op.y - 26.0), otw, 13.0)
+				draw_rect(obox, Color(0.04, 0.04, 0.05, 0.86), true)
+				draw_rect(obox, Color(cr.r, cr.g, cr.b, 0.65), false, 1.0)
+				draw_string(f_caps, Vector2(obox.position.x + 5.0, obox.position.y + 9.5), otxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, cr.lightened(0.25))
+		# 2. Translucent documentary telemetry pill in the bottom-left corner of the replay map
+		var parts: Array = [
+			["DAY %d" % _day, ThemeFactory.COL_BONE],
+			["INF %d%%" % int(round(_inf_pct)), ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))],
+			["DEAD %d%%" % int(round(_dead_pct)), Color(0.76, 0.80, 0.86)],
+			["CURE %d%%" % int(round(_cure_pct)), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0))],
+		]
+		var total_w: float = 16.0
+		for pr in parts:
+			total_w += f_mono.get_string_size(str(pr[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 14.0
+		var pill := Rect2(10.0, size.y - 30.0, total_w, 20.0)
+		draw_rect(pill, Color(0.03, 0.035, 0.045, 0.84), true)
+		draw_rect(pill, Color(ThemeFactory.COL_TEXT, 0.16), false, 1.0)
+		var cx: float = pill.position.x + 10.0
+		for pi in range(parts.size()):
+			var s_p: String = str(parts[pi][0])
+			var c_p: Color = parts[pi][1]
+			draw_string(f_mono, Vector2(cx, pill.position.y + 13.5), s_p, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, c_p)
+			cx += f_mono.get_string_size(s_p, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 14.0
+			if pi < parts.size() - 1:
+				draw_line(Vector2(cx - 7.0, pill.position.y + 4.5), Vector2(cx - 7.0, pill.end.y - 4.5), Color(ThemeFactory.COL_TEXT, 0.18), 1.0)

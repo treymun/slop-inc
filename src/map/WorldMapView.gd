@@ -107,6 +107,11 @@ const BORDER_LAYER0: int = 9                 # rank layers 9..16: entry along th
 
 # Ephemeral visual FX + ambient live planes & ships
 var _region_flash: Dictionary = {}
+var _border_snap_t: Dictionary = {}  # rid -> float 0..1 transient border-lockdown snap flash
+var _prev_hub_state: Dictionary = {} # rid -> [land_open, air_open, sea_open, govt_stage]
+var _closure_flashes: Array = []     # {rid, uv, kind, label, age, dur}
+var _lab_pulses: Array = []          # {rid, uv, kind, age, dur} ("disrupt" | "cure_launch")
+var _ability_fx: Array = []          # {id, uv, targets, age, dur} archetype active-ability bursts
 var _shockwaves: Array = []
 var _border_sparks: Array = [] # {from_uv: Vector2, to_uv: Vector2, age: float, duration: float}
 var _case_sparks: Array = []   # {uv: Vector2, age: float, dur: float, is_cure: bool}
@@ -759,6 +764,11 @@ func bind_state(state_ref: SimState) -> void:
 	playback_snapshot = {}
 	_last_bound_state = state_ref
 	_was_snap_mode = false
+	_border_snap_t.clear()
+	_prev_hub_state.clear()
+	_closure_flashes.clear()
+	_lab_pulses.clear()
+	_ability_fx.clear()
 	_reset_spatial_grid()
 	refresh_gpu_state()
 
@@ -1155,6 +1165,69 @@ func trigger_arrival_fx(to_id: String, mode: String, from_id: String = "", entry
 		})
 
 
+func _lab_uv(rid: String) -> Vector2:
+	if sim_data == null or not sim_data.region_by_id.has(rid):
+		return Vector2(0.5, 0.5)
+	var r_def: Dictionary = sim_data.region_by_id[rid]
+	var ships: bool = not bool(sim_data.era.get("flights", true))
+	if ships and _ports.has(rid):
+		return _port_uv(rid)
+	return _airport_uv(r_def)
+
+
+func trigger_closure_fx(rid: String, kind: String) -> void:
+	if sim_data == null or not sim_data.region_by_id.has(rid):
+		return
+	var r_def: Dictionary = sim_data.region_by_id[rid]
+	_border_snap_t[rid] = 1.0
+	var uv: Vector2
+	var lbl: String = "SEALED"
+	match kind:
+		"air":
+			uv = _airport_uv(r_def)
+			lbl = "AIR SHUT"
+		"sea":
+			uv = _port_uv(rid) if _ports.has(rid) else Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1]))
+			lbl = "PORT SHUT"
+		"anarchy":
+			uv = Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1]))
+			lbl = "ANARCHY"
+		_:
+			uv = Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1]))
+			lbl = "QUARANTINE" if EraStyle.is_1919() else "BORDERS SHUT"
+	for i in range(_closure_flashes.size() - 1, -1, -1):
+		if str(_closure_flashes[i]["rid"]) == rid:
+			_closure_flashes.remove_at(i)
+	if _closure_flashes.size() >= 10:
+		_closure_flashes.remove_at(0)
+	_closure_flashes.append({"rid": rid, "uv": uv, "kind": kind, "label": lbl, "age": 0.0, "dur": 2.85})
+
+
+func trigger_cure_disrupt_fx() -> void:
+	if sim_state == null or sim_state.research_top_contributors.is_empty():
+		return
+	var n: int = mini(3, sim_state.research_top_contributors.size())
+	for i in range(n):
+		var cid: String = str(sim_state.research_top_contributors[i]["region_id"])
+		if not sim_data.region_by_id.has(cid):
+			continue
+		_lab_pulses.append({"rid": cid, "uv": _lab_uv(cid), "kind": "disrupt", "age": 0.0, "dur": 1.4})
+
+
+func trigger_cure_release_fx(lead_id: String = "") -> void:
+	if sim_state == null:
+		return
+	var target: String = lead_id
+	if target == "" and not sim_state.research_top_contributors.is_empty():
+		target = str(sim_state.research_top_contributors[0]["region_id"])
+	if target != "" and sim_data.region_by_id.has(target):
+		_lab_pulses.append({"rid": target, "uv": _lab_uv(target), "kind": "cure_launch", "age": 0.0, "dur": 2.4})
+	for i in range(1, mini(3, sim_state.research_top_contributors.size())):
+		var cid: String = str(sim_state.research_top_contributors[i]["region_id"])
+		if cid != target and sim_data.region_by_id.has(cid):
+			_lab_pulses.append({"rid": cid, "uv": _lab_uv(cid), "kind": "cure_launch", "age": -0.22 * float(i), "dur": 1.85})
+
+
 func spawn_float_text(uv: Vector2, text: String, color: Color, amount: int = 0, is_cure: bool = false) -> void:
 	_float_texts.append({"uv": uv, "text": text, "color": color, "age": 0.0, "duration": 1.15})
 	var center: Vector2 = uv_to_screen(uv) + Vector2(0.0, -10.0)
@@ -1267,6 +1340,29 @@ func _process(delta: float) -> void:
 		if v <= 0.0: _region_flash.erase(rid)
 		else: _region_flash[rid] = v
 		flash_dirty = true
+	for rid_s in _border_snap_t.keys().duplicate():
+		var sv: float = float(_border_snap_t[rid_s]) - delta * 0.38
+		if sv <= 0.0: _border_snap_t.erase(rid_s)
+		else: _border_snap_t[rid_s] = sv
+		flash_dirty = true
+
+	var next_closures: Array = []
+	for cf in _closure_flashes:
+		cf["age"] = float(cf["age"]) + delta
+		if float(cf["age"]) < float(cf["dur"]): next_closures.append(cf)
+	_closure_flashes = next_closures
+
+	var next_lab_p: Array = []
+	for lp in _lab_pulses:
+		lp["age"] = float(lp["age"]) + delta
+		if float(lp["age"]) < float(lp["dur"]): next_lab_p.append(lp)
+	_lab_pulses = next_lab_p
+
+	var next_ab_fx: Array = []
+	for af in _ability_fx:
+		af["age"] = float(af["age"]) + delta
+		if float(af["age"]) < float(af["dur"]): next_ab_fx.append(af)
+	_ability_fx = next_ab_fx
 
 	var next_waves: Array = []
 	for sw in _shockwaves:
@@ -1847,7 +1943,23 @@ func refresh_gpu_state() -> void:
 		if not use_snap and sim_state != null and sim_state.regions.has(rid):
 			var rs7: Dictionary = sim_state.regions[rid]
 			var g7: int = int(rs7.get("govt_stage", 0))
-			closed_f = 1.0 if (not bool(rs7.get("land_open", true)) and not bool(r_def.get("is_island", false))) else 0.0
+			var land_now: bool = bool(rs7.get("land_open", true))
+			var air_now: bool = bool(rs7.get("air_open", true))
+			var sea_now: bool = bool(rs7.get("sea_open", true))
+			var has_land: bool = not (r_def.get("land_links", []) as Array).is_empty()
+			if _prev_hub_state.has(rid) and not snap_now:
+				var ph: Array = _prev_hub_state[rid]
+				if int(ph[3]) < 7 and g7 >= 7:
+					trigger_closure_fx(rid, "anarchy")
+				elif bool(ph[1]) and not air_now and bool(r_def.get("has_air_hub", false)):
+					trigger_closure_fx(rid, "air")
+				elif bool(ph[2]) and not sea_now and bool(r_def.get("has_sea_hub", false)):
+					trigger_closure_fx(rid, "sea")
+				elif bool(ph[0]) and not land_now and has_land:
+					trigger_closure_fx(rid, "land")
+			_prev_hub_state[rid] = [land_now, air_now, sea_now, g7]
+			var snap_v: float = clampf(float(_border_snap_t.get(rid, 0.0)), 0.0, 1.0)
+			closed_f = (1.0 if (not land_now and has_land) else 0.0) + snap_v * 0.45
 			lock_f = 1.0 if (g7 >= 4 and g7 <= 6) else 0.0
 			martial_f = 1.0 if g7 == 6 else 0.0
 			roll_f = 1.0 if (cure_out and cure_cov > 0.0 and cure_cov < 0.995) else 0.0
@@ -1895,14 +2007,22 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 		if bool(GameState.settings.get("show_port_badges", true)):
 			_draw_hub_status_markers()
 		_draw_outbreak_epicenters(t)
+		if not origin_selection_mode and sim_state.regions_reached <= 12:
+			_draw_origin_zero_marker(t)
 		_draw_case_sparks()
 		_draw_city_pulses()
 		_draw_border_sparks()
 
-	# 3. Vivid Crimson Infected Airplanes, Red Cargo Ships, Emerald Spores & Cyan Cure Planes!
+	# 3. Live Cure Lab Beacons, World-Zoom Closure Snaps, Vivid Infected Carriers & Cyan Cure Planes!
 	if sim_state != null and not use_snap:
+		if not origin_selection_mode and (map_mode == 0 or map_mode == 2):
+			_draw_cure_labs(t)
+		if not origin_selection_mode and map_mode == 0:
+			_draw_closure_flashes(t)
 		_draw_infected_transits(t)
 		_draw_cure_planes(0.0 if reduced else _veh_t)
+		if not origin_selection_mode and map_mode == 0:
+			_draw_ability_fx(t)
 
 	# 4. Arrival Shockwaves
 	for sw in _shockwaves:
@@ -2420,7 +2540,18 @@ func _draw_ambient_traffic() -> void:
 							scols.append(Color(col.r, col.g, col.b, 0.055 * vis * f * (0.4 + 0.6 * alt)))
 					if busy_sky:
 						_polyline_wrapped(cpts, scols, 2.4 if far else 3.4)
-					_polyline_wrapped(cpts, ccols, 1.0)
+					if zoom >= 1.55 and not far and cpts.size() >= 2:
+						# Delicate twin-engine parallel contrails offset along wing axis
+						var wing_p := Vector2(-hd.y, hd.x) * (1.55 * sz)
+						var cpts_l := PackedVector2Array()
+						var cpts_r := PackedVector2Array()
+						for ci in range(cpts.size()):
+							cpts_l.append(cpts[ci] + wing_p)
+							cpts_r.append(cpts[ci] - wing_p)
+						_polyline_wrapped(cpts_l, ccols, 0.95)
+						_polyline_wrapped(cpts_r, ccols, 0.95)
+					else:
+						_polyline_wrapped(cpts, ccols, 1.0)
 				# zoomed out a plane keeps a faint ground shadow too (without one the 3 px silhouettes read as
 				# scattered white crosses, unlike the rimmed ships next to them)
 				_draw_airplane_icon(hp, hd, Color(col.r, col.g, col.b, 0.95 * vis), (4.2 if far else 5.0) * sz * (0.86 + 0.18 * alt), true, 0.35 + 0.65 * alt)
@@ -2583,6 +2714,43 @@ func _draw_outbreak_epicenters(t: float) -> void:
 			_dot(pos, 2.6, Color(1.0, 0.28, 0.20, 0.92))
 
 
+func _draw_origin_zero_marker(t: float) -> void:
+	var oid: String = sim_state.starting_region_id
+	if oid == "" or not sim_data.region_by_id.has(oid):
+		return
+	var r_def: Dictionary = sim_data.region_by_id[oid]
+	var rs: Dictionary = sim_state.regions.get(oid, {})
+	if rs.is_empty():
+		return
+	var c: Array = r_def["uv_center"]
+	var dists: Array = r_def.get("districts", [])
+	var e_di: int = int(rs.get("entry_district", 0))
+	if not dists.is_empty() and e_di >= 0 and e_di < dists.size():
+		c = [dists[e_di][0], dists[e_di][1]]
+	var pos: Vector2 = uv_to_screen(Vector2(float(c[0]), float(c[1])))
+	if pos.x < 24.0 or pos.x > size.x - 24.0 or pos.y < 54.0 or pos.y > size.y - 114.0:
+		return
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var fade: float = clampf(1.0 - float(maxi(0, sim_state.regions_reached - 6)) / 7.0, 0.28, 1.0)
+	var cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
+	var r_ret: float = 15.0
+	var rot: float = 0.0 if reduced else (t * 0.45)
+	for seg in range(4):
+		var a0: float = rot + float(seg) * (TAU * 0.25) + 0.22
+		draw_arc(pos, r_ret, a0, a0 + (TAU * 0.25) - 0.44, 10, Color(cr.r, cr.g, cr.b, 0.68 * fade), 1.3, true)
+	# Crisp cardinal reticle ticks
+	for dir_t in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		draw_line(pos + dir_t * (r_ret - 3.0), pos + dir_t * (r_ret + 4.0), Color(cr.r, cr.g, cr.b, 0.85 * fade), 1.3, true)
+	if zoom >= 1.45:
+		var f_caps: Font = ThemeFactory.font_caps()
+		var lbl_s: String = "INDEX CASE" if EraStyle.is_1919() else "PATIENT ZERO"
+		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
+		var box := Rect2(pos.x - lw * 0.5, pos.y - r_ret - 20.0, lw, 13.0)
+		draw_rect(box, Color(0.04, 0.03, 0.035, 0.86 * fade), true)
+		draw_rect(box, Color(cr.r, cr.g, cr.b, 0.68 * fade), false, 1.0)
+		draw_string(f_caps, Vector2(box.position.x + 5.0, box.position.y + 9.5), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.88, 0.84, 0.96 * fade))
+
+
 func _draw_infected_transits(t: float) -> void:
 	for arr in sim_state.arrivals:
 		var from_def: Dictionary = sim_data.region_by_id.get(arr["from_id"], {})
@@ -2661,6 +2829,476 @@ func _draw_infected_transits(t: float) -> void:
 			_draw_train_icon(head, dir, Color(1.0, 0.30, 0.22, 1.0), 6.0 * isc, t)
 		else:
 			_dot(head, 3.8, Color(1.0, 0.22, 0.22, 1.0))
+
+
+func _draw_flask_glyph(pos: Vector2, r: float, col: Color) -> void:
+	## Crisp miniature lab flask silhouette (neck + triangular bulb + lit meniscus).
+	var neck_w: float = r * 0.28
+	var top_y: float = -r * 0.85
+	var sh_y: float = -r * 0.24
+	var bot_y: float = r * 0.72
+	var base_w: float = r * 0.78
+	var outline := PackedVector2Array([
+		pos + Vector2(-neck_w, top_y),
+		pos + Vector2(neck_w, top_y),
+		pos + Vector2(neck_w, sh_y),
+		pos + Vector2(base_w, bot_y),
+		pos + Vector2(-base_w, bot_y),
+		pos + Vector2(-neck_w, sh_y),
+		pos + Vector2(-neck_w, top_y),
+	])
+	var liquid := PackedVector2Array([
+		pos + Vector2(-base_w * 0.62, r * 0.18),
+		pos + Vector2(base_w * 0.62, r * 0.18),
+		pos + Vector2(base_w * 0.88, bot_y - 0.5),
+		pos + Vector2(-base_w * 0.88, bot_y - 0.5),
+	])
+	draw_colored_polygon(liquid, Color(col.r, col.g, col.b, col.a * 0.62))
+	draw_polyline(outline, col, maxf(1.1, r * 0.20), true)
+	draw_line(pos + Vector2(-neck_w * 1.45, top_y), pos + Vector2(neck_w * 1.45, top_y), col, maxf(1.2, r * 0.22), true)
+
+
+func _draw_cure_labs(t: float) -> void:
+	if not sim_state.research_mobilized or sim_state.research_top_contributors.is_empty():
+		return
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var old: bool = EraStyle.is_1919()
+	var base_col: Color = Color(0.46, 0.84, 0.86) if old else ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.84, 1.0))
+	var prog_frac: float = 1.0 if sim_state.research_deployed else clampf(sim_state.research_progress / 100.0, 0.0, 1.0)
+	var f_caps: Font = ThemeFactory.font_caps()
+	var n_labs: int = mini(3, sim_state.research_top_contributors.size())
+	for rank in range(n_labs):
+		var entry: Dictionary = sim_state.research_top_contributors[rank]
+		var cid: String = str(entry.get("region_id", ""))
+		if cid == "" or not sim_data.region_by_id.has(cid):
+			continue
+		var rs: Dictionary = sim_state.regions.get(cid, {})
+		if not rs.is_empty() and float(rs["collapsed"]) / maxf(1.0, float(rs["pop"])) >= 0.90:
+			continue
+		var share_v: float = float(entry.get("share", 0.0))
+		if share_v <= 0.01 and rank > 0:
+			continue
+		var pos: Vector2 = uv_to_screen(_lab_uv(cid))
+		if pos.x < -60.0 or pos.x > size.x + 60.0 or pos.y < 44.0 or pos.y > size.y - 104.0:
+			continue
+		var sc: float = (1.12 if rank == 0 else (0.92 if rank == 1 else 0.78)) * clampf(0.84 + zoom * 0.09, 0.86, 1.28)
+		var r_core: float = 10.5 * sc
+		var pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * (3.2 if sim_state.research_deployed else 2.2) + float(rank) * 1.9))
+		# Soft ambient beacon glow
+		_dot(pos, r_core * (2.25 + 0.35 * pulse), Color(base_col.r, base_col.g, base_col.b, 0.08 + 0.07 * pulse))
+		_dot(pos, r_core * 1.45, Color(base_col.r, base_col.g, base_col.b, 0.14 + 0.06 * pulse))
+		# Rotating segmented targeting arcs
+		var rot: float = 0.0 if reduced else t * (0.72 if rank == 0 else -0.58) + float(rank) * 1.2
+		var r_ring: float = r_core + 4.8 * sc
+		for seg in range(3):
+			var a0: float = rot + float(seg) * (TAU / 3.0) + 0.20
+			var a1: float = a0 + (TAU / 3.0) - 0.58
+			draw_arc(pos, r_ring, a0, a1, 14, Color(base_col.r, base_col.g, base_col.b, 0.68 if rank == 0 else 0.48), 1.4, true)
+		# Dark obsidian hex core plate
+		var hex_pts := PackedVector2Array()
+		for k in range(6):
+			var ang: float = PI / 6.0 + float(k) * (TAU / 6.0)
+			hex_pts.append(pos + Vector2(cos(ang), sin(ang)) * r_core)
+		draw_colored_polygon(hex_pts, Color(0.03, 0.055, 0.075, 0.94))
+		var hex_ring := hex_pts.duplicate()
+		hex_ring.append(hex_pts[0])
+		draw_polyline(hex_ring, Color(base_col.r, base_col.g, base_col.b, 0.50), 1.1, true)
+		# Radial Cure progress arc right around the lab core
+		draw_arc(pos, r_core + 1.4, -PI * 0.5, -PI * 0.5 + TAU * prog_frac, 28, Color(base_col.lightened(0.25), 0.94), 2.0, true)
+		# Miniature lab flask glyph inside core
+		_draw_flask_glyph(pos + Vector2(0.0, 0.5), 5.4 * sc, Color(0.90, 0.98, 1.0, 0.95))
+		# Compact lead-lab pill below beacon (only rank 0 and enough room so map stays uncluttered)
+		if rank == 0 and zoom >= 1.12:
+			var tag_s: String = ("%s · %d%%" % ["SERUM LAB" if old else "LEAD LAB", int(round(share_v * 100.0))]) if share_v > 0.04 else ("SERUM LAB" if old else "LEAD LAB")
+			var tw: float = f_caps.get_string_size(tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 10.0
+			var pr := Rect2(pos.x - tw * 0.5, pos.y + r_ring + 3.0, tw, 14.0)
+			draw_rect(pr, Color(0.025, 0.045, 0.065, 0.86), true)
+			draw_rect(pr, Color(base_col.r, base_col.g, base_col.b, 0.55), false, 1.0)
+			draw_string(f_caps, Vector2(pr.position.x + 5.0, pr.position.y + 10.5), tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, base_col.lightened(0.25))
+
+	# Disruption glitch waves & Cure 100% release shockwaves
+	for lp in _lab_pulses:
+		var age: float = float(lp["age"])
+		if age < 0.0:
+			continue
+		var dur: float = maxf(0.01, float(lp["dur"]))
+		var p: float = clampf(age / dur, 0.0, 1.0)
+		var pos2: Vector2 = uv_to_screen(lp["uv"])
+		if pos2.x < -160.0 or pos2.x > size.x + 160.0:
+			continue
+		var kind_s: String = str(lp["kind"])
+		if kind_s == "disrupt":
+			var e: float = 1.0 - pow(1.0 - p, 3.0)
+			var fade: float = (1.0 - p) * (1.0 - p)
+			var rcol := Color(1.0, 0.30, 0.18, fade * 0.95)
+			var acol := Color(1.0, 0.68, 0.22, fade * 0.78)
+			draw_arc(pos2, lerpf(10.0, 52.0, e), 0.0, TAU, 32, rcol, lerpf(2.8, 1.0, p), true)
+			draw_arc(pos2, lerpf(8.0, 34.0, e), 0.4, 2.7, 18, acol, 1.6, true)
+			draw_arc(pos2, lerpf(8.0, 34.0, e), 3.6, 5.9, 18, acol, 1.6, true)
+			# Brief horizontal interference glitch bars across the lab beacon
+			if p < 0.55:
+				var ga: float = (1.0 - p / 0.55) * 0.85
+				for k in range(3):
+					var gx: float = sin(t * 48.0 + float(k) * 7.3) * 11.0
+					var gy: float = (float(k) - 1.0) * 6.5
+					draw_line(pos2 + Vector2(gx - 13.0, gy), pos2 + Vector2(gx + 13.0, gy), Color(1.0, 0.32, 0.22, ga), 1.8)
+			# Floating "-CURE" tag rising above disrupted lab
+			var tag_y: float = pos2.y - 18.0 - 22.0 * e
+			var dtxt: String = "−SERUM" if old else "−CURE"
+			var dtw: float = f_caps.get_string_size(dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			draw_string_outline(f_caps, Vector2(pos2.x - dtw * 0.5, tag_y), dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color(0.03, 0.02, 0.02, fade * 0.9))
+			draw_string(f_caps, Vector2(pos2.x - dtw * 0.5, tag_y), dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.42, 0.28, fade))
+		elif kind_s == "cure_launch":
+			# Dramatic 3-ring surgical cyan deployment wave radiating from lead lab
+			if p < 0.22:
+				var fa: float = (1.0 - p / 0.22)
+				_dot(pos2, lerpf(12.0, 38.0, p / 0.22), Color(0.75, 0.98, 1.0, fa * 0.45))
+			for ring_i in range(3):
+				var rp: float = clampf((p - float(ring_i) * 0.14) / 0.72, 0.0, 1.0)
+				if rp <= 0.0 or rp >= 1.0:
+					continue
+				var er: float = 1.0 - pow(1.0 - rp, 2.6)
+				var rf: float = (1.0 - rp) * (1.0 - rp)
+				var max_r: float = (135.0 - float(ring_i) * 24.0) * clampf(0.85 + zoom * 0.15, 0.9, 1.45)
+				draw_arc(pos2, lerpf(10.0, max_r, er), 0.0, TAU, 48, Color(base_col.r, base_col.g, base_col.b, rf * (0.90 - float(ring_i) * 0.18)), lerpf(3.2, 1.0, rp), true)
+
+
+func _draw_closure_flashes(t: float) -> void:
+	if _closure_flashes.is_empty():
+		return
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var f_caps: Font = ThemeFactory.font_caps()
+	for cf in _closure_flashes:
+		var p: float = clampf(float(cf["age"]) / maxf(0.01, float(cf["dur"])), 0.0, 1.0)
+		var pos: Vector2 = uv_to_screen(cf["uv"])
+		if pos.x < -70.0 or pos.x > size.x + 70.0 or pos.y < 44.0 or pos.y > size.y - 104.0:
+			continue
+		var kind_s: String = str(cf["kind"])
+		var col: Color = Color(1.0, 0.28, 0.20) if kind_s in ["air", "anarchy"] else Color(1.0, 0.58, 0.16)
+		var a_in: float = smoothstep(0.0, 0.07, p)
+		var a_out: float = 1.0 - smoothstep(0.68, 1.0, p)
+		var alpha: float = a_in * a_out
+		if alpha <= 0.01:
+			continue
+		var slam: float = 1.0 if reduced else lerpf(1.65, 1.0, 1.0 - pow(1.0 - clampf(p / 0.14, 0.0, 1.0), 3.0))
+		# Initial shock ring on slam
+		if p < 0.35 and not reduced:
+			var sp: float = p / 0.35
+			var se: float = 1.0 - pow(1.0 - sp, 2.5)
+			draw_arc(pos, lerpf(8.0, 34.0, se), 0.0, TAU, 28, Color(col.r, col.g, col.b, (1.0 - sp) * 0.78), lerpf(2.4, 0.9, sp), true)
+		var r_h: float = 10.5 * slam
+		# Four snapping corner brackets around the shutter plate
+		var br: float = r_h + 4.0 * slam
+		var bl: float = 4.5
+		for corner in [[Vector2(-br, -br), Vector2(1, 0), Vector2(0, 1)], [Vector2(br, -br), Vector2(-1, 0), Vector2(0, 1)], [Vector2(-br, br), Vector2(1, 0), Vector2(0, -1)], [Vector2(br, br), Vector2(-1, 0), Vector2(0, -1)]]:
+			var cp: Vector2 = pos + corner[0]
+			draw_line(cp, cp + corner[1] * bl, Color(col.r, col.g, col.b, alpha * 0.85), 1.5, true)
+			draw_line(cp, cp + corner[2] * bl, Color(col.r, col.g, col.b, alpha * 0.85), 1.5, true)
+		# Hex shutter plate + glyph + diagonal red strike-through
+		var pts := PackedVector2Array()
+		for i in range(6):
+			var ang: float = PI / 6.0 + float(i) * (TAU / 6.0)
+			pts.append(pos + Vector2(cos(ang), sin(ang)) * r_h)
+		draw_colored_polygon(pts, Color(0.055, 0.035, 0.035, alpha * 0.94))
+		var ring := pts.duplicate()
+		ring.append(pts[0])
+		draw_polyline(ring, Color(col.r, col.g, col.b, alpha * 0.95), 1.5, true)
+		var g: float = r_h * 0.58
+		var gc := Color(0.95, 0.92, 0.86, alpha * 0.9)
+		if kind_s == "air":
+			_draw_airplane_icon(pos + Vector2(0.0, 0.3), Vector2(0.0, -1.0), gc, g * 0.92, false)
+		elif kind_s == "sea":
+			draw_line(pos + Vector2(0, -g * 0.8), pos + Vector2(0, g * 0.65), gc, 1.3, true)
+			draw_line(pos + Vector2(-g * 0.42, -g * 0.4), pos + Vector2(g * 0.42, -g * 0.4), gc, 1.3, true)
+			draw_arc(pos + Vector2(0, g * 0.05), g * 0.65, PI * 0.15, PI * 0.85, 10, gc, 1.3, true)
+		elif kind_s == "anarchy":
+			draw_polyline(PackedVector2Array([pos + Vector2(-g * 0.35, -g * 0.75), pos + Vector2(g * 0.18, -g * 0.05), pos + Vector2(-g * 0.18, g * 0.10), pos + Vector2(g * 0.35, g * 0.80)]), col, 1.8, true)
+		else:
+			# Sealed border barrier bars
+			draw_line(pos + Vector2(-g * 0.65, -g * 0.35), pos + Vector2(g * 0.65, -g * 0.35), gc, 1.5, true)
+			draw_line(pos + Vector2(-g * 0.65, g * 0.35), pos + Vector2(g * 0.65, g * 0.35), gc, 1.5, true)
+			draw_line(pos + Vector2(-g * 0.35, -g * 0.65), pos + Vector2(-g * 0.35, g * 0.65), gc, 1.3, true)
+			draw_line(pos + Vector2(g * 0.35, -g * 0.65), pos + Vector2(g * 0.35, g * 0.65), gc, 1.3, true)
+		if kind_s != "anarchy":
+			draw_line(pos + Vector2(-r_h * 0.62, r_h * 0.62), pos + Vector2(r_h * 0.62, -r_h * 0.62), Color(1.0, 0.25, 0.18, alpha), 1.8, true)
+		# Crisp micro-tag pill above shutter
+		var lbl_s: String = str(cf["label"])
+		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 10.0
+		var box := Rect2(pos.x - lw * 0.5, pos.y - r_h - 19.0, lw, 14.0)
+		draw_rect(box, Color(0.05, 0.03, 0.03, alpha * 0.88), true)
+		draw_rect(box, Color(col.r, col.g, col.b, alpha * 0.78), false, 1.0)
+		draw_string(f_caps, Vector2(box.position.x + 5.0, box.position.y + 10.5), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, col.lightened(0.25))
+
+
+func _top_infected_uvs(max_n: int = 6) -> Array:
+	var out: Array = []
+	if sim_state == null or sim_data == null:
+		return out
+	var ranked: Array = []
+	for r_def in sim_data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = sim_state.regions.get(rid, {})
+		var act: float = float(rs.get("active", 0.0))
+		if act >= 1.0:
+			ranked.append([act, rid])
+	ranked.sort_custom(func(a, b): return float(a[0]) > float(b[0]))
+	for i in range(mini(max_n, ranked.size())):
+		var rid2: String = str(ranked[i][1])
+		var r2: Dictionary = sim_data.region_by_id[rid2]
+		out.append({"rid": rid2, "uv": Vector2(float(r2["uv_center"][0]), float(r2["uv_center"][1]))})
+	return out
+
+
+func trigger_ability_fx(ability_id: String) -> void:
+	if sim_state == null or sim_data == null:
+		return
+	var hotspots: Array = _top_infected_uvs(6)
+	var epi_uv: Vector2 = Vector2(0.5, 0.38)
+	if not hotspots.is_empty():
+		epi_uv = hotspots[0]["uv"] as Vector2
+	elif sim_data.region_by_id.has(sim_state.starting_region_id):
+		var sr: Dictionary = sim_data.region_by_id[sim_state.starting_region_id]
+		epi_uv = Vector2(float(sr["uv_center"][0]), float(sr["uv_center"][1]))
+
+	var targets: Array = []
+	if ability_id == "spore_volley":
+		# Gather freshly launched spore arrivals as emerald targets!
+		var seen: Dictionary = {}
+		for arr in sim_state.arrivals:
+			if str(arr.get("mode", "")) == "spore":
+				var tid: String = str(arr.get("to_id", ""))
+				if not seen.has(tid) and sim_data.region_by_id.has(tid):
+					seen[tid] = true
+					var td: Dictionary = sim_data.region_by_id[tid]
+					targets.append({"rid": tid, "uv": Vector2(float(td["uv_center"][0]), float(td["uv_center"][1]))})
+		if targets.is_empty():
+			targets = hotspots
+	elif ability_id == "puppet_hosts":
+		# Gather infected hubs + their immediate land neighbours for covert border-crossing tendrils
+		for h in hotspots:
+			var h_rid: String = str(h["rid"])
+			var hd: Dictionary = sim_data.region_by_id.get(h_rid, {})
+			for nb in hd.get("land_links", []):
+				var nid: String = str(nb)
+				if sim_data.region_by_id.has(nid):
+					var nd: Dictionary = sim_data.region_by_id[nid]
+					targets.append({"from_uv": h["uv"], "uv": Vector2(float(nd["uv_center"][0]), float(nd["uv_center"][1]))})
+					if targets.size() >= 10:
+						break
+			if targets.size() >= 10:
+				break
+	else:
+		targets = hotspots
+
+	_ability_fx.append({
+		"id": ability_id,
+		"uv": epi_uv,
+		"targets": targets,
+		"age": 0.0,
+		"dur": 2.9 if ability_id == "spore_volley" else 2.5,
+	})
+	# Virus Drift Harvest: siphon glowing violet DNA motes right into the Evolve counter!
+	if ability_id == "stabilize_drift" and fly_target_dna.x > 0.0 and not bool(GameState.settings.get("reduced_motion", false)):
+		var vi: Color = ThemeFactory.COL_VIOLET.lightened(0.22)
+		for k in range(mini(6, maxi(3, hotspots.size()))):
+			var src_uv: Vector2 = (hotspots[k % hotspots.size()]["uv"] as Vector2) if not hotspots.is_empty() else epi_uv
+			var sp0: Vector2 = uv_to_screen(src_uv)
+			var mid: Vector2 = (sp0 + fly_target_dna) * 0.5 + Vector2(sin(float(k) * 1.9) * 52.0, -70.0)
+			_flyers.append({
+				"p0": sp0, "c": mid, "p2": fly_target_dna, "col": vi,
+				"age": 0.0, "dur": 0.72, "delay": float(k) * 0.06, "is_cure": false, "idx": k,
+			})
+	queue_redraw()
+
+
+func _draw_hex_outline(center: Vector2, rad: float, col: Color, width: float, rot: float = PI / 6.0) -> void:
+	var pts := PackedVector2Array()
+	for i in range(7):
+		var a: float = rot + float(i % 6) * (TAU / 6.0)
+		pts.append(center + Vector2(cos(a), sin(a)) * rad)
+	draw_polyline(pts, col, width, true)
+
+
+func _draw_ability_fx(t: float) -> void:
+	if sim_state == null:
+		return
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var f_caps: Font = ThemeFactory.font_caps()
+	var sc: float = clampf(0.85 + zoom * 0.14, 0.85, 1.5)
+
+	# --- A. Persistent ambience while a timed archetype ability is active ---
+	if sim_state.resonance_surge_ticks > 0 or sim_state.puppet_ticks > 0 or sim_state.dormancy_ticks > 0:
+		var hot: Array = _top_infected_uvs(6)
+		if sim_state.resonance_surge_ticks > 0:
+			var am: Color = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.84, 0.24))
+			var pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * 3.4))
+			for i in range(hot.size()):
+				var p: Vector2 = uv_to_screen(hot[i]["uv"] as Vector2)
+				if p.x < -60.0 or p.x > size.x + 60.0: continue
+				var r0: float = (18.0 + 4.0 * pulse) * sc
+				_dot(p, r0 * 1.25, Color(am.r, am.g, am.b, 0.07 + 0.05 * pulse))
+				_draw_hex_outline(p, r0, Color(am.r, am.g, am.b, 0.42 + 0.22 * pulse), 1.5, PI / 6.0 + (0.0 if reduced else t * 0.28))
+				if i > 0:
+					var p_prev: Vector2 = uv_to_screen(hot[i - 1]["uv"] as Vector2)
+					if p.distance_to(p_prev) < size.x * 0.42:
+						draw_line(p_prev, p, Color(am.r, am.g, am.b, 0.16 + 0.08 * pulse), 1.1, true)
+		elif sim_state.puppet_ticks > 0:
+			var vi: Color = ThemeFactory.COL_VIOLET.lightened(0.18)
+			var pulse_p: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * 2.8))
+			for h in hot:
+				var p1: Vector2 = uv_to_screen(h["uv"] as Vector2)
+				if p1.x < -60.0 or p1.x > size.x + 60.0: continue
+				_dot(p1, 14.0 * sc, Color(vi.r, vi.g, vi.b, 0.10 + 0.06 * pulse_p))
+				draw_arc(p1, (14.0 + 3.0 * pulse_p) * sc, 0.0, TAU, 24, Color(vi.r, vi.g, vi.b, 0.48), 1.3, true)
+				var hd: Dictionary = sim_data.region_by_id.get(str(h["rid"]), {})
+				var drawn_nb: int = 0
+				for nb in hd.get("land_links", []):
+					var nd: Dictionary = sim_data.region_by_id.get(str(nb), {})
+					if nd.is_empty(): continue
+					var p2: Vector2 = uv_to_screen(Vector2(float(nd["uv_center"][0]), float(nd["uv_center"][1])))
+					if p1.distance_to(p2) > size.x * 0.25: continue
+					draw_line(p1, p2, Color(vi.r, vi.g, vi.b, 0.28), 1.2, true)
+					if not reduced:
+						var u_c: float = fposmod(t * 0.65 + float(drawn_nb) * 0.37, 1.0)
+						_dot(p1.lerp(p2, u_c), 2.6, Color(1.0, 0.78, 1.0, 0.85))
+					drawn_nb += 1
+					if drawn_nb >= 2: break
+		elif sim_state.dormancy_ticks > 0:
+			var ice := Color(0.46, 0.72, 1.0)
+			var pulse_d: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * 1.9))
+			for h in hot:
+				var pd: Vector2 = uv_to_screen(h["uv"] as Vector2)
+				if pd.x < -60.0 or pd.x > size.x + 60.0: continue
+				var rd: float = (17.0 - 2.5 * pulse_d) * sc
+				_dot(pd, rd * 1.3, Color(ice.r, ice.g, ice.b, 0.08))
+				for seg in range(6):
+					var a0: float = float(seg) * (TAU / 6.0) + (0.0 if reduced else -t * 0.24)
+					draw_arc(pd, rd, a0, a0 + 0.58, 8, Color(ice.r, ice.g, ice.b, 0.46), 1.4, true)
+			# Hushed scan-dampening ring over active Cure labs
+			for entry in sim_state.research_top_contributors.slice(0, 3):
+				var cid: String = str(entry.get("region_id", ""))
+				if cid == "" or not sim_data.region_by_id.has(cid): continue
+				var lp: Vector2 = uv_to_screen(_lab_uv(cid))
+				if lp.x < -40.0 or lp.x > size.x + 40.0: continue
+				draw_arc(lp, 22.0 * sc, 0.0, TAU, 28, Color(ice.r, ice.g, ice.b, 0.36 + 0.18 * pulse_d), 1.3, true)
+
+	# --- B. Dramatic one-shot trigger bursts ---
+	for af in _ability_fx:
+		var p: float = clampf(float(af["age"]) / maxf(0.01, float(af["dur"])), 0.0, 1.0)
+		var aid: String = str(af["id"])
+		var epi: Vector2 = uv_to_screen(af["uv"] as Vector2)
+		var tgts: Array = af["targets"]
+		var fade: float = (1.0 - p) * (1.0 - p)
+		var ease_o: float = 1.0 - pow(1.0 - p, 2.8)
+		var banner_s: String = ""
+		var banner_c: Color = ThemeFactory.COL_AMBER
+
+		if aid == "resonance_pulse":
+			var am2: Color = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.22))
+			banner_s = "RESONANCE SURGE"
+			banner_c = am2
+			for k in range(3):
+				var rk: float = clampf((p - float(k) * 0.11) / 0.78, 0.0, 1.0)
+				if rk <= 0.0 or rk >= 1.0: continue
+				var ek: float = 1.0 - pow(1.0 - rk, 2.5)
+				var rad: float = lerpf(16.0, (215.0 - float(k) * 38.0) * sc, ek)
+				_draw_hex_outline(epi, rad, Color(am2.r, am2.g, am2.b, (1.0 - rk) * (0.85 - float(k) * 0.18)), lerpf(3.0, 1.1, rk), PI / 6.0 + ek * 0.25)
+			for i in range(tgts.size()):
+				var tp: Vector2 = uv_to_screen(tgts[i]["uv"] as Vector2)
+				if tp.x < -80.0 or tp.x > size.x + 80.0: continue
+				_draw_hex_outline(tp, lerpf(10.0, 48.0 * sc, ease_o), Color(am2.r, am2.g, am2.b, fade * 0.72), 1.8)
+				if i > 0 and epi.distance_to(tp) < size.x * 0.45:
+					draw_line(epi, tp, Color(am2.r, am2.g, am2.b, fade * 0.42), 1.6, true)
+		elif aid == "stabilize_drift":
+			var vi2: Color = ThemeFactory.COL_VIOLET.lightened(0.24)
+			banner_s = "DRIFT HARVEST"
+			banner_c = vi2
+			draw_arc(epi, lerpf(12.0, 130.0 * sc, ease_o), 0.0, TAU, 40, Color(vi2.r, vi2.g, vi2.b, fade * 0.88), 2.6, true)
+			for th in tgts:
+				var tp2: Vector2 = uv_to_screen(th["uv"] as Vector2)
+				if tp2.distance_to(epi) > size.x * 0.45 or tp2.distance_to(epi) < 8.0: continue
+				var mid2: Vector2 = (tp2 + epi) * 0.5 + (epi - tp2).orthogonal().normalized() * 24.0
+				var arc2 := PackedVector2Array()
+				for s in range(13):
+					var u2: float = float(s) / 12.0
+					arc2.append(tp2.lerp(mid2, u2).lerp(mid2.lerp(epi, u2), u2))
+				draw_polyline(arc2, Color(vi2.r, vi2.g, vi2.b, fade * 0.72), 2.0, true)
+				var sp_u: float = clampf(p * 1.45, 0.0, 1.0)
+				_dot(tp2.lerp(mid2, sp_u).lerp(mid2.lerp(epi, sp_u), sp_u), 4.2, Color(1.0, 0.88, 1.0, fade))
+		elif aid == "puppet_hosts":
+			var vi3: Color = Color(0.92, 0.36, 0.88)
+			banner_s = "PUPPET HOSTS"
+			banner_c = vi3
+			draw_arc(epi, lerpf(12.0, 150.0 * sc, ease_o), 0.0, TAU, 36, Color(vi3.r, vi3.g, vi3.b, fade * 0.75), 2.2, true)
+			for ln in tgts:
+				var a_p: Vector2 = uv_to_screen(ln["from_uv"] as Vector2)
+				var b_p: Vector2 = uv_to_screen(ln["uv"] as Vector2)
+				if a_p.distance_to(b_p) > size.x * 0.30: continue
+				var head_p: Vector2 = a_p.lerp(b_p, clampf(ease_o * 1.3, 0.0, 1.0))
+				draw_line(a_p, head_p, Color(vi3.r, vi3.g, vi3.b, fade * 0.85), 2.2, true)
+				_dot(head_p, 4.0, Color(1.0, 0.82, 1.0, fade))
+		elif aid == "dormancy":
+			var ice2 := Color(0.48, 0.78, 1.0)
+			banner_s = "DORMANCY  ·  STEALTH"
+			banner_c = ice2
+			# Inward-contracting glacial stealth veil wave
+			var in_r: float = lerpf(210.0 * sc, 16.0 * sc, ease_o)
+			_draw_hex_outline(epi, in_r, Color(ice2.r, ice2.g, ice2.b, fade * 0.82), 2.4, PI / 6.0 - ease_o * 0.4)
+			draw_arc(epi, in_r * 0.72, 0.0, TAU, 40, Color(ice2.r, ice2.g, ice2.b, fade * 0.50), 1.4, true)
+			for th_d in tgts:
+				var tp_d: Vector2 = uv_to_screen(th_d["uv"] as Vector2)
+				if tp_d.x < -80.0 or tp_d.x > size.x + 80.0: continue
+				_draw_hex_outline(tp_d, lerpf(48.0 * sc, 14.0 * sc, ease_o), Color(ice2.r, ice2.g, ice2.b, fade * 0.74), 1.6)
+		elif aid == "spore_volley":
+			var em: Color = ThemeFactory.cb_color(ThemeFactory.COL_EMERALD, Color(0.32, 0.94, 0.62))
+			var gold := Color(0.86, 0.98, 0.56)
+			banner_s = "SPORE BURST"
+			banner_c = em
+			# Lush emerald-gold spore cloud erupting from the epicenter
+			for k in range(2):
+				var rk2: float = clampf((p - float(k) * 0.12) / 0.76, 0.0, 1.0)
+				if rk2 <= 0.0 or rk2 >= 1.0: continue
+				var ek2: float = 1.0 - pow(1.0 - rk2, 2.4)
+				draw_arc(epi, lerpf(12.0, (140.0 - float(k) * 32.0) * sc, ek2), 0.0, TAU, 36, Color(em.r, em.g, em.b, (1.0 - rk2) * 0.80), 2.4, true)
+			for m in range(22):
+				var ang: float = float(m) * (TAU / 22.0) + sin(float(m) * 3.7) * 0.18
+				var spd_m: float = (42.0 + 96.0 * fposmod(float(m) * 0.618, 1.0)) * sc
+				var mp: Vector2 = epi + Vector2(cos(ang), sin(ang) * 0.75) * spd_m * ease_o + Vector2(0.0, -18.0 * ease_o)
+				var mr: float = lerpf(4.8, 1.4, p) * (0.7 + 0.5 * fposmod(float(m) * 0.37, 1.0))
+				_dot(mp, mr * 2.2, Color(em.r, em.g, em.b, fade * 0.24))
+				_dot(mp, mr, Color(gold.r, gold.g, gold.b, fade * 0.92))
+			# High-altitude ballistic spore arcs fanning to every target country + landing bloom ripples
+			for ti in range(tgts.size()):
+				var dst_p: Vector2 = uv_to_screen(tgts[ti]["uv"] as Vector2)
+				if absf(dst_p.x - epi.x) > size.x * 0.55: continue
+				var dist_t: float = epi.distance_to(dst_p)
+				var ctrl_t: Vector2 = (epi + dst_p) * 0.5 + Vector2(0.0, -clampf(dist_t * 0.34, 28.0, 130.0))
+				var f_arc: float = clampf(p * 1.65, 0.0, 1.0)
+				var pts_s := PackedVector2Array()
+				var cols_s := PackedColorArray()
+				for s in range(17):
+					var u_s: float = (float(s) / 16.0) * f_arc
+					pts_s.append(epi.lerp(ctrl_t, u_s).lerp(ctrl_t.lerp(dst_p, u_s), u_s))
+					cols_s.append(Color(em.r, em.g, em.b, fade * (0.18 + 0.76 * float(s) / 16.0)))
+				if pts_s.size() >= 2:
+					draw_polyline_colors(pts_s, cols_s, 2.4, true)
+				var head_s: Vector2 = pts_s[pts_s.size() - 1]
+				_dot(head_s, 7.5, Color(em.r, em.g, em.b, fade * 0.32))
+				_dot(head_s, 3.2, Color(gold.r, gold.g, gold.b, fade * 0.96))
+				if f_arc > 0.72:
+					var lp2: float = clampf((f_arc - 0.72) / 0.28, 0.0, 1.0)
+					draw_arc(dst_p, lerpf(6.0, 38.0 * sc, lp2), 0.0, TAU, 28, Color(em.r, em.g, em.b, fade * 0.85), 2.0, true)
+
+		# Sleek ability announcement badge floating above epicenter
+		if banner_s != "" and epi.x > 60.0 and epi.x < size.x - 60.0 and epi.y > 76.0 and epi.y < size.y - 120.0:
+			var ba: float = smoothstep(0.0, 0.12, p) * (1.0 - smoothstep(0.68, 1.0, p))
+			if ba > 0.02:
+				var by: float = epi.y - 26.0 - 24.0 * ease_o
+				var btw: float = f_caps.get_string_size(banner_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 16.0
+				var bbox := Rect2(epi.x - btw * 0.5, by - 14.0, btw, 18.0)
+				draw_rect(bbox, Color(0.03, 0.035, 0.045, ba * 0.88), true)
+				draw_rect(bbox, Color(banner_c.r, banner_c.g, banner_c.b, ba * 0.85), false, 1.2)
+				draw_string(f_caps, Vector2(bbox.position.x + 8.0, bbox.position.y + 12.5), banner_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, banner_c.lightened(0.28))
 
 
 func _draw_cure_planes(t: float) -> void:
@@ -2774,11 +3412,12 @@ func _draw_airplane_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, shad
 	var eng: Color = col.darkened(0.35)
 	_dot(pos + p * sz * 0.52 - dir * sz * 0.02, sz * 0.10, eng)
 	_dot(pos - p * sz * 0.52 - dir * sz * 0.02, sz * 0.10, eng)
-	if zoom >= 3.0 and sz >= 4.0 and col.a > 0.5:
-		var blink: float = 1.0 if fmod(_veh_t * 1.3 + pos.x * 0.013, 1.0) < 0.18 else 0.35
-		_dot(pos - p * sz * 1.02 - dir * sz * 0.22, sz * 0.12, Color(1.0, 0.25, 0.2, 0.9 * col.a))
-		_dot(pos + p * sz * 1.02 - dir * sz * 0.22, sz * 0.12, Color(0.3, 1.0, 0.5, 0.9 * col.a))
-		_dot(pos - dir * sz * 1.10, sz * 0.13, Color(1.0, 1.0, 1.0, blink * col.a))
+	if zoom >= 1.85 and sz >= 3.4 and col.a > 0.45:
+		var blink: float = 1.0 if fmod(_veh_t * 1.45 + pos.x * 0.013, 1.0) < 0.20 else 0.28
+		var ns: float = maxf(0.85, sz * 0.14)
+		_dot(pos - p * sz * 1.02 - dir * sz * 0.22, ns, Color(1.0, 0.24, 0.20, 0.92 * col.a))
+		_dot(pos + p * sz * 1.02 - dir * sz * 0.22, ns, Color(0.28, 1.0, 0.52, 0.92 * col.a))
+		_dot(pos - dir * sz * 1.12, ns * 1.15, Color(1.0, 1.0, 1.0, blink * col.a))
 
 # Prebuilt meshes for the small shapes drawn hundreds of times a frame (ships, planes, hub plates). draw_mesh
 # with a transform and a modulate colour gives the same pixels as draw_colored_polygon on the transformed points
@@ -2887,9 +3526,10 @@ func _draw_train_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, t: floa
 	draw_mesh(_shape_meshes["train_tender"], null, xf, Color(col.r * 0.7, col.g * 0.6, col.b * 0.55, col.a))
 	_dot(pos + dir * sz * 0.75, sz * 0.18, Color(0.08, 0.06, 0.05, col.a)) # chimney
 	var ph: float = (0.0 if bool(GameState.settings.get("reduced_motion", false)) else t * 0.8)
-	for puff in range(5):
-		var f: float = fposmod(ph + float(puff) / 5.0, 1.0)
-		_dot(pos + dir * sz * (0.75 - f * 2.6) + Vector2(0, -sz * (0.3 + f * 1.3)), sz * (0.18 + f * 0.35), Color(0.62, 0.58, 0.52, 0.32 * (1.0 - f)))
+	for puff in range(6):
+		var f: float = fposmod(ph + float(puff) / 6.0, 1.0)
+		var sc_p: Color = Color(0.95, 0.50, 0.20, 0.42 * (1.0 - f)) if puff == 0 else Color(0.68, 0.62, 0.54, 0.40 * (1.0 - f))
+		_dot(pos + dir * sz * (0.75 - f * 2.9) + Vector2(0, -sz * (0.3 + f * 1.4)), sz * (0.20 + f * 0.40), sc_p)
 
 
 func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bool = true, wake_col: Color = Color(0.75, 0.86, 0.95, 0.0)) -> void:
@@ -2898,9 +3538,18 @@ func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bo
 		_build_ship_shapes()
 	var xf := Transform2D(dir * sz, p * sz, pos)
 	if wake:
-		# Wake: a pale (or, for an infected ship, red) tapering wedge of churned water behind the stern
+		# Wake: crisp sea-foam (or crimson/cyan for special ships) tapering wedge + V-shaped Kelvin bow arms
 		var tinted: bool = wake_col.a > 0.0
-		draw_mesh(_m_ship["wake_long" if tinted else "wake"], null, xf, Color(wake_col.r, wake_col.g, wake_col.b, (0.34 if tinted else 0.10) * col.a))
+		var w_c: Color = wake_col if tinted else Color(0.78, 0.90, 0.98)
+		draw_mesh(_m_ship["wake_long" if tinted else "wake"], null, xf, Color(w_c.r, w_c.g, w_c.b, (0.42 if tinted else 0.22) * col.a))
+		if zoom >= 1.35:
+			var bow: Vector2 = pos + dir * sz * 1.15
+			var arm_l: Vector2 = pos - dir * sz * (3.2 if tinted else 2.5) + p * sz * 1.05
+			var arm_r: Vector2 = pos - dir * sz * (3.2 if tinted else 2.5) - p * sz * 1.05
+			var va: float = (0.42 if tinted else 0.26) * col.a
+			draw_line(bow, arm_l, Color(w_c.r, w_c.g, w_c.b, va), 1.0, true)
+			draw_line(bow, arm_r, Color(w_c.r, w_c.g, w_c.b, va), 1.0, true)
+			draw_line(pos - dir * sz * 1.0, pos - dir * sz * (3.6 if tinted else 2.6), Color(1.0, 1.0, 1.0, va * 0.72), 0.9, true)
 	# Dark rim so it reads on bright coasts, then the hull itself
 	draw_mesh(_m_ship["rim"], null, xf, Color(0.02, 0.03, 0.04, 0.55 * col.a))
 	draw_mesh(_m_ship["hull"], null, xf, col)
@@ -2912,10 +3561,10 @@ func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bo
 			_dot(fc, sz * 0.18, Color(0.07, 0.06, 0.05, col.a))
 			_dot(fc, sz * 0.11, Color(col.r, col.g * 0.9, col.b * 0.8, col.a))
 		var ph: float = _time_sec * (0.0 if bool(GameState.settings.get("reduced_motion", false)) else 0.55) + (pos.x + pos.y) * 0.011
-		for puff in range(6):
-			var f: float = fposmod(ph + float(puff) / 6.0, 1.0)
-			var pp: Vector2 = pos - dir * sz * (0.25 + f * 3.4) + Vector2(0.0, -sz * (0.15 + f * 1.1))
-			_dot(pp, sz * (0.16 + f * 0.40), Color(0.60, 0.56, 0.50, 0.30 * col.a * (1.0 - f)))
+		for puff in range(7):
+			var f: float = fposmod(ph + float(puff) / 7.0, 1.0)
+			var pp: Vector2 = pos - dir * sz * (0.25 + f * 3.8) + Vector2(0.0, -sz * (0.18 + f * 1.25))
+			_dot(pp, sz * (0.18 + f * 0.44), Color(0.64, 0.59, 0.52, 0.38 * col.a * (1.0 - f)))
 		return
 	# Cargo deck: two muted bays forward, the bridge as a bright block aft
 	var bay: Color = Color(col.r * 0.55, col.g * 0.58, col.b * 0.62, col.a)
@@ -2924,50 +3573,95 @@ func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bo
 
 func _draw_collectibles(t: float) -> void:
 	var f_bold: Font = ThemeFactory.font_caps()
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var mpos: Vector2 = get_local_mouse_position()
 	for c in sim_state.collectibles:
 		var pos: Vector2 = _collectible_screen_pos(c)
 		var kind: String = str(c["kind"])
 		# Iconic Plague Inc Bubble Palette: Fiery Red-Orange (first infection), Amber (DNA/Mutagen), Surgical Blue (Cure)
 		var outer_col: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
-		var core_col: Color = ThemeFactory.cb_color(Color(0.86, 0.16, 0.10), Color(0.84, 0.24, 0.08))
+		var core_col: Color = ThemeFactory.cb_color(Color(0.56, 0.09, 0.07), Color(0.54, 0.16, 0.06))
 		var label_s: String = "+%d" % int(c["value"])
 		if kind == "surge":
 			outer_col = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.20))
-			core_col = ThemeFactory.cb_color(Color(0.82, 0.42, 0.06), Color(0.76, 0.62, 0.08))
+			core_col = ThemeFactory.cb_color(Color(0.44, 0.24, 0.04), Color(0.42, 0.32, 0.05))
 		elif kind == "disruptor":
 			outer_col = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.32, 0.82, 1.0))
-			core_col = ThemeFactory.cb_color(Color(0.08, 0.44, 0.78), Color(0.12, 0.52, 0.90))
+			core_col = ThemeFactory.cb_color(Color(0.04, 0.24, 0.42), Color(0.06, 0.28, 0.48))
 			label_s = "CURE"
 
-		var life_left: float = float(int(c["expire_tick"]) - sim_state.tick) / maxf(1.0, float(int(c["expire_tick"]) - int(c["spawn_tick"])))
-		var bob: float = sin(t * 3.6 + float(int(c["id"])) * 1.3) * 3.0
-		var p: Vector2 = pos + Vector2(0.0, bob - 10.0)
-		# Tokens pop in with a small overshoot the first time they appear
+		var life_left: float = clampf(float(int(c["expire_tick"]) - sim_state.tick) / maxf(1.0, float(int(c["expire_tick"]) - int(c["spawn_tick"]))), 0.0, 1.0)
+		var urgent: bool = life_left < 0.26
 		var cid: int = int(c["id"])
+		var bob: float = 0.0 if reduced else sin(t * (7.2 if urgent else 3.6) + float(cid) * 1.3) * (3.6 if urgent else 2.8)
+		var tremor := Vector2.ZERO
+		if urgent and not reduced:
+			tremor = Vector2(sin(t * 36.0 + float(cid) * 4.1) * 1.3, cos(t * 29.0 + float(cid) * 2.7) * 0.9)
+		var p: Vector2 = pos + Vector2(0.0, bob - 10.0) + tremor
+		# Tokens pop in with a small overshoot the first time they appear
 		if not _token_seen.has(cid):
 			_token_seen[cid] = _time_sec
 		var age: float = clampf((_time_sec - float(_token_seen[cid])) / 0.32, 0.0, 1.0)
 		var pop: float = 1.0 + 0.18 * sin(age * PI) * (1.0 - age) if age < 1.0 else 1.0
 		pop *= lerpf(0.4, 1.0, 1.0 - pow(1.0 - age, 3.0))
-		var r: float = 17.0 * pop
-		# Anchor: a fine stem down to the exact spot, with a soft shadow on the ground
-		draw_line(p + Vector2(0.0, r), pos + Vector2(0.0, 2.0), Color(outer_col.r, outer_col.g, outer_col.b, 0.55), 1.2, true)
-		_dot(pos + Vector2(0.0, 2.0), 2.2, Color(outer_col.r, outer_col.g, outer_col.b, 0.85))
-		_dot(p + Vector2(2.0, 4.0), r + 2.0, Color(0, 0, 0, 0.28))
+		var hover_d: float = p.distance_to(mpos)
+		var mag: float = clampf(1.0 - hover_d / 56.0, 0.0, 1.0)
+		var r: float = 17.5 * pop * (1.0 + 0.08 * mag)
 
-		# Flat hexagonal token: accent rim, dark core, value in tracked caps, draining life ring
+		# Anchor: a fine stem down to the exact spot, with a soft shadow on the ground
+		draw_line(p + Vector2(0.0, r), pos + Vector2(0.0, 2.0), Color(outer_col.r, outer_col.g, outer_col.b, 0.62), 1.3, true)
+		_dot(pos + Vector2(0.0, 2.0), 2.5, Color(outer_col.r, outer_col.g, outer_col.b, 0.90))
+		_dot(p + Vector2(2.0, 4.5), r + 2.5, Color(0, 0, 0, 0.34))
+
+		# Layered glass-capsule hexagonal token: outer glow, bright rim, deep tinted core, upper specular bevel
 		var hex_out := PackedVector2Array()
 		var hex_in := PackedVector2Array()
+		var hex_top := PackedVector2Array()
 		for i in range(6):
 			var ang: float = PI / 6.0 + float(i) * (TAU / 6.0)
-			hex_out.append(p + Vector2(cos(ang), sin(ang)) * r)
-			hex_in.append(p + Vector2(cos(ang), sin(ang)) * (r - 3.5))
-		var pulse: float = 0.5 + 0.5 * sin(t * 4.0 + float(int(c["id"])))
-		_dot(p, r + 7.0 + pulse * 3.0, Color(outer_col.r, outer_col.g, outer_col.b, 0.10 + 0.08 * pulse))
+			var dv := Vector2(cos(ang), sin(ang))
+			hex_out.append(p + dv * r)
+			hex_in.append(p + dv * (r - 3.2))
+		# Upper faceted glass specular cap
+		hex_top.append(p + Vector2((r - 3.4) * cos(PI / 6.0), 0.0))
+		for a_top in [-PI / 6.0, -PI / 2.0, -5.0 * PI / 6.0]:
+			hex_top.append(p + Vector2(cos(a_top), sin(a_top)) * (r - 3.4))
+		hex_top.append(p - Vector2((r - 3.4) * cos(PI / 6.0), 0.0))
+
+		var pulse_spd: float = 8.5 if urgent else 4.0
+		var pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * pulse_spd + float(cid)))
+		var ring_col: Color = Color(1.0, 0.28, 0.18) if (urgent and kind != "disruptor") else outer_col
+		_dot(p, r + 8.5 + pulse * (5.5 if urgent else 3.0), Color(ring_col.r, ring_col.g, ring_col.b, (0.18 if urgent else 0.11) + (0.14 if urgent else 0.08) * pulse))
+		if urgent and not reduced:
+			var wf: float = fposmod(t * 1.8 + float(cid) * 0.27, 1.0)
+			draw_arc(p, lerpf(r + 2.0, r + 18.0, wf), 0.0, TAU, 28, Color(ring_col.r, ring_col.g, ring_col.b, (1.0 - wf) * 0.72), 1.6, true)
+		if mag > 0.05:
+			draw_arc(p, r + 9.0 - mag * 4.0, 0.0, TAU, 32, Color(1.0, 0.96, 0.88, mag * 0.65), 1.4, true)
+
 		draw_colored_polygon(hex_out, outer_col)
-		draw_colored_polygon(hex_in, Color(0.05, 0.05, 0.055, 0.96))
-		draw_arc(p, r + 4.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(life_left, 0.0, 1.0), 40, Color(outer_col.r, outer_col.g, outer_col.b, 0.85), 2.0, true)
-		draw_string(f_bold, p + Vector2(-24, 5), label_s, HORIZONTAL_ALIGNMENT_CENTER, 48, int((10 if kind == "disruptor" else 15) * pop), outer_col.lightened(0.35))
+		draw_colored_polygon(hex_in, core_col.darkened(0.55))
+		# Soft radial core bloom inside capsule + glass specular cap
+		_dot(p, r * 0.64, Color(outer_col.r, outer_col.g, outer_col.b, 0.20))
+		draw_colored_polygon(hex_top, Color(1.0, 0.98, 0.95, 0.12))
+		# Subtle inner watermark emblem (crystalline flask for Cure, biohazard trefoil for DNA/Outbreak)
+		if kind == "disruptor":
+			_draw_flask_glyph(p + Vector2(0.0, 0.5), r * 0.52, Color(outer_col.lightened(0.35).r, outer_col.lightened(0.35).g, outer_col.lightened(0.35).b, 0.34))
+		else:
+			for b_i in range(3):
+				var ba: float = -PI * 0.5 + float(b_i) * (TAU / 3.0)
+				_dot(p + Vector2(cos(ba), sin(ba)) * (r * 0.32), r * 0.20, Color(outer_col.r, outer_col.g, outer_col.b, 0.24))
+		# Inner glass hairline bevel
+		var hex_bv := PackedVector2Array()
+		for i in range(7):
+			var ang2: float = PI / 6.0 + float(i % 6) * (TAU / 6.0)
+			hex_bv.append(p + Vector2(cos(ang2), sin(ang2)) * (r - 3.6))
+		draw_polyline(hex_bv, Color(1.0, 1.0, 1.0, 0.24), 1.0, true)
+		# Draining lifetime ring (shifts hot red-amber when urgent!)
+		draw_arc(p, r + 4.6, -PI * 0.5, -PI * 0.5 + TAU * life_left, 40, Color(ring_col.r, ring_col.g, ring_col.b, 0.92), 2.4 if urgent else 2.0, true)
+		var t_fs: int = int((9.5 if kind == "disruptor" else 14.5) * pop)
+		var tx_w: float = f_bold.get_string_size(label_s, HORIZONTAL_ALIGNMENT_LEFT, -1, t_fs).x
+		draw_string_outline(f_bold, p + Vector2(-tx_w * 0.5, 4.5), label_s, HORIZONTAL_ALIGNMENT_LEFT, -1, t_fs, 3, Color(0.02, 0.02, 0.03, 0.88))
+		draw_string(f_bold, p + Vector2(-tx_w * 0.5, 4.5), label_s, HORIZONTAL_ALIGNMENT_LEFT, -1, t_fs, Color(1.0, 0.96, 0.90) if urgent else outer_col.lightened(0.38))
 	if _token_seen.size() > 64:
 		var live: Dictionary = {}
 		for c2 in sim_state.collectibles:
@@ -3170,16 +3864,16 @@ func _draw_hover_tooltip() -> void:
 		draw_rect(Rect2(bx - g * 0.5, by + 4.0 + g * 0.3, w + g, h + g * 0.4), Color(0, 0, 0, 0.12), true)
 	var accent: Color = ThemeFactory.COL_CRIMSON if inf >= 0.5 else (ThemeFactory.COL_CYAN if cured_mode else Color(0.60, 0.58, 0.54))
 	if ThemeFactory.skin == "modern":
-		# a rounded glass card with a short accent stroke at the top, like the rest of the modern skin
+		# Crisp machined tactical hover readout card with 2px bevel and left state bar
 		var csb := StyleBoxFlat.new()
 		csb.bg_color = Color(ThemeFactory.COL_PANEL_SOLID, 0.97)
-		csb.set_corner_radius_all(12)
-		csb.corner_detail = 6
-		csb.border_width_top = 1
-		csb.border_color = Color(1, 1, 1, 0.08)
+		csb.set_corner_radius_all(2)
+		csb.corner_detail = 3
+		csb.set_border_width_all(1)
+		csb.border_color = Color(0.76, 0.84, 0.94, 0.22)
 		csb.anti_aliasing = true
 		draw_style_box(csb, Rect2(bx, by, w, h))
-		draw_rect(Rect2(bx + 14.0, by, 26.0, 2.0), accent, true)
+		draw_rect(Rect2(bx, by, 3.0, h), accent, true)
 	else:
 		var card := PackedVector2Array([Vector2(bx, by), Vector2(bx + w, by), Vector2(bx + w, by + h - cut), Vector2(bx + w - cut, by + h), Vector2(bx, by + h)])
 		draw_colored_polygon(card, Color(ThemeFactory.COL_PANEL_SOLID, 1.0))

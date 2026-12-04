@@ -6,45 +6,47 @@ extends RefCounted
 ##   "e1919"  THE WAR OFFICE   umber leather and brass, Old Standard serif, Oswald (Alternate Gothic) labels,
 ##                             typewriter figures, square corners, double-ruled panels with grain
 ##   "e2019"  BREAKING NEWS    broadcast navy glass, SNN red, slanted bars and buttons, Oswald throughout
-##   "modern" THE FEED         dark glass cards, rounded corners and pills, Inter, soft shadows, no ornament
+##   "modern" CRISIS OPS       cold obsidian-slate instrumentation, Barlow + IBM Plex Mono, machined 2-3px edges,
+##                             hairline steel framing, arterial crimson accents, zero rounded SaaS pills
 ## Amber stays DNA and cyan stays the Cure in every skin; only their tone shifts.
 
 static var skin: String = ""
 
 # Surface ladder and type colours (set by set_skin)
-static var COL_BG_DEEP := Color(0.040, 0.042, 0.050, 1.0)
-static var COL_PANEL := Color(0.086, 0.090, 0.105, 0.94)
-static var COL_PANEL_SOLID := Color(0.094, 0.098, 0.114, 0.98)
-static var COL_PANEL_ALT := Color(0.130, 0.135, 0.155, 0.97)
-static var COL_PANEL_WELL := Color(0.060, 0.063, 0.075, 0.95)
-static var COL_BONE := Color(0.960, 0.960, 0.970, 1.0)
-static var COL_BORDER := Color(1, 1, 1, 0.08)
-static var COL_BORDER_BRIGHT := Color(1, 1, 1, 0.22)
-static var COL_HAIRLINE := Color(1, 1, 1, 0.07)
-static var COL_TEXT := Color(0.950, 0.950, 0.960, 1.0)
-static var COL_TEXT_MUTED := Color(0.600, 0.620, 0.660, 1.0)
+static var COL_BG_DEEP := Color(0.032, 0.037, 0.046, 1.0)
+static var COL_PANEL := Color(0.062, 0.072, 0.088, 0.94)
+static var COL_PANEL_SOLID := Color(0.068, 0.079, 0.097, 0.985)
+static var COL_PANEL_ALT := Color(0.096, 0.110, 0.135, 0.97)
+static var COL_PANEL_WELL := Color(0.042, 0.049, 0.062, 0.96)
+static var COL_BONE := Color(0.935, 0.928, 0.905, 1.0)
+static var COL_BORDER := Color(0.760, 0.830, 0.920, 0.13)
+static var COL_BORDER_BRIGHT := Color(0.800, 0.870, 0.960, 0.30)
+static var COL_HAIRLINE := Color(0.760, 0.830, 0.920, 0.09)
+static var COL_TEXT := Color(0.925, 0.922, 0.910, 1.0)
+static var COL_TEXT_MUTED := Color(0.565, 0.610, 0.665, 1.0)
 
 # Semantic accents
-static var COL_CRIMSON := Color(0.960, 0.300, 0.270, 1.0)     # actions, infection, disease
-static var COL_CRIMSON_HOT := Color(1.000, 0.420, 0.360, 1.0) # infected telemetry
-static var COL_AMBER := Color(1.000, 0.700, 0.250, 1.0)       # DNA / severity
-static var COL_CYAN := Color(0.350, 0.800, 0.950, 1.0)        # the Cure
-static var COL_EMERALD := Color(0.350, 0.850, 0.550, 1.0)     # unlocked / good
-static var COL_VIOLET := Color(0.720, 0.580, 1.000, 1.0)      # spontaneous mutation
+static var COL_CRIMSON := Color(0.780, 0.135, 0.165, 1.0)     # actions, infection, disease
+static var COL_CRIMSON_HOT := Color(0.930, 0.250, 0.230, 1.0) # infected telemetry
+static var COL_AMBER := Color(0.945, 0.670, 0.220, 1.0)       # DNA / severity
+static var COL_CYAN := Color(0.260, 0.785, 0.920, 1.0)        # the Cure
+static var COL_EMERALD := Color(0.280, 0.790, 0.510, 1.0)     # unlocked / good
+static var COL_VIOLET := Color(0.680, 0.530, 0.960, 1.0)      # spontaneous mutation
 
 static var CUT: int = 10
 
 const PALETTES := {
 	"modern": {
-		"BG_DEEP": Color(0.040, 0.042, 0.050, 1.0), "PANEL": Color(0.086, 0.090, 0.105, 0.94),
-		"PANEL_SOLID": Color(0.094, 0.098, 0.114, 0.98), "PANEL_ALT": Color(0.130, 0.135, 0.155, 0.97),
-		"PANEL_WELL": Color(0.060, 0.063, 0.075, 0.95), "BONE": Color(0.960, 0.960, 0.970, 1.0),
-		"BORDER": Color(1, 1, 1, 0.08), "BORDER_BRIGHT": Color(1, 1, 1, 0.22), "HAIRLINE": Color(1, 1, 1, 0.07),
-		"TEXT": Color(0.950, 0.950, 0.960, 1.0), "TEXT_MUTED": Color(0.600, 0.620, 0.660, 1.0),
-		"CRIMSON": Color(0.960, 0.300, 0.270, 1.0), "CRIMSON_HOT": Color(1.000, 0.420, 0.360, 1.0),
-		"AMBER": Color(1.000, 0.700, 0.250, 1.0), "CYAN": Color(0.350, 0.800, 0.950, 1.0),
-		"EMERALD": Color(0.350, 0.850, 0.550, 1.0), "VIOLET": Color(0.720, 0.580, 1.000, 1.0),
-		"BACK_CENTER": Color(0.075, 0.078, 0.092, 1.0), "BACK_EDGE": Color(0.025, 0.026, 0.032, 1.0), "RULES": 0.0,
+		"BG_DEEP": Color(0.032, 0.037, 0.046, 1.0), "PANEL": Color(0.062, 0.072, 0.088, 0.94),
+		"PANEL_SOLID": Color(0.068, 0.079, 0.097, 0.985), "PANEL_ALT": Color(0.096, 0.110, 0.135, 0.97),
+		"PANEL_WELL": Color(0.042, 0.049, 0.062, 0.96), "BONE": Color(0.935, 0.928, 0.905, 1.0),
+		"BORDER": Color(0.760, 0.830, 0.920, 0.13), "BORDER_BRIGHT": Color(0.800, 0.870, 0.960, 0.30),
+		"HAIRLINE": Color(0.760, 0.830, 0.920, 0.09),
+		"TEXT": Color(0.925, 0.922, 0.910, 1.0), "TEXT_MUTED": Color(0.565, 0.610, 0.665, 1.0),
+		"CRIMSON": Color(0.780, 0.135, 0.165, 1.0), "CRIMSON_HOT": Color(0.930, 0.250, 0.230, 1.0),
+		"AMBER": Color(0.945, 0.670, 0.220, 1.0), "CYAN": Color(0.260, 0.785, 0.920, 1.0),
+		"EMERALD": Color(0.280, 0.790, 0.510, 1.0), "VIOLET": Color(0.680, 0.530, 0.960, 1.0),
+		"BACK_CENTER": Color(0.062, 0.072, 0.090, 1.0), "BACK_EDGE": Color(0.018, 0.022, 0.029, 1.0), "RULES": 0.0,
 	},
 	"e2019": {
 		"BG_DEEP": Color(0.030, 0.040, 0.070, 1.0), "PANEL": Color(0.055, 0.075, 0.125, 0.94),
@@ -75,9 +77,9 @@ const PALETTES := {
 # Fonts per skin: [file, weight (variable fonts) or 0, glyph spacing, line trim px (tall faces)]
 const FONTS := {
 	"modern": {
-		"display": ["Inter-Variable.ttf", 600, 0, 0], "display_bold": ["Inter-Variable.ttf", 760, -1, 0],
+		"display": ["Barlow-SemiBold.ttf", 0, 0, 0], "display_bold": ["Barlow-Bold.ttf", 0, -1, 0],
 		"caps": ["Barlow-SemiBold.ttf", 0, 1, 0], "body": ["Barlow-Regular.ttf", 0, 0, 0],
-		"body_semi": ["Barlow-SemiBold.ttf", 0, 0, 0], "mono": ["IBMPlexMono-Medium.ttf", 0, 0, 0],
+		"body_semi": ["Barlow-SemiBold.ttf", 0, 0, 0], "mono": ["IBMPlexMono-SemiBold.ttf", 0, 0, 0],
 	},
 	"e2019": {
 		"display": ["Oswald-Variable.ttf", 500, 0, 3], "display_bold": ["Oswald-Variable.ttf", 680, 0, 3],
@@ -328,20 +330,22 @@ static func make_section_header(title_s: String, accent: Color = COL_TEXT_MUTED)
 			rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			h.add_child(rule)
 		_:
-			# Editorial: a quiet tracked label with a short stroke of its colour underneath, no rule across the page
+			# Crisis Ops: crisp vertical accent index tick + tracked caps + subtle fading hairline
+			h.add_theme_constant_override("separation", 8)
+			var tick := ColorRect.new()
+			tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tick.color = accent if accent != COL_TEXT_MUTED else COL_CRIMSON
+			tick.custom_minimum_size = Vector2(3, 12)
+			tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(tick)
 			lbl.add_theme_font_size_override("font_size", 12)
-			lbl.add_theme_color_override("font_color", Color(COL_TEXT, 0.62))
-			var v := VBoxContainer.new()
-			v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_theme_constant_override("separation", 4)
-			v.add_child(lbl)
-			var stroke := ColorRect.new()
-			stroke.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			stroke.color = accent if accent != COL_TEXT_MUTED else COL_CRIMSON
-			stroke.custom_minimum_size = Vector2(18, 2)
-			stroke.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			v.add_child(stroke)
-			h.add_child(v)
+			lbl.add_theme_color_override("font_color", Color(COL_TEXT, 0.78))
+			h.add_child(lbl)
+			var rule := FadeRule.new()
+			rule.custom_minimum_size = Vector2(12, 6)
+			rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(rule)
 	return h
 
 
@@ -418,6 +422,18 @@ class PanelOrnament extends Control:
 			if not compact:
 				var tab := PackedVector2Array([r.position + Vector2(16, 0), r.position + Vector2(78, 0), r.position + Vector2(72, 3), r.position + Vector2(10, 3)])
 				draw_colored_polygon(tab, ThemeFactory.COL_CRIMSON)
+		elif kind == "modern":
+			# Crisis Ops: crisp 1px metallic top sheen + restrained corner registration ticks + short crimson alignment bar
+			draw_line(r.position + Vector2(2, 0.5), Vector2(r.end.x - 2, r.position.y + 0.5), Color(0.86, 0.92, 1.0, 0.18), 1.0)
+			if not compact:
+				draw_rect(Rect2(r.position + Vector2(12, 0), Vector2(26, 2)), ThemeFactory.COL_CRIMSON)
+				var tc := Color(0.84, 0.90, 0.98, 0.30)
+				var L: float = 7.0
+				for q in [[r.position + Vector2(1, 1), 1, 1], [Vector2(r.end.x - 1, r.position.y + 1), -1, 1],
+						[r.end - Vector2(1, 1), -1, -1], [Vector2(r.position.x + 1, r.end.y - 1), 1, -1]]:
+					var p0: Vector2 = q[0]
+					draw_line(p0, p0 + Vector2(L * q[1], 0), tc, 1.2)
+					draw_line(p0, p0 + Vector2(0, L * q[2]), tc, 1.2)
 
 
 ## Kept for compatibility (older probes may reference it).
@@ -500,7 +516,7 @@ static func slide_in(c: Control, dist: float = 18.0, dur: float = 0.22) -> void:
 
 
 static func decorate_panel(n: Node) -> void:
-	if not (n is PanelContainer) or n.has_meta("ticks") or _skin() == "modern":
+	if not (n is PanelContainer) or n.has_meta("ticks"):
 		return
 	var pc := n as PanelContainer
 	if not pc.has_theme_stylebox_override("panel"):
@@ -521,9 +537,9 @@ static func _shape(sb: StyleBoxFlat, kind: String) -> StyleBoxFlat:
 	sb.anti_aliasing = true
 	match _skin():
 		"modern":
-			var r: int = {"panel": 14, "card": 12, "well": 10, "button": 10, "chip": 8}.get(kind, 10)
+			var r: int = {"panel": 3, "card": 2, "well": 2, "button": 2, "chip": 2}.get(kind, 2)
 			sb.set_corner_radius_all(r)
-			sb.corner_detail = 6
+			sb.corner_detail = 3
 		"e2019":
 			sb.set_corner_radius_all(0)
 			if kind == "button":
@@ -566,16 +582,18 @@ static func make_panel_style(bg: Color = COL_PANEL, border: Color = COL_BORDER, 
 	var neutral: bool = _neutral_line(border)
 	match _skin():
 		"modern":
-			if neutral:
-				sb.set_border_width_all(0)
-				sb.border_width_top = 1 if not inner else 0
-				sb.border_color = Color(1, 1, 1, 0.07)
 			if inner:
-				sb.bg_color = Color(1, 1, 1, 0.035)
+				sb.bg_color = Color(0.032, 0.039, 0.050, 0.72)
+				if neutral:
+					sb.set_border_width_all(1)
+					sb.border_color = Color(0.76, 0.84, 0.94, 0.09)
 			else:
-				sb.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
-				sb.shadow_size = 26
-				sb.shadow_offset = Vector2(0, 12)
+				if neutral:
+					sb.set_border_width_all(1)
+					sb.border_color = Color(0.76, 0.84, 0.94, 0.15)
+				sb.shadow_color = Color(0.0, 0.0, 0.0, 0.50)
+				sb.shadow_size = 16
+				sb.shadow_offset = Vector2(0, 6)
 		"e2019":
 			if inner:
 				sb.bg_color = Color(COL_PANEL_WELL.r, COL_PANEL_WELL.g, COL_PANEL_WELL.b, 0.55)
@@ -646,11 +664,11 @@ static func make_figure_style(pad_h: int = 2, pad_v: int = 8) -> StyleBoxFlat:
 
 
 static func make_well_style(pad_h: int = 12, pad_v: int = 10) -> StyleBoxFlat:
-	## A recessed patch for a figure or a field: a tone, never an outlined box (1919: a ledger rule underneath).
+	## A recessed patch for a figure or a field: a quiet instrument bay with crisp framing.
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.03) if _skin() == "modern" else (Color(0, 0, 0, 0.22) if _skin() == "e2019" else Color(0, 0, 0, 0.14))
-	sb.border_color = Color(COL_BORDER_BRIGHT, 0.35) if _skin() == "e1919" else COL_HAIRLINE
-	sb.set_border_width_all(0)
+	sb.bg_color = Color(0.032, 0.039, 0.050, 0.72) if _skin() == "modern" else (Color(0, 0, 0, 0.22) if _skin() == "e2019" else Color(0, 0, 0, 0.14))
+	sb.border_color = Color(COL_BORDER_BRIGHT, 0.35) if _skin() == "e1919" else Color(0.76, 0.84, 0.94, 0.10)
+	sb.set_border_width_all(1 if _skin() == "modern" else 0)
 	if _skin() == "e1919":
 		sb.border_width_bottom = 1
 	sb.content_margin_left = pad_h
@@ -736,18 +754,22 @@ static func style_accent_button(btn: Button, accent: Color = COL_CRIMSON, font_s
 	var sb_p := make_button_style(f_p, rim, 0, rim_w)
 	var sb_d := make_button_style(Color(1, 1, 1, 0.035), COL_HAIRLINE, 0, 1)
 	if _skin() == "modern":
-		# A pill with a soft glow of its own colour under it
+		# Machined command plate: crisp 2px bevel, hairline steel rim, grounded dark drop shadow (no neon glow smog)
 		for s in [sb_n, sb_h, sb_p, sb_d]:
-			s.set_corner_radius_all(22)   # a pill on normal buttons, a soft key on the big ones
-			s.corner_detail = 10
-		for s in [sb_n, sb_h]:
-			# only a saturated key glows in its own colour; a pale one would just get a grey-pink smudge
-			if accent.s > 0.35:
-				s.shadow_color = Color(accent.r, accent.g * 0.8, accent.b * 0.8, 0.28)
-				s.shadow_size = 10
-				s.shadow_offset = Vector2(0, 4)
-			s.border_color = Color(1, 1, 1, 0.16)
-			s.border_width_top = 1
+			s.set_corner_radius_all(2)
+			s.corner_detail = 3
+		sb_n.border_color = Color(1.0, 0.94, 0.92, 0.20)
+		sb_n.set_border_width_all(1)
+		sb_n.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+		sb_n.shadow_size = 5
+		sb_n.shadow_offset = Vector2(0, 2)
+		sb_h.border_color = Color(1.0, 0.96, 0.94, 0.38)
+		sb_h.set_border_width_all(1)
+		sb_h.shadow_color = Color(0.0, 0.0, 0.0, 0.52)
+		sb_h.shadow_size = 6
+		sb_h.shadow_offset = Vector2(0, 2)
+		sb_p.border_color = Color(0.0, 0.0, 0.0, 0.35)
+		sb_p.set_border_width_all(1)
 	elif _skin() == "e2019":
 		# Glossy top edge, like broadcast graphics
 		for s in [sb_n, sb_h]:
@@ -777,13 +799,10 @@ static func style_ghost_button(btn: Button, font_sz: int = 14) -> void:
 	# red. 1919: a ruled line under the words, like a form field, that warms to brass.
 	match _skin():
 		"modern":
-			var n := make_button_style(Color(1, 1, 1, 0.045), Color(0, 0, 0, 0), 0, 0)
-			var h := make_button_style(Color(1, 1, 1, 0.10), Color(0, 0, 0, 0), 0, 0)
-			var pr := make_button_style(Color(1, 1, 1, 0.15), Color(0, 0, 0, 0), 0, 0)
-			var d := make_button_style(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0)
-			for sbx in [n, h, pr, d]:
-				sbx.set_corner_radius_all(999)
-				sbx.corner_detail = 8
+			var n := make_button_style(Color(0.76, 0.84, 0.94, 0.045), Color(0.76, 0.84, 0.94, 0.16), 0, 1)
+			var h := make_button_style(Color(0.76, 0.84, 0.94, 0.11), Color(0.84, 0.90, 0.98, 0.38), 0, 1)
+			var pr := make_button_style(Color(0.76, 0.84, 0.94, 0.18), COL_BONE, 0, 1)
+			var d := make_button_style(Color(0, 0, 0, 0), Color(0.76, 0.84, 0.94, 0.06), 0, 1)
 			btn.add_theme_stylebox_override("normal", n)
 			btn.add_theme_stylebox_override("hover", h)
 			btn.add_theme_stylebox_override("pressed", pr)
@@ -847,10 +866,14 @@ static func style_choice(btn: Button, selected: bool, accent: Color = COL_CRIMSO
 	var fc_off: Color = Color(COL_TEXT, 0.62)
 	match sk:
 		"modern":
-			track = Color(1, 1, 1, 0.055)
-			thumb = accent if accent != COL_BONE else Color(0.93, 0.93, 0.95)
-			fc_on = Color(0.07, 0.07, 0.08) if thumb.get_luminance() > 0.55 else Color(1, 0.98, 0.95)
-			thumb = readable_fill(thumb, fc_on)
+			track = Color(0.032, 0.039, 0.052, 0.88)
+			if accent.is_equal_approx(COL_BONE) or accent.s < 0.15:
+				thumb = Color(0.18, 0.22, 0.28, 1.0)
+				fc_on = COL_BONE
+			else:
+				thumb = accent.darkened(0.12)
+				fc_on = Color(0.06, 0.07, 0.08) if thumb.get_luminance() > 0.55 else Color(0.98, 0.97, 0.95)
+				thumb = readable_fill(thumb, fc_on)
 		"e2019":
 			track = Color(0.02, 0.03, 0.07, 0.75)
 			thumb = accent if accent != COL_BONE else COL_CRIMSON
@@ -869,19 +892,27 @@ static func style_choice(btn: Button, selected: bool, accent: Color = COL_CRIMSO
 		sb.content_margin_bottom = 6
 		match sk:
 			"modern":
-				# the track is drawn by every option; the chosen one paints a pill inset into it
-				sb.bg_color = fill if on else (Color(1, 1, 1, 0.085) if hover else track)
+				# Continuous machined instrument trough with crisp 1px steel borders and a lit top accent on active segment
+				sb.bg_color = fill if on else (Color(0.76, 0.84, 0.94, 0.085) if hover else track)
+				var r: int = 2
+				sb.corner_radius_top_left = r if first else 0
+				sb.corner_radius_bottom_left = r if first else 0
+				sb.corner_radius_top_right = r if last else 0
+				sb.corner_radius_bottom_right = r if last else 0
+				sb.corner_detail = 3
 				if on:
-					sb.border_color = track
-					sb.set_border_width_all(3)
-					sb.set_corner_radius_all(999)
+					var top_c: Color = Color(0.92, 0.94, 0.98, 0.85) if (accent.is_equal_approx(COL_BONE) or accent.s < 0.15) else accent.lightened(0.28)
+					sb.border_color = top_c
+					sb.border_width_top = 2
+					sb.border_width_bottom = 1
+					sb.border_width_left = 1 if first else 0
+					sb.border_width_right = 1 if last else 0
 				else:
-					var r: int = 999
-					sb.corner_radius_top_left = r if first else 0
-					sb.corner_radius_bottom_left = r if first else 0
-					sb.corner_radius_top_right = r if last else 0
-					sb.corner_radius_bottom_right = r if last else 0
-				sb.corner_detail = 8
+					sb.border_color = Color(0.76, 0.84, 0.94, 0.16)
+					sb.border_width_top = 1
+					sb.border_width_bottom = 1
+					sb.border_width_left = 1 if first else 0
+					sb.border_width_right = 1
 			"e2019":
 				sb.bg_color = fill if on else (Color(1, 1, 1, 0.07) if hover else track)
 				sb.skew = Vector2(0.16, 0)
@@ -939,8 +970,8 @@ static func style_nav_item(btn: Button, accent: Color = COL_CRIMSON, font_sz: in
 	var sb_n := StyleBoxFlat.new()
 	sb_n.bg_color = Color(0, 0, 0, 0)
 	sb_n.border_color = COL_HAIRLINE
-	sb_n.border_width_bottom = 1 if _skin() != "modern" else 0
-	sb_n.content_margin_left = 4
+	sb_n.border_width_bottom = 1
+	sb_n.content_margin_left = 8 if _skin() == "modern" else 4
 	sb_n.content_margin_right = 14
 	sb_n.content_margin_top = 8
 	sb_n.content_margin_bottom = 8
@@ -952,9 +983,12 @@ static func style_nav_item(btn: Button, accent: Color = COL_CRIMSON, font_sz: in
 	sb_h.content_margin_bottom = 8
 	match _skin():
 		"modern":
-			sb_h.bg_color = Color(1, 1, 1, 0.08)
-			sb_h.set_corner_radius_all(10)
-			sb_h.corner_detail = 6
+			sb_h.bg_color = Color(0.76, 0.84, 0.94, 0.08)
+			sb_h.border_color = accent
+			sb_h.border_width_left = 2
+			sb_h.border_width_bottom = 1
+			sb_h.set_corner_radius_all(2)
+			sb_h.corner_detail = 2
 		"e2019":
 			sb_h.bg_color = accent
 			sb_h.skew = Vector2(0.18, 0)
@@ -980,18 +1014,17 @@ static func style_list_row(btn: Button, selected: bool = false, accent: Color = 
 	sb_n.bg_color = Color(accent.r, accent.g, accent.b, 0.14) if selected else Color(0, 0, 0, 0)
 	sb_n.border_color = accent if selected else COL_HAIRLINE
 	sb_n.border_width_left = 2 if selected else 0
-	sb_n.border_width_bottom = 1 if _skin() != "modern" else 0
+	sb_n.border_width_bottom = 1
 	sb_n.content_margin_left = 10
 	sb_n.content_margin_right = 10
 	sb_n.content_margin_top = 5
 	sb_n.content_margin_bottom = 5
 	if _skin() == "modern":
-		sb_n.set_corner_radius_all(8)
-		sb_n.border_width_left = 0
+		sb_n.set_corner_radius_all(2)
 	var sb_h := sb_n.duplicate()
-	sb_h.bg_color = Color(1, 1, 1, 0.055)
+	sb_h.bg_color = Color(0.76, 0.84, 0.94, 0.075)
 	sb_h.border_color = accent
-	sb_h.border_width_left = 2 if _skin() != "modern" else 0
+	sb_h.border_width_left = 2
 	btn.add_theme_stylebox_override("normal", sb_n)
 	btn.add_theme_stylebox_override("hover", sb_h)
 	btn.add_theme_stylebox_override("pressed", sb_h)
@@ -1056,8 +1089,8 @@ class ToggleSwitch extends Control:
 
 	func _draw() -> void:
 		var sk: String = ThemeFactory._skin()
-		var tw: float = 44.0
-		var th: float = 22.0 if sk == "modern" else 18.0
+		var tw: float = 42.0 if sk == "modern" else 44.0
+		var th: float = 18.0
 		var r := Rect2(size.x - tw - 2.0, (size.y - th) * 0.5, tw, th)
 		var k: float = clampf(_k, 0.0, 1.0)
 		var off_col := Color(ThemeFactory.COL_TEXT, 0.16 if not hover else 0.24)
@@ -1067,16 +1100,19 @@ class ToggleSwitch extends Control:
 		draw_string(f, Vector2(0.0, size.y * 0.5 + 4.0), label, HORIZONTAL_ALIGNMENT_RIGHT, r.position.x - 10.0, 11, lc)
 		match sk:
 			"modern":
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = track
-				sb.set_corner_radius_all(int(th * 0.5))
-				sb.corner_detail = 8
-				sb.anti_aliasing = true
-				draw_style_box(sb, r)
-				var kr: float = th * 0.5 - 3.0
-				var kc := Vector2(lerpf(r.position.x + th * 0.5, r.end.x - th * 0.5, k), r.position.y + th * 0.5)
-				draw_circle(kc + Vector2(0, 1.0), kr, Color(0, 0, 0, 0.30))
-				draw_circle(kc, kr, Color(0.97, 0.97, 0.98))
+				# Precision machined tactical slide switch (no iOS pill)
+				draw_rect(r, Color(0.032, 0.039, 0.052, 0.95), true)
+				if k > 0.01:
+					draw_rect(Rect2(r.position + Vector2(2, 2), Vector2((r.size.x - 4.0) * k, r.size.y - 4.0)), Color(accent, 0.48 * k), true)
+				var rim_c: Color = Color(0.76, 0.84, 0.94, 0.26 if not hover else 0.45).lerp(Color(accent.lightened(0.25), 0.85), k)
+				draw_rect(r, rim_c, false, 1.0)
+				var kw: float = 16.0
+				var kx_m: float = lerpf(r.position.x + 2.0, r.end.x - kw - 2.0, k)
+				var knob := Rect2(kx_m, r.position.y + 2.0, kw, r.size.y - 4.0)
+				draw_rect(knob, Color(0.84, 0.86, 0.90).lerp(Color(0.97, 0.96, 0.94), k), true)
+				draw_line(knob.position + Vector2(0, 0.5), Vector2(knob.end.x, knob.position.y + 0.5), Color(1, 1, 1, 0.55), 1.0)
+				var gx: float = floor(knob.position.x + knob.size.x * 0.5) + 0.5
+				draw_line(Vector2(gx, knob.position.y + 3.0), Vector2(gx, knob.end.y - 3.0), Color(0.18, 0.21, 0.26, 0.55), 1.0)
 			"e2019":
 				var pts := PackedVector2Array([r.position + Vector2(4, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(4, 0), Vector2(r.position.x, r.end.y)])
 				draw_colored_polygon(pts, track)
@@ -1128,27 +1164,29 @@ static func get_theme() -> Theme:
 	t.set_stylebox("panel", "PanelContainer", make_panel_style())
 	t.set_stylebox("panel", "Panel", make_panel_style())
 	var line: Color = COL_BORDER_BRIGHT
-	t.set_stylebox("normal", "Button", make_button_style(Color(1, 1, 1, 0.04 if sk == "modern" else 0.025), Color(line, 0.5) if sk != "modern" else Color(0, 0, 0, 0), 0, 1 if sk != "modern" else 0))
-	t.set_stylebox("hover", "Button", make_button_style(Color(1, 1, 1, 0.08), line if sk != "modern" else Color(0, 0, 0, 0), 0, 1 if sk != "modern" else 0))
-	t.set_stylebox("pressed", "Button", make_button_style(Color(1, 1, 1, 0.12), COL_BONE, 0, 1))
-	t.set_stylebox("disabled", "Button", make_button_style(Color(0, 0, 0, 0), Color(line, 0.10), 0, 1 if sk != "modern" else 0))
+	t.set_stylebox("normal", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.045) if sk == "modern" else Color(1, 1, 1, 0.025), Color(line, 0.5), 0, 1))
+	t.set_stylebox("hover", "Button", make_button_style(Color(0.76, 0.84, 0.94, 0.10) if sk == "modern" else Color(1, 1, 1, 0.08), line, 0, 1))
+	t.set_stylebox("pressed", "Button", make_button_style(Color(1, 1, 1, 0.14), COL_BONE, 0, 1))
+	t.set_stylebox("disabled", "Button", make_button_style(Color(0, 0, 0, 0), Color(line, 0.12), 0, 1))
 	t.set_stylebox("focus", "Button", make_button_style(Color(1, 1, 1, 0.08), line, 0, 1))
 
-	# Inputs: underlined fields (1919, 2019) or soft filled fields (modern)
+	# Inputs: underlined fields (1919, 2019) or recessed instrument fields (modern)
 	var le_n := StyleBoxFlat.new()
-	le_n.bg_color = Color(1, 1, 1, 0.03 if sk != "modern" else 0.06)
-	le_n.border_color = Color(COL_TEXT, 0.28)
-	le_n.border_width_bottom = 1 if sk != "modern" else 0
+	le_n.bg_color = Color(0.032, 0.039, 0.052, 0.92) if sk == "modern" else Color(1, 1, 1, 0.03)
+	le_n.border_color = Color(0.76, 0.84, 0.94, 0.22) if sk == "modern" else Color(COL_TEXT, 0.28)
+	if sk == "modern":
+		le_n.set_border_width_all(1)
+		le_n.set_corner_radius_all(2)
+	else:
+		le_n.border_width_bottom = 1
 	le_n.content_margin_left = 10
 	le_n.content_margin_right = 10
 	le_n.content_margin_top = 7
 	le_n.content_margin_bottom = 7
-	if sk == "modern":
-		le_n.set_corner_radius_all(10)
 	var le_f := le_n.duplicate()
 	le_f.border_color = COL_CRIMSON
 	le_f.border_width_bottom = 2
-	le_f.bg_color = Color(1, 1, 1, 0.05 if sk != "modern" else 0.09)
+	le_f.bg_color = Color(0.045, 0.054, 0.072, 0.96) if sk == "modern" else Color(1, 1, 1, 0.05)
 	t.set_stylebox("normal", "LineEdit", le_n)
 	t.set_stylebox("focus", "LineEdit", le_f)
 	t.set_color("font_color", "LineEdit", COL_TEXT)
@@ -1156,42 +1194,42 @@ static func get_theme() -> Theme:
 	t.set_color("caret_color", "LineEdit", COL_CRIMSON)
 	t.set_color("selection_color", "LineEdit", Color(COL_CRIMSON.r, COL_CRIMSON.g, COL_CRIMSON.b, 0.35))
 
-	# Slider: track, fill, grabber (a round knob in the modern skin)
+	# Slider: crisp track + machined rectangular grabber across all skins
 	var sl_bg := StyleBoxFlat.new()
-	sl_bg.bg_color = Color(COL_TEXT, 0.12)
-	sl_bg.content_margin_top = 1 if sk != "modern" else 2
-	sl_bg.content_margin_bottom = 1 if sk != "modern" else 2
+	sl_bg.bg_color = Color(COL_TEXT, 0.14)
+	sl_bg.content_margin_top = 1
+	sl_bg.content_margin_bottom = 1
 	var sl_fill := StyleBoxFlat.new()
 	sl_fill.bg_color = COL_CRIMSON
 	var sl_fill_hl := StyleBoxFlat.new()
-	sl_fill_hl.bg_color = COL_CRIMSON.lightened(0.12)
+	sl_fill_hl.bg_color = COL_CRIMSON.lightened(0.14)
 	if sk == "modern":
 		for s in [sl_bg, sl_fill, sl_fill_hl]:
-			s.set_corner_radius_all(3)
+			s.set_corner_radius_all(1)
 	t.set_stylebox("slider", "HSlider", sl_bg)
 	t.set_stylebox("grabber_area", "HSlider", sl_fill)
 	t.set_stylebox("grabber_area_highlight", "HSlider", sl_fill_hl)
 	if DisplayServer.get_name() != "headless":
 		if not _grabber_tex.has(sk):
-			_grabber_tex[sk] = [_make_grabber_texture(COL_BONE, Color(0.30, 0.29, 0.27) if sk != "e1919" else Color(0.55, 0.42, 0.22), sk == "modern"),
-				_make_grabber_texture(Color.WHITE, COL_CRIMSON, sk == "modern")]
+			_grabber_tex[sk] = [_make_grabber_texture(COL_BONE, Color(0.30, 0.34, 0.40) if sk != "e1919" else Color(0.55, 0.42, 0.22), false),
+				_make_grabber_texture(Color.WHITE, COL_CRIMSON, false)]
 		t.set_icon("grabber", "HSlider", _grabber_tex[sk][0])
 		t.set_icon("grabber_highlight", "HSlider", _grabber_tex[sk][1])
 
-	# Scrollbars: thin slivers (rounded in the modern skin)
+	# Scrollbars: razor-thin tactical slivers
 	var sb_track := StyleBoxFlat.new()
 	sb_track.bg_color = Color(0, 0, 0, 0)
 	sb_track.content_margin_left = 4
 	sb_track.content_margin_right = 4
 	var sb_grab := StyleBoxFlat.new()
-	sb_grab.bg_color = Color(COL_TEXT, 0.16)
+	sb_grab.bg_color = Color(COL_TEXT, 0.18)
 	var sb_grab_h := StyleBoxFlat.new()
-	sb_grab_h.bg_color = Color(COL_TEXT, 0.32)
+	sb_grab_h.bg_color = Color(COL_TEXT, 0.36)
 	var sb_grab_p := StyleBoxFlat.new()
 	sb_grab_p.bg_color = COL_CRIMSON
 	if sk == "modern":
 		for s in [sb_grab, sb_grab_h, sb_grab_p]:
-			s.set_corner_radius_all(4)
+			s.set_corner_radius_all(1)
 	for cls in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", cls, sb_track)
 		t.set_stylebox("grabber", cls, sb_grab)
@@ -1200,12 +1238,12 @@ static func get_theme() -> Theme:
 
 	# Progress bars
 	var pb_bg := StyleBoxFlat.new()
-	pb_bg.bg_color = Color(COL_TEXT, 0.07)
+	pb_bg.bg_color = Color(COL_TEXT, 0.08)
 	var pb_fill := StyleBoxFlat.new()
 	pb_fill.bg_color = COL_CYAN
 	if sk == "modern":
-		pb_bg.set_corner_radius_all(4)
-		pb_fill.set_corner_radius_all(4)
+		pb_bg.set_corner_radius_all(1)
+		pb_fill.set_corner_radius_all(1)
 	t.set_stylebox("background", "ProgressBar", pb_bg)
 	t.set_stylebox("fill", "ProgressBar", pb_fill)
 

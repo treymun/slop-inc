@@ -57,6 +57,7 @@ func _build_ui() -> void:
 	_win = win
 	win.custom_minimum_size = Vector2(940, 640)
 	win.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
+	ThemeFactory.decorate_panel(win)
 	ctr.add_child(win)
 
 	var root_v := VBoxContainer.new()
@@ -93,7 +94,13 @@ func _build_ui() -> void:
 
 	var side_p := PanelContainer.new()
 	side_p.custom_minimum_size = Vector2(196, 0)
-	side_p.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_ALT, Color(0, 0, 0, 0), 0, 0, 12, 16))
+	var side_sb := StyleBoxFlat.new()
+	side_sb.bg_color = Color(0.036, 0.043, 0.056, 0.92) if ThemeFactory.skin == "modern" else ThemeFactory.COL_PANEL_WELL
+	side_sb.content_margin_left = 12
+	side_sb.content_margin_right = 12
+	side_sb.content_margin_top = 16
+	side_sb.content_margin_bottom = 16
+	side_p.add_theme_stylebox_override("panel", side_sb)
 	var side_v := VBoxContainer.new()
 	side_v.add_theme_constant_override("separation", 6)
 	for t_info in [
@@ -185,17 +192,21 @@ func _select_tab(tid: String) -> void:
 	for k in _tab_btns.keys():
 		var b: Button = _tab_btns[k]
 		if k == tid:
-			ThemeFactory.style_nav_item(b, ThemeFactory.COL_BONE, 14)
+			ThemeFactory.style_nav_item(b, ThemeFactory.COL_CRIMSON, 14)
 			var act_sb := StyleBoxFlat.new()
-			act_sb.bg_color = Color(0.179, 0.173, 0.159, 0.96)
-			act_sb.border_color = ThemeFactory.COL_BONE
-			act_sb.border_width_left = 4
+			act_sb.bg_color = Color(ThemeFactory.COL_CRIMSON.r, ThemeFactory.COL_CRIMSON.g, ThemeFactory.COL_CRIMSON.b, 0.16)
+			act_sb.border_color = ThemeFactory.COL_CRIMSON if ThemeFactory.skin != "e1919" else ThemeFactory.COL_AMBER
+			act_sb.border_width_left = 3
+			act_sb.border_width_bottom = 1
 			act_sb.content_margin_left = 16
 			act_sb.content_margin_right = 12
+			act_sb.content_margin_top = 8
+			act_sb.content_margin_bottom = 8
 			b.add_theme_stylebox_override("normal", act_sb)
+			b.add_theme_stylebox_override("hover", act_sb)
 			b.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 		else:
-			ThemeFactory.style_nav_item(b, ThemeFactory.COL_BONE, 14)
+			ThemeFactory.style_nav_item(b, ThemeFactory.COL_CRIMSON, 14)
 
 	for ch in _body_box.get_children():
 		ch.queue_free()

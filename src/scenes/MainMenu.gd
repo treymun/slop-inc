@@ -189,20 +189,30 @@ func _build_ui() -> void:
 	brand_v.add_child(title_h)
 
 	var sub := Label.new()
-	# 1919: a period company line; 2019: the network's slogan; modern: the plain description
-	sub.text = {"e1919": "PURVEYORS OF PESTILENCE  ·  EST. MCMXIX", "e2019": "A  GLOBAL  OUTBREAK  STRATEGY"}.get(sk, "A global outbreak strategy")
+	# 1919: a period company line; 2019: the network's slogan; modern: crisis-ops designation
+	sub.text = {"e1919": "PURVEYORS OF PESTILENCE  ·  EST. MCMXIX", "e2019": "A  GLOBAL  OUTBREAK  STRATEGY"}.get(sk, "GLOBAL OUTBREAK SIMULATION  ·  CRISIS OPS")
 	sub.add_theme_font_override("font", ThemeFactory.font_caps())
-	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	brand_v.add_child(sub)
 	brand_h.add_child(brand_v)
 	left_v.add_child(brand_h)
 
-	var rule := ColorRect.new()
-	rule.custom_minimum_size = Vector2(280, 1)
-	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	rule.color = Color(0.85, 0.16, 0.18, 0.55)
-	left_v.add_child(rule)
+	var rule_h := HBoxContainer.new()
+	rule_h.add_theme_constant_override("separation", 0)
+	rule_h.custom_minimum_size = Vector2(290, 2)
+	rule_h.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var rule_a := ColorRect.new()
+	rule_a.custom_minimum_size = Vector2(54, 2)
+	rule_a.color = ThemeFactory.COL_CRIMSON if sk != "e1919" else ThemeFactory.COL_AMBER
+	rule_h.add_child(rule_a)
+	var rule_b := ColorRect.new()
+	rule_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule_b.custom_minimum_size = Vector2(0, 1)
+	rule_b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule_b.color = ThemeFactory.COL_BORDER_BRIGHT
+	rule_h.add_child(rule_b)
+	left_v.add_child(rule_h)
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 22)
@@ -286,9 +296,9 @@ func _build_ui() -> void:
 			"e2019":
 				b.text = "%02d   %s" % [nav_i, str(nav[0]).to_upper()]
 			_:
-				b.text = "%s" % str(nav[0])
+				b.text = "%02d  ·  %s" % [nav_i, str(nav[0]).to_upper()]
 		b.custom_minimum_size = Vector2(290, 36)
-		ThemeFactory.style_nav_item(b, nav[1], 15 if sk != "modern" else 18)
+		ThemeFactory.style_nav_item(b, nav[1], 15)
 		if sk == "e1919":
 			b.add_theme_font_override("font", ThemeFactory.font_display())
 			b.add_theme_font_size_override("font_size", 18)
@@ -311,7 +321,12 @@ func _build_ui() -> void:
 	tag.add_theme_font_size_override("font_size", 11)
 	tag.add_theme_color_override("font_color", Color.WHITE)
 	var tag_bg := StyleBoxFlat.new()
-	tag_bg.bg_color = Color(0.52, 0.38, 0.20) if EraStyle.is_1919() else Color(0.78, 0.10, 0.10)
+	tag_bg.bg_color = Color(0.52, 0.38, 0.20) if EraStyle.is_1919() else ThemeFactory.COL_CRIMSON
+	tag_bg.content_margin_left = 5
+	tag_bg.content_margin_right = 5
+	tag_bg.content_margin_top = 1
+	tag_bg.content_margin_bottom = 1
+	tag_bg.set_corner_radius_all(1)
 	tag.add_theme_stylebox_override("normal", tag_bg)
 	bh.add_child(tag)
 	var bt := Label.new()
@@ -375,7 +390,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.3.2" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.4.0" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -452,6 +467,7 @@ func _build_modal() -> void:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(940, 0)
 	card.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 0, 0))
+	ThemeFactory.decorate_panel(card)
 	ctr.add_child(card)
 	_modal_card = card
 
@@ -1094,7 +1110,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.3.2  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.4.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()

@@ -275,12 +275,12 @@ func _build_ui() -> void:
 			var mid: String = str(mod["id"])
 			var unlocked: bool = GameState.is_modifier_unlocked(mid)
 			var btn := Button.new()
-			btn.text = str(mod["name"]) if unlocked else (str(mod["name"]) + "  ·  locked")
+			btn.text = str(mod["name"]).to_upper() if unlocked else (str(mod["name"]).to_upper() + "  ·  LOCKED")
 			if not unlocked:
 				btn.tooltip_text = "Play more campaigns to unlock this gene."
 			btn.disabled = not unlocked
-			ThemeFactory.style_choice(btn, false, slot_cols[slot], 11)
-			btn.custom_minimum_size = Vector2(0, 32)
+			_style_gene_chip(btn, unlocked, false, slot_cols[slot])
+			btn.custom_minimum_size = Vector2(0, 30)
 			var m_ref: Dictionary = mod
 			btn.mouse_entered.connect(func(): _show_modifier_preview(m_ref, unlocked))
 			btn.pressed.connect(func():
@@ -288,7 +288,7 @@ func _build_ui() -> void:
 				_toggle_modifier(slot, mid)
 				_show_modifier_preview(m_ref, unlocked)
 			)
-			_mod_buttons[mid] = {"btn": btn, "slot": slot, "col": slot_cols[slot]}
+			_mod_buttons[mid] = {"btn": btn, "slot": slot, "col": slot_cols[slot], "unlocked": unlocked}
 			row.add_child(btn)
 		rv.add_child(row)
 	# What the gene under the pointer does
@@ -428,32 +428,39 @@ func _build_feature() -> Control:
 	ab.add_child(abv)
 	fv.add_child(ab)
 
-	# A three-line primer for first-time players at the foot of the page
+	# A three-line primer for first-time players anchored inside a structured footer rail
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fv.add_child(fill)
-	fv.add_child(ThemeFactory.make_section_header("HOW TO WIN", ThemeFactory.COL_TEXT_MUTED))
+	var primer_well := PanelContainer.new()
+	primer_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(16, 12))
+	var primer_v := VBoxContainer.new()
+	primer_v.add_theme_constant_override("separation", 8)
+	primer_v.add_child(ThemeFactory.make_section_header("HOW TO WIN", ThemeFactory.COL_TEXT_MUTED))
 	var steps := HBoxContainer.new()
-	steps.add_theme_constant_override("separation", 22)
+	steps.add_theme_constant_override("separation", 18)
 	for st in [
-		["1", "Spread quietly.", "Evolve Transmission first. Symptoms get your plague noticed."],
-		["2", "Reach every country.", "Islands and rich nations close up fast once the world is alarmed."],
-		["3", "Kill everyone before the Cure.", "Lethality wins, but mass deaths alarm the world."],
+		["01", "Spread quietly.", "Evolve Transmission first. Symptoms get your plague noticed."],
+		["02", "Reach every country.", "Islands and rich nations close up fast once the world is alarmed."],
+		["03", "Kill everyone before the Cure.", "Lethality wins, but mass deaths alarm the world."],
 	]:
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 2)
+		col.add_theme_constant_override("separation", 3)
+		var hd_h := HBoxContainer.new()
+		hd_h.add_theme_constant_override("separation", 6)
 		var num := Label.new()
 		num.text = st[0]
-		num.add_theme_font_override("font", ThemeFactory.font_display_bold())
-		num.add_theme_font_size_override("font_size", 26)
+		num.add_theme_font_override("font", ThemeFactory.font_mono())
+		num.add_theme_font_size_override("font_size", 12)
 		num.add_theme_color_override("font_color", ThemeFactory.COL_CRIMSON_HOT)
-		col.add_child(num)
+		hd_h.add_child(num)
 		var hd := Label.new()
 		hd.text = st[1]
 		hd.add_theme_font_override("font", ThemeFactory.font_body_semi())
 		hd.add_theme_font_size_override("font_size", 13)
-		col.add_child(hd)
+		hd_h.add_child(hd)
+		col.add_child(hd_h)
 		var tx := Label.new()
 		tx.text = st[2]
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -461,7 +468,9 @@ func _build_feature() -> Control:
 		tx.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		col.add_child(tx)
 		steps.add_child(col)
-	fv.add_child(steps)
+	primer_v.add_child(steps)
+	primer_well.add_child(primer_v)
+	fv.add_child(primer_well)
 	return fv
 
 
@@ -520,13 +529,13 @@ func _row_style(acc: Color, on: bool, hover: bool) -> StyleBoxFlat:
 	sb.content_margin_right = 10
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
-	sb.bg_color = Color(acc.r, acc.g, acc.b, 0.04) if on else (Color(1, 1, 1, 0.03) if hover else Color(0, 0, 0, 0))
-	sb.border_color = acc
+	sb.bg_color = Color(acc.r, acc.g, acc.b, 0.10) if on else (Color(0.76, 0.84, 0.94, 0.05) if hover else Color(0, 0, 0, 0))
+	sb.border_color = acc if on else ThemeFactory.COL_HAIRLINE
 	sb.border_width_left = 3 if on else 0
+	sb.border_width_bottom = 1
 	if ThemeFactory.skin == "modern":
-		sb.corner_radius_top_right = 12
-		sb.corner_radius_bottom_right = 12
-		sb.corner_detail = 6
+		sb.set_corner_radius_all(2)
+		sb.corner_detail = 2
 	elif ThemeFactory.skin == "e2019":
 		sb.skew = Vector2(0.08, 0) if on else Vector2.ZERO
 	return sb
@@ -610,13 +619,20 @@ func _era_style(acc: Color, on: bool) -> StyleBoxFlat:
 	sb.content_margin_right = 16
 	sb.content_margin_top = 10
 	sb.content_margin_bottom = 10
-	sb.bg_color = Color(acc.r, acc.g, acc.b, 0.07) if on else Color(0, 0, 0, 0)
-	sb.border_color = acc if on else Color(ThemeFactory.COL_TEXT, 0.12)
-	sb.border_width_bottom = 3 if on else 1
-	if ThemeFactory.skin == "modern" and on:
-		sb.corner_radius_top_left = 14
-		sb.corner_radius_top_right = 14
-		sb.corner_detail = 6
+	var sk: String = ThemeFactory.skin
+	if sk == "modern":
+		sb.bg_color = Color(acc.r, acc.g, acc.b, 0.11) if on else Color(0.036, 0.043, 0.056, 0.55)
+		sb.border_color = acc if on else Color(0.76, 0.84, 0.94, 0.13)
+		sb.set_border_width_all(1)
+		sb.border_width_bottom = 3 if on else 1
+		sb.set_corner_radius_all(2)
+		sb.corner_detail = 3
+	else:
+		sb.bg_color = Color(acc.r, acc.g, acc.b, 0.08) if on else Color(0, 0, 0, 0.12)
+		sb.border_color = acc if on else Color(ThemeFactory.COL_TEXT, 0.12)
+		sb.border_width_top = 1
+		sb.border_width_right = 1
+		sb.border_width_bottom = 3 if on else 1
 	return sb
 
 
@@ -705,6 +721,49 @@ func _select_difficulty(did: String) -> void:
 	]
 
 
+func _style_gene_chip(btn: Button, unlocked: bool, selected: bool, col: Color) -> void:
+	btn.add_theme_font_override("font", ThemeFactory.font_caps())
+	btn.add_theme_font_size_override("font_size", 11)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
+	var sk: String = ThemeFactory.skin
+	var mk := func(bg: Color, bdr: Color, left_w: int = 1) -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = bg
+		sb.border_color = bdr
+		sb.set_border_width_all(1)
+		sb.border_width_left = left_w
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		sb.content_margin_top = 5
+		sb.content_margin_bottom = 5
+		if sk == "e2019":
+			sb.skew = Vector2(0.10, 0)
+		elif sk == "modern":
+			sb.set_corner_radius_all(2)
+		return sb
+	if not unlocked:
+		var sd: StyleBoxFlat = mk.call(Color(0, 0, 0, 0.24), Color(ThemeFactory.COL_TEXT, 0.09), 1)
+		btn.add_theme_stylebox_override("disabled", sd)
+		btn.add_theme_stylebox_override("normal", sd)
+		btn.add_theme_color_override("font_disabled_color", Color(ThemeFactory.COL_TEXT_MUTED, 0.50))
+		return
+	var sn: StyleBoxFlat = mk.call(
+		Color(col.r, col.g, col.b, 0.22) if selected else Color(0.036, 0.044, 0.058, 0.85),
+		col if selected else Color(ThemeFactory.COL_TEXT, 0.18),
+		3 if selected else 1)
+	var sh: StyleBoxFlat = mk.call(
+		Color(col.r, col.g, col.b, 0.30) if selected else Color(col.r, col.g, col.b, 0.10),
+		col.lightened(0.20) if selected else Color(col, 0.55),
+		3 if selected else 2)
+	btn.add_theme_stylebox_override("normal", sn)
+	btn.add_theme_stylebox_override("hover", sh)
+	btn.add_theme_stylebox_override("pressed", sh)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_color_override("font_color", ThemeFactory.COL_BONE if selected else Color(ThemeFactory.COL_TEXT, 0.82))
+	btn.add_theme_color_override("font_hover_color", ThemeFactory.COL_BONE)
+	btn.add_theme_color_override("font_pressed_color", ThemeFactory.COL_BONE)
+
+
 func _toggle_modifier(slot: String, mid: String) -> void:
 	if selected_modifiers[slot] == mid:
 		selected_modifiers[slot] = ""
@@ -713,9 +772,9 @@ func _toggle_modifier(slot: String, mid: String) -> void:
 	for k in _mod_buttons.keys():
 		var info: Dictionary = _mod_buttons[k]
 		var btn: Button = info["btn"]
-		if btn.disabled:
+		if not bool(info.get("unlocked", not btn.disabled)):
 			continue
-		ThemeFactory.style_choice(btn, selected_modifiers[info["slot"]] == k, info["col"], 11)
+		_style_gene_chip(btn, true, selected_modifiers[info["slot"]] == k, info["col"])
 
 
 func _on_proceed_pressed() -> void:
@@ -761,14 +820,12 @@ class _MiniTraitBar extends Control:
 				draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), bar_col, true)
 
 
-## The chosen pathogen on a soft glow of its colour, with a shadow under it; swaps with a short settle.
+## Dark-field electron microscope / bio-containment optical stage framing the active pathogen specimen.
 class _SpecimenStage extends Control:
 	var _tex: Texture2D = null
-	var _halo: Texture2D = null
 	var _col: Color = Color.WHITE
 	var _t: float = 0.0
 	var _pop: float = 1.0
-
 	var _img: TextureRect = null
 
 	func _ready() -> void:
@@ -786,18 +843,6 @@ class _SpecimenStage extends Control:
 	func set_specimen(tex: Texture2D, col: Color, animate: bool) -> void:
 		_tex = tex
 		_col = col
-		var g := Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.50, 0.80, 0.93, 1.0])
-		g.colors = PackedColorArray([Color(col.r * 0.05, col.g * 0.05, col.b * 0.05, 0.55), Color(col.r, col.g, col.b, 0.035),
-			Color(col.r, col.g, col.b, 0.10), Color(col.r, col.g, col.b, 0.06), Color(col.r, col.g, col.b, 0.0)])
-		var gt := GradientTexture2D.new()
-		gt.gradient = g
-		gt.fill = GradientTexture2D.FILL_RADIAL
-		gt.fill_from = Vector2(0.5, 0.5)
-		gt.fill_to = Vector2(1.0, 0.5)
-		gt.width = 256
-		gt.height = 256
-		_halo = gt
 		_pop = 0.0 if animate and not bool(GameState.settings.get("reduced_motion", false)) else 1.0
 		queue_redraw()
 
@@ -809,28 +854,48 @@ class _SpecimenStage extends Control:
 
 	func _draw() -> void:
 		var c := size * 0.5
-		var rad: float = minf(size.x, size.y) * 0.5
+		var rad: float = minf(size.x, size.y) * 0.48
 		var calm: bool = bool(GameState.settings.get("reduced_motion", false))
-		var breathe: float = 0.0 if calm else sin(_t * 1.2) * 0.03
-		# A smooth halo of its colour round a dark middle. The specimen is drawn additively, so on a glow of its own
-		# colour it washed out; it sits on near-black instead, and the colour stays at the rim.
-		if _halo != null:
-			var hr: float = rad * (1.0 + breathe)
-			draw_texture_rect(_halo, Rect2(c - Vector2(hr, hr), Vector2(hr, hr) * 2.0), false)
-		# floor shadow
+		var sk: String = ThemeFactory.skin
+		# Optical dark-field aperture well (crisp dark glass disc so additive specimen reads sharply, zero muddy glow blob)
+		var well_col: Color = Color(0.042, 0.034, 0.025, 0.94) if sk == "e1919" else (Color(0.022, 0.032, 0.054, 0.92) if sk == "e2019" else Color(0.024, 0.029, 0.040, 0.94))
+		draw_circle(c, rad * 0.94, well_col)
+		# Subtle inner concentric microscope reticle rings
+		var rim_col: Color = Color(ThemeFactory.COL_BORDER_BRIGHT, 0.55) if sk == "e1919" else Color(0.76, 0.84, 0.96, 0.22)
+		draw_arc(c, rad * 0.94, 0.0, TAU, 72, rim_col, 1.4, true)
+		draw_arc(c, rad * 0.89, 0.0, TAU, 64, Color(rim_col, rim_col.a * 0.45), 1.0, true)
+		draw_arc(c, rad * 0.64, 0.0, TAU, 56, Color(rim_col, rim_col.a * 0.35), 1.0, true)
+		# Crisp pathogen-coloured calibration arcs along the aperture perimeter
+		var rot: float = 0.0 if calm else _t * 0.14
+		var acc_rim := Color(_col.r, _col.g, _col.b, 0.58)
+		draw_arc(c, rad * 0.94, rot - 0.36, rot + 0.36, 20, acc_rim, 2.2, true)
+		draw_arc(c, rad * 0.94, rot + PI - 0.36, rot + PI + 0.36, 20, acc_rim, 2.2, true)
+		# Cardinal crosshair reticle ticks + 45-degree micro-ticks
+		for k in range(12):
+			var a: float = float(k) * (TAU / 12.0)
+			var major: bool = (k % 3) == 0
+			var dir := Vector2(cos(a), sin(a))
+			var r0: float = rad * (0.86 if major else 0.90)
+			var r1: float = rad * (0.99 if major else 0.94)
+			draw_line(c + dir * r0, c + dir * r1, Color(rim_col, rim_col.a * (1.3 if major else 0.7)), 1.2 if major else 1.0, true)
+		# Quiet dark-field optical scale caption along bottom edge of aperture
+		var mf: Font = ThemeFactory.font_mono()
+		var cap: String = "SPECIMEN SLIDE  ·  ×400" if sk == "e1919" else "DARK-FIELD  ·  ×4000"
+		draw_string(mf, Vector2(0.0, c.y + rad * 0.81), cap, HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.68))
+		# Tight grounding shadow under specimen
 		var sh := PackedVector2Array()
 		for k in range(24):
 			var a: float = TAU * float(k) / 24.0
-			sh.append(c + Vector2(cos(a) * rad * 0.55, rad * 0.78 + sin(a) * rad * 0.09))
-		draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
-		# the specimen itself is drawn by _img with additive blending, so its black studio backdrop vanishes
+			sh.append(c + Vector2(cos(a) * rad * 0.48, rad * 0.60 + sin(a) * rad * 0.07))
+		draw_colored_polygon(sh, Color(0, 0, 0, 0.42))
+		# Additive 3D pathogen specimen centered in the optical chamber
 		if _img != null:
 			var e: float = 1.0 - pow(1.0 - _pop, 3.0)
-			var s: float = rad * 1.7 * (0.92 + 0.08 * e)
-			var bob: float = 0.0 if calm else sin(_t * 0.9) * 3.0
+			var s: float = rad * 1.56 * (0.92 + 0.08 * e)
+			var bob: float = 0.0 if calm else sin(_t * 0.9) * 2.5
 			_img.texture = _tex
 			_img.size = Vector2(s, s)
-			_img.position = c - Vector2(s, s) * 0.5 + Vector2(0, bob - 6.0 * (1.0 - e))
+			_img.position = c - Vector2(s, s) * 0.5 + Vector2(0, bob - 5.0 * (1.0 - e))
 			_img.modulate = Color(1, 1, 1, e)
 
 

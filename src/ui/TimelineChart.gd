@@ -189,17 +189,22 @@ func _draw() -> void:
 			draw_line(Vector2(plot.end.x + 1.0, float(shown_ends[i][0])), Vector2(plot.end.x + 4.0, ys[i]), Color(c.r, c.g, c.b, 0.5), 1.0, true)
 		draw_string(f_mono, Vector2(plot.end.x + 6.0, ys[i] + 4.0), v_s, HORIZONTAL_ALIGNMENT_LEFT, 40, 10, c)
 
+	# Annotated turning-point milestone pins directly along the timeline
+	_draw_milestones(plot, f_mono)
+
 	# Vertical scrub cursor for historical playback
 	if highlight_index >= 0 and highlight_index < n:
 		var hx: float = plot.position.x + plot.size.x * (float(highlight_index) / float(max(1, n - 1)))
 		draw_line(Vector2(hx, plot.position.y), Vector2(hx, plot.end.y), Color(1.0, 1.0, 1.0, 0.55), 1.0)
-		# a small day tag riding the top of the cursor (the hover card says the day while you point)
+		# Small day tag positioned neatly along the lower cursor so it never collides with top milestone pills
 		if _hover < 0:
 			var dtag: String = "D%d" % int(snapshots[highlight_index].get("day", 0))
 			var tw: float = f_mono.get_string_size(dtag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10.0
-			var tx: float = clampf(hx - tw * 0.5, plot.position.x, plot.end.x - tw)
-			draw_rect(Rect2(tx, plot.position.y - 1.0, tw, 14.0), Color(0.92, 0.90, 0.85, 0.92))
-			draw_string(f_mono, Vector2(tx + 5.0, plot.position.y + 10.0), dtag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.06, 0.06, 0.07))
+			var tx: float = clampf(hx - tw * 0.5, plot.position.x + 2.0, plot.end.x - tw - 2.0)
+			var ty: float = plot.end.y - 18.0
+			draw_rect(Rect2(tx, ty, tw, 14.0), Color(0.92, 0.91, 0.87, 0.94), true)
+			draw_rect(Rect2(tx, ty, tw, 14.0), Color(0.06, 0.07, 0.09, 0.85), false, 1.0)
+			draw_string(f_mono, Vector2(tx + 5.0, ty + 10.5), dtag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.06, 0.07, 0.09))
 
 	# X-axis day markers
 	var max_day: int = int(snapshots.back().get("day", 0))
@@ -257,3 +262,95 @@ func _draw_hover(plot: Rect2, all_pts: Array, f_mono: Font) -> void:
 		var tag: String = "%s  ·  D%d" % [EraStyle.title(str(ev.get("title", "NEWS"))), int(ev.get("day", 0))]
 		draw_string(ThemeFactory.font_caps(), Vector2(card.position.x + 12.0, ty + 14.0), tag, HORIZONTAL_ALIGNMENT_LEFT, w - 24.0, 10, ThemeFactory.COL_AMBER)
 		draw_multiline_string(body, Vector2(card.position.x + 12.0, ty + 18.0 + body.get_ascent(bfs)), head_s, HORIZONTAL_ALIGNMENT_LEFT, w - 20.0, bfs, 4, Color(ThemeFactory.COL_TEXT, 0.9))
+
+
+func _extract_milestones() -> Array:
+	var out: Array = []
+	if events.is_empty() or snapshots.size() < 2:
+		return out
+	var seen: Dictionary = {}
+	var col_am: Color = ThemeFactory.cb_color(ThemeFactory.COL_AMBER, Color(1.0, 0.86, 0.22))
+	var col_cy: Color = ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.84, 1.0))
+	var col_cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
+	var col_vi: Color = ThemeFactory.COL_VIOLET.lightened(0.20)
+	for ev in events:
+		var title: String = str(ev.get("title", "")).to_upper()
+		var txt: String = str(ev.get("text", "")).to_lower()
+		var kind: String = str(ev.get("kind", ""))
+		var day: int = int(ev.get("day", 0))
+		var key: String = ""
+		var tag: String = ""
+		var col: Color = col_am
+		if (title.contains("DISCOVER") or title.contains("IDENTIF") or txt.contains("identified ")) and not seen.has("disc"):
+			key = "disc"; tag = "DISC"; col = col_am
+		elif (title.contains("50%") or txt.contains("half finished") or txt.contains("halfway")) and not seen.has("c50"):
+			key = "c50"; tag = "CURE 50%"; col = col_cy
+		elif (title.contains("CURE RELEASED") or title.contains("CURE IS OUT") or title.contains("SERUM READY") or txt.contains("cure is complete") or txt.contains("leaving labs") or txt.contains("doses")) and not seen.has("c100"):
+			key = "c100"; tag = "CURE OUT"; col = col_cy
+		elif (title == "GLOBAL ANARCHY" or title == "NATION COLLAPSED") and not seen.has("fall"):
+			key = "fall"; tag = "FALL"; col = col_cr
+		elif kind == "combo" and not seen.has("combo"):
+			key = "combo"; tag = "COMBO"; col = col_vi
+		elif title == "NO SAFE HARBOURS" and not seen.has("all"):
+			key = "all"; tag = "100% MAP"; col = col_cr
+		if key != "":
+			seen[key] = true
+			out.append({"day": day, "tag": tag, "col": col})
+	# Fallback from snapshot inflection points if some milestones weren't in filtered events
+	if not seen.has("c50"):
+		for s in snapshots:
+			if float(s.get("research_pct", 0.0)) >= 0.50:
+				seen["c50"] = true
+				out.append({"day": int(s.get("day", 0)), "tag": "CURE 50%", "col": col_cy})
+				break
+	if not seen.has("c100"):
+		for s in snapshots:
+			if float(s.get("research_pct", 0.0)) >= 0.995:
+				seen["c100"] = true
+				out.append({"day": int(s.get("day", 0)), "tag": "CURE OUT", "col": col_cy})
+				break
+	if not seen.has("fall"):
+		for s in snapshots:
+			if float(s.get("collapsed_pct", 0.0)) >= 0.10:
+				seen["fall"] = true
+				out.append({"day": int(s.get("day", 0)), "tag": "10% DEAD", "col": col_cr})
+				break
+	out.sort_custom(func(a, b): return int(a["day"]) < int(b["day"]))
+	return out
+
+
+func _draw_milestones(plot: Rect2, f_mono: Font) -> void:
+	var pins: Array = _extract_milestones()
+	if pins.is_empty():
+		return
+	var max_day: float = maxf(1.0, float(int(snapshots.back().get("day", 1))))
+	var last_lbl_x: Array[float] = [-999.0, -999.0]
+	for pin in pins:
+		var day_f: float = clampf(float(int(pin["day"])) / max_day, 0.0, 1.0)
+		var px: float = plot.position.x + plot.size.x * day_f
+		var col: Color = pin["col"]
+		# Subtle vertical dashed milestone stem
+		var py: float = plot.position.y + 14.0
+		while py < plot.end.y:
+			draw_line(Vector2(px, py), Vector2(px, minf(py + 3.0, plot.end.y)), Color(col.r, col.g, col.b, 0.24), 1.0)
+			py += 7.0
+		# Crisp diamond marker right on the bottom baseline
+		var by: float = plot.end.y
+		var diam := PackedVector2Array([Vector2(px, by - 4.0), Vector2(px + 4.0, by), Vector2(px, by + 4.0), Vector2(px - 4.0, by)])
+		draw_colored_polygon(diam, col)
+		# Compact staggered micro-pill near top of plot (only if space is clean!)
+		var tag_s: String = str(pin["tag"])
+		var tw: float = f_mono.get_string_size(tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0
+		var tx: float = clampf(px - tw * 0.5, plot.position.x + 2.0, plot.end.x - tw - 2.0)
+		var row_i: int = -1
+		for r in range(2):
+			if tx >= last_lbl_x[r] + 4.0:
+				row_i = r
+				break
+		if row_i >= 0 and plot.size.y >= 72.0:
+			last_lbl_x[row_i] = tx + tw
+			var ty: float = plot.position.y + 3.0 + float(row_i) * 14.0
+			var box := Rect2(tx, ty, tw, 12.0)
+			draw_rect(box, Color(0.04, 0.045, 0.055, 0.86), true)
+			draw_rect(box, Color(col.r, col.g, col.b, 0.65), false, 1.0)
+			draw_string(f_mono, Vector2(tx + 4.0, ty + 9.2), tag_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col.lightened(0.24))
