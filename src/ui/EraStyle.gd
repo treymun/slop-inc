@@ -47,6 +47,18 @@ static func accent_of(eid: String) -> Color:
 	return Color(str((_doc.get(eid, {}) as Dictionary).get("accent", "#ff5742")))
 
 
+## Trait and card text for an era without passenger flights (1919): planes become ships. The tree is shared
+## by every era, so its wording is written for today and adjusted here (never claiming a ship bonus a trait lacks).
+static func era_desc(text: String) -> String:
+	if not EraStyle.is_1919():
+		return text
+	var s: String = text
+	for pair in [["Survives aircraft air filters. Much better on long flights and", "Hangs on in stuffy, crowded rooms. Much better"],
+			["Spreads better by plane and in", "Spreads better in"], ["by plane and ship", "by ship"]]:
+		s = s.replace(str(pair[0]), str(pair[1]))
+	return s
+
+
 ## A news title in this era's words ("LOCKDOWN" is a "QUARANTINE ORDER" in 1919). The event log keeps the original.
 static func title(t: String) -> String:
 	return str((_flavor().get("titles", {}) as Dictionary).get(t, t))

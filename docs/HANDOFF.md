@@ -277,7 +277,31 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.7.0: map and interface polish, and a website
+## 9. Version 6.8.0: the news and the flavour
+
+No balance changes; the smoke tests pass (plus a new almanac check).
+
+- **The almanac** (`data/events/almanac.json`, `SimFlavor._step_almanac`): real events of each era go into the news
+  on their real dates (kind `"world"`): 40 for 1919 to 1925, 33 for 2019 to 2024, 12 scheduled for 2026 to 2030.
+  Each has the plain `text`, and optional `crisis`, `grim` and `end` wordings for a world with the disease known, a
+  tenth dead or most dead (`SimEngine._ambient_phase`). With no wording for the world's state an event does not run,
+  unless it is marked `always`. So the Tokyo Olympics open in a calm 2020, are postponed in a crisis and cancelled
+  in a grim one. Dates are never shifted (unlike the modern history tapes). Tape events are not repeated.
+- **News lists** (`src/ui/NewsStyle.gd`): one row builder for the news peek and the World screen. Each story has its
+  kind's colour, its title as a kicker (plain filler has none), a calendar date (tooltip: the day) and its text.
+  1919 lists read as typed dispatches (sentence case in the typewriter face). The ticker and toasts keep the full
+  telegram. `NewsStyle.kind_color` is the one colour table (the ticker uses it too).
+- **Front pages** (`NewsBroadcast._paint_paper`): issue number and the real weekday in the dateline, ears either side
+  of the masthead (weather by season, the edition), and copy that opens with a city dateline ("PARIS — ..."). The
+  copy is prose in every era: newspapers did not print telegrams.
+- **Flavour pass** over `news_templates.json`, `flavor_text.json`, `evolution_tree.json` and `history_tapes.json`:
+  anachronisms fixed (a 2019 space telescope, 1919 serum from eggs, plague crosses on 1919 doors, a misquoted
+  disinfectant briefing), medicine in the symptom descriptions corrected (pneumonia, oedema, sepsis), weak lines
+  rewritten and thin pools (adverts above all) filled out.
+- `EraStyle.era_desc` rewords trait text for 1919 so it never promises plane travel; 1919's `srb` is the
+  Kingdom of SCS (its name until 1929).
+
+## 9a. Version 6.7.0: map and interface polish, and a website
 
 No gameplay or balance changes; the smoke tests pass unchanged.
 

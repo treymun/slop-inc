@@ -14,7 +14,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "air_1",
-      "desc": "Rides on dust in dry air. Spreads better by plane and in hot, dry countries.",
+      "desc": "Hangs in the air on fine droplets and dust. Spreads better by plane and in hot, dry countries.",
       "effects": {
         "dispersal": 5.5,
         "air_affinity": 0.45,
@@ -231,7 +231,7 @@
       ],
       "archetype_only": "",
       "icon": "rodent_2",
-      "desc": "Rats breed it in the megacities. Faster in crowded countries, and more DNA from tokens.",
+      "desc": "Rats and their fleas carry it through the megacities. Faster in crowded countries, and more DNA from tokens.",
       "effects": {
         "dispersal": 9.5,
         "urban_bonus": 0.62,
@@ -278,7 +278,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "insect_1",
-      "desc": "Insects carry it. Spreads much faster in hot and humid countries.",
+      "desc": "Mosquitoes and flies carry it. Spreads much faster in hot countries, above all humid ones.",
       "effects": {
         "dispersal": 6.0,
         "tropical_adapt": 0.28,
@@ -390,7 +390,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "nausea",
-      "desc": "An upset stomach. Slightly more infectious, and hardly anyone notices.",
+      "desc": "Queasiness and a poor appetite. Slightly more infectious, and hardly anyone notices.",
       "effects": {
         "dispersal": 2.0,
         "salience": 1.0,
@@ -431,7 +431,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "rash",
-      "desc": "Blistered, itchy skin. A small boost to infectivity.",
+      "desc": "Red, itchy blotches on the skin. A small boost to infectivity.",
       "effects": {
         "dispersal": 2.8,
         "salience": 1.1,
@@ -472,7 +472,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "symptom_mild",
-      "desc": "Painful pockets packed with the pathogen. Now and then they burst and spread it.",
+      "desc": "Fluid-filled sacs packed with the pathogen. Now and then they burst and spread it.",
       "effects": {
         "dispersal": 2.6,
         "salience": 1.8,
@@ -492,7 +492,7 @@
       "prereqs": [],
       "archetype_only": "",
       "icon": "anaemia",
-      "desc": "Fewer red blood cells leave hosts tired. Leads on to the blood symptoms.",
+      "desc": "Too few red blood cells leave hosts pale and tired. Leads on to the blood symptoms.",
       "effects": {
         "dispersal": 1.5,
         "salience": 1.4,
@@ -536,7 +536,7 @@
       ],
       "archetype_only": "",
       "icon": "pneumonia",
-      "desc": "Fluid builds up in the lungs. Spreads especially well in cold countries.",
+      "desc": "The air sacs of the lungs fill with fluid and pus. Spreads especially well in cold countries.",
       "effects": {
         "dispersal": 4.8,
         "polar_adapt": 0.18,
@@ -581,7 +581,7 @@
       ],
       "archetype_only": "",
       "icon": "sweating",
-      "desc": "Fluid loss through the skin. More infectious, especially in cold countries.",
+      "desc": "Drenching night sweats. More infectious, especially in cold countries where the sick huddle indoors.",
       "effects": {
         "dispersal": 4.2,
         "polar_adapt": 0.14,
@@ -675,7 +675,7 @@
       ],
       "archetype_only": "",
       "icon": "symptom_mid",
-      "desc": "Overactive immune reactions. Spreads better in rich countries with good healthcare.",
+      "desc": "The immune system overreacts, like a bad allergy. Spreads better in rich countries with good healthcare.",
       "effects": {
         "dispersal": 3.8,
         "infra_pierce": 0.14,
@@ -698,7 +698,7 @@
       ],
       "archetype_only": "",
       "icon": "abscesses",
-      "desc": "Inflamed pockets that burst easily. A sharp boost to infectivity.",
+      "desc": "Swollen pockets of pus that burst easily. A sharp boost to infectivity.",
       "effects": {
         "dispersal": 5.0,
         "salience": 3.4,
@@ -720,7 +720,7 @@
       ],
       "archetype_only": "",
       "icon": "haemophilia",
-      "desc": "Blood stops clotting and wounds stay open. More infectious, and leads on to deadly bleeding.",
+      "desc": "Blood stops clotting, so the smallest cut keeps bleeding. More infectious, and leads on to deadly bleeding.",
       "effects": {
         "dispersal": 4.5,
         "salience": 3.2,
@@ -813,7 +813,7 @@
       ],
       "archetype_only": "",
       "icon": "pulm_oedema",
-      "desc": "Fluid floods the heart and lungs. Often fatal, and every cough sprays the pathogen.",
+      "desc": "Fluid floods the lungs and hosts drown from the inside. Often fatal, and every cough sprays the pathogen.",
       "effects": {
         "dispersal": 6.0,
         "salience": 6.2,
@@ -835,7 +835,7 @@
       ],
       "archetype_only": "",
       "icon": "diarrhoea",
-      "desc": "Severe dehydration. Spreads fast in rural countries, and starts to kill.",
+      "desc": "Constant, watery and dehydrating. Spreads fast in rural countries with poor sanitation, and starts to kill.",
       "effects": {
         "dispersal": 6.8,
         "rural_bonus": 0.25,
@@ -885,7 +885,7 @@
       ],
       "archetype_only": "",
       "icon": "insanity",
-      "desc": "Hosts lose their minds, doctors included. The Cure is 26% slower.",
+      "desc": "Delirium, hallucinations and violent confusion, doctors included. The Cure is 26% slower.",
       "effects": {
         "dispersal": 3.0,
         "salience": 10.5,
@@ -957,7 +957,7 @@
       ],
       "archetype_only": "",
       "icon": "systemic_inf",
-      "desc": "The pathogen floods every tissue at once. Spreads faster and kills faster.",
+      "desc": "Sepsis: the pathogen floods the bloodstream and reaches every organ. Spreads faster and kills faster.",
       "effects": {
         "dispersal": 6.5,
         "salience": 8.5,
@@ -1307,7 +1307,7 @@
       "prereqs": [],
       "archetype_only": "bacteria",
       "icon": "bac_shell_1",
-      "desc": "[Bacteria] A protective shell. Better in every climate at once.",
+      "desc": "[Bacteria] A slimy protective capsule. Better in every climate at once.",
       "effects": {
         "polar_adapt": 0.22,
         "arid_adapt": 0.22,
@@ -1353,7 +1353,7 @@
       ],
       "archetype_only": "bacteria",
       "icon": "bac_shell_3",
-      "desc": "[Bacteria] An armoured shell. Doubles the Balance bonus from every full set of traits.",
+      "desc": "[Bacteria] Forms hardy spores that wait out almost anything. Doubles the Balance bonus from every full set of traits.",
       "effects": {
         "polar_adapt": 0.26,
         "arid_adapt": 0.26,

@@ -67,7 +67,7 @@ RENAME = {
     "United Kingdom of Great Britain and Ireland": "United Kingdom", "Luxembourg": "Belgium",
     "Dominion of Newfoundland": "Newfoundland", "Guyana": "British Guiana", "Suriname": "Dutch Guiana",
     "Belize": "British Honduras", "Papua New Guinea": "Papua and New Guinea", "Rapa Nui": "Chile",
-    "Empire of Japan": "Empire of Japan", "Yugoslavia": "Yugoslavia", "Czechoslovakia": "Czechoslovakia",
+    "Empire of Japan": "Empire of Japan", "Yugoslavia": "Kingdom of SCS", "Czechoslovakia": "Czechoslovakia",
 }
 for _n in WEST_INDIES:
     RENAME[_n] = "West Indies"

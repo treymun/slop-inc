@@ -211,6 +211,8 @@ static func step(e: SimEngine) -> void:
 			f["quiet"] = st.tick + QUIET_TICKS
 	if f.has("nick_due") and not f.has("nick_said") and st.tick >= int(f["nick_due"]) and st.tick >= int(f.get("quiet", 0)):
 		_announce_press(e)
+	if st.tick % 6 == 1:
+		_step_almanac(e)
 	match st.tick % 6:
 		0:
 			_step_letters(e)
@@ -224,6 +226,72 @@ static func step(e: SimEngine) -> void:
 			_step_adverts(e)
 		5:
 			_step_tracking(e)
+
+
+# ------------------------------------------------------------------------------------------ the almanac
+
+## Real events of the era on their real dates (data/events/almanac.json), told the way the world would tell
+## them right now: the Games open, or are postponed, or are cancelled. Parsed once per era. No RNG.
+static var _almanac_cache: Dictionary = {}
+
+
+static func _almanac_for(d: SimData, eid: String) -> Array:
+	if _almanac_cache.has(eid):
+		return _almanac_cache[eid]
+	var out: Array = []
+	for item in (d.almanac.get(eid, []) as Array):
+		var p: PackedStringArray = str((item as Dictionary).get("date", "")).split("-")
+		if p.size() == 3:
+			var e2: Dictionary = (item as Dictionary).duplicate()
+			e2["dn"] = day_number(int(p[0]), int(p[1]), int(p[2]))
+			out.append(e2)
+	_almanac_cache[eid] = out
+	return out
+
+
+## Days since 1970-01-01 for a calendar date (proleptic Gregorian).
+static func day_number(y: int, m: int, dd: int) -> int:
+	var yy: int = y - (1 if m <= 2 else 0)
+	var era: int = int(floor(float(yy) / 400.0))
+	var yoe: int = yy - era * 400
+	var mp: int = (m + 9) % 12
+	var doy: int = int((153 * mp + 2) / 5) + dd - 1
+	var doe: int = yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy
+	return era * 146097 + doe - 719468
+
+
+## The campaign's calendar day as a day number.
+static func today_number(st: SimState, bal: Dictionary) -> int:
+	var sy: int = st.start_year if st.start_year > 0 else int(bal.get("start_year", 2028))
+	return day_number(sy, int(bal.get("start_month", 3)), int(bal.get("start_day", 14))) + st.get_day()
+
+
+static func _step_almanac(e: SimEngine) -> void:
+	var st: SimState = e.state
+	var items: Array = _almanac_for(e.data, st.era_id if st.era_id != "" else "modern")
+	if items.is_empty():
+		return
+	var today: int = today_number(st, e.data.balance)
+	var phase: String = e._ambient_phase()
+	var seen: Dictionary = st.flavor.get("almanac_seen", {})
+	for it in items:
+		if int(it["dn"]) != today or seen.has(str(it["date"])):
+			continue
+		var t: String = ""
+		match phase:
+			"", "cure":
+				t = str(it.get("text", ""))
+			"crisis":
+				t = str(it.get("crisis", it.get("text", "")))
+			_:
+				t = str(it.get(phase, it.get("grim", "")))
+				if t == "" and bool(it.get("always", false)):
+					t = str(it.get("text", ""))
+		if t == "":
+			continue
+		seen[str(it["date"])] = st.tick
+		e._add_news("world", str(it.get("title", "WORLD")), t, "")
+	st.flavor["almanac_seen"] = seen
 
 
 # -------------------------------------------------------------------------------------- patient zero

@@ -408,42 +408,12 @@ func refresh() -> void:
 	# Event log (newest first)
 	for ch in _events_list.get_children():
 		ch.queue_free()
+	var rows_n: int = 0
 	for ev in _folded_news(sim_state.event_log, 45):
-		var rh := HBoxContainer.new()
-		rh.add_theme_constant_override("separation", 8)
-		var dl := Label.new()
-		dl.text = "D%d" % int(ev["day"])
-		dl.custom_minimum_size = Vector2(40, 0)
-		dl.add_theme_font_override("font", ThemeFactory.font_mono())
-		dl.add_theme_font_size_override("font_size", 11)
-		dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		rh.add_child(dl)
-		var l := Label.new()
-		l.text = EraStyle.voice(str(ev["text"]))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 12)
-		if EraStyle.get_b("telegram"):
-			l.add_theme_font_override("font", ThemeFactory.font_mono())
-			l.add_theme_font_size_override("font_size", 11)
-		var kind: String = str(ev.get("kind", "ambient"))
-		var kc: Color = Color(0.60, 0.58, 0.54)
-		if kind in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
-		elif kind in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
-		elif kind in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
-		elif kind in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
-		elif kind == "response": kc = ThemeFactory.COL_BONE
-		# A small coloured tick says what kind of story it is; the text stays calm and readable
-		var tick := ColorRect.new()
-		tick.color = kc
-		tick.custom_minimum_size = Vector2(3, 12)
-		tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		rh.add_child(tick)
-		rh.move_child(tick, 0)
-		var important: bool = kind in ["collapse", "milestone", "outcome", "research"]
-		l.add_theme_color_override("font_color", Color(0.90, 0.88, 0.84) if important else Color(0.70, 0.68, 0.64))
-		rh.add_child(l)
+		var rh: HBoxContainer = NewsStyle.build_row(ev, sim_state, sim_data.balance, clampf(float(rows_n) / 60.0, 0.0, 0.5))
+		rh.mouse_filter = Control.MOUSE_FILTER_PASS
 		_events_list.add_child(rh)
+		rows_n += 1
 
 	_rebuild_region_rows()
 

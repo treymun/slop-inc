@@ -363,7 +363,9 @@ func _build_ui() -> void:
 	left_v.add_child(sp_bot2)
 	_bulletin_items.clear()
 	for ev in _demo_engine.state.event_log:
-		if str(ev.get("kind", "")) in ["milestone", "collapse", "alert", "research", "economy", "response", "world_event"]:
+		# the story of the demo outbreak and the era's real events; not the world events, whose copy is game rules
+		# ("bird-borne spread is up 55% for 35 days")
+		if str(ev.get("kind", "")) in ["milestone", "collapse", "alert", "research", "economy", "response", "world", "letter"] or str(ev.get("tag", "")) in ["official", "joke"]:
 			_bulletin_items.append(EraStyle.voice(str(ev.get("text", ""))))
 	_rotate_bulletin()
 
@@ -400,7 +402,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.7.0" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.8.0" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -1204,7 +1206,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.7.0  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.8.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()

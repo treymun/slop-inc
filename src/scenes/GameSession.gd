@@ -2088,22 +2088,14 @@ func _refresh_hud() -> void:
 		var last_ev: Dictionary = st.event_log.back()
 		var nkey: String = "%d|%s" % [int(last_ev.get("tick", 0)), str(last_ev.get("text", ""))]
 		# a real event of the era stays on the ticker a few seconds before routine filler replaces it
-		var held: bool = Time.get_ticks_msec() < _history_hold_ms and str(last_ev.get("kind", "")) in ["ambient", "world_event", "economy", "advert", "letter"]
+		var held: bool = Time.get_ticks_msec() < _history_hold_ms and str(last_ev.get("kind", "")) in ["ambient", "world_event", "economy", "advert", "letter", "world"]
 		if nkey != _news_key and not held:
 			_news_key = nkey
 			_news_tag.text = EraStyle.title(str(last_ev.get("title", "NEWS")))
 			_news_text.set_headline(EraStyle.voice(str(last_ev.get("text", ""))))
 			_news_btn.tooltip_text = "%s: %s\n(click for the world overview)" % [EraStyle.title(str(last_ev.get("title", "NEWS"))), EraStyle.voice(str(last_ev.get("text", "")))]
 			# Tag colour follows the kind of story; the new headline fades up
-			var kind_cols: Dictionary = {
-				"collapse": ThemeFactory.COL_CRIMSON_HOT, "response": ThemeFactory.COL_AMBER,
-				"recovery": ThemeFactory.COL_CYAN, "economy": ThemeFactory.COL_AMBER,
-				"milestone": ThemeFactory.COL_BONE, "world_event": Color(0.78, 0.75, 0.70), "ambient": Color(0.70, 0.68, 0.64),
-				"research": ThemeFactory.COL_CYAN, "outcome": ThemeFactory.COL_BONE, "mutation": ThemeFactory.COL_VIOLET,
-				"combo": ThemeFactory.COL_AMBER, "ability": ThemeFactory.COL_AMBER, "alert": ThemeFactory.COL_CRIMSON_HOT,
-				"advert": Color(0.86, 0.78, 0.55), "letter": ThemeFactory.COL_BONE,
-			}
-			_news_tag.add_theme_color_override("font_color", kind_cols.get(str(last_ev.get("kind", "")), ThemeFactory.COL_CRIMSON_HOT))
+			_news_tag.add_theme_color_override("font_color", NewsStyle.kind_color(str(last_ev.get("kind", ""))) if str(last_ev.get("kind", "")) != "alert" else ThemeFactory.COL_CRIMSON_HOT)
 			if not bool(GameState.settings.get("reduced_motion", false)):
 				_news_tag.modulate.a = 0.0
 				create_tween().tween_property(_news_tag, "modulate:a", 1.0, 0.18)
@@ -3444,39 +3436,6 @@ class _NewsPeek extends PanelContainer:
 			none.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 			_list.add_child(none)
 			return
+		var bal: Dictionary = SimData.get_shared().balance
 		for k in range(picked.size()):
-			var ev2: Dictionary = picked[k]
-			var kind2: String = str(ev2.get("kind", ""))
-			var kc: Color = Color(0.60, 0.58, 0.54)
-			if kind2 in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
-			elif kind2 in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
-			elif kind2 in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
-			elif kind2 in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
-			var row := HBoxContainer.new()
-			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_theme_constant_override("separation", 8)
-			var tk := ColorRect.new()
-			tk.color = kc
-			tk.custom_minimum_size = Vector2(3, 12)
-			tk.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			tk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			row.add_child(tk)
-			var dl := Label.new()
-			dl.text = "D%d" % int(ev2.get("day", 0))
-			dl.custom_minimum_size = Vector2(38, 0)
-			dl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			dl.add_theme_font_override("font", ThemeFactory.font_mono())
-			dl.add_theme_font_size_override("font_size", 11)
-			dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-			row.add_child(dl)
-			var l := Label.new()
-			l.text = EraStyle.voice(str(ev2.get("text", "")))
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.add_theme_font_size_override("font_size", 12)
-			if EraStyle.get_b("telegram"):
-				l.add_theme_font_override("font", ThemeFactory.font_mono())
-				l.add_theme_font_size_override("font_size", 11)
-			l.add_theme_color_override("font_color", Color(ThemeFactory.COL_TEXT, 1.0 - 0.09 * float(k)))
-			row.add_child(l)
-			_list.add_child(row)
+			_list.add_child(NewsStyle.build_row(picked[k], st, bal, 0.16 * float(k), true))

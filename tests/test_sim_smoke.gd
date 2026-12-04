@@ -230,6 +230,14 @@ func _init() -> void:
 		e19.step_tick()
 	for a in e19.state.arrivals:
 		assert(str(a["mode"]) != "air", "No air arrivals in 1919")
+	# The almanac: real events of 1919 reach the news on their real dates (Milan 23 March, Amritsar 14 April...)
+	var world_n: Array = []
+	for ev in e19.state.event_log:
+		if str(ev.get("kind", "")) == "world":
+			world_n.append("%s@%d" % [str(ev["title"]), int(ev["day"])])
+	assert(world_n.size() >= 4, "1919 almanac events must run: " + str(world_n))
+	assert(world_n.has("AMRITSAR@31"), "Amritsar is 14 April 1919, day 31: " + str(world_n))
+	print("Almanac PASSED! ", world_n)
 	var e19_dict: Dictionary = e19.state.to_dict()
 	var e_mod := SimEngine.new(sdata)
 	e_mod.start_new_campaign({"strain_name": "Now", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "fra", "seed": 7})

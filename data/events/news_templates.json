@@ -7,7 +7,7 @@
     "Stock markets close slightly up after a quiet day. Nobody posts about it.",
     "A new space telescope sends back its first pictures. They trend for an hour.",
     "Farmers expect a good harvest after a mild spring.",
-    "Ticket sales for next summer's World Cup open. The site crashes in four minutes.",
+    "The World Cup ticket site crashes four minutes after opening. Four million people were in the queue.",
     "Scientists announce a breakthrough in battery storage, again.",
     "A heatwave warning has been issued for the south. Fans sell out online.",
     "Fuel prices fall for the third week running.",
@@ -16,7 +16,7 @@
     "A new high-speed rail line opens between two capitals, eleven years late.",
     "A tech giant unveils a phone nobody asked for. Pre-orders sell out by lunchtime.",
     "World leaders meet to talk about trade. Little is agreed, but the group photo is good.",
-    "A cargo ship stuck in a canal has been freed after two days. The memes will take longer.",
+    "A container ship sheds forty boxes in a storm. A beach is now ankle-deep in trainers.",
     "A concert tour sells out forty stadiums in an hour. Resale tickets cost more than a car.",
     "A chatbot passes the bar exam, then fails to book a dentist appointment.",
     "A celebrity couple announce their split in matching posts.",
@@ -31,7 +31,11 @@
     "A billionaire announces a private space station. Applications for the cleaning staff open next week.",
     "Self-driving taxis launch in twelve more cities. One spends six hours lost in a car park.",
     "A video of a skateboarding dog is watched more times than there are people on Earth.",
-    "A heat pump grant is announced. Nobody can find an installer until 2031."
+    "A heat pump grant is announced. Nobody can find an installer until 2031.",
+    "The World Cup has 48 teams this time, the most ever. Pundits describe the group stage as 'long'.",
+    "A song written by an AI tops the charts in three countries. The charts announce a new rule.",
+    "One in eight American adults has tried a weight-loss jab. Snack makers issue a profit warning.",
+    "Another country bans phones in schools. Pupils discover the library, and the library's wi-fi."
   ],
   "humorous": [
     "A committee formed to review the last committee has missed its first deadline.",
@@ -49,7 +53,9 @@
     "A tech founder announces he will live for ever. His investors ask for a timeline.",
     "Airline adds a fee for breathing the cabin air. A spokesperson says it is 'optional'.",
     "A town's smart bins report they are full. They have been full since Tuesday.",
-    "A podcast about doing less becomes the most downloaded show of the year. Its host is exhausted."
+    "A podcast about doing less becomes the most downloaded show of the year. Its host is exhausted.",
+    "A smart ring tells its owner he slept badly. He was up all night reading reviews of smart rings.",
+    "An airline apologises for a delay caused by 'a bird, a software update and Steve'."
   ],
   "ambient_crisis": [
     "Supermarket shelves are empty again. Shops limit everyone to two of everything.",
@@ -193,7 +199,7 @@
     "Peace talks in Paris drag into another month. Little is agreed.",
     "Telegraph offices report their busiest week since the armistice.",
     "Wheat prices fall as farmers expect a good harvest.",
-    "A motor company promises a car every family can afford.",
+    "Citroën launches a small car in Paris and promises one for every family. The horses are unimpressed.",
     "Picture houses are packed for the latest moving picture.",
     "Steamship lines advertise the fastest ocean crossings yet.",
     "Dance halls stay open late now the war is over.",
@@ -213,7 +219,11 @@
     "Seaside towns report their best bookings in five years.",
     "Lost luggage from the war is still turning up at railway stations.",
     "A gramophone record by a famous tenor sells a million copies.",
-    "Hospitals report their wards quieter than at any time since the war."
+    "Hospitals report their wards quieter than at any time since the war.",
+    "The government promises homes fit for heroes. The heroes are still waiting.",
+    "Ex-servicemen sell matches and bootlaces on the street corners.",
+    "Picture houses are packed for the new Charlie Chaplin two-reeler.",
+    "Diplomats argue over another new border. Both sides claim the same river."
   ],
   "humorous_1919": [
     "A committee formed to review the last committee has missed its first deadline.",
@@ -249,7 +259,7 @@
     "Trains run half empty as travel is discouraged.",
     "Barbers are ordered to wear masks. Their customers are ordered not to talk.",
     "Shops serve customers through the window. Only two may wait at a time.",
-    "Doctors chalk a cross on the doors of houses with the sick inside.",
+    "Health officers pin a printed card to the door of every house with the sick inside.",
     "Medical students are sent to the wards before they have finished their training.",
     "Courts sit in the open air. The judge wears a gauze mask under his wig.",
     "Whisky is prescribed by the bottle. Pharmacists are run off their feet.",
@@ -374,7 +384,7 @@
     "Tourism hits a record as cheap flights reach new cities.",
     "Experts warn the world is not ready for a pandemic. Few listen.",
     "Shipping companies report their busiest month in years.",
-    "A new space telescope sends back its first pictures.",
+    "A probe four billion miles away sends back pictures of a frozen rock shaped like a snowman.",
     "Commuters squeeze onto record-busy trains.",
     "A concert tour sells out forty stadiums in an hour.",
     "A streaming war breaks out. Viewers will soon need six subscriptions to watch anything.",
@@ -383,9 +393,12 @@
     "Shoppers trample each other in the Black Friday sales.",
     "Climate protesters fill the streets of a hundred cities.",
     "Holiday bookings hit a record high. Everyone is going somewhere.",
-    "A royal wedding is watched by a billion people.",
+    "A royal baby is born. The cable channels fill eleven hours with footage of a closed door.",
     "Ride-share drivers stage a strike over pay. Nobody can get a ride home to report it.",
-    "A cooking show contestant becomes a national hero for a cake shaped like a cake."
+    "A cooking show contestant becomes a national hero for a cake shaped like a cake.",
+    "Boeing's newest airliner is grounded worldwide after two crashes. Airlines shuffle their fleets.",
+    "Measles is back in dozens of countries. Doctors blame rumours spread online.",
+    "The last A380 superjumbos are on order. Airlines want smaller planes that fly fuller."
   ],
   "humorous_2019": [
     "A committee formed to review the last committee has missed its first deadline.",
@@ -428,7 +441,7 @@
     "Commuter trains run empty. Nobody knows how to fill in their timesheet from home."
   ],
   "humorous_crisis_2019": [
-    "A man is fined for driving 200 miles to test his eyesight.",
+    "A government adviser explains that he drove to a castle thirty miles away to test his eyesight.",
     "A town's only pharmacy is cleared out of hand sanitiser by a man who now sells it online.",
     "A politician shakes hands with every patient in a ward to show it is safe. It is not.",
     "Office workers discover they could have done this meeting by email all along.",
@@ -437,7 +450,7 @@
     "A cruise ship's entertainment staff put on their show for the fiftieth time to the same passengers.",
     "Cable news interviews an expert whose children walk in during the interview.",
     "A man hoards three hundred bottles of sanitiser and cannot find anyone to sell them to.",
-    "A national leader recommends drinking bleach. The bleach companies issue a statement.",
+    "A national leader wonders aloud about injecting disinfectant. The bleach companies issue a statement.",
     "Neighbours report a man doing his entire workout routine on a balcony, for an audience.",
     "A tourist complains that the museum is closed during the outbreak.",
     "A family plays the same board game for forty days. Nobody has spoken since day twelve.",

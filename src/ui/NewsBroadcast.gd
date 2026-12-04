@@ -176,7 +176,8 @@ func _build_story() -> void:
 	var pz: String = str(st.flavor.get("pz", ""))
 	_papers.append({"mast": "THE DAILY SLOP", "head": SimFlavor.broadcast_line(st, sd, "first", "head", bv, "MYSTERY ILLNESS IN %s" % origin_name.to_upper()),
 		"sub": pz if pz != "" else SimFlavor.broadcast_line(st, sd, "first", "sub", bv, "Doctors are puzzled by a cluster of strange cases. Officials say there is no cause for alarm."),
-		"day": first_day, "rot": -0.07, "off": Vector2(-292, 24), "photo": "ill"})
+		"day": first_day, "rot": -0.07, "off": Vector2(-292, 24), "photo": "ill",
+		"city": str(SimFlavor.place(sd, st.starting_region_id)[0]) if sd.region_by_id.has(st.starting_region_id) else ""})
 	var mid: Dictionary = {}
 	for want in ["GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED"]:
 		for ev in st.event_log:
@@ -212,6 +213,10 @@ func _build_story() -> void:
 	for pi in range(_papers.size()):
 		var pd: Dictionary = _papers[pi]
 		pd["body"] = _paper_body(st, int(pd["day"]), str(pd["sub"]), pi == _papers.size() - 1)
+		# the first edition opens with a dateline from where it began, as wire copy does: "PARIS - ..."
+		var city: String = str(pd.get("city", ""))
+		if city != "" and str(pd["body"]) != "":
+			pd["body"] = "%s — %s" % [city.to_upper(), str(pd["body"])]
 
 	# Bottom crawl: the story's own headlines
 	var parts: Array[String] = []
@@ -277,6 +282,48 @@ func _date_for_day(day: int) -> String:
 			m = 0
 			y += 1
 	return "%s %d, %d" % [MONTHS[m], d, y]
+
+
+const WEEKDAYS: Array[String] = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"]
+const MONTHS_LONG: Array[String] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+## "Saturday, March 14, 2026": the real weekday of a day of the campaign.
+func _long_date(day: int) -> String:
+	var b: Dictionary = sd.balance
+	var y: int = st.start_year if st != null and st.start_year > 0 else int(b.get("start_year", 2028))
+	var dn: int = SimFlavor.day_number(y, int(b.get("start_month", 3)), int(b.get("start_day", 14))) + day
+	var short: String = _date_for_day(day)   # "MAR 14, 2026"
+	var mi: int = MONTHS.find(short.left(3))
+	var wd: String = WEEKDAYS[posmod(dn, 7)]
+	return "%s, %s%s" % [wd, MONTHS_LONG[maxi(0, mi)], short.substr(3)]
+
+
+## A plausible running issue number for a masthead on a day (stable for the paper, rising day by day).
+func _issue_no(mast: String, day: int) -> String:
+	var base: int = 18000 + absi(mast.hash()) % 24000
+	if _old:
+		base = 9000 + absi(mast.hash()) % 12000
+	var sy: int = st.start_year if st != null and st.start_year > 0 else 2026
+	var n: int = base + (sy % 100) * 7 + day
+	var s3: String = str(n)
+	return s3.left(s3.length() - 3) + "," + s3.right(3)
+
+
+## The masthead's ears: the weather (it follows the season and the state of the world) and the edition.
+func _ears(day: int) -> Array:
+	var doy: int = (72 + day) % 365
+	var season: int = 0 if (doy <= 59 or doy >= 335) else (1 if doy <= 151 else (2 if doy <= 243 else 3))
+	var dead: float = st.global_collapsed / maxf(1.0, st.total_pop) if day >= st.get_day() - 1 else 0.0
+	var wx: Array = [["COLD", "Frost by night"], ["MILD", "Showers later"], ["WARM", "Sunny spells"], ["COOL", "Wind and rain"]][season]
+	if _old:
+		wx = [["COLD", "Fog in the city"], ["FAIR", "Showers later"], ["WARM", "Close and dry"], ["DULL", "Rain at times"]][season]
+	if dead >= 0.5:
+		wx = ["CALM", "No one to tell"]
+	var ed: Array = ["LATE CITY", "Final edition"] if not _old else ["LATE EXTRA", "Final edition"]
+	if _stream:
+		ed = ["LIVE", "Updated hourly"]
+	return [wx, ed]
 
 
 func _make_noise() -> void:
@@ -598,7 +645,7 @@ func _paper_body(st: SimState, day: int, skip: String, look_back: bool) -> Strin
 			continue
 		if not (str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "response", "world_event", "economy"]):
 			continue
-		var tx: String = EraStyle.voice(str(ev.get("text", ""))).strip_edges()
+		var tx: String = str(ev.get("text", "")).strip_edges()
 		if tx == "" or tx == skip or skip.contains(tx) or picked.has(tx):
 			continue
 		picked.append(tx)
@@ -647,7 +694,7 @@ func _paper_body_from_figures(st: SimState, day: int) -> String:
 		lines.append("World markets are down %d%%." % int(round((1.0 - gdp) * 100.0)))
 	else:
 		lines.append("The exchanges shrug. Gentlemen of the press ask the public to keep calm and carry on." if EraStyle.is_1919() else "Markets shrug. Experts on television ask everyone to stay calm and keep shopping.")
-	return EraStyle.voice(" ".join(lines))
+	return " ".join(lines)
 
 
 ## Front-page photo for a story kind, the 1919 print in 1919 (falls back to another 1919 picture, never a modern one).
@@ -696,8 +743,17 @@ func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictiona
 	var mast: String = str(pp["mast"])
 	var mw: float = f_big.get_string_size(mast, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 	ci.draw_string(f_big, Vector2(-mw * 0.5, -H * 0.5 + 46.0), mast, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, ink)
+	# the ears: small boxes either side of the masthead (weather on the left, the edition on the right)
+	var ear_w: float = (inner - mw) * 0.5 - 14.0
+	if ear_w >= 56.0:
+		var ears: Array = _ears(int(pp["day"]))
+		for ei in range(2):
+			var ex: float = x0 if ei == 0 else x0 + inner - ear_w
+			ci.draw_rect(Rect2(ex, -H * 0.5 + 20.0, ear_w, 30.0), Color(ink, 0.55 * alpha), false, 1.0)
+			ci.draw_string(f_caps, Vector2(ex, -H * 0.5 + 32.0), str(ears[ei][0]), HORIZONTAL_ALIGNMENT_CENTER, ear_w, 8, Color(ink, 0.85 * alpha))
+			ci.draw_string(f_caps, Vector2(ex, -H * 0.5 + 44.0), str(ears[ei][1]), HORIZONTAL_ALIGNMENT_CENTER, ear_w, 7, Color(ink, 0.6 * alpha))
 	ci.draw_line(Vector2(x0, -H * 0.5 + 58.0), Vector2(x0 + inner, -H * 0.5 + 58.0), ink, 2.0)
-	var dline: String = "DAY %d  ·  %s  ·  FINAL EDITION  ·  %s" % [int(pp["day"]), _date_for_day(int(pp["day"])).to_upper(), EraStyle.get_s("paper_price", "50¢")]
+	var dline: String = "NO. %s  ·  %s  ·  %s" % [_issue_no(mast, int(pp["day"])), _long_date(int(pp["day"])).to_upper(), EraStyle.get_s("paper_price", "50¢")]
 	ci.draw_string(f_caps, Vector2(x0, -H * 0.5 + 72.0), dline, HORIZONTAL_ALIGNMENT_CENTER, inner, 10, Color(ink, 0.85 * alpha))
 	ci.draw_line(Vector2(x0, -H * 0.5 + 78.0), Vector2(x0 + inner, -H * 0.5 + 78.0), ink, 1.0)
 	# Headline (one or two lines, as big as fits)
@@ -751,13 +807,20 @@ func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictiona
 	ci.draw_multiline_string(f_body, Vector2(tx, y_body + 14.0), sub_s, HORIZONTAL_ALIGNMENT_LEFT, tw, sub_fs, 7, Color(ink, 0.9 * alpha))
 	var ly: float = maxf(y_body + 40.0, y_body + 12.0 + sub_h)
 	var body_s: String = str(pp.get("body", ""))
+	# the copy is set as large as the column allows (10 to 12 pt), so a short story fills its page instead of
+	# huddling at the top in 9 pt; long copy drops to 9 and runs off the foot, continued inside
 	var body_fs: int = 9
+	var avail_h: float = H * 0.5 - 22.0 - ly - (30.0 if EraStyle.get_s("paper_footer", "") != "" else 0.0)   # clear of the QR code
+	for fs_try in [12, 11, 10]:
+		if f_body.get_multiline_string_size(body_s, HORIZONTAL_ALIGNMENT_LEFT, tw, fs_try).y <= avail_h:
+			body_fs = fs_try
+			break
 	var line_h: float = f_body.get_height(body_fs)
-	var max_lines: int = int(floor((H * 0.5 - 22.0 - ly) / line_h))
+	var max_lines: int = int(floor(avail_h / line_h))
 	if body_s != "" and max_lines >= 1:
 		# justified newsprint copy, cut off at the foot of the page like a story continued inside
 		ci.draw_multiline_string(f_body, Vector2(tx, ly + f_body.get_ascent(body_fs)), body_s, HORIZONTAL_ALIGNMENT_FILL, tw, body_fs, max_lines,
-			Color(ink, 0.62 * alpha), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_WORD_BOUND | TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_SKIP_LAST_LINE)
+			Color(ink, 0.74 * alpha), TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND, TextServer.JUSTIFICATION_WORD_BOUND | TextServer.JUSTIFICATION_KASHIDA | TextServer.JUSTIFICATION_SKIP_LAST_LINE)
 	else:
 		var n: int = 0
 		while ly < H * 0.5 - 20.0 and n < 6:

@@ -501,42 +501,14 @@ func _build_ui() -> void:
 	for ev in sim_state.event_log:
 		var kind: String = str(ev.get("kind", ""))
 		# the health official's arc and the situational jokes belong in the story; other filler does not
-		if kind in ["ambient", "response", "world_event"] and not (str(ev.get("tag", "")) in ["official", "joke"]):
+		if kind in ["ambient", "response", "world_event", "world", "advert"] and not (str(ev.get("tag", "")) in ["official", "joke"]):
 			continue
 		if kind == "economy" and str(ev.get("region_id", "")) != "":
 			eco_seen += 1
 			if eco_seen > 2:
 				continue # one or two national recessions tell the story; the rest are noise here
-		var kc: Color = Color(0.60, 0.58, 0.54)
-		if kind in ["alert", "research", "recovery"]: kc = ThemeFactory.COL_CYAN
-		elif kind in ["mutation", "ability", "combo"]: kc = ThemeFactory.COL_VIOLET
-		elif kind in ["milestone", "economy"]: kc = ThemeFactory.COL_AMBER
-		elif kind in ["collapse", "outcome"]: kc = ThemeFactory.COL_CRIMSON_HOT
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var tick := ColorRect.new()
-		tick.color = kc
-		tick.custom_minimum_size = Vector2(3, 12)
-		tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		row.add_child(tick)
-		var dl := Label.new()
-		dl.text = "D%d" % int(ev["day"])
-		dl.custom_minimum_size = Vector2(40, 0)
-		dl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		dl.add_theme_font_override("font", ThemeFactory.font_mono())
-		dl.add_theme_font_size_override("font_size", 11)
-		dl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		row.add_child(dl)
-		var l := Label.new()
-		l.text = EraStyle.voice(str(ev["text"]))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 12)
-		if EraStyle.get_b("telegram"):
-			l.add_theme_font_override("font", ThemeFactory.font_mono())
-			l.add_theme_font_size_override("font_size", 11)
-		l.add_theme_color_override("font_color", Color(0.86, 0.84, 0.80) if kind in ["collapse", "milestone", "outcome", "research"] else Color(0.70, 0.68, 0.64))
-		row.add_child(l)
+		var row: HBoxContainer = NewsStyle.build_row(ev, sim_state, sim_data.balance)
+		var dl: Label = row.get_child(1) as Label
 		# click a line to jump the replay to that day
 		var ev_day: int = int(ev["day"])
 		row.mouse_filter = Control.MOUSE_FILTER_STOP

@@ -124,7 +124,7 @@
         "A harbour pilot at {city} guided in a troopship and went home with more than his fee."
       ],
       "island": [
-        "The mail boat to {city} brought letters, newspapers and, in a crate of oranges, the first case.",
+        "The mail boat to {city} brought letters, newspapers and a purser with a fever he blamed on the crossing.",
         "A ferryman at {city} rowed a coughing stranger across the harbour and never saw a penny of the fare."
       ],
       "polar": [
@@ -150,7 +150,7 @@
     },
     "e2019": {
       "any": [
-        "A man in {city} went to work with a fever because he had already used his sick days on hangovers.",
+        "A man in {city} went to work with a fever because he had already spent his sick days on hangovers.",
         "A delivery driver in {city} coughed over a hundred parcels on the busiest shopping weekend of the year.",
         "A wedding guest in {city} hugged everyone, sang loudly and woke up with a temperature.",
         "A commuter in {city} sneezed into his hand on a packed train and then held the rail.",
@@ -199,14 +199,14 @@
       "coast": [
         "A cruise ship entertainer docked at {city} did two shows a night with a cough and a sequinned waistcoat.",
         "A port worker in {city} unloaded containers of cheap gadgets with a fever and no sick pay.",
-        "A surf instructor in {city} spent a week breathing heavily on tourists."
+        "A surf instructor in {city} pushed forty tourists onto the waves with a fever and a hand on every back."
       ],
       "island": [
         "A deckhand on the ferry to {city} came in with a cough because nobody else could tie up the boat.",
         "A holiday rep in {city} led sixty tourists round four bars with a temperature."
       ],
       "polar": [
-        "A data centre engineer in {city}, where it is cold enough to keep the servers cool, came in with a fever.",
+        "A data centre engineer in {city}, where the cold keeps the servers cheap, worked a week of night shifts with a fever.",
         "A crab fisherman came ashore at {city} after a month at sea with a cough and a fortune."
       ],
       "arid": [
@@ -261,7 +261,7 @@
         "now": ["A courier in Shanghai delivered six hundred parcels with a dry cough during a shopping festival."]
       },
       "jpn": {
-        "e1919": ["A naval cadet in Tokyo came ashore from a cruise of the Pacific with a cough and a parrot."],
+        "e1919": ["A naval cadet on leave in Tokyo after a training cruise to the South Seas brought home a cough and a parrot."],
         "now": ["A salaryman in Tokyo wore his mask, went to work with a fever and apologised to everyone."]
       },
       "aus": {
@@ -357,7 +357,7 @@
           "{who} says the cases in {country} are a late spring chill and nothing more.",
           "{who} assures the press that the country has seen worse, and that nobody need cancel their holidays.",
           "{who} tells reporters there is no new disease, only people who refuse to wear a vest.",
-          "{who} says the reports have been exaggerated by newspapers trying to sell copies."
+          "{who} says the reports have been got up by newspapers trying to sell copies, and buys three to make sure."
         ],
         "e2019": [
           "{who} says there is no evidence it spreads between people, and asks reporters to stop asking.",
@@ -366,7 +366,7 @@
           "{who} says the country is 'extremely well prepared'. The plan is being written now."
         ],
         "modern": [
-          "{who} posts a video saying the cases are 'under control'. The comments are turned off.",
+          "{who} posts a video saying the cases are 'under control'. The comments have been turned off.",
           "{who} says the risk to the public remains low and the wastewater data is 'probably a glitch'.",
           "{who} tells a press conference there is 'no need to change your plans' and takes no questions.",
           "{who} calls the reports 'online speculation' and blocks three epidemiologists."
@@ -387,7 +387,7 @@
         "modern": [
           "{who} asks people to stay calm, test often and stop forwarding that voice note.",
           "{who} says there is no need to stockpile. Delivery slots vanish for a month.",
-          "{who} urges calm in a livestream. Halfway through, the comments turn to conspiracy."
+          "{who} urges calm in a livestream. By the halfway mark the comments are certain it is all a cover-up."
         ]
       },
       "home": {
@@ -452,7 +452,7 @@
     "order": ["last_clean", "cure_stall", "first_cured", "origin_fallen", "undiscovered_300", "silent_majority", "all_ports", "all_airports",
       "half_dead", "cure_close", "markets", "conspiracy", "nickname_merch", "cruise", "trenches", "telegraph", "influencer", "experts"],
     "last_clean": {
-      "grl": {"now": ["Greenland tourism board: 'We did say it was nice up here'."], "e1919": ["Greenland is the last land on Earth without a case. The governor reports this by letter, six weeks late, as usual."]},
+      "grl": {"now": ["Greenland tourism board: 'We did say it was nice up here'."], "e1919": ["Greenland is the last land on Earth without a case. The inspector at Godthaab reports this by letter, six weeks late, as usual."]},
       "mdg": {"any": ["Madagascar has shut its ports. The rest of the world takes it personally."]},
       "nzl": {"now": ["New Zealand, the last country without a case, politely asks the world to stop calling."], "e1919": ["New Zealand is the last country without a case. The sheep are said to be relieved."]},
       "isl": {"any": ["Iceland is the last country without a case. Locals credit the weather and the fermented shark."]},
@@ -460,12 +460,12 @@
       "default": {"e1919": ["The last country on Earth without a case is {country}. Its ambassador has stopped answering the door."], "now": ["The last country on Earth without a case is {country}. Its ambassador has stopped answering the phone."]}
     },
     "cure_stall": {
-      "e1919": ["The serum laboratory in {country} has fallen silent. Its last telegram asked for more mice."],
+      "e1919": ["The serum laboratory in {country} has fallen silent. Its last telegram was signed by the night porter."],
       "e2019": ["Cure research stalls after the lead lab in {country} stops answering. Its last fax asked for more pipettes."],
       "modern": ["The lead Cure lab in {country} has gone dark. Its last post said 'Back Monday'."]
     },
     "first_cured": {
-      "e1919": ["Officials in {country} declare it free of disease and plan a parade. Doctors ask them not to hold a parade."],
+      "e1919": ["Officials in {country} declare it free of disease and plan a parade. Doctors, who remember the last parade, ask them not to."],
       "now": ["Officials in {country} declare it free of {strain} and plan a street party. Doctors beg them not to."]
     },
     "origin_fallen": {
@@ -479,13 +479,13 @@
     },
     "silent_majority": {
       "e1919": ["Doctors agree the nation has never looked so pale. Nobody connects this to anything."],
-      "e2019": ["Office absences hit a record high. Managers blame a long weekend."],
+      "e2019": ["Office absences hit a record high. Managers blame the weather, the football and a long weekend."],
       "modern": ["Fitness trackers show the whole planet sleeping badly. Tech firms launch a sleep feature."]
     },
     "all_ports": {
-      "e1919": ["Every harbour in the world is shut. Steamers ride at anchor with nowhere to land."],
+      "e1919": ["Every harbour in the world is shut. Steamers ride at anchor and the stokers play cards for coal."],
       "e2019": ["Every port on Earth has closed. Cruise passengers are on their ninth lap of the buffet."],
-      "modern": ["Every port on Earth is closed. Ship trackers show the world's fleets parked in tidy little queues."]
+      "modern": ["Every port on Earth is closed. Ship-tracking maps show the world's fleets parked offshore in tidy little queues."]
     },
     "all_airports": {
       "e2019": ["Every airport on Earth has closed. Airlines start selling flights to nowhere, with a meal."],
@@ -531,7 +531,7 @@
   "crowd_events": {
     "e1919": [
       {"key": "victory_parade", "title": "VICTORY PARADE", "hosts": ["fra"], "spread": 1.25, "emit": 1.3, "days": 25,
-        "desc": "Paris marks the armistice with a great victory parade under the Arc de Triomphe. A million people pack the boulevards, coughs and all, and the celebrations run for {days} days."},
+        "desc": "Paris celebrates the peace with a great victory parade through the Arc de Triomphe. A million people pack the boulevards, coughs and all, and the celebrations run for {days} days."},
       {"key": "cup_final", "title": "CUP FINAL", "hosts": ["gbr"], "spread": 1.2, "emit": 1.25, "days": 25,
         "desc": "The cup final goes ahead. Football specials run from every town in {host} and the pubs stay full for {days} days. Nobody asks the doctors."},
       {"key": "world_series", "title": "WORLD SERIES", "hosts": ["usa"], "spread": 1.2, "emit": 1.25, "days": 25,
@@ -590,7 +590,7 @@
       "island": {"any": ["a lighthouse keeper on a far island of {country}", "a fisherman on an island off {country}"]},
       "arid": {"any": ["a nomad deep in the desert of {country}", "a well digger in the desert of {country}"]},
       "tropical": {"now": ["a forest ranger deep in the jungle of {country}", "a hermit in the rainforest of {country}"], "e1919": ["a missionary in the jungle of {country}"]},
-      "rich": {"now": ["a billionaire in a bunker under his estate in {country}, who had paid a great deal not to be first", "a night watchman at an empty bank in {country}"], "e1919": ["a mill owner shut up in his country house in {country}"]},
+      "rich": {"now": ["a billionaire in a bunker under his estate in {country}, who had paid a great deal for exactly this", "a night watchman at an empty bank in {country}"], "e1919": ["a mill owner shut up in his country house in {country}"]},
       "poor": {"any": ["a goatherd in the hills of {country}", "a farmer in a village at the end of the last road in {country}"]},
       "coast": {"any": ["a lighthouse keeper on the coast of {country}"]},
       "default": {"any": ["a shepherd in the hills of {country}", "a monk in a mountain monastery in {country}"]}
@@ -652,12 +652,12 @@
     },
     "institutes_1919": {
       "fra": "director of the Pasteur Institute in Paris",
-      "deu": "head of the Koch Institute in Berlin",
+      "deu": "head of the Robert Koch Institute in Berlin",
       "gbr": "director of the Lister Institute in London",
       "usa": "head of the Rockefeller Institute in New York",
       "jpn": "director of the Kitasato Institute in Tokyo",
       "rus": "head of the Institute of Experimental Medicine in Petrograd",
-      "ind": "director of the Plague Research Laboratory in Bombay",
+      "ind": "director of the Bacteriological Laboratory in Bombay",
       "bra": "director of the Oswaldo Cruz Institute in Rio de Janeiro"
     },
     "stages": {
@@ -665,7 +665,7 @@
         "title": "THE CURE TEAM",
         "e1919": [
           "{who} has asked the ministry for more mice, more glassware and fewer visits from the minister.",
-          "{who} tells the papers a serum is possible, given time, money and a great many eggs.",
+          "{who} tells the papers a serum is possible, given time, money and a great many horses.",
           "{who} says the laboratory will work day and night. The night porter has been told.",
           "{who} has cancelled every holiday in the laboratory. The assistants are said to be delighted."
         ],
@@ -685,12 +685,12 @@
       "q25": {
         "title": "FROM THE LAB",
         "e1919": [
-          "{who} has seen {strain} under the microscope at last, and reports that it is an ugly little thing.",
+          "{who} believes {strain} has been caught under the microscope at last. It is an ugly little thing, if it is the right one.",
           "{who} reports that the first results are promising. Several of the mice disagree.",
-          "{who} says the work is a quarter done and asks the public to stop posting in home remedies."
+          "{who} says the work is a quarter done and asks the public to stop sending in home remedies, especially onions."
         ],
         "e2019": [
-          "{who} says the team has mapped part of {strain}, and that it is not a friendly shape.",
+          "{who} says the team has sequenced {strain} and built a model of it. It is not a friendly shape.",
           "{who} says the work is a quarter done. The lab has run out of pipettes twice.",
           "{who} has not been home for nine days. Colleagues' families have started sending food."
         ],
@@ -763,7 +763,7 @@
         ],
         "e2019": [
           "The lab in {city} has stopped answering. {who} sent one last email: the data, and the word 'sorry'.",
-          "{who} has not been heard from in a week. The lab's last fax asked for more pipettes.",
+          "{who} has not been heard from in a week. The lab's email still promises a reply within two working days.",
           "The lights are off at the lab in {city}. {who} left the door unlocked and the data on the desk."
         ],
         "modern": [
@@ -777,15 +777,17 @@
         "e1919": [
           "{who} takes up the work begun in {prev}, from notes that came out on the last mail boat.",
           "{who} has taken charge of the hunt for a serum, starting from the notes saved from {prev}.",
-          "{who} carries on the work of the lost laboratory in {prev}. The mice have been moved."
+          "{who} carries on the work of the lost laboratory in {prev}, with its notebooks, its microscopes and its last surviving horse."
         ],
         "e2019": [
           "{who} has picked up the research from {prev}, starting with whatever was in the shared folder.",
-          "{who} takes over the Cure from the team lost in {prev}, and says the work will be finished for them."
+          "{who} takes over the Cure from the team lost in {prev}, and says the work will be finished for them.",
+          "{who} takes up the Cure from {prev}, and insists the lost team's names go first on every paper."
         ],
         "modern": [
           "{who} takes over the Cure from the team lost in {prev}. They put all their data online, which helps.",
-          "{who} now leads the Cure. The team in {prev} uploaded everything before the lights went out."
+          "{who} now leads the Cure. The team in {prev} uploaded everything before the lights went out.",
+          "{who} picks up the Cure from {prev}. The lost lab's last note to the shared folder reads 'nearly there'."
         ]
       }
     }
@@ -805,12 +807,16 @@
       "Sea air cures all. Third-class tickets to the coast, while the trains still run.",
       "Whisky, on prescription. Ask your doctor, who will ask how much.",
       "Beefo, the meat tonic. Doctors cannot say it helps. They cannot say it doesn't.",
-      "Carbolic soap, the soap that smells like a hospital, so you do not have to visit one."
+      "Carbolic soap, the soap that smells like a hospital, so you do not have to visit one.",
+      "Tar and menthol throat lozenges, a penny a tin. They taste exactly as if they work.",
+      "Quinine tonic wine, as taken by officers in India. Two glasses at bedtime, for the fever or the nerves.",
+      "Burial insurance, a penny a week. Nobody wants a parish funeral.",
+      "Barker's Liniment beats {press} hollow. Rub well into the chest, wrap in flannel and hope."
     ],
     "e2019": [
       "GermAway hand sanitiser kills 99.9% of germs. The other 0.1% are your problem.",
       "ImmunoMax vitamin gummies, with zinc, elderberry and hope. Now in a family-size tub.",
-      "Fly anywhere this spring from $19. Terms apply. Destinations may close.",
+      "Fly anywhere this spring from $19. Terms apply. Destinations may close without notice.",
       "Cruise the Mediterranean in style. Twelve nights, four buffets, one very small cabin.",
       "Working from home? The ErgoMax chair. Your back did not sign up for this either.",
       "BulkBarn: forty rolls of toilet paper, delivered in only three to five weeks.",
@@ -819,10 +825,14 @@
       "Learn a language from your sofa in twenty minutes a day. You have the time now.",
       "Sanitising wipes, now in Ocean Breeze, Lemon Fresh and Hospital Corridor.",
       "Book next summer's holiday now with free cancellation. You will need it.",
-      "VitaShot: ginger, turmeric and twelve dollars. Not a medicine."
+      "VitaShot: ginger, turmeric and twelve dollars. Not a medicine.",
+      "Antibacterial phone cases. Your phone is filthy. So, frankly, are you.",
+      "Home gym bundle: dumbbells, a yoga mat and the guilt of owning them. Back in stock in August.",
+      "Video appointments with a real GP in ten minutes. Please hold your rash up to the camera.",
+      "Has {press} cancelled your wedding? FlexiWed insurance. Read the small print, then read it again."
     ],
     "modern": [
-      "CalmCore, the wellness app that tracks your stress and sends you a notification when it is too high.",
+      "CalmCore, the wellness app that measures your stress and sends you a notification about it every hour.",
       "The AeroMask Pro: Bluetooth, air-quality alerts and a monthly subscription.",
       "Invest in CureCoin, backed by tomorrow's medicine. Not financial advice. Not medicine either.",
       "Wellness drops with silver, mushrooms and the founder's personal energy. 40% off with code IMMUNE.",
@@ -834,7 +844,10 @@
       "Tired of {press}? So are we. VitalGlow, the drink that is mostly water.",
       "Home tests in a twelve-pack. Find out at home, before your group chat does.",
       "A cold plunge tub for your balcony. Shock your immune system into doing something.",
-      "Ozone air purifiers, as heard on a podcast."
+      "Ozone air purifiers, as heard on a podcast.",
+      "Sourdough starter kits are back in stock, for anyone who still has the jar from last time.",
+      "Sympathy cards written by AI. Personal, heartfelt and generated in under a second.",
+      "The PodPass personal air bubble for your commute. Pre-order now. Ships when this is over."
     ]
   },
   "letters": {
@@ -875,13 +888,13 @@
         "Dear Mother, the shops in {city} serve through the window now. Bread is dear and onions are dearer. Your son.",
         "Dear Aunt, the vicar in {city} buried six on Sunday and then took to his own bed. Love to all at home.",
         "Dear Mother, the papers in {country} have stopped saying there is no cause for alarm. Your loving daughter.",
-        "Dearest, I have chalked a cross on our door in {city}, as the board of health asks. The baby is well. I am well. Write to me.",
+        "Dearest, the board of health has nailed a placard to our door in {city}, though only the lodger is ill. The baby is well. I am well. Write to me.",
         "Dear Sis, I drive the ambulance cart in {city} now. It is like the war, only nobody is shooting at us. Your brother.",
-        "Dear Mother, the mill owner in {city} has sent us all home on half pay. Half pay is better than half a mill. Your son."
+        "Dear Mother, the mill owner in {city} has sent us all home on half pay and gone to his house in the country on full. Your son."
       ],
       "late": [
         "Dear Mother, I am the only one left at the lodging house in {city}. I have written to all the others' families. Your son.",
-        "Dear Father, the gravediggers in {city} work by lamplight now. I have joined them. It pays a shilling a day. Your son.",
+        "Dear Father, the gravediggers in {city} work by lamplight now. I have joined them. It pays ten shillings a day and there is no shortage of work. Your son.",
         "My dear wife, if this letter reaches you, know that {city} has been very hard. Kiss the children for me. Your loving husband.",
         "Dear Sister, the hospital in {city} has no more beds, no more nurses and no more doctors. I am still here. Pray for us.",
         "Dear Mother, there is no bread in {city} and nobody to bake it. We eat what the farmers leave at the gate. Your daughter.",
@@ -910,7 +923,7 @@
         "Dearest, the serum came to {city} too late for your mother, but not for the baby. She is laughing as I write. Come home.",
         "Dear Uncle, the mill in {city} sounded its hooter this morning, and half the town cried at the noise of it. Your nephew.",
         "Dear Mother, the masks are off in {city}. People have forgotten what their neighbours look like. Your son.",
-        "Dear Sis, the board of health in {city} has scrubbed the crosses off the doors. Ours took a lot of scrubbing. Your brother.",
+        "Dear Sis, the board of health in {city} has taken the placards off the doors. Ours left a pale square in the paint. Your brother.",
         "Dear Mother, they say {city} is through the worst. I will believe it when bread is cheap again. Your loving son."
       ]
     },
@@ -997,7 +1010,7 @@
         "School in {city} sent an email about handwashing. My son replied-all with a skull.",
         "The office in {city} has brought back the hand gel stations. Feels like a period drama.",
         "Grandad in {city} says he's seen worse. He says that about everything. Still nice to hear.",
-        "My delivery app in {city} has added a 'contactless' button. It's the same button. It just says contactless now.",
+        "My delivery app in {city} has brought back the 'contactless' button. It's the same button. It just says contactless again.",
         "My flatmate in {city} says it's just a cold. He's said that four times. He's been in bed four days.",
         "The health agency in {country} says the risk is low. My group chat says otherwise. My group chat is usually wrong. Usually.",
         "The clinic in {city} is quieter than I expected. Everyone's asking a chatbot about their symptoms instead."
@@ -1013,7 +1026,7 @@
         "Grandad's funeral was livestreamed today. Forty people watching. Three wrote 'can't hear'. He would have laughed.",
         "My mate's a paramedic in {city}. He hasn't slept in two days. Stay home, honestly.",
         "My flight out of {city} has been cancelled for the third time. The airline sent me a survey.",
-        "Our street in {city} claps every night at eight. A few less of us clapping every week.",
+        "Our street in {city} claps every night at eight. Fewer of us clapping every week.",
         "School's online again. My daughter's teacher coughs through every call. We don't mention it.",
         "Influencers in {city} are posting their 'immune routines'. My nan's routine is staying alive. Guess which is working.",
         "Ventilators are short in {city}. The engineers at my old job are building them out of car parts. Respect.",
@@ -1063,7 +1076,7 @@
       ],
       "now": [
         "{Country} closes its {mode}. Several states announce they had already done it first.",
-        "{Country} closes its {mode}. Cable news calls it the biggest closing in history."
+        "{Country} closes its {mode}. Fifty governors hold fifty press conferences about it."
       ]
     },
     "gbr": {
@@ -1187,7 +1200,7 @@
         "{Country} closes its {mode}. It stayed out of the war and would like to stay out of this."
       ],
       "now": [
-        "{Country} closes its {mode}, after a long period of trusting everyone to be sensible."
+        "{Country} closes its {mode}, having first trusted everyone to be sensible for as long as it decently could."
       ]
     },
     "nor": {
@@ -1200,7 +1213,7 @@
         "{Country} closes its {mode}. The fishing fleet stays home and mends its nets."
       ],
       "now": [
-        "{Country} closes its {mode}. Locals barely notice the difference."
+        "{Country} closes its {mode}. The volcanoes carry on as usual."
       ]
     },
     "grl": {
@@ -1208,7 +1221,7 @@
         "{Country} closes its one harbour. The supply ship turns back, which it does most winters anyway."
       ],
       "now": [
-        "{Country} closes its {mode}. Both ships a week are cancelled."
+        "{Country} closes its {mode}. The weekly flight to Nuuk is cancelled, which affects nearly everyone."
       ]
     },
     "mdg": {
@@ -1218,7 +1231,7 @@
     },
     "tur": {
       "e1919": [
-        "{Country} closes its {mode}. The Sultan is said to be unbothered."
+        "{Country} closes its {mode}. The Allied warships in the Bosphorus are consulted first, the Sultan second."
       ],
       "now": [
         "{Country} closes its {mode}. The Bosphorus ferries keep running, out of habit."
@@ -1237,7 +1250,7 @@
         "{Country} closes its {mode}. The revolution takes a short break to allow it."
       ],
       "now": [
-        "{Country} closes its {mode}. The beach resorts go very quiet."
+        "{Country} closes its {mode}. The beaches of Cancún are left to the iguanas."
       ]
     },
     "arg": {
@@ -1271,7 +1284,7 @@
     },
     "eth": {
       "any": [
-        "{Country} closes its {mode}. Nobody has ever conquered it, and this is no time to start."
+        "{Country} closes its {mode}. It has seen off bigger invaders than this."
       ]
     },
     "tha": {
@@ -1297,7 +1310,7 @@
     },
     "gul": {
       "e1919": [
-        "{Country} close their {mode}. The pearl divers are told to stay at sea."
+        "{Country} close their {mode}. The pearling fleet is told to stay out on the banks."
       ],
       "now": [
         "{Country} close their {mode}. Ten thousand transit passengers are stuck in duty-free."
@@ -1387,7 +1400,7 @@
     },
     "cze": {
       "e1919": [
-        "{Country}, barely a year old, closes its {mode} for the first time and rather enjoys it."
+        "{Country}, new on the map, closes its {mode} for the first time and rather enjoys it."
       ]
     },
     "srb": {
@@ -1397,7 +1410,7 @@
     },
     "prt": {
       "e1919": [
-        "{Country} closes its {mode}. The trams of Lisbon climb the hills empty."
+        "{Country} closes its {mode}. The republic has changed government twice before the order is printed."
       ],
       "now": [
         "{Country} closes its {mode}. The trams of Lisbon climb the hills empty."
@@ -1793,7 +1806,8 @@
           "THE WORLD FALLS SILENT"
         ],
         "e2019": [
-          "HUMANITY IS GONE"
+          "HUMANITY IS GONE",
+          "THE WORLD GOES QUIET"
         ],
         "modern": [
           "HUMANITY IS GONE",
@@ -1876,7 +1890,7 @@
       },
       "sub": {
         "e1919": [
-          "The plague died out on its own after {days} days. {dead} dead."
+          "{Press} has died out of its own accord after {days} days. {dead} dead."
         ],
         "now": [
           "{Press} died out on its own after {days} days. {dead} dead."

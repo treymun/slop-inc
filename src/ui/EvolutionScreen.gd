@@ -1042,7 +1042,7 @@ func _refresh_inspector() -> void:
 	var dv_chk: Dictionary = engine.can_devolve(selected_node_id)
 
 	_ins_title.text = str(node["name"])
-	_ins_desc.text = str(node["desc"])
+	_ins_desc.text = EraStyle.era_desc(str(node["desc"]))
 	# 1919 has no passenger flights: say so on traits whose text promises planes
 	if not bool(sim_data.era.get("flights", true)) and float((node.get("effects", {}) as Dictionary).get("air_affinity", 0.0)) > 0.0:
 		_ins_desc.text += "  In 1919 there are no passenger flights, so only its other effects help."

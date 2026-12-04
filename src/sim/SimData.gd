@@ -29,6 +29,8 @@ var modifiers_by_slot: Dictionary = {
 }
 
 var news_templates: Dictionary = {}
+# Real dated events of each era (SimFlavor._step_almanac)
+var almanac: Dictionary = {}
 # News flavour (press nicknames, patient zero, the health official, jokes, crowd events, last human, feats): SimFlavor.gd
 var flavor: Dictionary = {}
 # Per country, per entry layer: share of population inside the front when it covers k/32 of the area.
@@ -67,6 +69,7 @@ func load_all() -> void:
 	var upg_doc: Dictionary = _load_json("res://data/upgrades/evolution_tree.json")
 	var mod_doc: Dictionary = _load_json("res://data/modifiers/starting_modifiers.json")
 	news_templates = _load_json("res://data/events/news_templates.json")
+	almanac = _load_json("res://data/events/almanac.json")
 	flavor = _load_json("res://data/events/flavor_text.json")
 	_era_tables = (_load_json("res://data/geo/eras.json") as Dictionary).get("eras", {})
 	_use_atlas("")
@@ -152,7 +155,7 @@ func _use_atlas(aid: String) -> void:
 const NAMES_WITH_THE := ["United Kingdom", "United States", "Netherlands", "Philippines", "Gulf States", "Caribbean Islands",
 	"Pacific Islands", "West Indies", "Central African Rep.", "DR Congo", "Dominican Republic", "Republic of Congo",
 	"Ottoman Empire", "British Raj", "Belgian Congo", "Republic of China", "Empire of Japan", "Dutch East Indies",
-	"Anglo-Egyptian Sudan", "Trucial States", "Western Balkans", "Hejaz", "Gold Coast"]
+	"Anglo-Egyptian Sudan", "Trucial States", "Western Balkans", "Hejaz", "Gold Coast", "Kingdom of SCS"]
 
 
 ## A country's name as it reads inside a sentence: "the United Kingdom", "the Ottoman Empire", "France".

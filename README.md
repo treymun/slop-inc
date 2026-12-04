@@ -120,6 +120,9 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 
 - Five pathogens (bacteria, virus, fungus, parasite and prion), each with a special ability of its own.
 - Four difficulties, from Casual to Mega-Brutal.
+- A news desk with history in it: on their real dates the papers report Amritsar, insulin, the Tokyo Olympics or
+  the 2026 World Cup final, and if the world is falling apart by then they say so (the Games postponed, then
+  cancelled).
 - Period adverts, letters home and in-character border closures.
 - Career titles, genes and photo mode.
 - The real Earth up close: 2 km relief, rivers, roads, town lights, the depth of the sea floor and the names of more
