@@ -30,8 +30,18 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
 
+[shader_globals]
+
+hdr_2d={
+"type": "float",
+"value": 1.0
+}
+
 [rendering]
 
+renderer/rendering_method.web="gl_compatibility"
+
 viewport/hdr_2d=true
+viewport/hdr_2d.web=false
 textures/canvas_textures/default_texture_filter=2
 environment/defaults/default_clear_color=Color(0.027, 0.055, 0.082, 1)

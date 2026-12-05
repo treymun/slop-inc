@@ -97,6 +97,9 @@ var last_feats: Array = []   # titles the last finished campaign earned: [{id, t
 
 
 func _ready() -> void:
+	# The web build renders 2D without HDR (project.godot hdr_2d.web); shaders then skip their sRGB-to-linear step
+	if not ProjectSettings.get_setting("rendering/viewport/hdr_2d", false):
+		RenderingServer.global_shader_parameter_set("hdr_2d", 0.0)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://saves"))
 	_migrate_old_user_dir()
 	set_process(false)

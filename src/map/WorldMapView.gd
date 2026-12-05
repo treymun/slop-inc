@@ -193,8 +193,11 @@ func _setup_gpu_map() -> void:
 	var shader: Shader = load("res://assets/shaders/world_map.gdshader")
 	_shader_mat = ShaderMaterial.new()
 	_shader_mat.shader = shader
-	_shader_mat.set_shader_parameter("base_tex", load(sim_data.atlas_path("res://assets/map/world_base.png")))
-	_shader_mat.set_shader_parameter("region_id_tex", load(sim_data.atlas_path("res://assets/map/world_region_id.png")))
+	# The Compatibility renderer (the web build) has only 8 texture slots for this shader: it reads packed copies
+	# from assets/map/web instead (tools/make_web_maps.py; WEB_PACKED in world_map.gdshader)
+	var packed: bool = RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var map_dir: String = "res://assets/map/web/" if packed else "res://assets/map/"
+	_shader_mat.set_shader_parameter("base_tex", load(sim_data.atlas_path(map_dir + "world_base.png")))
 	_shader_mat.set_shader_parameter("border_mask_tex", load(sim_data.atlas_path("res://assets/map/world_border_mask.png")))
 
 	_state_img = Image.create(256, 8, false, Image.FORMAT_RGBAF)
@@ -204,14 +207,19 @@ func _setup_gpu_map() -> void:
 
 	_shader_mat.set_shader_parameter("pop_tex", load("res://assets/map/world_population.png"))
 	_shader_mat.set_shader_parameter("terrain_tex", load("res://assets/map/world_terrain.png"))
-	_shader_mat.set_shader_parameter("relief_hd_tex", load("res://assets/map/world_relief_hd.png"))
-	_shader_mat.set_shader_parameter("river_hd_tex", load("res://assets/map/world_rivers_hd.png"))
-	_shader_mat.set_shader_parameter("bathy_tex", load("res://assets/map/world_bathy.png"))
 	_spread_id_tex = load(sim_data.atlas_path("res://assets/map/spread_id.png"))
-	_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
-	var rank_tex: Texture2D = load(sim_data.atlas_path("res://assets/map/spread_ranks.png"))
+	var rank_tex: Texture2D = load(sim_data.atlas_path(map_dir + "spread_ranks.png"))
 	_shader_mat.set_shader_parameter("rank_tex", rank_tex)
-	_shader_mat.set_shader_parameter("detail_tex", load("res://assets/map/world_detail.png"))
+	if packed:
+		_shader_mat.set_shader_parameter("hd_pack_tex", load("res://assets/map/web/world_hd_pack_8k.png"))
+		_shader_mat.set_shader_parameter("detail_tex", load("res://assets/map/web/world_detail_8k.png"))
+	else:
+		_shader_mat.set_shader_parameter("region_id_tex", load(sim_data.atlas_path("res://assets/map/world_region_id.png")))
+		_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
+		_shader_mat.set_shader_parameter("relief_hd_tex", load("res://assets/map/world_relief_hd.png"))
+		_shader_mat.set_shader_parameter("river_hd_tex", load("res://assets/map/world_rivers_hd.png"))
+		_shader_mat.set_shader_parameter("bathy_tex", load("res://assets/map/world_bathy.png"))
+		_shader_mat.set_shader_parameter("detail_tex", load("res://assets/map/world_detail.png"))
 	if rank_tex != null:
 		var rimg: Image = rank_tex.get_image()
 		if rimg != null:

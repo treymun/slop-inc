@@ -1,9 +1,12 @@
 shader_type canvas_item;
+// 1 when the 2D canvas is HDR (desktop); 0 on the web build, where colours stay sRGB (GameState sets it)
+global uniform float hdr_2d;
 
 // 1919: a picture printed like an old photograph (sepia, soft contrast, darker corners).
 uniform float amount : hint_range(0.0, 1.0) = 1.0;
 
 vec3 to_srgb(vec3 c) {
+	if (hdr_2d < 0.5) return c;
 	vec3 a = max(c, vec3(0.0));
 	vec3 lo = a * 12.92;
 	vec3 hi = 1.055 * pow(a, vec3(1.0 / 2.4)) - 0.055;
@@ -11,6 +14,7 @@ vec3 to_srgb(vec3 c) {
 }
 
 vec3 to_linear(vec3 c) {
+	if (hdr_2d < 0.5) return c;
 	vec3 a = max(c, vec3(0.0));
 	vec3 lo = a / 12.92;
 	vec3 hi = pow((a + 0.055) / 1.055, vec3(2.4));

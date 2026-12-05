@@ -1,22 +1,53 @@
 shader_type canvas_item;
+// 1 when the 2D canvas is HDR (desktop); 0 on the web build, where colours stay sRGB (GameState sets it)
+global uniform float hdr_2d;
 
 // Slop Inc world renderer — "night earth" contagion.
 // Healthy land is a dark tactical surface lit by real settlement lights. Infection
 // creeps outward along precomputed geodesic arrival ranks (cities and roads first),
 // turning lights red behind a glowing front. Dead zones go dark; the Cure sweeps cyan.
 
+// WebGL gives a canvas shader only 8 texture slots, so the Compatibility renderer (the web build) reads packed
+// copies from assets/map/web (tools/make_web_maps.py): region ids in base_tex.a, spread ids in rank_tex.a (first
+// 800 rows), and relief / rivers / sea depth / sea-floor shade in one 8k texture. Desktop keeps the 12 full textures.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+#define WEB_PACKED
+#endif
+
 uniform sampler2D base_tex : source_color, filter_linear_mipmap;
+#ifndef WEB_PACKED
 uniform sampler2D region_id_tex : filter_nearest;
+#endif
 uniform sampler2D border_mask_tex : filter_linear_mipmap;
 uniform sampler2D pop_tex : filter_linear_mipmap;     // R density, G settlement lights, B transport network
 uniform sampler2D terrain_tex : filter_linear_mipmap; // R hillshade, G elevation (NASA GEBCO 08)
 uniform sampler2D state_tex : filter_nearest;         // 256 x 8 RGBAF per-country state
+#ifndef WEB_PACKED
 uniform sampler2D spread_id_tex : filter_nearest;     // 1600 x 800 R8 country index + 1
+#endif
 uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RGB8 16-bit arrival ranks: 0-7 entry cities, 8 Cure, 9-16 entry along each land border
 uniform sampler2D detail_tex : filter_linear_mipmap;  // 16384 x 8192: R night lights (Black Marble 2016), G roads/rail, B urban footprint, A land
+#ifndef WEB_PACKED
 uniform sampler2D relief_hd_tex : filter_linear_mipmap; // 16384 x 8192 BC4: hillshade from NOAA ETOPO 2022 (~2 km), same scale as terrain_tex.r
 uniform sampler2D river_hd_tex : filter_linear_mipmap;  // 8192 x 4096 BC4: Natural Earth 10m rivers, brighter = larger
 uniform sampler2D bathy_tex : filter_linear_mipmap;     // 8192 x 4096 BC5: R sea depth (log, 0 coast .. 1 = 8 km), G sea-floor hillshade (flat 0.63)
+#endif
+#ifdef WEB_PACKED
+uniform sampler2D hd_pack_tex : filter_linear_mipmap; // 8192 x 4096: R relief, G rivers, B sea depth, A sea-floor hillshade
+#define REGION_TEXEL(p) texelFetch(base_tex, p, 0).a
+#define SPREAD_TEXEL(p) texelFetch(rank_tex, p, 0).a
+#define RELIEF_HD(uv) texture(hd_pack_tex, uv).r
+#define RIVER_HD(uv) tex_bicubic(hd_pack_tex, uv, vec2(8192.0, 4096.0)).g
+#define BATHY(uv) texture(hd_pack_tex, uv).ba
+#else
+#define REGION_TEXEL(p) texelFetch(region_id_tex, p, 0).r
+#define SPREAD_TEXEL(p) texelFetch(spread_id_tex, p, 0).r
+#define RELIEF_HD(uv) texture(relief_hd_tex, uv).r
+#define RIVER_HD(uv) tex_bicubic(river_hd_tex, uv, vec2(8192.0, 4096.0)).r
+#define BATHY(uv) texture(bathy_tex, uv).rg
+#endif
+// nearest region id at a uv (clamped at the edges, as the nearest-filtered texture is)
+#define REGION_AT(uv) REGION_TEXEL(clamp(ivec2((uv) * vec2(4096.0, 2048.0)), ivec2(0), ivec2(4095, 2047)))
 uniform float emissive_gain = 1.0;
 uniform float weather = 1.0;       // clouds follow the season, cyclones, snow cover
 uniform vec4 storms[4];            // u, v, radius (uv), strength; strength 0 = inactive // > 1 when bloom is on: lights and fronts go past white and glow
@@ -57,6 +88,7 @@ vec3 hdr_shoulder(vec3 c) {
 
 vec3 to_linear(vec3 c) {
 	c = hdr_shoulder(c);
+	if (hdr_2d < 0.5) return c;
 	vec3 lo = c / 12.92;
 	vec3 hi = pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4));
 	return mix(hi, lo, step(c, vec3(0.04045)));
@@ -206,7 +238,7 @@ int region_vote(vec2 uv, out float margin, out int runner) {
 		int cy = int(clamp(ip.y + float(j) - 1.0, 0.0, res.y - 1.0));
 		for (int i = 0; i < 4; i++) {
 			int cx = int(mod(ip.x + float(i) - 1.0, res.x));
-			int l = int(floor(texelFetch(region_id_tex, ivec2(cx, cy), 0).r * 255.0 + 0.5));
+			int l = int(floor(REGION_TEXEL(ivec2(cx, cy)) * 255.0 + 0.5));
 			float w = wx[i] * wy[j];
 			bool found = false;
 			for (int k = 0; k < 16; k++) {
@@ -430,7 +462,7 @@ float sample_rank(vec2 uv, int rid, int layer, out float valid) {
 		for (int dx = 0; dx <= 1; dx++) {
 			float wx = (dx == 0) ? (1.0 - gf.x) : gf.x;
 			int gx = (int(g0.x) + dx + GRID.x) % GRID.x;
-			int tid = int(floor(texelFetch(spread_id_tex, ivec2(gx, gy), 0).r * 255.0 + 0.5));
+			int tid = int(floor(SPREAD_TEXEL(ivec2(gx, gy)) * 255.0 + 0.5));
 			if (tid == rid) {
 				vec3 e = texelFetch(rank_tex, ivec2(gx, gy + layer * GRID.y), 0).rgb;
 				float r = (floor(e.r * 255.0 + 0.5) * 256.0 + floor(e.g * 255.0 + 0.5)) / 65535.0;
@@ -448,7 +480,7 @@ float sample_rank(vec2 uv, int rid, int layer, out float valid) {
 			for (int dx = -1; dx <= 2; dx++) {
 				if (dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1) continue;
 				int gx = (int(g0.x) + dx + GRID.x) % GRID.x;
-				int tid = int(floor(texelFetch(spread_id_tex, ivec2(gx, gy), 0).r * 255.0 + 0.5));
+				int tid = int(floor(SPREAD_TEXEL(ivec2(gx, gy)) * 255.0 + 0.5));
 				if (tid == rid) {
 					vec3 e = texelFetch(rank_tex, ivec2(gx, gy + layer * GRID.y), 0).rgb;
 					float r = (floor(e.r * 255.0 + 0.5) * 256.0 + floor(e.g * 255.0 + 0.5)) / 65535.0;
@@ -476,7 +508,7 @@ int spread_mask(vec2 uv, int rid, out vec2 g0, out vec2 gf) {
 		int gy = clamp(int(g0.y) + dy, 0, GRID.y - 1);
 		for (int dx = -1; dx <= 2; dx++) {
 			int gx = (int(g0.x) + dx + GRID.x * 2) % GRID.x;
-			int tid = int(floor(texelFetch(spread_id_tex, ivec2(gx, gy), 0).r * 255.0 + 0.5));
+			int tid = int(floor(SPREAD_TEXEL(ivec2(gx, gy)) * 255.0 + 0.5));
 			if (tid == rid) m |= 1 << ((dy + 1) * 4 + dx + 1);
 		}
 	}
@@ -518,7 +550,7 @@ float sample_rank_any(vec2 uv, int rid, int layer, bool smooth_r, out float vali
 vec3 ocean_color(vec2 uv, float t, float px) {
 	float shelf = texture(pop_tex, uv).a;
 	float sh3 = shelf * shelf * (3.0 - 2.0 * shelf);
-	vec2 bt = texture(bathy_tex, uv).rg;
+	vec2 bt = BATHY(uv);
 	// log depth: 0.33 is the shelf edge (~200 m), 0.75 the foot of the slope (~2 km), 0.9 the abyss (~4.7 km)
 	float shallow = 1.0 - smoothstep(0.22, 0.80, bt.r);
 	shallow = max(shallow * shallow * (0.6 + 0.4 * shallow), sh3 * 0.30);
@@ -585,7 +617,7 @@ void fragment() {
 	vec2 uv = UV;
 	vec3 base = texture(base_tex, uv).rgb;
 	vec4 mask = texture(border_mask_tex, uv); // r=coast, g=border, b=relief, a=land
-	int rid = int(floor(texture(region_id_tex, uv).r * 255.0 + 0.5));
+	int rid = int(floor(REGION_AT(uv) * 255.0 + 0.5));
 	float t = time_sec * (1.0 - reduced_motion);
 	float px = max(fwidth(uv.x) * 4096.0, 0.25); // atlas texels per screen pixel
 	// The country map is nearest-sampled; the land mask is smooth. Where the mask says land but the
@@ -617,7 +649,7 @@ void fragment() {
 		for (int k = 0; k < 8; k++) {
 			vec2 o = vec2(float((k == 0) ? 1 : ((k == 1) ? -1 : ((k < 4) ? 0 : ((k == 4 || k == 6) ? 1 : -1)))),
 				float((k == 2) ? 1 : ((k == 3) ? -1 : ((k < 2) ? 0 : ((k == 4 || k == 7) ? 1 : -1)))));
-			int r2 = int(floor(texture(region_id_tex, uv + o * ts).r * 255.0 + 0.5));
+			int r2 = int(floor(REGION_AT(uv + o * ts) * 255.0 + 0.5));
 			if (r2 > 0) { rid = r2; break; }
 		}
 	}
@@ -721,10 +753,10 @@ void fragment() {
 			// smoothed bicubically, and rivers traced as crisp narrow channels from a 5 km river layer
 			vec4 terc = tex_bicubic(terrain_tex, uv, vec2(4096.0, 2048.0));
 			// (contrast lifted about flat ground, 0.595: the finer relief is gentler per texel than the old 10 km layer's)
-			float relief_h = clamp(0.595 + ((texture(relief_hd_tex, uv).r - 0.30) / 0.55 - 0.595) * 1.55, 0.0, 1.0);
+			float relief_h = clamp(0.595 + ((RELIEF_HD(uv) - 0.30) / 0.55 - 0.595) * 1.55, 0.0, 1.0);
 			relief = mix(relief, relief_h, hd);
 			ter.g = mix(ter.g, terc.g, hd);
-			float rb = tex_bicubic(river_hd_tex, uv, vec2(8192.0, 4096.0)).r;
+			float rb = RIVER_HD(uv);
 			float fwr = max(fwidth(rb), 0.004);
 			float main_r = smoothstep(0.30 - fwr, 0.30 + fwr, rb);
 			float minor_r = smoothstep(0.06, 0.30, rb) * 0.35;

@@ -1,4 +1,6 @@
 shader_type canvas_item;
+// 1 when the 2D canvas is HDR (desktop); 0 on the web build, where colours stay sRGB (GameState sets it)
+global uniform float hdr_2d;
 
 // Frosted backdrop for full-screen menus over the map: the live map behind, softly blurred, darkened into the
 // era's backdrop colours, with the same corner glow and vignette as ui_backdrop. The map stays visible as a soft
@@ -19,6 +21,7 @@ uniform float drain = 0.45;           // how much colour the frosted map loses
 uniform float linear_out = 1.0;
 
 vec3 to_linear(vec3 c) {
+	if (hdr_2d < 0.5) return c;
 	vec3 lo = c / 12.92;
 	vec3 hi = pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4));
 	return mix(hi, lo, step(c, vec3(0.04045)));

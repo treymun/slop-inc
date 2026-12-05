@@ -1,4 +1,6 @@
 shader_type canvas_item;
+// 1 when the 2D canvas is HDR (desktop); 0 on the web build, where colours stay sRGB (GameState sets it)
+global uniform float hdr_2d;
 
 // Screen changes in each era's manner (GameState.goto_scene drives `progress`, 0 = clear, 1 = covered):
 //   mode 0  modern  the screen blurs out and sinks into ink, and the next one sharpens up out of it
@@ -15,6 +17,7 @@ uniform vec4 edge_col : source_color = vec4(0.86, 0.10, 0.12, 1.0);
 uniform vec2 aspect = vec2(1.7778, 1.0);
 
 vec3 to_linear(vec3 c) {
+	if (hdr_2d < 0.5) return c;
 	vec3 lo = c / 12.92;
 	vec3 hi = pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4));
 	return mix(hi, lo, step(c, vec3(0.04045)));

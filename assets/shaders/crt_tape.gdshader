@@ -1,4 +1,6 @@
 shader_type canvas_item;
+// 1 when the 2D canvas is HDR (desktop); 0 on the web build, where colours stay sRGB (GameState sets it)
+global uniform float hdr_2d;
 
 // The found-footage symptom tapes play on a small CRT: barrel curve, scanlines, phosphor glow, a
 // soft vignette, channel-change static and the classic power-on / power-off line.
@@ -18,6 +20,7 @@ uniform sampler2D osd_tex : source_color, filter_nearest;
 uniform float osd_on = 0.0;
 
 vec3 to_linear(vec3 c) {
+	if (hdr_2d < 0.5) return c;
 	vec3 lo = c / 12.92;
 	vec3 hi = pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4));
 	return mix(hi, lo, step(c, vec3(0.04045)));

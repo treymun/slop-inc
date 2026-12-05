@@ -23,6 +23,7 @@ static var _index_loaded: bool = false
 static var _film_index: Dictionary = {}
 static var _film_alias: Dictionary = {}   # 1919: trait id -> shared film id (Transmission / Abilities films list their traits)
 static var _film_loaded: bool = false
+static var _web_fetching: Dictionary = {}  # web build: cache path -> true while its download runs
 static var _levels: Dictionary = {}     # "tapes/<id>" / "tapes_1919/<id>" -> playback gain dB (tools/tapes/level_tapes.py)
 
 ## Emitted when a tape shown with play_once reaches its end (the event tapes on the map play once, then switch off).
@@ -117,7 +118,7 @@ static func has_film(nid: String) -> bool:
 		return false
 	_load_film_index()
 	var fid: String = film_for(nid)
-	return fid != "" and ResourceLoader.exists(FILM_DIR + fid + ".ogv")
+	return fid != "" and _ogv_exists(FILM_DIR + fid + ".ogv")
 
 
 ## 1919 film for a trait: its own (symptoms) or the shared one that lists it (Transmission / Abilities).
@@ -137,7 +138,63 @@ static func has_tape(nid: String) -> bool:
 	if has_film(nid):
 		return true
 	var tid: String = tape_for(nid)
-	return tid != "" and ResourceLoader.exists(TAPE_DIR + tid + ".ogv")
+	return tid != "" and _ogv_exists(TAPE_DIR + tid + ".ogv")
+
+
+## The web build leaves the tapes out of its download (they are most of its size) and fetches each one the first
+## time it plays, from tapes/ and tapes_1919/ next to the page (tools/build_web.sh copies them there). Every tape
+## listed in an index has its .ogv (tools/tapes/build_indexes.py), so on the web the index alone says it exists.
+static func _ogv_exists(path: String) -> bool:
+	return OS.has_feature("web") or ResourceLoader.exists(path)
+
+
+static func _web_cache_path(path: String) -> String:
+	return "user://tape_cache/" + path.trim_prefix("res://assets/").replace("/", "_")
+
+
+func _play_web(path: String, key: String) -> void:
+	_vp.stop()
+	_vp.stream = null
+	var cache: String = _web_cache_path(path)
+	if FileAccess.file_exists(cache):
+		_start_web_stream(cache, key)
+		return
+	if _web_fetching.has(cache):
+		return
+	_web_fetching[cache] = true
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tape_cache"))
+	var req := HTTPRequest.new()
+	add_child(req)
+	req.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_web_fetching.erase(cache)
+		req.queue_free()
+		var saved: bool = false
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200 and body.size() > 0:
+			var f := FileAccess.open(cache, FileAccess.WRITE)
+			if f != null:
+				f.store_buffer(body)
+				f.close()
+				saved = true
+		if saved:
+			if _tape_id == key and is_inside_tree():
+				_start_web_stream(cache, key)
+		else:
+			push_warning("Tape download failed (%d / HTTP %d): %s" % [result, code, path])
+			if _tape_id == key and play_once and _showing:
+				finished_once.emit())
+	var base: String = str(JavaScriptBridge.eval("new URL('.', location.href).href", true))
+	if req.request(base + path.trim_prefix("res://assets/")) != OK:
+		_web_fetching.erase(cache)
+		req.queue_free()
+
+
+func _start_web_stream(cache: String, key: String) -> void:
+	if _tape_id != key:
+		return
+	var vs := VideoStreamTheora.new()
+	vs.file = cache
+	_vp.stream = vs
+	_vp.play()
 
 
 func _ready() -> void:
@@ -324,13 +381,17 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	if key != _tape_id:
 		_tape_id = key
 		_apply_volume()
-		_vp.stream = load((FILM_DIR if film else TAPE_DIR) + nid + ".ogv")
-		_vp.play()
+		var ogv: String = (FILM_DIR if film else TAPE_DIR) + nid + ".ogv"
+		if OS.has_feature("web"):
+			_play_web(ogv, key)
+		else:
+			_vp.stream = load(ogv)
+			_vp.play()
 		if _osd_on:
 			_update_osd()
 		if _showing:
 			_channel_static()
-	elif not _vp.is_playing():
+	elif not _vp.is_playing() and _vp.stream != null:
 		_vp.play()
 	if with_score:
 		_play_music(str(info.get("music", "lullaby")), FILM_DIR if film else TAPE_DIR)

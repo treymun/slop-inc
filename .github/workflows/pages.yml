@@ -1,5 +1,8 @@
 # Publishes the project site (site/) to GitHub Pages. The pictures, fonts and icon come from the game's own
 # folders at build time, so the repository holds one copy of each.
+# The browser version goes to play/: its engine and .pck come from the "web-build" release (slop-inc-web.zip,
+# made by tools/build_web.sh; the .pck is too big for git), its tapes straight from assets/tapes*. After uploading
+# a new zip, run this workflow by hand (gh workflow run pages.yml).
 name: Site
 
 on:
@@ -9,6 +12,8 @@ on:
       - "site/**"
       - "docs/media/**"
       - ".github/workflows/pages.yml"
+      - "assets/tapes/*.ogv"
+      - "assets/tapes_1919/*.ogv"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +37,8 @@ jobs:
             docs/media
             assets/fonts
             assets/icons/app_icon.png
+            assets/tapes/*.ogv
+            assets/tapes_1919/*.ogv
           sparse-checkout-cone-mode: false
       - name: Assemble
         run: |
@@ -42,6 +49,16 @@ jobs:
           cp -r assets/fonts/licenses _site/fonts/licenses
           cp assets/icons/app_icon.png _site/icon.png
           touch _site/.nojekyll
+      - name: Browser version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download web-build -R "$GITHUB_REPOSITORY" -p slop-inc-web.zip -D /tmp
+          mkdir -p _site/play/tapes _site/play/tapes_1919
+          unzip -q /tmp/slop-inc-web.zip -d _site/play
+          cp assets/tapes/*.ogv _site/play/tapes/
+          cp assets/tapes_1919/*.ogv _site/play/tapes_1919/
+          test -f _site/play/index.pck
           du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:
