@@ -1044,12 +1044,27 @@ void fragment() {
 					col = mix(col, ash, dcov * 0.92);
 					// Revenant: where the dead walk, the ash crawls with a sickly phosphor green that drifts as they move
 					if (risen_share > 0.001) {
-						float crawl = vnoise(q * 140.0 + vec2(t * 0.30, t * 0.18)) * 0.6 + vnoise(rot * q * 380.0 - vec2(t * 0.55, 0.0)) * 0.4 * sf1 + 0.2 * (1.0 - sf1);
-						float r_amt = clamp(risen_share * 1.5 + 0.10, 0.0, 1.0);
-						float r_dens = smoothstep(1.0 - r_amt, 1.0 - r_amt * 0.55, crawl);
-						vec3 rot_g = mix(vec3(0.16, 0.24, 0.05), vec3(0.58, 0.84, 0.22), smoothstep(0.4, 1.0, crawl)) * (0.75 + 0.45 * relief);
-						rot_g *= mix(1.0, 1.35, 1.0 - dayf);   // they glow faintly at night
-						col = mix(col, rot_g, r_dens * dcov * 0.70);
+						// Gradient noise on the wrapping lattice (value noise on hash21 showed as grid-aligned blocks), slowly
+						// drifting and domain-warped so the swarm streams; it gathers on cities and roads, where the people were
+						vec2 qd = q + vec2(t * 0.0021, t * 0.0013);
+						vec2 wq = vec2(gnoise_w(qd * 38.0, 1.0e6), gnoise_w(qd * 38.0 + 17.3, 1.0e6)) - 0.5;
+						float sw1 = gnoise_w((qd + wq * 0.018) * 120.0, 1.0e6);
+						float sw2 = mix(0.5, gnoise_w(rot * (qd - vec2(t * 0.0016, 0.0)) * 340.0 + 5.1, 1.0e6), sf1);
+						float sw3 = mix(0.5, gnoise_w(rot * rot * qd * 900.0 - vec2(t * 0.09, t * 0.05), 1.0e6), sf2);
+						float swarm = sw1 * 0.55 + sw2 * 0.30 + sw3 * 0.15;
+						float pull = lsd * 0.55 + roads * 0.35 + dens * 0.25;
+						float r_amt = clamp(risen_share * 1.4 + 0.10, 0.0, 1.0);
+						float thr_r = swarm + pull * 0.32 - (0.86 - r_amt * 0.34);
+						float aar = max(fwidth(thr_r) * 1.2, 0.004);
+						float r_core = smoothstep(-aar, aar + 0.05, thr_r);
+						float r_halo = smoothstep(-0.20, 0.04, thr_r);
+						float pulse = 0.85 + 0.15 * sin(t * 1.7 + sw1 * 9.0) * (1.0 - reduced_motion);
+						vec3 g_dim = vec3(0.10, 0.16, 0.035) * (0.80 + 0.40 * relief);
+						vec3 g_hot = mix(vec3(0.26, 0.42, 0.07), vec3(0.64, 0.90, 0.30), smoothstep(0.08, 0.30, thr_r)) * pulse;
+						float night = 1.0 - dayf;
+						col = mix(col, g_dim, r_halo * dcov * 0.45);
+						col = mix(col, g_hot * mix(0.85, 1.25, night), r_core * dcov * 0.70);
+						col += vec3(0.05, 0.10, 0.01) * r_halo * night * dcov * r_amt;   // a faint phosphor glow over them at night
 					}
 				}
 

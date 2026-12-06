@@ -1,7 +1,7 @@
 extends Node
 
 ## Manual check: a Revenant game fast-forwarded until the dead walk; screenshots the map (walking-dead tint,
-## horde markers) and the HUD. User args: out_dir [day=440] [origin=chn] [zoom=1.0]
+## horde markers) and the HUD. User args: out_dir [day=440] [origin=chn] [zoom=1.0] [look=lon,lat]
 
 func _ready() -> void:
 	GameState.suppress_era_intro = true
@@ -10,12 +10,18 @@ func _ready() -> void:
 	var stop_day: int = 440
 	var origin: String = "chn"
 	var zoom: float = 1.0
+	var look := Vector2(-999, -999)
+	var era: String = "modern"
 	for a in ua:
 		if a.begins_with("day="): stop_day = int(a.substr(4))
 		elif a.begins_with("origin="): origin = a.substr(7)
 		elif a.begins_with("zoom="): zoom = float(a.substr(5))
+		elif a.begins_with("era="): era = a.substr(4)
+		elif a.begins_with("look="):
+			var ll: PackedStringArray = a.substr(5).split(",")
+			look = Vector2(float(ll[0]), float(ll[1]))
 	GameState.pending_loaded_state = null
-	GameState.pending_campaign_config = {"strain_name": "Lazarus", "archetype_id": "revenant", "difficulty_id": "standard", "seed": 38919, "skip_origin_picker": false}
+	GameState.pending_campaign_config = {"strain_name": "Lazarus", "archetype_id": "revenant", "difficulty_id": "standard", "seed": 38919, "skip_origin_picker": false, "era": era}
 	GameState.settings["cinematics"] = false
 	GameState.settings["symptom_tapes"] = false
 	var gs: Node = (load("res://src/scenes/GameSession.tscn") as PackedScene).instantiate()
@@ -38,6 +44,10 @@ func _ready() -> void:
 	gs.map_view.refresh_gpu_state()
 	gs._refresh_hud()
 	gs.map_view.target_zoom = zoom
+	if look.x > -999:
+		var c := Vector2((look.x + 180.0) / 360.0, (82.5 - look.y) / 139.0)
+		gs.map_view.cam_center = c
+		gs.map_view.target_cam_center = c
 	for _i in range(40):
 		await get_tree().process_frame
 	await get_tree().create_timer(1.5).timeout

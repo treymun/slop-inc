@@ -209,8 +209,11 @@ All use Blender at `%LOCALAPPDATA%\Programs\Blender\blender.exe` (a user-scope i
   layer from the 3 km 2012 lights) is superseded.
 - **Audio**: ElevenLabs scripts in `tools/elevenlabs_*.py` and `tools/tapes/tape_sounds.py`. They need a key at run
   time; keys are never stored in the repo.
-- **Trailer**: `tools/trailer/trailer2.gd` (in-game camera script), `record2.sh` (capture), `edit2.py` (cut).
-  `record2.sh` writes a temporary `override.cfg`. Make sure it is gone afterwards; it is in `.gitignore` and must
+- **Trailer**: v3 (45 s, 6.10, the Revenant) is `tools/trailer/trailer3.gd` (in-game camera script, one plate per
+  run), `record3.sh <appdata> <plates>` (capture to `art_src/trailer/v3/`), `edit3.py` (cut; `--stills` writes a
+  review frame every half second) on `score_v3b.mp3` (`trailer_music.py <key> v3b`). `edit3.py` reuses `edit2.py`'s
+  grading, lens, caption and audio helpers. v2 (`trailer2.gd`, `record2.sh`, `edit2.py`) still builds the 40 s cut.
+  Both record scripts write a temporary `override.cfg`. Make sure it is gone afterwards; it is in `.gitignore` and must
   never ship.
 
 ## 6. Gotchas
@@ -301,7 +304,9 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.10.0: the Revenant (zombie pathogen)
+## 9. Versions 6.10.0 and 6.10.1: the Revenant (zombie pathogen)
+
+6.10.1 polished it (the swarm look, the walking-dead HUD counter, sounds, the Uprising flash) and added trailer v3.
 
 A sixth pathogen whose dead get back up. Sim in `SimEngine.gd` (search "Revenant" / "risen"), data in
 `archetypes.json` (`revenant`), `evolution_tree.json` (category `undeath`) and `news_templates.json`.
@@ -326,8 +331,12 @@ A sixth pathogen whose dead get back up. Sim in `SimEngine.gd` (search "Revenant
   17 traits in Hunger, Rising, Body and Horde lines plus the Dead Tide capstone. New stats: `grave_rise`,
   `uprising_mult`, `hunt_rate`, `drift_rate`, `bite_infect` (plus `bite`, `rise_rate`, `rot_rate`, `horde_rate`,
   `risen_armour`, `risen_alarm`). Undeath traits never mutate and add little to Cure complexity.
-- **Look**: the walking dead tint the ash a crawling phosphor green (state row 3 alpha, `risen_share` in
-  `world_map.gdshader`); hordes walk as a knot of green figures and ghost ships are green. HUD, inspector, world
+- **Look**: the walking dead swarm over the ash in phosphor green (state row 3 alpha, `risen_share` in
+  `world_map.gdshader`: drifting, domain-warped gradient noise drawn to cities and roads, a dim halo and bright cores
+  that glow at night; value noise there showed as grid blocks). Once the walking dead outnumber the sick, the HUD's
+  big counter reads "N WALKING DEAD" in green and the sick move to the sub-line. Uprising flashes the screen edges
+  green; hordes arriving moan (`horde_moan.wav`) and ghost ships creak (`ghost_ship.wav`), at most one every 5 s;
+  the ability has its own sound (`ability_revenant.wav`; all three from `tools/elevenlabs_sfx.py`). Hordes walk as a knot of green figures and ghost ships are green. HUD, inspector, world
   stats, Disease tab and the timeline chart show the walking dead. Icons `node_rev_*.png` (render_trait_icons.py),
   specimen `specimen_revenant.png` (a dead neuron with virions; `build_specimens.py revenant`). Tapes `ab_risen`
   (MORGUE B / STAND TO), `ab_bite` (NIGHT DESK / BITTEN) and `ab_horde` (BLOCK C / OVER THE TOP) in both eras.

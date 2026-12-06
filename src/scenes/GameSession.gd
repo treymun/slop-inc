@@ -1539,6 +1539,9 @@ func _process(delta: float) -> void:
 		_advance_tutorial_check()
 
 
+var _horde_sfx_ms: int = -100000
+
+
 func _handle_sim_events(events: Array) -> void:
 	for ev in events:
 		var etype: String = str(ev.get("type", ""))
@@ -1549,6 +1552,10 @@ func _handle_sim_events(events: Array) -> void:
 				var euv: Vector2 = Vector2(float(euv_arr[0]), float(euv_arr[1])) if euv_arr.size() >= 2 else Vector2(-1.0, -1.0)
 				map_view.trigger_arrival_fx(str(ev["to_id"]), str(ev["mode"]), str(ev.get("from_id", "")), euv)
 				if bool(ev.get("first_time", false)): AudioManager.play_sfx("arrival_ping")
+				# the dead arrive with a sound of their own (one at a time: a busy endgame lands dozens)
+				if str(ev["mode"]) == "horde" and Time.get_ticks_msec() - _horde_sfx_ms > 5000:
+					_horde_sfx_ms = Time.get_ticks_msec()
+					AudioManager.play_sfx("ghost_ship" if bool(ev.get("by_sea", false)) else "horde_moan", 0.06)
 			"mutated":
 				AudioManager.play_sfx("mutation_shift")
 				_push_toast("MUTATION", "%s mutated and gained %s." % [engine.state.strain_name, str(ev["name"])], ThemeFactory.COL_VIOLET)
@@ -1933,9 +1940,38 @@ func _on_token_arrived(is_cure: bool, index: int) -> void:
 func _on_active_ability_pressed() -> void:
 	if engine.use_active_ability():
 		AudioManager.play_sfx("ability_" + engine.state.archetype_id, 0.02)
+		if engine.state.archetype_id == "revenant":
+			_uprising_flash()
 		_handle_sim_events(engine.last_events)
 		map_view.refresh_gpu_state()
 		_refresh_hud()
+
+
+## Revenant's Uprising: a sickly green surge closes in from the screen edges and ebbs away.
+func _uprising_flash() -> void:
+	if bool(GameState.settings.get("reduced_motion", false)):
+		return
+	var r := ColorRect.new()
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float k = 1.0;
+void fragment() {
+	vec2 d = UV - 0.5;
+	float v = smoothstep(0.18, 0.75, length(d * vec2(1.25, 1.0)));
+	float n = fract(sin(dot(floor(UV * vec2(160.0, 90.0)), vec2(12.9898, 78.233))) * 43758.5453);
+	COLOR = vec4(0.40, 0.78, 0.16, v * k * (0.55 + 0.25 * n));
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	r.material = mat
+	_hud_layer.add_child(r)
+	_hud_layer.move_child(r, 0)
+	var tw := create_tween()
+	tw.tween_method(func(v: float): mat.set_shader_parameter("k", v), 0.0, 1.0, 0.18)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("k", v), 1.0, 0.0, 1.4).set_ease(Tween.EASE_IN)
+	tw.tween_callback(r.queue_free)
 
 
 ## Options > Gameplay > Pause When Window Loses Focus
@@ -1985,6 +2021,7 @@ var _insp_day: int = -1
 var _hud_t: Vector3 = Vector3.ZERO   # infected, dead, healthy/cured targets
 var _hud_d: Vector3 = Vector3.ZERO   # displayed
 var _hud_pop: float = 1.0
+var _hud_walk: float = 0.0   # Revenant: the walking dead in scope; once they outnumber the sick they lead the console
 var _hud_cured: bool = false
 
 func _set_hud_targets(scope: String, inf: float, dead: float, third: float, pop: float, cured: bool) -> void:
@@ -2059,7 +2096,17 @@ func _tick_hud_numbers(delta: float) -> void:
 func _apply_hud_numbers() -> void:
 	if _lbl_infected_big == null:
 		return
-	_set_rolling(_lbl_infected_big, "%s INFECTED  ·  %s" % [FormatUtil.format_exact_short(roundf(_hud_d.x)), FormatUtil.format_pct(_hud_t.x / maxf(1.0, _hud_pop))])
+	var walk_lead: bool = _hud_walk >= 1.0 and _hud_walk > _hud_t.x
+	if walk_lead:
+		_set_rolling(_lbl_infected_big, "%s WALKING DEAD  ·  %s" % [FormatUtil.format_exact_short(roundf(_hud_walk)), FormatUtil.format_pct(_hud_walk / maxf(1.0, _hud_pop))])
+	else:
+		_set_rolling(_lbl_infected_big, "%s INFECTED  ·  %s" % [FormatUtil.format_exact_short(roundf(_hud_d.x)), FormatUtil.format_pct(_hud_t.x / maxf(1.0, _hud_pop))])
+	var od := _lbl_infected_big.get_node_or_null("Odometer") as _Odometer
+	if od != null:
+		var want: Color = Color(0.62, 0.86, 0.30) if walk_lead else ThemeFactory.COL_CRIMSON_HOT
+		if not od.color.is_equal_approx(want):
+			od.color = want
+			od.queue_redraw()
 	_set_rolling(_lbl_dead_big, "%s DEAD" % FormatUtil.format_exact_short(roundf(_hud_d.y)))
 	_lbl_healthy_big.text = "%s %s" % [FormatUtil.format_exact_short(roundf(_hud_d.z)), "CURED" if _hud_cured else "HEALTHY"]
 
@@ -2135,8 +2182,9 @@ func _refresh_hud() -> void:
 		if not (r_def["land_links"] as Array).is_empty() and not bool(rs["land_open"]): closed.append("borders")
 		var shut_s: String = ("%s closed" % ", ".join(closed)) if not closed.is_empty() else "open to travel"
 		_scope_sub.text = "%s  ·  %s" % [FormatUtil.climate_label(str(r_def["climate"])).to_upper(), shut_s.to_upper()]
+		_hud_walk = walking
 		if walking >= 1.0:
-			_scope_sub.text += "  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(walking)
+			_scope_sub.text += ("  ·  %s INFECTED" % FormatUtil.format_exact_short(inf)) if walking > inf else ("  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(walking))
 		_btn_world_scope.visible = true
 
 		var cured_mode: bool = rec > 1000.0 and st.research_deployed
@@ -2150,8 +2198,9 @@ func _refresh_hud() -> void:
 		var g_ratio: float = st.global_gdp / maxf(1.0, st.global_gdp_base) if st.global_gdp_base > 0.0 else 1.0
 		var eco_s: String = ("  ·  ECONOMY %s" % FormatUtil.format_change(g_ratio)) if g_ratio < 0.995 else ""
 		_scope_sub.text = "%d OF %d COUNTRIES  ·  %s%s" % [st.regions_reached, sim_data.regions.size(), FormatUtil.stage_label(st.global_stage), eco_s]
+		_hud_walk = st.global_risen
 		if st.global_risen >= 1.0:
-			_scope_sub.text += "  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(st.global_risen)
+			_scope_sub.text += ("  ·  %s INFECTED" % FormatUtil.format_exact_short(st.global_active)) if st.global_risen > st.global_active else ("  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(st.global_risen))
 		var dead_w: float = st.global_collapsed + st.global_risen
 		_btn_world_scope.visible = false
 

@@ -42,6 +42,28 @@ PROMPTS = {
             "then an enormous braam at 22.4 seconds into a relentless climax of war drums, choir and screaming strings "
             "until 31 seconds. Abrupt silence for two seconds with a thin ringing tone. At 33 seconds a colossal final "
             "impact and sub boom that decays slowly to silence at 41 seconds. No vocals with words.", 41000),
+    # v3 trailer (45 s, 6.10 the Revenant: tools/trailer/trailer3.gd): designed around its cut points
+    "v3a": ("Dark cinematic horror trailer score, exactly 46 seconds, for a pandemic strategy game where the dead rise. "
+            "0 to 3.8 seconds: near silence, analog tape hiss, a lonely detuned music box and a distant low groan. "
+            "At 3.8 seconds a soft low boom, then a slow muffled heartbeat and a cold sub drone that slowly grows. "
+            "At 7.6 seconds a deep distorted braam hit, then a tense pulsing low string ostinato; "
+            "three short sharp percussive stabs at 10.4, 11.2 and 12.0 seconds. "
+            "From 12.8 to 16.4 seconds fast ticking clock percussion with a metallic hit every 0.6 seconds. "
+            "At 16.4 seconds heavy taiko drums enter with a dark choir and the energy climbs, "
+            "stuttering glitchy percussion from 22 to 23 seconds. "
+            "At 23 seconds a massive monstrous braam with full choir, guttural growls and relentless driving war drums, "
+            "screeching rising strings building to a peak at 35.5 seconds, then a sudden hard cut to silence with only a faint "
+            "high ringing tone. At 37.4 seconds one enormous final impact with a deep sub-bass boom that rings out and fades "
+            "to silence by 46 seconds. No vocals with words.", 46000),
+    "v3b": ("Relentless dark trailer music for a zombie apocalypse strategy game, 46 seconds. "
+            "Opens with crackling tape hiss and a fragile out-of-tune piano for 3.8 seconds. "
+            "A heartbeat pulse and low drone build from 3.8 to 7.6 seconds. A huge braam at 7.6 seconds. "
+            "Pulsing synth bass and staccato strings drive forward with big hits at 10.4, 11.2 and 12.0 seconds. "
+            "Ticking percussion with metallic hits from 12.8 to 16.4 seconds. Drums and choir at 16.4 seconds, "
+            "frantic glitch stutters 22 to 23 seconds, then an enormous monstrous braam at 23 seconds into a relentless "
+            "climax of war drums, choir, distorted growling brass and screaming strings until 35.5 seconds. "
+            "Abrupt silence for two seconds with a thin ringing tone. At 37.4 seconds a colossal final impact and sub boom "
+            "that decays slowly to silence at 46 seconds. No vocals with words.", 46000),
 }
 
 

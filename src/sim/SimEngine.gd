@@ -850,6 +850,7 @@ func _step_arrivals() -> void:
 				"mode": arr["mode"],
 				"first_time": first_time,
 				"entry_uv": e_uv,
+				"by_sea": bool(arr.get("by_sea", false)),
 			})
 			if first_time:
 				var r_name: String = data.news_name(to_id)
