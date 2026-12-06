@@ -12,8 +12,8 @@ the game data).
 
 - **Three eras** chosen in Campaign Setup: `e1919` (no flights, sepia map, 1919 borders), `e2019` and `modern`.
   The era changes the world data, rules, wording, fonts and look.
-- **Five pathogens** (bacteria, virus, fungus, parasite, prion), four difficulties, 156 countries.
-- **Scenarios**: 10 historical outbreaks and 7 original starts, defined as data in `MainMenu.gd`.
+- **Six pathogens** (bacteria, virus, fungus, parasite, prion, revenant), four difficulties, 156 countries.
+- **Scenarios**: 10 historical outbreaks and 8 original starts, defined as data in `MainMenu.gd`.
 - **Found footage**: every trait has a short tape (VHS for 2019/modern, trench film for 1919). The big moments
   of a game (first case abroad, first death, lockdowns, riots, the Cure) and real events of the era on their real
   dates play their own tapes in a corner of the map (see section 9).
@@ -301,7 +301,42 @@ From the 6.2 audits (bots stand in for players; each cell is 8 to 40 games, so s
 - `docs/AI_HANDOFF.md`, `DEVELOPMENT_STATUS.md` and `BACKLOG.md` are older and partly out of date. Trust the code
   and this file first.
 
-## 9. Version 6.9.0: calmer, better-spaced traffic
+## 9. Version 6.10.0: the Revenant (zombie pathogen)
+
+A sixth pathogen whose dead get back up. Sim in `SimEngine.gd` (search "Revenant" / "risen"), data in
+`archetypes.json` (`revenant`), `evolution_tree.json` (category `undeath`) and `news_templates.json`.
+
+- **The risen**: a fourth population per country, `rs["risen"]` (global `state.global_risen`, snapshot row index 11,
+  `risen_pct`). Of each tick's deaths `rise_rate` get up. The risen count as infectious (`bite`) before the Cure, and
+  maul the living outright at any time (cured included): a bitten victim rises at `rise_rate + 0.35`. They rot
+  (`rot_rate`, by climate), and armies kill them (`army_day`, scaled by infrastructure, response, chaos, difficulty
+  `local_recovery_mult` and the odds of living to dead). Once the Cure is out the armies drill and get better every
+  month. The dead with nothing left to eat fall apart within weeks.
+- **Hordes** (`_step_hordes`, daily): big risen populations march over land borders (closed or not, some turned back by
+  defence) as `mode: "horde"` arrivals carrying `risen`. **Ghost ships** (`by_sea: true`) drift over sea links,
+  preferring harbours the dead have not reached, and in the endgame (under 5% of the world alive) seek out every
+  untouched island ("last harbours"), so a world of the dead does not lose to a few islands.
+- **Endings**: victory needs every living person dead (the risen then count as dead). A Revenant loss is the Cure plus
+  armies wiping out the dead; a war that makes no progress for 300 days after the Cure (`dead_stall_ref/tick`) ends
+  with the dead contained, so there are no years-long trickles. Own end texts `end_victory_revenant` /
+  `end_cure_revenant` (`_fmt_template` looks for `<key>_<archetype>` first).
+- **Uprising** (ability): 5% of the dead in every country rise at once (more with Mass Graves), and for 21 days more
+  rise, they barely rot and hordes triple.
+- **Undeath tree**: a fifth evolution tab shown only for the Revenant (`EvolutionScreen`, colour `COL_UNDEATH`):
+  17 traits in Hunger, Rising, Body and Horde lines plus the Dead Tide capstone. New stats: `grave_rise`,
+  `uprising_mult`, `hunt_rate`, `drift_rate`, `bite_infect` (plus `bite`, `rise_rate`, `rot_rate`, `horde_rate`,
+  `risen_armour`, `risen_alarm`). Undeath traits never mutate and add little to Cure complexity.
+- **Look**: the walking dead tint the ash a crawling phosphor green (state row 3 alpha, `risen_share` in
+  `world_map.gdshader`); hordes walk as a knot of green figures and ghost ships are green. HUD, inspector, world
+  stats, Disease tab and the timeline chart show the walking dead. Icons `node_rev_*.png` (render_trait_icons.py),
+  specimen `specimen_revenant.png` (a dead neuron with virions; `build_specimens.py revenant`). Tapes `ab_risen`
+  (MORGUE B / STAND TO), `ab_bite` (NIGHT DESK / BITTEN) and `ab_horde` (BLOCK C / OVER THE TOP) in both eras.
+- **Balance** (bot `revenant_rise`, modern): Casual 100%, Normal ~67%, Brutal ~17%, Mega-Brutal 0%; 1919 Normal
+  100% (parasite 88%, prion 100% there). Games run long (median ~1000 days on Normal). `tests/rev_trace.gd` traces
+  one bot game day by day (`origin= seed= diff= every= watch=<region> until=`); `tools/risen_probe.tscn` screenshots
+  a fast-forwarded Revenant game. Scenario NIGHT SHIFT (Germany, Normal) in `MainMenu.gd` and `scenario_sweep.gd`.
+
+## 9a. Version 6.9.0: calmer, better-spaced traffic
 
 No balance changes; the smoke tests pass. All in `src/map/WorldMapView.gd` (and the globe's copy in `GlobeView.gd`).
 

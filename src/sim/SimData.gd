@@ -18,6 +18,7 @@ var upgrades_by_category: Dictionary = {
 	"transmission": [],
 	"symptoms": [],
 	"abilities": [],
+	"undeath": [],
 }
 
 var modifiers: Array = []
@@ -87,7 +88,7 @@ func load_all() -> void:
 
 	upgrade_nodes = upg_doc.get("nodes", [])
 	upgrade_by_id.clear()
-	upgrades_by_category = {"transmission": [], "symptoms": [], "abilities": []}
+	upgrades_by_category = {"transmission": [], "symptoms": [], "abilities": [], "undeath": []}
 	for n in upgrade_nodes:
 		upgrade_by_id[n["id"]] = n
 		var cat: String = str(n.get("category", "abilities"))

@@ -27,6 +27,7 @@ FILES = {
     "fungus": ("specimen_fungus.png", (768, 768), "#39d98a"),
     "parasite": ("specimen_parasite.png", (768, 768), "#c46cf0"),
     "prion": ("specimen_prion.png", (768, 768), "#8fa8ff"),
+    "revenant": ("specimen_revenant.png", (768, 768), "#a8d84a"),
     "result_victory": ("result_victory.png", (512, 360), "#ffb340"),
     "result_defeat": ("result_defeat.png", (512, 360), "#59ccf2"),
 }

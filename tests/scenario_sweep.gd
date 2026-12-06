@@ -18,6 +18,7 @@ const STRATS_BY_ARCH := {
 	"fungus": ["fungus_dormant", "fungus_fortress"],   # strat=fungus_quiet runs a local careful line (see _act_fungus_quiet)
 	"parasite": ["parasite_puppet"],
 	"prion": ["prion_slowburn"],
+	"revenant": ["revenant_rise"],
 }
 const ERA_ORIGINS := ["egy", "chn", "usa", "bra", "fra", "ind", "grl", "mdg"]
 const MAX_DAY := 2200
@@ -46,6 +47,7 @@ func _scenarios() -> Array:
 		["LAYOVER", {"strain_name": "Transit-19", "archetype_id": "bacteria", "difficulty_id": "standard", "starting_region_id": "gul", "modifier_ids": [], "seed": 20191201, "skip_origin_picker": true, "era": "e2019"}],
 		["HOMEWARD BOUND", {"strain_name": "Armistice-19", "archetype_id": "virus", "difficulty_id": "standard", "starting_region_id": "fra", "modifier_ids": ["vec_maritime"], "seed": 19190311, "skip_origin_picker": true, "era": "e1919"}],
 		["THE SLOW FOLD", {"strain_name": "Fold-Zero", "archetype_id": "prion", "difficulty_id": "tactical", "starting_region_id": "gbr", "modifier_ids": [], "seed": 27182, "skip_origin_picker": true}],
+		["NIGHT SHIFT", {"strain_name": "Lazarus-0", "archetype_id": "revenant", "difficulty_id": "standard", "starting_region_id": "deu", "modifier_ids": [], "seed": 66613, "skip_origin_picker": true}],
 	]
 
 

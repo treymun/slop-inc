@@ -395,74 +395,115 @@
   "label": "THE CITY",
   "clock": "4:51:33 PM"
  },
- "hi_blackhole": {
+ "ab_risen": {
   "no": 58,
+  "date": "MAY 15 '97",
+  "music": "dread",
+  "for": [
+   "ab_rev_restless",
+   "ab_rev_quickening",
+   "ab_rev_unquiet_graves",
+   "ab_rev_mass_graves",
+   "ab_rev_rigor",
+   "ab_rev_ironbone",
+   "ab_rev_embalmed",
+   "ab_rev_lazarus"
+  ],
+  "label": "MORGUE B"
+ },
+ "ab_bite": {
+  "no": 59,
+  "date": "MAY 16 '97",
+  "music": "dread",
+  "for": [
+   "ab_rev_hunger_1",
+   "ab_rev_hunger_2",
+   "ab_rev_frenzy",
+   "ab_rev_carrier_bite"
+  ],
+  "label": "NIGHT DESK"
+ },
+ "ab_horde": {
+  "no": 60,
+  "date": "MAY 18 '97",
+  "music": "dread",
+  "for": [
+   "ab_rev_horde",
+   "ab_rev_pack",
+   "ab_rev_ghost_ships",
+   "ab_rev_silent",
+   "ab_rev_dead_tide"
+  ],
+  "label": "BLOCK C"
+ },
+ "hi_blackhole": {
+  "no": 61,
   "date": "APR 10 '19",
   "music": "archive",
   "label": "BLACK HOLE"
  },
  "hi_notredame": {
-  "no": 59,
+  "no": 62,
   "date": "APR 15 '19",
   "music": "archive",
   "label": "NOTRE-DAME"
  },
  "hi_redsky": {
-  "no": 60,
+  "no": 63,
   "date": "DEC 31 '19",
   "music": "archive",
   "label": "RED SKY"
  },
  "hi_liftoff": {
-  "no": 61,
+  "no": 64,
   "date": "MAY 30 '20",
   "music": "archive",
   "label": "LIFTOFF"
  },
  "hi_mars": {
-  "no": 62,
+  "no": 65,
   "date": "FEB 18 '21",
   "music": "archive",
   "label": "MARS"
  },
  "hi_suez": {
-  "no": 63,
+  "no": 66,
   "date": "MAR 23 '21",
   "music": "archive",
   "label": "SUEZ"
  },
  "hi_kickoff": {
-  "no": 64,
+  "no": 67,
   "date": "JUN 11 '26",
   "music": "archive",
   "label": "KICK-OFF"
  },
  "hi_250": {
-  "no": 65,
+  "no": 68,
   "date": "JUL 4 '26",
   "music": "archive",
   "label": "250 YEARS"
  },
  "hi_eclipse": {
-  "no": 66,
+  "no": 69,
   "date": "AUG 12 '26",
   "music": "archive",
   "label": "ECLIPSE"
  },
  "hi_luxor": {
-  "no": 67,
+  "no": 70,
   "date": "AUG 2 '27",
   "music": "archive",
   "label": "LUXOR"
  },
  "hi_losangeles": {
-  "no": 68,
+  "no": 71,
   "date": "JUL 14 '28",
   "music": "archive",
   "label": "LOS ANGELES"
  },
  "hi_apophis": {
-  "no": 69,
+  "no": 72,
   "date": "APR 13 '29",
   "music": "archive",
   "label": "APOPHIS"

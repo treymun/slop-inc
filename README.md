@@ -118,7 +118,9 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 
 ### Also
 
-- Five pathogens (bacteria, virus, fungus, parasite and prion), each with a special ability of its own.
+- Six pathogens (bacteria, virus, fungus, parasite, prion and the Revenant), each with a special ability of its own.
+  The Revenant's dead get back up: they bite the living, cross borders in hordes and reach islands on ghost ships,
+  and it has a whole evolution tree of its own (Undeath, 17 traits).
 - Four difficulties, from Casual to Mega-Brutal.
 - A news desk with history in it: on their real dates the papers report Amritsar, insulin, the Tokyo Olympics or
   the 2026 World Cup final, and if the world is falling apart by then they say so (the Games postponed, then

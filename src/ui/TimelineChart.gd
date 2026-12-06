@@ -102,6 +102,11 @@ func _draw() -> void:
 		["research_pct", cure_c, "CURE %"],
 		["gdp_pct", eco_c, "ECON. LOST"],
 	]
+	# Revenant: the walking dead get their own sickly green line (only when there ever were any)
+	for sn in snapshots:
+		if float(sn.get("risen_pct", 0.0)) > 0.0:
+			series.insert(2, ["risen_pct", Color(0.62, 0.88, 0.24), "WALKING"])
+			break
 	# Every series is drawn as something that grows from zero (the economy as the share of it lost), so the chart
 	# can scale to the biggest value so far: early in a game the lines no longer hug the floor of a 0-100% chart
 	var y_top: float = _scale_top(series)

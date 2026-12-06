@@ -97,6 +97,7 @@ var _country_meta: PackedFloat32Array        # n*4: anarchy, hospital strain, qu
 var _sun_lon: float = 0.0
 var _cov_spark_mark: PackedFloat32Array      # n*2: coverage at the last spark burst (inf, cure)
 var _entry_layer: PackedInt32Array           # n: rank layer (entry district) per country
+var _risen_share: PackedFloat32Array         # n: Revenant: walking dead as a share of the country's dead (state row 3 alpha)
 # Infection age: per outbreak, a lagging copy of its coverage (game-time EMA). The band between the lag
 # and the current coverage is "fresh" (infected in roughly the last week); everything inside is settled.
 const AGE_TAU_DAYS: float = 7.0
@@ -275,6 +276,8 @@ func _init_spatial_grid() -> void:
 	_cov_spark_mark.resize(n_reg * 2)
 	_entry_layer = PackedInt32Array()
 	_entry_layer.resize(n_reg)
+	_risen_share = PackedFloat32Array()
+	_risen_share.resize(n_reg)
 	_age_lag = PackedFloat32Array()
 	_age_lag.resize(n_reg * 3)
 	_age_layer = PackedInt32Array()
@@ -343,7 +346,7 @@ func _update_age(idx: int, layers: Array, covs: Array, k: float, reset: bool) ->
 
 func _write_cov_row(idx: int) -> void:
 	var b: int = idx * COV_STRIDE
-	_state_img.set_pixel(idx, 3, Color(_cov_disp[b], _cov_disp[b + 1], _cov_disp[b + 2], 0.0))
+	_state_img.set_pixel(idx, 3, Color(_cov_disp[b], _cov_disp[b + 1], _cov_disp[b + 2], _risen_share[idx] if idx < _risen_share.size() else 0.0))
 	# Row 6: width of the fresh band per outbreak, in rank units (coverage minus its lagged copy)
 	if not _age_lag.is_empty():
 		var a3: int = idx * 3
@@ -1183,6 +1186,8 @@ func trigger_arrival_fx(to_id: String, mode: String, from_id: String = "", entry
 	var col: Color = ThemeFactory.COL_CRIMSON
 	if mode == "spore":
 		col = ThemeFactory.COL_EMERALD
+	elif mode == "horde":
+		col = Color(0.62, 0.88, 0.24)
 	elif mode == "sea":
 		col = Color(1.0, 0.36, 0.16)
 	# At high game speed (or a burst of arrivals) rings piled up into stacks of concentric circles over every
@@ -1891,6 +1896,7 @@ func refresh_gpu_state() -> void:
 		var entry_di: int = 0
 		var front_sim: float = -1.0
 		var pockets: Array = []
+		var risen_r: float = 0.0
 
 		if use_snap and idx < snap_regs.size():
 			var row: Array = snap_regs[idx]
@@ -1907,13 +1913,17 @@ func refresh_gpu_state() -> void:
 			dead_r = float(row[1])
 			rec_r = float(row[2])
 			resp = float(row[3])
+			risen_r = float(row[11]) if row.size() > 11 else 0.0
+			dead_r += risen_r
 			peak_r = maxf(active_r + dead_r + rec_r, 0.0)
 		elif sim_state != null and sim_state.regions.has(rid):
 			var rs: Dictionary = sim_state.regions[rid]
 			pop = maxf(1.0, float(rs["pop"]))
 			active_abs = float(rs["active"])
 			active_r = active_abs / pop
-			dead_r = float(rs["collapsed"]) / pop
+			# The walking dead stand on the dead's ground; their share tints it (see world_map.gdshader)
+			risen_r = float(rs.get("risen", 0.0)) / pop
+			dead_r = (float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop
 			rec_r = float(rs["recovered"]) / pop
 			peak_r = float(rs["peak_reach"])
 			resp = float(rs["response_level"])
@@ -1921,6 +1931,8 @@ func refresh_gpu_state() -> void:
 			front_sim = float(rs.get("front", -1.0))
 			pockets = (rs.get("pockets", []) as Array)
 
+		if idx < _risen_share.size():
+			_risen_share[idx] = clampf(risen_r / maxf(dead_r, 0.000001), 0.0, 1.0) if risen_r > 0.0002 else 0.0
 		var affected_r: float = clampf(active_r + dead_r, 0.0, 1.0)
 		var has_cases: bool = (active_abs >= 0.5 or dead_r > 0.0001)
 		var rs_pf: Dictionary = sim_state.regions.get(rid, {}) if sim_state != null else {}
@@ -2957,6 +2969,10 @@ func _draw_infected_transits(t: float) -> void:
 		var to_def: Dictionary = sim_data.region_by_id.get(arr["to_id"], {})
 		if from_def.is_empty() or to_def.is_empty(): continue
 		var mode: String = str(arr["mode"])
+		# Revenant hordes walk the land route; a ghost ship drifts along the sea lane
+		var horde: bool = mode == "horde"
+		if horde:
+			mode = "sea" if bool(arr.get("by_sea", false)) else "land"
 		var lane_i: Dictionary = _lane(str(arr["from_id"]), str(arr["to_id"])) if mode == "sea" else {}
 		if mode == "sea" and lane_i.is_empty():
 			continue # no water route between them: never draw a ship over land
@@ -2981,6 +2997,7 @@ func _draw_infected_transits(t: float) -> void:
 		var col: Color = Color(1.0, 0.16, 0.18, 1.0)
 		if mode == "sea": col = Color(1.0, 0.34, 0.14, 1.0)
 		elif mode == "spore": col = Color(0.24, 0.95, 0.56, 1.0)
+		if horde: col = Color(0.62, 0.88, 0.24, 1.0)
 
 		var dep: float = float(arr["depart_tick"])
 		var arv: float = float(arr["arrive_tick"])
@@ -3019,7 +3036,18 @@ func _draw_infected_transits(t: float) -> void:
 		_dot(head, 11.0 * isc, Color(0.0, 0.0, 0.0, 0.30))
 		_dot(head, 9.0 * isc, Color(col.r, col.g, col.b, 0.20))
 		draw_arc(head, (8.0 + 12.0 * beat) * isc, 0.0, TAU, 24, Color(col.r, col.g, col.b, 0.55 * (1.0 - beat)), 1.3, true)
-		if mode == "air":
+		if horde and mode == "sea":
+			_draw_ship_icon(head, dir, Color(0.58, 0.84, 0.24, 1.0), 7.0 * isc, true, Color(0.40, 0.70, 0.16))
+		elif horde:
+			# A shambling knot of the dead: a few figures milling around the head of the column
+			for hi in range(6):
+				var ha: float = float(hi) * 2.39996 + float(dep) * 0.11
+				var hr: float = (2.0 + float(hi % 3) * 1.6) * isc
+				var wob := Vector2(sin(t * 2.3 + ha * 3.0), cos(t * 1.9 + ha * 2.0)) * 0.9 * isc
+				var hp: Vector2 = head - dir * float(hi) * 1.2 * isc + Vector2(cos(ha), sin(ha)) * hr + wob
+				_dot(hp, 2.1 * isc, Color(0.05, 0.07, 0.03, 0.9))
+				_dot(hp, 1.4 * isc, Color(0.70, 0.92, 0.32, 1.0))
+		elif mode == "air":
 			var alt_i: float = sin(prog * PI)
 			_draw_airplane_icon(head, dir, Color(1.0, 0.26, 0.24, 1.0), 7.4 * isc * (0.86 + 0.18 * alt_i), true, 0.35 + 0.65 * alt_i)
 		elif mode == "sea":

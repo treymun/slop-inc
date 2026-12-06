@@ -4,7 +4,7 @@ func _init() -> void:
 	var sdata := SimData.get_shared()
 	print("Loaded regions:", sdata.regions.size(), "upgrades:", sdata.upgrade_nodes.size(), "archetypes:", sdata.archetypes.size())
 	assert(sdata.regions.size() >= 150)
-	assert(sdata.archetypes.size() == 5)
+	assert(sdata.archetypes.size() == 6)
 
 	# 1. Determinism & Save/Resume equivalence test
 	var cfg := {

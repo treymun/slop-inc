@@ -418,7 +418,8 @@ func refresh(sim_state: SimState) -> void:
 
 	var pop: float = maxf(1.0, float(rs["pop"]))
 	var act: float = float(rs["active"])
-	var col: float = float(rs["collapsed"])
+	var walking: float = float(rs.get("risen", 0.0))
+	var col: float = float(rs["collapsed"]) + walking   # Revenant: the walking dead are dead too
 	var rec: float = float(rs["recovered"])
 	_stacked_bar.set_ratios(act / pop, col / pop, rec / pop)
 
@@ -500,6 +501,8 @@ func refresh(sim_state: SimState) -> void:
 	var reported: float = float(rs.get("confirmed_reports", act))
 	var note: Label = _val_active.get_meta("note")
 	note.text = ("%s known" % FormatUtil.format_exact_short(reported)) if act >= 1.0 and reported < act * 0.9 else ""
+	if _val_collapsed.has_meta("note"):
+		(_val_collapsed.get_meta("note") as Label).text = ("%s walking" % FormatUtil.format_exact_short(walking)) if walking >= 1.0 else ""
 
 	# Government
 	var g_stage: int = int(rs.get("govt_stage", 0))

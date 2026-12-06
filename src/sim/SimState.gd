@@ -34,6 +34,10 @@ var resonance_surge_ticks: int = 0
 var puppet_ticks: int = 0      # Parasite: Puppet Hosts active
 var dormancy_ticks: int = 0    # Prion: Dormancy active
 var prion_creep: float = 0.0   # Prion: Lethality gained on its own
+var uprising_ticks: int = 0    # Revenant: Uprising active (the dead rise faster, hordes march, nothing rots)
+var risen_destroyed: float = 0.0 # Revenant: risen put down by armies so far (news and results)
+var dead_stall_ref: float = -1.0 # Revenant endgame: living count when the dead last made real progress
+var dead_stall_tick: int = 0      # ... and the tick it happened
 var resonance_tiers: int = 0
 
 # Computed current strain attributes (recomputed deterministically from archetype + modifiers + upgrades)
@@ -86,6 +90,7 @@ var global_unexposed: float = 0.0
 var global_active: float = 0.0
 var global_collapsed: float = 0.0
 var global_recovered: float = 0.0
+var global_risen: float = 0.0   # Revenant: the walking dead (not alive, not yet at rest)
 var regions_reached: int = 0
 var regions_active: int = 0
 var regions_collapsed: int = 0
@@ -166,6 +171,10 @@ func to_dict() -> Dictionary:
 		"puppet_ticks": puppet_ticks,
 		"dormancy_ticks": dormancy_ticks,
 		"prion_creep": prion_creep,
+		"uprising_ticks": uprising_ticks,
+		"risen_destroyed": risen_destroyed,
+		"dead_stall_ref": dead_stall_ref,
+		"dead_stall_tick": dead_stall_tick,
 		"resonance_tiers": resonance_tiers,
 		"stats": stats.duplicate(true),
 		"regions": regions.duplicate(true),
@@ -200,6 +209,7 @@ func to_dict() -> Dictionary:
 		"global_active": global_active,
 		"global_collapsed": global_collapsed,
 		"global_recovered": global_recovered,
+		"global_risen": global_risen,
 		"regions_reached": regions_reached,
 		"regions_active": regions_active,
 		"regions_collapsed": regions_collapsed,
@@ -248,6 +258,10 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.puppet_ticks = int(d.get("puppet_ticks", 0))
 	s.dormancy_ticks = int(d.get("dormancy_ticks", 0))
 	s.prion_creep = float(d.get("prion_creep", 0.0))
+	s.uprising_ticks = int(d.get("uprising_ticks", 0))
+	s.risen_destroyed = float(d.get("risen_destroyed", 0.0))
+	s.dead_stall_ref = float(d.get("dead_stall_ref", -1.0))
+	s.dead_stall_tick = int(d.get("dead_stall_tick", 0))
 	s.resonance_tiers = int(d.get("resonance_tiers", 0))
 	s.stats = (d.get("stats", {}) as Dictionary).duplicate(true)
 	s.regions = (d.get("regions", {}) as Dictionary).duplicate(true)
@@ -282,6 +296,7 @@ static func from_dict(d: Dictionary) -> SimState:
 	s.global_active = float(d.get("global_active", 0.0))
 	s.global_collapsed = float(d.get("global_collapsed", 0.0))
 	s.global_recovered = float(d.get("global_recovered", 0.0))
+	s.global_risen = float(d.get("global_risen", 0.0))
 	s.regions_reached = int(d.get("regions_reached", 0))
 	s.regions_active = int(d.get("regions_active", 0))
 	s.regions_collapsed = int(d.get("regions_collapsed", 0))

@@ -76,7 +76,7 @@ var career: Dictionary = {
 	"victories": 0,
 	"defeats": 0,
 	"best_score": 0,
-	"victories_by_archetype": {"bacteria": 0, "virus": 0, "fungus": 0, "parasite": 0, "prion": 0},
+	"victories_by_archetype": {"bacteria": 0, "virus": 0, "fungus": 0, "parasite": 0, "prion": 0, "revenant": 0},
 	"victories_by_difficulty": {"casual": 0, "standard": 0, "tactical": 0, "apex": 0},
 	"max_regions_reached": 0,
 	"total_mp_collected": 0,

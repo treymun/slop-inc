@@ -2591,9 +2591,27 @@
     "bed": "bed_morgue",
     "bed_db": -4,
     "cues": [
-     ["squelch", "events", -6, "peak", 0.1],
-     ["groan_m", 24, -3, "start", 0.04],
-     ["pain_m", 104, -3, "peak", 0.05]
+     [
+      "squelch",
+      "events",
+      -6,
+      "peak",
+      0.1
+     ],
+     [
+      "groan_m",
+      24,
+      -3,
+      "start",
+      0.04
+     ],
+     [
+      "pain_m",
+      104,
+      -3,
+      "peak",
+      0.05
+     ]
     ]
    }
   },
@@ -10806,6 +10824,548 @@
      155
     ]
    }
+  },
+  "ab_risen": {
+   "label": "MORGUE B",
+   "for": [
+    "ab_rev_restless",
+    "ab_rev_quickening",
+    "ab_rev_unquiet_graves",
+    "ab_rev_mass_graves",
+    "ab_rev_rigor",
+    "ab_rev_ironbone",
+    "ab_rev_embalmed",
+    "ab_rev_lazarus"
+   ],
+   "char": "gown",
+   "glb": "gown_lib0.glb",
+   "set": "morgue",
+   "set_opts": {
+    "flicker": 0.85,
+    "lamp_e": 45,
+    "table": [
+     1.15,
+     0.95
+    ],
+    "sheet": false
+   },
+   "frames": 200,
+   "clips": [
+    {
+     "clip": "Stumble_Walk",
+     "from": 0,
+     "to": 61,
+     "loops": 1,
+     "speed": 0.5,
+     "accumulate": true,
+     "keep": true
+    },
+    {
+     "clip": "Zombie_Scream",
+     "from": 0,
+     "to": 67,
+     "speed": 0.9,
+     "src": "office_lib0.glb"
+    }
+   ],
+   "pos": [
+    -0.45,
+    2.1,
+    0
+   ],
+   "yaw": 0,
+   "sway": 0.02,
+   "skin": {
+    "pattern": "veins",
+    "pattern_edge": [
+     0.85,
+     [
+      200,
+      0.85
+     ]
+    ],
+    "tint": "grey",
+    "tint_amt": 0.8
+   },
+   "extras": [
+    {
+     "pos": [
+      1.15,
+      0.95,
+      0.85
+     ],
+     "yaw": 90,
+     "clips": [
+      {
+       "clip": "Lie_Down_Hands_Spread",
+       "from": 87,
+       "to": 88,
+       "speed": 0.01
+      }
+     ],
+     "skin": {
+      "tint": "grey",
+      "tint_amt": 0.45
+     }
+    }
+   ],
+   "cam": {
+    "pos": [
+     -0.35,
+     -2.3,
+     1.6
+    ],
+    "target": [
+     -0.45,
+     1.6,
+     1.25
+    ],
+    "lens": 28,
+    "follow": 0.4,
+    "shake": 0.01,
+    "flinch": 0.05,
+    "seed": 81
+   },
+   "vhs": {
+    "date": "MAY 15 1997",
+    "time": "4:44:12 AM",
+    "violence": 0.4,
+    "end_glitch": true,
+    "grab": 190
+   },
+   "audio": {
+    "bed": "bed_morgue",
+    "bed_db": -6,
+    "cues": [
+     [
+      "groan_m",
+      10,
+      -5
+     ],
+     [
+      "steps_stumble",
+      30,
+      -2
+     ],
+     [
+      "steps_stumble",
+      85,
+      -2
+     ],
+     [
+      "scream_m",
+      126,
+      0,
+      "start"
+     ],
+     [
+      "cam_grab",
+      190,
+      0,
+      "peak"
+     ]
+    ]
+   },
+   "light_scale": 0.85
+  },
+  "ab_bite": {
+   "label": "NIGHT DESK",
+   "for": [
+    "ab_rev_hunger_1",
+    "ab_rev_hunger_2",
+    "ab_rev_frenzy",
+    "ab_rev_carrier_bite"
+   ],
+   "char": "office",
+   "glb": "office_lib0.glb",
+   "set": "corridor",
+   "set_opts": {
+    "night": true,
+    "lit": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "dead": [
+     3
+    ],
+    "flicker": {
+     "1": 0.6,
+     "2": 0.3
+    }
+   },
+   "frames": 210,
+   "clips": [
+    {
+     "clip": "Left_Hand_Bitten_Step_Back",
+     "src": "gown_lib0.glb",
+     "from": 0,
+     "to": 96,
+     "speed": 0.8
+    },
+    {
+     "clip": "Head_Hold_in_Pain",
+     "src": "home_lib0.glb",
+     "from": 12,
+     "to": 88,
+     "speed": 0.85
+    }
+   ],
+   "pos": [
+    0.15,
+    1.0,
+    0
+   ],
+   "yaw": 0,
+   "inplace": 1.0,
+   "skin": {
+    "pattern": "veins",
+    "pattern_edge": [
+     0.98,
+     [
+      210,
+      0.3
+     ]
+    ],
+    "tint": "grey",
+    "tint_amt": 0.25
+   },
+   "extras": [
+    {
+     "pos": [
+      -0.35,
+      5.2,
+      0
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Elderly_Shaky_Walk",
+       "src": "gown_lib0.glb",
+       "from": 0,
+       "to": 68,
+       "loops": 3,
+       "speed": 0.45,
+       "accumulate": true,
+       "keep": true
+      }
+     ],
+     "skin": {
+      "tint": "grey",
+      "tint_amt": 0.8
+     },
+     "char": "gown",
+     "glb": "gown_lib0.glb"
+    }
+   ],
+   "cam": {
+    "pos": [
+     0.3,
+     -1.2,
+     1.55
+    ],
+    "target": [
+     0.15,
+     1.0,
+     1.3
+    ],
+    "lens": 30,
+    "follow": 0.4,
+    "shake": 0.008,
+    "flinch": 0.05,
+    "seed": 83
+   },
+   "vhs": {
+    "date": "MAY 16 1997",
+    "time": "1:13:07 AM",
+    "violence": 0.35,
+    "end_glitch": true
+   },
+   "audio": {
+    "bed": "bed_corridor",
+    "bed_db": -12,
+    "cues": [
+     [
+      "pain_m",
+      30,
+      0,
+      "peak"
+     ],
+     [
+      "squelch",
+      30,
+      -5,
+      "peak"
+     ],
+     [
+      "breath_m_nervous",
+      70,
+      -5
+     ],
+     [
+      "groan_m",
+      150,
+      -6
+     ],
+     [
+      "shuffle_sync",
+      160,
+      -6
+     ]
+    ]
+   },
+   "light_scale": 0.9
+  },
+  "ab_horde": {
+   "label": "BLOCK C",
+   "for": [
+    "ab_rev_horde",
+    "ab_rev_pack",
+    "ab_rev_ghost_ships",
+    "ab_rev_silent",
+    "ab_rev_dead_tide"
+   ],
+   "char": "gown",
+   "glb": "gown_lib0.glb",
+   "set": "corridor",
+   "set_opts": {
+    "night": true,
+    "lit": [
+     1,
+     2,
+     3
+    ],
+    "dead": [
+     0
+    ],
+    "flicker": {
+     "2": 0.5,
+     "3": 0.3
+    }
+   },
+   "frames": 200,
+   "clips": [
+    {
+     "clip": "Stumble_Walk",
+     "from": 0,
+     "to": 61,
+     "loops": 2,
+     "speed": 0.413,
+     "accumulate": true,
+     "keep": true
+    }
+   ],
+   "pos": [
+    -0.5,
+    3.6,
+    0
+   ],
+   "yaw": 0,
+   "sway": 0.02,
+   "skin": {
+    "tint": "grey",
+    "tint_amt": 0.8
+   },
+   "extras": [
+    {
+     "pos": [
+      0.45,
+      3.9,
+      0
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 2,
+       "speed": 0.02,
+       "hold": 10
+      },
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 61,
+       "loops": 2,
+       "speed": 0.375,
+       "accumulate": true,
+       "keep": true
+      }
+     ],
+     "skin": {
+      "tint": "green",
+      "tint_amt": 0.5
+     },
+     "sway": 0.02
+    },
+    {
+     "pos": [
+      0.0,
+      4.6,
+      0
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 2,
+       "speed": 0.02,
+       "hold": 4
+      },
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 61,
+       "loops": 2,
+       "speed": 0.45,
+       "accumulate": true,
+       "keep": true
+      }
+     ],
+     "skin": {
+      "tint": "grey",
+      "tint_amt": 0.7
+     },
+     "sway": 0.02
+    },
+    {
+     "pos": [
+      -0.6,
+      5.4,
+      0
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 2,
+       "speed": 0.02,
+       "hold": 18
+      },
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 61,
+       "loops": 2,
+       "speed": 0.375,
+       "accumulate": true,
+       "keep": true
+      }
+     ],
+     "skin": {
+      "tint": "pale",
+      "tint_amt": 0.6
+     },
+     "sway": 0.02
+    },
+    {
+     "pos": [
+      0.6,
+      5.8,
+      0
+     ],
+     "yaw": 0,
+     "clips": [
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 2,
+       "speed": 0.02,
+       "hold": 8
+      },
+      {
+       "clip": "Stumble_Walk",
+       "from": 0,
+       "to": 61,
+       "loops": 2,
+       "speed": 0.413,
+       "accumulate": true,
+       "keep": true
+      }
+     ],
+     "skin": {
+      "tint": "grey",
+      "tint_amt": 0.75
+     },
+     "sway": 0.02
+    }
+   ],
+   "cam": {
+    "pos": [
+     0.2,
+     -1.3,
+     1.6
+    ],
+    "target": [
+     0.0,
+     3.8,
+     1.25
+    ],
+    "lens": [
+     [
+      0,
+      36
+     ],
+     [
+      6.6,
+      44
+     ]
+    ],
+    "target_end": [
+     0.0,
+     2.0,
+     1.3
+    ],
+    "shake": 0.007,
+    "rshake": 0.012,
+    "seed": 85
+   },
+   "vhs": {
+    "date": "MAY 18 1997",
+    "time": "3:33:51 AM",
+    "violence": 0.3,
+    "end_glitch": true
+   },
+   "audio": {
+    "bed": "bed_corridor",
+    "bed_db": -12,
+    "cues": [
+     [
+      "groan_m",
+      8,
+      -7
+     ],
+     [
+      "shuffle_sync",
+      30,
+      -3
+     ],
+     [
+      "groan_m",
+      70,
+      -5
+     ],
+     [
+      "shuffle_sync",
+      100,
+      -2
+     ],
+     [
+      "groan_m",
+      140,
+      -3
+     ],
+     [
+      "shuffle_sync",
+      160,
+      -1
+     ]
+    ]
+   },
+   "light_scale": 0.9
   }
  }
 }

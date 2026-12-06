@@ -2122,7 +2122,9 @@ func _refresh_hud() -> void:
 		var rs: Dictionary = st.regions[rid]
 		var pop: float = maxf(1.0, float(rs["pop"]))
 		var inf: float = float(rs["active"])
-		var dead: float = float(rs["collapsed"])
+		# Revenant: the walking dead are counted with the dead (and named on the sub-line)
+		var walking: float = float(rs.get("risen", 0.0))
+		var dead: float = float(rs["collapsed"]) + walking
 		var rec: float = float(rs["recovered"])
 		var hlth: float = float(rs["unexposed"])
 
@@ -2133,6 +2135,8 @@ func _refresh_hud() -> void:
 		if not (r_def["land_links"] as Array).is_empty() and not bool(rs["land_open"]): closed.append("borders")
 		var shut_s: String = ("%s closed" % ", ".join(closed)) if not closed.is_empty() else "open to travel"
 		_scope_sub.text = "%s  ·  %s" % [FormatUtil.climate_label(str(r_def["climate"])).to_upper(), shut_s.to_upper()]
+		if walking >= 1.0:
+			_scope_sub.text += "  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(walking)
 		_btn_world_scope.visible = true
 
 		var cured_mode: bool = rec > 1000.0 and st.research_deployed
@@ -2146,13 +2150,16 @@ func _refresh_hud() -> void:
 		var g_ratio: float = st.global_gdp / maxf(1.0, st.global_gdp_base) if st.global_gdp_base > 0.0 else 1.0
 		var eco_s: String = ("  ·  ECONOMY %s" % FormatUtil.format_change(g_ratio)) if g_ratio < 0.995 else ""
 		_scope_sub.text = "%d OF %d COUNTRIES  ·  %s%s" % [st.regions_reached, sim_data.regions.size(), FormatUtil.stage_label(st.global_stage), eco_s]
+		if st.global_risen >= 1.0:
+			_scope_sub.text += "  ·  %s WALKING DEAD" % FormatUtil.format_exact_short(st.global_risen)
+		var dead_w: float = st.global_collapsed + st.global_risen
 		_btn_world_scope.visible = false
 
 		var cured_w: bool = st.global_recovered > 50000.0 and st.research_deployed
-		var sub_moved_w: bool = absf(st.global_active - _hud_t.x) >= maxf(50.0, _hud_t.x * 0.005) or absf(st.global_collapsed - _hud_t.y) >= maxf(50.0, _hud_t.y * 0.005)
+		var sub_moved_w: bool = absf(st.global_active - _hud_t.x) >= maxf(50.0, _hud_t.x * 0.005) or absf(dead_w - _hud_t.y) >= maxf(50.0, _hud_t.y * 0.005)
 		if hud_due or sub_moved_w:
-			_set_hud_targets("", st.global_active, st.global_collapsed, st.global_recovered if cured_w else st.global_unexposed + (0.0 if st.research_deployed else st.global_recovered), tot, cured_w)
-			_pop_bar.set_ratios(st.global_active / tot, st.global_collapsed / tot, (st.global_recovered / tot) if st.research_deployed else 0.0)
+			_set_hud_targets("", st.global_active, dead_w, st.global_recovered if cured_w else st.global_unexposed + (0.0 if st.research_deployed else st.global_recovered), tot, cured_w)
+			_pop_bar.set_ratios(st.global_active / tot, dead_w / tot, (st.global_recovered / tot) if st.research_deployed else 0.0)
 
 	# Reactive screen-edge endgame tension vignette (Cure danger > 70%, mass mortality > 45%)
 	if _tension_vignette != null:

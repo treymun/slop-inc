@@ -1,10 +1,13 @@
 {
+ "ab_bite": 0.0,
  "ab_cold": 0.0,
  "ab_drug": 0.0,
  "ab_heat": 0.0,
  "ab_hive": 0.0,
+ "ab_horde": 0.0,
  "ab_lab": 0.0,
  "ab_prion": 0.0,
+ "ab_risen": 0.0,
  "ab_spore": 0.0,
  "ev_all_infected": 0.0,
  "ev_anarchy": 0.0,

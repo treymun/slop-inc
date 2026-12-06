@@ -702,7 +702,7 @@ void fragment() {
 		vec4 s0 = st(idx, 0); // active_r, dead_r, rec_r, peak_r
 		vec4 s1 = st(idx, 1); // response, sel_hov, flash, active_share
 		vec4 s2 = st(idx, 2); // seed.u, seed.v, entry_layer, is_origin
-		vec4 s3 = st(idx, 3); // inf_cov, dead_cov, cure_cov, outbreak_heat
+		vec4 s3 = st(idx, 3); // inf_cov, dead_cov, cure_cov, walking dead share of the dead (Revenant)
 		vec4 s4 = st(idx, 4); // anarchy (0/1), hospital strain, quarantine (0/1), spread speed 0..1
 		vec4 s5 = st(idx, 5); // outbreak 1 layer, outbreak 1 coverage, outbreak 2 layer, outbreak 2 coverage
 		vec4 s6 = st(idx, 6); // fresh band width per outbreak (coverage gained in roughly the last week)
@@ -937,7 +937,8 @@ void fragment() {
 		}
 
 		if (map_mode == 0) {
-			float heat = clamp(s3.a, 0.0, 1.0);
+			float heat = 0.0;
+			float risen_share = clamp(s3.a, 0.0, 1.0);
 			if (any_out) {
 				float thr = best_thr;
 				// Inside cities the outbreak takes whole blocks at a time, so the edge follows the streets
@@ -1041,6 +1042,15 @@ void fragment() {
 					rust += vec3(0.30, 0.075, 0.015) * smoothstep(0.80, 0.97, soot) * 0.45;   // the odd ember still glowing
 					ash = mix(ash, rust, replay_lift);
 					col = mix(col, ash, dcov * 0.92);
+					// Revenant: where the dead walk, the ash crawls with a sickly phosphor green that drifts as they move
+					if (risen_share > 0.001) {
+						float crawl = vnoise(q * 140.0 + vec2(t * 0.30, t * 0.18)) * 0.6 + vnoise(rot * q * 380.0 - vec2(t * 0.55, 0.0)) * 0.4 * sf1 + 0.2 * (1.0 - sf1);
+						float r_amt = clamp(risen_share * 1.5 + 0.10, 0.0, 1.0);
+						float r_dens = smoothstep(1.0 - r_amt, 1.0 - r_amt * 0.55, crawl);
+						vec3 rot_g = mix(vec3(0.16, 0.24, 0.05), vec3(0.58, 0.84, 0.22), smoothstep(0.4, 1.0, crawl)) * (0.75 + 0.45 * relief);
+						rot_g *= mix(1.0, 1.35, 1.0 - dayf);   // they glow faintly at night
+						col = mix(col, rot_g, r_dens * dcov * 0.70);
+					}
 				}
 
 				// Cure sweep: cyan wave from the capital outward over surviving cells

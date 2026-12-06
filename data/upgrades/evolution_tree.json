@@ -1643,6 +1643,358 @@
         "research_dampen": 0.08,
         "resilience": 8.0
       }
+    },
+    {
+      "id": "ab_rev_hunger_1",
+      "category": "undeath",
+      "name": "Hunger 1",
+      "short": "Hunger 1",
+      "cost": 6,
+      "pos": [
+        0.1,
+        0.14
+      ],
+      "prereqs": [],
+      "archetype_only": "revenant",
+      "icon": "rev_hunger_1",
+      "desc": "[Revenant] The risen go for anyone in reach. Each one bites more of the living.",
+      "effects": {
+        "bite": 0.45,
+        "dispersal": 1.5
+      }
+    },
+    {
+      "id": "ab_rev_hunger_2",
+      "category": "undeath",
+      "name": "Hunger 2",
+      "short": "Hunger 2",
+      "cost": 11,
+      "pos": [
+        0.3,
+        0.14
+      ],
+      "prereqs": [
+        "ab_rev_hunger_1"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_hunger_2",
+      "desc": "[Revenant] A bite is enough. The risen bite harder still, and more of the dead get back up.",
+      "effects": {
+        "bite": 0.6,
+        "rise_rate": 0.08
+      }
+    },
+    {
+      "id": "ab_rev_frenzy",
+      "category": "undeath",
+      "name": "Frenzy",
+      "short": "Frenzy",
+      "cost": 17,
+      "pos": [
+        0.5,
+        0.14
+      ],
+      "prereqs": [
+        "ab_rev_hunger_2"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_frenzy",
+      "desc": "[Revenant] The risen run. They kill far more of the living, but the world can't miss them and soldiers find them easily.",
+      "effects": {
+        "bite": 0.9,
+        "risen_alarm": 0.25,
+        "risen_armour": -0.05
+      }
+    },
+    {
+      "id": "ab_rev_carrier_bite",
+      "category": "undeath",
+      "name": "Infectious Bite",
+      "short": "Inf. Bite",
+      "cost": 12,
+      "pos": [
+        0.7,
+        0.14
+      ],
+      "prereqs": [
+        "ab_rev_hunger_2"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_carrier_bite",
+      "desc": "[Revenant] Some of the bitten get away. They carry it home, fall sick and die there, and get up there too.",
+      "effects": {
+        "bite_infect": 0.25,
+        "dispersal": 2.0
+      }
+    },
+    {
+      "id": "ab_rev_restless",
+      "category": "undeath",
+      "name": "Restless Dead",
+      "short": "Restless",
+      "cost": 5,
+      "pos": [
+        0.1,
+        0.38
+      ],
+      "prereqs": [],
+      "archetype_only": "revenant",
+      "icon": "rev_restless",
+      "desc": "[Revenant] The dead don't stay down. More of the dead get back up.",
+      "effects": {
+        "rise_rate": 0.07
+      }
+    },
+    {
+      "id": "ab_rev_quickening",
+      "category": "undeath",
+      "name": "Quickening",
+      "short": "Quicken",
+      "cost": 10,
+      "pos": [
+        0.3,
+        0.38
+      ],
+      "prereqs": [
+        "ab_rev_restless"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_quickening",
+      "desc": "[Revenant] The dead get up within minutes, before anyone thinks to burn them. More of the dead rise.",
+      "effects": {
+        "rise_rate": 0.1,
+        "salience": -1.5
+      }
+    },
+    {
+      "id": "ab_rev_unquiet_graves",
+      "category": "undeath",
+      "name": "Unquiet Graves",
+      "short": "Graves",
+      "cost": 13,
+      "pos": [
+        0.5,
+        0.38
+      ],
+      "prereqs": [
+        "ab_rev_quickening"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_unquiet_graves",
+      "desc": "[Revenant] The long buried start to claw out. Every day a few of the old dead get up in countries that still have living to hunt.",
+      "effects": {
+        "grave_rise": 0.001
+      }
+    },
+    {
+      "id": "ab_rev_mass_graves",
+      "category": "undeath",
+      "name": "Mass Graves",
+      "short": "Mass Graves",
+      "cost": 16,
+      "pos": [
+        0.7,
+        0.38
+      ],
+      "prereqs": [
+        "ab_rev_unquiet_graves"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_mass_graves",
+      "desc": "[Revenant] Uprising raises twice as many of the dead and lasts longer.",
+      "effects": {
+        "uprising_mult": 1.0
+      }
+    },
+    {
+      "id": "ab_rev_rigor",
+      "category": "undeath",
+      "name": "Rigor",
+      "short": "Rigor",
+      "cost": 7,
+      "pos": [
+        0.1,
+        0.62
+      ],
+      "prereqs": [],
+      "archetype_only": "revenant",
+      "icon": "rev_rigor",
+      "desc": "[Revenant] The risen stiffen instead of rotting. They last far longer, stand the cold and take more bullets to put down.",
+      "effects": {
+        "rot_rate": -0.008,
+        "risen_armour": 0.12,
+        "polar_adapt": 0.12
+      }
+    },
+    {
+      "id": "ab_rev_ironbone",
+      "category": "undeath",
+      "name": "Ironbone",
+      "short": "Ironbone",
+      "cost": 12,
+      "pos": [
+        0.3,
+        0.62
+      ],
+      "prereqs": [
+        "ab_rev_rigor"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_ironbone",
+      "desc": "[Revenant] Bone hardens under the skin. Bullets and blades do little; it takes fire or heavy guns.",
+      "effects": {
+        "risen_armour": 0.22
+      }
+    },
+    {
+      "id": "ab_rev_embalmed",
+      "category": "undeath",
+      "name": "Embalmed",
+      "short": "Embalmed",
+      "cost": 11,
+      "pos": [
+        0.5,
+        0.62
+      ],
+      "prereqs": [
+        "ab_rev_rigor"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_embalmed",
+      "desc": "[Revenant] The flesh cures like leather. The risen barely rot, even in the heat of the tropics and deserts.",
+      "effects": {
+        "rot_rate": -0.006,
+        "arid_adapt": 0.15,
+        "tropical_adapt": 0.15
+      }
+    },
+    {
+      "id": "ab_rev_lazarus",
+      "category": "undeath",
+      "name": "Lazarus Sign",
+      "short": "Lazarus",
+      "cost": 15,
+      "pos": [
+        0.7,
+        0.62
+      ],
+      "prereqs": [
+        "ab_rev_embalmed",
+        "ab_rev_ironbone"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_lazarus",
+      "desc": "[Revenant] The risen show no pulse, no fever, nothing to study. Labs can't tell how they move, so the Cure is 8% slower.",
+      "effects": {
+        "research_dampen": 0.08,
+        "resilience": 5.0
+      }
+    },
+    {
+      "id": "ab_rev_horde",
+      "category": "undeath",
+      "name": "Horde Instinct",
+      "short": "Horde",
+      "cost": 10,
+      "pos": [
+        0.1,
+        0.86
+      ],
+      "prereqs": [],
+      "archetype_only": "revenant",
+      "icon": "rev_horde",
+      "desc": "[Revenant] The risen follow each other toward noise and light. Hordes form sooner, break through more borders and spread it faster on land.",
+      "effects": {
+        "horde_rate": 0.7,
+        "land_affinity": 0.15
+      }
+    },
+    {
+      "id": "ab_rev_pack",
+      "category": "undeath",
+      "name": "Pack Hunters",
+      "short": "Pack",
+      "cost": 13,
+      "pos": [
+        0.3,
+        0.86
+      ],
+      "prereqs": [
+        "ab_rev_horde"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_pack",
+      "desc": "[Revenant] The risen hunt together and search every cellar. The last survivors of a fallen country are found much sooner.",
+      "effects": {
+        "hunt_rate": 1.0,
+        "horde_rate": 0.4
+      }
+    },
+    {
+      "id": "ab_rev_ghost_ships",
+      "category": "undeath",
+      "name": "Ghost Ships",
+      "short": "Ghost Ships",
+      "cost": 14,
+      "pos": [
+        0.5,
+        0.86
+      ],
+      "prereqs": [
+        "ab_rev_pack"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_ghost_ships",
+      "desc": "[Revenant] Ships full of the dead drift between the continents. Ghost ships reach islands far more often.",
+      "effects": {
+        "drift_rate": 2.0,
+        "sea_affinity": 0.12
+      }
+    },
+    {
+      "id": "ab_rev_silent",
+      "category": "undeath",
+      "name": "Silent Dead",
+      "short": "Silent",
+      "cost": 12,
+      "pos": [
+        0.7,
+        0.86
+      ],
+      "prereqs": [
+        "ab_rev_pack"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_silent",
+      "desc": "[Revenant] The risen stop moaning and wait in the dark. Their attacks cause far less panic, so countries close up later.",
+      "effects": {
+        "risen_alarm": -0.35,
+        "salience": -2.0
+      }
+    },
+    {
+      "id": "ab_rev_dead_tide",
+      "category": "undeath",
+      "name": "Dead Tide",
+      "short": "Dead Tide",
+      "cost": 24,
+      "pos": [
+        0.9,
+        0.5
+      ],
+      "prereqs": [
+        "ab_rev_mass_graves",
+        "ab_rev_frenzy"
+      ],
+      "archetype_only": "revenant",
+      "icon": "rev_dead_tide",
+      "desc": "[Revenant] The dead rise as a tide. Nearly all of the bitten get up, and the hordes never stop moving.",
+      "effects": {
+        "rise_rate": 0.1,
+        "horde_rate": 0.6,
+        "bite": 0.4
+      },
+      "require_all_prereqs": true
     }
   ]
 }

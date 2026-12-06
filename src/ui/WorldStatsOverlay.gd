@@ -303,7 +303,8 @@ func refresh() -> void:
 	var tot: float = maxf(1.0, sim_state.total_pop)
 	_kpi_day.text = "DAY %d" % sim_state.get_day()
 	_kpi_inf.text = "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_active), FormatUtil.format_pct(sim_state.global_active / tot)]
-	_kpi_dead.text = "%s (%s)" % [FormatUtil.format_exact_short(sim_state.global_collapsed), FormatUtil.format_pct(sim_state.global_collapsed / tot)]
+	var dead_all: float = sim_state.global_collapsed + sim_state.global_risen
+	_kpi_dead.text = "%s (%s)" % [FormatUtil.format_exact_short(dead_all), FormatUtil.format_pct(dead_all / tot)]
 	_kpi_cure.text = "%.1f%%" % sim_state.research_progress
 	_kpi_nations.text = "%d / %d" % [sim_state.regions_reached, sim_data.regions.size()]
 	var g_ratio: float = sim_state.global_gdp / maxf(1.0, sim_state.global_gdp_base) if sim_state.global_gdp_base > 0.0 else 1.0

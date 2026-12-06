@@ -403,7 +403,7 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.9.0" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.10.0" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
 		(c.get("unlocked_modifiers", []) as Array).size(),
@@ -801,6 +801,13 @@ func _original_scenarios() -> Array:
 			"desc": "A prion on an island nation with fast doctors. Spread quietly to every continent before its Lethality wakes up, and save Dormancy for when the Cure starts to move.",
 			"cfg": {"strain_name": "Fold-Zero", "archetype_id": "prion", "difficulty_id": "tactical", "starting_region_id": "gbr", "modifier_ids": [], "seed": 27182, "skip_origin_picker": true},
 		},
+		{
+			"title": "NIGHT SHIFT",
+			"tag": "MODERN DAY  ·  REVENANT  ·  NORMAL  ·  ORIGIN: GERMANY",
+			"accent": Color("#a8d84a"),
+			"desc": "The dead are walking out of a Berlin morgue in the heart of Europe, with land borders on every side. Spread it far while it is still quiet, then let the dead and their hordes do the rest. The Cure saves the sick, not the bitten.",
+			"cfg": {"strain_name": "Lazarus-0", "archetype_id": "revenant", "difficulty_id": "standard", "starting_region_id": "deu", "modifier_ids": [], "seed": 66613, "skip_origin_picker": true},
+		},
 	]
 
 
@@ -1098,7 +1105,7 @@ func _show_stats_modal() -> void:
 	var va: Dictionary = c.get("victories_by_archetype", {})
 	var ah := HBoxContainer.new()
 	ah.add_theme_constant_override("separation", 24)
-	for a_info in [["bacteria", "BACTERIA", ThemeFactory.COL_AMBER], ["virus", "VIRUS", ThemeFactory.COL_CRIMSON_HOT], ["fungus", "FUNGUS", ThemeFactory.COL_EMERALD], ["parasite", "PARASITE", Color("#c46cf0")], ["prion", "PRION", Color("#8fa8ff")]]:
+	for a_info in [["bacteria", "BACTERIA", ThemeFactory.COL_AMBER], ["virus", "VIRUS", ThemeFactory.COL_CRIMSON_HOT], ["fungus", "FUNGUS", ThemeFactory.COL_EMERALD], ["parasite", "PARASITE", Color("#c46cf0")], ["prion", "PRION", Color("#8fa8ff")], ["revenant", "REVENANT", Color("#a8d84a")]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		p.add_theme_stylebox_override("panel", _stroke_style(a_info[2]))
@@ -1207,7 +1214,7 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.9.0  ·  MADE WITH GODOT 4.7")
+	_open_modal("CREDITS", "SLOP INC V6.10.0  ·  MADE WITH GODOT 4.7")
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()

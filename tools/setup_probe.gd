@@ -12,6 +12,10 @@ func _ready() -> void:
 	var scr: Node = (load("res://src/scenes/CampaignSetup.tscn") as PackedScene).instantiate()
 	add_child(scr)
 	await get_tree().create_timer(1.0).timeout
+	for ua in OS.get_cmdline_user_args():
+		if ua.begins_with("arch="):
+			scr._select_archetype(ua.substr(5))
+			await get_tree().create_timer(0.6).timeout
 	_dump(scr, 0)
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()

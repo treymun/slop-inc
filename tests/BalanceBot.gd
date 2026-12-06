@@ -108,6 +108,18 @@ static func act(e: SimEngine, strat: String) -> void:
 			else:
 				queue = ["sy_coughing", "sy_pneumonia", "sy_pulm_oedema", "sy_necrosis", "sy_organ_failure", "sy_insomnia", "sy_paranoia", "sy_seizures", "sy_coma", "ab_hardening_1"]
 
+		"revenant_rise":
+			# Spread by air and water first, then buy Lethality: every death is another walker. Uprising once the
+			# dead are piling up (or the Cure is moving)
+			if e.can_use_active_ability()["ok"] and st.global_collapsed + st.global_risen >= st.total_pop * 0.002 and (st.research_progress >= 20.0 or reached_r >= 0.6):
+				e.use_active_ability()
+			if (reached_r < 0.75 or aff_r < 0.45) and day < 340:
+				queue = ["tr_water_1", "tr_air_1", "ab_drug_1", "ab_rev_hunger_1", "tr_water_2", "tr_air_2", "ab_cold_1", "ab_rev_rigor", "tr_bioaerosol", "ab_drug_2", "ab_heat_1"]
+			else:
+				queue = ["sy_coughing", "sy_pneumonia", "ab_rev_restless", "sy_necrosis", "ab_rev_hunger_2", "ab_rev_horde", "ab_rev_quickening", "sy_organ_failure",
+					"ab_rev_pack", "ab_rev_embalmed", "ab_rev_unquiet_graves", "ab_rev_ghost_ships", "ab_rev_frenzy", "ab_rev_mass_graves", "ab_rev_dead_tide",
+					"sy_pulm_oedema", "ab_rev_ironbone", "ab_rev_lazarus", "sy_internal_haem", "ab_hardening_1"]
+
 	for nid in queue:
 		if e.can_evolve(nid)["ok"]:
 			e.evolve(nid)

@@ -184,6 +184,47 @@
         "detection_mult": 1.35,
         "prion_creep_rate": 0.1
       }
+    },
+    {
+      "id": "revenant",
+      "name": "Revenant",
+      "codename": "LAZARUS-0",
+      "tagline": "The dead get back up",
+      "description": "The relentless one. Its victims don't stay dead: they get up, bite the living and walk over borders in hordes. Every death makes another carrier, so killing early can pay off here.",
+      "mechanic_title": "The risen",
+      "mechanic_desc": "Nearly half of those it kills get back up. The risen bite the living, rot away over time and are shot down by strong armies. They can't fly, but they cross land borders in hordes, closed or not, and now and then a ghost ship carries them overseas. The Cure heals the sick but can't stop the dead. Revenant has its own Undeath tree of 17 traits.",
+      "active_ability_id": "uprising",
+      "active_ability_name": "Uprising",
+      "active_ability_desc": "The recently dead rise everywhere at once. For 21 days more of the dead get up, the risen stop rotting and hordes pour over borders.",
+      "active_ability_cost": 12,
+      "active_ability_cooldown_days": 60,
+      "accent_color": "#a8d84a",
+      "specimen_art": "res://assets/art/specimen_revenant.png",
+      "unlocked_by_default": true,
+      "base_stats": {
+        "starting_mp": 13,
+        "dispersal": 10.5,
+        "salience": 0.0,
+        "virulence": 0.0,
+        "resilience": 9.0,
+        "plasticity": 4.0,
+        "air_affinity": 0.95,
+        "sea_affinity": 0.9,
+        "land_affinity": 1.2,
+        "polar_adapt": 0.32,
+        "arid_adapt": 0.3,
+        "tropical_adapt": 0.42,
+        "devolve_refund_ratio": 0.6,
+        "devolve_flat_cost": 0,
+        "mutation_rate_mult": 0.6,
+        "cost_escalation": 0.2,
+        "research_dampen": 0.0,
+        "detection_mult": 1.0,
+        "rise_rate": 0.45,
+        "bite": 1.4,
+        "rot_rate": 0.022,
+        "horde_rate": 1.0
+      }
     }
   ]
 }

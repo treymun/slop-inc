@@ -11,7 +11,8 @@ signal state_changed
 var engine: SimEngine
 var sim_data: SimData
 
-var current_tab: String = "symptoms" # disease, transmission, symptoms, abilities
+var current_tab: String = "symptoms" # disease, transmission, symptoms, abilities, undeath (Revenant only)
+const COL_UNDEATH := Color(0.66, 0.85, 0.29)
 var selected_node_id: String = ""
 var hovered_node_id: String = ""
 
@@ -81,7 +82,10 @@ func _fit_top_bar() -> void:
 	var compact: bool = w < 1140.0
 	for tid in _tab_buttons.keys():
 		var b: Button = _tab_buttons[tid]["btn"]
-		b.custom_minimum_size = Vector2((96 if compact else 124) if tid == "disease" else (114 if compact else 150), 36)
+		# The Revenant's fifth tab costs every tab a little width
+		var five: bool = _tab_buttons.has("undeath") and (_tab_buttons["undeath"]["btn"] as Button).visible
+		var tw: int = (114 if compact else 150) - (14 if five else 0)
+		b.custom_minimum_size = Vector2((96 if compact else 124) - (8 if five else 0) if tid == "disease" else tw, 36)
 	_btn_close.custom_minimum_size = Vector2(104 if compact else 128, 36)
 	if _top_sp1 != null:
 		_top_sp1.custom_minimum_size = Vector2(4 if compact else 8, 0)
@@ -93,6 +97,11 @@ func open(sim_engine: SimEngine, initial_tab: String = "") -> void:
 	engine = sim_engine
 	if initial_tab != "":
 		current_tab = initial_tab
+	var undead: bool = str(engine.state.archetype_id) == "revenant"
+	if _tab_buttons.has("undeath"):
+		(_tab_buttons["undeath"]["btn"] as Button).visible = undead
+	if current_tab == "undeath" and not undead:
+		current_tab = "symptoms"
 	_fit_top_bar()
 	visible = true
 	ThemeFactory.pop_in(self)
@@ -177,6 +186,7 @@ func _build_ui() -> void:
 		["transmission", "TRANSMISSION", ThemeFactory.COL_AMBER],
 		["symptoms", "SYMPTOMS", ThemeFactory.COL_CRIMSON],
 		["abilities", "ABILITIES", Color(0.60, 0.66, 0.70)],
+		["undeath", "UNDEATH", COL_UNDEATH],
 	]:
 		var btn := Button.new()
 		btn.text = str(tab_info[1])
@@ -772,7 +782,7 @@ func _update_tape(nid: String) -> void:
 	if _tape == null:
 		return
 	_tape_token += 1
-	var want: bool = nid != "" and current_tab in ["symptoms", "transmission", "abilities"] and bool(GameState.settings.get("symptom_tapes", true)) 		and TapeMonitor.has_tape(nid) and sim_data.upgrade_by_id.has(nid)
+	var want: bool = nid != "" and current_tab in ["symptoms", "transmission", "abilities", "undeath"] and bool(GameState.settings.get("symptom_tapes", true)) 		and TapeMonitor.has_tape(nid) and sim_data.upgrade_by_id.has(nid)
 	_tape_zoom(1.0)
 	if not want:
 		# a short grace period so sliding between neighbouring hexes doesn't blink the monitor
@@ -903,6 +913,9 @@ func _refresh_all() -> void:
 		_header_sub.text = "Parasite  ·  Borders leak %d%% more  ·  %s" % [int(round(float(st.stats.get("corridor_bypass", 0.0)) * 100.0)), ("Puppet Hosts active" if st.puppet_ticks > 0 else "Hosts hide their symptoms")]
 	elif st.archetype_id == "prion":
 		_header_sub.text = "Prion  ·  Lethality +%.1f on its own so far  ·  %s" % [st.prion_creep, ("Dormant: the Cure is stalled" if st.dormancy_ticks > 0 else "Cure research %d%% slower" % int(round(float(st.stats.get("research_dampen", 0.0)) * 100.0)))]
+	elif st.archetype_id == "revenant":
+		var walking: float = st.global_risen
+		_header_sub.text = "Revenant  ·  %d%% of the dead get back up  ·  %s" % [int(round(float(st.stats.get("rise_rate", 0.0)) * 100.0)), ("Uprising: the graves are open" if st.uprising_ticks > 0 else ("%s walking dead" % FormatUtil.format_pop(walking) if walking >= 1.0 else "No walking dead yet"))]
 	else:
 		_header_sub.text = "Fungus  ·  Spore Burst hits %d countries" % int(st.stats.get("spore_volley_power", 4))
 	_header_sub.text = EraStyle.get_s("evo_line", "Modern day") + "  ·  " + _header_sub.text
@@ -963,8 +976,8 @@ func _refresh_disease_overview() -> void:
 	var tot: float = maxf(1.0, st.total_pop)
 	_ov_figs["inf"].text = FormatUtil.format_exact_short(st.global_active)
 	(_ov_figs["inf"].get_meta("sub") as Label).text = "%s of the world" % FormatUtil.format_pct(st.global_active / tot)
-	_ov_figs["dead"].text = FormatUtil.format_exact_short(st.global_collapsed)
-	(_ov_figs["dead"].get_meta("sub") as Label).text = "%s of the world" % FormatUtil.format_pct(st.global_collapsed / tot)
+	_ov_figs["dead"].text = FormatUtil.format_exact_short(st.global_collapsed + st.global_risen)
+	(_ov_figs["dead"].get_meta("sub") as Label).text = ("%s of the world" % FormatUtil.format_pct((st.global_collapsed + st.global_risen) / tot)) + (("  ·  %s walking" % FormatUtil.format_exact_short(st.global_risen)) if st.global_risen >= 1.0 else "")
 	_ov_figs["reach"].text = "%d" % st.regions_reached
 	(_ov_figs["reach"].get_meta("sub") as Label).text = "of %d reached" % sim_data.regions.size()
 	_ov_figs["cure"].text = "%d%%" % int(floor(st.research_progress))
@@ -1049,6 +1062,7 @@ func _refresh_inspector() -> void:
 	var cat_c: Color = ThemeFactory.COL_AMBER
 	if str(node["category"]) == "symptoms": cat_c = ThemeFactory.COL_CRIMSON
 	elif str(node["category"]) == "abilities": cat_c = Color(0.60, 0.66, 0.70)
+	elif str(node["category"]) == "undeath": cat_c = COL_UNDEATH
 	var icon_path: String = "res://assets/icons/node_%s.png" % str(node.get("icon", "dna"))
 	_ins_icon.set_icon(load(icon_path) if ResourceLoader.exists(icon_path) else null, cat_c, owned)
 
@@ -1100,6 +1114,17 @@ func _refresh_inspector() -> void:
 			"resonance_amp": tags.append("Amplifies Adaptive Resonance")
 			"spore_prefer_islands": tags.append("Targets islands first")
 			"spore_volley_power": tags.append("+%d Spore Burst targets" % int(round(v)))
+			"bite": tags.append("%s%.2f Bite" % ["+" if v > 0 else "−", absf(v)])
+			"rise_rate": tags.append("+%d%% of the dead rise" % int(round(v * 100.0)))
+			"rot_rate": tags.append(("Risen rot %d%% slower" if v < 0 else "Risen rot %d%% faster") % int(round(absf(v) / 0.022 * 100.0)))
+			"horde_rate": tags.append("+%d%% hordes" % int(round(v * 100.0)))
+			"risen_armour": tags.append(("Risen %d%% harder to kill" if v > 0 else "Risen %d%% easier to kill") % int(round(absf(v) * 100.0)))
+			"risen_alarm": tags.append(("Risen cause %d%% less panic" if v < 0 else "Risen cause %d%% more panic") % int(round(absf(v) * 100.0)))
+			"grave_rise": tags.append("Old graves open (%.2f%% of the dead a day)" % (v * 100.0))
+			"uprising_mult": tags.append("Uprising +%d%% stronger" % int(round(v * 100.0)))
+			"hunt_rate": tags.append("Survivors found %d%% faster" % int(round(v * 100.0)))
+			"drift_rate": tags.append("+%d%% ghost ships" % int(round(v * 100.0)))
+			"bite_infect": tags.append("%d%% of the bitten escape infected" % int(round(v * 100.0)))
 	_ins_effects.text = "  ·  ".join(tags) if not tags.is_empty() else "Special trait"
 
 	var cost: int = engine.get_node_cost(selected_node_id)
@@ -1417,6 +1442,7 @@ class _ProgressiveHexCanvas extends Control:
 		var cat_col: Color = ThemeFactory.COL_AMBER
 		if category == "symptoms": cat_col = ThemeFactory.COL_CRIMSON
 		elif category == "abilities": cat_col = Color(0.60, 0.66, 0.70)
+		elif category == "undeath": cat_col = COL_UNDEATH
 
 		_ensure_layout()
 		var node_r: float = _node_radius()
@@ -1452,7 +1478,7 @@ class _ProgressiveHexCanvas extends Control:
 		draw_texture_rect(_glow_tex, Rect2(glow_c - Vector2(glow_r, glow_r), Vector2(glow_r, glow_r) * 2.0), false,
 			Color(cat_col.r, cat_col.g, cat_col.b, 0.16 * breathe))
 		var f_wm: Font = ThemeFactory.font_display_bold()
-		var wm: String = {"transmission": "TRANSMISSION", "symptoms": "SYMPTOMS", "abilities": "ABILITIES"}.get(category, "")
+		var wm: String = {"transmission": "TRANSMISSION", "symptoms": "SYMPTOMS", "abilities": "ABILITIES", "undeath": "UNDEATH"}.get(category, "")
 		var wm_size: int = int(clampf(size.y * 0.2, 60.0, 170.0))
 		var wm_w: float = f_wm.get_string_size(wm, HORIZONTAL_ALIGNMENT_LEFT, -1, wm_size).x
 		draw_string(f_wm, Vector2(size.x - wm_w - 26.0, size.y - 34.0), wm, HORIZONTAL_ALIGNMENT_LEFT, -1, wm_size,
@@ -1577,7 +1603,7 @@ class _ProgressiveHexCanvas extends Control:
 
 		# 1. Draw glowing synaptic connections ONLY between revealed nodes!
 		var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
-		var bead_col: Color = Color(1.0, 0.88, 0.56) if category == "transmission" else (Color(1.0, 0.72, 0.72) if category == "symptoms" else Color(0.76, 0.94, 1.0))
+		var bead_col: Color = Color(1.0, 0.88, 0.56) if category == "transmission" else (Color(1.0, 0.72, 0.72) if category == "symptoms" else (Color(0.80, 1.0, 0.55) if category == "undeath" else Color(0.76, 0.94, 1.0)))
 		for n in visible_nodes:
 			var nid: String = str(n["id"])
 			var p2: Vector2 = _node_pos(n)
@@ -1914,7 +1940,7 @@ class _ProgressiveHexCanvas extends Control:
 				draw_string(f_lbl, Vector2(pbox.position.x + 15.0, chosen_p.y + 3.5), cname, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, pill_tx)
 
 		# Subtle progressive discovery indicator in bottom-right corner
-		var noun: String = {"transmission": "transmission", "symptoms": "symptom", "abilities": "ability"}.get(category, category)
+		var noun: String = {"transmission": "transmission", "symptoms": "symptom", "abilities": "ability", "undeath": "undeath"}.get(category, category)
 		var hint_s: String = "%d of %d %s traits found. Evolving one reveals its neighbours." % [visible_nodes.size(), total_cat_count, noun]
 		draw_string(ThemeFactory.font_body(), Vector2(18.0, size.y - 14.0), hint_s, HORIZONTAL_ALIGNMENT_LEFT, size.x - 28.0, 12, Color(0.60, 0.58, 0.54, 0.75))
 

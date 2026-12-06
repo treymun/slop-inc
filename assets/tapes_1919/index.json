@@ -381,44 +381,85 @@
   "music": "trench_dread",
   "label": "EMPTY STREETS"
  },
- "hi_transatlantic": {
+ "ab_risen": {
   "no": 58,
+  "date": "DEC 1919",
+  "music": "trench_dread",
+  "label": "STAND TO",
+  "for": [
+   "ab_rev_restless",
+   "ab_rev_quickening",
+   "ab_rev_unquiet_graves",
+   "ab_rev_mass_graves",
+   "ab_rev_rigor",
+   "ab_rev_ironbone",
+   "ab_rev_embalmed",
+   "ab_rev_lazarus"
+  ]
+ },
+ "ab_bite": {
+  "no": 59,
+  "date": "DEC 1919",
+  "music": "trench_dread",
+  "label": "BITTEN",
+  "for": [
+   "ab_rev_hunger_1",
+   "ab_rev_hunger_2",
+   "ab_rev_frenzy",
+   "ab_rev_carrier_bite"
+  ]
+ },
+ "ab_horde": {
+  "no": 60,
+  "date": "JAN 1920",
+  "music": "trench_dread",
+  "label": "OVER THE TOP",
+  "for": [
+   "ab_rev_horde",
+   "ab_rev_pack",
+   "ab_rev_ghost_ships",
+   "ab_rev_silent",
+   "ab_rev_dead_tide"
+  ]
+ },
+ "hi_transatlantic": {
+  "no": 61,
   "date": "JUN 1919",
   "music": "newsreel",
   "label": "TRANSATLANTIC"
  },
  "hi_versailles": {
-  "no": 59,
+  "no": 62,
   "date": "JUN 1919",
   "music": "newsreel",
   "label": "VERSAILLES"
  },
  "hi_peace_day": {
-  "no": 60,
+  "no": 63,
   "date": "JUL 1919",
   "music": "newsreel",
   "label": "PEACE DAY"
  },
  "hi_prohibition": {
-  "no": 61,
+  "no": 64,
   "date": "JAN 1920",
   "music": "newsreel",
   "label": "PROHIBITION"
  },
  "hi_suffrage": {
-  "no": 62,
+  "no": 65,
   "date": "AUG 1920",
   "music": "newsreel",
   "label": "THE VOTE"
  },
  "hi_wireless": {
-  "no": 63,
+  "no": 66,
   "date": "NOV 1920",
   "music": "newsreel",
   "label": "WIRELESS"
  },
  "hi_tutankhamun": {
-  "no": 64,
+  "no": 67,
   "date": "NOV 1922",
   "music": "newsreel",
   "label": "TUTANKHAMUN"

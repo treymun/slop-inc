@@ -3,7 +3,7 @@
 Run from the repo root:
     blender -b -P tools/specimens/build_specimens.py -- <name|all> [more names] [--preview] [--samples N] [--noblend]
         [--look "AgX - High Contrast"] [--exposure 0.4] [--suffix _test]
-Names: virus bacteria fungus parasite prion result_victory result_defeat
+Names: virus bacteria fungus parasite prion revenant result_victory result_defeat
 Writes 8-bit renders to art_src/specimens/renders/<name>.png (previews: <name>_preview.png, half size, 48 samples)
 and the scene to art_src/specimens/blend/<name>.blend. Then run:
     python tools/specimens/finish_specimens.py            (black floor, grain, edge fade -> assets/art)
@@ -49,6 +49,7 @@ ACCENT = {
     "fungus": "#39d98a",
     "parasite": "#c46cf0",
     "prion": "#8fa8ff",
+    "revenant": "#a8d84a",
     "result_victory": "#ffb340",
     "result_defeat": "#59ccf2",
 }
@@ -620,6 +621,67 @@ def build_prion(rng):
     return {}
 
 
+# ================================================================================================= REVENANT
+# A dead nerve cell, its dendrites limp and its body pitted, with spiked virions still crawling over it: the agent
+# that keeps the motor nerves firing after the host has died.
+
+
+def dendrite_tree(mb, start, d0, length, r0, depth, rng):
+    path = L.smooth_path(start, d0, length, 18, wander=0.45, rng=rng)
+    rad = [r0 * (1.0 - 0.75 * i / (len(path) - 1)) for i in range(len(path))]
+    mb.sweep(path, rad, segs=8)
+    tips = []
+    if depth > 0:
+        for k in (int(len(path) * 0.45), int(len(path) * 0.75), len(path) - 1):
+            p = path[k]
+            d = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized()
+            nd = (d + L.rand_unit(rng) * 0.9).normalized()
+            tips += dendrite_tree(mb, p, nd, length * rng.uniform(0.45, 0.62), rad[k] * 0.8, depth - 1, rng)
+    else:
+        tips.append(path[-1])
+    return tips + [path[len(path) // 2]]
+
+
+def build_revenant(rng):
+    acc = ACCENT["revenant"]
+    cell_m = L.specimen_material("neuron", L.hex_lin("#8a9478", desat=0.35, value=0.62), sss=0.5,
+                                 sss_radius=(0.8, 0.9, 0.6), sss_scale=0.05, rough=0.66, sheen=0.25, bump=0.45,
+                                 bump_scale=24.0, pits=0.55, pit_scale=16.0, var=0.4, var_scale=1.8)
+    vir_m = L.specimen_material("revenant_virion", L.hex_lin(acc, desat=0.05, value=0.95), sss=0.6,
+                                sss_radius=(0.7, 1.0, 0.4), sss_scale=0.03, rough=0.45, sheen=0.4,
+                                sheen_tint=(0.9, 1.0, 0.7), bump=0.2, bump_scale=50.0, var=0.2, var_scale=2.0)
+    soma = L.MB()
+    soma.sphere((0, 0, 0), 0.62, segs=48, rings=32, scale=(1.15, 0.9, 1.0))
+    sob = soma.build("soma", cell_m)
+    L.displace(sob, 0.35, 0.25, levels=2)
+    tree = L.MB()
+    anchors = []
+    for k in range(7):
+        dd = L.rand_unit(rng)
+        dd.y *= 0.5
+        dd.normalize()
+        anchors += dendrite_tree(tree, dd * 0.45, dd, rng.uniform(1.6, 2.4), 0.14, 2, rng)
+    # the axon, long and trailing off out of frame
+    axon = L.smooth_path(Vector((0.5, -0.2, -0.1)), Vector((1.0, -0.25, -0.3)).normalized(), 5.0, 30, wander=0.2, rng=rng)
+    tree.sweep(axon, [0.11] * len(axon), segs=10)
+    tob = tree.build("dendrites", cell_m)
+    L.displace(tob, 0.04, 0.12, levels=1)
+    # virions: spiked spheres clinging to the cell body and the dendrites
+    vir = L.MB()
+    spots = [L.rand_unit(rng) * 0.66 for _ in range(16)] + rng.sample(anchors, min(len(anchors), 26))
+    for c in spots:
+        r = rng.uniform(0.055, 0.09)
+        vir.sphere(c, r, segs=16, rings=10)
+        for j in range(14):
+            u = L.rand_unit(rng)
+            vir.sweep([c + u * r * 0.9, c + u * r * 1.65], [r * 0.18, r * 0.08], segs=5)
+            vir.sphere(c + u * r * 1.72, r * 0.16, segs=6, rings=4)
+    vir.build("virions", vir_m)
+    rig = L.Rig((0, 0, 0), (0.2, -1.0, 0.35), 17.0, lens=100, fstop=0.6, focus=17.0 - 0.6)
+    standard_lights(rig, 6.0, acc, rim=2600.0)
+    return {}
+
+
 # ================================================================================================= RESULTS
 # Victory: a host cell lysing, its membrane torn open and the new particles pouring out.
 # Defeat: the pathogen neutralised: antibodies (IgG, the Y-shaped proteins) clamped onto a dead, grey particle.
@@ -797,6 +859,7 @@ BUILDERS = {
     "fungus": build_fungus,
     "parasite": build_parasite,
     "prion": build_prion,
+    "revenant": build_revenant,
     "result_victory": build_result_victory,
     "result_defeat": build_result_defeat,
 }

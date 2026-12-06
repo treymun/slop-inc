@@ -1071,6 +1071,202 @@ def _():
     fibril(32, 62, 68, 34, w=7, twists=2)
 
 
+# ---------------------------------------------------------------- Revenant (Undeath tree)
+def jaws(cx, cy, w=30, gap=10, teeth=7, mat="Ivory"):
+    """An open bite: upper and lower gum arcs lined with teeth."""
+    for sg in (-1, 1):
+        pts = [(cx - w + 2 * w * i / 10, cy + sg * (gap + 6 * math.sin(i / 10 * math.pi)) * 0.9) for i in range(11)]
+        tube(pts, 5.0, mat)
+        for i in range(teeth):
+            t = (i + 0.5) / teeth
+            x = cx - w * 0.92 + 2 * w * 0.92 * t
+            y = cy + sg * (gap + 6 * math.sin(t * math.pi)) * 0.9
+            sharp = 1.35 if i in (1, teeth - 2) else 1.0
+            m = Meta()
+            m.ell(x, y - sg * 5.5 * sharp, 2.6, 4.2 * sharp, 2.6)
+
+
+def hand_up(cx, cy, s=1.0, mat="Ivory"):
+    """A hand clawing upward, fingers splayed."""
+    m = Meta(mat)
+    m.ell(cx, cy, 10 * s, 11 * s, 6 * s)
+    m.capsule(cx, cy + 8 * s, cx, cy + 30 * s, 6.5 * s)
+    for ang, ln in ((-38, 14), (-14, 19), (6, 20), (26, 17)):
+        a = math.radians(ang - 90)
+        x0, y0 = cx + math.cos(a) * 7 * s, cy + math.sin(a) * 8 * s
+        x1, y1 = cx + math.cos(a) * (8 + ln) * s, cy + math.sin(a) * (8 + ln) * s
+        m.capsule(x0, y0, x1, y1, 2.8 * s)
+        m.ball(x1 + math.cos(a + 0.5) * 3 * s, y1 + math.sin(a + 0.5) * 3 * s, 2.3 * s)
+    m.capsule(cx - 9 * s, cy + 2 * s, cx - 19 * s, cy - 6 * s, 3.0 * s)
+
+
+def gravestone(cx, cy, w=22, h=30, tilt=0.0, z=0.0):
+    pts = []
+    for i in range(11):
+        a = math.pi * i / 10
+        pts.append((cx + math.cos(a) * w / 2, cy - h / 2 + w / 2 - math.sin(a) * w / 2))
+    pts += [(cx - w / 2, cy + h / 2), (cx + w / 2, cy + h / 2)]
+    ob = prism(pts[::-1] if False else pts, 7, z=z)
+    ob.rotation_euler[2] = math.radians(tilt)
+    tube([(cx - w * 0.22, cy - h * 0.1, 4.5 + z), (cx + w * 0.22, cy - h * 0.1, 4.5 + z)], 1.4, "Dark")
+    tube([(cx, cy - h * 0.28, 4.5 + z), (cx, cy + h * 0.12, 4.5 + z)], 1.4, "Dark")
+    return ob
+
+
+def bone(x0, y0, x1, y1, r=5.0, mat="Ivory"):
+    m = Meta(mat)
+    m.capsule(x0, y0, x1, y1, r)
+    dx, dy = x1 - x0, y1 - y0
+    L = math.hypot(dx, dy) or 1
+    nx, ny = -dy / L, dx / L
+    for (x, y) in ((x0, y0), (x1, y1)):
+        m.ball(x + nx * r * 0.9, y + ny * r * 0.9, r * 1.15)
+        m.ball(x - nx * r * 0.9, y - ny * r * 0.9, r * 1.15)
+
+
+def skull(cx, cy, s=1.0, jaw=True):
+    m = Meta()
+    m.ell(cx, cy - 4 * s, 20 * s, 19 * s, 17 * s)
+    m.ell(cx, cy + 12 * s, 13 * s, 9 * s, 12 * s)
+    if jaw:
+        m.ell(cx, cy + 22 * s, 10 * s, 5 * s, 9 * s)
+    for sg in (-1, 1):
+        sphere(cx + sg * 8 * s, cy + 4 * s, 5.4 * s, z=12 * s, mat="Dark", sz=0.6)
+    sphere(cx, cy + 13 * s, 2.6 * s, z=12 * s, mat="Dark", sy=1.4, sz=0.6)
+
+
+def walker(cx, cy, s=1.0, lean=6.0, mat="Ivory"):
+    """A shambling figure: hunched body, arms reaching forward."""
+    sphere(cx + lean * s * 0.7, cy - 21 * s, 6.2 * s, z=2 * s, mat=mat)
+    m = Meta(mat)
+    m.capsule(cx + lean * s * 0.4, cy - 12 * s, cx, cy + 6 * s, 6 * s)
+    m.capsule(cx, cy + 6 * s, cx - 5 * s, cy + 22 * s, 3.4 * s)
+    m.capsule(cx, cy + 6 * s, cx + 5 * s, cy + 22 * s, 3.4 * s)
+    m.capsule(cx + lean * s * 0.3, cy - 9 * s, cx + 15 * s, cy - 10 * s, 2.8 * s)
+    m.capsule(cx + lean * s * 0.3, cy - 6 * s, cx + 14 * s, cy - 4 * s, 2.8 * s)
+
+
+@icon("rev_hunger_1")
+def _():
+    jaws(50, 46); tier_marks(1)
+
+
+@icon("rev_hunger_2")
+def _():
+    jaws(50, 46, w=33, gap=12, teeth=8); tier_marks(2)
+
+
+@icon("rev_frenzy")
+def _():
+    jaws(42, 54, w=26, gap=9, teeth=6)
+    for i in range(3):
+        tube([(56 + i * 9, 14), (66 + i * 9, 34), (72 + i * 9, 50)], 2.6, taper=[0.3, 1.0, 0.25])
+
+
+@icon("rev_carrier_bite")
+def _():
+    m = Meta()
+    m.capsule(12, 66, 84, 40, 13)
+    for i in range(8):
+        a = math.radians(i * 45)
+        sphere(48 + math.cos(a) * 12, 53 + math.sin(a) * 7, 2.6, z=11, mat="Dark", sz=0.6)
+    drop(62, 76, 14)
+
+
+@icon("rev_restless")
+def _():
+    prism([(12, 74), (88, 74), (92, 90), (8, 90)], 10)
+    hand_up(50, 52, 1.0)
+
+
+@icon("rev_quickening")
+def _():
+    prism([(12, 76), (88, 76), (92, 90), (8, 90)], 10)
+    hand_up(42, 54, 0.9)
+    for i, R in enumerate((28, 36)):
+        torus_arc(42, 44, R, 1.8, -70, 10, z=4)
+
+
+@icon("rev_unquiet_graves")
+def _():
+    prism([(8, 76), (92, 76), (94, 90), (6, 90)], 10)
+    gravestone(40, 50, 30, 40, tilt=8)
+    hand_up(72, 58, 0.7)
+
+
+@icon("rev_mass_graves")
+def _():
+    prism([(4, 74), (96, 74), (98, 90), (2, 90)], 10)
+    for (x, y, t) in ((22, 54, 10), (50, 46, -4), (78, 54, -12)):
+        gravestone(x, y, 20, 28, tilt=t)
+
+
+@icon("rev_rigor")
+def _():
+    bone(22, 72, 78, 28, r=6.0)
+
+
+@icon("rev_ironbone")
+def _():
+    shield(50, 50, 40, depth=5)
+    bone(28, 66, 72, 34, r=5.0)
+
+
+@icon("rev_embalmed")
+def _():
+    m = Meta()
+    m.capsule(50, 14, 50, 86, 14)
+    pts = []
+    for i in range(60):
+        t = i / 59
+        a = t * math.pi * 2 * 6.5
+        pts.append((50 + math.cos(a) * 14.5, 16 + 68 * t, math.sin(a) * 14.5))
+    tube(pts, 2.3)
+
+
+@icon("rev_lazarus")
+def _():
+    heart(50, 44, 30)
+    tube([(6, 80), (30, 80), (36, 72), (40, 86), (44, 80), (94, 80)], 2.4, "Dark", z=20)
+
+
+@icon("rev_horde")
+def _():
+    for (x, y, s) in ((24, 46, 0.7), (48, 40, 0.75), (72, 46, 0.7), (36, 66, 0.8), (62, 66, 0.8)):
+        walker(x, y, s)
+
+
+@icon("rev_pack")
+def _():
+    for (x, y, s) in ((26, 58, 0.9), (50, 50, 1.0), (74, 58, 0.9)):
+        walker(x, y, s, lean=9)
+    eye(50, 16, 9)
+
+
+@icon("rev_ghost_ships")
+def _():
+    prism([(12, 58), (88, 58), (76, 76), (24, 76)], 14)
+    tube([(50, 58), (50, 14)], 2.4)
+    prism([(52, 18), (76, 30), (52, 44)], 3, z=2)
+    skull(34, 44, 0.45)
+    for i in range(3):
+        tube([(6 + i * 30, 86), (16 + i * 30, 82), (26 + i * 30, 86)], 2.0)
+
+
+@icon("rev_silent")
+def _():
+    skull(50, 46, 1.25, jaw=False)
+
+
+@icon("rev_dead_tide")
+def _():
+    pts = [(6, 82), (24, 74), (44, 56), (60, 34), (74, 26), (86, 32), (82, 42)]
+    tube(pts, 6.0, taper=[1.0, 1.4, 1.6, 1.4, 1.1, 0.8, 0.5])
+    for (x, y) in ((22, 64), (36, 54), (48, 42), (60, 30), (72, 20)):
+        sphere(x, y - 4, 5.0, z=10)
+        tube([(x + 3, y - 2, 10), (x + 10, y - 9, 12)], 1.8)
+
+
 def main():
     import json
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

@@ -87,7 +87,8 @@
     },
     "type_nouns": {
       "virus": {"any": "Flu", "e1919": "Grippe"}, "bacteria": {"any": "Fever"}, "fungus": {"any": "Mould"},
-      "parasite": {"any": "Worm"}, "prion": {"any": "Shakes"}
+      "parasite": {"any": "Worm"}, "prion": {"any": "Shakes"},
+      "revenant": {"any": "Hunger", "e1919": "Grave Fever"}
     },
     "announce": {
       "e1919": [

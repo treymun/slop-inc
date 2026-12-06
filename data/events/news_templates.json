@@ -598,9 +598,27 @@
     "eco_world_50": "Half the world's trade has gone. The exchanges have closed until further notice.",
     "eco_world_75": "World trade has all but stopped. Farmers are bartering eggs for coal.",
     "end_victory": "{strain} has killed every last man, woman and child. Total extinction.",
+    "end_victory_revenant": "The last of the living have fallen, and they did not stay down. {strain} walks an empty world.",
+    "end_cure_revenant": "The serum saved the sick and the soldiers burned the walking dead. {strain} is gone. Let the dead pile up before the Cure arrives, and make them harder to kill with Rigor and Ironbone.",
     "end_cure": "The serum reached every last case and {strain} was wiped out. Bring down the great laboratory nations sooner, or slow the Cure with Genetic Hardening and Reshuffle.",
     "end_burnout": "{strain} killed or burned through its hosts before it reached everyone, and {survivors} healthy people survive. Hold back Lethality until the whole world is infected.",
-    "end_timeout": "Six years on, mankind is still standing. The outbreak has run out of time."
+    "end_timeout": "Six years on, mankind is still standing. The outbreak has run out of time.",
+    "uprising": [
+      "The dead are walking out of the field hospitals and burial pits of {region}.",
+      "Gravediggers in {region} have fled. The newly buried are climbing out."
+    ],
+    "ghost_ship": [
+      "A steamer out of {from} has run aground at {region} with no living soul aboard. What came ashore was not alive either.",
+      "Harbour pilots at {region} boarded a silent ship from {from}. Only one of them came back."
+    ],
+    "horde_crossing": [
+      "A column of the walking dead has crossed from {from} into {region}. Sentries emptied their rifles and ran.",
+      "Dispatch from {region}: a horde of the dead has come over the frontier from {from}."
+    ],
+    "first_risen": "A doctor in {region} reports that a soldier certified dead in the influenza ward rose from his cot and attacked the orderlies. {strain} does not stay dead.",
+    "risen_million": "A million of the dead are said to be walking. Churches are barred and villages are burning their own.",
+    "risen_many": "The dead now outnumber the living in parts of {region}. The army has fallen back to the towns.",
+    "risen_purge": "Troops with bayonets are clearing the streets of {region} of the risen."
   },
   "milestones_2019": {
     "first_hotspot": [
@@ -710,9 +728,27 @@
     "eco_world_50": "Half the world's economy has been wiped out.",
     "eco_world_75": "World trade has all but stopped.",
     "end_victory": "{strain} has wiped out every last human. Total extinction.",
+    "end_victory_revenant": "The last of the living have fallen, and they didn't stay down. {strain} walks an empty world.",
+    "end_cure_revenant": "The Cure saved the sick and armies put down the last of the walking dead. {strain} is gone. Let the dead pile up before the Cure is out, and make them harder to kill with Rigor and Ironbone.",
     "end_cure": "The Cure reached every infected person and {strain} was wiped out. Collapse the big research nations sooner, or slow the Cure with Genetic Hardening and Reshuffle.",
     "end_burnout": "{strain} killed or burned through its hosts before it reached everyone, and {survivors} healthy people survive. Hold back Lethality until the whole world is infected.",
-    "end_timeout": "Six years on, humanity is still standing. The outbreak has run out of time."
+    "end_timeout": "Six years on, humanity is still standing. The outbreak has run out of time.",
+    "uprising": [
+      "The dead are getting up all over {region}. Morgues and cemeteries report bodies walking out.",
+      "Graves are opening in {region}. The recently dead are walking out of hospitals and morgues."
+    ],
+    "ghost_ship": [
+      "A cargo ship from {from} drifted into port in {region} with no crew answering. The dead walked off it.",
+      "Coastguards in {region} boarded a silent freighter out of {from}. The crew had turned."
+    ],
+    "horde_crossing": [
+      "A horde of the walking dead has crossed from {from} into {region}.",
+      "Border guards in {region} fell back as a horde of the dead walked over from {from}."
+    ],
+    "first_risen": "Police in {region} report a man who was declared dead walking out of the morgue and attacking staff. {strain} doesn't stay dead.",
+    "risen_million": "More than a million of the dead are walking. Governments are telling people to stay indoors and lock their doors.",
+    "risen_many": "The walking dead now outnumber the living in parts of {region}. Armies are pulling back to defend the cities.",
+    "risen_purge": "Soldiers in {region} are clearing the streets of the risen, block by block."
   },
   "world_events": {
     "heatwave": {

@@ -100,6 +100,7 @@ func _new_region_state(r_def: Dictionary) -> Dictionary:
 		"active": 0.0,
 		"collapsed": 0.0,
 		"recovered": 0.0,
+		"risen": 0.0,
 		"confirmed_reports": 0.0,
 		"peak_active": 0.0,
 		"peak_reach": 0.0,
@@ -168,6 +169,8 @@ func load_state(saved: SimState) -> void:
 			rs0["front"] = 1.0 if int(rs0.get("first_exposed_tick", -1)) >= 0 else 0.0
 		if not rs0.has("pockets"):
 			rs0["pockets"] = [[int(rs0.get("entry_district", 0)), float(rs0["front"])]] if float(rs0["front"]) > 0.0 else []
+		if not rs0.has("risen"):
+			rs0["risen"] = 0.0
 		if not rs0.has("front_rate"):
 			rs0["front_rate"] = 0.0
 		if not rs0.has("eco_idx"):
@@ -214,6 +217,21 @@ func recompute_stats() -> void:
 		"ability_cooldown_mult": 1.0,
 		"detection_mult": float(b.get("detection_mult", 1.0)),
 		"prion_creep_rate": float(b.get("prion_creep_rate", 0.0)),
+		# Revenant: share of the dead who get back up, how hard the risen bite (per head, against an infected
+		# person's 1), how fast they rot (per day), how readily they march over borders, and how hard to put down
+		"rise_rate": float(b.get("rise_rate", 0.0)),
+		"bite": float(b.get("bite", 0.0)),
+		"rot_rate": float(b.get("rot_rate", 0.0)),
+		"horde_rate": float(b.get("horde_rate", 0.0)),
+		"risen_armour": 0.0,
+		"risen_alarm": 1.0,
+		# Undeath tree: old graves opening (share of the dead per day), Uprising power, how hard the last
+		# survivors are hunted, ghost-ship frequency, and the share of the bitten who escape infected
+		"grave_rise": 0.0,
+		"uprising_mult": 0.0,
+		"hunt_rate": 0.0,
+		"drift_rate": 0.0,
+		"bite_infect": 0.0,
 		"mod_starting_mp": 0,
 	}
 
@@ -292,6 +310,13 @@ func recompute_stats() -> void:
 		if state.dormancy_ticks > 0:
 			s["dispersal"] *= 0.5
 
+	# Revenant Uprising: the dead rise faster, hordes march and nothing rots while it lasts
+	if state.archetype_id == "revenant" and state.uprising_ticks > 0:
+		s["rise_rate"] += 0.30
+		s["horde_rate"] *= 3.0
+		s["rot_rate"] *= 0.15
+		s["bite"] += 0.6
+
 	# Clamp reasonable gameplay bounds (0.0 Severity/Lethality preserved strictly for 0-symptom stealth!)
 	s["salience"] = clampf(float(s["salience"]), 0.0, 100.0)
 	s["dispersal"] = clampf(float(s["dispersal"]), 2.0, 130.0)
@@ -305,6 +330,12 @@ func recompute_stats() -> void:
 	s["tropical_adapt"] = clampf(float(s["tropical_adapt"]), 0.1, 1.35)
 	s["infra_pierce"] = clampf(float(s["infra_pierce"]), 0.05, 1.15)
 	s["devolve_refund_ratio"] = clampf(float(s["devolve_refund_ratio"]), 0.0, 0.95)
+	s["rise_rate"] = clampf(float(s["rise_rate"]), 0.0, 0.95)
+	s["rot_rate"] = clampf(float(s["rot_rate"]), 0.002, 0.2) if float(s["rise_rate"]) > 0.0 else 0.0
+	s["risen_armour"] = clampf(float(s["risen_armour"]), 0.0, 0.8)
+	s["risen_alarm"] = clampf(float(s["risen_alarm"]), 0.2, 2.0)
+	s["grave_rise"] = clampf(float(s["grave_rise"]), 0.0, 0.01)
+	s["bite_infect"] = clampf(float(s["bite_infect"]), 0.0, 0.5)
 	state.stats = s
 
 
@@ -580,6 +611,31 @@ func use_active_ability() -> bool:
 		var launched: int = _launch_spore_volley(power, bool(state.stats.get("spore_prefer_islands", 0) > 0))
 		_add_news("ability", "SPORE BURST", _fmt_template("spore_volley", {"count": "1 new country" if launched == 1 else "%d new countries" % launched}), "")
 		_emit({"type": "ability_used", "id": "spore_volley", "count": launched})
+	elif state.archetype_id == "revenant":
+		var up_mult: float = 1.0 + float(state.stats.get("uprising_mult", 0.0))
+		state.uprising_ticks = int(21.0 * 6.0 * (1.0 + 0.5 * (up_mult - 1.0)))
+		# The freshly dead in every country get up at once
+		var raised: float = 0.0
+		var lead_rid: String = ""
+		var lead_n: float = 0.0
+		for rid3 in state.regions.keys():
+			var rs3: Dictionary = state.regions[rid3]
+			var dead3: float = float(rs3["collapsed"])
+			if dead3 < 1.0:
+				continue
+			var up: float = minf(dead3 * 0.05 * up_mult, maxf(float(rs3["unexposed"]) + float(rs3["active"]), 0.0) * 0.5 * up_mult + 1.0)
+			up = minf(up, dead3)
+			rs3["collapsed"] = dead3 - up
+			rs3["risen"] = float(rs3.get("risen", 0.0)) + up
+			raised += up
+			if up > lead_n:
+				lead_n = up
+				lead_rid = str(rid3)
+		recompute_stats()
+		_aggregate_globals()
+		var where: String = data.news_name(lead_rid) if lead_rid != "" else "the first graveyards"
+		_add_news("ability", "UPRISING", _fmt_template("uprising", {"region": where}), lead_rid)
+		_emit({"type": "ability_used", "id": "uprising", "raised": raised})
 
 	state.rng_state = rng.get_state()
 	return true
@@ -661,6 +717,10 @@ func step_tick() -> Array:
 		state.dormancy_ticks -= 1
 		if state.dormancy_ticks == 0:
 			recompute_stats()
+	if state.uprising_ticks > 0:
+		state.uprising_ticks -= 1
+		if state.uprising_ticks == 0:
+			recompute_stats()
 	# Prion: once it has a foothold, misfolded protein slowly builds up in every host
 	# (long incubation: the build-up only starts once 2% of the world carries it, so it can spread unseen first)
 	if state.archetype_id == "prion" and state.tick % 6 == 0 and state.global_active >= state.total_pop * 0.02:
@@ -678,8 +738,10 @@ func step_tick() -> Array:
 	# 3. Regional internal dynamics (strictly deterministic region order)
 	_step_regions()
 
-	# 4. Cross-region corridor launches
+	# 4. Cross-region corridor launches (and, for the Revenant, hordes walking over land borders)
 	_step_corridor_launches()
+	if state.archetype_id == "revenant":
+		_step_hordes()
 
 	# 5. Global aggregation, economy, awareness, and countermeasure research
 	_aggregate_globals()
@@ -724,7 +786,7 @@ func _trigger_spontaneous_mutation() -> void:
 	for node in data.upgrade_nodes:
 		var nid: String = str(node["id"])
 		var cat: String = str(node["category"])
-		if cat == "abilities":
+		if cat == "abilities" or cat == "undeath":
 			continue
 		if state.owned_upgrades.has(nid):
 			continue
@@ -761,7 +823,7 @@ func _trigger_spontaneous_mutation() -> void:
 func _step_arrivals() -> void:
 	# Once Cure 100% has deployed globally for 3 days, cancel stray non-spore planes so cleared countries stay cured!
 	if state.research_deployed and state.cure_deploy_ticks >= 18:
-		state.arrivals = state.arrivals.filter(func(a): return str(a.get("mode", "")) == "spore")
+		state.arrivals = state.arrivals.filter(func(a): return str(a.get("mode", "")) in ["spore", "horde"])
 	var remaining: Array = []
 	for arr in state.arrivals:
 		if state.tick >= int(arr["arrive_tick"]):
@@ -770,6 +832,11 @@ func _step_arrivals() -> void:
 			var rs: Dictionary = state.regions[to_id]
 			var first_time: bool = int(rs["first_exposed_tick"]) < 0
 			_expose_region(to_id, 2.0 if str(arr["mode"]) == "spore" else 1.0, false, from_id, str(arr["mode"]))
+			if str(arr["mode"]) == "horde":
+				# A horde shambles over the border: the walking dead arrive along with the people they bit on the way
+				rs["risen"] = float(rs.get("risen", 0.0)) + float(arr.get("risen", 2.0))
+				if first_time or not bool(rs.get("horde_announced", false)):
+					_horde_news(from_id, to_id, bool(arr.get("by_sea", false)))
 			var e_idx: int = int(rs.get("entry_district", 0))
 			var to_def: Dictionary = data.region_by_id[to_id]
 			var dists: Array = to_def.get("districts", [])
@@ -913,6 +980,15 @@ func _step_regions() -> void:
 	var record_hist: bool = (state.tick % 24 == 0)
 	var global_dead_r: float = state.global_collapsed / maxf(1.0, state.total_pop)
 	var global_act_r: float = state.global_active / maxf(1.0, state.total_pop)
+	# Revenant: the dead who get back up, their bite, and how fast they fall apart or are put down
+	var rise_rate: float = float(state.stats.get("rise_rate", 0.0))
+	var bite: float = float(state.stats.get("bite", 0.0))
+	var rot_rate: float = float(state.stats.get("rot_rate", 0.0))
+	var risen_armour: float = float(state.stats.get("risen_armour", 0.0))
+	var risen_alarm: float = float(state.stats.get("risen_alarm", 1.0))
+	var grave_rise: float = float(state.stats.get("grave_rise", 0.0))
+	var hunt_rate: float = float(state.stats.get("hunt_rate", 0.0))
+	var bite_infect: float = float(state.stats.get("bite_infect", 0.0))
 
 	for r_def in data.regions:
 		var rid: String = str(r_def["id"])
@@ -922,6 +998,7 @@ func _step_regions() -> void:
 		var unexposed: float = float(rs["unexposed"])
 		var collapsed: float = float(rs["collapsed"])
 		var recovered: float = float(rs["recovered"])
+		var risen: float = float(rs.get("risen", 0.0))
 		var infra: float = float(r_def["infrastructure"])
 		var comply: float = _compliance_now(rid, r_def)
 		var has_land: bool = not (r_def["land_links"] as Array).is_empty()
@@ -945,7 +1022,7 @@ func _step_regions() -> void:
 				else:
 					_bump_pocket(rs, int(pk_d[pk_d.size() - 1][0]), 0.06, false)
 
-		if active > 0.001:
+		if active > 0.001 or risen > 0.001:
 			# Climate suitability factor (meaningful Plague Inc environmental resistance + dynamic world weather!)
 			var climate: String = str(r_def["climate"])
 			var clim_fit: float = 1.0
@@ -982,14 +1059,14 @@ func _step_regions() -> void:
 				r_day *= crowd_spread
 			var collapsed_now_r: float = collapsed / pop
 			# Society-wide chaos: collapsed nations can no longer enforce Cure programmes or quarantine
-			var chaos: float = clampf(collapsed_now_r * 1.6 + (0.35 if int(rs.get("govt_stage", 0)) >= 7 else 0.0), 0.0, 1.0)
+			var chaos: float = clampf(collapsed_now_r * 1.6 + risen / pop * 2.5 + (0.35 if int(rs.get("govt_stage", 0)) >= 7 else 0.0), 0.0, 1.0)
 			if state.research_deployed:
 				# The deployed Cure halts new spread where societies still function; chaos lets it keep burning
 				r_day *= lerpf(0.03, 0.55, chaos)
 			var growth_rate: float = r_day / 6.0
 
 			# Necrotic halo lets collapsed hosts contribute slight transmission
-			var effective_spreaders: float = active + collapsed * burnout_shield * 0.35
+			var effective_spreaders: float = active + collapsed * burnout_shield * 0.35 + risen * bite * 0.5
 			# District front: only people inside the front can be infected; the front advances as its
 			# interior saturates. Quarantines stall it mid-country, anarchy speeds it up.
 			if (rs.get("pockets", []) as Array).is_empty():
@@ -1032,7 +1109,7 @@ func _step_regions() -> void:
 				var whole_n: float = floor(expected_new)
 				newly_exposed = whole_n + (1.0 if rng.chance(expected_new - whole_n) else 0.0)
 			# Endgame stragglers: once a society is overwhelmed, the last healthy holdouts are reached quickly
-			if not state.research_deployed and front >= 0.98 and active >= 1.0 and unexposed > 0.0 and unexposed < pop * 0.05 and (active + collapsed) > pop * 0.5:
+			if not state.research_deployed and front >= 0.98 and (active + risen) >= 1.0 and unexposed > 0.0 and unexposed < pop * 0.05 and (active + collapsed + risen) > pop * 0.5:
 				newly_exposed = maxf(newly_exposed, maxf(1.0, ceil(unexposed * 0.03)))
 			newly_exposed = minf(unexposed, newly_exposed)
 
@@ -1054,6 +1131,43 @@ func _step_regions() -> void:
 				newly_collapsed = whole_d + (1.0 if rng.chance(expected_dead - whole_d) else 0.0)
 			newly_collapsed = minf(active, newly_collapsed)
 
+			# Revenant: some of the dead get back up. The risen bite (above), rot on their own (faster in heat, slower in
+			# the cold) and are put down by armies where a government still functions; both leave them truly dead.
+			var newly_risen: float = 0.0
+			var risen_lost: float = 0.0
+			if rise_rate > 0.0:
+				newly_risen = newly_collapsed * rise_rate
+				newly_collapsed -= newly_risen
+				if risen > 0.0:
+					var rot_mult: float = 1.0
+					match climate:
+						"polar": rot_mult = 0.45
+						"temperate": rot_mult = 0.85
+						"arid": rot_mult = 1.25
+						"tropical": rot_mult = 1.45
+					var army_day: float = 0.0
+					if int(rs.get("govt_stage", 0)) < 7:
+						# Armies are tougher on harder difficulties (the same scale as how hard the Cure is pushed out)
+						var army_k: float = float(diff.get("local_recovery_mult", 1.0))
+						army_day = (0.003 + 0.040 * infra * float(rs["response_level"])) * army_k * (1.0 - chaos * 0.85) * (1.0 - risen_armour)
+						if state.research_deployed:
+							# A world no longer fighting the disease turns on the dead, and gets better at it every month
+							var drill: float = clampf(float(state.cure_deploy_ticks) / (6.0 * 150.0), 0.0, 5.0)   # no stalemates: the living keep getting better at it
+							army_day += (0.008 + 0.03 * infra * drill) * army_k * (1.0 - chaos) * (1.0 - risen_armour)
+					# Odds: a few walkers in an orderly country are put down fast; a sea of them swamps the soldiers
+					var liv_a: float = maxf(0.0, unexposed) + maxf(0.0, recovered)
+					army_day *= clampf(sqrt(liv_a / maxf(1.0, risen * 15.0)), 0.4, 1.5)
+					var rot_day: float = rot_rate * rot_mult
+					if maxf(0.0, unexposed) + maxf(0.0, recovered) + maxf(0.0, active) < 1.0:
+						rot_day = maxf(rot_day * 6.0, 0.08)   # nothing left to eat: the dead wander off and fall apart within weeks
+					risen_lost = risen * (rot_day + army_day) / 6.0
+					# A handful of stragglers among millions of armed, ready people are hunted down outright
+					if army_day > 0.0 and risen * _pop_norm() < 40.0 and liv_a > risen * 2000.0 and rng.chance(0.05) 							and state.global_unexposed + state.global_recovered > state.total_pop * 0.05:
+						risen_lost = risen
+					state.risen_destroyed += minf(risen, risen * army_day / 6.0 + (risen_lost - risen * (rot_day + army_day) / 6.0))
+					if risen - risen_lost < 0.5:
+						risen_lost = risen
+
 			# 3. Deployed Cure: delivery is paced by surviving infrastructure.
 			var newly_recovered: float = 0.0
 			if state.research_deployed:
@@ -1068,8 +1182,9 @@ func _step_regions() -> void:
 
 			# No natural recovery: until the Cure is out, the infected stay sick until they die
 			unexposed -= newly_exposed
-			active = active + newly_exposed - newly_collapsed - newly_recovered
-			collapsed += newly_collapsed
+			active = active + newly_exposed - newly_collapsed - newly_risen - newly_recovered
+			collapsed += newly_collapsed + risen_lost
+			risen = risen + newly_risen - risen_lost
 			recovered += newly_recovered
 			if not state.research_deployed and recovered > 0.0:
 				var wane_day: float = (1.0 / 150.0) if vir < 6.0 else lerpf(1.0 / 20.0, 1.0 / 2.0, clampf((vir - 6.0) / 40.0, 0.0, 1.0))
@@ -1078,6 +1193,43 @@ func _step_regions() -> void:
 					wane = recovered
 				recovered -= wane
 				unexposed += wane
+
+			# Revenant: the risen kill the living outright (the Cure heals the infected; it can't stop a bite to the throat).
+			# Anyone alive can be caught, the cured included; the last survivors are found more slowly. Of the mauled,
+			# the same share gets back up.
+			# Unquiet Graves: the old dead claw out wherever there are still living to hunt
+			# (only the recent dead: once the Cure has been out a few months the graves are burned or sealed)
+			if grave_rise > 0.0 and collapsed >= 1.0 and maxf(0.0, unexposed) + maxf(0.0, recovered) >= pop * 0.01 					and not (state.research_deployed and state.cure_deploy_ticks > 6 * 120):
+				var g_up: float = minf(collapsed, collapsed * grave_rise / 6.0)
+				if g_up < 1.0:
+					g_up = 1.0 if rng.chance(g_up) else 0.0
+				collapsed -= g_up
+				risen += g_up
+			if rise_rate > 0.0 and risen > 0.0:
+				var liv: float = maxf(0.0, unexposed) + maxf(0.0, recovered) + maxf(0.0, active)
+				if liv > 0.0:
+					var maul_day: float = 0.11 * bite * pow(clampf(liv / pop, 0.0, 1.0), 0.55) * (1.0 - 0.45 * float(rs["response_level"]) * (1.0 - chaos))
+					var mauled: float = minf(liv, risen * maul_day / 6.0)
+					# Last holdouts: once a country is mostly dead, the survivors are hunted down within weeks
+					if liv < pop * 0.10 and (collapsed + risen) > pop * 0.5 and risen >= 1.0:
+						mauled = maxf(mauled, minf(liv, maxf(0.5, liv * 0.035 * (1.0 + hunt_rate) * clampf(risen / maxf(1.0, liv), 0.5, 1.5))))
+					if mauled > 0.0 and mauled < 6.0:
+						var whole_m: float = floor(mauled)
+						mauled = minf(liv, whole_m + (1.0 if rng.chance(mauled - whole_m) else 0.0))
+					if mauled > 0.0:
+						var fu: float = maxf(0.0, unexposed) / liv
+						var fr: float = maxf(0.0, recovered) / liv
+						unexposed -= mauled * fu
+						recovered -= mauled * fr
+						active -= mauled * (1.0 - fu - fr)
+						# Infectious Bite: some of the healthy who are bitten get away, carrying it
+						var escaped: float = mauled * (fu + fr) * bite_infect
+						active += escaped
+						var killed_m: float = mauled - escaped
+						# Bitten to death, most come back: a bite carries far more of it than a cough
+						var bite_rise: float = clampf(rise_rate + 0.35, 0.0, 0.95)
+						risen += killed_m * bite_rise
+						collapsed += killed_m * (1.0 - bite_rise)
 
 			# Snap tiny trailing active counts ONLY under deployed Cure or full burnout (never snap Patient Zero!)
 			if state.research_deployed:
@@ -1100,6 +1252,7 @@ func _step_regions() -> void:
 			rs["active"] = maxf(0.0, active)
 			rs["collapsed"] = maxf(0.0, collapsed)
 			rs["recovered"] = maxf(0.0, recovered)
+			rs["risen"] = maxf(0.0, risen)
 
 			# Passive DNA for per-country thresholds, weighted by population so many small countries don't flood the economy
 			_award_country_dna(rs, r_def, sal)
@@ -1108,7 +1261,8 @@ func _step_regions() -> void:
 			rs["front_rate"] = lerpf(float(rs.get("front_rate", 0.0)), 0.0, 0.15)
 
 		var new_active_ratio: float = float(rs["active"]) / pop
-		var reach_ratio: float = (float(rs["active"]) + float(rs["collapsed"]) + float(rs["recovered"])) / pop
+		var risen_r: float = float(rs.get("risen", 0.0)) / pop
+		var reach_ratio: float = (float(rs["active"]) + float(rs["collapsed"]) + float(rs["recovered"])) / pop + risen_r
 		rs["peak_active"] = maxf(float(rs["peak_active"]), new_active_ratio)
 		rs["peak_reach"] = maxf(float(rs["peak_reach"]), reach_ratio)
 
@@ -1132,6 +1286,8 @@ func _step_regions() -> void:
 
 		# Local Bio-Response escalation & dynamic corridor availability (governments only shut borders AFTER discovery!)
 		var local_alarm: float = (new_active_ratio * 2.2 + (float(rs["collapsed"]) / pop) * 4.2) * (0.45 + sal * 0.032)
+		# The dead walking in the street are impossible to miss
+		local_alarm += clampf(risen_r * 60.0, 0.0, 1.2) * risen_alarm
 		var target_resp: float = 0.0
 		if state.research_discovered:
 			local_alarm += 0.14 * float(r_def["response_capacity"])
@@ -1159,7 +1315,7 @@ func _step_regions() -> void:
 
 		# Dynamic corridor closure & reopening (meaningful fictional connection state!)
 		var resp_now: float = float(rs["response_level"])
-		var collapsed_ratio: float = float(rs["collapsed"]) / pop
+		var collapsed_ratio: float = float(rs["collapsed"]) / pop + risen_r
 		var newly_closed_modes: Array[String] = []
 		var newly_open_modes: Array[String] = []
 		if bool(r_def["has_air_hub"]):
@@ -1301,8 +1457,8 @@ const DNA_FLAG_ALL_DEAD: int = 16
 func _award_country_dna(rs: Dictionary, r_def: Dictionary, sal: float) -> void:
 	var pop: float = float(rs["pop"])
 	var flags: int = int(rs.get("dna_flags", 0))
-	var affected: float = (float(rs["active"]) + float(rs["collapsed"])) / pop
-	var dead_r: float = float(rs["collapsed"]) / pop
+	var affected: float = (float(rs["active"]) + float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop
+	var dead_r: float = (float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop
 	var weight: float = clampf(pop * _pop_norm() / 50_000_000.0, 0.12, 1.5)
 	var gain: float = 0.0
 	if flags & DNA_FLAG_INF25 == 0 and affected >= 0.25:
@@ -1500,22 +1656,136 @@ func _step_stray_carriers(pending_targets: Dictionary) -> void:
 			pending_targets[rid] = true
 
 
+# Revenant: once a country has enough walking dead, hordes drift over its land borders toward the living. Closed
+# borders slow them but don't stop them; a strong army on the far side turns many back. Daily, and they keep
+# walking after the Cure is out (the Cure heals the bitten, not the dead).
+func _step_hordes() -> void:
+	if state.tick % 6 != 0:
+		return
+	var horde_rate: float = float(state.stats.get("horde_rate", 0.0))
+	if horde_rate <= 0.0:
+		return
+	var pn: float = _pop_norm()
+	var pending: Dictionary = {}
+	for arr in state.arrivals:
+		if str(arr.get("mode", "")) == "horde":
+			pending[str(arr["from_id"]) + ">" + str(arr["to_id"])] = true
+	var march_ticks: int = int(data.era.get("land_ticks", 8)) * 3
+	var drift_ticks: int = int(data.era.get("sea_ticks", 24)) * 2
+	# Last harbours: once almost no one is left alive, ghost ships find the islands and enclaves the dead never
+	# reached (otherwise a world of the dead would lose to a few untouched islands)
+	var living_w: float = state.global_unexposed + state.global_recovered + state.global_active
+	if state.global_risen * pn >= 200.0 and living_w < state.total_pop * 0.05:
+		var drift_k: float = 1.0 + float(state.stats.get("drift_rate", 0.0))
+		for r_def2 in data.regions:
+			var tid: String = str(r_def2["id"])
+			var trs2: Dictionary = state.regions[tid]
+			var t_liv: float = float(trs2["unexposed"]) + float(trs2["recovered"])
+			if t_liv * pn < 50.0 or float(trs2.get("risen", 0.0)) >= 1.0 or not rng.chance(0.03 * drift_k):
+				continue
+			var src2: String = ""
+			for lid in r_def2["sea_links"] + r_def2["land_links"]:
+				if float(state.regions[str(lid)].get("risen", 0.0)) >= 2.0:
+					src2 = str(lid)
+					break
+			if src2 == "":
+				var best_r: float = 0.0
+				for rid_s in state.regions.keys():
+					var rv: float = float(state.regions[rid_s].get("risen", 0.0))
+					if rv > best_r:
+						best_r = rv
+						src2 = str(rid_s)
+			if src2 == "" or pending.has(src2 + ">" + tid):
+				continue
+			var srs2: Dictionary = state.regions[src2]
+			var n2: float = clampf(float(srs2["risen"]) * 0.05, 2.0, maxf(2.0, float(trs2["pop"]) * 0.003))
+			srs2["risen"] = maxf(0.0, float(srs2["risen"]) - n2)
+			_queue_arrival(src2, tid, "horde", drift_ticks, {"risen": n2, "by_sea": true})
+			pending[src2 + ">" + tid] = true
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = state.regions[rid]
+		var risen: float = float(rs.get("risen", 0.0))
+		if risen * pn < 1500.0:
+			continue
+		var r_ratio: float = clampf(risen / float(rs["pop"]), 0.0, 1.0)
+		# Ghost ships: a freighter whose crew turned drifts into a foreign harbour. Rare, but it is how the dead
+		# reach islands that sealed themselves off.
+		var sea_links: Array = r_def["sea_links"]
+		if not sea_links.is_empty() and risen * pn >= 2000.0 and rng.chance(clampf(pow(r_ratio, 0.5) * 0.05 * horde_rate * (1.0 + float(state.stats.get("drift_rate", 0.0))), 0.0, 0.2)):
+			# Drawn to ports still lit up: prefer harbours the dead haven't reached yet
+			var fresh: Array = sea_links.filter(func(l): return float(state.regions[str(l)].get("risen", 0.0)) < 1.0 					and float(state.regions[str(l)]["unexposed"]) + float(state.regions[str(l)]["recovered"]) >= 1.0)
+			var s_target: String = str(rng.pick(fresh if not fresh.is_empty() else sea_links))
+			var srs: Dictionary = state.regions[s_target]
+			var s_living: float = float(srs["unexposed"]) + float(srs["recovered"])
+			if not pending.has(rid + ">" + s_target) and s_living * pn >= 50.0 and float(srs.get("risen", 0.0)) < s_living 					and rng.chance(0.25 if not bool(srs["sea_open"]) else 0.6):
+				var sn: float = clampf(risen * 0.0005, 2.0, maxf(2.0, float(srs["pop"]) * 0.00005))
+				rs["risen"] = maxf(0.0, float(rs["risen"]) - sn)
+				risen = float(rs["risen"])
+				_queue_arrival(rid, s_target, "horde", drift_ticks, {"risen": sn, "by_sea": true})
+				pending[rid + ">" + s_target] = true
+		var links: Array = r_def["land_links"]
+		if links.is_empty():
+			continue
+		if not rng.chance(clampf(pow(r_ratio, 0.5) * 0.45 * horde_rate, 0.0, 0.7)):
+			continue
+		var target_id: String = str(rng.pick(links))
+		if pending.has(rid + ">" + target_id):
+			continue
+		var trs: Dictionary = state.regions[target_id]
+		var t_def: Dictionary = data.region_by_id[target_id]
+		var t_living: float = float(trs["unexposed"]) + float(trs["recovered"])
+		# Hordes drift toward the living: skip countries already emptied or already overrun
+		if t_living * pn < 50.0 or float(trs.get("risen", 0.0)) > t_living * 3.0:
+			continue
+		# Walls and soldiers: a sealed, well-defended border turns most hordes back
+		var defence: float = 0.0
+		if not bool(trs["land_open"]):
+			defence += 0.35
+		if int(trs.get("govt_stage", 0)) < 7:
+			defence += 0.40 * float(t_def["infrastructure"]) * float(trs["response_level"])
+		if not rng.chance(clampf(1.0 - defence + 0.15 * (horde_rate - 1.0) + 0.3 * r_ratio, 0.08, 1.0)):
+			continue
+		var n: float = clampf(risen * 0.004, 2.0, maxf(2.0, float(trs["pop"]) * 0.0004))
+		rs["risen"] = maxf(0.0, risen - n)
+		_queue_arrival(rid, target_id, "horde", march_ticks, {"risen": n})
+		pending[rid + ">" + target_id] = true
+
+
+func _horde_news(from_id: String, to_id: String, by_sea: bool = false) -> void:
+	var trs: Dictionary = state.regions[to_id]
+	trs["horde_announced"] = true
+	var t_def: Dictionary = data.region_by_id[to_id]
+	var cnt: int = int(state.milestones_triggered.get("horde_news_count", 0))
+	if cnt >= 4 and int(t_def["label_tier"]) != 1:
+		return
+	if cnt >= 8:
+		return
+	state.milestones_triggered["horde_news_count"] = cnt + 1
+	if by_sea:
+		_add_news("collapse", "GHOST SHIP", _fmt_template("ghost_ship", {"region": data.news_name(to_id), "from": data.news_name(from_id)}), to_id)
+	else:
+		_add_news("collapse", "HORDE AT THE BORDER", _fmt_template("horde_crossing", {"region": data.news_name(to_id), "from": data.news_name(from_id)}), to_id)
+
+
 ## Head counts are measured against today's world: in a 1.8 billion world each person counts ~4.5x.
 func _pop_norm() -> float:
 	return data.ref_world_pop / maxf(1.0, state.total_pop) if state.total_pop > 0.0 else 1.0
 
 
-func _queue_arrival(from_id: String, to_id: String, mode: String, duration_ticks: int) -> void:
+func _queue_arrival(from_id: String, to_id: String, mode: String, duration_ticks: int, extra: Dictionary = {}) -> void:
 	var aid: int = state.next_arrival_id
 	state.next_arrival_id += 1
-	state.arrivals.append({
+	var a: Dictionary = {
 		"id": aid,
 		"from_id": from_id,
 		"to_id": to_id,
 		"mode": mode,
 		"depart_tick": state.tick,
 		"arrive_tick": state.tick + duration_ticks,
-	})
+	}
+	a.merge(extra)
+	state.arrivals.append(a)
 	_emit({"type": "departure", "from_id": from_id, "to_id": to_id, "mode": mode})
 
 
@@ -1587,6 +1857,7 @@ func _aggregate_globals() -> void:
 	var act: float = 0.0
 	var col: float = 0.0
 	var rec: float = 0.0
+	var ris: float = 0.0
 	var reached: int = 0
 	var act_regions: int = 0
 	var col_regions: int = 0
@@ -1596,6 +1867,7 @@ func _aggregate_globals() -> void:
 		act += float(rs["active"])
 		col += float(rs["collapsed"])
 		rec += float(rs["recovered"])
+		ris += float(rs.get("risen", 0.0))
 		if int(rs["first_exposed_tick"]) >= 0:
 			reached += 1
 		if float(rs["active"]) >= 0.5:
@@ -1607,6 +1879,7 @@ func _aggregate_globals() -> void:
 	state.global_active = act
 	state.global_collapsed = col
 	state.global_recovered = rec
+	state.global_risen = ris
 	state.regions_reached = reached
 	state.regions_active = act_regions
 	state.regions_collapsed = col_regions
@@ -1758,6 +2031,7 @@ func _compute_cure_requirement() -> float:
 		match str(node.get("category", "abilities")):
 			"symptoms": complexity += 0.075 * w
 			"transmission": complexity += 0.045 * w
+			"undeath": complexity += 0.02 * w   # the dead are studied less than the sick
 			_: complexity += 0.035 * w
 	return float(diff.get("cure_requirement_base", 100.0)) * (1.0 + minf(complexity, 1.5))
 
@@ -1770,7 +2044,7 @@ func _step_research() -> void:
 	var aw_thresh: float = float(diff.get("detection_salience_threshold", 10.0)) * 10.0 * float(state.stats.get("detection_mult", 1.0)) * float(data.era.get("detection_mult", 1.0))
 
 	var affected_ratio: float = (state.global_active + state.global_collapsed) / maxf(1.0, state.total_pop)
-	var collapse_ratio: float = state.global_collapsed / maxf(1.0, state.total_pop)
+	var collapse_ratio: float = (state.global_collapsed + state.global_risen) / maxf(1.0, state.total_pop)
 	var reached_r: float = float(state.regions_reached) / maxf(1.0, float(data.regions.size()))
 	state.cure_requirement = _compute_cure_requirement()
 
@@ -1786,11 +2060,14 @@ func _step_research() -> void:
 			var pn_d: float = _pop_norm()
 			for r_def in data.regions:
 				var rs: Dictionary = state.regions[str(r_def["id"])]
-				if float(rs["active"]) < 1.0 and float(rs["collapsed"]) < 1.0:
+				if float(rs["active"]) < 1.0 and float(rs["collapsed"]) < 1.0 and float(rs.get("risen", 0.0)) < 1.0:
 					continue
 				var act: float = float(rs["active"]) * pn_d
 				var dead: float = float(rs["collapsed"]) * pn_d
+				var walking: float = float(rs.get("risen", 0.0)) * pn_d
 				var watch: float = (0.35 + 0.65 * float(r_def["response_capacity"])) * (0.62 + 0.38 * float(rs.get("test_rate", 0.3)))
+				if walking >= 1.0:
+					gain_day += watch * clampf(log(1.0 + walking) / log(1000.0), 0.0, 1.5) * 7.0
 				var f: float = clampf(log(1.0 + act) / log_ref, 0.0, 1.25)
 				gain_day += watch * vis * pow(f, 1.5) * 1.05
 				if dead >= 1.0:
@@ -1837,7 +2114,7 @@ func _step_research() -> void:
 		var pop: float = float(rs["pop"])
 		var cap: float = float(r_def["response_capacity"]) * float(r_def["infrastructure"]) * (0.4 + 0.6 * clampf(pop / 80_000_000.0, 0.05, 2.5))
 		max_world_power += cap
-		var alive_frac: float = clampf(1.0 - (float(rs["collapsed"]) / pop), 0.0, 1.0)
+		var alive_frac: float = clampf(1.0 - ((float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop), 0.0, 1.0)
 		if alive_frac <= 0.15 or int(rs.get("govt_stage", 0)) >= 7:
 			rs["research_output"] = 0.0
 			continue
@@ -2177,6 +2454,9 @@ func _step_milestones_and_news() -> void:
 			state.total_mp_earned += reward
 			_emit({"type": "milestone_reward", "title": title, "mp": reward})
 
+	if state.archetype_id == "revenant" and state.tick % 6 == 3:
+		_step_risen_news()
+
 	# Early-game DNA drip for the first few hundred cases (before bubbles take over the economy)
 	var total_aff: float = state.global_active + state.global_collapsed
 	var early_tiers: Array = [25.0, 250.0, 2500.0]
@@ -2215,6 +2495,52 @@ func _step_milestones_and_news() -> void:
 
 ## The picked line, or the next one in its pool that hasn't run in the recent news: filler headlines never
 ## repeat within the last ~12 stories. No extra RNG draws, so runs stay deterministic.
+## Revenant headlines: the first body to get up, the risen passing a million, the dead outnumbering the living
+## somewhere, and armies clearing streets. Once a day; no RNG (the country with the most risen is named).
+func _step_risen_news() -> void:
+	var pn: float = _pop_norm()
+	var most_rid: String = ""
+	var most_r: float = 0.0
+	var most_share_rid: String = ""
+	var most_share: float = 0.0
+	for r_def in data.regions:
+		var rid: String = str(r_def["id"])
+		var rs: Dictionary = state.regions[rid]
+		var rz: float = float(rs.get("risen", 0.0))
+		if rz > most_r:
+			most_r = rz
+			most_rid = rid
+		var living: float = float(rs["unexposed"]) + float(rs["active"]) + float(rs["recovered"])
+		if int(r_def["label_tier"]) == 1 and rz * pn > 1.0e6 and rz > living and rz / float(rs["pop"]) > most_share:
+			most_share = rz / float(rs["pop"])
+			most_share_rid = rid
+	if most_rid == "":
+		return
+	if not state.milestones_triggered.has("first_risen") and state.global_risen >= 1.0:
+		state.milestones_triggered["first_risen"] = state.tick
+		_add_news("alert", "THE DEAD ARE WALKING", _fmt_template("first_risen", {"region": data.news_name(most_rid)}), most_rid)
+		_emit({"type": "first_risen", "region_id": most_rid})
+	if not state.milestones_triggered.has("risen_million") and state.global_risen * pn >= 1.0e6:
+		state.milestones_triggered["risen_million"] = state.tick
+		_add_news("collapse", "A MILLION WALKING DEAD", _fmt_template("risen_million", {}), "")
+	if most_share_rid != "" and not state.milestones_triggered.has("risen_many"):
+		state.milestones_triggered["risen_many"] = state.tick
+		_add_news("collapse", "THE DEAD OUTNUMBER THE LIVING", _fmt_template("risen_many", {"region": data.news_name(most_share_rid)}), most_share_rid)
+	# Armies fight back: one headline the first time a big, organised country is clearing its risen
+	if not state.milestones_triggered.has("risen_purge") and state.risen_destroyed * pn >= 2.0e5:
+		var best: String = ""
+		var best_v: float = 0.0
+		for r_def2 in data.regions:
+			var rs2: Dictionary = state.regions[str(r_def2["id"])]
+			var v: float = float(rs2.get("risen", 0.0)) * float(r_def2["infrastructure"]) * float(rs2["response_level"])
+			if int(r_def2["label_tier"]) == 1 and int(rs2.get("govt_stage", 0)) < 7 and v > best_v:
+				best_v = v
+				best = str(r_def2["id"])
+		if best != "":
+			state.milestones_triggered["risen_purge"] = state.tick
+			_add_news("response", "STREETS CLEARED", _fmt_template("risen_purge", {"region": data.news_name(best)}), best)
+
+
 func _fresh_line(pool: Array, picked: String) -> String:
 	var recent: Dictionary = {}
 	for i in range(state.event_log.size() - 1, maxi(-1, state.event_log.size() - 40), -1):
@@ -2253,7 +2579,7 @@ func _ambient_phase() -> String:
 ## Economies fall quickly and recover slowly.
 func _step_economy() -> void:
 	var tot_pop: float = maxf(1.0, state.total_pop)
-	var world_dead: float = state.global_collapsed / tot_pop
+	var world_dead: float = (state.global_collapsed + state.global_risen) / tot_pop
 	var world_sick: float = state.global_active / tot_pop
 	var fear: float = 0.0
 	if state.research_discovered:
@@ -2270,7 +2596,7 @@ func _step_economy() -> void:
 		var rid: String = str(r_def["id"])
 		var rs: Dictionary = state.regions[rid]
 		var pop: float = maxf(1.0, float(rs["pop"]))
-		var alive: float = clampf(1.0 - float(rs["collapsed"]) / pop, 0.0, 1.0)
+		var alive: float = clampf(1.0 - (float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop, 0.0, 1.0)
 		var absent: float = float(rs["active"]) / pop * absent_k
 		var work: float = clampf(alive - absent, 0.0, 1.0)
 		var g: int = int(rs.get("govt_stage", 0))
@@ -2347,13 +2673,14 @@ func _record_snapshot() -> void:
 			snappedf(float(rs["recovered"]) / pop, 0.001),
 			snappedf(float(rs["response_level"]), 0.01),
 			snappedf(float(rs.get("front", 0.0)), 0.001),
-		] + _pocket_row(rs))
+		] + _pocket_row(rs) + [snappedf(float(rs.get("risen", 0.0)) / pop, 0.001)])
 	state.snapshots.append({
 		"tick": state.tick,
 		"day": state.get_day(),
 		"active_pct": snappedf(state.global_active / maxf(1.0, state.total_pop), 0.0005),
 		"collapsed_pct": snappedf(state.global_collapsed / maxf(1.0, state.total_pop), 0.0005),
 		"recovered_pct": snappedf(state.global_recovered / maxf(1.0, state.total_pop), 0.0005),
+		"risen_pct": snappedf(state.global_risen / maxf(1.0, state.total_pop), 0.0005),
 		"research_pct": snappedf(state.research_progress / 100.0, 0.001),
 		"gdp_pct": snappedf(state.global_gdp / maxf(1.0, state.global_gdp_base), 0.001) if state.global_gdp_base > 0.0 else 1.0,
 		"regions_reached": state.regions_reached,
@@ -2394,11 +2721,27 @@ func _evaluate_outcome() -> void:
 			rs["unexposed"] = 0.0
 			rs["active"] = 0.0
 			rs["recovered"] = 0.0
+			rs["risen"] = 0.0
 		_aggregate_globals()
 		_conclude("victory", _fmt_template("end_victory", {}))
 		return
 
-	if state.global_active < 0.5 and state.arrivals.is_empty() and (state.research_deployed or not _has_dormant_survivors()):
+	# Revenant: once the Cure is out, a war with the dead that stops going anywhere for 300 days is over: the
+	# survivors have walled themselves in and burn the last walkers (no years-long trickle of stragglers)
+	if state.research_deployed and state.global_risen >= 0.5:
+		var living_now: float = state.global_unexposed + state.global_recovered + state.global_active
+		if state.dead_stall_ref < 0.0 or living_now < state.dead_stall_ref - state.total_pop * 0.003:
+			state.dead_stall_ref = living_now
+			state.dead_stall_tick = state.tick
+		elif state.tick - state.dead_stall_tick > 6 * 300:
+			for rid_c in state.regions.keys():
+				var rs_c: Dictionary = state.regions[rid_c]
+				rs_c["collapsed"] = float(rs_c["collapsed"]) + float(rs_c.get("risen", 0.0))
+				rs_c["risen"] = 0.0
+			state.arrivals = state.arrivals.filter(func(a): return str(a.get("mode", "")) != "horde")
+			_aggregate_globals()
+
+	if state.global_active < 0.5 and state.global_risen < 0.5 and state.arrivals.is_empty() and (state.research_deployed or not _has_dormant_survivors()):
 		if state.research_deployed:
 			_conclude("defeat_countermeasure", _fmt_template("end_cure", {}))
 		else:
@@ -2476,6 +2819,10 @@ func _fmt_template(key: String, vars: Dictionary) -> String:
 	# Each era words its big moments its own way (milestones_1919 / _2019 / _modern), falling back to the shared text
 	var era_t: Dictionary = data.news_templates.get("milestones" + str(data.era.get("milestone_pool", "")), {})
 	var raw: Variant = era_t.get(key, data.news_templates.get("milestones", {}).get(key, key))
+	# A pathogen can word a moment its own way (end_cure_revenant...), in the era's pool or the shared one
+	var own_key: String = key + "_" + state.archetype_id
+	if era_t.has(own_key) or data.news_templates.get("milestones", {}).has(own_key):
+		raw = era_t.get(own_key, data.news_templates.get("milestones", {}).get(own_key))
 	if typeof(raw) == TYPE_ARRAY:
 		# a list of wordings: pick one by hash (SimFlavor.roll), never the simulation RNG
 		raw = SimFlavor.pick(raw, state, "tmpl|%s|%d|%s" % [key, state.tick, str(vars.get("region", ""))])
