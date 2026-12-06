@@ -268,6 +268,10 @@ It runs the Compatibility renderer, single-threaded (no special server headers),
 - **Tapes.** The .ogv files are left out of the .pck (most of its size). `TapeMonitor._play_web` fetches each
   from `tapes/` or `tapes_1919/` next to the page on first play and caches it in `user://tape_cache/`.
 - **Size.** About 126 MB of .pck plus a 40 MB engine (10 MB gzipped). The 16k maps never ship to the web.
+- **Page and browser behaviour.** The loading page is `tools/web/shell.html` (the preset's custom HTML shell; it
+  loads the site's fonts from `../fonts/`). In the browser there is no Quit button, Window Mode is "In the page" /
+  "Fullscreen" (`GameState._apply_web_display`, which leaves the browser's own state alone at boot), and photos
+  and result cards download through `GameState.web_download`.
 
 ## 8. Open ideas
 
