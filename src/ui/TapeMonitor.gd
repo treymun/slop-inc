@@ -164,6 +164,8 @@ func _play_web(path: String, key: String) -> void:
 	_web_fetching[cache] = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tape_cache"))
 	var req := HTTPRequest.new()
+	# HTTPRequest reads one chunk per frame: big chunks keep a tape quick on a slow or background page
+	req.download_chunk_size = 4 << 20
 	add_child(req)
 	req.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 		_web_fetching.erase(cache)
