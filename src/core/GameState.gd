@@ -310,6 +310,45 @@ func apply_settings() -> void:
 	settings["high_contrast"] = str(settings.get("cb_mode", "off")) != "off"
 	if DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("web"):
+		_apply_web_display()
+	else:
+		_apply_desktop_display()
+
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").apply_volumes()
+	_apply_bloom()
+	_apply_grain()
+	_apply_frame_rate()
+	get_tree().root.msaa_2d = {"2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}.get(str(settings.get("msaa_2d", "off")), Viewport.MSAA_DISABLED)
+	_apply_fps_overlay()
+	get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale", 1.0)), 0.8, 1.3)
+
+
+## In a browser the page owns the window: no sizes, monitors or vsync, and full screen only on the player's click
+## (Options), never at start-up, where the browser would refuse it.
+var _web_booted: bool = false
+
+func _apply_web_display() -> void:
+	var is_full: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if not _web_booted:
+		_web_booted = true
+		settings["display_mode"] = "fullscreen" if is_full else "windowed"
+		return
+	var want_full: bool = str(settings.get("display_mode", "windowed")) == "fullscreen"
+	if want_full != is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if want_full else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## Web build: hand a file the game wrote to user:// to the browser as a download (user:// is hidden page storage).
+func web_download(path: String, mime: String = "image/png") -> bool:
+	if not OS.has_feature("web") or not FileAccess.file_exists(path):
+		return false
+	JavaScriptBridge.download_buffer(FileAccess.get_file_as_bytes(path), path.get_file(), mime)
+	return true
+
+
+func _apply_desktop_display() -> void:
 	var mon: int = int(settings.get("monitor", -1))
 	if mon >= 0 and mon < DisplayServer.get_screen_count() and DisplayServer.window_get_current_screen() != mon:
 		var was_full: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
@@ -335,15 +374,6 @@ func apply_settings() -> void:
 		apply_window_resolution(str(settings.get("resolution", "1600x900")))
 
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) else DisplayServer.VSYNC_DISABLED)
-
-	if has_node("/root/AudioManager"):
-		get_node("/root/AudioManager").apply_volumes()
-	_apply_bloom()
-	_apply_grain()
-	_apply_frame_rate()
-	get_tree().root.msaa_2d = {"2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}.get(str(settings.get("msaa_2d", "off")), Viewport.MSAA_DISABLED)
-	_apply_fps_overlay()
-	get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale", 1.0)), 0.8, 1.3)
 
 
 var _app_focused: bool = true

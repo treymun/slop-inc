@@ -2657,8 +2657,9 @@ func _save_photo() -> void:
 		return
 	var img: Image = get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
-	img.linear_to_srgb()
-	DirAccess.make_dir_recursive_absolute("user://photos")
+	if get_viewport().use_hdr_2d:
+		img.linear_to_srgb()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://photos"))
 	var stamp: String = Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
 	var path: String = "user://photos/slopinc_%s.png" % stamp
 	var ok: bool = img.save_png(path) == OK
@@ -2671,6 +2672,9 @@ func _save_photo() -> void:
 	add_child(flash)
 	flash.create_tween().tween_property(flash, "color:a", 0.0, 0.35)
 	get_tree().create_timer(0.4).timeout.connect(flash.queue_free)
+	if ok and GameState.web_download(path):
+		_show_photo_hint("DOWNLOADED  ·  %s" % path.get_file())
+		return
 	_show_photo_hint(("SAVED  ·  %s" % ProjectSettings.globalize_path(path)) if ok else "COULD NOT SAVE THE PICTURE")
 
 

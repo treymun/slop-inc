@@ -549,7 +549,8 @@ func _build_ui() -> void:
 	_lbl_card.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	_lbl_card.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and _card_path != "":
-			OS.shell_open(ProjectSettings.globalize_path(_card_path.get_base_dir())))
+			if not GameState.web_download(_card_path):
+				OS.shell_open(ProjectSettings.globalize_path(_card_path.get_base_dir())))
 	bot.add_child(_lbl_card)
 
 	var btn_retry := Button.new()
@@ -711,8 +712,12 @@ func _save_card() -> void:
 		AudioManager.play_sfx("collect_mp")
 		# file name first, then the folder, so a narrow window trims the folder rather than the name
 		var full: String = ProjectSettings.globalize_path(_card_path)
-		_lbl_card.text = "Saved %s  to  %s" % [full.get_file(), full.get_base_dir()]
-		_lbl_card.tooltip_text = full + "\n(click to open the folder)"
+		if GameState.web_download(_card_path):
+			_lbl_card.text = "Downloaded %s" % full.get_file()
+			_lbl_card.tooltip_text = "Click to download it again"
+		else:
+			_lbl_card.text = "Saved %s  to  %s" % [full.get_file(), full.get_base_dir()]
+			_lbl_card.tooltip_text = full + "\n(click to open the folder)"
 	else:
 		_lbl_card.text = "Could not save the card."
 		_lbl_card.tooltip_text = ""

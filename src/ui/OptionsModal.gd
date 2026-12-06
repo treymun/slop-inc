@@ -122,27 +122,37 @@ func _schema() -> Array:
 
 	# DISPLAY
 	S.append({"tab": "display", "kind": "section", "title": "WINDOW"})
-	S.append({"tab": "display", "kind": "choice", "key": "display_mode", "title": "Window Mode",
-		"desc": "A window, a borderless window the size of your screen, or true full screen.",
-		"choices": [["windowed", "WINDOWED"], ["borderless", "BORDERLESS"], ["fullscreen", "FULLSCREEN"]], "rebuild": true, "tags": "fullscreen"})
-	S.append({"tab": "display", "kind": "choice", "key": "resolution", "title": "Window Size",
-		"desc": "Window size when not full screen. The interface scales to fit.", "on": "display_mode", "on_val": "windowed",
-		"choices": [["1280x720", "720P"], ["1600x900", "900P"], ["1920x1080", "1080P"], ["2560x1440", "1440P"]], "tags": "resolution"})
-	var screens: int = DisplayServer.get_screen_count() if DisplayServer.get_name() != "headless" else 1
-	if screens > 1:
-		var mch: Array = [[-1, "AUTO"]]
-		for i in range(mini(screens, 4)):
-			mch.append([i, "SCREEN %d" % (i + 1)])
-		S.append({"tab": "display", "kind": "choice", "key": "monitor", "title": "Monitor",
-			"desc": "Which screen the game shows on. Auto leaves it wherever the window is.", "choices": mch, "tags": "screen display"})
+	var web: bool = OS.has_feature("web")
+	if web:
+		# a browser page: in the page or full screen (the browser leaves full screen on Esc), nothing else applies
+		GameState.settings["display_mode"] = "fullscreen" if DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN] else "windowed"
+		S.append({"tab": "display", "kind": "choice", "key": "display_mode", "title": "Window Mode",
+			"desc": "Play inside the browser page, or full screen. Esc leaves full screen.",
+			"choices": [["windowed", "IN THE PAGE"], ["fullscreen", "FULLSCREEN"]], "tags": "fullscreen"})
+	else:
+		S.append({"tab": "display", "kind": "choice", "key": "display_mode", "title": "Window Mode",
+			"desc": "A window, a borderless window the size of your screen, or true full screen.",
+			"choices": [["windowed", "WINDOWED"], ["borderless", "BORDERLESS"], ["fullscreen", "FULLSCREEN"]], "rebuild": true, "tags": "fullscreen"})
+		S.append({"tab": "display", "kind": "choice", "key": "resolution", "title": "Window Size",
+			"desc": "Window size when not full screen. The interface scales to fit.", "on": "display_mode", "on_val": "windowed",
+			"choices": [["1280x720", "720P"], ["1600x900", "900P"], ["1920x1080", "1080P"], ["2560x1440", "1440P"]], "tags": "resolution"})
+		var screens: int = DisplayServer.get_screen_count() if DisplayServer.get_name() != "headless" else 1
+		if screens > 1:
+			var mch: Array = [[-1, "AUTO"]]
+			for i in range(mini(screens, 4)):
+				mch.append([i, "SCREEN %d" % (i + 1)])
+			S.append({"tab": "display", "kind": "choice", "key": "monitor", "title": "Monitor",
+				"desc": "Which screen the game shows on. Auto leaves it wherever the window is.", "choices": mch, "tags": "screen display"})
 	S.append({"tab": "display", "kind": "section", "title": "FRAME RATE"})
-	S.append({"tab": "display", "kind": "switch", "key": "vsync", "title": "Vertical Sync", "accent": C_B,
-		"desc": "Stops the picture tearing when you pan and zoom. Also holds the frame rate to your screen's refresh rate.", "tags": "fps tearing"})
+	if not web:
+		S.append({"tab": "display", "kind": "switch", "key": "vsync", "title": "Vertical Sync", "accent": C_B,
+			"desc": "Stops the picture tearing when you pan and zoom. Also holds the frame rate to your screen's refresh rate.", "tags": "fps tearing"})
 	S.append({"tab": "display", "kind": "choice", "key": "max_fps", "title": "Frame Rate Limit",
 		"desc": "A lower cap runs cooler and quieter on a laptop. The map is smooth from 60.",
 		"choices": [[0, "NONE"], [30, "30"], [60, "60"], [120, "120"], [144, "144"]], "tags": "fps cap performance battery"})
-	S.append({"tab": "display", "kind": "switch", "key": "bg_fps_saver", "title": "Save Power in Background", "accent": C_B,
-		"desc": "Drops to 15 frames a second while another window is in front.", "tags": "fps battery unfocused"})
+	if not web:
+		S.append({"tab": "display", "kind": "switch", "key": "bg_fps_saver", "title": "Save Power in Background", "accent": C_B,
+			"desc": "Drops to 15 frames a second while another window is in front.", "tags": "fps battery unfocused"})
 	S.append({"tab": "display", "kind": "switch", "key": "show_fps", "title": "Show Frame Rate", "accent": C_B,
 		"desc": "A small frames-per-second counter in the top-right corner of every screen.", "tags": "fps counter performance"})
 	S.append({"tab": "display", "kind": "section", "title": "SMOOTHING"})
@@ -355,7 +365,7 @@ func _build_ui() -> void:
 		nl.add_theme_font_size_override("font_size", 13)
 		lv.add_child(nl)
 		var bl := Label.new()
-		bl.text = str(t_info["blurb"])
+		bl.text = "Window, frame rate" if OS.has_feature("web") and t_info["id"] == "display" else str(t_info["blurb"])
 		bl.add_theme_font_size_override("font_size", 11)
 		bl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		bl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

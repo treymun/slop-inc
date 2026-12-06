@@ -375,6 +375,7 @@ func _build_ui() -> void:
 	ThemeFactory.style_nav_item(btn_exit, ThemeFactory.COL_CRIMSON, 14)
 	btn_exit.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	btn_exit.pressed.connect(func(): get_tree().quit())
+	btn_exit.visible = not OS.has_feature("web")   # a browser tab can't be quit from inside the page
 	left_v.add_child(btn_exit)
 
 	# Right side stays OPEN to showcase the living Earth map + restrained career telemetry bar

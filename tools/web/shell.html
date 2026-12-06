@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<!-- Slop Inc web shell: the loading page around the Godot canvas. Set as html/custom_html_shell in the Web preset. -->
+		<style>
+@font-face { font-family: "Barlow"; src: url("../fonts/Barlow-SemiBold.ttf"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/Barlow-Bold.ttf"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("../fonts/IBMPlexMono-Medium.ttf"); font-weight: 500; font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #ebe7de; background-color: #07080c; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+#status {
+	position: absolute; inset: 0;
+	display: flex; flex-direction: column; justify-content: center; align-items: center;
+	background: radial-gradient(ellipse at 50% 40%, #151826 0%, #07080c 70%);
+	font-family: "Barlow", "Segoe UI", sans-serif;
+	visibility: hidden;
+}
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand img { filter: drop-shadow(0 0 16px rgba(208, 20, 47, 0.5)); }
+.brand span { font: 700 3.4rem/1 "Barlow", "Segoe UI", sans-serif; letter-spacing: 0.005em; }
+.brand b { color: #d0142f; font-weight: inherit; }
+.tag { margin: 0.9rem 0 3rem; font: 500 0.72rem "Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: 0.32em; color: #8f919b; }
+
+#status-progress { display: none; width: min(460px, 80vw); text-align: left; }
+.bar { height: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: #d0142f; box-shadow: 0 0 12px #d0142f; transition: width 0.25s linear; }
+.bar.busy > div { width: 30%; animation: sweep 1.2s ease-in-out infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.row { display: flex; justify-content: space-between; margin-top: 0.7rem;
+	font: 500 0.78rem "Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: #8f919b; }
+.row b { color: #ebe7de; font-weight: 500; }
+.note { margin-top: 1.6rem; font-size: 0.92rem; line-height: 1.45; color: #8f919b; }
+#status-warn { display: none; margin-top: 1rem; color: #ffa21a; }
+
+#status-notice {
+	display: none; max-width: min(560px, 86vw); margin: 0 2rem; padding: 1.1rem 1.3rem;
+	border-left: 3px solid #d0142f; background: #10121a;
+	font-size: 0.98rem; line-height: 1.45; text-align: left;
+}
+#status-notice a { color: #43c7e2; }
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+		<noscript>Slop Inc needs JavaScript to run in the browser.</noscript>
+
+		<div id="status">
+			<div class="brand"><img src="index.icon.png" alt="" width="64" height="64"><span>SLOP <b>INC</b></span></div>
+			<div class="tag">OUTBREAK STRATEGY</div>
+			<div id="status-progress">
+				<div class="bar busy" id="bar"><div></div></div>
+				<div class="row"><span id="phase">DOWNLOADING</span><span id="amount"></span></div>
+				<div class="note">The first visit downloads about 160 MB. After that your browser keeps it, so the game opens much faster.
+					Videos stream in as you unlock them.</div>
+				<div class="note" id="status-warn">This looks like a phone or tablet. Slop Inc is made for a desktop browser with a mouse and keyboard; it may run slowly or not fit the screen.</div>
+			</div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	const bar = document.getElementById('bar');
+	const phase = document.getElementById('phase');
+	const amount = document.getElementById('amount');
+
+	if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
+		document.getElementById('status-warn').style.display = 'block';
+	}
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		text.split('\n').forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+		const help = document.createElement('div');
+		help.style.marginTop = '0.8rem';
+		help.appendChild(document.createTextNode('Slop Inc needs a recent desktop Chrome, Edge or Firefox with WebGL 2. You can also '));
+		const a = document.createElement('a');
+		a.href = '../';
+		a.textContent = 'download the Windows version';
+		help.appendChild(a);
+		help.appendChild(document.createTextNode('.'));
+		statusNotice.appendChild(help);
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const mb = (n) => (n / 1048576).toFixed(0);
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		displayFailureNotice('This browser is missing something the game needs:\n' + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					bar.classList.remove('busy');
+					bar.firstElementChild.style.width = (100 * current / total).toFixed(1) + '%';
+					if (current >= total) {
+						phase.textContent = 'STARTING';
+						amount.textContent = '';
+					} else {
+						amount.innerHTML = '<b>' + mb(current) + '</b> / ' + mb(total) + ' MB';
+					}
+				} else {
+					bar.classList.add('busy');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
