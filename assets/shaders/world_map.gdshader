@@ -14,13 +14,24 @@ global uniform float hdr_2d;
 #define WEB_PACKED
 #endif
 
+#ifdef WEB_PACKED
+// No source_color here: WebGL can't switch off a texture's sRGB decode, so the hint would hand the shader linear
+// (far too dark) colours. Desktop OpenGL and Vulkan pass this texture through as sRGB either way.
+uniform sampler2D base_tex : filter_linear_mipmap;
+#else
 uniform sampler2D base_tex : source_color, filter_linear_mipmap;
+#endif
 #ifndef WEB_PACKED
 uniform sampler2D region_id_tex : filter_nearest;
 #endif
 uniform sampler2D border_mask_tex : filter_linear_mipmap;
 uniform sampler2D pop_tex : filter_linear_mipmap;     // R density, G settlement lights, B transport network
+#ifdef WEB_PACKED
+// world_terrain.png has no mipmaps: WebGL treats a mipmap filter on it as an incomplete texture and reads black
+uniform sampler2D terrain_tex : filter_linear; // R hillshade, G elevation (NASA GEBCO 08)
+#else
 uniform sampler2D terrain_tex : filter_linear_mipmap; // R hillshade, G elevation (NASA GEBCO 08)
+#endif
 uniform sampler2D state_tex : filter_nearest;         // 256 x 8 RGBAF per-country state
 #ifndef WEB_PACKED
 uniform sampler2D spread_id_tex : filter_nearest;     // 1600 x 800 R8 country index + 1
@@ -220,6 +231,30 @@ vec4 tex_bicubic(sampler2D tex, vec2 uv, vec2 res) {
 	float sy = sw.z / (sw.z + sw.w);
 	return mix(mix(s3, s2, sx), mix(s1, s0, sx), sy);
 }
+
+#ifdef WEB_PACKED
+// The same, for terrain_tex: Godot wants every texture passed to one sampler argument to share its filter hint
+vec4 tex_bicubic_t(sampler2D tex, vec2 uv, vec2 res) {
+	vec2 p = uv * res - 0.5;
+	vec2 f = fract(p);
+	p -= f;
+	vec4 xw = bspline_w(f.x);
+	vec4 yw = bspline_w(f.y);
+	vec4 c = p.xxyy + vec2(-0.5, 1.5).xyxy;
+	vec4 sw = vec4(xw.xz + xw.yw, yw.xz + yw.yw);
+	vec4 off = (c + vec4(xw.yw, yw.yw) / sw) / res.xxyy;
+	vec4 s0 = textureLod(tex, off.xz, 0.0);
+	vec4 s1 = textureLod(tex, off.yz, 0.0);
+	vec4 s2 = textureLod(tex, off.xw, 0.0);
+	vec4 s3 = textureLod(tex, off.yw, 0.0);
+	float sx = sw.x / (sw.x + sw.y);
+	float sy = sw.z / (sw.z + sw.w);
+	return mix(mix(s3, s2, sx), mix(s1, s0, sx), sy);
+}
+#define TERRAIN_BICUBIC(uv) tex_bicubic_t(terrain_tex, uv, vec2(4096.0, 2048.0))
+#else
+#define TERRAIN_BICUBIC(uv) tex_bicubic(terrain_tex, uv, vec2(4096.0, 2048.0))
+#endif
 
 // Which country a point belongs to, decided by a B-spline-weighted vote of the 4x4 nearest country texels, so
 // borders and the edge of an outbreak run as smooth curves instead of 7-pixel stair steps. `margin` is the
@@ -751,7 +786,7 @@ void fragment() {
 		if (hd > 0.001) {
 			// Close-up ground: real ~2 km relief (NOAA ETOPO 2022) in place of the 10 km atlas hillshade, elevation
 			// smoothed bicubically, and rivers traced as crisp narrow channels from a 5 km river layer
-			vec4 terc = tex_bicubic(terrain_tex, uv, vec2(4096.0, 2048.0));
+			vec4 terc = TERRAIN_BICUBIC(uv);
 			// (contrast lifted about flat ground, 0.595: the finer relief is gentler per texel than the old 10 km layer's)
 			float relief_h = clamp(0.595 + ((RELIEF_HD(uv) - 0.30) / 0.55 - 0.595) * 1.55, 0.0, 1.0);
 			relief = mix(relief, relief_h, hd);

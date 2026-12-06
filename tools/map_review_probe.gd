@@ -31,6 +31,10 @@ func _ready() -> void:
 	if args.size() > 2 and args[2] != "all":
 		phases = args[2].split(",")
 	shimmer = args.has("shimmer")
+	# "web": draw as the browser build does (run with --rendering-method gl_compatibility too): no 2D HDR
+	if args.has("web"):
+		get_tree().root.use_hdr_2d = false
+		RenderingServer.global_shader_parameter_set("hdr_2d", 0.0)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	GameState.settings["cinematics"] = false
 	GameState.settings["show_hover_tooltip"] = false
@@ -73,6 +77,8 @@ func _ready() -> void:
 		await _shot("early_country", FRANCE, 4.2)
 		await _shot("early_closest", PARIS, 6.5)
 		await _shot("early_closest_day", PARIS, 6.5, 0, {"sun": LON_EUROPE})
+		await _shot("early_world_night", Vector2(0.45, 0.45), 1.05, 0, {"sun": PI})
+		await _shot("early_world_flat", Vector2(0.45, 0.45), 1.05, 0, {"daynight": false, "weather": false})
 	gs.engine.state.mp += 400
 	for nid in ["tr_air_2", "tr_water_2", "tr_bird_1", "tr_insect_1", "ab_heat_1", "ab_drug_1", "sy_coughing", "sy_rash"]:
 		gs.engine.evolve(nid)
