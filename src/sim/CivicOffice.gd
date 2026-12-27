@@ -6,6 +6,9 @@ extends RefCounted
 const Record := preload("res://src/sim/CampaignRecord.gd")
 const Network := preload("res://src/sim/CivicNetwork.gd")
 const Rules := preload("res://src/sim/CivicRules.gd")
+const Fields := preload("res://src/sim/FieldCouncil.gd")
+const FieldRoutes := preload("res://src/sim/FieldRoutes.gd")
+const Crews := preload("res://src/sim/FieldCrews.gd")
 const VERSION := 1
 const BOOK := "res://data/events/civic_office.json"
 const STAGES := {
@@ -57,8 +60,14 @@ static func validate(c: Dictionary, event_count: int) -> Dictionary:
 	for key in c.sites:
 		if not c.sites[key] is Dictionary or not c.sites[key].has_all(["city","lost","holder","institution","on_air","station_id","access"]):
 			return bad
+	if c.has("field"):
+		var field_check := Fields.validate(c, event_count)
+		if not field_check.ok:
+			return field_check
 	for key in c.lines:
-		if not Network.EDGES.has(key) or not c.lines[key] is Dictionary or not c.lines[key].has_all(
+		if not Network.EDGES.has(key) and (not c.has("field") or not key is String or not key.begins_with("field_") or not c.field.offices.has(key.trim_prefix("field_"))):
+			return bad
+		if not c.lines[key] is Dictionary or not c.lines[key].has_all(
 			["charted","from_id","to_id","mode","charter","depart_tick","arrival_tick","reason"]):
 			return bad
 	for id in c.events:
@@ -107,8 +116,10 @@ static func start(engine, cfg: Dictionary) -> bool:
 	st.civic = {"version": VERSION, "lead": lead, "turn": lead, "observer": bool(cfg.get("civic_observer", false)),
 		"cases": {"hall": Rules.initial(), "coast": Rules.initial()}, "pending": {}, "jobs": [], "events": [],
 		"next_hearing": _next_month(st, engine.data.balance, st.tick), "next_offer": st.tick + 30,
-		"began": st.tick, "closed": false, "months": 0, "calendar": []}
+		"began": st.tick, "closed": false, "observed": bool(cfg.get("civic_observer", false)), "months": 0, "calendar": []}
 	Network.install(st, engine.data)
+	if not cfg.get("civic_pilots_only", false):
+		FieldRoutes.install(st, engine.data)
 	return true
 
 
@@ -123,13 +134,39 @@ static func observing(st: SimState) -> bool:
 static func observe(st: SimState, on: bool) -> void:
 	if enabled(st):
 		st.civic.observer = on
+		if on:
+			st.civic["observed"] = true
 
 
 static func place(st: SimState, region_id: String, at_tick: int = -1) -> Dictionary:
 	var result := Record.place(st, region_id, at_tick)
 	if result.has("station_id"):
-		result["on_air"] = Record.station(st, result.station_id, at_tick).get("on_air", false)
+		var transmitter := Record.station(st, result.station_id, at_tick)
+		result["on_air"] = transmitter.get("on_air", false)
+		result["silence_reason"] = transmitter.get("silence_reason", "")
 	return result
+
+
+## A case can silence a transmitter without erasing its local paper trail.
+## Availability is projected at the requested tick. A later repair to a
+## waiting room cannot undo a permanent studio outage.
+static func silence(st: SimState, rid: String, reason: String, event_id: int, until_tick: int = -1) -> bool:
+	if not st.regions.has(rid) or (until_tick >= 0 and until_tick <= st.tick):
+		return false
+	var id := str(st.civic.get("sites", {}).get(rid, {}).get("station_id", ""))
+	if id == "" and Network.SITES.has(rid):
+		id = Network.SITES[rid][4]
+	if id == "":
+		id = rid + "_desk"
+	var current := Record.station(st, id)
+	if current.get("offline_until", 0) == -1 and until_tick != -1:
+		return false
+	var change := {"offline_until": until_tick, "region_id": rid, "silence_reason": reason}
+	if current.is_empty():
+		change["on_air"] = true
+	if not Record.change_station(st, id, change, event_id):
+		return false
+	return Record.change_place(st, rid, {"station_id":id}, event_id)
 
 
 static func routes(st: SimState, at_tick: int = -1) -> Array:
@@ -162,7 +199,14 @@ static func summary(st: SimState) -> Dictionary:
 		if job.status in ["travelling", "delivered", "missed"]:
 			obligations.append(_select(job, ["id", "chain", "choice", "cost", "label", "status", "event_id",
 				"route", "cargo", "arrival_tick", "hearing_tick", "promise", "problem"]))
-	return {"observer": observing(st), "closed": st.civic.closed,
+	var permits := {}
+	if FieldRoutes.enabled(st):
+		permits = {"available": FieldRoutes.available(st), "limit": FieldRoutes.LIMIT}
+		for job in st.civic.field.resolutions:
+			if job.status == "promised":
+				obligations.append(_select(job, ["id","chain","title","choice","cost","label","status",
+					"event_id","destination","hearing_tick","promise"]))
+	return {"observer": observing(st), "closed": st.civic.closed, "districts": roster(st), "authorizations": permits,
 		"next_hearing": st.civic.next_hearing if next_tick(st) >= 0 else -1,
 		"months": st.civic.months, "cases": st.civic.cases.duplicate(true), "commitments": obligations,
 		"calendar": st.civic.calendar.duplicate(true)}
@@ -216,6 +260,11 @@ static func _choice(st: SimState, order: Dictionary, option: Dictionary) -> Dict
 
 
 static func preview(st: SimState, order_id: String, choice_id: String, destination: String = "") -> Dictionary:
+	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
+		for choice in options(st,order_id):
+			if choice.id == choice_id and destination in ["",choice.destination]:
+				return choice
+		return {}
 	var order: Dictionary = st.civic.get("pending", {})
 	if order.is_empty() or order.get("id") != order_id:
 		return {}
@@ -229,6 +278,8 @@ static func preview(st: SimState, order_id: String, choice_id: String, destinati
 
 
 static func options(st: SimState, order_id: String) -> Array:
+	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
+		return Fields.brief(st,order_id).get("options",[])
 	var order: Dictionary = st.civic.get("pending", {})
 	if order.is_empty() or order.get("id") != order_id:
 		return []
@@ -238,10 +289,12 @@ static func options(st: SimState, order_id: String) -> Array:
 	return rows
 
 
-static func brief(st: SimState) -> Dictionary:
+static func brief(st: SimState, order_id: String = "") -> Dictionary:
 	var order: Dictionary = st.civic.get("pending", {})
-	if order.is_empty() or st.status != "ongoing":
+	if st.status != "ongoing":
 		return {}
+	if order.is_empty() or (order_id != "" and order_id != order.id):
+		return Fields.brief(st,order_id)
 	var out := _select(order, ["id", "chain", "rid", "speaker", "role", "title", "text", "objection", "default",
 		"source_id", "station_id", "city", "institution", "opened_tick", "deadline_tick", "deadline",
 		"source_event", "previous_event", "format", "context"])
@@ -259,7 +312,12 @@ static func opportunities(st: SimState, region_id: String = "") -> Array:
 	if not pending.is_empty() and (region_id == "" or region_id == pending.rid):
 		out.append({"kind": "decision", "id": pending.id, "region_id": pending.rid, "place_name": pending.city,
 			"title": pending.title, "deadline_tick": pending.deadline_tick, "speaker": pending.speaker})
-	return out
+	out.append_array(Fields.opportunities(st,region_id))
+	return out.slice(0,4)
+
+
+static func roster(st: SimState, region_id: String = "") -> Array:
+	return Crews.roster(st,region_id)
 
 
 ## Return the next service change. Host combines this with story, user and
@@ -281,6 +339,9 @@ static func next_tick(st: SimState) -> int:
 			at = job.hearing_tick
 		if at > st.tick and (next < 0 or at < next):
 			next = at
+	var field_stop := Fields.next_tick(st)
+	if field_stop > st.tick and (next < 0 or field_stop < next):
+		next = field_stop
 	return next
 
 
@@ -343,7 +404,7 @@ static func _offer(engine) -> void:
 		order["id"] = id
 		order["chain"] = chain
 		order["source_id"] = order.speaker
-		order["format"] = era.format if site.on_air else "Office copy"
+		order["format"] = era.format if Record.station(st,site.station_id).get("on_air",false) else "Office copy"
 		order["opened_tick"] = st.tick
 		order["deadline_tick"] = st.tick + int(order.days) * 6
 		# Cable desks close the book at the last scheduled handover.
@@ -373,6 +434,8 @@ static func resolve(engine, order_id: String, choice: String, destination: Strin
 	var st: SimState = engine.state
 	if not enabled(st) or st.civic.closed or st.status != "ongoing":
 		return _deny("No service is accepting orders.")
+	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
+		return Fields.resolve(engine,order_id,choice,destination,automatic)
 	var c := st.civic
 	var order: Dictionary = c.pending
 	if order.get("id") != order_id or order.is_empty():
@@ -516,6 +579,8 @@ static func step(engine) -> void:
 		_hearing(engine)
 	if c.next_offer >= 0 and st.tick >= c.next_offer:
 		_offer(engine)
+	if FieldRoutes.enabled(st):
+		Fields.step(engine)
 
 
 static func conclude(engine) -> void:
@@ -535,6 +600,7 @@ static func conclude(engine) -> void:
 			{"order_id": job.id, "result": "interrupted", "decision": job.event_id})
 		c.cases[job.chain].waiting = false
 		c.cases[job.chain].agreement = "interrupted"
+	Fields.close(engine)
 	c.closed = true
 	c.next_offer = -1
 	c.next_hearing = -1

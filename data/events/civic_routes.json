@@ -1,0 +1,818 @@
+{
+  "ferryman": {
+    "home": [
+      "ury",
+      "Montevideo",
+      "Laura Sosa",
+      "Pier kitchen"
+    ],
+    "away": [
+      "arg",
+      "Buenos Aires",
+      "Tomás Díaz",
+      "Passenger quay"
+    ],
+    "team": "Kitchen launch",
+    "authority": "Harbour concession",
+    "workers": "Pier cooks",
+    "terrain": "estuary",
+    "mode": "sea",
+    "days": 4,
+    "months": [
+      6,
+      7
+    ],
+    "restriction": "Winter fog allows one mooring crew per daylight crossing.",
+    "cargo": "twenty meal tins",
+    "seats": 20,
+    "proof": "Tomás returned the tins nested in pairs. They all bear the stamp of the kitchen opposite.",
+    "home_proof": "Laura opened the shutters on the quay side and marked a bowl for every occupied bench.",
+    "stages": [
+      {
+        "title": "The blue enamel tins",
+        "speaker": "Laura Sosa",
+        "text": "My cooks get paid per passenger. The quay only counts people who bought tickets. Twenty people on the other bank have been working all night to keep the landing open.",
+        "objection": "The concession pays for its own counters. A kitchen that serves the pier crews has to find its own boat.",
+        "goal": "away",
+        "crew": "Send a meal across",
+        "charter": "Serve ticket holders",
+        "joint": "Open a shared kitchen",
+        "verified": "A mechanic sent a tin back with the recipe for his mother’s stew scratched into the lid.",
+        "private": "The counter now checks a ticket before it gives out a spoon."
+      },
+      {
+        "title": "A stove on borrowed time",
+        "speaker": "Tomás Díaz",
+        "text": "The men offered to keep Laura’s second stove going if they can take turns choosing who eats first. The fuel company keeps asking how many tickets she tears.",
+        "objection": "A private counter can afford the fuel. A public kitchen needs someone to keep a second book.",
+        "goal": "home",
+        "crew": "Put a cook on the door",
+        "charter": "Lease the second stove",
+        "joint": "Pool the two kitchens",
+        "verified": "A chalk line by the stove lists the cooks and the people they served on both banks.",
+        "private": "The fuel company installed a lock. Its clerk has the only key."
+      },
+      {
+        "title": "The fare on an empty bowl",
+        "speaker": "Laura Sosa",
+        "text": "Across the water Tomás still calls me every Sunday for the price of a bowl. I want the last sailing to carry a kitchen sign that can be turned round and read from either bank.",
+        "objection": "The Harbour concession will buy the sign as long as it carries its name.",
+        "goal": "away",
+        "crew": "Carry the two-sided sign",
+        "charter": "Sell naming rights",
+        "joint": "Name both crews",
+        "verified": "The last boat put in with the sign facing the wrong bank. Everyone knew what it meant.",
+        "private": "The name painted over the serving hatch is the name on the tickets."
+      }
+    ]
+  },
+  "pass": {
+    "home": [
+      "bol",
+      "La Paz",
+      "Inés Mamani",
+      "Pattern room"
+    ],
+    "away": [
+      "per",
+      "Arequipa",
+      "Arturo Vega",
+      "Pass depot"
+    ],
+    "team": "Loom mechanics",
+    "authority": "Wool board",
+    "workers": "Weavers’ society",
+    "terrain": "high pass",
+    "mode": "land",
+    "days": 9,
+    "months": [
+      1,
+      2
+    ],
+    "restriction": "The wet season forces a daylight detour around the cut road.",
+    "cargo": "two loom shuttles",
+    "seats": 4,
+    "proof": "Arturo sent the new shuttle back wrapped in a strip of cloth. The last inch carries a different pattern.",
+    "home_proof": "Inés made a separate pattern book for the four women working the spare loom.",
+    "stages": [
+      {
+        "title": "Four sets of hands",
+        "speaker": "Inés Mamani",
+        "text": "There is room for four names in the pattern book. The buyer wants to put the name of the loom in every space. My mother taught all four women to weave.",
+        "objection": "The Wool board owns the machine. The society claims the design.",
+        "goal": "home",
+        "crew": "Record the four designers",
+        "charter": "Use the factory mark",
+        "joint": "Pay a shared royalty",
+        "verified": "Four different pieces of handwriting appear under the same border pattern.",
+        "private": "The buyer stamped the name of the loom four times."
+      },
+      {
+        "title": "The return shuttle",
+        "speaker": "Arturo Vega",
+        "text": "The replacement fits the loom here. It will fit theirs if we can get it across the pass. The driver keeps one seat for a mechanic who can show him how to change the pin.",
+        "objection": "The freight office will insure it only as factory equipment.",
+        "goal": "away",
+        "crew": "Send a mechanic",
+        "charter": "Sign it over to freight",
+        "joint": "Guarantee a training place",
+        "verified": "The first run of cloth carries the outline of a safety pin by the hem.",
+        "private": "The crate passed inspection. The instructions stayed under the lid."
+      },
+      {
+        "title": "The pattern on the gate",
+        "speaker": "Inés Mamani",
+        "text": "Someone hung a woven strip on the gate so a new apprentice could find the workshop in the dark. I want to leave the gate unlocked until she arrives.",
+        "objection": "A board guard has offered to check apprentices against the buyer’s payroll.",
+        "goal": "home",
+        "crew": "Keep a night class",
+        "charter": "Issue factory passes",
+        "joint": "Give apprentices the key",
+        "verified": "The last sample in the book is a childishly crooked version of the first. It has a name of its own.",
+        "private": "The gate opens at the start of a paid shift."
+      }
+    ]
+  },
+  "lantern": {
+    "home": [
+      "moz",
+      "Maputo",
+      "Dina Mucavele",
+      "Lamp workshop"
+    ],
+    "away": [
+      "mdg",
+      "Toamasina",
+      "Fara Ravel",
+      "Outer light"
+    ],
+    "names1919": [
+      "Lourenço Marques",
+      "Tamatave"
+    ],
+    "team": "Lantern fitters",
+    "authority": "Channel pilots",
+    "workers": "Lamp keepers",
+    "terrain": "reef channel",
+    "mode": "sea",
+    "days": 7,
+    "months": [
+      1,
+      2,
+      3
+    ],
+    "restriction": "The tender waits for an escort through the reef during heavy weather.",
+    "cargo": "a case of glass panes",
+    "seats": 3,
+    "proof": "Fara counted six panes through the salt on the lid. A seventh is wrapped separately for the keeper’s house.",
+    "home_proof": "Dina opened the mould room and cut a spare pane to the pattern left by her predecessor.",
+    "stages": [
+      {
+        "title": "The unlisted lantern",
+        "speaker": "Fara Ravel",
+        "text": "Our little light never made it onto the company chart. Fishing boats turn when they see it through the kitchen window. I need new glass before the next tender leaves.",
+        "objection": "The pilots only pay for lights on the main channel.",
+        "goal": "away",
+        "crew": "Replace the outer glass",
+        "charter": "Cover the main channel",
+        "joint": "Chart the kitchen light",
+        "verified": "On the next call Fara had to leave the table to turn her saucepan. The light was already burning.",
+        "private": "A pilot paid to replace the company lens. The kitchen window stayed boarded."
+      },
+      {
+        "title": "A keeper’s rent",
+        "speaker": "Dina Mucavele",
+        "text": "The keeper’s house is on the list of pilot lodgings. Fara has lived there for nineteen years and has never taken a passenger. Can I show them her original pattern?",
+        "objection": "A public hearing needs someone at the mould room to match the old glass.",
+        "goal": "home",
+        "crew": "Compare the old panes",
+        "charter": "Collect pilot rent",
+        "joint": "Establish a keeper’s tenancy",
+        "verified": "The oldest pane has Fara’s height marked on it in pencil, year by year.",
+        "private": "The rent book now lists a vacant room above the light."
+      },
+      {
+        "title": "A light for the small boats",
+        "speaker": "Fara Ravel",
+        "text": "I asked the fishers how they would like the light to look when I am gone. One man drew three windows side by side. He was drawing the whole house.",
+        "objection": "The pilot station will maintain a single lamp if it controls access to the landing.",
+        "goal": "away",
+        "crew": "Train the next keeper",
+        "charter": "Close the private landing",
+        "joint": "Endow a shore watch",
+        "verified": "Three houses took turns with a single lantern. The smallest boats came home together.",
+        "private": "A pilot now has to sign for the lantern before dark."
+      }
+    ]
+  },
+  "press": {
+    "home": [
+      "sdn",
+      "Khartoum",
+      "Amal Osman",
+      "Typesetters’ room"
+    ],
+    "away": [
+      "egy",
+      "Cairo",
+      "Nabil Zaki",
+      "River print house"
+    ],
+    "team": "Press hands",
+    "authority": "Gazette office",
+    "workers": "Typesetters’ guild",
+    "terrain": "river road",
+    "mode": "land",
+    "days": 6,
+    "months": [
+      8,
+      9
+    ],
+    "restriction": "High water shifts the print consignment to the upper road.",
+    "cargo": "a tray of type",
+    "seats": 5,
+    "proof": "Nabil laid the two lines of type side by side. The letters fit. The spaces between them do not.",
+    "home_proof": "Amal set aside one tray of type for corrections and stamped its weight on the drawer.",
+    "stages": [
+      {
+        "title": "Three missing dots",
+        "speaker": "Amal Osman",
+        "text": "The printer ran out of a letter halfway through the street list. I can see exactly where it happened. The families who came to collect the proof saw their own names change.",
+        "objection": "The Gazette offers a new block if it can issue one standard spelling.",
+        "goal": "home",
+        "crew": "Cast the missing type",
+        "charter": "Standardise the list",
+        "joint": "Print both readings",
+        "verified": "Three dots of fresh ink sit above a line of older print. Every family found its door.",
+        "private": "Four households now receive letters addressed to the same name."
+      },
+      {
+        "title": "Two editions on one train",
+        "speaker": "Nabil Zaki",
+        "text": "A compositor has sent me two copies of tomorrow’s front page. The late one contains a correction. The earlier one has space for the river timetable. I can only print both if she comes with the type.",
+        "objection": "The Gazette wants an exclusive delivery of the schedule.",
+        "goal": "away",
+        "crew": "Carry the correction forme",
+        "charter": "Print the schedule alone",
+        "joint": "Share the press run",
+        "verified": "The correction ran across the bottom of the timetable. Passengers read it while they waited.",
+        "private": "The press finished early. The compositor kept the other page in her bag."
+      },
+      {
+        "title": "The final column",
+        "speaker": "Amal Osman",
+        "text": "A printer has to clear each column before setting the next one. I can hold the last correction in its frame for as long as someone will stand here with me.",
+        "objection": "The office wants the metal sold when the last edition leaves.",
+        "goal": "home",
+        "crew": "Keep the forme standing",
+        "charter": "Return the type",
+        "joint": "Lend the forme to the guild",
+        "verified": "The final column can still be read in a mirror held above the stone.",
+        "private": "The office weighed the metal and wrote a receipt for the whole column."
+      }
+    ]
+  },
+  "school": {
+    "home": [
+      "ind",
+      "Kolkata",
+      "Anita Sen",
+      "Copyists’ hall"
+    ],
+    "away": [
+      "npl",
+      "Kathmandu",
+      "Bina Rai",
+      "Hill school"
+    ],
+    "names1919": [
+      "Calcutta",
+      "Kathmandu"
+    ],
+    "team": "School porters",
+    "authority": "Examination board",
+    "workers": "School cooperative",
+    "terrain": "hill road",
+    "mode": "land",
+    "days": 8,
+    "months": [
+      6,
+      7,
+      8
+    ],
+    "restriction": "The monsoon closes the short cart road. Porters use the longer hill path.",
+    "cargo": "a box of slates",
+    "seats": 8,
+    "proof": "Bina sent back the list of children who collected a slate. The last one put down the name of his street.",
+    "home_proof": "Anita copied the lesson in two scripts and marked which exercises could be answered aloud.",
+    "stages": [
+      {
+        "title": "The erased road",
+        "speaker": "Bina Rai",
+        "text": "A boy copied the road between his house and the school on his slate. He will have to rub it out for the next lesson. If we had another box he could finish the map.",
+        "objection": "The board reserves new slates for candidates who have paid the examination fee.",
+        "goal": "away",
+        "crew": "Take slates to the school",
+        "charter": "Supply exam candidates",
+        "joint": "Give the map a second slate",
+        "verified": "The road on the second slate reaches a bridge and continues in another hand.",
+        "private": "The candidates collected their slates. The street map ended at the first turn."
+      },
+      {
+        "title": "An answer spoken aloud",
+        "speaker": "Anita Sen",
+        "text": "The porter knew all the answers. He helped translate the paper on the way up. The board will only count what it sees in the answer book.",
+        "objection": "The cooperative needs two adults to witness an oral answer.",
+        "goal": "home",
+        "crew": "Staff the oral examination",
+        "charter": "Mark the written books",
+        "joint": "Accept two languages",
+        "verified": "Anita wrote down the porter’s answer word for word. It took the full width of the page.",
+        "private": "The examiner closed an empty answer book and tied it into the bundle."
+      },
+      {
+        "title": "A certificate for the road",
+        "speaker": "Bina Rai",
+        "text": "The class has given the bridge a name. One of the porters says his grandfather built it. I would like the first certificate delivered to the person who still knows the way.",
+        "objection": "The board wants the certificates sent to its office.",
+        "goal": "away",
+        "crew": "Walk the certificate home",
+        "charter": "File it with the board",
+        "joint": "Print a second certificate",
+        "verified": "The class walked the whole road with their porter. He carried the map.",
+        "private": "The certificate reached the registry. The name of the bridge stayed on a slate."
+      }
+    ]
+  },
+  "pier": {
+    "home": [
+      "lka",
+      "Colombo",
+      "Malini Perera",
+      "Sounding office"
+    ],
+    "away": [
+      "tha",
+      "Bangkok",
+      "Arun Saetang",
+      "River landing"
+    ],
+    "team": "Sounding crew",
+    "authority": "Canal company",
+    "workers": "Boat families",
+    "terrain": "tidal river",
+    "mode": "sea",
+    "days": 8,
+    "months": [
+      9,
+      10
+    ],
+    "restriction": "The river launch waits for daylight soundings in the flood months.",
+    "cargo": "two depth gauges",
+    "seats": 5,
+    "proof": "Arun returned the old gauge. The shallowest reading is marked by a loop of blue sewing thread.",
+    "home_proof": "Malini put the family gauge beside the company standard and found the missing mark on the back.",
+    "stages": [
+      {
+        "title": "The shortest mark",
+        "speaker": "Malini Perera",
+        "text": "The company gauge starts a hand above the one the boat families use. Their children know the height of the first step. The clerk says the step is under water and therefore outside his remit.",
+        "objection": "A reading made on the public stairs has no official observer.",
+        "goal": "home",
+        "crew": "Read both gauges",
+        "charter": "Adopt the company scale",
+        "joint": "Certify a second zero",
+        "verified": "The sounding book now records the height above the step as well as the depth in the channel.",
+        "private": "The clerk cut off the first mark and stamped the rest."
+      },
+      {
+        "title": "A landing without a number",
+        "speaker": "Arun Saetang",
+        "text": "The receipts say I unloaded at landing four. The boat families know it as the place under the tamarind tree. There are now two signs for landing four.",
+        "objection": "The company will pay only at a numbered gate.",
+        "goal": "away",
+        "crew": "Send an observer by boat",
+        "charter": "Keep the numbered gates",
+        "joint": "Map the tree and both gates",
+        "verified": "Arun took the observer to the tree. Both landing signs were fastened to the same trunk.",
+        "private": "Two crews waited for the same receipt under separate signs."
+      },
+      {
+        "title": "The stairs at low water",
+        "speaker": "Malini Perera",
+        "text": "The bottom step is dry this morning. My assistant found six initials cut into it under the mud. A family wants us to take a rubbing before the water comes up.",
+        "objection": "The canal company is offering new stairs in exchange for the old stone.",
+        "goal": "home",
+        "crew": "Make the rubbing",
+        "charter": "Replace the stairs",
+        "joint": "Save the first step",
+        "verified": "The letters came off in soft pencil. One of them is the old clerk’s.",
+        "private": "The builders numbered the new steps from the top."
+      }
+    ]
+  },
+  "booth": {
+    "home": [
+      "jpn",
+      "Yokohama",
+      "Mie Hara",
+      "Harbour booth"
+    ],
+    "away": [
+      "phl",
+      "Manila",
+      "Rosa Medina",
+      "Overnight exchange"
+    ],
+    "team": "Exchange technicians",
+    "authority": "Shipping combine",
+    "workers": "Night operators",
+    "terrain": "open sea",
+    "mode": "sea",
+    "days": 7,
+    "months": [
+      8,
+      9
+    ],
+    "restriction": "The carrier holds small consignments for a safer sailing in storm season.",
+    "cargo": "switchboard plugs",
+    "seats": 4,
+    "proof": "Rosa found a plug wrapped in a payslip. The night operator has written her extension on the fold.",
+    "home_proof": "Mie read the number on each jack and found a second connection labelled with a woman’s first name.",
+    "stages": [
+      {
+        "title": "One free minute",
+        "speaker": "Rosa Medina",
+        "text": "The crew only ask for one minute at the end of each shift to call home. There are seventeen of them. The combine has offered us a single minute for the entire ship.",
+        "objection": "The shipping clerk insists the harbour booth handles business calls first.",
+        "goal": "away",
+        "crew": "Fit a second line",
+        "charter": "Keep the business minute",
+        "joint": "Share the evening circuit",
+        "verified": "The last man to call used his minute to listen to the noise in his kitchen.",
+        "private": "The first operator had just introduced herself when the line went dead."
+      },
+      {
+        "title": "The number under the desk",
+        "speaker": "Mie Hara",
+        "text": "There is a card glued under my desk with the name of every woman who has worked here. Someone has been adding a date beside each name. Mine is tomorrow.",
+        "objection": "A supervisor wants the card removed before the morning inspection.",
+        "goal": "home",
+        "crew": "Witness the night shift",
+        "charter": "Give the card to management",
+        "joint": "Keep two signed copies",
+        "verified": "The morning operator wrote down the hour Mie arrived. She drew a line through tomorrow’s date.",
+        "private": "The supervisor returned the card with a clean strip of paper over the dates."
+      },
+      {
+        "title": "A call in her own name",
+        "speaker": "Rosa Medina",
+        "text": "Mie is still taking calls. The last shift sheet lists her as an extension. She wants one call made under her own name before they move the desk.",
+        "objection": "The combine claims the names belong to the service directory.",
+        "goal": "away",
+        "crew": "Connect the operators",
+        "charter": "Assign an extension",
+        "joint": "Register both operators",
+        "verified": "Rosa answered on the second ring. Each woman spelled her own name for the other.",
+        "private": "The directory closed with two numbers facing one another."
+      }
+    ]
+  },
+  "shop": {
+    "home": [
+      "mys",
+      "George Town",
+      "Lim Mei",
+      "Repair arcade"
+    ],
+    "away": [
+      "idn",
+      "Surabaya",
+      "Dewi Sari",
+      "Clock depot"
+    ],
+    "team": "Watch repairers",
+    "authority": "Market trustees",
+    "workers": "Stallholders",
+    "terrain": "strait",
+    "mode": "sea",
+    "days": 6,
+    "months": [
+      12,
+      1
+    ],
+    "restriction": "The small coastal parcel boat waits out the stronger seasonal winds.",
+    "cargo": "the market clock spring",
+    "seats": 3,
+    "proof": "Dewi packed the spring in an old sweet tin. A second hand is still turning under the lid.",
+    "home_proof": "Mei set the arcade clocks against the first bell. The empty stall’s clock loses three minutes every hour.",
+    "stages": [
+      {
+        "title": "The clock above stall nine",
+        "speaker": "Lim Mei",
+        "text": "My neighbour paid me last week to keep his clock wound. He left the stall empty this morning. The trustees are charging him rent for the hours it still shows.",
+        "objection": "The trustees use the arcade clock to settle all accounts.",
+        "goal": "home",
+        "crew": "Witness the last winding",
+        "charter": "Read the arcade clock",
+        "joint": "Hold the stall in trust",
+        "verified": "Mei stopped the clock at the last witnessed hour. A receipt lies under the glass.",
+        "private": "The trustees put another day on the rent book."
+      },
+      {
+        "title": "A spring in a sweet tin",
+        "speaker": "Dewi Sari",
+        "text": "The spring in the market clock here fits the little clock above stall nine. My grandfather made them both. I will send it back if someone can show me that the stall is still there.",
+        "objection": "The clock depot wants a cash sale with no record of the maker.",
+        "goal": "away",
+        "crew": "Carry the maker’s mark",
+        "charter": "Sell the spring",
+        "joint": "Arrange a public loan",
+        "verified": "Dewi matched the two sets of punch marks. They differ by a single dot.",
+        "private": "The sweet tin arrived with the price written over the maker’s name."
+      },
+      {
+        "title": "A key for the night watch",
+        "speaker": "Lim Mei",
+        "text": "The oldest watchman has the only key that fits all the stalls. He wants to give it to the person who opens the arcade at dawn. The trustees want it sent to their solicitor.",
+        "objection": "A public handover will keep the morning market open to unregistered sellers.",
+        "goal": "home",
+        "crew": "Witness the handover",
+        "charter": "Appoint a trustees’ clerk",
+        "joint": "Make a shared key ring",
+        "verified": "At dawn the watchman waited until the first stall opened before letting go of the ring.",
+        "private": "The solicitor put the keys in an envelope and signed across the flap."
+      }
+    ]
+  },
+  "slip": {
+    "home": [
+      "aus",
+      "Hobart",
+      "Nell Reid",
+      "Slipway office"
+    ],
+    "away": [
+      "nzl",
+      "Lyttelton",
+      "Tama Rangi",
+      "Dry dock"
+    ],
+    "team": "Slipway carpenters",
+    "authority": "Dock syndicate",
+    "workers": "Shipwrights",
+    "terrain": "southern sea",
+    "mode": "sea",
+    "days": 8,
+    "months": [
+      6,
+      7,
+      8
+    ],
+    "restriction": "The carpenter’s passage joins the winter convoy.",
+    "cargo": "a keel template",
+    "seats": 7,
+    "proof": "Tama sent a tracing back on brown paper. There is a boot print exactly where the first frame should go.",
+    "home_proof": "Nell opened the loft with a carpenter present. The old keel template fits a second boat under the floor.",
+    "stages": [
+      {
+        "title": "A boat under the loft",
+        "speaker": "Nell Reid",
+        "text": "The floor of the loft is laid in planks cut for a boat that was never built. The syndicate wants the timber for a fence. A shipwright says she has seen the same curve across the water.",
+        "objection": "The shortage of seasoned wood is real. The proposed fence would close the slip to visitors.",
+        "goal": "home",
+        "crew": "Lift the floorboards",
+        "charter": "Build the fence",
+        "joint": "Save one full frame",
+        "verified": "The last plank to come up carried a child’s drawing of an anchor on its underside.",
+        "private": "The syndicate turned the curved boards upright. The fence leans towards the water."
+      },
+      {
+        "title": "The borrowed curve",
+        "speaker": "Tama Rangi",
+        "text": "That pattern belongs to the little boat I learnt on. They have kept its berth on the books for years. If the two pieces fit I can ask the dock to honour it.",
+        "objection": "A company berth costs less if the original owner’s name is surrendered.",
+        "goal": "away",
+        "crew": "Send the template",
+        "charter": "Transfer the berth",
+        "joint": "Recognise a shared hull",
+        "verified": "The pattern fitted the old stem. The dock found the original berth number in a drawer.",
+        "private": "The office issued a new berth number on company paper."
+      },
+      {
+        "title": "The first passenger",
+        "speaker": "Nell Reid",
+        "text": "Tama has asked whether there will be space for the woman who saved the boards. She wants to ride across with the first set of tools.",
+        "objection": "The syndicate only permits ticketed staff in a delivery boat.",
+        "goal": "away",
+        "crew": "Give the carpenter a seat",
+        "charter": "Restrict the crossing",
+        "joint": "Issue a workers’ passage",
+        "verified": "The carpenter put her tools on the floor and kept the window seat.",
+        "private": "The tools reached the far side with the passenger seat folded flat."
+      }
+    ]
+  },
+  "border": {
+    "home": [
+      "mex",
+      "Ciudad Juárez",
+      "Luz Salas",
+      "Return desk"
+    ],
+    "away": [
+      "usa",
+      "El Paso",
+      "Eli Torres",
+      "Freight registry"
+    ],
+    "team": "Registry clerks",
+    "authority": "Freight association",
+    "workers": "Porters’ society",
+    "terrain": "border bridge",
+    "mode": "land",
+    "days": 3,
+    "months": [
+      7,
+      8
+    ],
+    "restriction": "The inspection shed opens in shorter shifts during the hottest weeks.",
+    "cargo": "unclaimed luggage tags",
+    "seats": 6,
+    "proof": "Eli matched six tags to six trunks. Every owner had packed a clean shirt around a second pair of shoes.",
+    "home_proof": "Luz put the unclaimed tags on the counter in pairs. Three have the same forwarding address.",
+    "stages": [
+      {
+        "title": "A ticket for a suitcase",
+        "speaker": "Luz Salas",
+        "text": "The carrier charges full fare to take an unclaimed suitcase back across the bridge. A porter has offered to carry six on his own ticket. I need somebody to stand beside him at the other end.",
+        "objection": "The freight association takes a cut of each extra fare.",
+        "goal": "away",
+        "crew": "Escort the porter",
+        "charter": "Pay the freight rate",
+        "joint": "Recognise a shared ticket",
+        "verified": "The attendant punched the ticket once. He stood by the door and counted all six trunks out.",
+        "private": "Six receipts were tied to the handle of the first case."
+      },
+      {
+        "title": "The street without a number",
+        "speaker": "Eli Torres",
+        "text": "One address repeats on the tags. I remember that house. It was painted the colour of an orange. The number came off when they moved the front door.",
+        "objection": "The association will only send a notice to a numbered address.",
+        "goal": "home",
+        "crew": "Find a local witness",
+        "charter": "Return the notices",
+        "joint": "Use the family’s description",
+        "verified": "Luz drew the door on the notice and had two neighbours sign underneath.",
+        "private": "The carrier posted the letters back to the return desk."
+      },
+      {
+        "title": "The seventh tag",
+        "speaker": "Luz Salas",
+        "text": "A seventh tag turned up behind the drawer. It has my name on it. The desk on the far side says the matching trunk went across this morning.",
+        "objection": "The freight clerk wants to seal the registry at noon.",
+        "goal": "away",
+        "crew": "Reopen the crossing log",
+        "charter": "Seal the registry",
+        "joint": "Request two inventories",
+        "verified": "Eli found the tag on a case of blank forms. Luz had signed for them before she was hired.",
+        "private": "The registry closed with seven tags in a six-case file."
+      }
+    ]
+  },
+  "depot": {
+    "home": [
+      "bel",
+      "Antwerp",
+      "Odette Claes",
+      "Left luggage"
+    ],
+    "away": [
+      "nld",
+      "Rotterdam",
+      "Piet de Wit",
+      "Canal store"
+    ],
+    "team": "Baggage stewards",
+    "authority": "Warehouse trust",
+    "workers": "Canal cooperative",
+    "terrain": "canal road",
+    "mode": "land",
+    "days": 4,
+    "months": [
+      1,
+      2
+    ],
+    "restriction": "Ice at the locks diverts the baggage carts to the long road.",
+    "cargo": "numbered brass checks",
+    "seats": 4,
+    "proof": "Piet found the matching half of a brass check sewn inside an old coat.",
+    "home_proof": "Odette lined up the checks by the scratches on their edges and counted one more pair than the office had issued.",
+    "stages": [
+      {
+        "title": "The coat at the lock",
+        "speaker": "Piet de Wit",
+        "text": "I have a coat in the canal store that gets heavier every time I move it. I found a piece of brass under the lining this morning. Odette has the other half.",
+        "objection": "The trust wants to clear the store for paying freight.",
+        "goal": "away",
+        "crew": "Compare the two halves",
+        "charter": "Clear the canal store",
+        "joint": "Hold a joint inspection",
+        "verified": "Both halves carry the same notch. Odette remembers cutting it in the winter.",
+        "private": "The trust stacked the coats beside the lock under a sheet of canvas."
+      },
+      {
+        "title": "A drawer for the missing",
+        "speaker": "Odette Claes",
+        "text": "People leave messages with me because I keep the luggage stubs in a drawer. The company wants to put a price on opening it. I would rather put a second chair by the counter.",
+        "objection": "The trust offers a paid clerk who will only answer registered claims.",
+        "goal": "home",
+        "crew": "Staff the second chair",
+        "charter": "Charge a search fee",
+        "joint": "Open a public register",
+        "verified": "A visitor wrote down the first three messages for someone waiting in the yard.",
+        "private": "The clerk collected a search fee and handed over a blank slip."
+      },
+      {
+        "title": "A winter left on deposit",
+        "speaker": "Piet de Wit",
+        "text": "The owner of the coat came back today. He knows the mark inside the collar. He took it off on the other bank six winters ago and never asked for a check.",
+        "objection": "The insurer wants an unclaimed lot to be sold intact.",
+        "goal": "away",
+        "crew": "Witness the fitting",
+        "charter": "Accept the auction bid",
+        "joint": "Recognise a claim by memory",
+        "verified": "The sleeves were still turned up by exactly the width of his thumb.",
+        "private": "The auctioneer sold the coat by weight."
+      }
+    ]
+  },
+  "atlantic": {
+    "home": [
+      "prt",
+      "Porto",
+      "Teresa Reis",
+      "Sail loft"
+    ],
+    "away": [
+      "bra",
+      "Recife",
+      "João Melo",
+      "Packet room"
+    ],
+    "team": "Packet sorters",
+    "authority": "Packet company",
+    "workers": "Sailmakers",
+    "terrain": "ocean crossing",
+    "mode": "sea",
+    "days": 11,
+    "months": [
+      11,
+      12,
+      1
+    ],
+    "restriction": "The winter packet waits for a second vessel on the long crossing.",
+    "cargo": "a bundle of canvas letters",
+    "seats": 8,
+    "proof": "João counted every letter twice. Two share a single length of thread, knotted through the paper before it was folded.",
+    "home_proof": "Teresa found the matching thread in the seam of a sail. A second set of addresses was written on the hem.",
+    "stages": [
+      {
+        "title": "Letters in the sailcloth",
+        "speaker": "Teresa Reis",
+        "text": "A retired sailmaker has sewn letters into the hem of a sail. She calls it the cheapest post in the world. The packet company is asking who paid the fare.",
+        "objection": "The company will carry the sail without the letters. The packet room has asked to receive them intact.",
+        "goal": "away",
+        "crew": "Send the hem intact",
+        "charter": "Separate the letters",
+        "joint": "Accept canvas postage",
+        "verified": "The sail reached the packet room. The first answer was sewn to the other end.",
+        "private": "The company weighed the cloth and set the letters aside for collection."
+      },
+      {
+        "title": "Paid in stitches",
+        "speaker": "João Melo",
+        "text": "Teresa says the woman who made the sail kept a record of every stitch that crossed the water. I can give her granddaughter a share of the return fare if someone verifies the book.",
+        "objection": "The packet company insists the fare belongs to the registered owner of the sail.",
+        "goal": "home",
+        "crew": "Count the seam book",
+        "charter": "Pay the registered owner",
+        "joint": "Recognise the maker’s share",
+        "verified": "The granddaughter signed for one share of the fare. She drew a tiny needle next to her name.",
+        "private": "The fare went to the company. The seam book stayed in a biscuit tin."
+      },
+      {
+        "title": "The address sewn inside",
+        "speaker": "Teresa Reis",
+        "text": "The sail came back with the last address stitched on the inside. We can read it by holding the cloth against the window. João has asked for one last crossing.",
+        "objection": "The company is offering to hang the sail in its own office.",
+        "goal": "away",
+        "crew": "Carry the final address",
+        "charter": "Retire the sail",
+        "joint": "Put the loft in joint custody",
+        "verified": "Two packet rooms kept a half of the sail each. The address ran across the cut.",
+        "private": "The sail hung inside the office with the last address facing the wall."
+      }
+    ]
+  }
+}

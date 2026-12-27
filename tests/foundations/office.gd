@@ -33,7 +33,7 @@ func verify(condition, key):
 
 func start(era: String, lead: String = "hall", observer: bool = false):
     var e := SimEngine.new(SimData.get_shared())
-    var cfg := {"era":era,"seed":66613,"story_id":"world","civic":true,"civic_lead":lead,
+    var cfg := {"era":era,"seed":66613,"story_id":"world","civic":true,"civic_pilots_only":true,"civic_lead":lead,
         "civic_observer":observer,"starting_region_id":"deu" if lead == "hall" else "grl"}
     e.start_new_campaign(cfg)
     verify(Office.enabled(e.state), "enabled")

@@ -36,7 +36,7 @@ func write(entry):
 
 func play(era, policy):
     var e := SimEngine.new(SimData.get_shared())
-    var data := {"era":era,"story_id":"world","seed":7712,"starting_region_id":"egy","civic":true,
+    var data := {"era":era,"story_id":"world","seed":7712,"starting_region_id":"egy","civic":true,"civic_pilots_only":true,
         "civic_observer":policy.is_empty(),"difficulty_id":"standard"}
     e.start_new_campaign(data)
     var st := e.state

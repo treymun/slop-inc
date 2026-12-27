@@ -124,10 +124,10 @@ static func routes(st: SimState, at_tick: int = -1) -> Array:
 
 static func stations(st: SimState, at_tick: int = -1) -> Array:
 	var out := []
-	for spec in SITES.values():
-		var current := Record.station(st, spec[4], at_tick)
+	for station_id in st.record.get("stations", {}):
+		var current := Record.station(st, station_id, at_tick)
 		if current.has("region_id"):
-			current["id"] = spec[4]
+			current["id"] = station_id
 			out.append(current)
 	return out
 

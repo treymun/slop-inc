@@ -278,8 +278,18 @@ static func place(st: SimState, rid: String, at_tick: int = -1) -> Dictionary:
 static func station(st: SimState, id: String, at_tick: int = -1) -> Dictionary:
 	var tick := st.tick if at_tick < 0 else at_tick
 	var state := _at(st, "stations", id, tick)
+	if state.has("offline_until"):
+		var end := int(state.offline_until)
+		if end < 0 or tick < end:
+			state["on_air"] = false
+			state["outside_live"] = false
+			state["silenced"] = true
+		else:
+			state.erase("silence_reason")
+			state.erase("offline_until")
 	if tick >= int(st.record.get("silence_tick", 0x7fffffff)):
 		state["on_air"] = false
+		state["outside_live"] = false
 	return state
 
 
