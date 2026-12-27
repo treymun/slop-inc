@@ -9,6 +9,9 @@ const SAVE_SCHEMA_VERSION: int = 3
 # Local statements, dispatches, station state and place changes. The engine
 # maintains this separately from display history and random simulation state.
 var record: Dictionary = {}
+# Optional, independently versioned public services. Older worlds retain
+# their original behaviour unless the host explicitly opens a civic office.
+var civic: Dictionary = {}
 
 # Campaign configuration
 var campaign_id: String = ""
@@ -125,7 +128,7 @@ func get_day() -> int:
 	return int(tick / 6)
 
 
-func get_date_string(balance: Dictionary, day_override: int = -1) -> String:
+func date_parts(balance: Dictionary, day_override: int = -1) -> Dictionary:
 	var start_y: int = start_year if start_year > 0 else int(balance.get("start_year", 2028))
 	var start_m: int = int(balance.get("start_month", 3))
 	var start_d: int = int(balance.get("start_day", 14))
@@ -135,8 +138,9 @@ func get_date_string(balance: Dictionary, day_override: int = -1) -> String:
 	var y: int = start_y
 	var m: int = start_m - 1
 	var d: int = start_d + days
+	var ml := 0
 	while true:
-		var ml: int = month_lengths[m]
+		ml = month_lengths[m]
 		if m == 1 and ((y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)):
 			ml = 29
 		if d <= ml:
@@ -146,13 +150,19 @@ func get_date_string(balance: Dictionary, day_override: int = -1) -> String:
 		if m >= 12:
 			m = 0
 			y += 1
-	return "%s %02d, %04d" % [month_names[m], d, y]
+	return {"month": m + 1, "year": y, "day": d, "length": ml, "name": month_names[m]}
+
+
+func get_date_string(balance: Dictionary, day_override: int = -1) -> String:
+	var parts := date_parts(balance, day_override)
+	return "%s %02d, %04d" % [parts.name, parts.day, parts.year]
 
 
 func to_dict() -> Dictionary:
 	return {
 		"schema_version": SAVE_SCHEMA_VERSION,
 		"record": record.duplicate(true),
+		"civic": civic.duplicate(true),
 		"campaign_id": campaign_id,
 		"strain_name": strain_name,
 		"archetype_id": archetype_id,
@@ -239,6 +249,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> SimState:
 	var s := SimState.new()
 	s.record = (d.get("record", {}) as Dictionary).duplicate(true)
+	s.civic = (d.get("civic", {}) as Dictionary).duplicate(true)
 	s.campaign_id = str(d.get("campaign_id", ""))
 	s.strain_name = str(d.get("strain_name", "Clade-01"))
 	s.archetype_id = str(d.get("archetype_id", "bacteria"))

@@ -5,6 +5,7 @@ extends RefCounted
 ## Completely decoupled from rendering, scene tree, and frame rate.
 
 const Record := preload("res://src/sim/CampaignRecord.gd")
+const Civic := preload("res://src/sim/CivicOffice.gd")
 
 var data: SimData
 var dna_stats: Dictionary = {} # debug-only DNA income by source (not saved); used by the tuning harness
@@ -79,6 +80,7 @@ func start_new_campaign(config: Dictionary) -> void:
 	# follows once there is a cluster (SimFlavor.step). No RNG: flavour picks hash the seed.
 	SimFlavor.open_campaign(self, str(config.get("story_id", "")))
 	SimFlavor.Stories.attach(self, config)
+	Civic.start(self, config)
 
 	# Spawn one immediate early orange bio-bubble on starting country
 	_spawn_collectible("surge", state.starting_region_id, 3)
@@ -701,6 +703,11 @@ func _grant_collectible_reward(c: Dictionary, log_single: bool = true, reward_mu
 	return {"mp": gained_mp, "disrupted": disrupted}
 
 
+func resolve_civic(order_id: String, choice_id: String, destination: String = "") -> Dictionary:
+	last_events.clear()
+	return Civic.resolve(self, order_id, choice_id, destination)
+
+
 func step_tick() -> Array:
 	last_events.clear()
 	if state.status != "ongoing":
@@ -769,6 +776,8 @@ func step_tick() -> Array:
 	# 8. Victory / Defeat evaluation
 	_evaluate_outcome()
 	if state.status == "ongoing":
+		if not state.civic.is_empty():
+			Civic.step(self)
 		for dispatch in Record.release_due(state):
 			_publish(dispatch)
 
@@ -2822,6 +2831,7 @@ func _conclude(outcome: String, reason: String) -> void:
 
 	SimFlavor.on_conclude(self, outcome)   # names the last human after an extinction
 	_add_news("outcome", "GAME OVER", reason, "")
+	Civic.conclude(self)
 	Record.close(state)
 	_emit({"type": "campaign_ended", "status": outcome, "reason": reason, "score": state.final_score, "rating": state.final_rating})
 

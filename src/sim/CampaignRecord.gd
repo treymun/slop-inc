@@ -141,7 +141,8 @@ static func _can_file(st: SimState, row: Dictionary) -> bool:
 	var source := str(row.get("station_id", ""))
 	if source.is_empty():
 		return not row.get("live", false) or st.status != "victory"
-	return station(st, source, int(row.published_tick)).get("on_air", true)
+	var desk := station(st, source, int(row.published_tick))
+	return desk.get("on_air", true) and (not row.get("outside", false) or desk.get("outside_live", true))
 
 
 static func _withhold(row: Dictionary) -> void:

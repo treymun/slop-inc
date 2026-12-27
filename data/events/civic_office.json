@@ -1,0 +1,389 @@
+{
+  "eras": {
+    "e1919": {
+      "city": "Godthåb",
+      "line": "telegraph circuit",
+      "record": "message strip",
+      "edition": "evening paper",
+      "copy": "a carbon copy",
+      "machine": "Morse key",
+      "carrier": "the postal guard",
+      "air": "wire the bureau",
+      "format": "Service telegram"
+    },
+    "e2019": {
+      "city": "Nuuk",
+      "line": "outside broadcast link",
+      "record": "station recording",
+      "edition": "six o’clock bulletin",
+      "copy": "a duplicate drive",
+      "machine": "talkback unit",
+      "carrier": "the camera crew",
+      "air": "go live",
+      "format": "Bureau handover"
+    },
+    "modern": {
+      "city": "Nuuk",
+      "line": "phone relay",
+      "record": "voice memo",
+      "edition": "verified feed",
+      "copy": "an offline copy",
+      "machine": "handset",
+      "carrier": "the night courier",
+      "air": "open the stream",
+      "format": "Direct message"
+    }
+  },
+  "orders": {
+    "hall/light": {
+      "rid": "deu",
+      "speaker": "Hanne Vogt",
+      "role": "Waiting hall caretaker",
+      "title": "One socket in the hall",
+      "text": "Twelve people off the train. I kept the benches for them. The engineer has brought one generator and two leads. Once he starts it he can’t move it until dawn. Shall I give him the key to the exchange?",
+      "objection": "Elise Kern in Vienna can take the first independent account over the {line} tonight. The last passenger is still asleep.",
+      "default": "hall",
+      "days": 6,
+      "choices": [
+        {
+          "id": "relay",
+          "label": "Power the exchange",
+          "now": "Berlin can {air}. The waiting room shuts. Twelve travellers take the night train to Prague.",
+          "cost": "Hanne loses the benches she promised. The Prague lodge has to find room.",
+          "later": "Vienna can countersign Berlin’s {record}. Prague will ask for the return fare.",
+          "route": "rail",
+          "cargo": "Twelve travellers",
+          "reply": "Eleven signatures on the platform sheet. A man with a trumpet case stayed on the step while I counted. Where do I put his name?",
+          "settlement": "Prague has the travellers. Vienna retained Berlin’s account. The lodge sent its bill to the hall."
+        },
+        {
+          "id": "hall",
+          "label": "Keep the benches lit",
+          "now": "Twelve travellers stay in Berlin. Hanne can collect their signatures.",
+          "cost": "The exchange falls silent. Vienna loses tonight’s independent account.",
+          "later": "The signed roll can secure a harbour loan. Vienna will ask to borrow a crew.",
+          "cargo": "Hall roll",
+          "reply": "I counted twelve overcoats and eleven signatures. The last man had his hands inside a trumpet case. I left his box empty.",
+          "settlement": "The committee accepted Hanne’s sheet as a guarantee. A blank box survives beside the last coat number."
+        },
+        {
+          "id": "reserve",
+          "label": "Call in a guarantee",
+          "now": "A partner guarantees the depot’s spare generator. The hall and the exchange stay open.",
+          "cost": "Spend the signed guarantee from the Atlantic. Its depot cannot help again.",
+          "later": "Vienna can keep a second copy. The depot expects its crew back next month.",
+          "route": "van",
+          "cargo": "Depot crew",
+          "reply": "The spare motor goes through the floorboards. A passenger played a single note on his trumpet to see if I could hear him.",
+          "settlement": "Two copies arrived, with different counts. The depot called in its loan."
+        }
+      ]
+    },
+    "hall/crew": {
+      "rid": "cze",
+      "speaker": "Otakar Vlk",
+      "role": "Railway lodge delegate",
+      "title": "The unpaid return",
+      "text": "My fitters went out on a single ticket. The youngest has his wedding suit in the hostel wardrobe. He asked me this morning whether to send it after him. Who will sign for their journey home?",
+      "objection": "The municipal exchange offers immediate payment if the council controls the next passenger list.",
+      "default": "lease",
+      "days": 7,
+      "choices": [
+        {
+          "id": "return",
+          "label": "Bring the fitters home",
+          "now": "Reserve the Vienna to Prague workshop train. Give the railway lodge authority over the next shift.",
+          "cost": "The exchange loses a relief shift. Vienna has to shut its receiving room during transit.",
+          "later": "A crew brought home will witness the passenger correction and sign a guarantee for the coast.",
+          "route": "yard",
+          "cargo": "Three fitters",
+          "reply": "I hung the suit in the carriage. He steamed the jacket over the kettle all the way home.",
+          "settlement": "The lodge signed the return roll. Its guarantee can now back another public service."
+        },
+        {
+          "id": "lease",
+          "label": "Accept the council lease",
+          "now": "The council hires the fitters and takes the night train into private service.",
+          "cost": "The public loses its train. Otakar withdraws the lodge’s verification stamp.",
+          "later": "The exchange can still issue a municipal list. A public correction will need another witness.",
+          "cargo": "Council lease",
+          "reply": "The clerk gave me a monthly pass. The space after ‘valid for’ says council business. I gave it back.",
+          "settlement": "The council retained the crew. The lodge took down the public timetable and folded the stamp into a handkerchief."
+        },
+        {
+          "id": "joint",
+          "label": "Underwrite a second shift",
+          "now": "The coastal guarantee covers the fitters’ fare and a second shift at the exchange.",
+          "cost": "Spend the Atlantic guarantee. The relief committee there gives up its reserve.",
+          "later": "Two institutions will attend the correction hearing. Neither can claim the record alone.",
+          "route": "yard",
+          "cargo": "Relief fitters",
+          "reply": "Both shifts came to the photograph. The oldest man is holding up a coat hanger for the one who went to get married.",
+          "settlement": "The lodge and the exchange countersigned the same return sheet."
+        }
+      ]
+    },
+    "hall/name": {
+      "rid": "aut",
+      "speaker": "Elise Kern",
+      "role": "Municipal receiver",
+      "title": "A name in the twelfth box",
+      "text": "A musician called Ivo Klein wants his fare back. He remembers a chipped green cup and the hall clock being fast. The cup is on my desk. He wants his travel recorded. He has asked us to keep his address out of it.",
+      "objection": "The city will settle a verified claim in the {edition}. The railway lodge will accept a sealed statement.",
+      "default": "seal",
+      "days": 6,
+      "choices": [
+        {
+          "id": "name",
+          "label": "Correct the public list",
+          "now": "Issue the verified name without the address. Send Ivo the receipt by the exchange van.",
+          "cost": "Two independent signatures are required. The van cannot take another dispatch.",
+          "later": "A successful delivery makes the public handover eligible for the station’s original copy.",
+          "route": "van",
+          "cargo": "Corrected receipt",
+          "reply": "Ivo signed for his fare with a pencil tied to the van door. He asked for one more copy to put in the trumpet case.",
+          "settlement": "The public list has twelve names. The correction cites the earlier count and preserves the original sheet."
+        },
+        {
+          "id": "seal",
+          "label": "Seal his statement",
+          "now": "Give Ivo a private acknowledgment and leave his address off every public copy.",
+          "cost": "The printed roll stays at eleven. His fare remains unpaid.",
+          "later": "His statement can be kept in the hall for a successor to open with consent.",
+          "cargo": "Sealed statement",
+          "reply": "Ivo drew the trumpet on the envelope so he could find it again. He used the back of the pencil to rub out the street.",
+          "settlement": "The sealed acknowledgment remains with the hall committee. The public total is still disputed."
+        },
+        {
+          "id": "omit",
+          "label": "Certify eleven passengers",
+          "now": "Close the council’s account using the eleven signatures already entered.",
+          "cost": "Ivo loses his claim. Hanne will refuse future requests from the council.",
+          "later": "The council takes the permanent list. The committee holds a dissenting statement.",
+          "cargo": "Council roll",
+          "reply": "I have the twelfth coat ticket. I am pinning it to the back of the notice board where they never look.",
+          "settlement": "The council closed the account at eleven. Hanne resigned as its signatory."
+        }
+      ]
+    },
+    "hall/custody": {
+      "rid": "deu",
+      "speaker": "Hanne Vogt",
+      "role": "Keeper of the hall key",
+      "title": "The key with the red thread",
+      "text": "There are two keys in the drawer. One opens the hall. The one with the red thread opens the cabinet behind the benches. I can leave them together or I can send one away.",
+      "objection": "The city wants a single custodian. The lodge will supply a second if its members still recognise the agreement.",
+      "default": "cabinet",
+      "days": 8,
+      "choices": [
+        {
+          "id": "trust",
+          "label": "Give the lodge a second key",
+          "now": "Return the night train to public use. Two custodians will hold matching editions.",
+          "cost": "Requires a respected lodge and a witnessed correction. The exchange loses exclusive access.",
+          "later": "The hall can keep operating if its municipal receiver goes silent.",
+          "route": "rail",
+          "cargo": "Cabinet key",
+          "reply": "I tied a second length of red thread to my key. They look like a pair of cherries when I hold them together.",
+          "settlement": "The public reading room reopened. Two independent custodians can identify its last verified passenger."
+        },
+        {
+          "id": "cabinet",
+          "label": "Keep the file under seal",
+          "now": "Entrust the hall committee with the remaining original. The night service closes to new arrivals.",
+          "cost": "No public copy leaves Berlin. The city gets the empty cabinet.",
+          "later": "Only the custodian can answer a later request to read the file.",
+          "cargo": "Hall key",
+          "reply": "I moved the envelope into the lining of the green bench. Anyone sitting there can hear the paper crackle.",
+          "settlement": "The hall ended its night service. A single personal account outlasted the public register."
+        },
+        {
+          "id": "city",
+          "label": "Hand both keys to the city",
+          "now": "The municipal exchange receives the register and reopens its own staffed waiting room.",
+          "cost": "Residents need a council pass. The railway lodge withdraws the night train.",
+          "later": "Future requests depend on the municipal clerk and the list the city certified.",
+          "cargo": "Two keys",
+          "reply": "The clerk cut off the red thread. He said the keys would have consecutive numbers from now on.",
+          "settlement": "The exchange retained the only office copy. The waiting room reopened for pass holders."
+        }
+      ]
+    },
+    "coast/berth": {
+      "rid": "grl",
+      "speaker": "Pavia Lund",
+      "role": "Shipwright at {city}",
+      "title": "Six coats or a crate",
+      "text": "I promised the deckhands they could sleep in the landing house while we fix their boat. The packet master measured the engine crate again. If he takes it, the men have to stay here another month.",
+      "objection": "The repair yard in Bergen needs the crate to keep the coastal {line} from failing. The landing house in Reykjavík has six bunks ready.",
+      "default": "bunks",
+      "days": 6,
+      "choices": [
+        {
+          "id": "bunks",
+          "label": "Take the six deckhands",
+          "now": "Send the men to the Reykjavík landing house. Give the lodge the passenger book.",
+          "cost": "The engine crate stays on the quay. The coastal station loses power.",
+          "later": "The lodge can vouch for the passengers and guarantee a second service abroad.",
+          "route": "packet",
+          "cargo": "Six deckhands",
+          "reply": "All six are asleep. Their wet coats are hanging over my good chairs. One man has written his brother’s name inside both boots.",
+          "settlement": "The relief committee counted six arrivals. The lodge has signed a guarantee for a partner abroad."
+        },
+        {
+          "id": "cargo",
+          "label": "Load the engine crate",
+          "now": "Ship the crate through Reykjavík for the Bergen yard. The {line} stays in service.",
+          "cost": "The deckhands sleep on the floor of the boat shed. Their lodge will demand back pay.",
+          "later": "The company can countersign the freight bill. A second copy will depend on the next crew agreement.",
+          "route": "packet",
+          "cargo": "Engine crate",
+          "reply": "The wet corner of the crate has come open. There is an envelope inside with six pay slips. All six still have the pins in them.",
+          "settlement": "The company accepted the crate at the landing house. The wage slips went to its private office."
+        },
+        {
+          "id": "lighter",
+          "label": "Charter the harbour lighter",
+          "now": "A railway guarantee pays for a separate lighter. Six men and the crate can both board.",
+          "cost": "Spend the continental guarantee. No second shift can be borrowed against it.",
+          "later": "The relief committee and the yard can each retain an independent list.",
+          "route": "packet",
+          "cargo": "Deckhands and engine",
+          "reply": "It took all six men to lower the crate. Each took a pay slip out of the envelope before they put the lid back on.",
+          "settlement": "The independent lists match. The harbour has released the borrowed lighter."
+        }
+      ]
+    },
+    "coast/wages": {
+      "rid": "isl",
+      "speaker": "Sigrún Ólafsdóttir",
+      "role": "Relief treasurer",
+      "title": "Pay day on a closed quay",
+      "text": "One of the men gave me a receipt signed in his brother’s name. He says they share a purse. The company says the brother already collected everything in Bergen. I have kept the purse in the bread tin.",
+      "objection": "Liv Nilsen at West Quay offers accommodation in exchange for exclusive control of the repair tender.",
+      "default": "credit",
+      "days": 7,
+      "choices": [
+        {
+          "id": "pay",
+          "label": "Send the pay chest",
+          "now": "Send the committee’s clerk to Bergen with the six claims. Put the tender under lodge supervision.",
+          "cost": "The public landing house must close its day room during the crossing.",
+          "later": "A countersigned payroll gives the workers the power to grant or withhold the return passage.",
+          "route": "tow",
+          "cargo": "Pay chest",
+          "reply": "The brothers turned up separately. Both brought the same little brass key. I asked them to open the chest together.",
+          "settlement": "The committee released six wages. The deckhands have recognised the public passage agreement."
+        },
+        {
+          "id": "credit",
+          "label": "Take company credit",
+          "now": "West Quay keeps its offices open. It alone can book the repair tender.",
+          "cost": "Wages become company vouchers. The deckhands withdraw their home passage.",
+          "later": "The firm can settle its own accounts. Workers will require an outside signature to speak again.",
+          "cargo": "Company vouchers",
+          "reply": "The bread tin is full of coupons. The baker took one look at the little anchor printed on them and shook his head.",
+          "settlement": "The company took the tender off the public list. The deckhands voted against working the home passage."
+        },
+        {
+          "id": "bond",
+          "label": "Guarantee the missing pay",
+          "now": "A railway bond pays the men while the clerk checks the receipts. The day room stays open.",
+          "cost": "Spend the continental guarantee. The bond has to be countersigned in Bergen.",
+          "later": "The attested wage book can settle a second claim without giving the firm a monopoly.",
+          "route": "tow",
+          "cargo": "Guaranteed wage book",
+          "reply": "I opened the ledger myself. I was still wearing my gloves from the slipway. There is a tar mark beside my name.",
+          "settlement": "The lodge accepted the outside guarantee. The company countersigned the second claim."
+        }
+      ]
+    },
+    "coast/register": {
+      "rid": "nor",
+      "speaker": "Liv Nilsen",
+      "role": "West Quay proprietor",
+      "title": "Two brothers, one purse",
+      "text": "I know both brothers. One worked the winter here. One worked it in {city}. They saved up to buy a share in their boat. If I write that they were both on my books, the company can seize that share.",
+      "objection": "Pavia will lodge a correction if a second institution countersigns. The brothers have asked to keep their address private.",
+      "default": "keep",
+      "days": 6,
+      "choices": [
+        {
+          "id": "correct",
+          "label": "File the second receipt",
+          "now": "Recognise two distinct workers on the {edition}. Return a copy to the boat shed.",
+          "cost": "Needs a signed payroll and the home passage. The firm loses its claim on their boat.",
+          "later": "The correction leaves a public route open to a worker-owned charter.",
+          "route": "return",
+          "cargo": "Countersigned receipt",
+          "reply": "The men painted two initials on the prow, one on each side. Only a person standing in the water could see them both.",
+          "settlement": "The two wages are separately accounted for. The crew’s share in the boat is protected."
+        },
+        {
+          "id": "keep",
+          "label": "Keep a private copy",
+          "now": "Store {copy} with the treasurer. Keep both addresses out of the public notice.",
+          "cost": "The public account remains disputed. The firm still has first call on the boat.",
+          "later": "The family can decide whether the receipt ever leaves the landing house.",
+          "cargo": "Family copy",
+          "reply": "I gave the little brass key to the older brother. He tried to pay me with my own coupon.",
+          "settlement": "The family retained the receipt. No public correction was recorded."
+        },
+        {
+          "id": "merge",
+          "label": "Close the company account",
+          "now": "Accept the single company receipt. Transfer the disputed share to West Quay.",
+          "cost": "The deckhands withdraw their testimony. Pavia will no longer relay a company statement.",
+          "later": "The proprietor can keep a paid line open, with no independent copy of the ledger.",
+          "cargo": "Freight receipt",
+          "reply": "The company man arrived with a new can of paint. He covered the two initials before the rest of us were awake.",
+          "settlement": "West Quay took the share. The lodge withdrew its signature from the company register."
+        }
+      ]
+    },
+    "coast/charter": {
+      "rid": "isl",
+      "speaker": "Sigrún Ólafsdóttir",
+      "role": "Relief treasurer",
+      "title": "The winter timetable",
+      "text": "The new timetable has two blank lines. I left one for the boat and one for the name of the person who will answer its calls. The {machine} is on my kitchen table.",
+      "objection": "The company can guarantee a paid sailing. A crew-owned service needs a recognised share and a signed agreement.",
+      "default": "quay",
+      "days": 8,
+      "choices": [
+        {
+          "id": "union",
+          "label": "Give the crew the charter",
+          "now": "Put the brothers’ boat and the packet on the public timetable under lodge ownership.",
+          "cost": "Requires two recognised workers and a crew willing to sail. The firm loses its exclusive berth.",
+          "later": "The landing house can keep a public {line} with an independent custodian.",
+          "route": "packet",
+          "cargo": "Public charter",
+          "reply": "The two men took turns writing the boat’s name. You can see exactly where one set of letters stops and the other begins.",
+          "settlement": "The deckhands took the charter. The landing house kept the public register and a working line."
+        },
+        {
+          "id": "quay",
+          "label": "Return the keys to the quay",
+          "now": "End the scheduled packet. Keep the book with the relief committee.",
+          "cost": "The landing house stops taking arrivals. The last page can only be read in person.",
+          "later": "The landing house keeps a copy ashore even if the yard closes.",
+          "cargo": "Landing house keys",
+          "reply": "Liv took down the timetable and asked me for a pencil. She drew the coast from memory on the back.",
+          "settlement": "The public packet ended. A paper record remains with the relief committee."
+        },
+        {
+          "id": "company",
+          "label": "Sell the winter schedule",
+          "now": "West Quay pays to staff the office and runs the crossing for account holders.",
+          "cost": "The public packet is withdrawn. The firm controls every recorded call.",
+          "later": "The {line} will have a paid operator. Independent requests can still be refused.",
+          "cargo": "Company charter",
+          "reply": "I took the {machine} off the kitchen table. It left four little rings in the oilcloth.",
+          "settlement": "West Quay took the winter schedule. A staffed private office replaced the public service."
+        }
+      ]
+    }
+  }
+}
+

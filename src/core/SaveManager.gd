@@ -4,6 +4,7 @@ extends RefCounted
 ## Campaign envelope, state and profile versions advance independently.
 const Store := preload("res://src/core/GenerationStore.gd")
 const Record := preload("res://src/sim/CampaignRecord.gd")
+const Civic := preload("res://src/sim/CivicOffice.gd")
 const SAVE_VERSION := 4
 const PROFILE_VERSION := 2
 const MIN_SUPPORTED_VERSION := 1
@@ -298,6 +299,10 @@ static func _validate(raw: Dictionary) -> Dictionary:
 	var record := Record.validate(raw.get("record", {}))
 	if not record.ok:
 		return record
+	if raw.has("civic"):
+		var office := Civic.validate(raw.civic, raw.get("record", {}).get("events", []).size())
+		if not office.ok:
+			return office
 	if not story.get("pending", {}) is Dictionary or not story.get("script", {}) is Dictionary:
 		return {"ok": false, "error": "Invalid campaign chapter."}
 	return {"ok": true}
