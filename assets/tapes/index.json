@@ -77,7 +77,26 @@
  "sy_haemophilia": {
   "no": 16,
   "date": "MAR 23 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A relative moves around the vanity in the early light and catches her trying to hide the stain from the lens.",
+   "wear": 0.96,
+   "strain": 62,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 20329,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.033333,
+   "counter": 2010,
+   "clock_date": "MAR 23 1997",
+   "clock_start": "7:31:09 AM",
+   "pickup": 0.49
+  },
+  "seconds": 5.0
  },
  "sy_tumours": {
   "no": 17,

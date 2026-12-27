@@ -97,6 +97,8 @@ def shoot(tid, spec):
     # Negative directories are immutable between revisions. Use another PLATES
     # for changes to script, geometry, settings, casting or framing.
     camera = "period8" if FILM else ("morgue8" if tid == "ab_risen" else "modern8")
+    if Path(T.SPEC_PATH).stem.startswith("tapes_cases"):
+        camera="evidence8"
     stock_test = os.getenv("PLATE_BASELINE") == "1"
     director = None if stock_test else module(camera, False)
     if director:
@@ -108,6 +110,11 @@ def shoot(tid, spec):
         director.direct(tid, spec, scene, actors, n)
     casting = None if os.getenv("PLATE_CAST") == "0" else module("cast8", bool(TEST or stock_test))
     if casting:
+        if TEST and actors.get("patient"):
+            fitting=folder.parent.parent/"fitting.txt"
+            choice=fitting.read_text(encoding="utf-8-sig").strip() if fitting.is_file() else os.getenv("PLATE_OUTFIT")
+            if choice:
+                actors["patient"]["spec"].setdefault("acting",{})["outfit"]=choice
         casting.perform(tid, spec, scene, actors, n, FILM)
     if director and hasattr(director,"postcast"):
         director.postcast(tid, spec, scene, actors, n)

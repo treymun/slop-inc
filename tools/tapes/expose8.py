@@ -144,12 +144,17 @@ def run(p):
     try:
         executed=0
         good=True
+        last=time.monotonic()
         while not (WORK/"hold").exists() and (not p.max or executed<p.max):
             item=next((o for o in list_jobs() if o["state"]=="queued"),None)
             if item is None:
+                if time.monotonic()-last < p.linger:
+                    time.sleep(1.)
+                    continue
                 break
             good=single(item,p.blender,p.threads) and good
             executed+=1
+            last=time.monotonic()
         return 0 if good else 2
     finally:
         log.unlink()
@@ -194,6 +199,7 @@ def main():
     p.add_argument("blender",nargs="?",default="blender")
     p.add_argument("--threads",type=int,default=6)
     p.add_argument("--max",type=int,default=0)
+    p.add_argument("--linger",type=float,default=0.,help="Keep the camera available for this many seconds between shots.")
     p.set_defaults(func=run)
     p=modes.add_parser("status")
     p.add_argument("--all",action="store_true")

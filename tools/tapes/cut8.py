@@ -124,6 +124,16 @@ def install(receipts):
         path=ASSETS/stock/"index.json"
         if path not in groups:
             groups[path]=read(path)
+        source=Path(d["source"]).name
+        if source in ("tapes_cases.json","tapes_cases_1919.json"):
+            fresh=read(HERE/source)["tapes"][tid]
+            info=fresh["case8"]
+            number=int(info["number"])
+            if any(other!=tid and item["no"]==number for other,item in groups[path].items()):
+                raise ValueError(f"Duplicate tape number {number} in {stock}")
+            groups[path][tid]=dict(no=number,date=info.get("date","Undated"),music="",
+                                   label=fresh["label"],title8=fresh["label"],
+                                   case8=info["case"],source8=info["source"])
         record=groups[path][tid]
         record["scan8"]=d["scan8"]
         record["seconds"]=d["seconds"]

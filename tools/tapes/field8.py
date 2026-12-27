@@ -155,6 +155,7 @@ class Stage:
 
 
 def morgue(m):
+    relay=m.tid=="ns_relay"
     t=m.clock
     # A motor at the end of the room is almost out of step with the strip
     # above the drawer. Leave a hole after the second pair of knocks.
@@ -173,9 +174,14 @@ def morgue(m):
     m.scuff(19,.407,-19.,-.52,450,3200)
     m.fx("strap",24,-25.,-.32,.11,.97,.83,.23,.17)
     m.fx("keychain",32,-22.,-.42,.62,1.38,.76,.16,.41)
-    for f,db,k,pan in [(39,-8.,1.,-.35),(47,-10.,1.016,-.51),(241,-16.,.83,.79),(249,-17.,.85,.76)]:
-        m.fx("keychain",f,db,pan,2.36 if f in (39,241) else 2.82,2.79 if f in (39,241) else 3.36,
-             k,.223 if f in (39,241) else .203,.44 if f<60 else .93,82,11800 if f<60 else 5100)
+    knocks=[(39,-8.,1.,-.35),(47,-10.,1.016,-.51),(241,-16.,.83,.79),(249,-17.,.85,.76)]
+    if relay:
+        # The reply comes first on the Vienna copy. Foreground brass and
+        # the distant response occupy opposite sides of the monitoring head.
+        knocks=[(15,-13.,.83,.79),(23,-14.,.85,.76),(39,-10.,1.,-.19),(47,-12.,1.016,-.16)]
+    for f,db,k,pan in knocks:
+        m.fx("keychain",f,db,pan,2.36 if f in (15,39,241) else 2.82,2.79 if f in (15,39,241) else 3.36,
+             k,.223 if f in (15,39,241) else .203,.44 if 30<f<60 else .93,82,11800 if 30<f<60 else 5100)
         m.modal(f,732*k,.33,db-18.,pan,.91,(1.,1.356,2.70,3.71,5.08),.71)
         m.modal(f+.31,1690*k,.21,db-17.,pan,.86,(1.,1.43,2.026),.54)
         m.modal(f,.16*732*k,.26,db-9.,pan,.64,(1.,1.515,5.16),.78)
@@ -192,7 +198,20 @@ def morgue(m):
     m.fx("gown",137,-25.,-.17,1.58,3.66,.77,.54,.28)
     m.fx("soles",145,-16.,.41,1.37,2.12,1.18,.45)
     m.fx("soles",166,-22.,.24,2.55,3.22,.91,.17)
-    m.fx("inhale",154,-21.,.44,1.03,3.66,.91,.3,.61,165,2200)
+    if relay:
+        m.fx("spigot",79,-17.,-.55,.47,1.61,.68,.45,.58,56,4240)
+        m.modal(79,213,.33,-18.,-.45,.79,(1.,1.85,4.44))
+        m.fx("drawer",95,-17.,-.42,0.,1.4,.72,.31,.81,44,2753)
+        m.scuff(94,.56,-17.,-.51,151,1428,.12,.78)
+        m.fx("inhale",131,-17.,-.63,1.03,3.66,.89,.3,.86,120,3590)
+        m.fx("wheel",181,-19.,-.43,.17,1.06,.94,.21,.57,78,2861)
+        m.fx("stopper",196,-12.,-.56,.02,.98,.52,.215,.72,55,3120)
+        m.modal(196,126.,.83,-12.,-.53,.98,(1.,1.722,2.201,5.72))
+        m.modal(199,393.,.31,-24.,-.57,.73)
+        m.fx("keychain",201,-23.,-.35,1.53,2.09,.86,.138,.83)
+        m.fx("keychain",231,-24.,-.33,.63,1.42,1.11,.18,.43,150,5500)
+    else:
+        m.fx("inhale",154,-21.,.44,1.03,3.66,.91,.3,.61,165,2200)
     m.modal(186,227,.42,-19.,-.26,.65,(1.,2.3,3.5,6.5))
     m.fx("wheel",188,-24.,-.18,0.,.72,.82,.25,.6)
     for f,a,p in [(200,.77,-.24),(206,.9,.23),(273,.81,-.18),(289,1.01,.21)]:
@@ -263,14 +282,18 @@ def develop(plate,out=None):
     mix=Stage(sl)
     name=sl["id"]
     film="1919" in sl["source"]
-    if name=="ab_risen" and not film:
+    if name in ("ab_risen","ns_relay") and not film:
         morgue(mix)
     elif name=="hi_versailles" and film:
         newsreel(mix)
     elif name=="hi_notredame" and not film:
         cathedral(mix)
     else:
-        raise ValueError(name)
+        if film:
+            import sound_archive8 as session
+        else:
+            import sound_modern8 as session
+        session.perform(mix)
     dest=Path(out) if out else plate/"field.wav"
     mix.finish(dest)
     return dest

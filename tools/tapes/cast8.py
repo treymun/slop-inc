@@ -280,6 +280,9 @@ def perform(tid,spec,scene,actors,n,film):
         if act.get("outfit")=="ward":
             import wardrobe8
             wardrobe8.orderly(a,scene,n,actor,skin)
+        elif ch=="home" and act.get("outfit") in ("cardigan","pullover","zipper"):
+            import knit8
+            knit8.fix(a,n)
         else:
             trim(a,hands,has_face)
         if has_face:
@@ -287,8 +290,51 @@ def perform(tid,spec,scene,actors,n,film):
         for side in ("Left","Right"):
             if side[0] in hands:
                 hand(a,n,actor,side,rng,skin)
+    background(actors)
     bpy.context.view_layer.update()
 
+
+def background(actors):
+    """Supporting turns below 256 px. Preserve all joints, eye direction,
+    faces and costume contours. Reduce only samples unique to the back row.
+    A source used anywhere in the foreground always stays full size.
+    """
+    small=set()
+    for a in actors.values():
+        if a["spec"].get("acting",{}).get("lod")=="support":
+            small.update(a["arm"].children_recursive)
+            small.update(a["meshes"])
+    if not small:
+        return
+    foreground=set()
+    back=set()
+    for o in bpy.context.scene.objects:
+        if o.type!="MESH":
+            continue
+        dest=back if o in small else foreground
+        dest.update(m for m in o.data.materials if m)
+        if o in small:
+            if o.name.split(".")[0] in ("Lashes","Loose strands"):
+                # Retain the brow and actual eyelids. Separate transparent
+                # eyelash cards are now smaller than a single exposure sample.
+                o.hide_render=True
+            for mod in o.modifiers:
+                if mod.type=="SUBSURF":
+                    mod.render_levels=0
+    def image_refs(materials):
+        return {node.image for mat in materials if mat.node_tree
+                for node in mat.node_tree.nodes if node.type=="TEX_IMAGE" and node.image}
+    for tex in image_refs(back)-image_refs(foreground):
+        w,h=tex.size
+        s=512./max(w,h,1)
+        if s<1.:
+            tex.scale(max(1,round(w*s)),max(1,round(h*s)))
+    for mat in back-foreground:
+        if mat.node_tree and mat.name.startswith("Performer"):
+            bs=mat.node_tree.nodes.get("Principled BSDF")
+            if bs:
+                for link in list(bs.inputs["Normal"].links):
+                    mat.node_tree.links.remove(link)
 
 
 def distribute(ob, names, coord):

@@ -455,9 +455,18 @@ def _camera(cam,n):
 def prepare(tid, spec):
     if tid == 'hi_versailles':
         _versailles(spec)
+    else:
+        import period8_patrol as field
+        if tid in field.ROLL:
+            field.prepare(tid,spec)
 
 
 def direct(tid, spec, scene, actors, n):
+    if tid!='hi_versailles':
+        import period8_patrol as field
+        if tid in field.ROLL:
+            field.direct(tid,spec,scene,actors,n)
+        return
     if tid == 'hi_versailles':
         _camera(scene.camera,n)
         import period8_palace

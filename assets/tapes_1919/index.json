@@ -285,7 +285,24 @@
    "ab_par_hook_1",
    "ab_par_hook_2",
    "ab_par_hive"
-  ]
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A locked survey camera watches three men lose their individual rhythms under the measuring wires.",
+   "dye": "rose",
+   "wear": 0.93,
+   "edge_flare": 0.41,
+   "duration": 6.66667,
+   "rate": 18,
+   "seed": 32819,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 0.94
+  },
+  "seconds": 6.666667
  },
  "ab_prion": {
   "no": 43,
