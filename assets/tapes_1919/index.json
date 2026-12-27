@@ -7,7 +7,24 @@
  "sy_coughing": {
   "no": 2,
   "date": "APR 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "The field operator peers through the entrance to a signal bay, backing off when the alarm sounds.",
+   "dye": "gas",
+   "wear": 1.13,
+   "edge_flare": 0.78,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 14586,
+   "revision": 8,
+   "origin": "office",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.32
+  },
+  "seconds": 5.0
  },
  "sy_rash": {
   "no": 3,

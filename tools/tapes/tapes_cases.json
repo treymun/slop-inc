@@ -1,0 +1,75 @@
+{
+  "fps": 30,
+  "res": [
+    1440,
+    1080
+  ],
+  "tapes": {
+    "ns_relay": {
+      "char": "gown",
+      "glb": "gown_lib0.glb",
+      "cam": {
+        "pos": [
+          -0.35,
+          -2.3,
+          1.6
+        ],
+        "target": [
+          -0.45,
+          1.6,
+          1.25
+        ],
+        "lens": 28,
+        "follow": 0.4,
+        "shake": 0.01,
+        "flinch": 0.05,
+        "seed": 81
+      },
+      "vhs": {
+        "date": "MAY 15 1997",
+        "time": "4:44:12 AM",
+        "violence": 0.4,
+        "end_glitch": true,
+        "grab": 316
+      },
+      "label": "VIENNA • RETURN LINE",
+      "frames": 330,
+      "case8": {
+        "number": 73,
+        "case": "night_shift",
+        "source": "Vienna • Line B, via Prague",
+        "date": "MAY 15 '97"
+      }
+    },
+    "ns_prague": {
+      "label": "COPY ROOM • LOG 04",
+      "frames": 216,
+      "case8": {
+        "number": 74,
+        "case": "night_shift",
+        "date": "14 MAR 2055",
+        "source": "Prague • Night registry"
+      },
+      "vhs": {
+        "date": "MAR 14 2055",
+        "time": "5:58:54 AM",
+        "violence": 0.21
+      }
+    },
+    "ns_ward": {
+      "label": "NIGHT PORTER • C04",
+      "frames": 240,
+      "case8": {
+        "number": 75,
+        "case": "night_shift",
+        "date": "CAMERA 04",
+        "source": "Berlin • Block C corridor"
+      },
+      "vhs": {
+        "date": "MAY 15 1997",
+        "time": "4:41:36 AM",
+        "violence": 0.21
+      }
+    }
+  }
+}

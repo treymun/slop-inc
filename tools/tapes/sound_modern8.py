@@ -84,7 +84,7 @@ def ab_drug(m):
 
 def perform(m):
     scenes={"sy_rash":sy_rash,"sy_haemophilia":sy_haemophilia,"ab_drug":ab_drug,
-            "ns_prague":ns_prague}
+            "ns_prague":ns_prague,"ns_ward":ns_ward,"ab_hive":ab_hive,"ev_cure":ev_cure}
     scenes[m.tid](m)
 
 
@@ -143,4 +143,113 @@ def ns_prague(m):
     pulse(m,205,.44,439.,-24.,.21)
     m.modal(214,577.,.079,-15.,.32,.73)
     m.space(.66,.009,.61,3080)
+
+
+def backwards(m,name,at,db,pan,begin,end,k,contact,send=.43,lo=61,hi=5300):
+    from field8 import speed
+    buf=take(name)[round(begin*SR):round(end*SR)]
+    rev=edge(speed(band(buf,lo,hi)[::-1],k),.043,.004)
+    m.add(at,rev,db,pan,send,(end-contact)/k)
+
+
+def ceiling(m,dB=-21.,note=51.,pan=.3):
+    t=m.clock
+    a=TAU*note*t+.39*np.sin(14.*t)
+    tone=.5*np.sin(a)+np.sin(a*2.)+.28*np.sin(a*2.998)+.11*np.sin(a*12.)
+    m.add(1,(.48+.27*np.cos(7.*t)+.08*np.sin(42.*t))*tone,dB-10.,pan,.21)
+    m.add(1,m.noise(m.duration,44,650)+.343*m.noise(m.duration,432,1976),dB,-pan,.28)
+
+
+def shoes(m,f,level,pan,kind=0,rate=1.,reverse=False):
+    b,e,peak=[(.017,.524,.20),(.697,1.31,1.011),(1.481,2.121,1.806),(2.241,2.844,2.596),(2.967,3.62,3.318)][kind%5]
+    if reverse:
+        backwards(m,"soles",f,level,pan,b,e,rate,peak,.71,88,1760)
+    else:
+        m.fx("soles",f,level,pan,b,e,rate,peak-b,.57,71,2720)
+        m.scuff(f+.34,.118,level-7.,pan,171,3740,.021,.39)
+
+
+def switch(m,f,level,pan,k=1.,wet=.41):
+    m.fx("lock",f,level,pan,.017,.577,1.24*k,.218,wet,226,5310)
+    m.modal(f+.63,316.*k,.165,level-4.,pan,.41,(1.,1.91,3.1),wet)
+
+
+def phone(m,f,level,pan,back=False):
+    # A striker between two metal gongs a little over a tone apart.
+    d=.464
+    t=secs(d)
+    y=np.zeros_like(t)
+    for i in range(9):
+        p=t-i*.0425
+        amp=np.maximum(0.,np.exp(-np.maximum(p,0.)*(14.+i%2))*(p>0))
+        a=TAU*(1168.+(i%2)*191.)*p
+        y+=amp*(np.sin(a)+.49*np.sin(a*1.37)+.31*np.sin(a*2.13))
+    if back:y=y[::-1]
+    m.add(f,edge(y,.002,.006),level,pan,.67,.312 if back else .024)
+
+
+def ns_ward(m):
+    ceiling(m,-22.,49.4,.51)
+    backwards(m,"rollers",8,-17.,-.59,.08,3.213,.718,.379,.67,47,1945)
+    backwards(m,"chain",26,-22.,.13,.11,.969,1.14,.294,.36,249,4984)
+    for i,f in enumerate([12,28,44,61,76,95,118,154,179,194,209,226,239]):
+        shoes(m,f,-19.-.038*f,-.52,i+2,.818+(i%3)*.141,True)
+    for i,f in enumerate([9,23,36,49,61,73,85,97,110,122,133,145,157,171,184,198]):
+        shoes(m,f,-34.+.087*f,.21-.092*(i%2),i,.91+.045*(i%4))
+    m.fx("keychain",27,-22.,.06,.19,.633,.94,.21,.54,492,7510)
+    phone(m,58,-16.,.69,True)
+    backwards(m,"tumble",88,-18.,-.44,.113,1.414,1.09,.323,.63,93,3740)
+    m.fx("gown",93,-20.,.54,.7,2.1,1.14,.43,.37)
+    backwards(m,"plastic",115,-17.,.55,.08,.86,.77,.43,.51)
+    backwards(m,"clunk",130,-13.,.63,.096,1.346,1.16,.733,.69)
+    backwards(m,"rollers",153,-19.,-.45,2.814,5.533,.809,3.33,.69,106,2014)
+    m.fx("case",169,-13.,.136,.248,.799,1.29,.118,.34)
+    m.fx("keychain",175,-19.,.152,.25,1.129,.95,.317,.4)
+    backwards(m,"chain",182,-19.,-.24,.0,1.46,.854,.436,.84,84,3250)
+    m.fx("twill",201,-16.,.019,.378,1.059,.831,.312,.39)
+    m.fx("quiet",211,-13.,-.11,.174,2.497,1.02,.639,.35,149,4757)
+    switch(m,233,-12.,.58,.95)
+    m.space(.97,.018,.72,2810)
+
+
+def ab_hive(m):
+    ceiling(m,-19.,47.4,.36)
+    for j in range(6):
+        m.modal(4+j*30.,294.+43.*(j%2),.102,-22.,.12,.57,(1.,1.377,1.67))
+    for j,pan in [(31,.435),(109,-.46)]:
+        switch(m,j,-13.,pan,.92,.71)
+        switch(m,j+2.45,-19.,pan*.626,1.23,.62)
+    phone(m,43,-15.,.62)
+    for f in (57,119):
+        k=1. if f==57 else .84
+        m.fx("intake",f,-14.,.02,.0,.872,.981*k,.325,.389)
+        m.fx("expire",f,-15.,-.47,.201,1.203,1.114*k,.307,.409,120,4760)
+        m.fx("inhale",f+.47,-15.,.38,.0,.821,.886*k,.331,.386)
+    for f in (71,137):
+        for i in range(3):
+            shoes(m,f+.49*i,-18.,-.45+i*.42,12+i,.94+i*.123)
+        m.scuff(f-1,.266,-15.,-.067,272,3710,.06,.46)
+    t=secs(1.25)
+    m.add(159,edge((np.sin(TAU*(96.*t-11*t*t))+.75*m.noise(1.25,90,1274))*np.exp(-t*4.),.037,.16),-17.,-.56)
+    m.fx("plastic",185,-12.,.52,.04,.819,.796,.38,.68)
+    m.space(.73,.014,.61,3154)
+
+
+def ev_cure(m):
+    ceiling(m,-26.,50.,-.581)
+    m.fx("crowd",1,-22.,.439,.046,2.76,.901,.71,.61,145,1530)
+    m.fx("crowd",110,-23.,.227,.463,2.237,.72,.32,.71,135,1420)
+    m.fx("leather",3,-16.,-.41,.209,1.393,.71,.243,.31)
+    switch(m,20,-16.,.492,1.21)
+    pulse(m,22,.21,709.,-17.,.37)
+    pulse(m,28,.283,943.,-18.,.37,.006,.201,.62)
+    m.fx("envelope",42,-17.,.047,1.45,2.989,.834,.53,.347)
+    m.fx("sleeve",72,-15.,-.28,.22,1.43,.804,.36,.29)
+    m.fx("writing",82,-18.,-.36,.36,1.191,1.21,.307,.53)
+    m.fx("shiver",89,-14.,-.183,.21,1.516,1.23,.268,.391,156,4641)
+    m.fx("hinge",124,-14.,.19,.0,1.038,.82,.394,.61,103,3260)
+    m.fx("tea",128,-20.,.44,.37,1.85,.903,.363,.52)
+    m.fx("recover",139,-13.,.113,.071,2.047,.96,.584,.31)
+    m.fx("case",154,-15.,-.253,.07,.712,.87,.29,.53)
+    m.space(.65,.013,.52,3467)
 

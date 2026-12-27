@@ -552,5 +552,35 @@
   "date": "APR 13 '29",
   "music": "archive",
   "label": "APOPHIS"
+ },
+ "ns_relay": {
+  "no": 73,
+  "date": "MAY 15 '97",
+  "music": "",
+  "label": "VIENNA • RETURN LINE",
+  "title8": "VIENNA • RETURN LINE",
+  "case8": "night_shift",
+  "source8": "Vienna • Line B, via Prague",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Austrian line test, second pass. The operator repeats every step but the hook starts empty.",
+   "counter": 2005,
+   "pickup": 1.25,
+   "wear": 1.34,
+   "strain_at": 1.5333333333333334,
+   "unravel_at": 10.033333333333333,
+   "grab_at": 10.5,
+   "loss_at": 10.833333333333334,
+   "duration": 11.0,
+   "rate": 30,
+   "seed": 12630,
+   "revision": 8,
+   "origin": "field",
+   "mode": "normal",
+   "source_edits": 0,
+   "clock_date": "MAY 15 1997",
+   "clock_start": "4:44:12 AM"
+  },
+  "seconds": 11.0
  }
 }
