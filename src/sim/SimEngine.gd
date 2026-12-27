@@ -4,6 +4,8 @@ extends RefCounted
 ## Deterministic fixed-tick fictional outbreak simulation engine for Slop Inc.
 ## Completely decoupled from rendering, scene tree, and frame rate.
 
+const Record := preload("res://src/sim/CampaignRecord.gd")
+
 var data: SimData
 var dna_stats: Dictionary = {} # debug-only DNA income by source (not saved); used by the tuning harness
 var state: SimState
@@ -179,6 +181,7 @@ func load_state(saved: SimState) -> void:
 			rs0["history_gdp"] = []
 	# Saves from before news flavour: default the press nickname (quietly, if already discovered) and its bookkeeping
 	SimFlavor.migrate(self)
+	Record.restore(state)
 
 
 func recompute_stats() -> void:
@@ -485,7 +488,7 @@ func evolve(node_id: String) -> bool:
 	state.mp -= cost
 	state.total_mp_spent += cost
 	state.owned_upgrades[node_id] = {"origin": "purchased", "tick": state.tick, "cost_paid": cost}
-	state.action_log.append({"tick": state.tick, "action": "evolve", "node_id": node_id, "cost": cost})
+	Record.log_action(state, {"tick": state.tick, "action": "evolve", "node_id": node_id, "cost": cost})
 	recompute_stats()
 	var node: Dictionary = data.upgrade_by_id[node_id]
 	var eff: Dictionary = node.get("effects", {})
@@ -542,7 +545,7 @@ func devolve(node_id: String) -> bool:
 	if delta < 0:
 		state.total_mp_spent += abs(delta)
 	state.owned_upgrades.erase(node_id)
-	state.action_log.append({"tick": state.tick, "action": "devolve", "node_id": node_id, "delta": delta})
+	Record.log_action(state, {"tick": state.tick, "action": "devolve", "node_id": node_id, "delta": delta})
 	recompute_stats()
 	_emit({"type": "devolved", "node_id": node_id, "delta": delta})
 	return true
@@ -575,7 +578,7 @@ func use_active_ability() -> bool:
 	state.mp -= cost
 	state.total_mp_spent += cost
 	state.ability_cooldown_ticks = max(24, int(round(cd_days * 6.0)))
-	state.action_log.append({"tick": state.tick, "action": "ability", "id": arch["active_ability_id"]})
+	Record.log_action(state, {"tick": state.tick, "action": "ability", "id": arch["active_ability_id"]})
 
 	if state.archetype_id == "bacteria":
 		state.resonance_surge_ticks = 25 * 6
@@ -668,7 +671,7 @@ func collect_all_bubbles() -> Dictionary:
 		var res: Dictionary = _grant_collectible_reward(c, false, 0.5)
 		total_mp += int(res.get("mp", 0))
 		total_disrupt += float(res.get("disrupted", 0.0))
-	state.action_log.append({"tick": state.tick, "action": "collect_all", "count": count, "mp": total_mp})
+	Record.log_action(state, {"tick": state.tick, "action": "collect_all", "count": count, "mp": total_mp}, false)
 	_emit({"type": "collected_group", "count": count, "mp": total_mp, "disrupted": total_disrupt})
 	return {"count": count, "mp": total_mp, "disrupted": total_disrupt}
 
@@ -693,7 +696,7 @@ func _grant_collectible_reward(c: Dictionary, log_single: bool = true, reward_mu
 			state.research_progress = clampf(state.research_points / maxf(1.0, state.cure_requirement) * 100.0, 0.0, 100.0)
 			state.research_disruptions += 1
 	if log_single:
-		state.action_log.append({"tick": state.tick, "action": "collect", "id": int(c["id"]), "mp": gained_mp})
+		Record.log_action(state, {"tick": state.tick, "action": "collect", "id": int(c["id"]), "mp": gained_mp}, false)
 	_emit({"type": "collected", "id": int(c["id"]), "kind": c["kind"], "mp": gained_mp, "disrupted": disrupted, "uv_x": c["uv_x"], "uv_y": c["uv_y"]})
 	return {"mp": gained_mp, "disrupted": disrupted}
 
@@ -765,6 +768,9 @@ func step_tick() -> Array:
 
 	# 8. Victory / Defeat evaluation
 	_evaluate_outcome()
+	if state.status == "ongoing":
+		for dispatch in Record.release_due(state):
+			_publish(dispatch)
 
 	state.rng_state = rng.get_state()
 	return last_events
@@ -2816,6 +2822,7 @@ func _conclude(outcome: String, reason: String) -> void:
 
 	SimFlavor.on_conclude(self, outcome)   # names the last human after an extinction
 	_add_news("outcome", "GAME OVER", reason, "")
+	Record.close(state)
 	_emit({"type": "campaign_ended", "status": outcome, "reason": reason, "score": state.final_score, "rating": state.final_rating})
 
 
@@ -2837,7 +2844,17 @@ func _fmt_template(key: String, vars: Dictionary) -> String:
 	return tmpl
 
 
-func _add_news(kind: String, title: String, text: String, region_id: String) -> void:
+## Use this for new authored reports. The record holds the literal statement.
+## A delayed filing reaches the ticker only on its publication tick.
+func post_report(statement: Dictionary) -> int:
+	var id := Record.append(state, statement)
+	var entry := Record.get_event(state, id)
+	if not entry.is_empty():
+		_publish(entry)
+	return id
+
+
+func _add_news(kind: String, title: String, text: String, region_id: String, source_event: int = 0) -> void:
 	# Once the press has named the disease, some headlines use the nickname instead of the strain name
 	text = SimFlavor.press_text(self, kind, title, text)
 	if text.length() > 0:
@@ -2850,6 +2867,11 @@ func _add_news(kind: String, title: String, text: String, region_id: String) -> 
 		"text": text,
 		"region_id": region_id,
 	}
+	Record.bind_wire(state, entry, source_event)
+	_publish(entry)
+
+
+func _publish(entry: Dictionary) -> void:
 	state.event_log.append(entry)
 	if state.event_log.size() > 140:
 		state.event_log.remove_at(0)

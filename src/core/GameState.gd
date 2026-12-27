@@ -2,6 +2,7 @@ extends Node
 
 ## Global persistent player profile, settings, unlock tracker, and active campaign handoff.
 
+const Awards := preload("res://src/core/AwardJournal.gd")
 const PROFILE_PATH: String = "user://profile.json"
 const AUTOSAVE_PATH: String = "user://saves/autosave.json"
 
@@ -108,6 +109,7 @@ func _ready() -> void:
 	_migrate_old_user_dir()
 	set_process(false)
 	load_profile()
+	recover_awards()
 	apply_settings()
 	_setup_keyboard_nav()
 
@@ -254,19 +256,30 @@ func _migrate_old_user_dir() -> void:
 		return
 	# Once: only while the new folder has no profile yet. Copying whenever the autosave was missing brought the old
 	# folder's stale campaign back as "Continue" every time a game finished.
-	if FileAccess.file_exists(new_dir.path_join("profile.json")):
-		return
+	for suffix in SaveManager.Store.SUFFIXES:
+		if FileAccess.file_exists(new_dir.path_join("profile.json") + suffix):
+			return
 	for rel in ["profile.json", "saves/autosave.json"]:
 		var src: String = old_dir.path_join(rel)
 		var dst: String = new_dir.path_join(rel)
-		if FileAccess.file_exists(src) and not FileAccess.file_exists(dst):
+		if not FileAccess.file_exists(src):
+			continue
+		var found := false
+		for suffix in SaveManager.Store.SUFFIXES:
+			found = found or FileAccess.file_exists(dst + suffix)
+		if not found:
 			DirAccess.copy_absolute(src, dst)
 
 
+var profile_error := ""
+var profile_state := "missing"
+
+
 func load_profile() -> void:
-	var d := SaveManager.read_json(PROFILE_PATH)
-	if d.is_empty():
-		d = SaveManager.read_json(PROFILE_PATH + ".bak")
+	var result := SaveManager.load_profile(PROFILE_PATH)
+	profile_state = result.state
+	profile_error = result.error if not result.ok and result.state != "missing" else ""
+	var d: Dictionary = result.get("document", {})
 	if d.has("settings") and typeof(d["settings"]) == TYPE_DICTIONARY:
 		for k in (d["settings"] as Dictionary).keys():
 			settings[k] = d["settings"][k]
@@ -279,15 +292,13 @@ func load_profile() -> void:
 			career[k] = d["career"][k]
 
 
-func save_profile() -> void:
-	var payload: Dictionary = {
-		"schema_version": 1,
-		"settings": settings,
-		"career": career,
-	}
-	var result := SaveManager.write_checked(PROFILE_PATH, JSON.stringify(payload, "\t"))
+func save_profile() -> Dictionary:
+	var result := SaveManager.save_profile(PROFILE_PATH, {"settings": settings, "career": career})
+	profile_state = result.state
+	profile_error = str(result.get("error", ""))
 	if not result.ok:
-		push_warning("Could not save player profile. " + str(result.error))
+		push_warning("Could not save player profile. " + profile_error)
+	return result
 
 
 func reset_settings_to_defaults() -> void:
@@ -658,8 +669,18 @@ func retry_world(st: SimState) -> void:
 	goto_scene("res://src/scenes/GameSession.tscn")
 
 
+var _finishing_slot := ""
+
+
 func archive_run(st: SimState) -> bool:
 	library.ensure_run(st)
+	var award: bool = _finishing_slot == st.flavor.archive.id
+	if award:
+		var staged := Awards.stage(library.root, st)
+		if not staged.ok:
+			archive_error = str(staged.error)
+			return false
+		st.flavor.archive["completion_id"] = Awards.key(st)
 	st.flavor.archive["feats"] = last_feats.duplicate(true)
 	st.flavor.archive["editions"] = library.turning_points(st)
 	st.flavor.archive["footage"] = library.footage(st)
@@ -670,7 +691,32 @@ func archive_run(st: SimState) -> bool:
 	press.free()
 	var result := library.save_run(st)
 	archive_error = str(result.get("error", ""))
-	return result.ok
+	if not result.ok or not award:
+		return result.ok
+	return _credit(st)
+
+
+## Only a locally issued receipt paired with the exact committed ending may
+## be retried. Merely opening or copying a completed world never earns credit.
+func recover_awards() -> void:
+	if profile_error != "":
+		return
+	for intent in Awards.pending(library.root):
+		if career.get("receipts", {}).has(intent.token):
+			Awards.clear(library.root, intent.token)
+			continue
+		var result := library.open_run(intent.slot)
+		if not result.ok or result.get("state") == "staged":
+			continue
+		var st: SimState = result.sim_state
+		if st.status == "ongoing" or st.flavor.archive.get("completion_id") != intent.token:
+			continue
+		if st.end_tick != intent.get("end") or st.status != intent.get("status") or Awards.key(st) != intent.token:
+			continue
+		last_feats = st.flavor.archive.get("feats", []).duplicate(true)
+		_credit(st)
+	last_feats = []
+	newly_unlocked_modifiers.clear()
 
 
 func is_modifier_unlocked(mod_id: String) -> bool:
@@ -680,6 +726,31 @@ func is_modifier_unlocked(mod_id: String) -> bool:
 
 func record_campaign_result(sim_state: SimState) -> Array[String]:
 	newly_unlocked_modifiers.clear()
+	if sim_state.status == "ongoing" or viewing_archive:
+		return newly_unlocked_modifiers
+	library.ensure_run(sim_state)
+	var archive: Dictionary = sim_state.flavor.archive
+	if _finishing_slot != archive.id:
+		# Also protect archives created before receipts existed.
+		var previous := SaveManager.inspect_campaign(library._slot_path(archive.id))
+		if archive.has("completion_id") or (previous.ok and previous.summary.status != "ongoing"):
+			return newly_unlocked_modifiers
+		_finishing_slot = archive.id
+	last_feats = SimFlavor.feats(sim_state, SimData.get_shared())
+	archive_run(sim_state)
+	return newly_unlocked_modifiers
+
+
+func _credit(sim_state: SimState) -> bool:
+	var token := Awards.key(sim_state)
+	if career.get("receipts", {}).has(token):
+		Awards.clear(library.root, token)
+		_finishing_slot = ""
+		return true
+	var before := career.duplicate(true)
+	var receipts: Dictionary = career.get("receipts", {})
+	receipts[token] = true
+	career["receipts"] = receipts
 	career["campaigns_completed"] = int(career.get("campaigns_completed", 0)) + 1
 	career["max_regions_reached"] = maxi(int(career.get("max_regions_reached", 0)), sim_state.regions_reached)
 	career["total_mp_collected"] = int(career.get("total_mp_collected", 0)) + sim_state.total_mp_earned
@@ -729,16 +800,20 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 	career["unlocked_modifiers"] = unlocked
 
 	# Titles earned this campaign ("Nobody Noticed", "Blitz"...), counted by title in the career record
-	last_feats = SimFlavor.feats(sim_state, sdata)
 	var fc: Dictionary = career.get("feats", {}) if typeof(career.get("feats", {})) == TYPE_DICTIONARY else {}
 	for ft in last_feats:
 		var t: String = str(ft.get("title", ""))
 		fc[t] = int(fc.get(t, 0)) + 1
 	career["feats"] = fc
-	viewing_archive = false
-	archive_run(sim_state)
-	save_profile()
-	return newly_unlocked_modifiers
+	var result := save_profile()
+	if not result.ok:
+		career = before
+		newly_unlocked_modifiers.clear()
+		archive_error = "World saved. Career update pending. " + profile_error
+		return false
+	Awards.clear(library.root, token)
+	_finishing_slot = ""
+	return true
 
 
 ## Every title the game awards, in catalogue order, with how often this profile has earned it:

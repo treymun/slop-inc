@@ -4,7 +4,11 @@ extends RefCounted
 ## Complete serializable state of a Slop Inc campaign.
 ## Supports versioned JSON save/resume and historical playback snapshots.
 
-const SAVE_SCHEMA_VERSION: int = 2
+const SAVE_SCHEMA_VERSION: int = 3
+
+# Local statements, dispatches, station state and place changes. The engine
+# maintains this separately from display history and random simulation state.
+var record: Dictionary = {}
 
 # Campaign configuration
 var campaign_id: String = ""
@@ -121,11 +125,11 @@ func get_day() -> int:
 	return int(tick / 6)
 
 
-func get_date_string(balance: Dictionary) -> String:
+func get_date_string(balance: Dictionary, day_override: int = -1) -> String:
 	var start_y: int = start_year if start_year > 0 else int(balance.get("start_year", 2028))
 	var start_m: int = int(balance.get("start_month", 3))
 	var start_d: int = int(balance.get("start_day", 14))
-	var days: int = get_day()
+	var days: int = get_day() if day_override < 0 else day_override
 	var month_lengths: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 	var month_names: Array[String] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 	var y: int = start_y
@@ -148,6 +152,7 @@ func get_date_string(balance: Dictionary) -> String:
 func to_dict() -> Dictionary:
 	return {
 		"schema_version": SAVE_SCHEMA_VERSION,
+		"record": record.duplicate(true),
 		"campaign_id": campaign_id,
 		"strain_name": strain_name,
 		"archetype_id": archetype_id,
@@ -233,6 +238,7 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> SimState:
 	var s := SimState.new()
+	s.record = (d.get("record", {}) as Dictionary).duplicate(true)
 	s.campaign_id = str(d.get("campaign_id", ""))
 	s.strain_name = str(d.get("strain_name", "Clade-01"))
 	s.archetype_id = str(d.get("archetype_id", "bacteria"))

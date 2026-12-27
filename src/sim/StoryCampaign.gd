@@ -2,6 +2,7 @@ extends RefCounted
 
 ## All pending transmissions and community scripts travel with the save.
 const PATH := "res://data/events/story_campaigns.json"
+const Record := preload("res://src/sim/CampaignRecord.gd")
 static var _book: Dictionary = {}
 
 
@@ -97,14 +98,22 @@ static func _record(e: SimEngine, node: Dictionary, choice: String, effect: Stri
 		"stamp": st.get_date_string(e.data.balance),
 		"tag": "letter" if node["kind"] == "letter" else "dispatch",
 	}
+	var watched: bool = node["kind"] != "letter" or bool(s["watch"])
+	entry["source_id"] = str(node.get("source_id", s["id"]))
+	entry["event_key"] = str(s["id"]) + "/" + str(node["id"])
+	entry["visibility"] = "public" if watched else "private"
+	if choice != "":
+		entry["action_id"] = st.action_log.size() + 1
+		entry["choice_id"] = str(node.get("choice_id", ""))
+	entry["event_id"] = Record.append(st, entry)
 	s["history"].append(entry)
 	var text := str(node.get("wire", entry["text"]))
 	if choice != "":
 		text = choice + ". " + effect
 	var kind := str(node["kind"])
-	if kind != "letter" or bool(s["watch"]):
+	if watched:
 		var heading := str(entry["thread"]) if kind == "letter" else str(entry["title"])
-		e._add_news("letter" if kind == "letter" else "milestone", heading.to_upper(), text, str(entry["region_id"]))
+		e._add_news("letter" if kind == "letter" else "milestone", heading.to_upper(), text, str(entry["region_id"]), entry.event_id)
 		st.event_log.back()["tag"] = "story"
 		st.event_log.back()["story_kind"] = kind
 	return entry
@@ -125,8 +134,9 @@ static func decide(e: SimEngine, index: int) -> bool:
 	var detail := str(option["detail"])
 	if int(option.get("delay", 0)) > 0:
 		detail += "   ·   Next edition on day %d" % (st.get_day() + int(option.delay))
-	var entry := _record(e, node, str(option["label"]), detail)
+	var entry := _record(e, node.merged({"choice_id": str(option.get("id", index))}), str(option["label"]), detail)
 	st.action_log.append({"tick": st.tick, "action": "story", "story_id": s["id"],
+		"event_id": entry.event_id, "action_id": entry.action_id,
 		"id": node["id"], "index": index, "choice": entry["choice"], "effect": entry["effect"],
 		"region_id": entry["region_id"], "tape": entry["tape"]})
 	_apply(e, option, entry)
@@ -172,11 +182,12 @@ static func investigate(e: SimEngine, rid: String) -> bool:
 		if s.has("postscript"):
 			text += " " + str(s.postscript)
 	e.last_events.clear()
-	_record(e, {"id": "evidence_%d" % int(s.trail_index), "kind": "evidence",
+	var source := _record(e, {"id": "evidence_%d" % int(s.trail_index), "kind": "evidence",
 		"thread": s.thread, "region_id": rid, "title": lead.title,
 		"wire": result + ("   ·   Read the final dispatch in your journal  [J]" if final else ""),
 		"text": text + "   ·   " + result}, "", "")
-	st.action_log.append({"tick": st.tick, "action": "investigate", "region_id": rid, "step": s.trail_index})
+	Record.log_action(st, {"tick": st.tick, "action": "investigate", "region_id": rid,
+		"event_id": source.event_id, "step": s.trail_index})
 	return true
 
 

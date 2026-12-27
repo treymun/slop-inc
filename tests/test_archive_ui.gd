@@ -178,7 +178,7 @@ func _run() -> void:
 	var shelf = menu.get_child(-1)
 	var reel: Button = null
 	for button in shelf.find_children("*", "Button", true, false):
-		if button.text.contains("2055"):
+		if button.text.contains("2055") or (button.text == "Sealed reel" and button.tooltip_text.contains("2055")):
 			reel = button
 	_check(reel != null, "Sealed reel available after finding the badge")
 	if reel != null:

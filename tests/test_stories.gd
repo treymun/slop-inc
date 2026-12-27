@@ -192,10 +192,17 @@ func advanced_playthrough(cfg: Dictionary) -> void:
 			e = _resume(e.state)
 			var reports := lib.reports_for(e.state)
 			var history: Array = e.state.flavor.story.history
-			check(reports.size() == history.size(), "Lost a story in the archive")
+			# The simulation now retains the opening dispatch even without a HUD.
+			check(reports.any(func(row): return row.get("tag") == "pz"), "Opening lost after wire cleared")
+			var journal := reports.filter(func(row): return row.get("tag") in ["letter", "dispatch"])
+			check(journal.size() == history.size(), "Lost a story in the archive")
 			for row in history:
-				check(row in reports, "Archive missing " + str(row.id))
-			check(reports.filter(func(row): return row.tag == "letter").size() >= 3, "Missing correspondence")
+				var found := journal.filter(func(report): return report.event_id == row.event_id)
+				check(found.size() == 1, "Archive missing or duplicating " + str(row.id))
+				if found.size() == 1:
+					for key in row:
+						check(found[0].get(key) == row[key], "Published story changed " + str(row.id) + " " + key)
+			check(journal.filter(func(row): return row.tag == "letter").size() >= 3, "Missing correspondence")
 			check(lib.decision_log(e.state).size() == 4, "Wrong decision count for replay")
 			var editions := lib.turning_points(e.state)
 			check(editions.size() == 3 and editions[0].id == "start" and editions[1].kind == "decision" and editions[2].kind == "ending", "Replay editions lost the fork")

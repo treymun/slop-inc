@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Record := preload("res://src/sim/CampaignRecord.gd")
+
 ## A run owns one named save throughout its life. Its final write turns that same file
 ## into a replay. Other slots, including the tutorial, never need to be deleted or reused.
 ## Branches use independent copies of the actual game state, not map playback samples.
@@ -26,27 +28,90 @@ func _new_id(tutorial: bool) -> String:
 	return id
 
 
-func list_runs(completed: bool) -> Array:
+func _slot_ids() -> Array:
 	var ids := {"autosave": true}
 	var folder := root.path_join("worlds")
 	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(folder)):
 		for file in DirAccess.get_files_at(folder):
-			# A crash after rotating the previous generation can leave only its backup.
-			var base := file.trim_suffix(".bak")
-			if base.ends_with(".json"):
+			var base := file.trim_suffix(".bak").trim_suffix(".writing")
+			if base.ends_with(".json") and not _slot_path(base.get_basename()).is_empty():
 				ids[base.get_basename()] = true
+	return ids.keys()
+
+
+func list_runs(completed: bool) -> Array:
 	var results := []
-	for id in ids:
-		var path := _slot_path(id)
-		if path == "":
+	for id in _slot_ids():
+		var check := SaveManager.inspect_campaign(_slot_path(id))
+		if not check.ok or check.state == "staged" or (check.summary.status != "ongoing") != completed:
 			continue
-		var summary := SaveManager.read_summary(path)
-		if summary.is_empty() or (str(summary.get("status", "ongoing")) != "ongoing") != completed:
-			continue
+		var summary: Dictionary = check.summary
 		summary["id"] = id
+		summary["recovered"] = check.recovered
+		summary["state"] = check.state
 		results.append(summary)
 	results.sort_custom(func(a, b): return float(a.saved_at) > float(b.saved_at))
 	return results
+
+
+## Describe a troubled logical slot once, even when neither copy can be opened.
+func list_problems() -> Array:
+	var problems := []
+	for id in _slot_ids():
+		var result := SaveManager.inspect_campaign(_slot_path(id))
+		if result.state in ["clean", "missing"]:
+			continue
+		var reason: String = result.error
+		var actions := ["export"]
+		if result.ok:
+			reason = "A verified backup is available." if result.state == "backup" else "An interrupted save has a readable staged copy."
+			actions.push_front("recover")
+		problems.append({"id": id, "state": result.state, "reason": reason, "actions": actions,
+			"summary": result.get("summary", {}), "saved_at": result.get("summary", {}).get("saved_at", 0)})
+	return problems
+
+
+func recover_run(id: String) -> Dictionary:
+	var result := open_run(id)
+	if not result.ok or not result.get("recovered", false):
+		return result
+	var restored := SaveManager.save_campaign(_slot_path(id), result.sim_state, result.ui_state, result.summary.saved_at)
+	if not restored.ok:
+		return restored
+	return open_run(id)
+
+
+## Export exact generations to a fresh folder. Recovery never deletes the originals.
+func export_problem(id: String, destination: String) -> Dictionary:
+	var path := _slot_path(id)
+	if path.is_empty() or destination.is_empty():
+		return {"ok": false, "error": "Choose a save and destination."}
+	var target := ProjectSettings.globalize_path(destination.path_join(id + "_recovery"))
+	if DirAccess.dir_exists_absolute(target) or DirAccess.make_dir_recursive_absolute(target) != OK:
+		return {"ok": false, "error": "Choose a new writable destination."}
+	var count := 0
+	for suffix in SaveManager.Store.SUFFIXES:
+		var source := ProjectSettings.globalize_path(path + suffix)
+		if not FileAccess.file_exists(source):
+			continue
+		var copy := target.path_join(source.get_file())
+		if DirAccess.copy_absolute(source, copy) != OK or FileAccess.get_sha256(source) != FileAccess.get_sha256(copy):
+			return {"ok": false, "error": "Could not verify the exported copy."}
+		count += 1
+	return {"ok": count > 0, "path": target, "count": count, "error": "" if count else "No copy found."}
+
+
+func rename_run(id: String, label: String) -> Dictionary:
+	var name := label.strip_edges()
+	if name.length() > 60 or name.contains("\n") or name.contains("\r") or name.contains("\t"):
+		return {"ok": false, "error": "Use a single line of up to 60 characters."}
+	var result := open_run(id)
+	if not result.ok:
+		return result
+	if result.recovered:
+		return {"ok": false, "error": "Recover this save before renaming it."}
+	result.sim_state.flavor.archive["label"] = name
+	return SaveManager.save_campaign(_slot_path(id), result.sim_state, result.ui_state, result.summary.saved_at)
 
 
 func open_run(id: String) -> Dictionary:
@@ -108,9 +173,7 @@ func ensure_run(st: SimState) -> void:
 	if not archive.has("reports"):
 		archive["reports"] = []
 	st.flavor["archive"] = archive
-	if archive.reports.is_empty():
-		for event in st.event_log:
-			note_news(st, event)
+	Record.sync_sources(st)
 
 
 func save_run(st: SimState, ui: Dictionary = {}) -> Dictionary:
@@ -170,21 +233,45 @@ func checkpoint(st: SimState, label: String = "") -> Dictionary:
 	return result
 
 
-func branch(st: SimState, point: Dictionary) -> Dictionary:
-	var archive: Dictionary = st.flavor.get("archive", {})
-	if not archive.get("bookmarks", []).has(point):
-		return {"ok": false, "error": "This chapter is not in this campaign."}
-	var path := _checkpoint_path(str(point.owner), int(point.tick), int(point.index))
-	if path.is_empty():
+func _chapter(point: Dictionary) -> Dictionary:
+	var path := _checkpoint_path(str(point.get("owner", "")), SaveManager._version(point.get("tick")), SaveManager._version(point.get("index")))
+	if path.is_empty() or not point.get("label") is String:
 		return {"ok": false, "error": "Invalid chapter."}
 	var loaded := SaveManager.load_campaign(path)
 	if not loaded.ok:
 		return loaded
 	var fork: SimState = loaded.sim_state
 	var meta: Dictionary = fork.flavor.get("archive", {})
-	if fork.status != "ongoing" or fork.tick != int(point.tick) or meta.get("id") != point.owner:
+	if fork.status != "ongoing" or fork.tick != int(point.tick) or meta.get("id") != point.owner or meta.get("bookmarks", []).size() != int(point.index):
 		return {"ok": false, "error": "The chapter no longer matches the campaign."}
+	if point.get("decision", "") != "" and point.decision != fork.flavor.get("story", {}).get("pending", {}).get("id"):
+		return {"ok": false, "error": "The chapter contains a different decision."}
+	return loaded
+
+
+func chapters_for(st: SimState) -> Array:
+	var chapters := []
+	for point in st.flavor.get("archive", {}).get("bookmarks", []):
+		var result := _chapter(point)
+		chapters.append({"point": point, "ok": result.ok, "error": result.get("error", ""),
+			"recovered": result.get("recovered", false)})
+	return chapters
+
+
+func branch(st: SimState, point: Dictionary) -> Dictionary:
+	var archive: Dictionary = st.flavor.get("archive", {})
+	if not archive.get("bookmarks", []).has(point):
+		return {"ok": false, "error": "This chapter is not in this campaign."}
+	var loaded := _chapter(point)
+	if not loaded.ok:
+		return loaded
+	var fork: SimState = loaded.sim_state
+	var meta: Dictionary = fork.flavor.archive
 	meta["id"] = _new_id(false)
+	meta.erase("label")
+	meta.erase("completion_id")
+	Record.sync_sources(fork)
+	fork.record["parent_cursor"] = fork.record.events.size()
 	meta["parent"] = archive.id
 	meta["branch_day"] = fork.get_day()
 	meta["branch_label"] = point.label
@@ -200,16 +287,20 @@ func branch(st: SimState, point: Dictionary) -> Dictionary:
 func note_news(st: SimState, entry: Dictionary) -> void:
 	if entry.is_empty() or not st.flavor.has("archive"):
 		return
-	if entry.get("tag") == "story":
+	if entry.get("tag") == "story" or entry.has("event_id"):
 		return
-	var reports: Array = st.flavor.archive.reports
-	if reports.is_empty() or reports.back() != entry:
-		reports.append(entry.duplicate(true))
+	Record.restore(st)
+	if not entry.has("event_id"):
+		entry["event_id"] = Record.append(st, entry)
 
 
 ## StoryCampaign writes a short headline to the ticker and keeps the complete
 ## dispatch in its journal. Restore that original when the player clicks the wire.
 func full_report(st: SimState, item: Dictionary) -> Dictionary:
+	if item.has("event_id"):
+		var event := Record.get_event(st, int(item.event_id))
+		if not event.is_empty():
+			return event
 	if item.get("tag") != "story":
 		return item
 	var history: Array = st.flavor.get("story", {}).get("history", [])
@@ -230,45 +321,7 @@ func full_report(st: SimState, item: Dictionary) -> Dictionary:
 
 
 func reports_for(st: SimState) -> Array:
-	var reports: Array = st.flavor.get("archive", {}).get("reports", [])
-	var merged := reports.duplicate()
-	var keys := {}
-	for i in merged.size():
-		keys[_news_key(merged[i])] = i
-	for source in [st.event_log, st.flavor.get("story", {}).get("history", []), st.flavor.get("footage", {}).values()]:
-		for item in source:
-			if item.get("tag") == "story":
-				continue
-			var key := _news_key(item)
-			if not keys.has(key):
-				keys[key] = merged.size()
-				merged.append(item)
-			elif item.get("tape", "") != "":
-				# Footage may arrive after the headline. Pair only an exact report,
-				# without changing the player's save or borrowing another day's film.
-				var index: int = keys[key]
-				var enriched: Dictionary = merged[index].duplicate()
-				enriched.merge(item)
-				enriched.tape = item.tape
-				merged[index] = enriched
-	# Several choices can be made on the same tick. Keep their original order.
-	var by_tick := {}
-	for item in merged:
-		var tick := int(item.get("tick", item.get("day", 0) * 6))
-		if not by_tick.has(tick):
-			by_tick[tick] = []
-		by_tick[tick].append(item)
-	var ticks := by_tick.keys()
-	ticks.sort()
-	var ordered := []
-	for tick in ticks:
-		ordered.append_array(by_tick[tick])
-	return ordered
-
-
-func _news_key(item: Dictionary) -> String:
-	return "%d|%s|%s|%s|%s" % [int(item.get("tick", item.get("day", 0) * 6)), item.get("title", ""),
-		item.get("region_id", ""), item.get("text", ""), item.get("id", "")]
+	return Record.reports(st)
 
 
 func recap(st: SimState) -> Array:

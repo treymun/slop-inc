@@ -1,118 +1,225 @@
 class_name SaveManager
 extends RefCounted
 
-## Campaign saves remain ordinary JSON. The first line contains a compact directory entry,
-## so listing a shelf of long campaigns never parses all their playback maps.
-const SAVE_VERSION: int = 3
-const MIN_SUPPORTED_VERSION: int = 1
-const HEADER: String = "{\"summary\":"
-const MAX_PAYLOAD: int = 128 << 20
-static var _recovered: Dictionary = {}
+## Campaign envelope, state and profile versions advance independently.
+const Store := preload("res://src/core/GenerationStore.gd")
+const Record := preload("res://src/sim/CampaignRecord.gd")
+const SAVE_VERSION := 4
+const PROFILE_VERSION := 2
+const MIN_SUPPORTED_VERSION := 1
+const HEADER := "{\"summary\":"
+const MAX_PAYLOAD := 128 << 20
+const MAX_FILE := 2 * MAX_PAYLOAD
+const MAX_PROFILE := 8 << 20
+const SEAL := "\"integrity\":\""
+static var _catalogue: Dictionary = {}
+static var _defaults: Dictionary = {}
 
 
-static func save_campaign(path: String, sim_state: SimState, ui_state: Dictionary = {}) -> Dictionary:
-	var story: Dictionary = sim_state.flavor.get("story", {})
-	var world: Dictionary = sim_state.flavor.get("archive", {})
-	var saved_at: float = Time.get_unix_time_from_system()
-	var summary := {
-		"strain_name": sim_state.strain_name, "archetype_id": sim_state.archetype_id,
-		"difficulty_id": sim_state.difficulty_id, "day": sim_state.get_day(),
-		"regions_reached": sim_state.regions_reached, "research_progress": snappedf(sim_state.research_progress, 0.1),
-		"status": sim_state.status, "era_id": sim_state.era_id, "start_year": sim_state.start_year,
-		"origin": sim_state.starting_region_id, "score": sim_state.final_score,
-		"tutorial": sim_state.is_tutorial, "seed": sim_state.initial_seed, "saved_at": saved_at,
+static func _summary(st: Variant, saved_at: float) -> Dictionary:
+	var story: Dictionary = st.flavor.get("story", {})
+	var world: Dictionary = st.flavor.get("archive", {})
+	return {
+		"strain_name": st.strain_name, "archetype_id": st.archetype_id,
+		"difficulty_id": st.difficulty_id, "day": int(st.tick / 6),
+		"regions_reached": st.regions_reached, "research_progress": snappedf(st.research_progress, 0.1),
+		"status": st.status, "era_id": st.era_id, "start_year": st.start_year,
+		"origin": st.starting_region_id, "score": st.final_score,
+		"tutorial": st.is_tutorial, "seed": st.initial_seed, "saved_at": saved_at,
 		"story": str(story.get("title", "")), "ending": str(story.get("ending", "")),
 		"parent": str(world.get("parent", "")), "branch_day": int(world.get("branch_day", -1)),
-		"branch_label": str(world.get("branch_label", "")),
+		"branch_label": str(world.get("branch_label", "")), "label": str(world.get("label", "")),
 	}
-	# Long timelines repeat the same atlas hundreds of times. Store them compactly,
-	# preserving exact integer ticks, RNG values and floats for playable forks.
-	# var_to_bytes and bytes_to_var deliberately exclude object serialization.
-	var data := var_to_bytes(sim_state.to_dict())
+
+
+static func save_campaign(path: String, sim_state: SimState, ui_state: Dictionary = {}, preserve_time: float = -1.0) -> Dictionary:
+	var current := inspect_campaign(path)
+	if not current.ok and current.state != "missing":
+		return current
+	var saved_at := preserve_time if preserve_time >= 0.0 else Time.get_unix_time_from_system()
+	# Packed Variant preserves integer seeds and floating-point playback data.
+	# Object serialization and object decoding remain disabled.
+	var raw := sim_state.to_dict()
+	var valid := _validate(raw)
+	if not valid.ok:
+		return valid
+	var data := var_to_bytes(raw)
 	if data.is_empty() or data.size() > MAX_PAYLOAD:
 		return {"ok": false, "error": "This campaign exceeds the supported save size."}
 	var packed := data.compress(FileAccess.COMPRESSION_ZSTD)
-	if packed.is_empty():
+	if packed.is_empty() or packed.decompress(data.size(), FileAccess.COMPRESSION_ZSTD) != data:
 		return {"ok": false, "error": "Could not pack this campaign."}
+	var generation := int(current.get("generation", 0)) + 1
+	var summary := _summary(sim_state, saved_at)
 	var body := {
-		"save_version": SAVE_VERSION, "saved_at_unix": int(saved_at),
+		"save_version": SAVE_VERSION, "generation": generation, "saved_at_unix": int(saved_at),
 		"ui_state": ui_state, "size": data.size(), "world_zstd": Marshalls.raw_to_base64(packed),
 	}
-	var json := HEADER + JSON.stringify(summary) + ",\n" + JSON.stringify(body, "", false, true).substr(1)
-	return write_checked(path, json)
+	# Bind both lines to the exact same generation. Do not reserialize loaded
+	# numeric text to reconstruct the checksum.
+	var index := summary.duplicate()
+	index["seed"] = str(sim_state.initial_seed)
+	index["generation"] = generation
+	index["world_schema"] = SimState.SAVE_SCHEMA_VERSION
+	index["record_version"] = Record.VERSION
+	var first := HEADER + JSON.stringify(index, "", true, true) + ",\n"
+	var last := JSON.stringify(body, "", false, true).substr(1)
+	var content := first + SEAL + (first + last).sha256_text() + "\"," + last
+	var result := Store.commit(path, content, current, _read_campaign.bind(true))
+	if result.ok:
+		var target := ProjectSettings.globalize_path(path)
+		_catalogue[target] = {"digest": content.sha256_text(), "result": {
+			"ok": true, "summary": summary, "generation": generation}}
+		result["generation"] = generation
+	return result
 
 
-## The previous generation stays readable even if the process exits between renames.
-## A failed write must never truncate a good run or allow Save and Quit to leave the map.
+## For unversioned supporting documents. Player data uses the typed writers.
 static func write_checked(path: String, content: String) -> Dictionary:
-	var target := ProjectSettings.globalize_path(path)
-	var dir_error := DirAccess.make_dir_recursive_absolute(target.get_base_dir())
-	if dir_error != OK:
-		return {"ok": false, "error": "Cannot create the save folder. " + error_string(dir_error)}
-	var temp := target + ".writing"
-	var backup := target + ".bak"
-	var f := FileAccess.open(temp, FileAccess.WRITE)
+	var state := "clean" if FileAccess.file_exists(path) else "missing"
+	return Store.commit(path, content, {"state": state}, Callable())
+
+
+static func _read(path: String, limit: int) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		return {"ok": false, "error": "Cannot open the save file. " + error_string(FileAccess.get_open_error())}
-	var written := f.store_string(content)
-	f.flush()
-	var err := f.get_error()
+		return {"ok": false, "state": "blocked", "error": "Cannot read this file. " + error_string(FileAccess.get_open_error())}
+	if f.get_length() > limit:
+		return {"ok": false, "error": "File exceeds the supported save size."}
+	var text := f.get_as_text()
 	f.close()
-	if not written or err != OK or FileAccess.get_file_as_string(temp) != content:
-		DirAccess.remove_absolute(temp)
-		return {"ok": false, "error": "Could not verify the save. Check available disk space."}
-	var previous := target + ".damaged" if _recovered.has(target) else backup
-	if FileAccess.file_exists(target):
-		err = DirAccess.rename_absolute(target, previous)
-		if err != OK:
-			DirAccess.remove_absolute(temp)
-			return {"ok": false, "error": "Cannot rotate the previous save. " + error_string(err)}
-	err = DirAccess.rename_absolute(temp, target)
-	if err != OK:
-		if FileAccess.file_exists(previous):
-			DirAccess.rename_absolute(previous, target)
-		return {"ok": false, "error": "Could not install the new save. " + error_string(err)}
-	_recovered.erase(target)
-	return {"ok": true, "path": path}
+	var parser := JSON.new()
+	if parser.parse(text) != OK or not parser.data is Dictionary:
+		return {"ok": false, "error": "The saved copy is incomplete or unreadable."}
+	return {"ok": true, "data": parser.data, "text": text}
 
 
 static func read_json(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
+	return _read(path, MAX_FILE).get("data", {}) if FileAccess.file_exists(path) else {}
+
+
+static func _number(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value))
+
+
+static func _version(value: Variant) -> int:
+	if not _number(value) or value < 0 or value > 2147483647 or int(value) != value:
+		return -1
+	return int(value)
+
+
+## The v4 seal covers the exact directory entry and packed world. Verify it
+## before accepting the index. Legacy generations still require a full decode.
+static func _sealed_index(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() > MAX_FILE:
 		return {}
-	var parser := JSON.new()
-	if parser.parse(FileAccess.get_file_as_string(path)) != OK or not (parser.data is Dictionary):
+	var first := file.get_line()
+	if not first.begins_with(HEADER) or not first.ends_with(","):
 		return {}
-	return parser.data
+	var prefix := file.get_buffer(SEAL.length()).get_string_from_ascii()
+	if prefix != SEAL:
+		return {}
+	var digest := file.get_buffer(64).get_string_from_ascii()
+	if file.get_buffer(2).get_string_from_ascii() != "\",":
+		return {}
+	var body := file.get_buffer(file.get_length() - file.get_position()).get_string_from_utf8()
+	if not body.begins_with("\"save_version\":4,") or (first + "\n" + body).sha256_text() != digest:
+		return {}
+	var json := JSON.new()
+	if json.parse(first.trim_suffix(",") + "}") != OK or not json.data is Dictionary or not json.data.get("summary") is Dictionary:
+		return {}
+	var row: Dictionary = json.data.summary
+	if row.get("world_schema") != SimState.SAVE_SCHEMA_VERSION or row.get("record_version") != Record.VERSION:
+		return {}
+	if not row.get("seed") is String or not row.seed.is_valid_int() or not _number(row.get("saved_at")):
+		return {}
+	var generation := _version(row.get("generation"))
+	if generation < 1 or not row.get("status") is String:
+		return {}
+	row.seed = int(row.seed)
+	row.erase("generation")
+	row.erase("world_schema")
+	row.erase("record_version")
+	return {"ok": true, "summary": row, "generation": generation}
+
+
+static func _read_campaign(path: String, preview: bool = false) -> Dictionary:
+	if preview:
+		var compact := _sealed_index(path)
+		if not compact.is_empty():
+			return compact
+	var input := _read(path, MAX_FILE)
+	if not input.ok:
+		return input
+	var d: Dictionary = input.data
+	var ver := _version(d.get("save_version"))
+	if ver == SAVE_VERSION:
+		var raw: String = input.text
+		var split := raw.find("\n" + SEAL)
+		var digest: Variant = d.get("integrity")
+		var start := split + 1 + SEAL.length()
+		if split < 0 or not digest is String or digest.length() != 64 or raw.substr(start, 66) != digest + "\",":
+			return {"ok": false, "error": "The save is missing its integrity check."}
+		if (raw.left(split + 1) + raw.substr(start + 66)).sha256_text() != digest:
+			return {"ok": false, "error": "The world or its catalogue entry has changed on disk."}
+	var result := _decode(d, preview)
+	if result.ok:
+		var stamp: Variant = result.summary.get("saved_at", d.get("saved_at_unix", FileAccess.get_modified_time(path)))
+		var saved_at := float(stamp) if _number(stamp) else float(FileAccess.get_modified_time(path))
+		result.summary = _summary(result.sim_state, saved_at)
+		result["generation"] = maxi(0, _version(d.get("generation", 0)))
+	return result
+
+
+static func _preview(path: String) -> Dictionary:
+	# Time and length alone miss same-size edits in the same second.
+	var target := ProjectSettings.globalize_path(path)
+	var digest := FileAccess.get_sha256(path)
+	var prior: Dictionary = _catalogue.get(target, {})
+	if digest != "" and prior.get("digest") == digest:
+		return prior.result.duplicate(true)
+	var result := _read_campaign(path, true)
+	result.erase("sim_state")
+	result.erase("ui_state")
+	if result.ok:
+		_catalogue[target] = {"digest": digest, "result": result.duplicate(true)}
+	return result
+
+
+static func inspect_campaign(path: String) -> Dictionary:
+	return Store.inspect(path, _preview)
 
 
 static func load_campaign(path: String) -> Dictionary:
-	var doc := read_json(path)
-	var res := _decode(doc)
-	if int(doc.get("save_version", 0)) > SAVE_VERSION:
-		return res # Never silently overwrite a newer game's save with an older backup.
-	if not res.ok and FileAccess.file_exists(path + ".bak"):
-		var fallback := _decode(read_json(path + ".bak"))
-		if fallback.ok:
-			_recovered[ProjectSettings.globalize_path(path)] = true
-			fallback["recovered"] = true
-			return fallback
-	return res
+	return Store.inspect(path, _read_campaign)
 
 
-static func _decode(d: Dictionary) -> Dictionary:
-	if d.is_empty():
-		return {"ok": false, "error": "The save is missing or unreadable."}
-	var ver := int(d.get("save_version", 0))
+static func read_summary(path: String) -> Dictionary:
+	var result := inspect_campaign(path)
+	if not result.ok:
+		return {}
+	var summary: Dictionary = result.summary
+	summary["recovered"] = result.recovered
+	return summary
+
+
+static func _decode(d: Dictionary, preview: bool = false) -> Dictionary:
+	var ver := _version(d.get("save_version"))
 	if ver < MIN_SUPPORTED_VERSION or ver > SAVE_VERSION:
-		return {"ok": false, "error": "Unsupported save version: %d" % ver}
+		return {"ok": false, "state": "future" if ver > SAVE_VERSION else "damaged",
+			"error": "Unsupported save version: %d" % ver}
 	var raw: Dictionary
-	if ver == 3:
-		var expected := int(d.get("size", 0))
+	if ver >= 3:
+		var expected := _version(d.get("size"))
 		if expected < 4 or expected > MAX_PAYLOAD or not d.get("world_zstd") is String:
 			return {"ok": false, "error": "Invalid packed world."}
-		var packed := Marshalls.base64_to_raw(d.world_zstd)
-		if packed.is_empty():
+		var encoded: String = d.world_zstd
+		if encoded.length() < 8 or encoded.length() % 4 != 0:
 			return {"ok": false, "error": "Missing packed world."}
+		var packed := Marshalls.base64_to_raw(encoded)
+		if packed.size() < 4 or packed.decode_u32(0) != 0xfd2fb528:
+			return {"ok": false, "error": "Invalid world compression."}
 		var unpacked := packed.decompress(expected, FileAccess.COMPRESSION_ZSTD)
 		if unpacked.size() != expected:
 			return {"ok": false, "error": "Truncated world data."}
@@ -124,59 +231,119 @@ static func _decode(d: Dictionary) -> Dictionary:
 		if not d.get("sim_state") is Dictionary:
 			return {"ok": false, "error": "Missing simulation payload."}
 		raw = d.sim_state
-	if not raw.get("regions") is Dictionary or raw.regions.is_empty() or not raw.has("tick"):
-		return {"ok": false, "error": "The world data is incomplete."}
-	for key in ["event_log", "action_log", "snapshots", "modifier_ids", "arrivals", "collectibles", "research_milestones_hit", "research_top_contributors", "unlocked_combos"]:
-		if not raw.get(key, []) is Array:
-			return {"ok": false, "error": "Invalid campaign history."}
-	for key in ["flavor", "owned_upgrades", "stats", "active_world_event", "milestones_triggered"]:
-		if not raw.get(key, {}) is Dictionary:
-			return {"ok": false, "error": "Invalid campaign data."}
+	var validation := _validate(raw)
+	if not validation.ok:
+		return validation
+	var state: Variant
+	if preview and ver >= 3 and raw.has_all(["flavor", "strain_name", "archetype_id", "difficulty_id",
+		"regions_reached", "research_progress", "status", "era_id", "start_year", "starting_region_id",
+		"final_score", "is_tutorial", "initial_seed"]):
+		state = raw
+	else:
+		state = SimState.from_dict(raw)
+		Record.restore(state)
 	return {
-		"ok": true, "sim_state": SimState.from_dict(raw),
+		"ok": true, "sim_state": state,
 		"ui_state": d.get("ui_state", {}) if d.get("ui_state") is Dictionary else {},
 		"summary": d.get("summary", {}) if d.get("summary") is Dictionary else {},
 	}
 
 
-static func read_summary(path: String) -> Dictionary:
-	for file in [path, path + ".bak"]:
-		if not FileAccess.file_exists(file):
+static func _validate(raw: Dictionary) -> Dictionary:
+	var schema := _version(raw.get("schema_version", 1))
+	if schema > SimState.SAVE_SCHEMA_VERSION:
+		return {"ok": false, "state": "future", "error": "Unsupported world version: %d" % schema}
+	if schema < 1 or not raw.get("regions") is Dictionary or raw.regions.is_empty() or _version(raw.get("tick")) < 0:
+		return {"ok": false, "error": "The world data is incomplete."}
+	if _defaults.is_empty():
+		_defaults = SimState.new().to_dict()
+	for key in raw:
+		if not _defaults.has(key):
 			continue
-		var f := FileAccess.open(file, FileAccess.READ)
-		if f == null:
-			continue
-		var first := f.get_line()
-		# A truncated payload may still have an intact header. Verify the closing
-		# brace before presenting a completed game whose surviving copy is ongoing.
-		var split_file := first.begins_with(HEADER) and first.ends_with(",")
-		if split_file:
-			f.seek_end(-mini(32, f.get_length()))
-			if not f.get_buffer(32).get_string_from_ascii().strip_edges().ends_with("}"):
-				f.close()
-				continue
-		f.close()
-		var d: Dictionary
-		if split_file:
-			var parsed := JSON.new()
-			if parsed.parse(first.trim_suffix(",") + "}") != OK or not parsed.data is Dictionary:
-				continue
-			d = parsed.data
-		else:
-			d = read_json(file)  # v1 and v2 single-line saves
-		var summary: Dictionary = d.summary if d.get("summary") is Dictionary else {}
-		if d.get("sim_state") is Dictionary:
-			var legacy: Dictionary = d.sim_state
-			for key in ["status", "strain_name", "start_year", "archetype_id", "regions_reached", "research_progress"]:
-				if legacy.has(key) and not summary.has(key):
-					summary[key] = legacy[key]
-			summary["day"] = int(legacy.get("tick", 0) / 6)
-			summary["score"] = int(legacy.get("final_score", 0))
-			summary["tutorial"] = bool(legacy.get("is_tutorial", false))
-		if summary.is_empty():
-			continue
-		if not summary.has("saved_at"):
-			summary["saved_at"] = d.get("saved_at_unix", FileAccess.get_modified_time(file))
-		summary["recovered"] = file != path
-		return summary
-	return {}
+		var expected := typeof(_defaults[key])
+		if expected in [TYPE_INT, TYPE_FLOAT]:
+			if not _number(raw[key]):
+				return {"ok": false, "error": "Invalid numeric campaign value."}
+		elif typeof(raw[key]) != expected:
+			return {"ok": false, "error": "Invalid campaign field."}
+	if raw.get("status", "ongoing") not in ["ongoing", "victory", "defeat_burnout", "defeat_countermeasure"]:
+		return {"ok": false, "error": "Unknown campaign status."}
+	for region in raw.regions.values():
+		if not region is Dictionary:
+			return {"ok": false, "error": "Invalid region data."}
+	for key in ["event_log", "action_log", "snapshots", "modifier_ids", "arrivals", "collectibles", "research_milestones_hit", "research_top_contributors", "unlocked_combos"]:
+		if not raw.get(key, []) is Array:
+			return {"ok": false, "error": "Invalid campaign history."}
+	for key in ["flavor", "owned_upgrades", "stats", "active_world_event", "milestones_triggered", "record"]:
+		if not raw.get(key, {}) is Dictionary:
+			return {"ok": false, "error": "Invalid campaign data."}
+	var flavor: Dictionary = raw.get("flavor", {})
+	for key in ["archive", "story", "footage", "ev_tapes", "history_seen"]:
+		if not flavor.get(key, {}) is Dictionary:
+			return {"ok": false, "error": "Invalid campaign archive."}
+	var archive: Dictionary = flavor.get("archive", {})
+	var story: Dictionary = flavor.get("story", {})
+	for rows in [raw.get("event_log", []), raw.get("snapshots", []), raw.get("action_log", []),
+			archive.get("bookmarks", []), archive.get("reports", []), story.get("history", [])]:
+		if not rows is Array:
+			return {"ok": false, "error": "Invalid history list."}
+		for item in rows:
+			if not item is Dictionary:
+				return {"ok": false, "error": "Invalid history entry."}
+	if not archive.get("config", {}) is Dictionary:
+		return {"ok": false, "error": "Invalid campaign setup."}
+	for clip in flavor.get("footage", {}).values():
+		if not clip is Dictionary:
+			return {"ok": false, "error": "Invalid footage reference."}
+	var record := Record.validate(raw.get("record", {}))
+	if not record.ok:
+		return record
+	if not story.get("pending", {}) is Dictionary or not story.get("script", {}) is Dictionary:
+		return {"ok": false, "error": "Invalid campaign chapter."}
+	return {"ok": true}
+
+
+static func _profile(path: String) -> Dictionary:
+	var input := _read(path, MAX_PROFILE)
+	if not input.ok:
+		return input
+	var d: Dictionary = input.data
+	var schema := _version(d.get("schema_version", 1))
+	if schema > PROFILE_VERSION:
+		return {"ok": false, "state": "future", "error": "Unsupported profile version: %d" % schema}
+	if schema < 1 or (not d.has("settings") and not d.has("career")):
+		return {"ok": false, "error": "This profile has no settings or career."}
+	if not d.get("settings", {}) is Dictionary or not d.get("career", {}) is Dictionary:
+		return {"ok": false, "error": "Invalid profile data."}
+	var settings: Dictionary = d.get("settings", {})
+	for key in ["monitor", "max_fps", "bloom_strength", "map_brightness", "master_volume", "music_volume",
+			"sfx_volume", "voice_volume", "ambience_volume", "label_scale", "camera_pan_speed", "zoom_speed", "ui_scale"]:
+		if settings.has(key) and not _number(settings[key]):
+			return {"ok": false, "error": "Invalid numeric profile setting."}
+	var career: Dictionary = d.get("career", {})
+	for key in ["played_by_era", "victories_by_era", "victories_by_archetype", "victories_by_difficulty",
+		"best_records", "feats", "story_endings", "tapes_seen", "tape_dates", "viewing_shelf", "receipts"]:
+		if not career.get(key, {}) is Dictionary:
+			return {"ok": false, "error": "Invalid career record."}
+	for key in ["community_codes", "unlocked_modifiers"]:
+		if not career.get(key, []) is Array:
+			return {"ok": false, "error": "Invalid career collection."}
+	for key in ["victories", "defeats", "campaigns_started", "campaigns_completed", "best_score", "max_regions_reached", "total_mp_collected"]:
+		if not _number(career.get(key, 0)):
+			return {"ok": false, "error": "Invalid career total."}
+	return {"ok": true, "document": d, "generation": maxi(0, _version(d.get("generation", 0)))}
+
+
+static func load_profile(path: String) -> Dictionary:
+	return Store.inspect(path, _profile)
+
+
+static func save_profile(path: String, document: Dictionary) -> Dictionary:
+	var current := load_profile(path)
+	if not current.ok and current.state != "missing":
+		return current
+	var output: Dictionary = current.get("document", {}).duplicate(true)
+	output.merge(document, true)
+	output["schema_version"] = PROFILE_VERSION
+	output["generation"] = int(current.get("generation", 0)) + 1
+	return Store.commit(path, JSON.stringify(output, "\t"), current, _profile)
