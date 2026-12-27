@@ -36,6 +36,14 @@ var _scan: Dictionary = {}
 var _medium := "vhs"
 var _reduced := false
 var _transport_paused := false
+var _transport_muted := false
+var inspection := false  # Immediate, stable presentation for frame examination.
+var aperture_only := false:
+	set(on):
+		aperture_only = on
+		if _sticker:
+			_sticker.visible = not on
+			_layout()
 var _slate: _Intertitle
 var _slate_left := 0.0
 var _presented: Dictionary = {}
@@ -258,6 +266,8 @@ static func height_for(w: float) -> float:
 
 
 func _screen_rect() -> Rect2:
+	if aperture_only:
+		return Rect2(Vector2.ZERO,size)
 	var w: float = size.x - PAD * 2.0
 	return Rect2(Vector2(PAD, STICKER_H * 0.6 + PAD * 0.5), Vector2(w, w * 0.75))
 
@@ -323,7 +333,7 @@ static func _level_db(folder: String, nid: String) -> float:
 
 
 func _apply_volume() -> void:
-	var on: bool = bool(GameState.settings.get("tape_sound", true))
+	var on: bool = not _transport_muted and bool(GameState.settings.get("tape_sound", true))
 	var master: float = float(GameState.settings.get("master_volume", 0.85))
 	var sfx: float = float(GameState.settings.get("sfx_volume", 0.85))
 	# Legacy files carry measured gain offsets. Applying these again to a
@@ -347,7 +357,7 @@ func _apply_volume() -> void:
 
 
 func _mix_signature() -> Vector3:
-	if not bool(GameState.settings.get("tape_sound", true)):
+	if _transport_muted or not bool(GameState.settings.get("tape_sound", true)):
 		return Vector3.ZERO
 	var settings := GameState.settings
 	return Vector3(float(settings.get("master_volume", 0.85)), float(settings.get("sfx_volume", 0.85)), float(settings.get("music_volume", 0.65)))
@@ -366,13 +376,16 @@ func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> vo
 	_mat.set_shader_parameter("print_seed", float(_scan.get("seed", 0)) / 512.0)
 	_mat.set_shader_parameter("frame_rate", float(_scan.get("rate", 18 if film else 30)))
 	_mat.set_shader_parameter("duration", float(_scan.get("duration", 0)))
-	for cue in ["strain_at", "unravel_at", "grab_at", "loss_at", "flare_at"]:
+	_mat.set_shader_parameter("handling", maxi(0, ["normal", "heat", "nausea", "insanity", "flash"].find(_scan.get("mode", "normal"))))
+	for cue in ["strain_at", "unravel_at", "grab_at", "loss_at", "flare_at", "kick_at"]:
 		_mat.set_shader_parameter(cue, float(_scan.get(cue, -12.0)))
 	# Press times are seconds. Joins are frame indices of the destination shot.
 	for key in ["press_at", "joins"]:
 		var cues: Array = _scan.get(key, [])
 		var pair := Vector2(float(cues[0]) if cues.size() else -12.0, float(cues[1]) if cues.size() > 1 else -12.0)
 		_mat.set_shader_parameter("print_joins" if key == "joins" else "press_at", pair)
+		if key == "joins":
+			_mat.set_shader_parameter("extra_joins", Vector2(float(cues[2]) if cues.size() > 2 else -12.0, float(cues[3]) if cues.size() > 3 else -12.0))
 	_mat.set_shader_parameter("pickup", clampf(float(_scan.get("pickup", 0.0)), 0.0, 1.25))
 	_mat.set_shader_parameter("wear", clampf(float(_scan.get("wear", 1.0)), 0.0, 1.34))
 	_mat.set_shader_parameter("edge_flare", clampf(float(_scan.get("edge_flare", 0.85)), 0.0, 2.0))
@@ -411,6 +424,61 @@ func set_transport_paused(on: bool) -> void:
 		p.stream_paused = on
 	set_process(visible and not on)
 	queue_redraw()
+
+
+## Local controls never change the user's global levels. Recompute now even
+## if the deck is paused, so toggling audio while holding a frame works.
+func set_transport_muted(on: bool) -> void:
+	if _transport_muted == on:
+		return
+	_transport_muted = on
+	if _vp != null:
+		_apply_volume()
+
+
+func transport_rate() -> int:
+	return maxi(1, int(_scan.get("rate", 18 if _film_mode else 30)))
+
+
+func transport_length() -> float:
+	var seconds := float(_scan.get("duration", 0.0))
+	if seconds <= 0.0 and _vp.stream != null and _vp.has_method("get_stream_length"):
+		seconds = float(_vp.call("get_stream_length"))
+	return maxf(0.0, seconds)
+
+
+func transport_time() -> float:
+	if intertitle_active():
+		return 0.0
+	return _t if _transport_paused or not _vp.is_playing() else _vp.stream_position
+
+
+func seek_transport(seconds: float, hold := true) -> void:
+	if _vp.stream == null or not _showing:
+		return
+	_presented[_tape_id] = true
+	_slate_left = 0.0
+	_slate.hide()
+	if _anim:
+		_anim.kill()
+	if _static_tw:
+		_static_tw.kill()
+	_mat.set_shader_parameter("static_amt", 0.0)
+	modulate.a = 1.0
+	_set_power(1.0)
+	var rate := float(transport_rate())
+	var length := transport_length()
+	var last := maxf(0.0, length - 1.0 / rate) if length > 0.0 else maxf(0.0, seconds)
+	_t = floorf(clampf(seconds, 0.0, last) * rate + 0.001) / rate
+	_vp.paused = true
+	if not _vp.is_playing():
+		_vp.play()
+	# Avoid floating-point truncation onto a preceding frame boundary.
+	_vp.stream_position = _t + 0.0001
+	_mat.set_shader_parameter("cue_time", _t)
+	if _osd_on:
+		_update_osd()
+	set_transport_paused(hold)
 
 
 func _begin_programme(key: String, info: Dictionary, film: bool) -> void:
@@ -466,8 +534,12 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 		_remember_date(("film:" if film else "tape:") + nid, stamp)
 	var ev_short: String = ("%s %d '%02d" % [sp[0], sp[1], int(sp[2]) % 100]) if not sp.is_empty() else ""
 	_sticker.period = old
-	_sticker.digital = (str(info.get("scan8", {}).get("medium", "")) in ["phone", "stream"]) or nid == "hi_notredame"
-	if film and ev:
+	var carrier := str(info.get("scan8", {}).get("medium", ""))
+	_sticker.digital = carrier in ["phone", "stream", "cctv"] or nid == "hi_notredame"
+	if inspection and _sticker.digital:
+		var kind := str({"phone":"CLIP","cctv":"CAM","stream":"FEED"}.get(carrier,"CLIP"))
+		_sticker.set_text("%s %02d" % [kind, int(info.get("no",0))], title.to_upper(), ev_short if ev else str(info.get("date","")))
+	elif film and ev:
 		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), ("%s %d" % [sp[0], sp[2]]) if not sp.is_empty() else "")
 	elif film:
 		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "1919")))
@@ -485,7 +557,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 		_sticker.set_text("TAPE %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "")))
 	_configure_deck(info, nid, film, old)
 	# the camcorder clock for a tape that has none of its own (index "clock": its start time of day)
-	var clock: String = "" if (film or old) else str(info.get("clock", ""))
+	var clock: String = "" if (film or old or _medium in ["stream", "phone"]) else str(info.get("clock", ""))
 	_osd_on = clock != ""
 	if _osd_on:
 		var hm: PackedStringArray = clock.split(" ")[0].split(":")
@@ -521,6 +593,10 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	set_process(true)
 	if _anim:
 		_anim.kill()
+	if inspection:
+		_set_power(1.0)
+		modulate.a = 1.0
+		return
 	_anim = create_tween()
 	if _reduced or _medium != "vhs":
 		_set_power(1.0)
@@ -549,7 +625,7 @@ func hide_tape(instant: bool = false) -> void:
 
 
 func _music_db() -> float:
-	if not bool(GameState.settings.get("tape_sound", true)):
+	if _transport_muted or not bool(GameState.settings.get("tape_sound", true)):
 		return -80.0
 	var master: float = float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
@@ -642,7 +718,7 @@ func _set_power(v: float) -> void:
 
 
 func _channel_static(strength: float = 1.0) -> void:
-	if _medium != "vhs" or _reduced:
+	if inspection or _medium != "vhs" or _reduced:
 		return
 	strength *= 0.14 if int(_scan.get("revision", 0)) >= 8 else 0.25
 	if _static_tw:
@@ -738,6 +814,8 @@ func _osd_text(x: int, y: int, text: String, col: Color) -> void:
 
 
 func _draw() -> void:
+	if aperture_only:
+		return
 	var body := Rect2(Vector2.ZERO, size)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.17, 0.11, 0.07, 0.98) if _film_mode else BODY_COL
@@ -758,8 +836,11 @@ func _draw() -> void:
 	rs.border_color = Color(0, 0, 0, 0.9)
 	rs.set_border_width_all(2)
 	draw_style_box(rs, recess)
-	# foot: speaker slots, a PLAY readout and the LED
+	# Foot controls and counter lie outside the exposed image.
 	var fy: float = sr.end.y + 9.0
+	if inspection:
+		_draw_transport_case(fy, sr)
+		return
 	for k in range(7):
 		var x: float = size.x - PAD - 8.0 - float(k) * 7.0
 		draw_rect(Rect2(Vector2(x, fy + 2.0), Vector2(3.0, FOOT_H - 12.0)), Color(0, 0, 0, 0.6))
@@ -784,6 +865,57 @@ func _draw() -> void:
 	draw_circle(Vector2(PAD + 7.0, fy + 7.0), 3.2, Color(0.95, 0.18, 0.12, 1.0) if led_on else Color(0.3, 0.06, 0.05, 1.0))
 	if led_on:
 		draw_circle(Vector2(PAD + 7.0, fy + 7.0), 6.0, Color(1.0, 0.2, 0.1, 0.18))
+
+
+func _draw_transport_case(y: float, aperture: Rect2) -> void:
+	var face := preload("res://assets/fonts/IBMPlexMono-Medium.ttf")
+	var accent := Color("83d9b8")
+	var digital := _medium in ["phone","cctv","stream"]
+	var head := "SP   /   VHS"
+	var rate := transport_rate()
+	var number := maxi(0, floori(_t*rate + .001))
+	var counter := "%02d:%02d:%02d" % [number / (rate*60), number / rate % 60, number % rate]
+	if _film_mode:
+		head = "18   FPS"
+		accent = Color("ebc57b")
+		counter = "FRAME  %03d" % [number+1]
+		# Inlaid lines, brass screws and fluted rails of the hand-wound gate.
+		for side in [6.,size.x-6.]:
+			for dx in [-2.,2.]:
+				draw_line(Vector2(side+dx,11),Vector2(side+dx,y-3.),Color(accent,.26),1.)
+			for py in [8.,y+6.]:
+				draw_circle(Vector2(side,py),2.4,Color("a27a48"),true,-1.,true)
+				draw_line(Vector2(side-1.,py+1.),Vector2(side+1.,py-1.),Color("402914"),1.1,true)
+		draw_line(Vector2(13,y+14),Vector2(size.x-13,y+14),Color(accent,.48),1.)
+	elif digital:
+		head = str({"phone":"MOBILE","stream":"FEED","cctv":"MONITOR"}[_medium])
+		accent = Color("80dbee")
+		draw_line(Vector2(12,y-3.),Vector2(size.x-12.,y-3.),Color(accent,.33),1.)
+		for i in 4:
+			draw_rect(Rect2(size.x-38.+i*5.,y+11.-(i+1)*2.6,3.,(i+1)*2.6),accent)
+	else:
+		# Moulded ribs and speaker slots of a portable tape deck.
+		for i in 6:
+			var x := size.x - PAD - 4. - i*6.
+			draw_rect(Rect2(x+1.,y+2.,3.,11.),Color("4c4947"))
+			draw_rect(Rect2(x,y+1.,3.,11.),Color("080a0b"))
+		for side in [5.,size.x-5.]:
+			for i in 8:
+				var py := aperture.get_center().y+float(i-4)*5.
+				draw_line(Vector2(side-2.,py),Vector2(side+2.,py),Color.BLACK,1.)
+	var state := "HOLD" if _transport_paused else ("TITLE" if intertitle_active() else "PLAY")
+	if _transport_muted:
+		state += "  MUTE"
+	var dot := Color("f1c56c") if _transport_paused else accent
+	draw_circle(Vector2(18,y+6.),3.,dot,true,-1.,true)
+	draw_string(face,Vector2(29.,y+10.),state,HORIZONTAL_ALIGNMENT_LEFT,-1,12,dot)
+	if size.x>=309.:
+		draw_string(face,Vector2(109.,y+10.),head,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("c6bfb2"))
+	var counter_w := face.get_string_size(counter,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+	var px := size.x-counter_w-(24. if _film_mode else 60.)
+	if px>101.:
+		draw_rect(Rect2(px-6.,y-2.,counter_w+12.,16.),Color("080c0f"))
+		draw_string(face,Vector2(px,y+10.),counter,HORIZONTAL_ALIGNMENT_LEFT,-1,12,accent)
 
 
 ## A short, hand-set leader. Use the film type even when the archive has

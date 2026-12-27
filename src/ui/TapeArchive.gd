@@ -1,44 +1,73 @@
 class_name TapeArchive
 extends Control
-
-## The tape archive (main menu): every found-footage tape (1997) and trench film (1919) in one gallery, the
-## trait tapes first, then the plague and news event tapes (ev_*) and the real events of each era (hi_*). A tape counts as found once it has played in a campaign
-## (TapeMonitor.mark_seen: a trait's tape in the evolution screen, an event's on the map or in the end broadcast);
-## the rest show as unlabelled static. Click a found one to play it large. Thumbnails: assets/tape_thumbs (make_thumbs.py).
-
+## A private record collection. Reading the catalogue never changes a finding.
+## Time marks and shelf pins live in the profile, separately from story outcomes.
 signal closed
 
-const THUMB_DIR := "res://assets/tape_thumbs/"
-
-var _film: bool = false
-var _list: VBoxContainer          # section headings and their grids (trait tapes, event tapes)
-var _grids: Array = []
-var _cols: int = 5
-var _count: Label
+const UI := preload("res://src/ui/TapeUI.gd")
+const Tile := preload("res://src/ui/ArchiveTile.gd")
+const Finish := preload("res://src/ui/ArchiveFinish.gd")
+const Switch := preload("res://src/ui/ArchiveKey.gd")
+const Notes := preload("res://src/ui/TapeNotes.gd")
+const Bench := preload("res://src/ui/TapeBench.gd")
+const Controls := preload("res://src/ui/TapeControls.gd")
+const Inspector := preload("res://src/ui/TapeInspector.gd")
+const CATALOGUE := ["Video", "1919 films", "Case files", "Saved"]
+const GAP := 11
 var _player: TapeMonitor
-var _player_box: Control
-var _tabs: Array = []
-var _header_buttons: Array[Control] = []
-var _margin_x: float = 70.0
-var _scroller: ScrollContainer
-var _idle: PanelContainer
-var _guide: Label
-var _controls: HBoxContainer
-var _previous: Button
-var _stop: Button
-var _next: Button
-var _filter: Button
+var _bench := Bench.new()
+var _deck := Controls.new()
+var _restore: Control
+var _film := false
+var _tab := 0
+var _found_only := false
 var _found: Array[String] = []
 var _tiles := {}
 var _now := ""
-var _found_only := false
-var _restore: Control
-
-const TILE_W: float = 168.0
-const GRID_GAP: float = 14.0
-const BODY_GAP: float = 26.0
-const PLAYER_MAX: float = 520.0
-const PLAYER_MIN: float = 340.0
+var _candidate := {}
+var _pending_pair := {}
+var _list := VBoxContainer.new()
+var _grids: Array[GridContainer] = []
+var _scroller := ScrollContainer.new()
+var _title: Label
+var _count: Label
+var _tabs: Array[Button] = []
+var _search := LineEdit.new()
+var _filter: Button
+var _close: Button
+var _sealed: Button
+var _idle: PanelContainer
+var _leader := preload("res://src/ui/ArchiveLeader.gd").new()
+var _idle_title: Label
+var _guide: Label
+var _start: Button
+var _screen_title: Label
+var _screen_data: Label
+var _previous: Button
+var _next: Button
+var _unload: Button
+var _save: Button
+var _compare: Button
+var _readout: Label
+var _separator: ColorRect
+var _subline: ColorRect
+var _left_bg: ColorRect
+var _shelf_title: Label
+var _counts: Label
+var _inspector
+var _rebuilding := false
+var _cols := 3
+var _tile_width := 168
+var _filtered_count := 0
+var _scanline_y := 0.
+var _last_hover := ""
+var _current_heading := ""
+var _hint_sticky := false
+var _stamp_x := 0.
+var _stamp_y := 0.
+var _wells: Array[Control] = []
+var _screen := Rect2()
+var _tint := UI.GOLD
 
 
 func _ready() -> void:
@@ -46,360 +75,680 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_to_group("kb_nav_root")
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(ThemeFactory.make_frosted_backdrop(Color(0.42, 0.06, 0.09, 0.10), 0.80))
-	var m := MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + side, int(_margin_x))
-	m.add_theme_constant_override("margin_top", 44)
-	m.add_theme_constant_override("margin_bottom", 40)
-	add_child(m)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	m.add_child(v)
-
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 18)
-	var tv := VBoxContainer.new()
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_theme_constant_override("separation", 2)
-	var t := Label.new()
-	t.text = "TAPE ARCHIVE"
-	t.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	t.add_theme_font_size_override("font_size", 34)
-	tv.add_child(t)
-	_count = Label.new()
-	_count.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_count.add_theme_font_override("font", ThemeFactory.font_mono())
-	_count.add_theme_font_size_override("font_size", 12)
-	_count.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	tv.add_child(_count)
-	hdr.add_child(tv)
-	var tabs_h := HBoxContainer.new()
-	tabs_h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	for k in [[false, "CAMCORDER TAPES"], [true, "1919 FILMS"]]:
-		var b := Button.new()
-		b.text = str(k[1])
-		b.custom_minimum_size = Vector2(130, 32)
-		var f: bool = k[0]
-		b.pressed.connect(func():
-			AudioManager.play_sfx("ui_click")
-			if _film == f:
-				return
-			_film = f
-			_rebuild())
-		tabs_h.add_child(b)
-		_tabs.append(b)
-		_header_buttons.append(b)
-	hdr.add_child(tabs_h)
-	if GameState.career.get("story_endings", {}).has("night_shift/badge"):
-		var sealed := Button.new()
-		sealed.text = "2055  /  SEALED REEL"
-		sealed.tooltip_text = "Mara Weiss   /   Berlin   /   March 2055"
-		sealed.custom_minimum_size = Vector2(154, 34)
-		sealed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ThemeFactory.style_accent_button(sealed, ThemeFactory.COL_AMBER, 12)
-		sealed.pressed.connect(func():
-			_eject()
-			preload("res://src/ui/StoryDirector.gd").show_reel(self))
-		hdr.add_child(sealed)
-		_header_buttons.append(sealed)
-	var bx := Button.new()
-	bx.text = "CLOSE"
-	bx.custom_minimum_size = Vector2(96, 34)
-	bx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ThemeFactory.style_ghost_button(bx, 12)
-	bx.pressed.connect(close)
-	hdr.add_child(bx)
-	_header_buttons.append(bx)
-	v.add_child(hdr)
-
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 26)
-	v.add_child(body)
-	var sc := ScrollContainer.new()
-	_scroller = sc
-	sc.follow_focus = true
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(sc)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 10)
-	sc.add_child(_list)
-	# the player: a large monitor on the right
-	_player_box = Control.new()
-	_player_box.custom_minimum_size = Vector2(PLAYER_MAX, 0)
-	body.add_child(_player_box)
-	_idle = PanelContainer.new()
-	_idle.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, Color(ThemeFactory.COL_BONE, 0.2), 2, 1, 24, 20))
-	_player_box.add_child(_idle)
-	_guide = Label.new()
-	_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_guide.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_guide.add_theme_font_override("font", ThemeFactory.font_body_semi())
-	_guide.add_theme_font_size_override("font_size", 17)
-	_guide.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
-	_idle.add_child(_guide)
-	_player = TapeMonitor.new()
-	_player.premiere = true
-	_player_box.add_child(_player)
-	_controls = HBoxContainer.new()
-	_controls.add_theme_constant_override("separation", 6)
-	_player_box.add_child(_controls)
-	_previous = _control("PREV", _step.bind(-1))
-	_stop = _control("PLAY", _toggle_play)
-	_next = _control("NEXT", _step.bind(1))
-	_filter = _control("FOUND ONLY", _toggle_filter)
-	_player_box.resized.connect(_place_player)
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_left_bg = UI.backdrop(self, Color("11171c"))
+	_left_bg.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_separator = UI.backdrop(self,UI.LINE)
+	_separator.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_subline = UI.backdrop(self,UI.LINE)
+	_subline.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	for surface in [_left_bg,_separator,_subline]:
+		surface.hide()
+	_title = UI.label(self,"Recording archive",27,UI.HEAD)
+	_count = UI.label(self,"",13,UI.NUMBER,UI.SUB)
+	for i in CATALOGUE.size():
+		_tabs.append(Switch.build(self,CATALOGUE[i],_select_tab.bind(i),"",15))
+	if GameState.career.get("story_endings",{}).has("night_shift/badge"):
+		_sealed=Switch.build(self,"Sealed reel",_show_2055,"Mara Weiss    /    Berlin    /    March 2055")
+	_close=Switch.build(self,"Close",close,"Return to the menu    Esc",15)
+	_shelf_title = UI.label(self,"",18,UI.CONDENSED)
+	_counts = UI.label(self,"",12,UI.NUMBER,UI.SUB)
+	_counts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_build_catalogue()
+	_build_monitor()
 	resized.connect(_fit_width)
-	_rebuild()
 	_fit_width()
-	_tabs[0].grab_focus()
+	_rebuild()
+	_tabs[_tab].grab_focus()
 
 
-func _control(caption: String, fn: Callable) -> Button:
-	var b := Button.new()
-	b.text = caption
-	ThemeFactory.style_ghost_button(b, 11)
-	b.custom_minimum_size.y = 36
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(fn)
-	_controls.add_child(b)
-	return b
+func _build_catalogue() -> void:
+	_search.placeholder_text = "Find a recovered title or number"
+	_search.clear_button_enabled = true
+	_search.add_theme_font_override("font",UI.BODY)
+	_search.add_theme_font_size_override("font_size",15)
+	_search.add_theme_color_override("font_color",UI.BONE)
+	_search.add_theme_color_override("font_placeholder_color",UI.FOOT)
+	_search.add_theme_stylebox_override("normal",UI.plate(UI.GLASS,UI.LINE,4,8))
+	_search.add_theme_stylebox_override("focus",UI.plate(UI.GLASS,UI.GOLD,4,8))
+	_search.text_changed.connect(func(_text): _rebuild(true))
+	_search.text_submitted.connect(func(_text):
+		if not _found.is_empty():
+			_tiles[_found.front()].grab_focus()
+			_play(_found.front()))
+	add_child(_search)
+	_filter = Switch.build(self,"Found only",_toggle_filter,"Filter out unrecovered sleeves")
+	_scroller.follow_focus = true
+	# The prior grid's minimum width can survive a viewport resize until
+	# layout catches up. Clip to the cabinet throughout that transition.
+	_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	add_child(_scroller)
+	_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation",GAP)
+	_scroller.add_child(_list)
 
 
-## Five columns and a 520 px player need about 1580 px; a small window or a large Interface Size has less. Drop
-## columns first (the grid scrolls), keeping the player at least PLAYER_MIN wide, then give the player what is left.
+func _build_monitor() -> void:
+	_screen_title=UI.label(self,"",21,UI.HEAD)
+	_screen_data=UI.label(self,"",12,UI.NUMBER,UI.SUB)
+	add_child(_bench)
+	_player=_bench.decks[0]
+	add_child(_deck)
+	_deck.bind(_bench,true)
+	_deck.inspect_requested.connect(_inspect)
+	_bench.muted_changed.connect(func(on): Notes.set_pref("muted",on))
+	_bench.loop_changed.connect(func(on): Notes.set_pref("loop",on))
+	_previous=Switch.build(self,"Previous",_step.bind(-1),"Previous recovered recording    [")
+	_next=Switch.build(self,"Next",_step.bind(1),"Next recovered recording    ]")
+	_unload=Switch.build(self,"Eject",_eject)
+	_save=Switch.build(self,"Pin",_pin,"Keep in Saved")
+	_compare=Switch.build(self,"Compare",_pair,"Compare two recovered sources side by side")
+	_wells=[_previous,_next,_save,_compare,_unload]
+	_readout=UI.label(self,"",14,UI.BODY,UI.SUB)
+	_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_idle=PanelContainer.new()
+	_idle.add_theme_stylebox_override("panel",UI.plate(Color("141c23"),UI.LINE,6,18))
+	add_child(_idle)
+	var v:=VBoxContainer.new()
+	v.alignment=BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation",13)
+	_idle.add_child(v)
+	v.add_child(_leader)
+	_leader.custom_minimum_size.y=134.
+	_idle_title=UI.label(v,"",24,UI.HEAD,UI.GOLD)
+	_idle_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_guide=UI.label(v,"",17,UI.BODY,UI.BONE)
+	_guide.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_guide.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_guide.max_lines_visible=6
+	_guide.clip_text=false
+	_guide.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+	_guide.custom_minimum_size.y=57.
+	_start=Switch.build(v,"Play first recording",_first,"Start with the first recovered recording",16)
+	_start.custom_minimum_size=Vector2(201.,39.)
+	_start.size_flags_horizontal=SIZE_SHRINK_CENTER
+	_start.size_flags_vertical=SIZE_SHRINK_CENTER
+	_start.face(false,true)
+
+
 func _fit_width() -> void:
-	if _list == null or _player_box == null:
-		return
-	var avail: float = size.x - _margin_x * 2.0
-	if avail <= 0.0:
-		return
-	var scroll_w: float = 12.0
-	var cols: int = clampi(int(floor((avail - BODY_GAP - PLAYER_MIN - scroll_w + GRID_GAP) / (TILE_W + GRID_GAP))), 1, 5)
-	var grid_w: float = float(cols) * TILE_W + float(cols - 1) * GRID_GAP + scroll_w
-	var player_w: float = clampf(avail - BODY_GAP - grid_w, 240.0, PLAYER_MAX)
-	if _cols != cols:
-		_cols = cols
-		for g in _grids:
-			(g as GridContainer).columns = cols
-	if not is_equal_approx(_player_box.custom_minimum_size.x, player_w):
-		_player_box.custom_minimum_size.x = player_w
+	if not is_node_ready() or _idle==null: return
+	var w:=size.x
+	var h:=size.y
+	var mx:=roundf(clampf(w*.027,18.,60.))
+	var right:=w-mx
+	var top:=75.0 if h>680.0 else 67.0
+	var footer:=h-14.
+	var compact:=w<1070.
+	var tab_w:=87. if compact else clampf(w*.089,96.,128.)
+	var bar_h:=36.
+	var bar_y:=roundf((top-bar_h)/2.)
+	UI.position(_close,right-82.,bar_y,82.,bar_h)
+	right-=95.
+	if _sealed:
+		UI.position(_sealed,right-91.,bar_y,91.,bar_h)
+		right-=99.
+	for i in range(_tabs.size()-1,-1,-1):
+		right-=tab_w
+		UI.position(_tabs[i],right,top-52.,tab_w,50.)
+		right-=5.
+	_stamp_x=mx
+	_stamp_y=top*.5
+	UI.position(_title,mx+50.,6.,right-mx-55.,34.)
+	UI.position(_count,mx+50.,top-29.,right-mx-55.,20.)
+	var x:=roundf(w*clampf(.47+.11*(w-1000.)/1400.,.445,.585))
+	x=clampf(x,320.,maxf(340.,w-418.))
+	var col_w:=x-mx*1.65
+	var body_w:=w-x-1.7*mx
+	var left:=x+.7*mx
+	var y:=top+9.
+	_scanline_y=top
+	UI.position(_left_bg,0.,top,x,h-top)
+	UI.position(_separator,x,top,1.,h-top)
+	UI.position(_subline,0.,top-1,w,1.)
+	UI.position(_search,mx,y,col_w-121.,37.)
+	UI.position(_filter,mx+col_w-114.,y,114.,37.)
+	UI.position(_shelf_title,mx,y+43.,col_w*.64,22.)
+	UI.position(_counts,mx+col_w*.60,y+43.,col_w*.40,22.)
+	UI.position(_scroller,mx,y+70.,col_w,footer-y-70.)
+	_cols=clampi(floori((col_w-17.+GAP)/(148.+GAP)),1,6)
+	_tile_width=floori((col_w-18.-GAP*float(_cols-1))/float(_cols))
+	for grid in _grids: _size_grid(grid)
+	var key_h:=33.
+	var data_y:=footer-key_h-24.
+	var deck_h:=92.
+	UI.position(_screen_title,left,y,body_w,26.)
+	UI.position(_screen_data,left,y+26.,body_w,19.)
+	_leader.custom_minimum_size.y=clampf((h-360.)*.53,96.,236.)
+	_screen=Rect2(left,y+51.,body_w,data_y-deck_h-y-60.)
+	_bench.position=_screen.position
+	_bench.size=_screen.size
+	UI.position(_idle,left,y+55.,body_w,maxf(120.,data_y-y-68.))
+	UI.position(_deck,left,data_y-deck_h,body_w,deck_h)
+	UI.position(_readout,left,footer-22.,body_w,22.)
+	var next_x:=left
+	var units:=[1.10, .89, .86, 1.19, .84]
+	for i in _wells.size():
+		var span:float=(body_w-20.)*float(units[i])/4.88
+		UI.position(_wells[i],next_x,data_y+1.,span,key_h)
+		next_x+=span+5.
+	queue_redraw()
 
 
-func _place_player() -> void:
-	var width := _player_box.size.x
-	var w := minf(width, maxf(180.0, (_player_box.size.y - TapeMonitor.height_for(0.0) - 66.0) / 0.75))
-	_player.size = Vector2(w, TapeMonitor.height_for(w))
-	_player.position = Vector2((width - w) * 0.5, 12)
-	_idle.size = _player.size
-	_idle.position = _player.position
-	_controls.size = Vector2(width, 36)
-	_controls.position = Vector2(0, _player.position.y + _player.size.y + 12)
+func _size_grid(g: GridContainer) -> void:
+	g.columns=_cols
+	var tile_h:=roundi((_tile_width-12.)*.75)+67
+	for child in g.get_children():
+		child.custom_minimum_size=Vector2(_tile_width,tile_h)
+
+
+func _draw() -> void:
+	if _scanline_y<=0. or not _left_bg:return
+	var top:=_scanline_y
+	var x:=_separator.position.x
+	var bottom:=size.y
+	var bg:=Rect2(Vector2.ZERO,size)
+	draw_rect(bg,UI.GLASS)
+	var shelf:=Rect2(Vector2(0,top),Vector2(x,bottom-top))
+	var panel:=Rect2(Vector2(x,top),Vector2(size.x-x,bottom-top))
+	if _film:
+		Finish.paint(self,Rect2(0,0,size.x,top),Finish.WOOD)
+		Finish.paint(self,shelf,Finish.CLOTH,Color("8e8278"))
+		Finish.paint(self,shelf.grow(-8.),Finish.PAPER,Color("ded5c2"))
+		Finish.bevel(self,shelf.grow(-8.),Color("f5e1b5"),Color("573419"),2.)
+		Finish.paint(self,panel,Finish.WOOD,Color("c6bab0"))
+		Finish.paint(self,panel.grow(-8.),Finish.VULCANITE,Color("ddd0bc"))
+		Finish.bevel(self,panel.grow(-8.),Color("120c07"),Color("be9755"),2.)
+		for y in [top+16.,bottom-16.]:
+			for sx in [16.,x-16.,x+16.,size.x-16.]:
+				Finish.screw(self,Vector2(sx,y),true,float(sx)*.073,4.)
+		draw_line(Vector2(_stamp_x-8.,top+10.),Vector2(_stamp_x-8.,bottom-10.),Color(Finish.OXIDE,.38),1.)
+		draw_line(Vector2(0,top-3.),Vector2(size.x,top-3.),Color("d4a969"),2.)
+		draw_line(Vector2(0,top+1.),Vector2(size.x,top+1.),Color("815122"),2.)
+	else:
+		Finish.paint(self,Rect2(0,0,size.x,top),Finish.STEEL,Color("aeaeb2"))
+		Finish.paint(self,shelf,Finish.VULCANITE,Color("bfc6ca"))
+		Finish.paint(self,panel,Finish.VULCANITE,Color("65636c"))
+		var edge:=Rect2(x-5.,top,10.,bottom-top)
+		Finish.paint(self,edge,Finish.STEEL)
+		Finish.bevel(self,edge,Color("566068"),Color("030405"))
+		for y in [top+14.,bottom-18.]:
+			Finish.screw(self, Vector2(x,y),false,y*.06,3.2)
+		for y in range(int(top)+42,int(bottom)-39,29):
+			draw_rect(Rect2(x-2.,y,4.,10.),Color("05080c"))
+		Finish.groove(self,Rect2(0,top-4.,size.x,6.),false)
+		for dx in range(8,73,7):
+			var px:=_title.position.x+_title.get_theme_font("font").get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,27).x+dx+12.
+			if px<_tabs.front().position.x-12:
+				draw_rect(Rect2(px,top*.5-10,3.,20.),Color("101518"))
+				draw_line(Vector2(px+3,top*.5-10),Vector2(px+3,top*.5+10),Color("495961"),1.)
+	var p:=Vector2(_stamp_x+18.,_stamp_y)
+	if _film:
+		draw_arc(p,17.,0,TAU,36,_tint,1.6,true)
+		draw_circle(p,3.,_tint)
+		for i in 5:
+			draw_circle(p+Vector2.UP.rotated(float(i)*TAU/5.)*10.2,3.35,_tint)
+		draw_line(p+Vector2(0,17),p+Vector2(24,17),_tint,1.7,true)
+	else:
+		var case_box:=Rect2(p-Vector2(20,13),Vector2(40,26))
+		draw_rect(case_box,Finish.DEPTH)
+		Finish.bevel(self,case_box,Finish.EDGE,Color("020406"))
+		draw_rect(Rect2(p-Vector2(17,10),Vector2(34.,5.)),Color("e4dfcf"))
+		draw_rect(Rect2(p-Vector2(17,10),Vector2(9.,5.)),Color("df5436"))
+		for dx in [-9,9]:
+			draw_circle(p+Vector2(dx,3),5.,Color("9eacaf"),true,-1.,true)
+			draw_circle(p+Vector2(dx,3),2.5,Finish.DEPTH)
+
+
+func _show_2055() -> void:
+	_eject()
+	preload("res://src/ui/StoryDirector.gd").show_reel(self)
 
 
 func close() -> void:
+	if is_queued_for_deletion():return
 	AudioManager.play_sfx("ui_close")
-	_player.hide_tape(true)
+	_bench.clear()
+	hide()
+	if is_instance_valid(_restore) and _restore.is_visible_in_tree(): _restore.grab_focus()
 	closed.emit()
-	if is_instance_valid(_restore) and _restore.is_visible_in_tree():
-		_restore.grab_focus()
 	queue_free()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if not UI.topmost(self): return
+	if _search.has_focus():
+		if event.is_action_pressed("ui_cancel"):
+			if not _search.text.is_empty():
+				_search.clear()
+				_rebuild(true)
+			_tabs[_tab].grab_focus()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
-		close()
-		get_viewport().set_input_as_handled()
+		if not _pending_pair.is_empty():
+			_cancel_pair()
+		elif not _search.text.is_empty():
+			_search.clear()
+			_rebuild(true)
+		else:
+			close()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_SLASH:
+		_search.grab_focus()
+		_search.select_all()
 	elif event.is_action_pressed("ui_page_down") or event.is_action_pressed("ui_page_up"):
-		var page := int(_scroller.size.y * 0.85)
-		_scroller.scroll_vertical += page if event.is_action_pressed("ui_page_down") else -page
-		get_viewport().set_input_as_handled()
+		var amount:=roundi(_scroller.size.y*.82)
+		_scroller.scroll_vertical+=amount if event.is_action_pressed("ui_page_down") else -amount
+	elif event is InputEventKey and event.pressed and event.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
+		_step(-1 if event.keycode==KEY_BRACKETLEFT else 1)
+	elif _deck.visible and _deck.shortcut(event):
+		pass
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _select_tab(which: int) -> void:
+	if _tab==which:return
+	AudioManager.play_sfx("ui_click")
+	_tab=which
+	_film=which==1
+	_search.clear()
+	_found_only=false
+	_hint_sticky=false
+	_rebuild(not _pending_pair.is_empty())
 
 
 func _toggle_filter() -> void:
-	AudioManager.play_sfx("ui_click")
-	_found_only = not _found_only
+	_found_only=not _found_only
 	_rebuild(true)
 
 
-func _toggle_play() -> void:
-	if _now == "":
-		_step(1)
-	else:
-		_eject()
+func _key(item: Dictionary) -> String:
+	return Bench.archive_key(item) if _tab>=2 else str(item.id)
+
+
+func _first() -> void:
+	if _found.is_empty():return
+	var key:=_found.front() as String
+	_play(key)
+	if _tiles.has(key):_tiles[key].grab_focus()
 
 
 func _eject() -> void:
-	_player.hide_tape(true)
-	_idle.show()
 	if _tiles.has(_now):
-		_tiles[_now].caption.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-	_now = ""
-	_stop.text = "PLAY"
+		_tiles[_now].chosen=false
+		_tiles[_now].queue_redraw()
+	_pending_pair={}
+	_now=""
+	_candidate={}
+	_bench.clear()
+	_deck.scale_bar.cancel_scrub()
+	_set_panel(false)
 
 
 func _step(direction: int) -> void:
-	if _found.is_empty():
-		return
-	var i := _found.find(_now)
-	if i < 0:
-		i = -1 if direction > 0 else 0
-	_play(_found[posmod(i + direction, _found.size())])
+	if _found.is_empty():return
+	if not _pending_pair.is_empty(): _cancel_pair()
+	var i:=_found.find(_now)
+	if i<0:i=-1 if direction>0 else 0
+	var key:=_found[posmod(i+direction,_found.size())] as String
+	_play(key)
 
 
-func _play(id: String) -> void:
-	if not _tiles.has(id):
+func _play(key: String) -> void:
+	if not _tiles.has(key):return
+	var card: Tile=_tiles[key]
+	if not card.recovered:
+		_locked(card)
 		return
-	AudioManager.play_sfx("ui_click")
+	var source:=card.row
+	if not _pending_pair.is_empty():
+		if Bench.archive_key(_pending_pair)==Bench.archive_key(source):
+			_readout.text="Select a different recovered recording for B."
+			return
+		_inspect(source)
+		return
 	if _tiles.has(_now):
-		_tiles[_now].caption.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-	_now = id
-	_tiles[id].caption.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
-	_idle.hide()
-	_stop.text = "STOP"
-	_scroller.ensure_control_visible(_tiles[id].tile)
-	_player.show_tape(id, _tiles[id].title, 1 if _film else 0)
+		_tiles[_now].chosen=false
+		_tiles[_now].queue_redraw()
+	AudioManager.play_sfx("ui_click")
+	var already := not _candidate.is_empty() and Bench.archive_key(source)==Bench.archive_key(_candidate)
+	_candidate=source
+	_now=key
+	card.chosen=true
+	card.queue_redraw()
+	_scroller.ensure_control_visible(card)
+	_ensure_playing_visible.call_deferred(key)
+	if already:
+		_bench.seek(0.,false)
+	elif not _bench.load_sources(source,{},{"premiere":true,"muted":Notes.get_pref("muted",false),"loop":Notes.get_pref("loop",false)}):
+		_eject()
+		_guide.text="The source could not be opened. Choose another recording."
+		return
+	_set_panel(true)
+	_refresh_card()
+	_order()
+
+
+func _ensure_playing_visible(key: String) -> void:
+	await get_tree().process_frame
+	if is_inside_tree() and _now==key and _tiles.has(key):
+		_scroller.ensure_control_visible(_tiles[key])
+
+
+func _refresh_card() -> void:
+	if _candidate.is_empty():return
+	var item:=_candidate
+	var pinned:=Notes.pinned(item)
+	var marks:=Notes.marks(item)
+	var places:=[]
+	for timestamp in marks:places.append({"at":float(timestamp)})
+	_deck.set_marks(places)
+	_save.text="Unpin" if pinned else "Pin"
+	_save.face(_film,pinned)
+	_screen_title.text=str(item.title)
+	_screen_title.add_theme_font_override("font",UI.STOCK if item.film else UI.HEAD)
+	var date:=str(item.stamp if item.stamp else item.date)
+	var caption:=str(item.source)
+	var flags:PackedStringArray=["%s   /   %03d" % [UI.stock(item.medium),item.no]]
+	if not date.is_empty():flags.append(date)
+	if not caption.is_empty():flags.append(caption)
+	if not marks.is_empty():flags.append("%d MARKS"%marks.size())
+	_screen_data.text="    •    ".join(flags)
+	_readout.text="Space   Play      •      , .   Step      •      F   Inspect      •      [ ]   Browse"
+	_screen_data.add_theme_color_override("font_color",UI.accent(item.medium))
+	for card: Tile in _tiles.values():
+		if Bench.archive_key(card.row)==Bench.archive_key(item):
+			card.pinned=pinned
+			card.marked=not marks.is_empty()
+			card.queue_redraw()
+	_pair_button()
+
+
+func _pin() -> void:
+	if _candidate.is_empty():return
+	Notes.toggle_pin(_candidate)
+	_refresh_card()
+	if _tab==3: _rebuild(true)
+
+
+func _pair_button() -> void:
+	if not _pending_pair.is_empty():
+		_compare.text="Cancel"
+		_compare.face(_film,true)
+		_readout.text="Choose another recovered recording from any shelf."
+	else:
+		_compare.text="Compare"
+		_compare.face(_film)
+
+
+func _pair() -> void:
+	if not _pending_pair.is_empty():
+		_cancel_pair()
+		return
+	if _candidate.is_empty():return
+	_pending_pair=_candidate.duplicate()
+	_bench.pause()
+	_pair_button()
+
+
+func _cancel_pair() -> void:
+	_pending_pair={}
+	_refresh_card()
+	_pair_button()
+
+
+func _inspect(second: Dictionary = {}) -> void:
+	if _candidate.is_empty() or is_instance_valid(_inspector):return
+	_cancel_pair()
+	var held:=_bench.paused
+	_bench.pause()
+	_inspector=Inspector.new()
+	add_child(_inspector)
+	_inspector.closed.connect(_return_to_preview)
+	var paired:=not second.is_empty()
+	var options:={"at":_bench.at,"paused":held or paired,"case_id":str(_candidate.get("case_id",""))}
+	_inspector.open_recording(_candidate,second,options)
+
+
+func _return_to_preview() -> void:
+	var state:Dictionary=_inspector.last_state
+	_inspector=null
+	if _candidate.is_empty():return
+	_bench.looped=bool(state.get("loop",false))
+	if _bench.muted!=bool(state.get("muted",false)):_bench.toggle_mute()
+	_bench.seek(float(state.get("at",_bench.at)),bool(state.get("paused",true)))
+	_refresh_card()
+	if _tab==3: _rebuild(true)
+	_order()
+
+
+func _locked(card: Tile) -> void:
+	var item:=card.row
+	var msg:=_recovery(item)
+	if _candidate.is_empty():
+		_idle_title.text="Recording %03d"%int(item.no)
+		_guide.text=msg
+	else:
+		_readout.text=msg
+
+
+func _recovery(item: Dictionary) -> String:
+	if not str(item.case_id).is_empty():
+		return "Follow the case and review evidence when a source arrives."
+	var id:=str(item.id)
+	if id.begins_with("ev_"):
+		return "Open campaign bulletins when an event is recorded."
+	if id.begins_with("hi_"):
+		return "Follow historical reports as the calendar advances."
+	return "Preview a trait in a 1919 campaign." if item.film else "Preview a trait on the evolution screen."
+
+
+func _set_panel(playing: bool) -> void:
+	_bench.visible=playing
+	_idle.visible=not playing
+	_deck.visible=playing
+	_readout.visible=playing
+	for button in _wells:
+		button.visible=playing
+	_previous.disabled=_found.size()<2
+	_next.disabled=_found.size()<2
+	if playing:
+		_refresh_card()
+		return
+	_screen_title.text="Viewing table"
+	_screen_title.add_theme_font_override("font",UI.HEAD)
+	_screen_data.text="SYNCHRONIZED PLAYBACK    /    FRAME INSPECTION"
+	_screen_data.add_theme_color_override("font_color",UI.SUB)
+	_start.visible=not _found.is_empty()
+	_idle_title.add_theme_font_override("font", UI.STOCK if _film else UI.HEAD)
+	if _found.is_empty():
+		_leader.set_card({},_film)
+		_idle_title.text=["No video recovered","No films recovered","No case files yet","No saved recordings"][_tab]
+		_guide.text=[
+			"Open Evolve and preview a trait in any modern campaign. News reports may bring more recordings.",
+			"Start Homeward Bound or another 1919 campaign. Look for a film in Evolve or the newspapers.",
+			"Follow a story and open the recordings sent to you. Recovered case files stay here between campaigns.",
+			"Open any recovered recording. Pin it here or choose Inspect to save a particular frame."
+		][_tab]
+		if not _search.text.is_empty():
+			_idle_title.text="No matching titles"
+			_guide.text="Search recovered footage by name, source or catalogue number."
+	else:
+		var item: Dictionary=_tiles[_found.front()].row
+		_leader.set_card(item,_film)
+		_idle_title.text=str(item.title)
+		_guide.text="Select a recovered recording or start here. Inspect any frame, save a mark or compare two sources."
+		_start.text="Play this film" if item.film else "Play this recording"
+	_start.face(_film,true)
+	_idle_title.add_theme_color_override("font_color",_tint)
+
+
+func _section(item: Dictionary) -> String:
+	var id:=str(item.id)
+	if _tab==2:
+		if not Notes.seen(item): return "Undiscovered"
+		return str(item.case_id).replace("_"," ").capitalize()
+	if _tab==3:
+		return "Pinned" if Notes.pinned(item) else "Marked frames"
+	if id.begins_with("ev_"): return "Bulletins"
+	if id.begins_with("hi_"): return "History"
+	if id.begins_with("tx_"):return "Transmission"
+	if id.begins_with("ab_"):return "Abilities"
+	return "Field footage" if not item.film else "Field reels"
+
+
+func _all_rows() -> Array[Dictionary]:
+	var records:Array[Dictionary]=[]
+	for film: bool in [false,true]:
+		if _tab<2 and film!=_film:continue
+		var idx:=TapeMonitor.index_entries(film)
+		for id in idx.keys():
+			var is_case:=not str(idx[id].get("case8","")).is_empty()
+			if (_tab<2 and is_case) or (_tab==2 and not is_case):continue
+			var source:={"id":str(id),"film":film}
+			if _tab==3 and not Notes.pinned(source) and Notes.marks(source).is_empty():continue
+			records.append(Bench.describe(source))
+	records.sort_custom(func(a,b):
+		if a.film!=b.film:return not a.film
+		return int(a.no)<int(b.no))
+	return records
+
+
+func _matches(item: Dictionary,got: bool) -> bool:
+	var needle:=_search.text.strip_edges().to_lower()
+	if not got and (_found_only or not needle.is_empty()):return false
+	if needle.is_empty(): return true
+	var target:=("%s  %03d  %s  %s  %s  %s" % [item.title,item.no,item.stamp,item.date,item.source,UI.stock(item.medium)]).to_lower()
+	for word in needle.split(" ",false):
+		if not word in target:return false
+	return true
+
+
+func _add_section(section: String, rows: Array, count:int, total:int) -> void:
+	var heading:=UI.label(_list,"    %s    /    %d of %d" % [section,count,total],16,UI.STOCK if _film else UI.BODY,Finish.INK if _film else UI.BONE)
+	heading.custom_minimum_size.y=28.
+	var shelf:=UI.plate(Color("ecdaad") if _film else Color("25323a"),Finish.INK if _film else Color("556774"),0,1)
+	shelf.border_width_bottom=2
+	shelf.border_width_top=0
+	shelf.border_width_right=0
+	shelf.border_width_left=4
+	heading.add_theme_stylebox_override("normal",shelf)
+	var g:=GridContainer.new()
+	g.size_flags_horizontal=SIZE_EXPAND_FILL
+	# Lead with the recovered portion so an unlocked reel never opens on
+	# several scrolls of blank sleeves. Catalogue numbers stay attached.
+	var ordered := rows.filter(Notes.seen)
+	ordered.append_array(rows.filter(func(r):return not Notes.seen(r)))
+	g.add_theme_constant_override("h_separation",GAP)
+	g.add_theme_constant_override("v_separation",GAP)
+	for row in ordered:
+		var got:=Notes.seen(row)
+		var card:=Tile.new()
+		card.configure(row,got,_recovery(row))
+		card.pinned=Notes.pinned(row)
+		card.marked=not Notes.marks(row).is_empty()
+		var key:=_key(row)
+		_tiles[key]=card
+		if got:
+			_found.append(key)
+			if not _candidate.is_empty() and Bench.archive_key(_candidate)==Bench.archive_key(row):
+				_now=key
+				card.chosen=true
+		card.pressed.connect(_play.bind(key))
+		g.add_child(card)
+	_size_grid(g)
+	_list.add_child(g)
+	_grids.append(g)
 
 
 func _rebuild(keep_playing := false) -> void:
-	if not keep_playing:
-		_eject()
-	_tiles.clear()
-	_found.clear()
-	_scroller.scroll_vertical = 0
-	for i in range(_tabs.size()):
-		ThemeFactory.style_choice(_tabs[i], (i == 1) == _film, ThemeFactory.COL_BONE, 11)
+	if _rebuilding:return
+	_rebuilding=true
+	var restore_y:=_scroller.scroll_vertical
+	if _tab<2:_tab=1 if _film else 0
+	if not keep_playing:_eject()
+	_now=""
 	for ch in _list.get_children():
 		_list.remove_child(ch)
 		ch.queue_free()
 	_grids.clear()
-	var idx: Dictionary = TapeMonitor.index_entries(_film)
-	var seen: Dictionary = GameState.career.get("tapes_seen", {})
-	var ids: Array = idx.keys()
-	var prefix := "film:" if _film else "tape:"
-	if not ids.any(func(id): return seen.has(prefix + str(id))):
-		_found_only = false
-	ids.sort_custom(func(a, b): return int(idx[a].get("no", 0)) < int(idx[b].get("no", 0)))
-	var found: int = 0
-	var sections: Array = [["TRAITS", ids.filter(func(i): return not (str(i).begins_with("ev_") or str(i).begins_with("hi_")))],
-		["EVENTS", ids.filter(func(i): return str(i).begins_with("ev_"))],
-		["HISTORY", ids.filter(func(i): return str(i).begins_with("hi_"))]]
-	for sec in sections:
-		var sec_ids: Array = sec[1]
-		if sec_ids.is_empty():
-			continue
-		var sec_found: int = 0
-		var g := GridContainer.new()
-		g.columns = _cols
-		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		g.add_theme_constant_override("h_separation", 14)
-		g.add_theme_constant_override("v_separation", 16)
-		for id in sec_ids:
-			var got: bool = seen.has(prefix + str(id))
-			if got:
-				sec_found += 1
-				_found.append(str(id))
-			elif _found_only:
-				continue
-			g.add_child(_tile(str(id), idx[id], got))
-		found += sec_found
-		if g.get_child_count() == 0:
-			g.free()
-			continue
-		var h := Label.new()
-		h.text = "%s  ·  %d OF %d" % [str(sec[0]), sec_found, sec_ids.size()]
-		h.add_theme_font_override("font", ThemeFactory.font_mono())
-		h.add_theme_font_size_override("font_size", 11)
-		h.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		if not _grids.is_empty():
-			var gap := Control.new()
-			gap.custom_minimum_size = Vector2(0, 8)
-			_list.add_child(gap)
-		_list.add_child(h)
-		_list.add_child(g)
-		_grids.append(g)
-	_count.text = "%d OF %d FOUND    /    %s" % [found, ids.size(), "RECOVERED ONLY" if _found_only else "FULL CATALOGUE"]
-	_guide.text = "Choose a recovered %s or press Play to start with the first." % ("film" if _film else "tape")
-	if found == 0:
-		_guide.text = ("No 1919 films yet.\n\nStart Homeward Bound" if _film else "No tapes yet.\n\nStart Night Shift") + " or open Evolve and preview a trait. Watch for new footage when news breaks."
-	_previous.disabled = found < 2
-	_next.disabled = found < 2
-	_stop.disabled = found == 0
-	_filter.disabled = found == 0
-	_filter.text = "SHOW ALL" if _found_only else "FOUND ONLY"
-	# Reach the playback controls without first tabbing through every film.
-	var order: Array[Control] = _header_buttons.duplicate()
-	for button in [_previous, _stop, _next, _filter]:
-		if not button.disabled:
-			order.append(button)
-	for id in _found:
-		order.append(_tiles[id].button)
-	for i in range(order.size()):
-		var link := order[i]
-		link.focus_next = link.get_path_to(order[(i + 1) % order.size()])
-		link.focus_previous = link.get_path_to(order[i - 1])
-	if _tiles.has(_now):
-		_tiles[_now].caption.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
-		_scroller.ensure_control_visible.call_deferred(_tiles[_now].tile)
-
-
-func _tile(id: String, info: Dictionary, got: bool) -> Control:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 5)
-	var b := TextureButton.new()
-	b.custom_minimum_size = Vector2(168, 126)
-	b.ignore_texture_size = true
-	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
-	var path: String = THUMB_DIR + ("film/" if _film else "vhs/") + id + ".jpg"
-	# Symptom tapes carry no label of their own: use the trait's name ("Internal Haemorrhaging", not "internal haem")
-	var trait_name: String = str((SimData.get_shared().upgrade_by_id.get(id, {}) as Dictionary).get("name", id.trim_prefix("sy_").replace("_", " ")))
-	var name_s: String = str(info.get("label", trait_name))
-	if got:
-		b.texture_normal = load(path) if ResourceLoader.exists(path) else _static_tex()
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.tooltip_text = name_s
-		b.pressed.connect(_play.bind(id))
-		b.mouse_entered.connect(func(): b.modulate = Color(1.12, 1.12, 1.12))
-		b.mouse_exited.connect(func(): b.modulate = Color.WHITE)
+	_tiles.clear()
+	_found.clear()
+	_tint=UI.accent("film" if _film else ("phone" if _tab==2 else "vhs"))
+	_left_bg.color=Color("191611") if _film else Color("11171c")
+	_title.add_theme_font_override("font",UI.STOCK if _film else UI.HEAD)
+	_idle.add_theme_stylebox_override("panel",UI.plate(Color("211d18") if _film else Color("141c23"),UI.LINE,6,18))
+	var rows:=_all_rows()
+	var groups:={}
+	var totals:={}
+	var counts:={}
+	var recovered:=0
+	for row in rows:
+		var section:=_section(row)
+		var got:=Notes.seen(row)
+		if got:recovered+=1
+		totals[section]=int(totals.get(section,0))+1
+		counts[section]=int(counts.get(section,0))+int(got)
+		if not _matches(row,got):continue
+		if not groups.has(section):groups[section]=[]
+		groups[section].append(row)
+	if _tab==3:
+		for group in ["Pinned","Marked frames"]:
+			if groups.has(group): _add_section(group,groups[group],counts[group],totals[group])
 	else:
-		b.texture_normal = _static_tex()
-		b.disabled = true
-		b.focus_mode = Control.FOCUS_NONE
-	v.add_child(b)
-	var l := Label.new()
-	var no: int = int(info.get("no", 0))
-	l.text = ("%s %02d  ·  %s" % ["REEL" if _film else "TAPE", no, name_s.to_upper()]) if got else ("%s %02d  ·  NOT FOUND" % ["REEL" if _film else "TAPE", no])
-	# Long names ("TOTAL ORGAN FAILURE") take a second line rather than an ellipsis
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.max_lines_visible = 2
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	l.custom_minimum_size = Vector2(168, 0)
-	l.add_theme_font_override("font", ThemeFactory.font_mono())
-	l.add_theme_font_size_override("font_size", 10)
-	l.add_theme_color_override("font_color", ThemeFactory.COL_TEXT if got else Color(ThemeFactory.COL_TEXT_MUTED, 0.7))
-	v.add_child(l)
-	if got:
-		_tiles[id] = {"tile": v, "title": name_s, "caption": l, "button": b}
-	return v
+		for group in groups:
+			if group!="Undiscovered": _add_section(group,groups[group],counts[group],totals[group])
+		if groups.has("Undiscovered"):
+			_add_section("Undiscovered",groups.Undiscovered,0,totals.Undiscovered)
+	if _tiles.is_empty():
+		var empty:=UI.label(_list,"",17,UI.BODY,UI.SUB)
+		empty.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		empty.text="Nothing matches this search." if not _search.text.is_empty() else ("Pin a recording or mark a frame to keep it here." if _tab==3 else "No recordings to display.")
+		empty.custom_minimum_size.y=75.
+	var era:=["VIDEO COLLECTION","FILM COLLECTION","CASE FILES","PERSONAL SHELF"][_tab] as String
+	_shelf_title.text=era
+	_shelf_title.add_theme_color_override("font_color",Finish.INK if _film else _tint)
+	_shelf_title.add_theme_font_override("font",UI.STOCK if _film else UI.CONDENSED)
+	_counts.add_theme_color_override("font_color", Finish.INK if _film else UI.SUB)
+	_title.text="Film archive" if _film else "Recording archive"
+	_count.add_theme_color_override("font_color",Finish.IVORY if _film else UI.SUB)
+	_search.add_theme_font_override("font",UI.TYPE if _film else UI.BODY)
+	_search.add_theme_color_override("font_color",Finish.INK if _film else UI.BONE)
+	_search.add_theme_color_override("caret_color",Finish.INK if _film else UI.BONE)
+	_search.add_theme_color_override("font_placeholder_color",Color("56412f") if _film else UI.SUB)
+	var fill:=Color("ecdcb7") if _film else Finish.DEPTH
+	_search.add_theme_stylebox_override("normal",UI.plate(fill,Color("927453") if _film else Finish.EDGE,0,8))
+	_search.add_theme_stylebox_override("focus",UI.plate(fill,Finish.OXIDE if _film else Finish.TUNGSTEN,0,8))
+	for control in _wells+[_close]:
+		control.face(_film)
+	if _sealed:_sealed.face(_film,true)
+	_count.text="%d of %d recovered" % [recovered,rows.size()] if _tab!=3 else "%d saved recordings" % [recovered]
+	_counts.text="%d shown" % [_tiles.size()]
+	for i in _tabs.size():
+		_tabs[i].face(_film,i==_tab,i)
+	_filter.disabled=recovered==0 or _tab==3
+	_filter.text="Show all" if _found_only else "Found only"
+	_filter.face(_film,_found_only)
+	_set_panel(not _candidate.is_empty())
+	_fit_width()
+	_order()
+	if keep_playing and _search.text.is_empty() and not _now.is_empty():
+		_scroller.set_deferred("scroll_vertical",restore_y)
+	else:
+		_scroller.scroll_vertical=0
+	_rebuilding=false
+	queue_redraw()
 
 
-static var _static: Texture2D = null
-
-
-func _static_tex() -> Texture2D:
-	if _static == null:
-		var img := Image.create(80, 60, false, Image.FORMAT_RGB8)
-		var r := RandomNumberGenerator.new()
-		r.seed = 97
-		for y in range(60):
-			var band: float = 0.08 if r.randf() < 0.15 else 0.0
-			for x in range(80):
-				var g: float = r.randf() * 0.22 + band
-				img.set_pixel(x, y, Color(g, g, g * 1.05))
-		_static = ImageTexture.create_from_image(img)
-	return _static
+func _order() -> void:
+	var links: Array=[]
+	links.append_array(_tabs)
+	links.append_array([_sealed,_close,_search,_filter])
+	if _deck.visible:
+		links.append_array(_deck.focus_list())
+		links.append_array(_wells)
+	elif _start.visible:links.append(_start)
+	for item in _found:links.append(_tiles[item])
+	UI.tab_cycle(links)

@@ -3,7 +3,6 @@ Projector motion and signal loss are applied by crt_tape.gdshader at playback.
 Preview uses a CPU counterpart of the projector, never an extra baked pass.
 """
 import ast
-import datetime as dt
 import math
 import zlib
 from functools import lru_cache
@@ -14,8 +13,12 @@ import numpy as np
 
 if __package__:
     from .transfer8_print import PrintWear
+    from .transfer8_cues import editing
+    from . import transfer8_sensor as sensor
 else:
     from transfer8_print import PrintWear
+    from transfer8_cues import editing
+    import transfer8_sensor as sensor
 
 W, H = 960, 720
 HERE = Path(__file__).resolve().parent
@@ -116,22 +119,17 @@ def _cam_mask(date, clock, counter, bars, night):
     return shadow, mask
 
 
-def _vhs_marks(image, v, source_frame, counter_start, night):
+def _vhs_marks(image, v, source_frame, counter_start, night, count=0):
     seconds = source_frame // 30
     tc = int(counter_start) + seconds
     counter = f'{tc//3600}:{tc//60%60:02}:{tc%60:02}'
     date, clock = '', ''
     if v.get('clock', True):
-        mo, day, year = v['date'].split()
-        hhmmss, ampm = v['time'].upper().split()
-        hh, mm, ss = map(int, hhmmss.split(':'))
-        cuts = sum(int(extra) for f, extra in v.get('cuts', []) if source_frame >= int(f))
-        stamp = dt.datetime(int(year), MONTHS.index(mo)+1, int(day),
-                            hh % 12 + 12 * (ampm == 'PM'), mm, ss)
-        stamp += dt.timedelta(seconds=seconds+cuts)
+        stamp = sensor.time_of_day(v, source_frame, count)
         date = f'{MONTHS[stamp.month-1]} {stamp.day:02} {stamp.year}'
         clock = f'{stamp.hour%12 or 12}:{stamp.minute:02}:{stamp.second:02} ' + ('AM' if stamp.hour < 12 else 'PM')
-    shadow, ink = _cam_mask(date, clock, counter, 3, night)
+    bars = (1 if (source_frame//20)%2 else 2) if v.get('violence',0.)>=.5 else 3
+    shadow, ink = _cam_mask(date, clock, counter, bars, night)
     # Slightly warm phosphor, outlined before it passes through tape chroma.
     cv.add(image, (-161., -161., -161.), dst=image, mask=shadow)
     cv.add(image, (237., 237., 235.), dst=image, mask=ink)
@@ -250,7 +248,7 @@ def plan(meta, spec):
         event = spec.get('film',{}).get('event_date')
         if event:
             cfg.setdefault('print_date', str(event))
-    return cfg
+    return editing(cfg, meta, spec)
 
 
 class Transfer:
@@ -347,7 +345,8 @@ class Transfer:
         if self.night:
             l = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
             image = cv.merge([cv.convertScaleAbs(l, alpha=a) for a in (.8,1.15,.68)])
-        _vhs_marks(image, v, f, self.counter, self.night)
+        sensor.camera_cast(self,image,self.cfg)
+        _vhs_marks(image, v, f, self.counter, self.night, self.meta['frames'])
         y, cr, cb = cv.split(cv.cvtColor(image, cv.COLOR_BGR2YCrCb))
         y = cv.GaussianBlur(y, (5,1), .89)
         y = cv.multiply(y,self.mask,scale=(1.-.04*pinch-.13*grab-.19*hand)/255.)
@@ -365,6 +364,7 @@ class Transfer:
         _dropout(y, rng, int(rng.poisson(1.1+pinch*6+grab*17)), 4, H-16, 74)
         if strain:
             _dropout(y, rng, int(strain*18), H-135, H-12, 115)
+        sensor.restart(y,self.cfg,f,t,rng)
         if self.cfg.get('pickup') and t<.42:
             # The first few inches of oxide have a crease. It runs out
             # above the inventory number, before the operator shifts focus.
@@ -396,15 +396,18 @@ class Transfer:
         noise = self.rng.normal(0,2.64,(H//4,W//4)).astype('f')
         cb = cv.add(cb, cv.resize(noise, (W,H)), dtype=cv.CV_8U)
         image = cv.cvtColor(cv.merge((y,cr,cb)), cv.COLOR_YCrCb2BGR)
-        if self.past is not None and center+.03 < t < center+.17:
+        sensor.packets(image,self,f,t)
+        if self.meta['id']=='hi_notredame' and self.past is not None and center+.03 < t < center+.17:
             # A small stale prediction block at the moving edge of the
             # smoke and another over a spectator's shoulder. It clears on
             # the next refresh. No analogue interference on a handset.
             for x,y0,n in [(48,496,5),(128,512,9),(304,544,3),(624,112,6),(688,128,5)]:
                 piece = self.past[y0:y0+16,x:x+16*n]
                 image[y0:y0+16,x:x+16*n] = (piece//16)*16
-        self.past = image
+        self.past = image.copy() if self.medium=='cctv' else image
         _digital_marks(image, self.medium, t, f, self.v, self.camera)
+        if self.medium=='cctv':
+            sensor.surveillance(image,self,f)
         return image
 
 class Projector:
@@ -414,6 +417,7 @@ class Projector:
     def __init__(self, cfg):
         self.cfg = cfg
         self.medium = cfg['medium']
+        self.mode = cfg.get('mode','normal')
         self.seed = cfg['seed'] / 512.
         self.rng = np.random.default_rng(cfg['seed']+71)
         self.y, self.x = np.mgrid[:H,:W].astype('f')
@@ -432,6 +436,23 @@ class Projector:
 
     def project(self, image, t):
         k = int(t*self.cfg['rate']+.02)
+        if self.mode in ['heat','nausea','insanity','flash']:
+            # Motion belongs to the projection, so safety settings can
+            # stop the emulsion and gate without changing any source action.
+            x,y=self.x+.5,self.y+.5
+            if self.mode=='heat':
+                x=x+(1.08*np.sin(y*61.+t*6.1)+.57*np.sin(y*119.-t*3.7))/W
+            elif self.mode=='nausea':
+                x=x+3.75*np.sin(y*8.4+t*2.7)*(.57+.33*np.sin(1.71*t))/W
+            elif self.mode=='insanity':
+                pulse=1.-.031*math.sin(t*5.4)**8
+                x=.5+self.x*pulse
+                y=.5+self.y*pulse
+            if self.mode=='flash':
+                image=cv.convertScaleAbs(image,alpha=1.+.06*_bell((t-.47*self.cfg['duration'])/.20))
+            else:
+                image=cv.remap(image,(x*W-.5).astype('f'),(y*H-.5).astype('f'),
+                               cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
         if self.medium == 'film':
             return self._lamp(image, t, k)
         if self.medium == 'vhs':
@@ -449,10 +470,14 @@ class Projector:
         # A rough cement join briefly kicks the film out of registration,
         # then the pressure pad catches and settles. No invented frames.
         seat = sum(_bell((k-c)/.75)-.30*_bell((k-c-1.)/.90) for c in self.join_times)
+        seat += .70*_bell((t-self.cfg.get('kick_at',-10))/.087)
+        seat += 1.52*_bell((t-self.cfg.get('grab_at',-10))/.11)
         dx = 1.31*drift + self.rng.uniform(-1.,1.) + 1.67*seat
         dy = 1.47*np.sin(.26*k)+self.rng.uniform(-1.14,1.14) + 4.84*seat
         tail = _bell((t-self.cfg['duration']+.16)/.19)
         opening = _bell(t/.14)
+        dx *= self.cfg.get('wear',1.)
+        dy *= self.cfg.get('wear',1.)
         m = np.array([[1.,0.,dx],[0.,1.,dy+tail*2.25]],'f')
         out = cv.warpAffine(image, m, (W,H))
         flicker = 1.+.013*math.sin(.79*k) + self.rng.uniform(-.02,.02)
@@ -463,6 +488,7 @@ class Projector:
         grain += cv.resize(coarse, (W,H))
         grain += cv.resize(self.rng.normal(0,3.4,(H//5,W//5)).astype('f'),(W,H))
         grain *= np.clip(cv.cvtColor(out,cv.COLOR_BGR2GRAY).astype('f')/38., 0., 1.)
+        grain *= (.68+.32*self.cfg.get('wear',1.))
         flare = min(2., max(0.,self.cfg.get('edge_flare',.85)))
         light = self.leak*(opening*flare+tail+.23*flash)
         exposure = flicker*self.corners
@@ -478,6 +504,7 @@ class Projector:
         pickup = self.cfg.get('pickup',0.)
         opening = _bell((t-.086)/.184)*pickup
         pinch = _bell((t-self.cfg.get('strain_at',-10))/.10)
+        kick = _bell((t-self.cfg.get('kick_at',-10))/.093)
         exit_time = self.cfg.get('grab_at',self.cfg['duration']+.28)
         grab = _unit((t-exit_time)/.31)
         phase = self.phase/H
@@ -489,6 +516,8 @@ class Projector:
         pickup_band *= np.clip((.344-phase)/.071,0.,1.)
         band = 1.37*pickup_band
         band += np.exp(-((phase-.66+.56*(t-self.cfg.get('strain_at',0)))/.052)**2)*.57*pinch
+        if kick>.001:
+            band += .41*kick*np.exp(-((phase-.34-.63*(t-self.cfg['kick_at']))/.069)**2)
         tab = .43*unwind*(1.-grab)
         if tab:
             band += tab*np.exp(-((phase-1.+.218*unwind)/.043)**2)
@@ -499,6 +528,8 @@ class Projector:
         jitter += band*(rng.normal(0,7.25,(H,1)).astype('f') + 9.3)
         jitter += 10.*bottom*np.sin(k*.4+phase*112)
         jitter += grab*12.5*np.sin(phase*5+k)
+        if kick>.001:
+            jitter += kick*(5.2+3.4*np.sin(phase*5.+k*.31))
         shift = (.257*grab*grab+.041*loss)
         uvx = (self.fx*W-.5+jitter*wear).astype('f')
         uvy = (self.fy*H-.5+H*shift).astype('f')
@@ -510,7 +541,7 @@ class Projector:
         amp = lines*hum*(1.-.156*grab)*(1.-.98*loss)
         luma = cv.cvtColor(raw,cv.COLOR_BGR2GRAY).astype('f')
         hash_noise = rng.normal(0,4.1,(H,W)).astype('f')
-        if opening+pinch+grab+tab>.01:
+        if opening+pinch+grab+tab+kick>.01:
             # Runs of missing oxide have unequal lengths. Let static
             # interrupt the picture in clumps rather than a regular grid.
             coarse = cv.resize(rng.random((H,W//32),dtype='f'),(W,H))

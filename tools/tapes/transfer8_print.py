@@ -26,6 +26,13 @@ class PrintWear:
         self.joins = cfg.get('joins',[])
         self.splice_strength = min(1.85,max(0.,cfg.get('splice_strength',1.)))
         self.scores = []
+        self.grade = cfg.get('wear',1.)
+        self.side = False
+        self.burn = cfg.get('burn_at',1e4)*cfg.get('rate',18)
+        self.burn_frames = max(6., frames-self.burn)
+        self.fog = 7. if cfg.get('dark_stock') else 0.
+        self.torn = True
+        self.hair = True
         # One long light score and a companion, two dark scores and some
         # shorter hairlines. Position the wear at the sides of the frame
         # through the join to the close-up of the signature.
@@ -33,6 +40,23 @@ class PrintWear:
                 (.045,.30,.254,-62,1.17),(.21,.82,.078,96,.92),
                 (.35,.79,.912,-73,1.27),(.60,.95,.294,86,1.08),
                 (.78,1.0,.697,-64,1.14),(.83,1.0,.187,67,.73)]
+        if cfg.get('origin'):
+            # A different length of stock for every reel. Grooves run in
+            # the direction the reel was wound. News prints have clean
+            # margins. Hard-used trench prints have perforation damage.
+            self.side = bool(rng.integers(2))
+            self.torn = self.grade>1.08 or bool(rng.random()<.19)
+            self.hair = self.grade>1. or bool(rng.random()<.33)
+            beds = beds[:round(self.grade*7)]
+            if self.grade>1.16:
+                beds.append((.09,.44,.948,-63,1.07))
+            if self.grade>1.24:
+                beds.append((.71,.96,.106,91,1.42))
+            beds = [(max(0.,a+rng.uniform(-.10,.08)),
+                     min(1.,b+rng.uniform(-.08,.13)),
+                     (1.-x if self.side else x)+rng.uniform(-.029,.029),
+                     d*self.grade*rng.uniform(.88,1.09),w)
+                    for a,b,x,d,w in beds]
         for start,end,x,density,width_px in beds:
             phase = rng.uniform(.0,math.tau)
             self.scores.append((round(start*frames),round(end*frames),
@@ -117,7 +141,7 @@ class PrintWear:
         rng=self.rng
         # Loose bits of emulsion. A handful large enough to catch in a
         # 280-pixel preview, the remainder just points against the sky.
-        for j in range(int(rng.poisson(8.3))):
+        for j in range(int(rng.poisson(8.3*self.grade))):
             x, y = int(rng.integers(7,self.w-7)), int(rng.integers(7,self.h-7))
             a,b = (int(rng.integers(3,7)),int(rng.integers(2,4))) if j==0 else (int(rng.integers(1,4)),1)
             val = int(rng.integers(6,31)) if rng.random()<.62 else int(rng.integers(164,227))
@@ -126,16 +150,16 @@ class PrintWear:
                 cv.circle(mono,(x+2,y-2),2,val,-1,cv.LINE_AA)
                 cv.circle(mono,(x+6,y-6),1,val,-1,cv.LINE_AA)
         x0,begin,end = self.fibre
-        if begin<=k<end:
+        if self.hair and begin<=k<end:
             width = .86+.13*math.sin(.41*k)
             sway = 1.2*math.sin(.97*k)
             pts=[(round(x0+width*(.018*j*j-1.46*j)+sway),round(j+.009*j*j)) for j in range(53)]
             cv.polylines(mono,[np.array(pts,np.int32)],False,16,2,cv.LINE_AA)
         # Small crescent of coating caught at the lower right.
-        if self.flaw[0]<=k<self.flaw[1]:
+        if self.torn and self.flaw[0]<=k<self.flaw[1]:
             x,y=self.w-81,self.h-18
             cv.ellipse(mono,(x,y),(32,7),-22,112,299,18,2,cv.LINE_AA)
-        if k<5 or self.flaw[0]-1<=k<self.flaw[0]+3:
+        if self.torn and (k<5 or self.flaw[0]-1<=k<self.flaw[0]+3):
             # Frayed emulsion at a torn corner. Irregular light lip lets
             # the support beneath it catch a trace of the projector lamp.
             base = 6. + 1.8*math.sin(k)
@@ -144,7 +168,25 @@ class PrintWear:
             pts[:,0]-=3
             cv.fillPoly(mono,[np.vstack((pts,[[0,self.h],[0,self.h-91]])).astype(np.int32)],8,cv.LINE_AA)
 
+    def _blister(self, mono, frame):
+        # Localised emulsion shrinkage at the lamp, never a whole white
+        # frame. The scorched perforation leaves a darkened centre and a
+        # narrow line of exposed base at the advancing edge.
+        q = min(1.,(frame-self.burn+1.)/self.burn_frames)
+        x = self.x[None,:] if self.side else self.w-self.x[None,:]
+        y = self.y[:,None]-(.27 if self.side else .72)*self.h
+        edge = np.sqrt(x*x + .65*y*y)
+        edge += np.sin(y*.057)*7. + np.cos(x*.092+y*.034)*3.
+        d = edge - (13.+244.*q)
+        ember = 43.*np.exp(-(d/32.)**2)+67.*np.exp(-(d/5.)**2)
+        charred = _smooth((12.+d)/21.)
+        cv.add((mono-8.)*charred,8.+ember,dst=mono,dtype=cv.CV_8U)
+
     def expose(self, mono, k):
+        if k>=self.burn:
+            self._blister(mono,k)
+        if self.fog:
+            cv.convertScaleAbs(mono, dst=mono, alpha=.978, beta=self.fog)
         for score in self.scores:
             self._score(mono,k,score)
         for join in self.joins:
@@ -152,7 +194,7 @@ class PrintWear:
         self._dirt(mono,k)
         # Small silver clumps remain even in an unprojected scan. The
         # faster grain and weave are generated on the machine at playback.
-        grain=self.rng.normal(0,3.25,(self.h//3,self.w//3)).astype('f')
+        grain=self.rng.normal(0,3.25*self.grade,(self.h//3,self.w//3)).astype('f')
         cv.add(mono,cv.resize(grain,(self.w,self.h)),dst=mono,dtype=cv.CV_8U)
         cv.multiply(mono,cv.bitwise_not(self.edge),dst=mono,scale=1./255.)
 

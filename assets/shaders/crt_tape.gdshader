@@ -16,6 +16,9 @@ uniform float loss_at = -12.0;
 uniform float flare_at = -12.0;
 uniform vec2 press_at = vec2(-12.0);
 uniform vec2 print_joins = vec2(-12.0);
+uniform vec2 extra_joins = vec2(-12.0);
+uniform int handling = 0;
+uniform float kick_at = -12.0;
 uniform float pickup = 0.0;
 uniform float wear = 1.0;
 uniform float edge_flare = 0.85;
@@ -83,16 +86,21 @@ void fragment() {
 		vec2 cue = f - print_joins;
 		seat = bell(cue.x / 0.75) + bell(cue.y / 0.75);
 		seat -= 0.30 * (bell((cue.x - 1.0) / 0.90) + bell((cue.y - 1.0) / 0.90));
-		vec2 weave = vec2(1.31 * sin(f * 0.39 + print_seed), 1.47 * sin(0.26 * f) + tail * 2.25);
+		cue = f - extra_joins;
+		seat += bell(cue.x / 0.75) + bell(cue.y / 0.75);
+		seat -= 0.30 * (bell((cue.x - 1.0) / 0.90) + bell((cue.y - 1.0) / 0.90));
+		seat += 0.70 * bell((t - kick_at) / 0.087) + 1.52 * bell((t - grab_at) / 0.11);
+		vec2 weave = vec2(1.31 * sin(f * 0.39 + print_seed), 1.47 * sin(0.26 * f));
 		weave += (vec2(roll(vec2(s, 4.5)), roll(vec2(3.7, s))) - 0.5) * vec2(2.0, 2.28);
 		weave += vec2(1.67, 4.84) * seat;
-		uv -= weave * gate / vec2(960.0, 720.0);
+		uv -= (weave * wear + vec2(0.0, tail * 2.25)) * gate / vec2(960.0, 720.0);
 	} else if (vhs) {
 		// A tracking band moves through the field at the head switch. Keep
 		// the larger loss of vertical sync for a specifically authored tail.
 		uv += pc * dot(pc, pc) * 0.034;
 		opening = bell((t - 0.086) / 0.184) * pickup * gate;
 		float strain = bell((t - strain_at) / 0.10) * gate;
+		float nudge = bell((t - kick_at) / 0.093) * gate;
 		if (grab_at >= 0.0) grab = clamp((t - grab_at) / 0.31, 0.0, 1.0) * gate;
 		if (unravel_at >= 0.0) unwind = clamp((t - unravel_at) / 0.47, 0.0, 1.0) * gate;
 		if (loss_at >= 0.0) loss = clamp((t - loss_at + 0.03333) / 0.16, 0.0, 1.0) * gate;
@@ -101,12 +109,14 @@ void fragment() {
 		float pickup_band = bell((UV.y - 0.104 - 0.32 * t) / 0.107) * opening;
 		contact = 1.37 * pickup_band * clamp((0.344 - UV.y) / 0.071, 0.0, 1.0);
 		contact += 0.57 * strain * bell((UV.y - 0.66 + 0.56 * (t - strain_at)) / 0.052);
+		contact += 0.41 * nudge * bell((UV.y - 0.34 - 0.63 * (t - kick_at)) / 0.069);
 		contact += 0.43 * unwind * bell((UV.y - 1.0 + 0.218 * unwind) / 0.043) * (1.0 - grab);
 		contact += (0.95 * grab - 0.48 * loss) * bell((UV.y - 0.795 + 0.51 * grab) / 0.085);
 		float jitter = (roll(vec2(s, pix.y)) - 0.5) * 1.49 + 0.84 * sin(UV.y * 11.0 + t * 1.7);
 		jitter += contact * (9.3 + (roll(vec2(pix.y, s + 3.12)) - 0.5) * 25.1);
 		jitter += 10.0 * clamp((UV.y - 0.978) / 0.022, 0.0, 1.0) * sin(f * 0.4 + UV.y * 112.0);
 		jitter += grab * 12.5 * sin(UV.y * 5.0 + f);
+		jitter += nudge * (5.2 + 3.4 * sin(UV.y * 5.0 + f * 0.31));
 		uv.x += jitter * (gate * wear / 960.0);
 		uv.y += 0.257 * grab * grab + 0.041 * loss;
 		if (grab > 0.0) {
@@ -120,8 +130,20 @@ void fragment() {
 		// Rolling readout, with no tube lines over a digital recording.
 		uv.x -= 0.00375 * gate * pc.y * bell((t - flare_at) / 0.17);
 	}
+	// Optical imperfections from the original stock. They disappear
+	// completely with either reduced-motion or light-sensitivity mode.
+	if (handling == 1) {
+		uv.x += gate * (1.08 * sin(uv.y * 61.0 + t * 6.1) + 0.57 * sin(uv.y * 119.0 - t * 3.7)) / 960.0;
+	} else if (handling == 2) {
+		uv.x += gate * 3.75 * sin(uv.y * 8.4 + t * 2.7) * (0.57 + 0.33 * sin(1.71 * t)) / 960.0;
+	} else if (handling == 3) {
+		uv -= (uv - 0.5) * (0.031 * gate * pow(abs(sin(t * 5.4)), 8.0));
+	}
 	uv = clamp(uv, vec2(0.001), vec2(0.999));
 	vec3 col = texture(TEXTURE, uv).rgb;
+	if (handling == 4) {
+		col *= 1.0 + 0.06 * gate * bell((t - 0.47 * duration) / 0.20);
+	}
 	if (osd_on > 0.5) {
 		// A campaign clock is a signal recorded before the deck plays it.
 		// Its glyphs follow the same misregistration as the image.
@@ -143,7 +165,7 @@ void fragment() {
 		float radius_sq = dot(pc, pc);
 		float corners = max(0.60, 1.0 - 2.23 * radius_sq * radius_sq);
 		col = (col * (1.0 + lamp * gate) + veil) * corners;
-		col += (fine + coarse + clumps) * stock * mix(0.45, 1.0, gate);
+		col += (fine + coarse + clumps) * stock * (0.68 + 0.32 * wear) * mix(0.45, 1.0, gate);
 		col += vec3(0.302, 0.153, 0.039) * leak * gate;
 		col = to_linear(clamp(col, vec3(0.0), vec3(1.0)));
 	} else if (vhs) {
