@@ -1,3 +1,5 @@
+> Earlier development record. For the current Windows build see [Slop Inc 7.0](REMASTER.md).
+
 # Clade Zero — Development Status
 
 **Version**: 4.0.0 (Live Spatial Cellular Contagion + True Stealth + Fast Cure Sweep + Commercial PC UI & Options Overhaul)  

@@ -7,6 +7,8 @@ extends Control
 
 var _bg_map: WorldMapView
 var _demo_engine: SimEngine
+var _archive_world: SimState
+var _menu_latitude := 0.34
 var _modal_layer: Control
 var _modal_title: Label
 var _modal_sub: Label
@@ -17,6 +19,7 @@ var _continue_card: PanelContainer
 var _continue_info: Label
 var _bulletin: VBoxContainer
 var _globe_readout: Control = null
+var _archive_caption: Label
 var _bulletin_lines: Array[Label] = []
 var _bulletin_items: Array[String] = []
 var _bulletin_pos: int = 0
@@ -26,9 +29,16 @@ var _drift_t: float = 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# The menu's live demo runs in the era you last chose: 1919's empires on old film, 2019, or today
+	# Use the era, countries, bulletin and final state from the same campaign.
+	# Before the first finish (or after archive removal) use the live demo.
 	var sd: SimData = SimData.get_shared()
 	var menu_era: String = str(GameState.career.get("last_era", sd.default_era_id()))
+	_archive_world = GameState.latest_world()
+	if _archive_world != null:
+		if _archive_world.regions.is_empty() or not (sd.balance.get("eras", {}) as Dictionary).has(_archive_world.era_id):
+			_archive_world = null
+		else:
+			menu_era = _archive_world.era_id
 	if not (sd.balance.get("eras", {}) as Dictionary).has(menu_era):
 		menu_era = sd.default_era_id()
 	sd.apply_era(menu_era)
@@ -51,13 +61,13 @@ func _intro() -> void:
 		return
 	var i: int = 0
 	for ch in _left_col.get_children():
-		if not (ch is CanvasItem):
+		if not (ch is CanvasItem) or not ch.visible or ch.get_class() == "Control":
 			continue
 		var c := ch as CanvasItem
 		c.modulate.a = 0.0
 		var tw := create_tween()
-		tw.tween_interval(0.08 + 0.045 * float(i))
-		tw.tween_property(c, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.035 + 0.024 * float(i))
+		tw.tween_property(c, "modulate:a", 1.0, 0.27).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		i += 1
 
 
@@ -75,20 +85,25 @@ func _build_ui() -> void:
 	add_child(_bg_map)
 
 	_demo_engine = SimEngine.new(SimData.get_shared())
-	_demo_engine.start_new_campaign({
-		"strain_name": "Blight-9",
-		"archetype_id": "bacteria",
-		"difficulty_id": "standard",
-		"starting_region_id": "egy",
-		"seed": 9901,
-		"era": SimData.get_shared().era_id,
-	})
-	_demo_engine.state.mp = 140
-	for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
-		_demo_engine.evolve(nid)
-	for _i in range(620):
-		_demo_engine.step_tick()
-	_demo_engine.state.collectibles.clear()
+	if _archive_world != null:
+		# Read only. A cinematic globe doesn't draw tokens or step the engine.
+		_demo_engine.state = _archive_world
+		_bg_map.replay_lift = 0.55
+	else:
+		_demo_engine.start_new_campaign({
+			"strain_name": "Blight-9",
+			"archetype_id": "bacteria",
+			"difficulty_id": "standard",
+			"starting_region_id": "egy",
+			"seed": 9901,
+			"era": SimData.get_shared().era_id,
+		})
+		_demo_engine.state.mp = 140
+		for nid in ["tr_air_1", "tr_air_2", "tr_water_1", "tr_water_2", "tr_bird_1", "ab_heat_1", "sy_coughing", "sy_rash"]:
+			_demo_engine.evolve(nid)
+		for _i in range(620):
+			_demo_engine.step_tick()
+		_demo_engine.state.collectibles.clear()
 	_bg_map.bind_state(_demo_engine.state)
 	# Shown through the 3D globe: it turns slowly on the right, clear of the menu column, with the night side
 	# kept toward you so the outbreak glows (the flat map keeps running underneath as the globe's texture)
@@ -97,8 +112,11 @@ func _build_ui() -> void:
 	add_child(globe)
 	globe.setup(_bg_map)
 	_bg_map.globe = globe
-	var origin_uv: Array = SimData.get_shared().region_by_id["egy"]["uv_center"]
-	globe.set_cinematic(0.15, Vector2(float(origin_uv[0]) + 15.0 / 360.0, float(origin_uv[1])))
+	var origin_def: Dictionary = SimData.get_shared().region_by_id.get(_demo_engine.state.starting_region_id, {})
+	var origin_uv: Array = origin_def.get("uv_center", [0.57, 0.4])
+	if _archive_world != null:
+		_menu_latitude = clampf(deg_to_rad(GlobeView.LAT_MAX - float(origin_uv[1]) * GlobeView.LAT_SPAN), -0.86, 0.86)
+	globe.set_cinematic(0.15, Vector2(float(origin_uv[0]) + 15.0 / 360.0, float(origin_uv[1])), 3.6, _menu_latitude)
 
 	# Silky-smooth GPU left-side gradient scrim (rich obsidian falloff, zero banding)
 	var ink: Color = ThemeFactory.COL_BG_DEEP
@@ -280,6 +298,7 @@ func _build_ui() -> void:
 	var nav_i: int = 0
 	for nav in [
 		["Scenarios", ThemeFactory.COL_CRIMSON, _show_scenarios_modal],
+		["Campaign library", ThemeFactory.COL_CRIMSON, _show_library],
 		["Tutorial", ThemeFactory.COL_CRIMSON, _on_tutorial_pressed],
 		["Genes", ThemeFactory.COL_CRIMSON, _show_unlocks_modal],
 		["Career record", ThemeFactory.COL_CRIMSON, _show_stats_modal],
@@ -298,7 +317,7 @@ func _build_ui() -> void:
 				b.text = "%02d   %s" % [nav_i, str(nav[0]).to_upper()]
 			_:
 				b.text = "%02d  ·  %s" % [nav_i, str(nav[0]).to_upper()]
-		b.custom_minimum_size = Vector2(290, 36)
+		b.custom_minimum_size = Vector2(290, 32)
 		ThemeFactory.style_nav_item(b, nav[1], 15)
 		if sk == "e1919":
 			b.add_theme_font_override("font", ThemeFactory.font_display())
@@ -390,6 +409,24 @@ func _build_ui() -> void:
 	r_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right_sp.add_child(r_top)
 
+	# When a resume slot pushes the full readout off the rail, keep the
+	# origin of the globe clear without displacing any campaign controls.
+	if _archive_world != null:
+		_archive_caption = Label.new()
+		_archive_caption.text = "%s   ·   DAY %d   ·   %s" % [
+			"LAST DISPATCH" if EraStyle.is_1919() else "LAST CAMPAIGN",
+			_archive_world.get_day(), _archive_world.strain_name.to_upper()]
+		_archive_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_archive_caption.clip_text = true
+		_archive_caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_archive_caption.add_theme_font_override("font", ThemeFactory.font_caps())
+		_archive_caption.add_theme_font_size_override("font_size", 13)
+		_archive_caption.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+		_archive_caption.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.86))
+		_archive_caption.add_theme_constant_override("shadow_outline_size", 3)
+		_archive_caption.visible = false
+		right_sp.add_child(_archive_caption)
+
 	var stamp_h := HBoxContainer.new()
 	stamp_h.alignment = BoxContainer.ALIGNMENT_END
 	stamp_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -403,10 +440,11 @@ func _build_ui() -> void:
 	stamp.add_theme_stylebox_override("panel", stamp_sb)
 	var c := GameState.career
 	var st_lbl := Label.new()
-	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/12 GENES   ·   V6.10.1" % [SimData.get_shared().regions.size(),
+	st_lbl.text = "%d COUNTRIES   ·   %s   ·   BEST %s   ·   %d/%d GENES   ·   V%s" % [SimData.get_shared().regions.size(),
 		("1 VICTORY" if int(c.get("victories", 0)) == 1 else "%d VICTORIES" % int(c.get("victories", 0))),
 		FormatUtil.format_commas(float(c.get("best_score", 0))),
-		(c.get("unlocked_modifiers", []) as Array).size(),
+		(c.get("unlocked_modifiers", []) as Array).size(), SimData.get_shared().modifiers.size(),
+		ProjectSettings.get_setting("application/config/version", ""),
 	]
 	st_lbl.add_theme_font_override("font", ThemeFactory.font_caps())
 	st_lbl.add_theme_font_size_override("font_size", 12)
@@ -427,14 +465,18 @@ func _build_globe_readout() -> Control:
 	v.add_theme_constant_override("separation", 6)
 	var hd := Label.new()
 	var era_word: String = "ON THE GLOBE" if not EraStyle.is_1919() else "ON THE GLOBE, BY WIRE"
-	hd.text = "%s  ·  %s" % [st.strain_name.to_upper(), era_word]
+	if _archive_world != null:
+		era_word = "LAST CAMPAIGN" if not EraStyle.is_1919() else "LAST DISPATCH"
+	hd.text = "%s  ·  %s" % [era_word, st.strain_name.to_upper()]
+	hd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hd.clip_text = true
 	hd.add_theme_font_override("font", ThemeFactory.font_caps())
 	hd.add_theme_font_size_override("font_size", 11)
 	hd.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	v.add_child(hd)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
-	var dead_share: float = st.global_collapsed / maxf(1.0, st.total_pop)
+	var dead_share: float = (st.global_collapsed + st.global_risen) / maxf(1.0, st.total_pop)
 	for fig in [
 		["DAY", str(st.get_day()), ThemeFactory.COL_TEXT],
 		["COUNTRIES", str(st.regions_reached), ThemeFactory.COL_AMBER],
@@ -488,41 +530,47 @@ func _process(delta: float) -> void:
 	_drift_t += delta
 	# The background globe turns by itself (GlobeView.set_cinematic); here its tilt only breathes a little
 	if _bg_map.globe != null:
-		_bg_map.globe._t_pitch = 0.34 + sin(_drift_t * 0.05) * 0.04
+		_bg_map.globe._t_pitch = _menu_latitude + sin(_drift_t * 0.05) * 0.04
 
 
-## Short windows (a large Interface Size): the extras give way so Quit to Desktop stays on screen. The globe
-## readout goes first, then the wire feed a line at a time. (At 1.3x on a 900p screen the feed pushed Quit and the
-## footer off the bottom.)
+## Prefer the last campaign's figures over extra bulletin rows. In the
+## demo, headlines still take priority. Keep the controls visible in both.
 func _fit_left_col() -> void:
 	if _left_col == null or _globe_readout == null or _bulletin == null:
 		return
 	var avail: float = get_viewport_rect().size.y - 84.0   # the rail's top and bottom margins
+	var spacing := 2 if avail < 660.0 else 6
+	if _left_col.get_theme_constant("separation") != spacing:
+		_left_col.add_theme_constant_override("separation", spacing)
 	var sep: float = float(_left_col.get_theme_constant("separation"))
 	var gap: Control = _globe_readout.get_meta("gap") as Control
 	var base: float = 0.0
 	var n_vis: int = 0
 	for ch in _left_col.get_children():
-		if ch == _globe_readout or ch == gap or ch == _bulletin or not (ch is Control):
+		if ch == _globe_readout or ch == gap or ch == _bulletin or not (ch is Control) or not ch.visible:
 			continue
 		base += (ch as Control).get_combined_minimum_size().y
 		n_vis += 1
 	base += sep * float(n_vis - 1)
+	var readout_h := _globe_readout.get_combined_minimum_size().y + gap.custom_minimum_size.y + sep * 2.0
+	var reserved := readout_h if _archive_world != null and base + readout_h <= avail else 0.0
 	var bsep: float = float(_bulletin.get_theme_constant("separation"))
 	var head: float = (_bulletin.get_child(0) as Control).get_combined_minimum_size().y
 	var lines: int = 0
 	var bh: float = 0.0
 	if not _bulletin_items.is_empty():
 		var acc: float = head
-		for k in range(_bulletin_lines.size()):
+		for k in range(mini(_bulletin_lines.size(), _bulletin_items.size())):
 			var lh: float = _bulletin_lines[k].get_combined_minimum_size().y + bsep
-			if base + acc + lh + sep > avail:
+			if base + reserved + acc + lh + sep > avail:
 				break
 			acc += lh
 			lines = k + 1
 		if lines > 0:
 			bh = acc + sep
-	var show_rd: bool = base + bh + _globe_readout.get_combined_minimum_size().y + gap.custom_minimum_size.y + sep * 2.0 <= avail
+	var show_rd: bool = base + bh + readout_h <= avail
+	if _archive_caption != null:
+		_archive_caption.visible = not show_rd
 	if _globe_readout.visible != show_rd:
 		_globe_readout.visible = show_rd
 		gap.visible = show_rd
@@ -657,41 +705,179 @@ func _fit_modal() -> void:
 	_modal_scroll.custom_minimum_size.y = clampf(h + 4.0, 120.0, maxf(120.0, cap))
 
 
+var _resume_id := ""
+
+
 func _refresh_continue_state() -> void:
-	if GameState.has_continue_save():
-		var sum: Dictionary = SaveManager.read_summary(GameState.AUTOSAVE_PATH)
-		_continue_card.visible = true
-		_btn_continue.disabled = false
-		var era_s: String = ""
-		if int(sum.get("start_year", 0)) > 0 and str(sum.get("era_id", "modern")) != "modern":
-			era_s = "  ·  %d" % int(sum.get("start_year", 0)) # 1919 / 2019 games say so; today's world needs no tag
-		_continue_info.text = "%s  ·  %s%s\nDay %d  ·  %d countries  ·  Cure %d%%" % [
-			str(sum.get("strain_name", "Clade")),
-			str(sum.get("archetype_id", "bacteria")).capitalize(),
-			era_s,
-			int(sum.get("day", 0)),
-			int(sum.get("regions_reached", 1)),
-			int(floor(float(sum.get("research_progress", 0.0)))),
-		]
-	else:
-		_continue_card.visible = false
+	if GameState.has_meta("return_world"):
+		var return_id := str(GameState.get_meta("return_world"))
+		GameState.remove_meta("return_world")
+		_show_library.call_deferred(true, return_id)
+	var rows := GameState.library.list_runs(false)
+	_continue_card.visible = not rows.is_empty()
+	if rows.is_empty():
+		return
+	# Tutorial saves remain accessible without displacing an ongoing campaign.
+	var item: Dictionary = rows[0]
+	for candidate in rows:
+		if not candidate.get("tutorial", false):
+			item = candidate
+			break
+	_resume_id = item.id
+	_btn_continue.text = "RESUME TUTORIAL" if item.get("tutorial", false) else "RESUME CAMPAIGN"
+	_continue_info.text = "%s\nDay %d  ·  %s  ·  Cure %d%%" % [
+		_world_title(item), int(item.get("day", 0)), _country_count(int(item.get("regions_reached", 1))),
+		int(item.get("research_progress", 0.0))]
+	_btn_continue.tooltip_text = _continue_info.text
+
+
+func _country_count(n: int) -> String:
+	return "1 country" if n == 1 else "%d countries" % n
 
 
 func _on_continue_pressed() -> void:
-	AudioManager.play_sfx("ui_click")
-	var res: Dictionary = SaveManager.load_campaign(GameState.AUTOSAVE_PATH)
-	if bool(res.get("ok", false)):
-		GameState.pending_loaded_state = res["sim_state"]
-		GameState.pending_loaded_ui_state = res.get("ui_state", {})
-		GameState.goto_scene("res://src/scenes/GameSession.tscn")
+	_open_world(_resume_id)
+
+
+func _world_title(row: Dictionary) -> String:
+	var source := str(row.get("story", ""))
+	if source.is_empty() or source in ["World", "World service"]:
+		source = str(row.get("archetype_id", "campaign")).capitalize()
+	if row.get("tutorial", false):
+		source = "Tutorial"
+	var caption := str(row.get("strain_name", "Campaign"))
+	return "%s  ·  %s" % [caption, source]
+
+
+func _shelf_label(parent: Control, caption: String, col: Color, font_size: int, heavy: bool = false) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override("font", ThemeFactory.font_display_bold() if heavy else ThemeFactory.font_body())
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", col)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(label)
+	return label
+
+
+func _shelf_button(parent: Control, caption: String, action: Callable, main: bool = false) -> Button:
+	var btn := Button.new()
+	btn.text = caption
+	btn.custom_minimum_size = Vector2(148, 36)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if main:
+		ThemeFactory.style_accent_button(btn, ThemeFactory.COL_CRIMSON, 13)
 	else:
-		AudioManager.play_sfx("ui_close")
-		_open_modal("UNABLE TO RESUME", "THE AUTOSAVE COULD NOT BE LOADED")
-		var err_lbl := Label.new()
-		err_lbl.text = str(res.get("error", "The save file appears damaged or from an incompatible version."))
-		err_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		err_lbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
-		_modal_content.add_child(err_lbl)
+		ThemeFactory.style_ghost_button(btn, 13)
+	btn.pressed.connect(action)
+	parent.add_child(btn)
+	return btn
+
+
+func _show_library(completed: bool = false, focus_id: String = "") -> void:
+	var active := GameState.library.list_runs(false)
+	var finished := GameState.library.list_runs(true)
+	_open_modal("CAMPAIGN LIBRARY", "EVERY WORLD HAS ITS OWN SAVE  ·  REPLAY A FINISHED WORLD TO EXPLORE OTHER ENDINGS")
+	_modal_scroll.scroll_vertical = 0
+	_modal_scroll.follow_focus = true
+	var tabs := HBoxContainer.new()
+	_modal_content.add_child(tabs)
+	var running := _shelf_button(tabs, "IN PROGRESS  ·  %d" % active.size(), _show_library.bind(false))
+	var archived := _shelf_button(tabs, "FINISHED  ·  %d" % finished.size(), _show_library.bind(true))
+	var focus: Button = archived if completed else running
+	ThemeFactory.style_choice(running, not completed, ThemeFactory.COL_BONE, 12)
+	ThemeFactory.style_choice(archived, completed, ThemeFactory.COL_BONE, 12)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.add_child(space)
+	_shelf_button(tabs, "ENTER A CODE", _show_scenarios_modal.bind("community"))
+	var rows := finished if completed else active
+	if rows.is_empty():
+		_shelf_label(_modal_content, "Finished worlds appear here with their newspapers, tapes and timelines." if completed else "Start a campaign to see its save here. The tutorial keeps a separate slot.", ThemeFactory.COL_TEXT_MUTED, 16)
+	for item in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
+		var left := VBoxContainer.new()
+		left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(left)
+		var era := str(int(item.get("start_year", 0))) if int(item.get("start_year", 0)) > 0 else "Today"
+		var saved := int(item.get("saved_at", 0)) + int(Time.get_time_zone_from_system().bias) * 60
+		var stamp := Time.get_datetime_string_from_unix_time(saved, true)
+		var info := "%s    /    DAY %d    /    %s    /    %s    /    FILE %s" % [era, int(item.get("day", 0)), _country_count(int(item.get("regions_reached", 0))).to_upper(), stamp, str(item.id).right(5).to_upper()]
+		_shelf_label(left, info, ThemeFactory.COL_TEXT_MUTED, 12)
+		_shelf_label(left, _world_title(item), ThemeFactory.COL_BONE, 19, true)
+		var line := str(item.get("ending", ""))
+		if completed:
+			if line.is_empty():
+				line = "Victory" if item.status == "victory" else "Defeat"
+			line += "   ·   %s points" % FormatUtil.format_commas(float(item.get("score", 0)))
+		else:
+			line = "Cure %d%%" % int(item.get("research_progress", 0))
+		if str(item.get("parent", "")) != "":
+			line += "   ·   " + ("Replayed from the beginning" if str(item.get("branch_label", "")) == "" else "Branched on day %d" % int(item.branch_day))
+			line += "   ·   From file " + str(item.parent).right(5).to_upper()
+		if item.get("recovered", false):
+			line += "   ·   Previous working copy"
+		_shelf_label(left, line, ThemeFactory.COL_AMBER if item.get("recovered", false) else EraStyle.accent().lerp(ThemeFactory.COL_BONE, 0.35), 14)
+		var action := _shelf_button(row, "REPLAY" if completed else "RECAP", _open_world.bind(str(item.id)))
+		action.tooltip_text = _world_title(item) + "\n" + line
+		if item.id == focus_id:
+			focus = action
+			ThemeFactory.style_accent_button(action, ThemeFactory.COL_CRIMSON, 13)
+		_modal_content.add_child(ThemeFactory.make_divider(false))
+		_modal_content.add_child(row)
+	focus.grab_focus.call_deferred()
+	if focus_id != "":
+		_restore_shelf_position(focus)
+
+
+func _restore_shelf_position(button: Button) -> void:
+	# The card and its wrapping rows settle over two separate layout passes.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(button) and button.is_visible_in_tree() and button.has_focus():
+		_modal_scroll.ensure_control_visible(button.get_parent())
+
+
+func _open_world(id: String) -> void:
+	var result := GameState.library.open_run(id)
+	if not result.ok:
+		_open_modal("CANNOT OPEN THIS WORLD")
+		_shelf_label(_modal_content, result.error, ThemeFactory.COL_AMBER, 16)
+		_shelf_button(_modal_content, "BACK TO LIBRARY", _show_library).grab_focus.call_deferred()
+		return
+	var st: SimState = result.sim_state
+	if st.status != "ongoing":
+		GameState.replay_run(st)
+		return
+	_open_modal("WHEN YOU LEFT", "DAY %d  ·  %s  ·  CURE %d%%  ·  %d DNA AVAILABLE" % [st.get_day(), _country_count(st.regions_reached).to_upper(), int(st.research_progress), st.mp])
+	_modal_scroll.scroll_vertical = 0
+	_modal_scroll.follow_focus = true
+	_shelf_label(_modal_content, _world_title(result.summary), ThemeFactory.COL_BONE, 23, true)
+	var details := "%d    /    %s    /    FILE %s" % [st.start_year, st.difficulty_id.capitalize(), id.right(5).to_upper()]
+	if str(result.summary.get("parent", "")) != "":
+		details += "    /    " + ("Same starting world" if str(result.summary.get("branch_label", "")) == "" else str(result.summary.branch_label))
+	_shelf_label(_modal_content, details, ThemeFactory.COL_TEXT_MUTED, 14)
+	if result.get("recovered", false):
+		_shelf_label(_modal_content, "The latest save could not be read. This is the previous working copy.", ThemeFactory.COL_AMBER, 15)
+	for event in GameState.library.recap(st):
+		var block := VBoxContainer.new()
+		_modal_content.add_child(block)
+		_shelf_label(block, "DAY %d   /   %s" % [int(event.get("day", 0)), str(event.get("title", "Dispatch")).to_upper()], EraStyle.accent(), 14, true)
+		_shelf_label(block, str(event.get("text", "")), ThemeFactory.COL_TEXT, 16)
+		if not str(event.get("choice", "")).is_empty():
+			_shelf_label(block, "Your decision — " + str(event.choice), ThemeFactory.COL_AMBER, 14)
+	var pending: Dictionary = st.flavor.get("story", {}).get("pending", {})
+	if pending.get("kind") in ["decision", "world"]:
+		_shelf_label(_modal_content, "AWAITING YOUR DECISION   /   " + str(pending.get("title", "")).to_upper(), ThemeFactory.COL_AMBER, 15, true)
+		_shelf_label(_modal_content, str(pending.get("text", "")), ThemeFactory.COL_TEXT, 16)
+	_modal_content.add_child(ThemeFactory.make_divider(false))
+	var actions := HBoxContainer.new()
+	_modal_content.add_child(actions)
+	var resume := _shelf_button(actions, "RESUME  →", GameState.continue_run.bind(result), true)
+	_shelf_button(actions, "ALL CAMPAIGNS", _show_library.bind(false, id))
+	resume.grab_focus.call_deferred()
 
 
 func _on_tutorial_pressed() -> void:
@@ -713,15 +899,15 @@ func _show_options_modal() -> void:
 	_options_modal.open("display")
 
 
-func _show_scenarios_modal(tab: String = "historical") -> void:
-	_open_modal("SCENARIOS", "HANDMADE STARTS, AND REAL OUTBREAKS FROM HISTORY")
-	# Two lists behind a pair of tabs: real outbreaks, each in its own era, and the handmade starts
+func _show_scenarios_modal(tab: String = "original") -> void:
+	_open_modal("SCENARIOS", "CHOOSE A STORY, EXPLORE HISTORY OR SHARE YOUR OWN CHALLENGE")
+	_modal_scroll.follow_focus = true
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 12)
 	var tab_btns: Dictionary = {}
-	for t in [["historical", "HISTORICAL OUTBREAKS"], ["original", "ORIGINAL SCENARIOS"]]:
+	for t in [["original", "ORIGINAL STORIES"], ["historical", "HISTORICAL OUTBREAKS"], ["community", "CREATE & SHARE"]]:
 		var tb := Button.new()
 		tb.text = str(t[1])
 		tb.custom_minimum_size = Vector2(0, 32)
@@ -731,6 +917,7 @@ func _show_scenarios_modal(tab: String = "historical") -> void:
 			for k in tab_btns.keys():
 				ThemeFactory.style_choice(tab_btns[k], k == tid, ThemeFactory.COL_CRIMSON, 11)
 			_fill_scenarios(list, tid)
+			_modal_scroll.scroll_vertical = 0
 			_fit_modal()
 		)
 		tab_btns[tid] = tb
@@ -740,18 +927,31 @@ func _show_scenarios_modal(tab: String = "historical") -> void:
 	_modal_content.add_child(tabs)
 	_modal_content.add_child(list)
 	_fill_scenarios(list, tab)
+	_modal_scroll.scroll_vertical = 0
+	if tab_btns.has(tab):
+		tab_btns[tab].grab_focus()
 
 
 func _fill_scenarios(list: VBoxContainer, tab: String) -> void:
+	var workshop: Control
 	for ch in list.get_children():
+		if ch.get_script() == preload("res://src/ui/ScenarioWorkshop.gd"):
+			workshop = ch
+			workshop.visible = tab == "community"
+			continue
+		list.remove_child(ch)
 		ch.queue_free()
+	if tab == "community":
+		if workshop == null:
+			list.add_child(preload("res://src/ui/ScenarioWorkshop.gd").new())
+		return
 	var presets: Array = _historical_scenarios() if tab == "historical" else _original_scenarios()
 	for p in presets:
 		_add_scenario_card(list, p)
 
 
 func _original_scenarios() -> Array:
-	return [
+	var starts: Array = [
 		{
 			"title": "GREENLAND ZERO",
 			"tag": "MODERN DAY  ·  BACTERIA  ·  NORMAL  ·  ORIGIN: GREENLAND",
@@ -805,10 +1005,32 @@ func _original_scenarios() -> Array:
 			"title": "NIGHT SHIFT",
 			"tag": "MODERN DAY  ·  REVENANT  ·  NORMAL  ·  ORIGIN: GERMANY",
 			"accent": Color("#a8d84a"),
-			"desc": "The dead are walking out of a Berlin morgue in the heart of Europe, with land borders on every side. Spread it far while it is still quiet, then let the dead and their hordes do the rest. The Cure saves the sick, not the bitten.",
+			"desc": "Berlin nurse Mara Weiss finds herself on a tape recorded four years before she was born. Every screen is a door. Choose which ones to open before dawn.",
 			"cfg": {"strain_name": "Lazarus-0", "archetype_id": "revenant", "difficulty_id": "standard", "starting_region_id": "deu", "modifier_ids": [], "seed": 66613, "skip_origin_picker": true},
 		},
 	]
+	var records: Dictionary = GameState.career.get("story_endings", {})
+	var scripts: Dictionary = SimFlavor.Stories.book().campaigns
+	starts.push_front(starts.pop_back())
+	if records.has("night_shift/original"):
+		var alt: Dictionary = starts[0].duplicate(true)
+		alt.title = "NIGHT SHIFT · TAPE 02"
+		alt.cfg.story_id = "night_shift_alt"
+		alt.desc = "This time Mara never posts the first tape. Someone is knocking at her door."
+		starts.insert(1, alt)
+	for p in starts:
+		var id := str(p.cfg.get("story_id", str(p.title).to_lower().replace(" ", "_")))
+		p.cfg.story_id = id
+		var found := 0
+		for item in records:
+			if str(item).begins_with(id + "/"):
+				found += 1
+		var intro: Dictionary = scripts[id].nodes.start
+		p.story_banner = "%s    /    %d OF 4 ENDINGS" % [str(scripts[id].thread).to_upper(), found]
+		p.tape = intro.tape
+		if not id.begins_with("night_shift"):
+			p.desc = str(intro.text)
+	return starts
 
 
 ## Real outbreaks, each in the era it belongs to. "history" is what happened (kept to well-sourced figures);
@@ -925,6 +1147,8 @@ func _add_scenario_card(parent: Control, p: Dictionary) -> void:
 	var port_path: String = "res://assets/art/countries/era_1919/%s.jpg" % rid_p
 	if not is_1919_scen or not ResourceLoader.exists(port_path):
 		port_path = "res://assets/art/countries/%s.jpg" % rid_p
+	if p.has("tape"):
+		port_path = "res://assets/tape_thumbs/%s/%s.jpg" % ["film" if is_1919_scen else "vhs", p.tape]
 	if ResourceLoader.exists(port_path):
 		var fr := PanelContainer.new()
 		var fs := StyleBoxFlat.new()
@@ -951,11 +1175,21 @@ func _add_scenario_card(parent: Control, p: Dictionary) -> void:
 	v.add_theme_constant_override("separation", 4)
 	var l1 := Label.new()
 	l1.text = str(p["title"])
+	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l1.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	l1.add_theme_font_size_override("font_size", 21)
 	v.add_child(l1)
+	if p.has("story_banner"):
+		var credit := Label.new()
+		credit.text = p.story_banner
+		credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		credit.add_theme_font_override("font", ThemeFactory.font_mono())
+		credit.add_theme_font_size_override("font_size", 12)
+		credit.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
+		v.add_child(credit)
 	var l_tag := Label.new()
 	l_tag.text = str(p["tag"])
+	l_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l_tag.add_theme_font_override("font", ThemeFactory.font_mono())
 	l_tag.add_theme_font_size_override("font_size", 11)
 	l_tag.add_theme_color_override("font_color", p["accent"])
@@ -963,8 +1197,8 @@ func _add_scenario_card(parent: Control, p: Dictionary) -> void:
 	var l2 := Label.new()
 	l2.text = str(p["desc"])
 	l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l2.add_theme_font_size_override("font_size", 13)
-	l2.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	l2.add_theme_font_size_override("font_size", 14)
+	l2.add_theme_color_override("font_color", ThemeFactory.COL_TEXT)
 	v.add_child(l2)
 	if p.has("history"):
 		# What really happened, set apart from the play hint: a year in the era's type, then the facts
@@ -989,7 +1223,7 @@ func _add_scenario_card(parent: Control, p: Dictionary) -> void:
 	ih.add_child(v)
 
 	var btn := Button.new()
-	btn.text = "DEPLOY  →"
+	btn.text = "PLAY STORY" if p.has("story_banner") else "DEPLOY  →"
 	btn.custom_minimum_size = Vector2(138, 40)
 	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ThemeFactory.style_accent_button(btn, ThemeFactory.COL_CRIMSON, 15)
@@ -1214,7 +1448,8 @@ func _show_tape_archive() -> void:
 
 
 func _show_credits_modal() -> void:
-	_open_modal("CREDITS", "SLOP INC V6.10.1  ·  MADE WITH GODOT 4.7")
+	var runtime := Engine.get_version_info()
+	_open_modal("CREDITS", "SLOP INC V%s  ·  MADE WITH GODOT %d.%d" % [ProjectSettings.get_setting("application/config/version", ""), runtime.major, runtime.minor])
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)
 	var left_p := PanelContainer.new()

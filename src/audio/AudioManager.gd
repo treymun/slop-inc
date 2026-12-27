@@ -14,7 +14,10 @@ var _window_focused: bool = true
 # copy restarts the oldest one, and every copy fired within SFX_STACK_MS beyond the first SFX_STACK_FREE plays
 # SFX_STACK_DB quieter (down to -SFX_STACK_MAX_DB), so a burst stays a soft patter instead of piling into noise.
 const SFX_POOL := 12
-const SFX_VOICES := {"dna_tick": 3, "pop_dna": 2, "pop_cure": 2, "collect_mp": 3, "ui_click": 3, "ui_open": 2, "ui_close": 2}
+const SFX_VOICES := {"dna_tick": 3, "pop_dna": 2, "pop_cure": 2, "collect_mp": 3, "ui_click": 3,
+	"ui_open": 2, "ui_close": 2, "desk_open": 1, "story_choice": 1, "checkpoint": 1, "specimen_open": 1}
+const FOLEY_SECONDS := {"desk_open": 0.31, "story_choice": 0.24, "checkpoint": 0.19, "specimen_open": 0.39}
+const FOLEY_RATE := 24000
 const SFX_DEFAULT_VOICES := 4
 const SFX_MAX_PITCH := {"dna_tick": 1.6}
 const SFX_STACK_MS := 350
@@ -123,6 +126,12 @@ func apply_volumes() -> void:
 		_duck_tween.kill()
 	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
 		_amb_duck_tween.kill()
+	# Turning narration off during a sentence must silence the live clip and
+	# any queued announcements, without releasing a tape or dialogue's duck.
+	if _voice_player != null and not bool(GameState.settings.get("announcer", true)):
+		_voice_player.stop()
+		_voice_queue.clear()
+		_voice_duck = false
 	var muted_bg: bool = (not _window_focused) and bool(GameState.settings.get("mute_unfocused", false))
 	var master: float = 0.0 if muted_bg else float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
@@ -169,11 +178,14 @@ func play_voice(line: String) -> void:
 
 
 func _on_voice_finished() -> void:
-	if not _voice_queue.is_empty():
+	# A queued line can become unavailable if the player switches off the
+	# announcer mid-sentence. Always release the mix at the end of the queue.
+	while not _voice_queue.is_empty():
 		play_voice(_voice_queue.pop_front())
-	else:
-		_voice_duck = false
-		_update_duck(false)
+		if _voice_player.playing:
+			return
+	_voice_duck = false
+	_update_duck(false)
 
 
 func _is_ducked() -> bool:
@@ -187,6 +199,26 @@ func duck_music(on: bool) -> void:
 	_update_duck(on)
 
 
+## Call after presenting a major decision. Reusing the panel is safe,
+## including during a tape or a transition away from a paused session.
+func duck_for_dialog(dialog: CanvasItem) -> void:
+	if _music_player == null or not is_instance_valid(dialog) or not dialog.is_visible_in_tree():
+		return
+	var release := _end_dialog_duck.bind(dialog)
+	if dialog.tree_exiting.is_connected(release):
+		return
+	dialog.visibility_changed.connect(release)
+	dialog.tree_exiting.connect(release)
+	duck_music(true)
+
+
+func _end_dialog_duck(dialog: CanvasItem) -> void:
+	var release := _end_dialog_duck.bind(dialog)
+	dialog.visibility_changed.disconnect(release)
+	dialog.tree_exiting.disconnect(release)
+	duck_music(false)
+
+
 func _update_duck(fast: bool) -> void:
 	var on: bool = _is_ducked()
 	_duck_music(on, fast)
@@ -194,7 +226,7 @@ func _update_duck(fast: bool) -> void:
 		return
 	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
 		_amb_duck_tween.kill()
-	_amb_duck_tween = create_tween()
+	_amb_duck_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_amb_duck_tween.tween_method(_set_ambience_duck, _amb_duck_db, AMBIENCE_DUCK_DB if on else 0.0, 0.35 if on else 1.2)
 
 
@@ -214,7 +246,7 @@ func _duck_music(on: bool, fast: bool = true) -> void:
 	var duck_db: float = -9.0 if on else 0.0
 	var target: float = linear_to_db(maxf(0.0001, master * music)) + duck_db
 	var dur: float = 0.35 if (on and fast) else 1.2
-	_duck_tween = create_tween()
+	_duck_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_duck_tween.tween_property(_music_player, "volume_db", target, dur)
 	if _crackle != null:
 		var c_target: float = linear_to_db(maxf(0.0001, master * music * 0.30)) + duck_db
@@ -379,8 +411,83 @@ func _sfx_stream(sfx_name: String) -> AudioStream:
 	var s: AudioStream = _load_stream("res://assets/audio/sfx/%s_%s" % [sfx_name, era], _sfx_cache)
 	if s == null:
 		s = _load_stream("res://assets/audio/sfx/%s" % sfx_name, _sfx_cache)
+	if s == null and FOLEY_SECONDS.has(sfx_name):
+		s = _render_foley(sfx_name, era)
 	_sfx_resolved[key] = s
 	return s
+
+
+## Short, dry mechanical sounds. Render once per era into the normal effect
+## pool so the user's effect, master and mute controls work identically.
+func _render_foley(cue: String, era: String) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (cue + era).hash()
+	var duration: float = FOLEY_SECONDS[cue]
+	var frames := int(FOLEY_RATE * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(frames)
+	var old := era == "e1919"
+	var timbre := 0.77 if old else (0.94 if era == "e2019" else 1.0)
+	var low := 0.0
+	var mid := 0.0
+	var peak := 0.0001
+	for i in frames:
+		var t := float(i) / FOLEY_RATE
+		var noise := rng.randf_range(-1.0,1.0)
+		low += 0.055 * (noise-low)
+		mid += (0.29 if old else 0.43) * (noise-mid)
+		var paper := (mid-low)*1.7 + (noise-mid)*0.32
+		var s := 0.0
+		match cue:
+			"desk_open":
+				# A file slides off a stack. Short edges catch as the pages fan.
+				var slip := smoothstep(0.0,0.067,t)*(1.0-smoothstep(0.087,0.247,t))
+				var edge := pow(absf(sin(64.0*t+201.0*t*t)),8.0)
+				s = paper*slip*(0.29+edge*0.34)
+				s += _impact(t,197.0*timbre,0.019,mid)*0.48
+				s += _impact(t-0.205,103.0*timbre,0.028,low)*0.73
+			"story_choice":
+				# A heavy stamp and the much lighter return of the spring.
+				s = _impact(t,420.0*timbre,0.009,paper)*0.48
+				s += _impact(t-0.024,113.0*timbre,0.034,mid)
+				s += _impact(t-0.029,243.0*timbre,0.014,noise)*0.69
+				s += _impact(t-0.114,538.0*timbre,0.011,paper)*0.22
+			"checkpoint":
+				# A recorder latch closes around a short ratchet.
+				s = _impact(t,764.0*timbre,0.007,noise)*0.76
+				if t<0.074:
+					s += paper*pow(absf(sin(245.0*t)),6.0)*0.28
+				s += _impact(t-0.071,334.0*timbre,0.016,mid)
+				s += _impact(t-0.087,877.0*timbre,0.005,noise)*0.31
+			"specimen_open":
+				# A glass catch, pressure equalising and a soft stop.
+				s = _impact(t,1437.0*timbre,0.013,noise)*0.63
+				s += _impact(t-0.013,651.0*timbre,0.025,paper)*0.46
+				var vent := smoothstep(0.007,0.046,t)*exp(-t*7.3)
+				s += (paper*0.66 + low*1.8)*vent
+				s += _impact(t-0.256,97.0*timbre,0.035,low)*0.52
+		s *= smoothstep(0.0,0.0008,t)*(1.0-smoothstep(duration-0.018,duration,t))
+		peak = maxf(peak, absf(s))
+		samples[i] = s
+	var bytes := PackedByteArray()
+	bytes.resize(frames*2)
+	var gain := (0.17 if cue=="checkpoint" else 0.235)*32767.0 / peak
+	for i in frames:
+		bytes.encode_s16(i*2,roundi(samples[i]*gain))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = FOLEY_RATE
+	stream.stereo = false
+	stream.data = bytes
+	return stream
+
+
+func _impact(t: float, resonance: float, decay: float, noise: float) -> float:
+	if t < 0.0 or t > decay*6.0:
+		return 0.0
+	var ring := TAU*resonance*t
+	var body := sin(ring+0.6*sin(ring*0.412)) + 0.31*sin(ring*2.74)
+	return (body+noise*1.09)*smoothstep(0.0,0.0005,t)*exp(-t/decay)
 
 
 # ---------------------------------------------------------------- era soundscape

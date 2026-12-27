@@ -22,7 +22,7 @@ var _research_box: VBoxContainer
 var _econ_box: VBoxContainer
 var _region_list: VBoxContainer
 var _search_edit: LineEdit
-var _search_timer: Timer   # waits for a pause in typing, so the list is rebuilt once rather than per key
+var _no_match: Label
 var _events_list: VBoxContainer
 var _sort_mode: String = "active"
 var _sort_btns: Dictionary = {}
@@ -200,15 +200,13 @@ func _build_ui() -> void:
 	_search_edit = LineEdit.new()
 	_search_edit.placeholder_text = "Search countries"
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_search_timer = Timer.new()
-	_search_timer.one_shot = true
-	_search_timer.wait_time = 0.15
-	_search_timer.timeout.connect(_rebuild_region_rows)
-	add_child(_search_timer)
-	_search_edit.text_changed.connect(func(_s): _search_timer.start())
-	_search_edit.text_submitted.connect(func(_s):
-		_search_timer.stop()
-		_rebuild_region_rows())
+	_search_edit.clear_button_enabled = true
+	_search_edit.text_changed.connect(_filter_regions)
+	_search_edit.text_submitted.connect(func(_q: String):
+		for b in _region_list.get_children():
+			if b is Button and b.visible:
+				b.pressed.emit()
+				break)
 	bar_h.add_child(_search_edit)
 
 	var sort_h := HBoxContainer.new()   # the sort options are one segmented control
@@ -464,13 +462,11 @@ func _rebuild_region_rows() -> void:
 	if sim_state == null:
 		return
 	for ch in _region_list.get_children():
+		_region_list.remove_child(ch)
 		ch.queue_free()
-	var q: String = _search_edit.text.strip_edges().to_lower()
 	var rows: Array = []
 	for r_def in sim_data.regions:
 		var name_s: String = str(r_def["name"])
-		if q != "" and not name_s.to_lower().contains(q):
-			continue
 		var rs: Dictionary = sim_state.regions[r_def["id"]]
 		var pop: float = maxf(1.0, float(rs["pop"]))
 		rows.append({
@@ -592,7 +588,24 @@ func _rebuild_region_rows() -> void:
 			close()
 			jump_to_region.emit(rid)
 		)
+		btn.set_meta("query", (str(r["name"]) + " " + rid).to_lower())
 		_region_list.add_child(btn)
+	_no_match = Label.new()
+	_no_match.text = "No matching countries. Try a shorter name."
+	_no_match.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_region_list.add_child(_no_match)
+	_filter_regions(_search_edit.text)
+
+
+func _filter_regions(value: String) -> void:
+	var q := value.strip_edges().to_lower()
+	var count := 0
+	for btn in _region_list.get_children():
+		if btn == _no_match: continue
+		btn.visible = q.is_empty() or str(btn.get_meta("query","")).contains(q)
+		if btn.visible: count += 1
+	if _no_match: _no_match.visible = count == 0
+	(_region_list.get_parent() as ScrollContainer).scroll_vertical = 0
 
 
 func _unhandled_input(event: InputEvent) -> void:

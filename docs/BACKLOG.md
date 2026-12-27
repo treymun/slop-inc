@@ -1,3 +1,5 @@
+> Earlier development record. For the current Windows build see [Slop Inc 7.0](REMASTER.md).
+
 # Clade Zero — Development Backlog
 
 Prioritized roadmap for post-v1.0 expansion:

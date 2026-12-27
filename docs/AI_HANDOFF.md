@@ -1,3 +1,5 @@
+> Earlier development record. For the current Windows build see [Slop Inc 7.0](REMASTER.md).
+
 # Clade Zero — AI Continuation & Handoff Guide (Prepared for Claude)
 
 This handoff gives you everything needed to inspect, audit, improve, test, and re-export **Clade Zero** (`C:\CladeZero`) immediately without rebuilding from scratch.

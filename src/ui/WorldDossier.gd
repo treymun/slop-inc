@@ -1,0 +1,611 @@
+extends Control
+
+## A finished campaign's reading room. Headline links leave the reader on the matching
+## day in the map playback. Only the explicit branch buttons can create a playable slot.
+signal closed
+signal jump(day: int)
+signal watch
+signal forked(result: Dictionary)
+
+const Challenge := preload("res://src/sim/ChallengeCode.gd")
+const SECTIONS := ["FRONT PAGES", "FOOTAGE", "BRANCH", "COMPARE", "NEWS LOG"]
+const PAGE_SIZE := 12
+var state: SimState
+var initial_tab := 0
+var _press: NewsBroadcast
+var _papers: Array
+var _clips := []
+var _tabs := []
+var _items := []
+var _stack: VBoxContainer
+var _scroll: ScrollContainer
+var _notice: Label
+var _player: TapeMonitor
+var _current := -1
+var _comparison: VBoxContainer
+var _content: Control
+var _channel: Control
+var _reports := []
+var _matches := []
+var _log_rows: VBoxContainer
+var _pagination: Label
+var _older: Button
+var _newer: Button
+var _page := 0
+var _issue := 0
+var _clip_index := 0
+var _prior_focus: Control
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_to_group("kb_nav_root")
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_press = NewsBroadcast.new()
+	_papers = _press.prepare_editions(state)
+	_collect_clips()
+	add_child(ThemeFactory.make_frosted_backdrop(Color(0.22, 0.09, 0.10, 0.11), 0.86))
+	var margin := MarginContainer.new()
+	_content = margin
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 48)
+	for side in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 30)
+	add_child(margin)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 30, 20))
+	margin.add_child(panel)
+	var root := _column(panel, 12)
+	var header := _row(root, 16)
+	var title := _column(header, 2)
+	var meta := "CAMPAIGN ARCHIVE    /    %d    /    SEED %d    /    %d DAYS" % [state.start_year, state.initial_seed, state.get_day()]
+	var slot := str(state.flavor.get("archive", {}).get("id", ""))
+	if slot != "":
+		meta += "    /    FILE " + slot.right(5).to_upper()
+	_label(title, meta, 12, EraStyle.accent(), true)
+	var heading := state.strain_name
+	var series := str(state.flavor.get("story", {}).get("title", ""))
+	if series != "" and series != "World service":
+		heading = series + "   /   " + heading
+	var name_tag := _label(title, heading, 28, ThemeFactory.COL_BONE, true)
+	name_tag.mouse_filter = Control.MOUSE_FILTER_PASS
+	name_tag.tooltip_text = heading
+	name_tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_tag.clip_text = true
+	name_tag.resized.connect(_fit_heading.bind(name_tag))
+	name_tag.max_lines_visible = 1
+	name_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_button(header, "WATCH DOCUMENTARY", _watch)
+	_button(header, "CLOSE", close)
+	var tabs := _row(root, 6)
+	for i in range(SECTIONS.size()):
+		var tab := _button(tabs, SECTIONS[i], _show.bind(i))
+		tab.custom_minimum_size.x = 125
+		tab.tooltip_text = "%s    [%d]    /    Change section with controller bumpers" % [SECTIONS[i].capitalize(), i + 1]
+		_tabs.append(tab)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.add_child(space)
+	if not state.is_tutorial:
+		var share := _button(tabs, "COPY CHALLENGE CODE", _copy_code)
+		share.tooltip_text = "Share this world's starting setup. Enter the code under Scenarios."
+	root.add_child(ThemeFactory.make_divider(false))
+	_scroll = ScrollContainer.new()
+	_scroll.follow_focus = true
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(_scroll)
+	_stack = _column(_scroll, 14)
+	_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_notice = _label(root, "", 14, ThemeFactory.COL_AMBER)
+	_notice.visible = false
+	_show(initial_tab)
+	_tabs[initial_tab].grab_focus.call_deferred()
+
+
+func _fit_heading(label: Label) -> void:
+	var face := label.get_theme_font("font")
+	var pts := 28
+	while pts > 18 and face.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pts).x > label.size.x:
+		pts -= 1
+	if label.get_theme_font_size("font_size") != pts:
+		label.add_theme_font_size_override("font_size", pts)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_press):
+		_press.free()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_queued_for_deletion() or not is_visible_in_tree() or not _content.visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_B: close()
+			JOY_BUTTON_LEFT_SHOULDER: _show(posmod(_current - 1, SECTIONS.size()))
+			JOY_BUTTON_RIGHT_SHOULDER: _show((_current + 1) % SECTIONS.size())
+			JOY_BUTTON_Y: _watch()
+			_: return
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+			_show(event.keycode - KEY_1)
+		elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+			var step := 1 if event.keycode == KEY_PAGEDOWN else -1
+			if _current == 0 and not _papers.is_empty():
+				_read_issue(posmod(_issue + step, _papers.size()))
+			elif _current == 1 and not _clips.is_empty():
+				_play_clip(posmod(_clip_index + step, _clips.size()))
+				_items[_clip_index].grab_focus()
+			elif _current == 4:
+				_change_page(step)
+			else:
+				_scroll.scroll_vertical += step * int(_scroll.size.y * 0.8)
+		else:
+			return
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func close() -> void:
+	if is_queued_for_deletion():
+		return
+	_stop_clip()
+	closed.emit()
+	queue_free()
+
+
+func _watch() -> void:
+	_prior_focus = get_viewport().gui_get_focus_owner()
+	if _player != null:
+		_player.hide_tape(true)
+	hide()
+	watch.emit()
+
+
+## Keep the reader alive behind the film so the same issue, comparison,
+## scroll position, search and keyboard focus survive the screening.
+func restore_after_film() -> void:
+	show()
+	if _player != null:
+		_play_clip(_clip_index)
+	if is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
+		_prior_focus.grab_focus()
+	else:
+		_tabs[_current].grab_focus()
+
+
+func _jump(day: int) -> void:
+	close()
+	jump.emit(day)
+
+
+func _message(caption: String) -> void:
+	_notice.visible = true
+	_notice.text = caption
+
+
+func _copy_code() -> void:
+	var cfg := GameState.library.retry_config(state)
+	cfg.erase("_retry")
+	var code := Challenge.encode(cfg)
+	if code == "" or not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		_message("Could not copy a code for this world.")
+		return
+	DisplayServer.clipboard_set(code)
+	_message("Challenge copied. Paste the code in Scenarios to play this starting world.")
+
+
+func _column(parent: Control, gap: int = 8) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", gap)
+	parent.add_child(v)
+	return v
+
+
+func _row(parent: Control, gap: int = 10) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", gap)
+	parent.add_child(line)
+	return line
+
+
+func _label(parent: Control, caption: String, fs: int = 16, col: Color = ThemeFactory.COL_TEXT, bold: bool = false) -> Label:
+	var l := Label.new()
+	l.text = caption
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_override("font", ThemeFactory.font_display_bold() if bold else ThemeFactory.font_body())
+	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_color_override("font_color", col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+	return l
+
+
+func _button(parent: Control, caption: String, act: Callable, main: bool = false) -> Button:
+	var btn := Button.new()
+	btn.text = caption
+	btn.custom_minimum_size = Vector2(112, 36)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if main:
+		ThemeFactory.style_accent_button(btn, ThemeFactory.COL_CRIMSON, 13)
+	else:
+		ThemeFactory.style_ghost_button(btn, 13)
+	btn.pressed.connect(act)
+	parent.add_child(btn)
+	return btn
+
+
+func _clear(parent: Control) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+
+func _show(tab: int, clip_index: int = 0) -> void:
+	_stop_clip()
+	_notice.visible = false
+	_clear(_stack)
+	_items.clear()
+	_scroll.scroll_vertical = 0
+	_current = tab
+	for i in range(_tabs.size()):
+		ThemeFactory.style_choice(_tabs[i], tab == i, EraStyle.accent(), 13)
+	match tab:
+		0: _read_issue(0)
+		1: _footage(clip_index)
+		2: _chapters()
+		3: _compare()
+		4: _news_log()
+	_tabs[tab].grab_focus()
+
+
+func _read_issue(index: int) -> void:
+	var restore_focus := _stack.is_ancestor_of(get_viewport().gui_get_focus_owner()) if get_viewport().gui_get_focus_owner() else false
+	_issue = index
+	_scroll.scroll_vertical = 0
+	_clear(_stack)
+	if _papers.is_empty():
+		return
+	var paper: Dictionary = _papers[index]
+	var pagination := _row(_stack)
+	for i in range(_papers.size()):
+		var p: Dictionary = _papers[i]
+		var btn := _button(pagination, "EDITION %02d    /    DAY %d" % [i + 1, int(p.day)], _read_issue.bind(i))
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ThemeFactory.style_choice(btn, i == index, ThemeFactory.COL_BONE, 13)
+		btn.tooltip_text = "Read edition %d    [Page Up / Page Down]" % (i + 1)
+		if i == index and restore_focus:
+			btn.grab_focus()
+	var body := _row(_stack, 32)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var print_area := Control.new()
+	print_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	print_area.size_flags_stretch_ratio = 1.35
+	print_area.custom_minimum_size.y = 310
+	print_area.resized.connect(print_area.queue_redraw)
+	print_area.draw.connect(func(): _press.draw_edition(print_area, index))
+	body.add_child(print_area)
+	var copy := _column(body, 12)
+	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_label(copy, _press._long_date(int(paper.day)).to_upper(), 13, EraStyle.accent(), true)
+	_label(copy, str(paper.head), 26, ThemeFactory.COL_BONE, true)
+	if str(paper.get("choice", "")) != "":
+		_label(copy, str(paper.get("report", "")), 17)
+		_label(copy, "YOUR DECISION    /    " + str(paper.choice), 16, ThemeFactory.COL_AMBER, true)
+		_label(copy, str(paper.effect), 16)
+	else:
+		_label(copy, str(paper.sub), 17)
+		_label(copy, str(paper.get("body", "")), 15, ThemeFactory.COL_TEXT_MUTED)
+	var tools := _row(copy)
+	_button(tools, "SHOW ON MAP", _jump.bind(int(paper.day)))
+	for i in range(_clips.size()):
+		if _clips[i].tape == paper.get("tape", ""):
+			_button(tools, "WATCH FOOTAGE", _show.bind(1, i))
+			break
+
+
+func _collect_clips() -> void:
+	var entries: Array = state.flavor.get("archive", {}).get("footage", [])
+	if entries.is_empty():
+		entries = GameState.library.footage(state)
+	var seen := {}
+	for item in entries:
+		var tape := str(item.tape)
+		if not TapeMonitor.has_tape(tape):
+			continue
+		var film := TapeMonitor.has_film(tape)
+		var reel := TapeMonitor.film_for(tape) if film else TapeMonitor.tape_for(tape)
+		if seen.has(reel):
+			continue
+		seen[reel] = true
+		var info: Dictionary = TapeMonitor.index_entries(film).get(reel, {})
+		var fallback: String = SimData.get_shared().upgrade_by_id.get(tape, {}).get("name", tape.capitalize())
+		_clips.append({"tape": tape, "film": film, "day": int(item.day), "title": str(item.get("title", info.get("label", fallback)))})
+
+
+func _footage(index: int) -> void:
+	if _clips.is_empty():
+		_label(_stack, "This campaign ended before the first recording arrived.")
+		return
+	var row := _row(_stack, 32)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = 310
+	row.add_child(scroll)
+	var chapters := _column(scroll, 4)
+	for i in range(_clips.size()):
+		var item: Dictionary = _clips[i]
+		var b := _button(chapters, "DAY %03d     /     %s" % [int(item.day), str(item.title).to_upper()], _play_clip.bind(i))
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = str(item.title)
+		b.custom_minimum_size.y = 44
+		_items.append(b)
+	var box := Control.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_stretch_ratio = 1.45
+	row.add_child(box)
+	_player = TapeMonitor.new()
+	box.add_child(_player)
+	box.resized.connect(_size_clip.bind(box))
+	_play_clip(index)
+	scroll.ensure_control_visible.call_deferred(_items[index])
+
+
+func _size_clip(box: Control) -> void:
+	if not is_instance_valid(_player) or box != _player.get_parent():
+		return
+	var w := minf(box.size.x, (box.size.y - 70.0) * 4.0 / 3.0)
+	w = clampf(w, 220.0, 820.0)
+	_player.size = Vector2(w, TapeMonitor.height_for(w))
+	_player.position = (box.size - _player.size) * 0.5
+
+
+func _play_clip(index: int) -> void:
+	_clip_index = index
+	var item: Dictionary = _clips[index]
+	for i in range(_items.size()):
+		ThemeFactory.style_choice(_items[i], i == index, ThemeFactory.COL_BONE, 14)
+	_player.stamp = _press._date_for_day(item.day)
+	_player.show_tape(item.tape, item.title, 1 if item.film else 0)
+
+
+func _stop_clip() -> void:
+	if is_instance_valid(_player):
+		_player.hide_tape(true)
+		_player = null
+
+
+func _chapters() -> void:
+	var bookmarks: Array = state.flavor.get("archive", {}).get("bookmarks", [])
+	_label(_stack, "Return to a turning point", 25, ThemeFactory.COL_BONE, true)
+	_label(_stack, "Start a separate campaign with the world, resources and decisions exactly as they were. This edition stays in your archive.")
+	if bookmarks.is_empty():
+		_label(_stack, "No checkpoints were recorded. You can still replay the same starting world.", 16, ThemeFactory.COL_TEXT_MUTED)
+	_button(_stack, "PLAY AGAIN FROM THE BEGINNING", GameState.retry_world.bind(state))
+	for point in bookmarks:
+		_stack.add_child(ThemeFactory.make_divider(false))
+		var row := _row(_stack, 16)
+		var copy := _column(row, 4)
+		_label(copy, "DAY %d    /    %s" % [int(point.day), _press._long_date(int(point.day)).to_upper()], 13, EraStyle.accent(), true)
+		_label(copy, str(point.label), 19, ThemeFactory.COL_BONE, true)
+		if point.story:
+			for entry in GameState.library.decision_log(state):
+				if int(entry.tick) == int(point.tick) and (point.get("decision", "") == "" or entry.id == point.decision):
+					_label(copy, "You chose “%s”" % str(entry.choice), 15, ThemeFactory.COL_AMBER)
+					break
+		_button(row, "SHOW ON MAP", _jump.bind(int(point.day)))
+		_button(row, "BRANCH HERE", _fork.bind(point), true)
+
+
+func _fork(point: Dictionary) -> void:
+	var result := GameState.library.branch(state, point)
+	if not result.ok:
+		_message(result.error)
+		return
+	close()
+	forked.emit(result)
+
+
+func _compare() -> void:
+	var meta: Dictionary = state.flavor.get("archive", {})
+	var options := []
+	var unrelated := []
+	var preferred := 0
+	for other in GameState.library.list_runs(true):
+		if other.id == meta.get("id", ""):
+			continue
+		if other.id == meta.get("parent", "") or (str(other.get("parent", "")) != "" and other.parent == meta.get("id")):
+			options.append(other)
+		else:
+			unrelated.append(other)
+	options.append_array(unrelated)
+	if options.is_empty():
+		_label(_stack, "Another ending awaits", 25, ThemeFactory.COL_BONE, true)
+		_label(_stack, "Finish a second campaign to compare choices, headlines and outcomes side by side.")
+		_button(_stack, "CHOOSE A TURNING POINT", _show.bind(2), true)
+		return
+	var row := _row(_stack, 18)
+	var heading := _label(row, "COMPARE AGAINST", 14, ThemeFactory.COL_TEXT_MUTED, true)
+	heading.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	heading.custom_minimum_size.x = 155
+	heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var pick := OptionButton.new()
+	pick.clip_text = true
+	pick.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pick.fit_to_longest_item = false
+	pick.custom_minimum_size.y = 38
+	for i in range(options.size()):
+		var row_info: Dictionary = options[i]
+		var source := ""
+		if row_info.id == meta.get("parent", ""):
+			source = "ORIGINAL   /   "
+			preferred = i
+		elif str(row_info.get("parent", "")) != "" and row_info.parent == meta.get("id"):
+			source = "ALTERNATE   /   "
+		var stamp := Time.get_datetime_string_from_unix_time(int(row_info.saved_at) + int(Time.get_time_zone_from_system().bias) * 60, true)
+		var ending := str(row_info.get("ending", ""))
+		if ending == "":
+			ending = "Victory" if row_info.get("status") == "victory" else "Defeat"
+		var entry := "%s%s   ·   DAY %d   ·   %s   ·   %s" % [source, str(row_info.get("strain_name", "Campaign")), int(row_info.get("day", 0)), ending, stamp]
+		pick.add_item(entry)
+		pick.set_item_tooltip(i, entry)
+		pick.set_item_metadata(i, row_info.id)
+	pick.item_selected.connect(func(i: int): _show_comparison(str(pick.get_item_metadata(i))))
+	row.add_child(pick)
+	_comparison = _column(_stack, 12)
+	pick.select(preferred)
+	_show_comparison(str(options[preferred].id))
+
+
+func _show_comparison(id: String) -> void:
+	_clear(_comparison)
+	var loaded := GameState.library.open_run(id)
+	if not loaded.ok:
+		_label(_comparison, loaded.error, 16, ThemeFactory.COL_AMBER)
+		return
+	var other: SimState = loaded.sim_state
+	var divergence := GameState.library.first_difference(state, other)
+	var left: Dictionary = state.flavor.get("archive", {})
+	var right: Dictionary = other.flavor.get("archive", {})
+	var this_is_branch: bool = left.get("parent", "") == right.get("id")
+	var other_is_branch: bool = right.get("parent", "") == left.get("id")
+	var pair := _row(_comparison, 30)
+	for i in range(2):
+		var st: SimState = state if i == 0 else other
+		var column := _column(pair, 9)
+		var color := EraStyle.accent() if i == 0 else ThemeFactory.COL_CYAN
+		var tag := "THIS EDITION" if i == 0 else "COMPARISON"
+		if this_is_branch or other_is_branch:
+			tag = "ALTERNATE" if (i == 0) == this_is_branch else "ORIGINAL"
+			if i == 0:
+				tag += "   ·   THIS EDITION"
+		_label(column, "%s   /   %d   /   SEED %d" % [tag, st.start_year, st.initial_seed], 13, color, true)
+		var verdict := "Victory" if st.status == "victory" else ("Cure won" if st.status == "defeat_countermeasure" else "Burnout")
+		_label(column, "%s   ·   %s" % [st.strain_name, verdict], 23, ThemeFactory.COL_BONE, true)
+		var story: Dictionary = st.flavor.get("story", {})
+		if str(story.get("ending", "")) != "":
+			_label(column, story.ending, 18, color, true)
+		var countries := "1 country" if st.regions_reached == 1 else "%d countries" % st.regions_reached
+		_label(column, "Day %d    /    %s    /    %s points" % [st.get_day(), countries, FormatUtil.format_commas(float(st.final_score))], 16)
+		var chart := TimelineChart.new()
+		chart.custom_minimum_size.y = 164
+		chart.interactive = true
+		chart.events = GameState.library.reports_for(st)
+		column.add_child(chart)
+		chart.set_data(st.snapshots)
+		if not divergence.is_empty():
+			_label(column, "FIRST DIFFERENT DECISION", 13, color, true)
+			var d: Dictionary = divergence[i]
+			if d.is_empty():
+				_label(column, "No corresponding decision was recorded.", 16, ThemeFactory.COL_TEXT_MUTED)
+			else:
+				_label(column, "Day %d   /   %s" % [int(d.day), str(d.title)], 16, ThemeFactory.COL_BONE, true)
+				var choice := str(d.get("choice", ""))
+				if d.has("action_id"):
+					choice = str(SimData.get_shared().upgrade_by_id.get(d.action_id, {}).get("name", choice))
+				_label(column, choice, 19, ThemeFactory.COL_AMBER, true)
+				_label(column, str(d.get("effect", "")), 16)
+		else:
+			var same_setup := state.initial_seed == other.initial_seed and state.era_id == other.era_id and state.starting_region_id == other.starting_region_id
+			_label(column, "The recorded choices match." if same_setup else "These runs began in different worlds.", 16, ThemeFactory.COL_TEXT_MUTED)
+		var chapters: Array = st.flavor.get("archive", {}).get("editions", [])
+		for entry in chapters:
+			_label(column, "Day %d   ·   %s" % [int(entry.day), str(entry.title)], 15, ThemeFactory.COL_TEXT_MUTED)
+		if i == 1:
+			_button(column, "OPEN THIS EDITION", GameState.replay_run.bind(other))
+
+
+## The map summary has room for a handful of milestones. This log keeps every
+## bulletin searchable, rendering only the current page even on a multi-year run.
+func _news_log() -> void:
+	if _reports.is_empty():
+		_reports = GameState.library.reports_for(state)
+		_reports.reverse()
+	var bar := _row(_stack)
+	var search := LineEdit.new()
+	search.placeholder_text = "Search headlines, countries, letters and decisions"
+	search.clear_button_enabled = true
+	search.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.add_child(search)
+	_pagination = _label(bar, "", 14, ThemeFactory.COL_BONE, true)
+	_pagination.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_pagination.size_flags_vertical = SIZE_SHRINK_CENTER
+	_pagination.custom_minimum_size.x = 157
+	_newer = _button(bar, "NEWER", _change_page.bind(-1))
+	_older = _button(bar, "OLDER", _change_page.bind(1))
+	_log_rows = _column(_stack, 10)
+	search.text_changed.connect(_filter_reports)
+	_filter_reports("")
+
+
+func _filter_reports(value: String) -> void:
+	var needle := value.strip_edges()
+	_matches = []
+	var sd := SimData.get_shared()
+	for row in _reports:
+		if needle != "":
+			var copy := "%s %s %s %s %s %s" % [row.get("title", ""), row.get("text", ""), row.get("thread", ""),
+				row.get("choice", ""), row.get("effect", ""), sd.news_name(str(row.get("region_id", "")))]
+			if copy.findn(needle) == -1:
+				continue
+		_matches.append(row)
+	_page = 0
+	_change_page(0)
+
+
+func _change_page(step: int) -> void:
+	_clear(_log_rows)
+	_scroll.scroll_vertical = 0
+	var total := _matches.size()
+	_page = clampi(_page + step, 0, maxi(0, int((total - 1) / PAGE_SIZE)))
+	var start := _page * PAGE_SIZE
+	var end := mini(total, start + PAGE_SIZE)
+	_newer.disabled = start == 0
+	_older.disabled = end == total
+	_pagination.text = "%d–%d  OF  %d" % [start + 1, end, total] if total else "0 REPORTS"
+	if total == 0:
+		_label(_log_rows, "There are no reports in this edition." if _reports.is_empty() else "No matches. Try a shorter search or clear the field.")
+	for i in range(start, end):
+		var item: Dictionary = _matches[i]
+		var day := int(item.get("day", 0))
+		_log_rows.add_child(ThemeFactory.make_divider(false))
+		var row := _row(_log_rows, 16)
+		var column := _column(row, 4)
+		var headline := str(item.get("title", "Dispatch"))
+		_label(column, "DAY %d   /   %s   /   %s" % [day, _press._date_for_day(day), EraStyle.title(headline)], 16, ThemeFactory.COL_BONE, true)
+		var copy := str(item.get("text", ""))
+		if copy != "" and copy != headline:
+			_label(column, copy)
+		if item.get("choice", "") != "":
+			_label(column, "You chose “%s”   %s" % [item.choice, item.get("effect", "")], 15, ThemeFactory.COL_AMBER)
+		_button(row, "SHOW ON MAP", _jump.bind(day))
+		_button(row, "WATCH REEL" if EraStyle.is_1919() else "WATCH NEWS", _play_report.bind(item))
+
+
+func _play_report(item: Dictionary) -> void:
+	var prior := get_viewport().gui_get_focus_owner()
+	if _channel == null:
+		_channel = preload("res://src/ui/LiveChannel.gd").new()
+		add_child(_channel)
+	_channel.closed.connect(func():
+		_content.show()
+		if is_instance_valid(prior):
+			prior.grab_focus()
+		else:
+			_tabs[4].grab_focus(), CONNECT_ONE_SHOT)
+	_content.hide()
+	_channel.open_channel(state, item)

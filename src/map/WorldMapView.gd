@@ -95,6 +95,8 @@ var _cov_disp: PackedFloat32Array            # n*5 smoothed coverage shown on th
 var _pocket_layers: PackedInt32Array         # n*2: rank layer of outbreaks 1 and 2 (-1 = none)
 var _country_meta: PackedFloat32Array        # n*4: anarchy, hospital strain, quarantine, spread speed
 var _sun_lon: float = 0.0
+var _sun_dec: float = 0.0
+var _grid_outage := PackedFloat32Array()  # visual-only power loss by country, shared with the skyline
 var _cov_spark_mark: PackedFloat32Array      # n*2: coverage at the last spark burst (inf, cure)
 var _entry_layer: PackedInt32Array           # n: rank layer (entry district) per country
 var _risen_share: PackedFloat32Array         # n: Revenant: walking dead as a share of the country's dead (state row 3 alpha)
@@ -278,6 +280,7 @@ func _init_spatial_grid() -> void:
 	_entry_layer.resize(n_reg)
 	_risen_share = PackedFloat32Array()
 	_risen_share.resize(n_reg)
+	_grid_outage.resize(n_reg)
 	_age_lag = PackedFloat32Array()
 	_age_lag.resize(n_reg * 3)
 	_age_layer = PackedInt32Array()
@@ -350,7 +353,7 @@ func _write_cov_row(idx: int) -> void:
 	# Row 6: width of the fresh band per outbreak, in rank units (coverage minus its lagged copy)
 	if not _age_lag.is_empty():
 		var a3: int = idx * 3
-		_state_img.set_pixel(idx, 6, Color(maxf(_cov_target[b] - _age_lag[a3], 0.0), maxf(_cov_target[b + 3] - _age_lag[a3 + 1], 0.0), maxf(_cov_target[b + 4] - _age_lag[a3 + 2], 0.0), 0.0))
+		_state_img.set_pixel(idx, 6, Color(maxf(_cov_target[b] - _age_lag[a3], 0.0), maxf(_cov_target[b + 3] - _age_lag[a3 + 1], 0.0), maxf(_cov_target[b + 4] - _age_lag[a3 + 2], 0.0), _grid_outage[idx]))
 	_state_img.set_pixel(idx, 5, Color(float(_pocket_layers[idx * 2]), _cov_disp[b + 3], float(_pocket_layers[idx * 2 + 1]), _cov_disp[b + 4]))
 
 
@@ -865,9 +868,12 @@ func play_cinematic(region_id: String, title: String, sub: String, col: Color, f
 	if not fullscreen:
 		# Event cam: queue behind whatever is showing (at most two waiting; the same country never twice)
 		var ev: Dictionary = {"rid": region_id, "title": title, "sub": sub, "col": col}
-		if _pip_ev.is_empty() and _pip_queue.is_empty():
+		if _pip_ev.is_empty() and _pip_queue.is_empty() and not pip_suppressed and not _panorama_open():
 			_start_pip(ev)
 		elif _pip_queue.size() < 2 and str(_pip_ev.get("rid", "")) != region_id:
+			for pending in _pip_queue:
+				if pending["rid"] == region_id:
+					return
 			_pip_queue.append(ev)
 		return
 	if bool(GameState.settings.get("reduced_motion", false)):
@@ -905,7 +911,7 @@ func _advance_cinematic(delta: float) -> void:
 		return
 	var t: float = float(_cine["t"]) + delta
 	_cine["t"] = t
-	if t >= CINE_DUR:
+	if t >= CINE_DUR or bool(GameState.settings.get("reduced_motion", false)) or not bool(GameState.settings.get("cinematics", true)):
 		_end_cinematic()
 		return
 	if t < CINE_DUR - 0.9:
@@ -927,7 +933,7 @@ func _draw_cinematic() -> void:
 	draw_rect(Rect2(0, size.y - bar_h, size.x, bar_h), Color(0.0, 0.0, 0.0, 0.92))
 	# A brief lift of light at the start, like a camera cut
 	var fl: float = (1.0 - smoothstep(0.0, 0.35, t)) * 0.10
-	if fl > 0.001:
+	if fl > 0.001 and not bool(GameState.settings.get("reduce_flashing", false)):
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.92, 0.85, fl))
 	var col: Color = _cine["col"]
 	var txt_a: float = smoothstep(0.55, 1.05, t) * (1.0 - smoothstep(CINE_DUR - 1.1, CINE_DUR - 0.6, t))
@@ -938,6 +944,9 @@ func _draw_cinematic() -> void:
 	var title: String = str(_cine["title"])
 	var sub: String = str(_cine["sub"])
 	var ts: int = int(clampf(size.y * 0.046, 30.0, 64.0))
+	var safe_width := size.x - 80.0
+	ts = mini(ts, maxi(18, int(ts * safe_width / maxf(1.0, f_title.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x))))
+	title = _fit_caption(title, f_title, ts, safe_width)
 	var tw: float = f_title.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x
 	var base_y: float = size.y - bar_h - size.y * 0.10
 	var slide: float = (1.0 - smoothstep(0.55, 1.2, t)) * 18.0
@@ -947,6 +956,7 @@ func _draw_cinematic() -> void:
 	var rule_w: float = tw * smoothstep(0.7, 1.4, t)
 	draw_rect(Rect2((size.x - tw) * 0.5, base_y + 10.0, rule_w, 2.0), Color(col, 0.9 * txt_a))
 	var ss: int = int(clampf(size.y * 0.016, 12.0, 20.0))
+	sub = _fit_caption(sub, f_sub, ss, safe_width)
 	var sw: float = f_sub.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss).x
 	draw_string(f_sub, Vector2((size.x - sw) * 0.5, base_y + 22.0 + ss), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ss, Color(ThemeFactory.COL_TEXT_MUTED, txt_a))
 
@@ -1013,7 +1023,24 @@ func _pip_rect() -> Rect2:
 	return Rect2(Vector2(size.x - w - 18.0 - shift, size.y - h - 128.0), Vector2(w, h))
 
 
+func _panorama_open() -> bool:
+	for panel in get_tree().get_nodes_in_group("country_panorama"):
+		if panel.get_viewport() == get_viewport() and panel.is_visible_in_tree():
+			return true
+	return false
+
+
 func _advance_pip(delta: float) -> void:
+	if _pip_ev.is_empty() and _pip_queue.is_empty():
+		return
+	if not bool(GameState.settings.get("cinematics", true)):
+		_pip_queue.clear()
+		_end_pip()
+		return
+	# Hold the current cut and its queue while the region panorama owns this space.
+	if _panorama_open():
+		_pip.hide()
+		return
 	if _pip_ev.is_empty():
 		if not _pip_queue.is_empty() and not pip_suppressed:
 			_pip_hold -= delta
@@ -1023,16 +1050,17 @@ func _advance_pip(delta: float) -> void:
 	if globe_active or pip_suppressed:
 		_end_pip()
 		return
+	_pip.show()
+	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var t: float = float(_pip_ev["t"]) + delta
 	_pip_ev["t"] = t
 	_pip_film.visible = EraStyle.get_b("pip_film")
 	if _pip_film.visible:
 		(_pip_film.material as ShaderMaterial).set_shader_parameter("time_sec", _time_sec)
-		(_pip_film.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if bool(GameState.settings.get("reduced_motion", false)) else 1.0)
+		(_pip_film.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if reduced or bool(GameState.settings.get("reduce_flashing", false)) else 1.0)
 	if t >= PIP_DUR:
 		_end_pip()
 		return
-	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var r: Rect2 = _pip_rect()
 	# Slides in from the right edge, holds, slides back out
 	var inn: float = 1.0 if reduced else smoothstep(0.0, 0.45, t) * (1.0 - smoothstep(PIP_DUR - 0.45, PIP_DUR, t))
@@ -1055,7 +1083,7 @@ func _advance_pip(delta: float) -> void:
 	_pip_map.size = map_sz
 	_pip_map.position = r.size * 0.5 - c * map_sz
 	_pip_ev["screen_c"] = r.size * 0.5 + (Vector2(_pip_ev["uv"]) - c) * map_sz
-	for key in ["map_mode", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "cb_mode", "reduced_motion", "emissive_gain", "old_world", "light_tint", "light_gain"]:
+	for key in ["map_mode", "map_brightness", "map_detail", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "cb_mode", "reduced_motion", "reduce_flash", "emissive_gain", "old_world", "light_tint", "light_gain"]:
 		_pip_mat.set_shader_parameter(key, _shader_mat.get_shader_parameter(key))
 	_pip_mat.set_shader_parameter("zoom_level", map_w / maxf(1.0, _get_base_map_size().x))
 	_pip_mat.set_shader_parameter("map_px", map_sz)
@@ -1089,11 +1117,27 @@ func _draw_pip_shadow() -> void:
 		draw_rect(r.grow(g).grow_individual(0, 0, 0, 2.0), Color(0, 0, 0, 0.16 * a * (1.0 - float(k) / 4.0)))
 
 
+func _fit_caption(caption: String, font: Font, px: int, available: float) -> String:
+	if font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= available:
+		return caption
+	var lo := 0
+	var hi := caption.length()
+	while lo + 1 < hi:
+		var mid := (lo + hi) >> 1
+		if font.get_string_size(caption.left(mid) + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= available:
+			lo = mid
+		else:
+			hi = mid
+	return caption.left(lo).strip_edges() + "…"
+
+
 func _draw_pip_fx() -> void:
 	if _pip_ev.is_empty():
 		return
 	var sz: Vector2 = _pip_fx.size
 	var t: float = float(_pip_ev["t"])
+	var reduced := bool(GameState.settings.get("reduced_motion", false))
+	var steady := reduced or bool(GameState.settings.get("reduce_flashing", false))
 	var col: Color = _pip_ev["col"]
 	var f_title: Font = ThemeFactory.font_display_bold()
 	var f_caps: Font = ThemeFactory.font_caps()
@@ -1107,12 +1151,12 @@ func _draw_pip_fx() -> void:
 	while y < sz.y:
 		_pip_fx.draw_line(Vector2(0, y), Vector2(sz.x, y), Color(0, 0, 0, 0.10), 1.0)
 		y += 3.0
-	var fl: float = (1.0 - smoothstep(0.0, 0.30, t)) * 0.45
+	var fl: float = 0.0 if steady else (1.0 - smoothstep(0.0, 0.30, t)) * 0.24
 	if fl > 0.001:
 		_pip_fx.draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.95, 0.9, fl))
 	# Target: the country in the crosshairs
 	var c: Vector2 = _pip_ev.get("screen_c", sz * 0.5)
-	var beat: float = fposmod(t * 0.8, 1.0)
+	var beat: float = 0.46 if steady else fposmod(t * 0.8, 1.0)
 	_pip_fx.draw_arc(c, 10.0 + 26.0 * beat, 0.0, TAU, 40, Color(col, 0.65 * (1.0 - beat)), 1.5, true)
 	var br: float = 22.0
 	for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
@@ -1124,13 +1168,13 @@ func _draw_pip_fx() -> void:
 	var pip_lbl: String = EraStyle.get_s("pip_label", "EVENT CAM")
 	if EraStyle.is_1919():
 		var rc := Vector2(15, 15)
-		var spin: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else t * 4.0
+		var spin: float = 0.0 if reduced else t * 4.0
 		_pip_fx.draw_arc(rc, 6.0, 0.0, TAU, 20, Color(ThemeFactory.COL_BONE, 0.9), 1.4, true)
 		for k in range(3):
 			_pip_fx.draw_circle(rc + Vector2.from_angle(spin + TAU * float(k) / 3.0) * 3.2, 1.3, Color(ThemeFactory.COL_BONE, 0.9))
 		_pip_fx.draw_string(f_caps, Vector2(28, 19.5), pip_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(ThemeFactory.COL_BONE, 0.95))
 	else:
-		var blink: float = 1.0 if fposmod(t, 1.0) < 0.6 else 0.25
+		var blink: float = 1.0 if steady or fposmod(t, 1.0) < 0.6 else 0.25
 		_pip_fx.draw_circle(Vector2(14, 15), 4.0, Color(1.0, 0.2, 0.18, blink))
 		_pip_fx.draw_string(f_caps, Vector2(24, 19.5), "LIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(ThemeFactory.COL_BONE, 0.95))
 		_pip_fx.draw_string(f_caps, Vector2(62, 19.5), pip_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(ThemeFactory.COL_TEXT_MUTED, 0.9))
@@ -1149,12 +1193,13 @@ func _draw_pip_fx() -> void:
 	var ts: int = 22 if sz.x >= 360.0 else 19
 	while ts > 13 and f_title.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x > sz.x - 28.0:
 		ts -= 1
-	var ty: float = sz.y - 44.0 + (1.0 - txt_a) * 10.0
+	title = _fit_caption(title, f_title, ts, sz.x - 28.0)
+	var ty: float = sz.y - 51.0 + (0.0 if reduced else (1.0 - txt_a) * 8.0)
 	_pip_fx.draw_string(f_title, Vector2(15, ty + 2), title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.7 * txt_a))
 	_pip_fx.draw_string(f_title, Vector2(14, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(ThemeFactory.COL_BONE, txt_a))
 	var tw: float = minf(sz.x - 28.0, f_title.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x)
 	_pip_fx.draw_rect(Rect2(14, ty + 6.0, tw * smoothstep(0.5, 1.2, t), 2.0), Color(col, 0.95 * txt_a))
-	_pip_fx.draw_multiline_string(f_body, Vector2(14, ty + 24.0), str(_pip_ev["sub"]), HORIZONTAL_ALIGNMENT_LEFT, sz.x - 28.0, 12, 2, Color(ThemeFactory.COL_TEXT_MUTED, smoothstep(0.7, 1.3, t)))
+	_pip_fx.draw_multiline_string(f_body, Vector2(14, ty + 24.0), str(_pip_ev["sub"]), HORIZONTAL_ALIGNMENT_LEFT, sz.x - 28.0, 13, 2, Color(ThemeFactory.COL_BONE, smoothstep(0.7, 1.3, t)))
 	# Frame, event-coloured corner brackets, and a thin bar running down the time left
 	_pip_fx.draw_rect(Rect2(Vector2(0.5, 0.5), sz - Vector2.ONE), Color(ThemeFactory.COL_BONE, 0.22), false, 1.0)
 	var k: float = 16.0
@@ -1335,13 +1380,15 @@ func _scan_first_cases(delta: float) -> void:
 				_first_case[rid] = 0.0
 
 
+var keyboard_locked := false
+
 func _process(delta: float) -> void:
 	_time_sec += delta
 	_scan_first_cases(delta)
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var hc: bool = bool(GameState.settings.get("high_contrast", false))
 
-	if is_visible_in_tree() and not globe_active and get_viewport().gui_get_focus_owner() == null:
+	if is_visible_in_tree() and not globe_active and not keyboard_locked and get_viewport().gui_get_focus_owner() == null:
 		var pan_dir := Vector2.ZERO
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): pan_dir.x -= 1.0
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): pan_dir.x += 1.0
@@ -1536,9 +1583,10 @@ func _process(delta: float) -> void:
 			game_days = _time_sec / 4.0
 		var doy: float = fmod(72.0 + game_days, 365.0)
 		var dec: float = deg_to_rad(-23.44 * cos(TAU * (doy + 10.0) / 365.0))
+		_sun_dec = dec
 		var target_lon: float = -fmod(game_days / 30.0, 1.0) * TAU + PI * 0.5
 		var dl: float = wrapf(target_lon - _sun_lon, -PI, PI)
-		_sun_lon = wrapf(_sun_lon + dl * clampf(delta * 3.0, 0.0, 1.0), -PI, PI)
+		_sun_lon = wrapf(target_lon if reduced else _sun_lon + dl * (1.0 - exp(-3.0 * delta)), -PI, PI)
 		if not is_nan(sun_lon_override):
 			_sun_lon = wrapf(sun_lon_override, -PI, PI)
 		_shader_mat.set_shader_parameter("sun_lon", _sun_lon)
@@ -1552,6 +1600,7 @@ func _process(delta: float) -> void:
 		_shader_mat.set_shader_parameter("time_sec", _time_sec)
 		_shader_mat.set_shader_parameter("high_contrast", 1.0 if hc else 0.0)
 		_shader_mat.set_shader_parameter("reduced_motion", 1.0 if reduced else 0.0)
+		_shader_mat.set_shader_parameter("reduce_flash", 1.0 if reduced or bool(GameState.settings.get("reduce_flashing", false)) else 0.0)
 		_shader_mat.set_shader_parameter("zoom_level", zoom)
 		_shader_mat.set_shader_parameter("map_detail", 1.0 if bool(GameState.settings.get("map_detail", true)) else 0.0)
 		_shader_mat.set_shader_parameter("map_brightness", clampf(float(GameState.settings.get("map_brightness", 1.0)), 0.7, 1.4))
@@ -1864,6 +1913,15 @@ func _pick_collectible(screen_pt: Vector2) -> int:
 	return best_id
 
 
+## The city and map use the same visual threshold. An intact economy keeps
+## its lights on, while blackouts cascade across districts as services fail.
+## No additional simulation state or random draws, including during scrubs.
+static func district_outage(output: float, loss: float, fallen: bool) -> float:
+	var stress: float = smoothstep(0.12, 0.90, 1.0 - output)
+	var lost: float = smoothstep(0.06, 0.92, loss)
+	return maxf(lost, maxf(stress * 0.91, 0.62 if fallen else 0.0))
+
+
 func refresh_gpu_state() -> void:
 	if _state_img == null or _state_tex == null:
 		return
@@ -2051,6 +2109,10 @@ func refresh_gpu_state() -> void:
 			quar_f = 1.0 if (g_q >= 3 and g_q < 7 and float(rs_q.get("front", 1.0)) < 0.98) else 0.0
 			rate_f = clampf(float(rs_q.get("front_rate", 0.0)) / 0.06, 0.0, 1.0)
 		_state_img.set_pixel(idx, 4, Color(anarchy_f, strain_f, quar_f, rate_f))
+		# Old snapshots have no regional economy. Use only their own historical
+		# population loss rather than leaking today's outages into yesterday's map.
+		var output: float = 1.0 if use_snap else float(rs_pf.get("eco_idx", 1.0))
+		_grid_outage[idx] = district_outage(output, dead_r, anarchy_f > 0.5)
 		# Row 7: what the government is doing, drawn as one visual language on the map (see world_map.gdshader)
 		var closed_f: float = 0.0
 		var lock_f: float = 0.0
@@ -2101,8 +2163,11 @@ func _draw() -> void:
 	_marker_rects.clear()
 	_marker_rects.append_array(extra_marker_rects)
 	if sim_state != null and playback_snapshot.is_empty():
+		# Reserve this frame's positions, including the token's lift, bob and halo.
+		_token_pos_frame = Engine.get_process_frames()
+		_layout_tokens()
 		for tp in _token_pos.values():
-			_marker_rects.append(Rect2(tp + Vector2(-17.0, -30.0), Vector2(34.0, 36.0)))   # tokens float just above their spot
+			_marker_rects.append(Rect2(tp + Vector2(-29.0, -44.0), Vector2(58.0, 68.0)))
 	_draw_rect_frozen = true
 	for sx in shifts:
 		_draw_rect_cache = Rect2(r0.position + Vector2(sx, 0.0), r0.size)
@@ -2955,12 +3020,17 @@ func _draw_origin_zero_marker(t: float) -> void:
 	if zoom >= 1.45:
 		var f_caps: Font = ThemeFactory.font_caps()
 		var lbl_s: String = "INDEX CASE" if EraStyle.is_1919() else "PATIENT ZERO"
-		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0
-		var box := Rect2(pos.x - lw * 0.5, pos.y - r_ret - 20.0, lw, 13.0)
+		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12.0
+		var box := Rect2(pos.x - lw * 0.5, pos.y - r_ret - 25.0, lw, 16.0)
+		for marker in _marker_rects:
+			if marker.intersects(box.grow(2.0)):
+				box.position.y = marker.position.y - box.size.y - 4.0
+		if pos.y - box.position.y > 82.0 or box.position.y < 60.0 or box.position.x < 6.0 or box.end.x > size.x - 6.0 or _marker_hit(box).has_area():
+			return
 		_marker_rects.append(box)
 		draw_rect(box, Color(0.04, 0.03, 0.035, 0.86 * fade), true)
 		draw_rect(box, Color(cr.r, cr.g, cr.b, 0.68 * fade), false, 1.0)
-		draw_string(f_caps, Vector2(box.position.x + 5.0, box.position.y + 9.5), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.88, 0.84, 0.96 * fade))
+		draw_string(f_caps, Vector2(box.position.x + 6.0, box.position.y + 12.0), lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.88, 0.84, 0.96 * fade))
 
 
 func _draw_infected_transits(t: float) -> void:
@@ -3847,6 +3917,7 @@ func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bo
 func _draw_collectibles(t: float) -> void:
 	var f_bold: Font = ThemeFactory.font_caps()
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var steady := reduced or bool(GameState.settings.get("reduce_flashing", false))
 	var mpos: Vector2 = get_local_mouse_position()
 	for c in sim_state.collectibles:
 		var pos: Vector2 = _collectible_screen_pos(c)
@@ -3874,7 +3945,7 @@ func _draw_collectibles(t: float) -> void:
 		# Tokens pop in with a small overshoot the first time they appear
 		if not _token_seen.has(cid):
 			_token_seen[cid] = _time_sec
-		var age: float = clampf((_time_sec - float(_token_seen[cid])) / 0.32, 0.0, 1.0)
+		var age: float = 1.0 if reduced else clampf((_time_sec - float(_token_seen[cid])) / 0.32, 0.0, 1.0)
 		var pop: float = 1.0 + 0.18 * sin(age * PI) * (1.0 - age) if age < 1.0 else 1.0
 		pop *= lerpf(0.4, 1.0, 1.0 - pow(1.0 - age, 3.0))
 		var hover_d: float = p.distance_to(mpos)
@@ -3902,10 +3973,10 @@ func _draw_collectibles(t: float) -> void:
 		hex_top.append(p - Vector2((r - 3.4) * cos(PI / 6.0), 0.0))
 
 		var pulse_spd: float = 8.5 if urgent else 4.0
-		var pulse: float = 0.5 if reduced else (0.5 + 0.5 * sin(t * pulse_spd + float(cid)))
+		var pulse: float = 0.5 if steady else (0.5 + 0.5 * sin(t * pulse_spd + float(cid)))
 		var ring_col: Color = Color(1.0, 0.28, 0.18) if (urgent and kind != "disruptor") else outer_col
 		_dot(p, r + 8.5 + pulse * (5.5 if urgent else 3.0), Color(ring_col.r, ring_col.g, ring_col.b, (0.18 if urgent else 0.11) + (0.14 if urgent else 0.08) * pulse))
-		if urgent and not reduced:
+		if urgent and not steady:
 			var wf: float = fposmod(t * 1.8 + float(cid) * 0.27, 1.0)
 			draw_arc(p, lerpf(r + 2.0, r + 18.0, wf), 0.0, TAU, 28, Color(ring_col.r, ring_col.g, ring_col.b, (1.0 - wf) * 0.72), 1.6, true)
 		if mag > 0.05:
@@ -3979,7 +4050,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				continue
 
 			var label_txt: String = str(r_def["name"]).to_upper()
-			var fsize: int = int(round((12.0 if is_sel else (10.0 if tier == 1 else 9.0)) * lbl_scale))
+			var fsize: int = int(round((15.0 if is_sel else (12.0 if tier == 1 else 11.0)) * lbl_scale))
 			var tsize: Vector2 = f_lbl.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
 			var draw_pos: Vector2 = pos + Vector2(-tsize.x * 0.5, 4.0)
 			var bbox := Rect2(draw_pos - Vector2(4.0, tsize.y + 2.0), tsize + Vector2(8.0, 5.0))
@@ -3990,15 +4061,21 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 			var mk: Rect2 = _marker_hit(bbox)
 			if mk.has_area():
 				var moved: bool = false
-				for cand_y in [mk.end.y + 2.0, mk.position.y - bbox.size.y - 2.0]:
-					var cb := Rect2(Vector2(bbox.position.x, cand_y), bbox.size)
-					if _marker_hit(cb).has_area() or (not is_sel and _rect_hits(cb, placed)):
+				for below in [true, false]:
+					var cb := bbox
+					var obstacle := mk
+					for attempt in range(4):
+						cb.position.y = obstacle.end.y + 3.0 if below else obstacle.position.y - cb.size.y - 3.0
+						obstacle = _marker_hit(cb)
+						if not obstacle.has_area():
+							break
+					if obstacle.has_area() or absf(cb.position.y - bbox.position.y) > 78.0 or cb.position.y < 50.0 or cb.end.y > size.y - 108.0 or (not is_sel and _rect_hits(cb, placed)):
 						continue
-					draw_pos.y += cand_y - bbox.position.y
+					draw_pos.y += cb.position.y - bbox.position.y
 					bbox = cb
 					moved = true
 					break
-				if not moved and not is_sel:
+				if not moved:
 					continue
 			elif not is_sel and _rect_hits(bbox, placed):
 				continue
@@ -4011,7 +4088,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				draw_string(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, ThemeFactory.COL_BONE)
 				draw_rect(Rect2(draw_pos + Vector2(0.0, 3.0), Vector2(tsize.x, 2.0)), ThemeFactory.COL_CRIMSON, true)
 			else:
-				var a_lbl: float = 0.86 if tier == 1 else 0.70
+				var a_lbl: float = 0.94 if tier == 1 else 0.82
 				var lcol := Color(0.925, 0.900, 0.855, a_lbl)
 				if sim_state != null and sim_state.regions.has(rid) and playback_snapshot.is_empty() and map_mode == 0:
 					# Labels carry a hint of state: warmer as a country sickens, dim once it is mostly dead
@@ -4130,7 +4207,7 @@ func _draw_city_labels(placed: Array[Rect2]) -> void:
 		for i in range(_cities.size()):
 			_city_rid[i] = pick_region_at_uv(_cities[i][1])
 	var lbl_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
-	var fsize: int = int(round(10.0 * lbl_scale))
+	var fsize: int = int(round(11.0 * lbl_scale))
 	var f_city: Font = ThemeFactory.font_body()
 	if _city_w_size != fsize or _city_w.size() != _cities.size():
 		_city_w_size = fsize

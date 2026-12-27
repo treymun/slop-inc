@@ -14,6 +14,7 @@ extends RefCounted
 ## SimState.press_name, so it survives save/load.
 
 const VERSION: int = 2
+const Stories = preload("res://src/sim/StoryCampaign.gd")
 const QUIET_TICKS: int = 6        # at least a day between flavour lines
 const JOKE_GAP_TICKS: int = 48    # eight days between situational jokes
 const SWAP_PCT: int = 45          # share of later headlines that use the press nickname instead of the strain name
@@ -136,11 +137,14 @@ static func _vars(e: SimEngine, rid: String) -> Dictionary:
 # ------------------------------------------------------------------------------------------ lifecycle
 
 ## New campaign: fresh flavour state and the patient-zero story, the campaign's first news item.
-static func open_campaign(e: SimEngine) -> void:
+static func open_campaign(e: SimEngine, story_id: String = "") -> void:
 	var st: SimState = e.state
 	st.press_name = ""
 	st.flavor = {"v": VERSION, "official": {"stage": 0}}
 	var line: String = patient_zero_line(e)
+	if story_id != "" and not st.is_tutorial:
+		var data: Dictionary = Stories.book().get("campaigns", {}).get(story_id, {})
+		line = str(data.get("opening", line))
 	if line != "":
 		st.flavor["pz"] = line   # kept here too: the news log only holds the last 140 stories
 		e._add_news("milestone", "PATIENT ZERO", line, st.starting_region_id)
@@ -192,6 +196,8 @@ static func on_discovered(e: SimEngine) -> void:
 
 static func on_conclude(e: SimEngine, outcome: String) -> void:
 	var st: SimState = e.state
+	if st.flavor.has("story"):
+		Stories.conclude(e, outcome)
 	if outcome == "victory":
 		st.flavor["last_human"] = _compute_last_human(st, e.data)
 
@@ -213,6 +219,8 @@ static func step(e: SimEngine) -> void:
 		_announce_press(e)
 	if st.tick % 6 == 1:
 		_step_almanac(e)
+	if st.tick % 6 == 0 and f.has("story"):
+		Stories.day(e)
 	match st.tick % 6:
 		0:
 			_step_letters(e)
@@ -720,6 +728,9 @@ static func _step_letters(e: SimEngine) -> void:
 	var pool: Array = pools.get(stage, [])
 	if pool.is_empty():
 		pool = pools.get("mid", [])
+	# Gran's messages have a recurring sender and an order in story campaigns.
+	if f.has("story") and d.era_id == "e2019":
+		pool = pool.filter(func(line): return not str(line).begins_with("Gran,"))
 	f["letter_next"] = st.tick + 6 * (LETTER_MIN_DAYS + roll(st, "letter_gap|%d" % st.tick) % LETTER_SPREAD_DAYS)
 	if pool.is_empty():
 		return

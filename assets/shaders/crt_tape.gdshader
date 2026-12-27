@@ -60,9 +60,9 @@ void fragment() {
 	float n = hash(floor(UV * vec2(240.0, 180.0)) + floor(TIME * 60.0));
 	col = mix(col, vec3(n) * vec3(0.9, 0.95, 1.0), static_amt * (0.75 + 0.25 * n));
 	// warm-up glow while powering on
-	col += vec3(0.9, 0.95, 1.0) * (1.0 - smoothstep(0.0, 0.6, power)) * 0.8;
+	col += vec3(0.9, 0.95, 1.0) * (1.0 - smoothstep(0.0, 0.6, power)) * 0.24;
 	// vignette + glass edge
-	col *= (1.0 - smoothstep(0.16, 0.5, r2) * 0.42) * 1.08;
+	col *= (1.0 - smoothstep(0.16, 0.5, r2) * 0.21) * 1.08;
 	float edge = smoothstep(0.485, 0.5, max(abs(c.x), abs(c.y)));
 	col *= inside * (1.0 - edge);
 	float a = COLOR.a;

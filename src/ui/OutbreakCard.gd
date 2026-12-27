@@ -27,7 +27,7 @@ static func save(host: Node, state: SimState, map_img: Image, map_linear: bool) 
 		return ""
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://cards"))
 	var safe: String = ""
-	for ch in state.strain_name:
+	for ch in state.strain_name.left(48):
 		safe += ch if (ch.is_valid_identifier() or ch.is_valid_int()) else "-"
 	if safe.strip_edges() == "" or safe.replace("-", "") == "":
 		safe = "strain"
@@ -242,7 +242,11 @@ func _draw() -> void:
 		draw_line(Vector2(x0, y + 32), Vector2(x0 + cw, y + 32), Color(out_col, 0.7), 1.0)
 	y += 46.0
 	var name_s: String = st.strain_name.to_upper()
-	var ns: int = _fit(name_s, f_big, cw, 72, 30)
+	var ns: int = _fit(name_s, f_big, cw, 72, 20)
+	if f_big.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x > cw:
+		while name_s.length() > 1 and f_big.get_string_size(name_s + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, ns).x > cw:
+			name_s = name_s.left(-1)
+		name_s += "…"
 	draw_string(f_big, Vector2(x0, y + ns * 0.86), name_s, HORIZONTAL_ALIGNMENT_LEFT, cw, ns, text_c)
 	y += ns * 1.02 + 6.0
 	if st.press_name != "":
@@ -275,15 +279,23 @@ func _draw() -> void:
 	draw_string(f_caps, Vector2(x0 + gx + dl_w + 12, y + 22), "·  " + pct_dead + " OF HUMANITY", HORIZONTAL_ALIGNMENT_LEFT, gx - dl_w - 30, 12, Color(ThemeFactory.COL_CRIMSON_HOT, 0.85))
 	y += 196.0
 
-	# Titles earned
-	var head: String = "§  TITLES EARNED" if skin == "e1919" else "TITLES EARNED"
+	# A short story campaign may have choices before it has any earned titles.
+	var rows := feats
+	if rows.is_empty():
+		rows = []
+		for entry in st.flavor.get("story", {}).get("history", []):
+			if entry.get("choice", "") != "":
+				rows.append({"title": "Day %d   /   %s" % [int(entry.get("day", 0)), entry.get("title", "")], "desc": entry.choice})
+	var head := "DECISIONS" if feats.is_empty() and not rows.is_empty() else "TITLES EARNED"
+	if skin == "e1919":
+		head = "§  " + head
 	draw_string(f_caps, Vector2(x0, y + 14), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, accent)
 	draw_line(Vector2(x0, y + 22), Vector2(x0 + cw, y + 22), Color(accent, 0.35), 1.0)
 	y += 34.0
-	if feats.is_empty():
+	if rows.is_empty():
 		draw_string(f_body, Vector2(x0, y + 18), "None this time.", HORIZONTAL_ALIGNMENT_LEFT, cw, 17, muted)
 	var shown: int = 0
-	for ft in feats:
+	for ft in rows:
 		if shown >= 4 or y > 745.0:
 			break
 		var t_s: String = str(ft.get("title", "")).to_upper()
@@ -298,11 +310,15 @@ func _draw() -> void:
 			draw_string(f_body, Vector2(x0, y + 42), d_s, HORIZONTAL_ALIGNMENT_LEFT, cw, dfs, muted)
 			y += 50.0
 		shown += 1
-	if feats.size() > shown:
-		draw_string(f_caps, Vector2(x0, y + 14), "+%d MORE" % (feats.size() - shown), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, muted)
+	if rows.size() > shown:
+		draw_string(f_caps, Vector2(x0, y + 14), "+%d MORE" % (rows.size() - shown), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, muted)
 
 	# --- Under the map: the epitaph
 	var ep: String = _last
+	var story: Dictionary = st.flavor.get("story", {})
+	var story_ending := str(story.get("ending", ""))
+	if story_ending != "":
+		ep = story_ending
 	if ep == "":
 		if st.status == "defeat_countermeasure":
 			ep = "%s dead before the Cure caught up." % _short(st.global_collapsed)
@@ -311,6 +327,8 @@ func _draw() -> void:
 	var ey: float = MAP_RECT.end.y + 26.0
 	if skin == "e2019":
 		var tag: String = "THE LAST HUMAN" if _last != "" else "THE END"
+		if story_ending != "":
+			tag = str(story.get("title", "THE END")).to_upper().left(28)
 		var tw: float = f_caps.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 26.0
 		draw_rect(Rect2(MAP_RECT.position.x, ey, tw, 40), ThemeFactory.COL_CRIMSON)
 		draw_string(f_caps, Vector2(MAP_RECT.position.x + 13, ey + 26), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
@@ -319,7 +337,9 @@ func _draw() -> void:
 		draw_string(f_body, Vector2(MAP_RECT.position.x + tw + 15, ey + 27), ep, HORIZONTAL_ALIGNMENT_LEFT, MAP_RECT.size.x - tw - 24, es, Color(0.08, 0.09, 0.12))
 	else:
 		var lead: String = ("THE LAST HUMAN" if _last != "" else "AFTERWARDS")
-		draw_string(f_caps, Vector2(MAP_RECT.position.x, ey + 14), lead, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, accent)
+		if story_ending != "":
+			lead = str(story.get("title", "AFTERWARDS")).to_upper()
+		draw_string(f_caps, Vector2(MAP_RECT.position.x, ey + 14), lead, HORIZONTAL_ALIGNMENT_LEFT, MAP_RECT.size.x, 13, accent)
 		var es2: int = _fit(ep, f_body, MAP_RECT.size.x, 22, 14)
 		draw_string(f_body, Vector2(MAP_RECT.position.x, ey + 44), ep, HORIZONTAL_ALIGNMENT_LEFT, MAP_RECT.size.x, es2, text_c)
 
@@ -327,7 +347,7 @@ func _draw() -> void:
 	var span: String = "%s  —  %s" % [_date_for_day(0), _date_for_day(st.get_day())]
 	draw_line(Vector2(48, H - 74), Vector2(W - 48, H - 74), Color(ThemeFactory.COL_BORDER, 0.9), 1.0)
 	draw_string(f_mono, Vector2(48, H - 44), span.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, muted)
-	var foot: String = "SLOP INC  ·  SCORE %s" % FormatUtil.format_commas(float(st.final_score))
+	var foot: String = "SEED %d   ·   SLOP INC   ·   SCORE %s" % [st.initial_seed, FormatUtil.format_commas(float(st.final_score))]
 	draw_string(f_caps, Vector2(W - 48 - 700, H - 44), foot, HORIZONTAL_ALIGNMENT_RIGHT, 700, 14, muted)
 
 
@@ -353,7 +373,7 @@ func _draw_over(c: Control) -> void:
 		c.draw_rect(r, Color(1, 1, 1, 0.12), false, 1.0)
 	# Stamp in the map's corner: the day it ended
 	var f_caps: Font = ThemeFactory.font_caps()
-	var stamp: String = "DAY %d  ·  %d COUNTRIES" % [st.get_day(), st.regions_reached]
+	var stamp := "DAY %d  ·  %d %s" % [st.get_day(), st.regions_reached, "COUNTRY" if st.regions_reached == 1 else "COUNTRIES"]
 	var sw: float = f_caps.get_string_size(stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	c.draw_rect(Rect2(r.position + Vector2(14, 14), Vector2(sw + 22, 28)), Color(0, 0, 0, 0.6))
 	c.draw_string(f_caps, r.position + Vector2(25, 33), stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.9))

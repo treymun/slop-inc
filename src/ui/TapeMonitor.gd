@@ -357,15 +357,15 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	else:
 		_sticker.set_text("TAPE %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "")))
 	_apply_volume()
-	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var reduced: bool = (bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing",false)))
 	_mat.set_shader_parameter("motion", 0.0 if reduced else 1.0)
 	_film.visible = old
 	# the trench films have the old-film look baked in and no date stamp: no crop, a light extra pass, no TV lines
 	_mat.set_shader_parameter("crop", 0.0 if film else (0.40 if old else 0.0))
-	_mat.set_shader_parameter("scan", 0.0 if old else 1.0)
-	_mat.set_shader_parameter("curve", 0.03 if old else 0.10)
+	_mat.set_shader_parameter("scan", 0.0 if old or reduced else .42)
+	_mat.set_shader_parameter("curve", 0.009 if old else 0.042)
 	(_film.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if reduced else 1.0)
-	(_film.material as ShaderMaterial).set_shader_parameter("amount", 0.3 if film else 1.0)
+	(_film.material as ShaderMaterial).set_shader_parameter("amount", 0.16 if film else 0.66)
 	_film_mode = old
 	# the camcorder clock for a tape that has none of its own (index "clock": its start time of day)
 	var clock: String = "" if (film or old) else str(info.get("clock", ""))
@@ -423,7 +423,7 @@ func hide_tape(instant: bool = false) -> void:
 	_showing = false
 	if _anim:
 		_anim.kill()
-	if instant or bool(GameState.settings.get("reduced_motion", false)):
+	if instant or (bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing",false))):
 		_finish_hide()
 		return
 	_anim = create_tween()
@@ -517,12 +517,16 @@ func _set_power(v: float) -> void:
 
 
 func _channel_static(strength: float = 1.0) -> void:
+	if GameState.settings.get("reduced_motion",false) or GameState.settings.get("reduce_flashing",false):
+		_mat.set_shader_parameter("static_amt",0.)
+		return
+	strength *= .38
 	if _static_tw:
 		_static_tw.kill()
 	_mat.set_shader_parameter("static_amt", strength)
 	_static_tw = create_tween()
 	_static_tw.tween_method(func(v: float): _mat.set_shader_parameter("static_amt", v), strength, 0.0, 0.24)
-	if strength >= 0.9:
+	if strength >= 0.34:
 		AudioManager.play_sfx_pitched("dna_tick", 0.55)
 
 

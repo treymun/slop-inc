@@ -17,7 +17,7 @@ signal finished
 const MONTHS: Array[String] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 const INTRO_END: float = 1.4
 const REPLAY_END: float = 8.4
-const PAPER_DUR: float = 2.2
+const PAPER_DUR: float = 3.8
 const TAPE_DUR: float = 6.5
 const SIGN_DUR: float = 2.4
 const DIM_PAPERS: float = 0.30
@@ -61,6 +61,10 @@ var _old: bool = false            # 1919: newsreel, not television
 var _stream: bool = false         # modern day: a live stream
 var _brand: String = "SNN"
 var _film: ColorRect = null
+var _reports: Array = []
+var _clip_day: int = -1
+var _paused := false
+var _ducked := false
 
 
 ## True when the broadcast should play before the results (not in tests, not switched off).
@@ -72,16 +76,36 @@ func setup(state: SimState) -> void:
 	st = state
 
 
-func _ready() -> void:
+## The archive can inspect and draw individual editions without starting playback,
+## touching the audio mixer or allocating another world map.
+func prepare_editions(state: SimState) -> Array:
+	st = state
+	_clip_day = -1
+	_tape_id = ""
+	_tape_title = ""
 	sd = SimData.get_shared()
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
-	_reduced = bool(GameState.settings.get("reduced_motion", false))
 	_old = float(sd.get_era(st.era_id).get("old_world", 0.0)) > 0.5
 	_brand = "GAZETTE" if _old else "SNN"
 	_stream = str(sd.get_era(st.era_id).get("broadcast", "cable")) == "stream"
+	_papers.clear()
+	_reports = GameState.library.reports_for(st)
 	_build_story()
+	return _papers
+
+
+func draw_edition(canvas: Control, index: int) -> void:
+	if index < 0 or index >= _papers.size():
+		return
+	var scale_factor := minf(canvas.size.x / 590.0, canvas.size.y / 390.0)
+	_paint_paper(canvas, canvas.size * 0.5, 0, scale_factor, _papers[index], 1.0, 1.0)
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	_reduced = bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
+	prepare_editions(st)
 
 	_map = WorldMapView.new()
 	_map.replay_lift = 1.0   # the world usually ends dead: keep it readable (see world_map.gdshader)
@@ -133,6 +157,7 @@ func _ready() -> void:
 	_tape_end = _papers_end + (TAPE_DUR if _tape_id != "" else 0.0)
 	_sign_end = _tape_end + SIGN_DUR
 	AudioManager.duck_music(true)
+	_ducked = true
 	_sfx_once("sting", "news_sting")
 	grab_focus.call_deferred()
 
@@ -168,7 +193,7 @@ func _build_story() -> void:
 
 	# Front pages: the outbreak, the turning point, the ending
 	var first_day: int = 0
-	for ev in st.event_log:
+	for ev in _reports:
 		if str(ev.get("title", "")) == "PATIENT ZERO":
 			first_day = int(ev.get("day", 0))
 			break
@@ -180,7 +205,7 @@ func _build_story() -> void:
 		"city": str(SimFlavor.place(sd, st.starting_region_id)[0]) if sd.region_by_id.has(st.starting_region_id) else ""})
 	var mid: Dictionary = {}
 	for want in ["GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED"]:
-		for ev in st.event_log:
+		for ev in _reports:
 			if str(ev.get("title", "")) == want:
 				mid = ev
 				break
@@ -208,11 +233,20 @@ func _build_story() -> void:
 	_papers.append({"mast": "THE SLOP GAZETTE" if _old else "THE GLOBAL SLOP", "head": last_head, "sub": last_sub, "day": days, "rot": -0.015, "off": Vector2(0, 30),
 		"photo": "dead" if st.status == "victory" else ("cure" if st.status == "defeat_countermeasure" else "chaos")})
 
+	var printed: Array = st.flavor.get("archive", {}).get("papers", [])
+	if printed.is_empty():
+		_apply_recorded_editions()
+	else:
+		_papers = printed.duplicate(true)
 	# Each front page's column is real copy: the campaign's own reports from around that day (the last edition
 	# looks back over the final weeks), not grey filler lines
 	for pi in range(_papers.size()):
 		var pd: Dictionary = _papers[pi]
-		pd["body"] = _paper_body(st, int(pd["day"]), str(pd["sub"]), pi == _papers.size() - 1)
+		if pd.has("body"):
+			continue
+		var body := str(pd.get("report", ""))
+		var nearby := _paper_body(st, int(pd["day"]), str(pd["sub"]) + body, pi == _papers.size() - 1)
+		pd["body"] = body if body.length() >= 100 else (body + " " + nearby).strip_edges()
 		# the first edition opens with a dateline from where it began, as wire copy does: "PARIS - ..."
 		var city: String = str(pd.get("city", ""))
 		if city != "" and str(pd["body"]) != "":
@@ -220,7 +254,7 @@ func _build_story() -> void:
 
 	# Bottom crawl: the story's own headlines
 	var parts: Array[String] = []
-	for ev in st.event_log:
+	for ev in _reports:
 		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "recovery", "mutation"] or str(ev.get("tag", "")) in ["official", "joke", "border"]:
 			parts.append("%s  %s" % [EraStyle.title(str(ev.get("title", ""))), EraStyle.voice(str(ev.get("text", "")))])
 	if parts.size() > 14:
@@ -235,6 +269,16 @@ func _build_story() -> void:
 	# The last tape: the ending's own event tape (the home where nobody is left, the Cure going into arms), else the
 	# newest symptom the player evolved that has footage
 	var end_ev: String = "ev_extinction" if st.status == "victory" else ("ev_cure" if st.status == "defeat_countermeasure" else "")
+	# A witnessed moment from this story takes precedence over stock closing footage.
+	if bool(GameState.settings.get("event_tapes", true)):
+		for paper in _papers:
+			var tape_key := str(paper.get("tape", ""))
+			if tape_key != "" and TapeMonitor.has_tape(tape_key):
+				_tape_id = tape_key
+				_tape_title = paper.head
+				_clip_day = int(paper.day)
+	if _clip_day >= 0:
+		return
 	if end_ev != "" and bool(GameState.settings.get("event_tapes", true)) and TapeMonitor.has_tape(end_ev):
 		_tape_id = end_ev
 		_tape_title = str((TapeMonitor.index_entries(TapeMonitor.has_film(end_ev)).get(end_ev, {}) as Dictionary).get("label", "LAST TAPE"))
@@ -251,6 +295,37 @@ func _build_story() -> void:
 				_tape_id = n_id
 		if _tape_id != "":
 			_tape_title = str(sd.upgrade_by_id.get(_tape_id, {}).get("name", _tape_id))
+
+
+func _apply_recorded_editions() -> void:
+	var archive: Dictionary = st.flavor.get("archive", {})
+	var points: Array = archive.get("editions", [])
+	if points.is_empty():
+		points = GameState.library.turning_points(st)
+	if points.size() < 3:
+		return # A very short run still has its opening and final editions.
+	_papers.clear()
+	var places := [Vector2(-292, 24), Vector2(292, -12), Vector2(0, 30)]
+	var rotations := [-0.07, 0.06, -0.015]
+	for i in range(3):
+		var event: Dictionary = points[i]
+		var title := str(event.get("title", "Dispatch"))
+		var rid := str(event.get("region_id", ""))
+		var choice := str(event.get("choice", ""))
+		var photo := "lab" if event.get("kind") in ["research", "recovery"] else ("ill" if i == 0 else "chaos")
+		var kicker := str(event.get("thread", ""))
+		if kicker.is_empty() and sd.region_by_id.has(rid):
+			kicker = sd.news_name(rid)
+		var tape := str(event.get("tape", ""))
+		var sub := str(event.get("text", ""))
+		var report := ""
+		if choice != "":
+			report = sub
+			sub = ("“%s”  %s" % [choice, str(event.get("effect", ""))]).strip_edges()
+		_papers.append({"mast": ["THE DAILY SLOP", "SLOP CITY CHRONICLE", "THE SLOP GAZETTE" if _old else "THE GLOBAL SLOP"][i],
+			"day": int(event.day), "head": title.to_upper(), "sub": sub, "photo": photo, "city": kicker,
+			"report": report, "tape": tape, "choice": choice, "effect": str(event.get("effect", "")),
+			"off": places[i], "rot": rotations[i]})
 
 
 ## Live-stream viewers: millions while the world is alive, falling with the dead, zero once nobody is left.
@@ -379,7 +454,7 @@ func _on_resized() -> void:
 
 
 func _process(delta: float) -> void:
-	if _ended:
+	if _ended or _paused:
 		return
 	_t += delta
 	if _film != null:
@@ -423,7 +498,7 @@ func _process(delta: float) -> void:
 		if not _tape_started and _t >= _papers_end + 0.3:
 			_tape_started = true
 			_layout_tape()
-			_tape.stamp = st.get_date_string(sd.balance) if (st != null and sd != null) else ""   # the ending tape is dated the last day
+			_tape.stamp = _date_for_day(_clip_day) if _clip_day >= 0 else st.get_date_string(sd.balance)
 			_tape.show_tape(_tape_id, _tape_title)
 			if _old and _tape._film != null:
 				_tape._film.visible = false
@@ -447,14 +522,39 @@ func _end() -> void:
 		_film.visible = false
 	if _tape != null:
 		_tape.hide_tape(true)
-	AudioManager.duck_music(false)
+	_release_audio()
 	_fx.queue_redraw()
 	finished.emit()
+
+
+func _exit_tree() -> void:
+	_release_audio()
+
+
+func _release_audio() -> void:
+	if _ducked:
+		_ducked = false
+		AudioManager.duck_music(false)
+
+
+func _toggle_pause() -> void:
+	if _skipping or _ended:
+		return
+	_paused = not _paused
+	_map.set_process(not _paused)
+	if _tape != null and _tape_started and not _tape_hidden:
+		_tape._vp.paused = _paused
+		_tape.set_process(not _paused)
+		for player in _tape._mus:
+			player.stream_paused = _paused
+	_fx.queue_redraw()
 
 
 func _skip() -> void:
 	if _ended or _skipping:
 		return
+	if _paused:
+		_toggle_pause()
 	_skipping = true
 	_skip_t = 0.0
 	if _tape != null:
@@ -462,17 +562,31 @@ func _skip() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		_skip()
-		accept_event()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		var k: int = (event as InputEventKey).keycode
-		if k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
 			_skip()
-			get_viewport().set_input_as_handled()
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_toggle_pause()
+			accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	if _ended or not is_visible_in_tree():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_P: _toggle_pause()
+			KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE: _skip()
+			_: return
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_START: _toggle_pause()
+			JOY_BUTTON_A, JOY_BUTTON_B: _skip()
+			_: return
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 # -------------------------------------------------------------------------------------------- drawing
@@ -502,7 +616,9 @@ func _paint() -> void:
 		if _tape_started and not _tape_hidden:
 			# the tapes are dated 1997: today's broadcasts present them as old footage of the same thing, not live
 			var cap: String
-			if _old:
+			if _clip_day >= 0:
+				cap = "FROM THE ARCHIVE  ·  DAY %d" % _clip_day
+			elif _old:
 				cap = "THE LAST FILM EVER SHOT" if st.status == "victory" else "FILM FROM THE FRONT"
 			else:
 				cap = "THE TAPE NOBODY WATCHED" if st.status == "victory" else ("BREAKING TAPE  ·  THE CURE ARRIVES" if st.status == "defeat_countermeasure" else "ARCHIVE TAPE  ·  IT HAPPENED BEFORE")
@@ -517,9 +633,11 @@ func _paint() -> void:
 	# Intro sting on top of everything
 	if t < INTRO_END:
 		_paint_intro(ci, sz, t)
-	if t < _sign_end - 0.8:
-		var hint_a: float = smoothstep(1.5, 2.5, t) * 0.55
-		ci.draw_string(ThemeFactory.font_caps(), Vector2(sz.x - 150.0, 30.0), "CLICK TO SKIP  ▸", HORIZONTAL_ALIGNMENT_RIGHT, 124, 11, Color(1, 1, 1, hint_a))
+	if t < _sign_end - 0.8 or _paused:
+		var alpha := 1.0 if _paused else smoothstep(0.65, 1.15, t)
+		var hint := "PAUSED    /    P TO RESUME" if _paused else "P   PAUSE     ·     CLICK TO SKIP"
+		ci.draw_rect(Rect2(sz.x - 288, 12, 265, 30), Color(0.025, 0.03, 0.04, alpha * 0.86))
+		ci.draw_string(ThemeFactory.font_caps(), Vector2(sz.x - 283.0, 32.0), hint, HORIZONTAL_ALIGNMENT_CENTER, 255, 13, Color(1, 1, 1, alpha))
 	if _skipping:
 		ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, clampf(_skip_t / 0.35, 0.0, 1.0)))
 
@@ -572,6 +690,16 @@ func _paint_chrome(ci: Control, sz: Vector2, t: float) -> void:
 			ci.draw_rect(Rect2(vx, 26, vw, 24), Color(0, 0, 0, 0.55 * a))
 			ci.draw_string(f_caps, Vector2(vx + 11.0, 42.5), vs, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 * a))
 	var day: int = _snap_day if t < REPLAY_END else st.get_day()
+	var headline := _head
+	var byline := _snap_line if t < REPLAY_END else _sub
+	var page_index := int(floor((t - REPLAY_END) / PAPER_DUR))
+	if page_index >= 0 and page_index < _papers.size():
+		var page: Dictionary = _papers[page_index]
+		day = int(page.day)
+		headline = str(page.head)
+		byline = str(page.sub)
+		if str(page.get("choice", "")) != "":
+			byline = "YOUR DECISION   /   %s    ·    %s" % [page.choice, page.effect]
 	var date_s: String = "DAY %d  ·  %s" % [day, _date_for_day(day)]
 	# A soft dark plate under the date, so map labels behind it (Canada sits right there) never cross it
 	var date_w: float = f_mono.get_string_size(date_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
@@ -585,15 +713,19 @@ func _paint_chrome(ci: Control, sz: Vector2, t: float) -> void:
 	var tag_w: float = f_caps.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 30.0
 	var max_bar_w: float = maxf(180.0, sz.x - 52.0 - tag_w)
 	var hs: int = 38
-	while hs > 22 and f_big.get_string_size(_head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x + 48.0 > max_bar_w:
+	while hs > 22 and f_big.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x + 48.0 > max_bar_w:
 		hs -= 2
-	var hw: float = f_big.get_string_size(_head, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
+	var hw: float = f_big.get_string_size(headline, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
 	var bar_w: float = minf(max_bar_w, hw + 48.0)
 	ci.draw_rect(Rect2(26, y0, tag_w, 56), Color(RED, a))
 	ci.draw_string(f_caps, Vector2(41, y0 + 34), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, a))
 	ci.draw_rect(Rect2(26 + tag_w, y0, bar_w * smoothstep(INTRO_END, INTRO_END + 0.6, t), 56), Color(0.96, 0.95, 0.92, a))
-	ci.draw_string(f_big, Vector2(26 + tag_w + 22, y0 + 43), _head, HORIZONTAL_ALIGNMENT_LEFT, bar_w - 30.0, hs, Color(INK, a * smoothstep(INTRO_END + 0.3, INTRO_END + 0.7, t)))
-	var line: String = _snap_line if t < REPLAY_END else _sub
+	ci.draw_string(f_big, Vector2(26 + tag_w + 22, y0 + 43), headline, HORIZONTAL_ALIGNMENT_LEFT, bar_w - 30.0, hs, Color(INK, a * smoothstep(INTRO_END + 0.3, INTRO_END + 0.7, t)))
+	var line := byline
+	if f_mono.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > sz.x - 88:
+		while line.length() > 2 and f_mono.get_string_size(line + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > sz.x - 88:
+			line = line.left(-1)
+		line = line.strip_edges() + "…"
 	var lw: float = minf(sz.x - 52.0, maxf(tag_w + bar_w, f_mono.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 36.0))
 	ci.draw_rect(Rect2(26, y0 + 56, lw, 36), Color(0.05, 0.06, 0.08, 0.92 * a))
 	ci.draw_string(f_mono, Vector2(44, y0 + 80), line, HORIZONTAL_ALIGNMENT_LEFT, lw - 30.0, 15, Color(0.93, 0.92, 0.88, a))
@@ -639,7 +771,7 @@ func _paper_body(st: SimState, day: int, skip: String, look_back: bool) -> Strin
 	var lo: int = day - 45 if look_back else day
 	var hi: int = day if look_back else day + 40
 	var picked: Array[String] = []
-	for ev in st.event_log:
+	for ev in _reports:
 		var d: int = int(ev.get("day", 0))
 		if d < lo or d > hi:
 			continue
@@ -767,6 +899,18 @@ func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictiona
 	# Photo with a halftone, and its caption
 	var ph := Rect2(x0, y_body, inner * 0.46, H * 0.5 - 18.0 - y_body)
 	var photo: Texture2D = _news_photo(str(pp.get("photo", "")))
+	var caption := _photo_caption(str(pp.get("photo", "")))
+	var tid := str(pp.get("tape", ""))
+	if tid != "":
+		var key := TapeMonitor.film_for(tid) if _old else TapeMonitor.tape_for(tid)
+		var thumbnail := "res://assets/tape_thumbs/%s/%s.jpg" % ["film" if _old else "vhs", key]
+		if key != "" and ResourceLoader.exists(thumbnail):
+			# Canvas draw commands keep a rendering handle only. Keep the source
+			# texture alive until the newspaper has actually reached the screen.
+			if not _photos.has(thumbnail):
+				_photos[thumbnail] = load(thumbnail)
+			photo = _photos[thumbnail]
+			caption = "ARCHIVE FRAME   /   DAY %d" % int(pp.day)
 	if photo != null:
 		# a real picture from the outbreak, printed as newsprint halftone (tools/make_news_photos.py), cropped to fit
 		var tw0: float = float(photo.get_width())
@@ -780,7 +924,7 @@ func _paint_paper(ci: Control, pos: Vector2, rot: float, sc: float, pp: Dictiona
 			src.position.y = (th0 - src.size.y) * 0.5
 		ci.draw_texture_rect_region(photo, ph, src, Color(pc.r, pc.g, pc.b, alpha))
 		ci.draw_rect(ph, Color(ink, 0.75 * alpha), false, 1.0)
-		ci.draw_string(f_caps, Vector2(ph.position.x, ph.end.y + 11.0), _photo_caption(str(pp.get("photo", ""))), HORIZONTAL_ALIGNMENT_LEFT, ph.size.x, 8, Color(ink, 0.6 * alpha))
+		ci.draw_string(f_caps, Vector2(ph.position.x, ph.end.y + 11.0), caption, HORIZONTAL_ALIGNMENT_LEFT, ph.size.x, 8, Color(ink, 0.6 * alpha))
 	var step: float = 7.0 if photo == null else 1.0e9
 	if photo == null:
 		ci.draw_rect(ph, Color(0.30 * bright, 0.29 * bright, 0.28 * bright, alpha))

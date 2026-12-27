@@ -1,0 +1,399 @@
+extends RefCounted
+
+## A run owns one named save throughout its life. Its final write turns that same file
+## into a replay. Other slots, including the tutorial, never need to be deleted or reused.
+## Branches use independent copies of the actual game state, not map playback samples.
+var root: String
+var last_error: String = ""
+
+
+func _init(folder: String = "user://saves") -> void:
+	root = folder
+
+
+func _slot_path(id: String) -> String:
+	if id == "autosave":
+		return root.path_join("autosave.json")
+	if not id.is_valid_ascii_identifier() or not (id.begins_with("w_") or id.begins_with("t_")):
+		return ""
+	return root.path_join("worlds").path_join(id + ".json")
+
+
+func _new_id(tutorial: bool) -> String:
+	var id := ""
+	while id == "" or FileAccess.file_exists(_slot_path(id)) or FileAccess.file_exists(_slot_path(id) + ".bak"):
+		id = "%s_%d_%08x" % ["t" if tutorial else "w", int(Time.get_unix_time_from_system() * 1000000), randi()]
+	return id
+
+
+func list_runs(completed: bool) -> Array:
+	var ids := {"autosave": true}
+	var folder := root.path_join("worlds")
+	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(folder)):
+		for file in DirAccess.get_files_at(folder):
+			# A crash after rotating the previous generation can leave only its backup.
+			var base := file.trim_suffix(".bak")
+			if base.ends_with(".json"):
+				ids[base.get_basename()] = true
+	var results := []
+	for id in ids:
+		var path := _slot_path(id)
+		if path == "":
+			continue
+		var summary := SaveManager.read_summary(path)
+		if summary.is_empty() or (str(summary.get("status", "ongoing")) != "ongoing") != completed:
+			continue
+		summary["id"] = id
+		results.append(summary)
+	results.sort_custom(func(a, b): return float(a.saved_at) > float(b.saved_at))
+	return results
+
+
+func open_run(id: String) -> Dictionary:
+	var path := _slot_path(id)
+	if path.is_empty():
+		return {"ok": false, "error": "Unknown campaign."}
+	var res := SaveManager.load_campaign(path)
+	if res.ok:
+		if res.summary.is_empty():
+			res.summary = SaveManager.read_summary(path)
+		# Disk location takes precedence over embedded metadata, including copied saves.
+		var st: SimState = res.sim_state
+		var archive: Dictionary = st.flavor.get("archive", {})
+		archive["id"] = id
+		st.flavor["archive"] = archive
+		ensure_run(st)
+	return res
+
+
+func latest_world() -> SimState:
+	for row in list_runs(true):
+		if row.get("tutorial", false):
+			continue
+		var result := open_run(row.id)
+		if result.ok and result.sim_state.status != "ongoing":
+			return result.sim_state
+	return null
+
+
+func _config(st: SimState) -> Dictionary:
+	return {
+		"seed": st.initial_seed, "era": st.era_id, "strain_name": st.strain_name, "is_tutorial": st.is_tutorial,
+		"archetype_id": st.archetype_id, "difficulty_id": st.difficulty_id, "modifier_ids": st.modifier_ids.duplicate(),
+		"starting_region_id": st.starting_region_id, "skip_origin_picker": true,
+	}
+
+
+func start_run(st: SimState, cfg: Dictionary) -> Dictionary:
+	var config := cfg.duplicate(true)
+	config.merge(_config(st), true)
+	var parent := str(config.get("_retry", ""))
+	config.erase("_retry")
+	st.flavor["archive"] = {
+		"id": _new_id(st.is_tutorial), "config": config, "parent": parent,
+		"branch_day": 0 if parent != "" else -1, "bookmarks": [], "reports": [],
+	}
+	last_error = ""
+	return save_run(st)
+
+
+func ensure_run(st: SimState) -> void:
+	var archive: Dictionary = st.flavor.get("archive", {})
+	if _slot_path(str(archive.get("id", ""))) == "":
+		archive["id"] = _new_id(st.is_tutorial)
+	if not archive.has("config"):
+		archive["config"] = _config(st)
+	if not archive.has("bookmarks"):
+		archive["bookmarks"] = []
+	if not archive.has("reports"):
+		archive["reports"] = []
+	st.flavor["archive"] = archive
+	if archive.reports.is_empty():
+		for event in st.event_log:
+			note_news(st, event)
+
+
+func save_run(st: SimState, ui: Dictionary = {}) -> Dictionary:
+	ensure_run(st)
+	var result := SaveManager.save_campaign(_slot_path(st.flavor.archive.id), st, ui)
+	last_error = str(result.get("error", ""))
+	return result
+
+
+func retry_config(st: SimState) -> Dictionary:
+	var archive: Dictionary = st.flavor.get("archive", {})
+	var cfg: Dictionary = archive.get("config", {}).duplicate(true)
+	cfg.merge(_config(st), true)
+	var story: Dictionary = st.flavor.get("story", {})
+	cfg["story_id"] = story.get("id", cfg.get("story_id", "world"))
+	if story.has("script"):
+		cfg["story_script"] = story.script.duplicate(true)
+	cfg["_retry"] = str(archive.get("id", ""))
+	return cfg
+
+
+func _checkpoint_path(id: String, tick: int, index: int) -> String:
+	if _slot_path(id) == "" or tick < 0 or index < 0:
+		return ""
+	return root.path_join("checkpoints").path_join("%s_%d_%d.json" % [id, tick, index])
+
+
+func checkpoint(st: SimState, label: String = "") -> Dictionary:
+	if st.status != "ongoing" or st.is_tutorial:
+		return {"ok": true, "skipped": true}
+	ensure_run(st)
+	var archive: Dictionary = st.flavor.archive
+	var bookmarks: Array = archive.bookmarks
+	var story := label != ""
+	var pending: Dictionary = st.flavor.get("story", {}).get("pending", {})
+	var decision := str(pending.get("id", "")) if story else ""
+	var last_auto := 0
+	for item in bookmarks:
+		# Custom stories may intentionally repeat a chapter name at the same tick.
+		if int(item.tick) == st.tick and item.label == label and str(item.get("decision", "")) == decision:
+			return {"ok": true, "skipped": true}
+		if not item.story:
+			last_auto = int(item.day)
+	# A few evenly spaced early saves, increasingly sparse farther in. Decisions always qualify.
+	if not story:
+		if st.get_day() < maxi(35, last_auto * 2):
+			return {"ok": true, "skipped": true}
+		label = "World on day %d" % st.get_day()
+	var key := bookmarks.size()
+	var path := _checkpoint_path(archive.id, st.tick, key)
+	var result := SaveManager.save_campaign(path, st)
+	if result.ok:
+		bookmarks.append({"tick": st.tick, "day": st.get_day(), "label": label, "story": story,
+			"decision": decision, "owner": archive.id, "index": key})
+	else:
+		last_error = result.error
+	return result
+
+
+func branch(st: SimState, point: Dictionary) -> Dictionary:
+	var archive: Dictionary = st.flavor.get("archive", {})
+	if not archive.get("bookmarks", []).has(point):
+		return {"ok": false, "error": "This chapter is not in this campaign."}
+	var path := _checkpoint_path(str(point.owner), int(point.tick), int(point.index))
+	if path.is_empty():
+		return {"ok": false, "error": "Invalid chapter."}
+	var loaded := SaveManager.load_campaign(path)
+	if not loaded.ok:
+		return loaded
+	var fork: SimState = loaded.sim_state
+	var meta: Dictionary = fork.flavor.get("archive", {})
+	if fork.status != "ongoing" or fork.tick != int(point.tick) or meta.get("id") != point.owner:
+		return {"ok": false, "error": "The chapter no longer matches the campaign."}
+	meta["id"] = _new_id(false)
+	meta["parent"] = archive.id
+	meta["branch_day"] = fork.get_day()
+	meta["branch_label"] = point.label
+	meta["bookmarks"].append(point.duplicate(true))
+	var written := save_run(fork)
+	if not written.ok:
+		return written
+	return {"ok": true, "sim_state": fork, "ui_state": {}}
+
+
+## Keep durable reports independently of the rolling HUD log. All campaign choices are
+## also recorded by the story director, and those originals always win over ticker text.
+func note_news(st: SimState, entry: Dictionary) -> void:
+	if entry.is_empty() or not st.flavor.has("archive"):
+		return
+	if entry.get("tag") == "story":
+		return
+	var reports: Array = st.flavor.archive.reports
+	if reports.is_empty() or reports.back() != entry:
+		reports.append(entry.duplicate(true))
+
+
+## StoryCampaign writes a short headline to the ticker and keeps the complete
+## dispatch in its journal. Restore that original when the player clicks the wire.
+func full_report(st: SimState, item: Dictionary) -> Dictionary:
+	if item.get("tag") != "story":
+		return item
+	var history: Array = st.flavor.get("story", {}).get("history", [])
+	var matches := []
+	for record in history:
+		if record.get("tick") != item.get("tick") or record.get("kind") != item.get("story_kind"):
+			continue
+		var heading := str(record.get("thread" if record.kind == "letter" else "title", ""))
+		if heading.to_upper() != str(item.get("title", "")).to_upper() or record.get("region_id") != item.get("region_id"):
+			continue
+		matches.append(record)
+		var copy := str(record.get("text", ""))
+		if record.get("choice", "") != "":
+			copy = "%s. %s" % [record.choice, record.get("effect", "")]
+		if copy.strip_edges().nocasecmp_to(str(item.get("text", "")).strip_edges()) == 0:
+			return record
+	return matches[0] if matches.size() == 1 else item
+
+
+func reports_for(st: SimState) -> Array:
+	var reports: Array = st.flavor.get("archive", {}).get("reports", [])
+	var merged := reports.duplicate()
+	var keys := {}
+	for i in merged.size():
+		keys[_news_key(merged[i])] = i
+	for source in [st.event_log, st.flavor.get("story", {}).get("history", []), st.flavor.get("footage", {}).values()]:
+		for item in source:
+			if item.get("tag") == "story":
+				continue
+			var key := _news_key(item)
+			if not keys.has(key):
+				keys[key] = merged.size()
+				merged.append(item)
+			elif item.get("tape", "") != "":
+				# Footage may arrive after the headline. Pair only an exact report,
+				# without changing the player's save or borrowing another day's film.
+				var index: int = keys[key]
+				var enriched: Dictionary = merged[index].duplicate()
+				enriched.merge(item)
+				enriched.tape = item.tape
+				merged[index] = enriched
+	# Several choices can be made on the same tick. Keep their original order.
+	var by_tick := {}
+	for item in merged:
+		var tick := int(item.get("tick", item.get("day", 0) * 6))
+		if not by_tick.has(tick):
+			by_tick[tick] = []
+		by_tick[tick].append(item)
+	var ticks := by_tick.keys()
+	ticks.sort()
+	var ordered := []
+	for tick in ticks:
+		ordered.append_array(by_tick[tick])
+	return ordered
+
+
+func _news_key(item: Dictionary) -> String:
+	return "%d|%s|%s|%s|%s" % [int(item.get("tick", item.get("day", 0) * 6)), item.get("title", ""),
+		item.get("region_id", ""), item.get("text", ""), item.get("id", "")]
+
+
+func recap(st: SimState) -> Array:
+	var rows := reports_for(st)
+	var latest := []
+	for i in range(rows.size() - 1, -1, -1):
+		var ev: Dictionary = rows[i]
+		if str(ev.get("kind", "")) in ["ambient", "advert", "response", "economy"]:
+			continue
+		latest.push_front(ev)
+		if latest.size() == 3:
+			break
+	return latest
+
+
+## A shot list of the real events, actions and epilogue from this run. No video files
+## are duplicated in a save. TapeMonitor resolves each key to the correct era's footage.
+func footage(st: SimState) -> Array:
+	var reels := {}
+	for e in st.flavor.get("story", {}).get("history", []):
+		var tape := str(e.get("tape", ""))
+		if tape != "" and not reels.has(tape):
+			reels[tape] = {"tape": tape, "day": int(e.get("day", 0)), "title": e.get("title", ""), "text": e.get("text", "")}
+	for record in st.flavor.get("footage", {}).values():
+		if record.has("tape") and not reels.has(record.tape):
+			reels[record.tape] = record.duplicate(true)
+	for key in ["ev_tapes", "history_seen"]:
+		var days: Dictionary = st.flavor.get(key, {})
+		for tape in days:
+			if not reels.has(tape):
+				reels[tape] = {"tape": tape, "day": int(days[tape])}
+	for action in st.action_log:
+		if action.get("action") == "evolve" and not reels.has(action.node_id):
+			reels[action.node_id] = {"tape": action.node_id, "day": int(action.tick / 6)}
+	for node_id in st.owned_upgrades:
+		if not reels.has(node_id):
+			reels[node_id] = {"tape": node_id, "day": int(st.owned_upgrades[node_id].get("tick", 0) / 6)}
+	if st.status == "victory":
+		reels["ev_extinction"] = {"tape": "ev_extinction", "day": st.get_day()}
+	elif st.status == "defeat_countermeasure" and not reels.has("ev_cure"):
+		reels["ev_cure"] = {"tape": "ev_cure", "day": st.get_day()}
+	var ordered := reels.values()
+	ordered.sort_custom(func(a, b): return int(a.day) < int(b.day))
+	return ordered
+
+
+## Preserve the three editions even after the live ticker rolls past its oldest items.
+## Choose the opening decision, the fork and the story outcome. In free play, fill
+## missing editions from the world's recorded news, never a fabricated player action.
+func turning_points(st: SimState) -> Array:
+	var decisions := []
+	var ending := {}
+	var secondary := []
+	var story: Dictionary = st.flavor.get("story", {})
+	for item in story.get("history", []):
+		match str(item.get("kind", "")):
+			"decision":
+				decisions.append(item)
+			"world":
+				secondary.append(item)
+			"ending":
+				ending = item
+	if decisions.is_empty():
+		decisions = secondary
+	var selected := []
+	if not decisions.is_empty():
+		selected.append(decisions.front())
+		if decisions.size() >= 2:
+			selected.append(decisions.back())
+		if decisions.size() >= 3 and ending.is_empty():
+			selected.insert(1, decisions[int(decisions.size() / 2)])
+	if not ending.is_empty():
+		selected.append(ending)
+	if selected.size() < 3:
+		var reports := reports_for(st)
+		for title in ["PATIENT ZERO", "GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED", "SPREAD ALERT"]:
+			if selected.size() == 3:
+				break
+			for item in reports:
+				if item.get("title") == title and not item in selected:
+					selected.append(item)
+					break
+		if selected.size() < 3:
+			for item in reports:
+				if item.get("kind") in ["outcome", "milestone", "alert", "research", "collapse", "recovery", "letter"] and not item in selected:
+					selected.append(item)
+					if selected.size() == 3:
+						break
+	selected.sort_custom(func(a, b): return int(a.get("tick", 0)) < int(b.get("tick", 0)))
+	return selected.duplicate(true)
+
+
+func decision_log(st: SimState) -> Array:
+	var items := []
+	for entry in st.flavor.get("story", {}).get("history", []):
+		if str(entry.get("choice", "")) != "":
+			items.append(entry)
+	return items
+
+
+## Matching decisions are skipped so two alternate histories open on the first
+## choice that actually changed. Fall back to dated player actions in silent games.
+func first_difference(a: SimState, b: SimState) -> Array:
+	var left := decision_log(a)
+	var right := decision_log(b)
+	for i in range(maxi(left.size(), right.size())):
+		var one: Dictionary = left[i] if i < left.size() else {}
+		var two: Dictionary = right[i] if i < right.size() else {}
+		if one.get("id") != two.get("id") or one.get("choice") != two.get("choice"):
+			return [one, two]
+	left = _action_choices(a)
+	right = _action_choices(b)
+	for i in range(maxi(left.size(), right.size())):
+		var one: Dictionary = left[i] if i < left.size() else {}
+		var two: Dictionary = right[i] if i < right.size() else {}
+		if one != two:
+			return [one, two]
+	return []
+
+
+func _action_choices(st: SimState) -> Array:
+	var items := []
+	for event in st.action_log:
+		var kind := str(event.get("action", ""))
+		if kind in ["evolve", "devolve", "ability"]:
+			var what := str(event.get("node_id", event.get("id", "")))
+			items.append({"day": int(event.tick / 6), "tick": int(event.tick), "title": kind.capitalize(), "choice": what.capitalize(), "action_id": what})
+	return items

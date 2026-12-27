@@ -73,6 +73,8 @@ uniform float old_world = 0.0;    // 1 in the 1919 era: a light sepia grade
 uniform vec3 light_tint = vec3(1.00, 0.80, 0.52);
 uniform float light_gain = 1.0;
 uniform float reduced_motion = 0.0;
+uniform float reduce_flash = 0.0;
+uniform vec3 eye_local = vec3(0.0);  // globe camera in planet space; zero for the flat atlas
 uniform float zoom_level = 1.0;
 uniform float map_brightness = 1.0; // Options > Graphics > Map Brightness
 uniform float screen_vignette = 1.0; // Options > Graphics > Screen Vignette
@@ -344,9 +346,14 @@ float sun_cz(vec2 uv) {
 vec3 terminator_glow(vec2 uv, float on_land) {
 	if (daynight < 0.5) return vec3(0.0);
 	float cz = sun_cz(uv);
-	float g = exp(-pow((cz - 0.04) / mix(0.060, 0.042, on_land), 2.0));
-	// over water a faint warm sheen on the lit side (a strong band read as a brown streak down the ocean)
-	return mix(vec3(0.030, 0.026, 0.020), vec3(0.120, 0.068, 0.026), on_land) * g * (1.0 - 0.6 * old_world) * daynight;
+	// Light through the long path at sunset and the cooler blue hour on
+	// the opposite side. Keep this out of the analytical lenses.
+	float gold = (cz - 0.05) / mix(0.106, 0.078, on_land);
+	float blue = (cz + 0.12) / 0.14;
+	vec3 warm = mix(vec3(0.047, 0.034, 0.020), vec3(0.147, 0.072, 0.020), on_land);
+	vec3 cool = vec3(0.008, 0.026, 0.058) * (1.0 - old_world);
+	return (warm * exp(-gold * gold) + cool * exp(-blue * blue)) * (1.0 - 0.55 * old_world)
+		* (map_mode == 0 ? 1.0 : 0.20) * (1.0 - 0.50 * high_contrast);
 }
 
 // 1 on the sunlit side, 0 at night, soft twilight in between
@@ -446,25 +453,46 @@ float cloud_density(vec2 uv, float t, vec2 warp, float cov, float fine) {
 }
 
 vec3 apply_clouds(vec3 col, vec2 uv, float t, float px) {
+	if (weather < 0.01) return col;
 	// Fade clouds out as you zoom in so country detail stays readable
 	// By zoom, not by texels per pixel (that made clouds vanish at world zoom on a 4K screen); gone by country zoom,
 	// where the weather has no detail left and only reads as fog. Full on the globe. Gone by zoom 2.9 (the
 	// continent view): past that it was a faint veil that still cost the whole cloud stack.
-	float vis = (globe_mode > 0.5 ? 1.0 : 1.0 - smoothstep(1.2, 2.9, zoom_level)) * (weather > 0.5 ? 0.80 : 0.55);
+	float vis = (globe_mode > 0.5 ? 0.82 : 1.0 - smoothstep(1.2, 3.2, zoom_level))
+		* weather * (map_mode == 0 ? 0.94 : 0.36) * (1.0 - 0.40 * high_contrast);
 	if (vis <= 0.001) return col;
 	vec2 cw = cloud_warp(uv);
 	vec2 clim = weather > 0.5 ? cloud_climate(uv) : vec2(0.0);
 	float c = cloud_density(uv, t, cw, clim.x, 1.0);
-	float sh = cloud_density(uv + vec2(-0.0025, -0.0035), t, cw, clim.x, 0.0); // shadow offset (light from upper left)
+	// Project the sun onto the local east/north basis. Near dusk the same
+	// storm casts a longer shadow and the high cirrus stay lit a little longer.
+	float lat = radians(82.5 - uv.y * 139.0);
+	float h = sun_lon - (uv.x - 0.5) * 6.28318530718;
+	float mu = sun_cz(uv);
+	vec2 east_south = vec2(cos(sun_dec) * sin(h), sin(lat) * cos(sun_dec) * cos(h) - cos(lat) * sin(sun_dec));
+	vec2 sun_offset = east_south * vec2(0.0035 / max(cos(lat), 0.55), 0.0075) / (1.0 + 4.0 * max(mu, 0.0));
+	float sh = cloud_density(uv + sun_offset, t, cw, clim.x, 0.0);
 	float dayc = day_factor(uv);
-	col *= 1.0 - sh * 0.10 * vis * dayc;
+	col *= 1.0 - sh * 0.19 * vis * dayc;
 	// Sunlit tops: brighter where the cloud thickens toward the light, greyer on the far side, so a cloud
 	// reads as a body with form, not a flat grey smear
 	float form = clamp((c - sh) * 2.2, -1.0, 1.0);
-	vec3 day_c = vec3(0.78, 0.80, 0.84) * (0.84 + 0.24 * form);
+	vec3 day_c = vec3(0.80, 0.86, 0.94) * (0.80 + 0.28 * form);
 	// At night a cloud is not a grey veil: it hides the lights under it and its top catches a little moonlight
 	vec3 night_c = col * 0.30 + vec3(0.030, 0.036, 0.048) * (0.85 + 0.35 * form);
-	vec3 cc = mix(night_c, day_c, dayc);
+	vec3 cc = mix(night_c, day_c, smoothstep(-0.16, 0.18, mu) * daynight);
+	float sunset = (1.0 - smoothstep(0.02, 0.18, abs(mu))) * daynight;
+	cc = mix(cc, vec3(1.0, 0.53, 0.27) * (0.62 + 0.35 * form), 0.82 * sunset);
+	// Slow lightning inside deep cloud. Local, faint and infrequent even
+	// when several cells coincide. Both accessibility switches disable it.
+	if (reduce_flash < 0.5 && c > 0.45 && dayc < 0.6 && map_mode == 0) {
+		vec2 cell = uv * vec2(58.0, 29.0);
+		float pulse = fract(t * 0.084 + hash_cell(floor(cell)));
+		float light = 1.0 - smoothstep(0.0, 0.052, abs(pulse - 0.5));
+		vec2 r = fract(cell) - 0.5;
+		cc += vec3(0.35, 0.48, 0.68) * light * exp(-dot(r,r) * 24.0)
+			* smoothstep(0.50, 0.98, c) * (1.0 - dayc);
+	}
 	// Monsoon season: heavy grey rain cloud, with fine rain streaks falling through it
 	float mw = clim.y;
 	if (mw > 0.02) {
@@ -477,6 +505,26 @@ vec3 apply_clouds(vec3 col, vec2 uv, float t, float px) {
 		c = min(1.0, c * (1.0 + 0.35 * mw));
 	}
 	return mix(col, cc, c * mix(0.46, 0.36, dayc) * vis);
+}
+
+// Curtains over the Arctic, centred on a tilted magnetic pole. Latitude
+// and longitude are continuous across the International Date Line.
+vec3 polar_air(vec2 uv, float t) {
+	if (uv.y > 0.26 || weather < 0.5 || old_world > 0.5 || map_mode != 0 || high_contrast > 0.5)
+		return vec3(0.0);
+	float night = 1.0 - smoothstep(-0.48, -0.05, sun_cz(uv));
+	if (night <= 0.0) return vec3(0.0);
+	float phi = uv.x * 6.2831853;
+	float lat = 82.5 - uv.y * 139.0;
+	float bend = 5.5 * cos(phi - 1.96) + 1.5 * sin(phi * 6.0 + t * 0.08)
+		+ 0.75 * sin(phi * 17.0 - t * 0.19 + sin(phi * 5.0));
+	float y = lat - 69.0 + bend;
+	float w = gnoise_w(vec2(uv.x * 32.0 + t * 0.09, y * 0.22), 32.0);
+	float folds = y + (w - 0.5) * 3.0;
+	float ribbon = exp(-abs(folds) * 1.18) + 0.46 * exp(-abs(folds - 2.2));
+	float activity = smoothstep(0.12, 0.85, 0.50 + 0.36 * sin(phi * 3.0 + t * 0.09) + (w - 0.5));
+	return mix(vec3(0.018,0.20,0.15),vec3(0.10,0.07,0.18),smoothstep(0.0,3.5,folds))
+		* ribbon * activity * night * (1.0 - smoothstep(2.0, 4.0, zoom_level) * (1.0-globe_mode));
 }
 
 vec4 st(int idx, int row) {
@@ -590,7 +638,7 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 	float shallow = 1.0 - smoothstep(0.22, 0.80, bt.r);
 	shallow = max(shallow * shallow * (0.6 + 0.4 * shallow), sh3 * 0.30);
 	float trench = smoothstep(0.90, 0.985, bt.r);
-	vec3 col = vec3(0.020, 0.042, 0.074) + vec3(0.046, 0.102, 0.140) * shallow;
+	vec3 col = vec3(0.015, 0.042, 0.087) + vec3(0.032, 0.134, 0.156) * shallow;
 	col *= 1.0 - 0.38 * trench;
 	// sea-floor relief: a quiet shading, a little stronger close up where the ridges have room to read
 	float sea_hs = clamp((bt.g - 0.63) * mix(0.70, 1.05, 1.0 - smoothstep(0.6, 1.6, px)), -0.30, 0.30);
@@ -638,6 +686,23 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 	}
 	float dayo = day_factor(uv);
 	col = mix(col, col * 1.55 + vec3(0.004, 0.016, 0.030), dayo * 0.85);
+	// Broken sunlight on water. The half-vector follows the real camera
+	// when the globe turns and the subsolar point on the flat map.
+	if (dayo > 0.01 && old_world < 0.5 && map_mode == 0 && high_contrast < 0.5) {
+		float mer = (uv.x - 0.5) * 6.28318530718;
+		float lat = radians(82.5 - uv.y * 139.0);
+		vec3 n = vec3(sin(mer) * cos(lat), sin(lat), cos(mer) * cos(lat));
+		vec3 l = vec3(sin(sun_lon) * cos(sun_dec), sin(sun_dec), cos(sun_lon) * cos(sun_dec));
+		bool sphere = dot(eye_local, eye_local) > 1.0 && globe_mode > 0.5;
+		vec3 eye = sphere ? normalize(eye_local - n) : n;
+		float spec = max(0.0, dot(reflect(-l, n), eye));
+		if (spec > 0.6) {
+			float shimmer = gnoise_w(uv * vec2(232.0, 342.0) + vec2(t * 0.08, t * 0.21), 232.0);
+			float a = 0.12 * pow(spec, 16.0) + 0.54 * pow(spec, 102.0) * shimmer;
+			vec3 ray = mix(vec3(1.0,0.69,0.39), vec3(0.73,0.93,1.0), smoothstep(0.0,0.6,dot(l,n)));
+			col += ray * a * dayo * (sphere ? 1.0 : 0.40) * (1.0 - smoothstep(54.0, 74.0, abs(degrees(lat))));
+		}
+	}
 	if (old_world > 0.5) {
 		// 1919: the engraver's shoreline, a dark ink rim a few pixels wide on the water side of every coast (from a
 		// blurred land mask whose mip follows the zoom). Late in a game ash and old infection darken the land to the
@@ -693,6 +758,7 @@ void fragment() {
 		vec3 col = ocean_color(uv, t, px);
 		col += terminator_glow(uv, 0.0);
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col += polar_air(uv, t);
 		col *= 1.0 + 0.14 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));
@@ -705,7 +771,7 @@ void fragment() {
 		vec4 s3 = st(idx, 3); // inf_cov, dead_cov, cure_cov, walking dead share of the dead (Revenant)
 		vec4 s4 = st(idx, 4); // anarchy (0/1), hospital strain, quarantine (0/1), spread speed 0..1
 		vec4 s5 = st(idx, 5); // outbreak 1 layer, outbreak 1 coverage, outbreak 2 layer, outbreak 2 coverage
-		vec4 s6 = st(idx, 6); // fresh band width per outbreak (coverage gained in roughly the last week)
+		vec4 s6 = st(idx, 6); // fresh band width per outbreak, district outage fraction
 		vec4 s7 = st(idx, 7); // border closed, lockdown, strictest lockdown, Cure rolling out
 		float dayf = day_factor(uv);
 
@@ -815,6 +881,17 @@ void fragment() {
 		}
 		// Sunlit side: the same ground, lifted and slightly warmer
 		land = mix(land, land * 1.6 + vec3(0.020, 0.018, 0.012), dayf);
+		// Cooler shadows, ochre in the dry belts and deep teal on humid
+		// lowlands. Suppress the grade on paper, legends and data lenses.
+		if (old_world < 0.5 && map_mode == 0 && high_contrast < 0.5) {
+			float dry = smoothstep(0.02, 0.17, base.r - base.b);
+			float wet = smoothstep(-0.01, 0.06, base.g - base.r);
+			float lit = smoothstep(0.0, 0.86, sun_cz(uv)) * daynight;
+			vec3 hue = mix(vec3(0.90,1.04,1.09),vec3(1.22,1.02,0.79),dry);
+			hue = mix(hue,vec3(0.74,1.05,0.96),wet * (1.0 - dry));
+			land *= mix(vec3(0.76,0.88,1.01), hue, dayf) * (0.95 + lit * 0.20);
+			land += vec3(0.049, 0.047, 0.045) * (relief - 0.55) * dayf;
+		}
 		// End-of-game broadcast and results replay: the night side is lifted part of the way too, so the whole
 		// world reads at a glance (1919 has no city lights, and its night land was nearly black)
 		land = mix(land, land * 1.6 + vec3(0.020, 0.018, 0.012), (1.0 - dayf) * (0.55 + 0.25 * old_world) * replay_lift);
@@ -1217,7 +1294,7 @@ void fragment() {
 			hot = mix(hot, vec3(0.80, 0.36, 0.12) * 0.72, light_fail * 0.75);
 			float fl = vnoise(vec2(t * (1.4 + 1.4 * fract(l_hash * 17.3)) + l_hash * 53.0, l_hash * 91.0));
 			float dip = smoothstep(0.80 - 0.40 * light_fail, 0.97 - 0.30 * light_fail, fl);
-			l_flk = 1.0 - light_fail * 0.30 - dip * 0.80 * light_fail * (1.0 - reduced_motion) * clamp(2.4 - px, 0.35, 1.0);
+			l_flk = 1.0 - light_fail * 0.30 - dip * 0.80 * light_fail * (1.0 - reduce_flash) * clamp(2.4 - px, 0.35, 1.0);
 		}
 		// Towns the Cure has relit: warm (cool white in Colourblind Colours, well clear of the infection's red),
 		// a touch brighter than before, with the sweep's cyan on them for a moment as they come back
@@ -1229,6 +1306,18 @@ void fragment() {
 		vec3 lcol = hot * inf_only * (0.55 + 0.65 * share_l) * tw * (0.45 + 0.55 * lights_c) * l_flk;
 		float lmul = (1.0 - (1.0 - light_alive) * 0.985) // a light that has gone out leaves no glow
 			* (1.0 - 0.82 * dayf); // city lights only really show at night
+		// Economic collapse takes whole districts off the grid, even beyond
+		// the ash. Adjacent generators share a slow rolling schedule. Recovery
+		// relights these districts along with the return of the economy.
+		if (s6.a > 0.001 && map_mode == 0) {
+			vec2 area = uv * vec2(380.0,190.0) + vec2(n0,n1) * 0.55;
+			float circuit = gnoise_w(area + float(idx), 380.0);
+			float phase = sin(t * 0.29 + circuit * 12.5 + n0 * 3.0) * (1.0 - reduce_flash);
+			float tier = clamp((circuit - 0.5) * 1.6 + 0.50 + phase * 0.085, 0.045, 0.955);
+			float outage = smoothstep(tier - 0.044, tier + 0.044, s6.a);
+			lmul *= 1.0 - outage * (0.95 - 0.66 * cure_w);
+			col *= 1.0 - 0.18 * outage * (1.0 - dayf) * (1.0 - dead_w);
+		}
 		// City blocks at close zoom: lit streets, some blocks glowing, sparkle along avenues
 		float city = 0.0;
 		if (blocks > 0.001) {
@@ -1428,7 +1517,7 @@ void fragment() {
 			// Transient border-lockdown snap pulse when a country slams shut (visible at world zoom)
 			if (snap_f > 0.01) {
 				float snap_edge = clamp(border + coast, 0.0, 1.0);
-				float snap_pulse = 1.0 - 0.35 * (1.0 - reduced_motion) * (0.5 - 0.5 * sin(t * 14.0 + float(idx)));
+				float snap_pulse = 1.0 - 0.35 * (1.0 - reduce_flash) * (0.5 - 0.5 * sin(t * 14.0 + float(idx)));
 				vec3 snap_col = mix(vec3(1.0, 0.56, 0.14), vec3(1.0, 0.24, 0.14), s7.b);
 				col += snap_col * (bnd * 0.55 + snap_edge * 0.85) * snap_f * snap_pulse * mix(1.0, emissive_gain, 0.45);
 			}
@@ -1486,6 +1575,7 @@ void fragment() {
 			col = mix(ocean_color(uv, t, px), col, smoothstep(0.30, 0.62, land_a));
 		}
 		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col += polar_air(uv, t) * (1.0 - 0.8 * max(inf_w, cure_w));
 		col *= 1.0 + 0.22 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
 		col = max(col + dither8(FRAGCOORD.xy), vec3(0.0));

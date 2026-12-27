@@ -1,8 +1,11 @@
 # Slop Inc: handoff
 
-Start here if you are picking the project up. This is the short, current guide: what the game is, where everything
-lives, how to run, test, look at and ship it, and what will bite you. `docs/AI_HANDOFF.md` is the long historical log
-(it still says "Clade Zero" in places, the game's old name); `docs/ARCHITECTURE.md` goes deeper on the map renderer.
+For **7.0** start with [the Windows remaster guide](REMASTER.md) and [the story guide](STORY_CAMPAIGNS.md). The project now uses Godot 4.8, per-world saves, a separate case journal, and a new Blender pipeline. The menu reads the version from project settings. Browser releases are separate.
+
+## Previous 6.x engineering notes
+
+The rest of this file documents the earlier versions. The old commands, asset sizes and file locations describe those versions.
+`docs/AI_HANDOFF.md` is the long historical log. `docs/ARCHITECTURE.md` describes the original map renderer.
 
 ## 1. What it is
 

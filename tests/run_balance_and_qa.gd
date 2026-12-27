@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Automated QA and 320-campaign balance harness for Slop Inc.
-## Runs 4 representative tests, then 320 headless campaigns: 8 bot strategies (5 pathogens) x 8 origins x 4 difficulties.
+## Runs 4 representative tests, then 320 headless campaigns: 8 bot strategies with 40 starts each.
 
 var sdata: SimData
 
@@ -22,6 +22,8 @@ func _init() -> void:
 	report["elapsed_seconds"] = snappedf(elapsed_s, 0.01)
 
 	var out_path: String = ProjectSettings.globalize_path("res://docs/BALANCE_DATA.json")
+	if OS.get_cmdline_user_args().has("--isolated"):
+		out_path = ProjectSettings.globalize_path("user://BALANCE_DATA.json")
 	var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(report, "\t"))

@@ -25,7 +25,12 @@ const QUALITY := {
 
 const BINDS: Array = [
 	["Q|E", "Open or close the Evolve screen"],
-	["TAB", "Open the World screen: every country, the news and the economy"],
+	["ARROWS|TAB", "In Evolution, move between traits or switch tabs. Number keys select tabs directly."],
+	["ENTER", "Evolve the selected trait. Shift + Enter removes it if available."],
+	["TAB", "View all countries, the news and the economy"],
+	["J", "Read the case journal, find your next lead and follow a correspondent"],
+	["B", "Open the bulletin desk to revisit footage. Press W there to watch the news."],
+	["DRAG|WHEEL", "Turn the 3D specimen or change its magnification. Right-click to switch to the original slide."],
 	["G", "Switch between the flat map and the globe"],
 	["SPACE", "Pause or resume"],
 	["1|2|3|4", "Game speed: 1×, 2.5×, 5× and 10×"],
@@ -254,12 +259,12 @@ func _schema() -> Array:
 		"tags": "dna bubbles pickups"})
 	S.append({"tab": "gameplay", "kind": "section", "title": "FOUND TAPES"})
 	S.append({"tab": "gameplay", "kind": "switch", "key": "symptom_tapes", "title": "Trait Tapes", "accent": C_R,
-		"desc": "Pointing at a symptom, transmission or ability in the Evolve screen plays an old tape about it."})
+		"desc": "Preview a tape by hovering over a trait or moving to it with the arrow keys."})
 	S.append({"tab": "gameplay", "kind": "switch", "key": "event_tapes", "title": "Event Tapes", "accent": C_R,
-		"desc": "The big moments of a game (the first case abroad, the first lockdown, a riot, the Cure) play a short tape in the corner of the map. Click one to switch it off."})
+		"desc": "Play short tapes on the map at major events. Click to read the report or right-click to dismiss. The bulletin desk keeps the footage even when this is off."})
 	S.append({"tab": "gameplay", "kind": "section", "title": "ENDING"})
 	S.append({"tab": "gameplay", "kind": "switch", "key": "end_broadcast", "title": "News Broadcast", "accent": C_R,
-		"desc": "Each game ends with a short special report in its era's style (newsreel, TV or live stream): a replay, front pages and one last tape. Click to skip it."})
+		"desc": "Watch a report on the campaign with a replay, front pages and one last tape. Click to skip it. The finished world stays in your library."})
 	S.append({"tab": "gameplay", "kind": "switch", "key": "era_intro", "title": "Era Title Card", "accent": C_B,
 		"desc": "A new campaign opens with its era's title card: a 1919 intertitle, a 2019 news lower third or a phone notification today.", "tags": "intro"})
 
@@ -272,7 +277,7 @@ func _schema() -> Array:
 		"desc": "Makes every menu and panel bigger or smaller. Applies when you let go of the slider.", "tags": "text font scale zoom"})
 	S.append({"tab": "access", "kind": "section", "title": "MOTION AND LIGHT"})
 	S.append({"tab": "access", "kind": "switch", "key": "reduced_motion", "title": "Reduced Motion", "accent": C_B,
-		"desc": "Turns off drifting, bobbing, camera easing and cinematic moments.", "tags": "animation"})
+		"desc": "Limits camera motion, stops automatic specimen rotation and lets you start story clips yourself.", "tags": "animation"})
 	S.append({"tab": "access", "kind": "switch", "key": "reduce_flashing", "title": "Reduce Flashing", "accent": C_B,
 		"desc": "Countries no longer flash bright when they are reached, closing borders don't snap bright and new outbreaks don't flicker.", "tags": "photosensitive epilepsy flash"})
 	return S

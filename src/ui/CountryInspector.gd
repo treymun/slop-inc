@@ -20,6 +20,13 @@ var _portrait: Control
 var _portrait_tex: TextureRect
 var _portrait_mat: ShaderMaterial
 var _portrait_id: String = ""
+var _skyline := preload("res://src/ui/CityWindow.gd").new()
+var _expand: Button
+var _swap: Button
+var _status := ""
+var _has_lab := false
+var _title_size := 26
+var _columns: VBoxContainer
 var _val_gdp: Label
 var _lbl_gdp_change: Label
 var _lbl_gdp_note: Label
@@ -36,6 +43,8 @@ var _portrait_hud: _PortraitHud
 var _lab_ribbon: PanelContainer
 var _lab_ribbon_lbl: Label
 var _hub_strip: _HubStatusStrip
+var _last_state: SimState
+var _display_flags := -1
 
 
 func _ready() -> void:
@@ -50,10 +59,11 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var v := VBoxContainer.new()
+	_columns = v
 	v.add_theme_constant_override("separation", 9)
 	add_child(v)
 
-	# Portrait header: rendered night view of the country, live-tinted by its state, title over it
+	# The skyline and regional satellite plate share a single header.
 	_portrait = Control.new()
 	_portrait.custom_minimum_size = Vector2(0, 158)
 	_portrait.clip_contents = true
@@ -65,7 +75,10 @@ func _build_ui() -> void:
 	_portrait_mat = ShaderMaterial.new()
 	_portrait_mat.shader = load("res://assets/shaders/country_portrait.gdshader")
 	_portrait_tex.material = _portrait_mat
+	_portrait_tex.visible = false
 	_portrait.add_child(_portrait_tex)
+	_portrait.add_child(_skyline.thumbnail)
+	add_child(_skyline)
 	var frame := Panel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,6 +101,8 @@ func _build_ui() -> void:
 	_portrait.add_child(_state_rule)
 	_stamp = Label.new()
 	_stamp.position = Vector2(10, 9)
+	_stamp.clip_text = true
+	_stamp.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stamp.add_theme_font_override("font", ThemeFactory.font_caps())
 	_stamp.add_theme_font_size_override("font_size", 10)
 	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -160,6 +175,7 @@ func _build_ui() -> void:
 	_title.text = "COUNTRY"
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	_title.add_theme_font_size_override("font_size", 26)
 	_title.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
@@ -168,6 +184,9 @@ func _build_ui() -> void:
 	tv.add_child(_title)
 	_meta = Label.new()
 	_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_meta.max_lines_visible = 2
+	_meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_meta.mouse_filter = Control.MOUSE_FILTER_PASS
 	_meta.add_theme_font_override("font", ThemeFactory.font_caps())
 	_meta.add_theme_font_size_override("font_size", 10)
 	_meta.add_theme_color_override("font_color", Color(0.86, 0.84, 0.80, 0.85))
@@ -177,34 +196,37 @@ func _build_ui() -> void:
 	var btns := HBoxContainer.new()
 	btns.anchor_left = 1.0
 	btns.anchor_right = 1.0
-	btns.offset_left = -112
+	btns.offset_left = -183
 	btns.offset_right = -8
 	btns.offset_top = 8
 	btns.offset_bottom = 36
 	btns.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	btns.alignment = BoxContainer.ALIGNMENT_END
 	btns.add_theme_constant_override("separation", 4)
-	var btn_focus := Button.new()
-	btn_focus.text = "CENTRE"
-	btn_focus.custom_minimum_size = Vector2(68, 26)
-	ThemeFactory.style_ghost_button(btn_focus, 10)
-	btn_focus.add_theme_stylebox_override("normal", _over_photo_style())
+	_expand = _portrait_button("VIEW", 41)
+	_expand.tooltip_text = "Expand the skyline to follow local conditions."
+	_expand.pressed.connect(_skyline.toggle_panorama)
+	btns.add_child(_expand)
+	_swap = _portrait_button("MAP", 41)
+	_swap.tooltip_text = "Show the regional map."
+	_swap.pressed.connect(_swap_view)
+	btns.add_child(_swap)
+	var btn_focus := _portrait_button("CENTRE", 54)
+	btn_focus.tooltip_text = "Centre the world on this region."
 	btn_focus.pressed.connect(func():
 		if current_region_id != "":
 			focus_requested.emit(current_region_id)
 	)
 	btns.add_child(btn_focus)
-	var btn_x := Button.new()
-	btn_x.text = "✕"
-	btn_x.custom_minimum_size = Vector2(26, 26)
-	ThemeFactory.style_ghost_button(btn_x, 11)
-	btn_x.add_theme_stylebox_override("normal", _over_photo_style())
+	var btn_x := _portrait_button("✕", 26)
+	btn_x.tooltip_text = "Close country report."
 	btn_x.pressed.connect(func():
 		visible = false
 		closed.emit()
 	)
 	btns.add_child(btn_x)
 	_portrait.add_child(btns)
+	_portrait.resized.connect(_update_stamp)
 	v.add_child(_portrait)
 
 	# Stacked Population Bar
@@ -286,18 +308,55 @@ func _build_ui() -> void:
 	ev_well.add_theme_stylebox_override("panel", ThemeFactory.make_well_style(10, 7))
 	_events_lbl = Label.new()
 	_events_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_events_lbl.max_lines_visible = 3
+	_events_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_events_lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 	_events_lbl.add_theme_font_size_override("font_size", 11)
 	_events_lbl.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	ev_well.add_child(_events_lbl)
 	v.add_child(ev_well)
 
 
-## Dark backing for the small buttons that sit on the country picture.
-func _over_photo_style() -> StyleBoxFlat:
-	var sb := ThemeFactory.make_button_style(Color(0.03, 0.035, 0.045, 0.78), Color(0.84, 0.90, 0.98, 0.24), 0, 1)
-	if ThemeFactory._skin() == "modern":
-		sb.set_corner_radius_all(2)
-	return sb
+func _portrait_button(label: String, width: int) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.custom_minimum_size = Vector2(width, 26)
+	ThemeFactory.style_ghost_button(button, 10)
+	for style in ["normal", "hover", "pressed", "focus"]:
+		var active: bool = style != "normal"
+		var sb := ThemeFactory.make_button_style(
+			Color(0.13, 0.16, 0.21, 0.96) if active else Color(0.03, 0.035, 0.045, 0.82),
+			Color(0.84, 0.90, 0.98, 0.75 if active else 0.24), 0, 1, 4, 3)
+		if ThemeFactory._skin() == "modern":
+			sb.set_corner_radius_all(2)
+		button.add_theme_stylebox_override(style, sb)
+	return button
+
+
+func _swap_view() -> void:
+	_portrait_tex.visible = not _portrait_tex.visible
+	_skyline.show_thumbnail(not _portrait_tex.visible)
+	_swap.text = "CITY" if _portrait_tex.visible else "MAP"
+	_swap.tooltip_text = "Show the city skyline." if _portrait_tex.visible else "Show the regional map."
+	_expand.visible = not _portrait_tex.visible
+	_update_stamp()
+
+
+func _update_stamp() -> void:
+	_stamp.text = _status
+	var width := maxf(60.0, _portrait.size.x - 198.0)
+	var font := _stamp.get_theme_font("font")
+	if not _portrait_tex.visible:
+		var text := "%s  /  %s" % [_status, _skyline.city.to_upper()]
+		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 17.0 <= width:
+			_stamp.text = text
+		_expand.tooltip_text = "Open the panorama of %s." % _skyline.city
+	var w := font.get_string_size(_stamp.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	_stamp.size.x = clampf(w + 17.0, 60.0, width)
+	_lab_ribbon.visible = _has_lab and _portrait.size.y >= 114.0
+	var compact := _portrait.size.y < 116.0
+	_meta.max_lines_visible = 1 if compact else 2
+	_title.add_theme_font_size_override("font_size", mini(_title_size, 20) if compact else _title_size)
 
 
 func _make_stat_tile(parent: Control, label_s: String, col: Color) -> Label:
@@ -383,6 +442,22 @@ func show_region(region_id: String, sim_state: SimState) -> void:
 	refresh(sim_state)
 
 
+func _view_settings() -> int:
+	var opts := GameState.settings
+	return (int(bool(opts.get("reduced_motion", false)))
+		| int(bool(opts.get("reduce_flashing", false))) << 1
+		| int(bool(opts.get("daynight", true))) << 2
+		| int(bool(opts.get("weather", true))) << 3
+		| int(bool(opts.get("high_contrast", false))) << 4)
+
+
+func _process(_delta: float) -> void:
+	# A paused campaign doesn't advance to the next daily refresh. Settings
+	# still need to reach both the live skyline and the satellite plate.
+	if is_visible_in_tree() and _last_state != null and _display_flags != _view_settings():
+		refresh(_last_state)
+
+
 func refresh(sim_state: SimState) -> void:
 	if not visible or current_region_id == "" or sim_state == null:
 		return
@@ -390,6 +465,8 @@ func refresh(sim_state: SimState) -> void:
 	var rs: Dictionary = sim_state.regions.get(current_region_id, {})
 	if r_def.is_empty() or rs.is_empty():
 		return
+	_last_state = sim_state
+	_display_flags = _view_settings()
 
 	_title.text = str(r_def["name"]).to_upper()
 	var f_t: Font = ThemeFactory.font_display_bold()
@@ -397,7 +474,7 @@ func refresh(sim_state: SimState) -> void:
 	var max_tw: float = maxf(200.0, custom_minimum_size.x - 56.0)
 	while fs_t > 16 and f_t.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs_t).x > max_tw:
 		fs_t -= 1
-	_title.add_theme_font_size_override("font_size", fs_t)
+	_title_size = fs_t
 	var isl_tag: String = "  ·  ISLAND" if bool(r_def["is_island"]) else ""
 	var infra_pct: int = int(round(float(r_def["infrastructure"]) * 100.0))
 	var tiers: Array = EraStyle.get_a("tiers", ["Wealthy", "Balanced", "Developing"])
@@ -415,6 +492,7 @@ func refresh(sim_state: SimState) -> void:
 	if r_def.has("member_names"):
 		# Island groups and folded micro-states: say which countries are inside
 		_meta.text = "%s  ·  %s" % [str(r_def["continent"]).to_upper(), ", ".join(PackedStringArray(r_def["member_names"])).to_upper()]
+	_meta.tooltip_text = _meta.text
 
 	var pop: float = maxf(1.0, float(rs["pop"]))
 	var act: float = float(rs["active"])
@@ -422,12 +500,17 @@ func refresh(sim_state: SimState) -> void:
 	var col: float = float(rs["collapsed"]) + walking   # Revenant: the walking dead are dead too
 	var rec: float = float(rs["recovered"])
 	_stacked_bar.set_ratios(act / pop, col / pop, rec / pop)
+	_skyline.update_view(sim_data, sim_state, current_region_id, col/pop, act/pop,
+		rec/pop if sim_state.research_deployed else 0.0, walking/pop)
 
 	# Portrait: load once per country, then feed it the live state
 	if _portrait_id != current_region_id:
 		_portrait_id = current_region_id
 		var pth: String = sim_data.portrait_path(current_region_id)
 		_portrait_tex.texture = load(pth) if pth != "" else null
+		_swap.visible = _portrait_tex.texture != null
+		if not _swap.visible and _portrait_tex.visible:
+			_swap_view()
 		var mpth: String = sim_data.portrait_path(current_region_id, "_lights.png")
 		var has_m: bool = mpth != ""
 		_portrait_mat.set_shader_parameter("lights_tex", load(mpth) if has_m else null)
@@ -436,7 +519,8 @@ func refresh(sim_state: SimState) -> void:
 	_portrait_mat.set_shader_parameter("dead", col / pop)
 	_portrait_mat.set_shader_parameter("cured", (rec / pop) if sim_state.research_deployed else 0.0)
 	_portrait_mat.set_shader_parameter("anarchy", 1.0 if int(rs.get("govt_stage", 0)) >= 7 else 0.0)
-	_portrait_mat.set_shader_parameter("motion", 0.0 if bool(GameState.settings.get("reduced_motion", false)) else 1.0)
+	var steady: bool = bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
+	_portrait_mat.set_shader_parameter("motion", 0.0 if steady else 1.0)
 	_portrait_mat.set_shader_parameter("old_world", float(sim_data.era.get("old_world", 0.0)))
 
 	# Dossier stamp and state rule
@@ -451,7 +535,7 @@ func refresh(sim_state: SimState) -> void:
 	elif act >= 1.0:
 		st_s = "OUTBREAK"
 		st_c = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
-	_stamp.text = st_s
+	_status = st_s
 	_stamp.add_theme_color_override("font_color", st_c)
 	(_stamp.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Color(st_c.r, st_c.g, st_c.b, 0.55)
 	_state_rule.color = Color(st_c.r, st_c.g, st_c.b, 0.85)
@@ -470,10 +554,11 @@ func refresh(sim_state: SimState) -> void:
 				lab_share = float(ce.get("share", 0.0))
 				break
 	if _lab_ribbon != null:
-		_lab_ribbon.visible = lab_rank > 0
+		_has_lab = lab_rank > 0
 		if lab_rank > 0:
 			var lab_word: String = "SERUM LAB" if EraStyle.is_1919() else "CURE LAB"
 			_lab_ribbon_lbl.text = "%s  ·  #%d (%d%%)" % [lab_word, lab_rank, int(round(lab_share * 100.0))]
+	_update_stamp()
 
 	# 3-Hub Live Tactical Strip
 	if _hub_strip != null:
@@ -556,25 +641,34 @@ func refresh(sim_state: SimState) -> void:
 			latest = "Day %d  ·  %s" % [int(ev["day"]), str(ev["text"])]
 			break
 	_events_lbl.text = latest
+	_events_lbl.tooltip_text = latest
 
 
 
 
-## Short windows / large Interface Size: shrink the portrait first, then fold away the chart so the panel fits.
+## Keep the report readable at high UI scales. Measure the fixed rows once,
+## then give the chart any space left after the smallest usable portrait.
 func fit_height(avail: float) -> void:
 	if _sparkline == null:
 		return
-	if _portrait != null:
-		_portrait.custom_minimum_size.y = 158.0
-	_sparkline.visible = true
-	_spark_hdr.visible = true
-	if get_combined_minimum_size().y > avail and _portrait != null:
-		_portrait.custom_minimum_size.y = 112.0
-	if get_combined_minimum_size().y > avail:
-		_sparkline.visible = false
-		_spark_hdr.visible = false
-	if get_combined_minimum_size().y > avail and _portrait != null:
-		_portrait.custom_minimum_size.y = 92.0
+	var gap := 3 if avail < 406.0 else (5 if avail < 514.0 else 9)
+	if _columns.get_theme_constant("separation") != gap:
+		_columns.add_theme_constant_override("separation", gap)
+	_events_lbl.max_lines_visible = 1 if avail < 405.0 else (2 if avail < 455.0 else 3)
+	_stacked_bar.visible = avail >= 390.0
+	var heading := _spark_hdr.get_combined_minimum_size().y + 2*gap
+	var fixed := get_combined_minimum_size().y - _portrait.custom_minimum_size.y
+	if _sparkline.visible:
+		fixed -= _sparkline.custom_minimum_size.y + heading
+	# Preserve the trend in compact layouts. The portrait keeps enough room
+	# for the view controls above a two-line region name and its location.
+	var chart_room := floorf(avail - fixed - heading - 116.0)
+	var chart := chart_room >= 40.0
+	_sparkline.custom_minimum_size.y = clampf(chart_room, 40.0, 58.0)
+	var chart_h := _sparkline.custom_minimum_size.y + heading
+	_sparkline.visible = chart
+	_spark_hdr.visible = chart
+	_portrait.custom_minimum_size.y = floorf(clampf(avail - fixed - (chart_h if chart else 0.0), 92.0, 158.0))
 
 
 class _StackedPopBar extends Control:
@@ -673,11 +767,13 @@ class _SparklineControl extends Control:
 		var cr: Color = ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))
 		# Inline micro legend top-left
 		draw_rect(Rect2(6, 5, 7, 2.5), cr, true)
-		draw_string(f_mono, Vector2(16, 9.5), "INF", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(cr, 0.85))
-		draw_rect(Rect2(40, 5, 7, 2.5), ThemeFactory.COL_AMBER, true)
-		draw_string(f_mono, Vector2(50, 9.5), "GDP", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(ThemeFactory.COL_AMBER, 0.85))
+		draw_string(f_mono, Vector2(16, 10), "INF", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(cr, 0.95))
+		draw_rect(Rect2(42, 5, 7, 2.5), ThemeFactory.COL_AMBER, true)
+		draw_string(f_mono, Vector2(52, 10), "GDP", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(ThemeFactory.COL_AMBER, 0.95))
 		if vals.size() < 2:
 			_draw_econ()
+			if econ.size() < 2:
+				draw_string(ThemeFactory.font_caps(), Vector2(0, 0.55*size.y + 5.0), "AWAITING DAILY REPORTS", HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, ThemeFactory.COL_TEXT_MUTED)
 			return
 		var pts := PackedVector2Array()
 		var n: int = vals.size()
@@ -817,5 +913,5 @@ class _HubStatusStrip extends Control:
 			var status_s: String = "N/A" if not has_h else ("OPEN" if is_open else "SHUT")
 			if kind == "land" and not has_h:
 				status_s = "ISLAND"
-			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 - 1.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 8, Color(ThemeFactory.COL_TEXT, 0.82 if has_h else 0.45))
-			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 + 8.5), status_s, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 8, col)
+			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 - 1.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 9, Color(ThemeFactory.COL_TEXT, 0.82 if has_h else 0.45))
+			draw_string(f_caps, Vector2(rx + 25.0, size.y * 0.5 + 9.0), status_s, HORIZONTAL_ALIGNMENT_LEFT, int(cell_w - 28.0), 9, col)

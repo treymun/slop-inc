@@ -1304,4 +1304,5 @@ def main():
             print("FAILED", tid)
 
 
-main()
+if __name__ == "__main__":
+    main()

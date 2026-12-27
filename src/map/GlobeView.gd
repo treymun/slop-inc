@@ -38,6 +38,10 @@ var _drag_moved: bool = false
 var _drag_start: Vector2 = Vector2.ZERO
 var _last_input_t: float = 0.0
 var _time: float = 0.0
+var _texture_age: float = 1.0
+var _map_focus: String = ""
+var _map_hover: String = ""
+var _last_lens: int = -1
 
 # Main-menu presentation (set_cinematic): a slow turn with the night side kept toward the camera, framed off
 # centre, no labels / bubbles / in-flight arcs, no input
@@ -66,6 +70,9 @@ func setup(mv: WorldMapView) -> void:
 uniform float reduced = 0.0;
 uniform float globe_r = 0.45;
 uniform float aspect = 1.78;
+uniform vec3 sun_cam = vec3(0.5,0.2,-0.8);
+uniform float limb_z = 0.30;
+uniform float daylight = 1.0;
 uniform vec2 centre = vec2(0.5); // the globe's centre on screen (moved right on the main menu)
 uniform float old_world = 0.0; // 1919: the air glows a warm, faded brown like the rest of the old map, not blue
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -74,11 +81,14 @@ float vn(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 *
 // one layer of round stars on a jittered grid: cell size, density, brightness
 vec3 stars(vec2 fc, float cell, float dens, float bright, float t){
 	vec2 g = floor(fc / cell);
-	vec2 o = (vec2(h(g + 3.1), h(g + 9.7)) - 0.5) * 0.7 * cell;
+	vec2 o = (vec2(h(g + 3.1), h(g + 9.7)) - 0.5) * 0.48 * cell;
 	vec2 d = fc - (g + 0.5) * cell - o;
 	float on = step(1.0 - dens, h(g));
 	float sz = mix(0.6, 1.5, h(g + 1.7)) * bright;
-	float core = smoothstep(sz, sz * 0.2, length(d)) + 0.10 * bright * exp(-length(d) / (sz * 2.2));
+	float core = 1.0 - smoothstep(sz * 0.2, sz, length(d)) + 0.061 * bright * exp(-dot(d,d) / (sz*sz*3.9));
+	vec2 edge = fract(fc / cell);
+	edge = min(edge, 1.0 - edge);
+	core *= smoothstep(0.0, 0.2, min(edge.x, edge.y));
 	float tw = 1.0 - 0.35 * (1.0 - reduced) * (0.5 + 0.5 * sin(t * (0.7 + 2.0 * h(g + 5.3)) + h(g) * 40.0));
 	float temp = h(g + 11.1);
 	vec3 col = temp < 0.2 ? vec3(1.0, 0.82, 0.62) : (temp > 0.8 ? vec3(0.70, 0.82, 1.0) : vec3(0.92, 0.94, 1.0));
@@ -87,11 +97,11 @@ vec3 stars(vec2 fc, float cell, float dens, float bright, float t){
 void fragment(){
 	vec2 fc = FRAGCOORD.xy;
 	vec2 c = SCREEN_UV - centre;
-	vec3 bg = mix(vec3(0.020, 0.024, 0.036), vec3(0.005, 0.006, 0.010), smoothstep(0.1, 0.85, length(c)));
+	vec3 bg = mix(vec3(0.004, 0.005, 0.009), vec3(0.0007, 0.0010, 0.002), smoothstep(0.1, 0.85, length(c)));
 	// a faint diagonal band of galaxy haze
-	float band = exp(-pow((c.y + c.x * 0.45) / 0.16, 2.0));
+	float band = exp(-pow(abs(c.y + c.x * 0.45) / 0.16, 2.0));
 	float haze = vn(fc / 90.0) * 0.6 + vn(fc / 33.0) * 0.4;
-	bg += vec3(0.030, 0.034, 0.050) * band * haze;
+	bg += vec3(0.005, 0.007, 0.012) * band * haze;
 	vec3 s = stars(fc, 6.0, 0.030, 0.7, TIME) * (0.7 + 0.6 * band) + stars(fc + 311.0, 14.0, 0.040, 1.0, TIME * 0.7) + stars(fc + 97.0, 37.0, 0.050, 1.45, TIME * 0.5);
 	// Halo of air just outside the globe's edge, fading into space; stars fade out behind it
 	float d = length(c * vec2(aspect, 1.0));
@@ -100,7 +110,15 @@ void fragment(){
 	s *= smoothstep(globe_r, globe_r * 1.08, d);
 	vec3 hc = mix(vec3(0.16, 0.30, 0.55), vec3(0.40, 0.31, 0.18), old_world);
 	vec3 hc2 = mix(vec3(0.05, 0.09, 0.16), vec3(0.12, 0.09, 0.05), old_world);
-	bg += hc * halo * 0.40 + hc2 * exp(-out_d / 0.25) * 0.42;
+	// Match the 3D shell's grazing ray. The bright limb and its sunset
+	// turn with the same sun that lights the continents and clouds.
+	vec2 ns = c * vec2(aspect, -1.0) / max(d, 0.0001);
+	float mu = dot(vec3(ns * sqrt(max(0.0, 1.0 - limb_z * limb_z)), limb_z), sun_cam);
+	float lit = smoothstep(-0.22, 0.54, mu) * daylight;
+	float dusk = (1.0 - smoothstep(0.0, 0.16, abs(mu))) * daylight;
+	bg += (hc * halo * 0.44 + hc2 * exp(-out_d / 0.19) * 0.36) * (0.19 + 1.15 * lit);
+	bg += vec3(0.63, 0.21, 0.08) * dusk * halo * 0.31;
+	bg += vec3(0.34,0.56,0.82) * lit * exp(-out_d / 0.013) * 0.58;
 	vec3 o = bg + s;
 	// 1919: the sky is part of the same old sepia print as the map. Blue-black space, the galaxy band and the
 	// blue-white stars all toned warm and desaturated (done in gamma space, like the map's own grade, since this
@@ -178,6 +196,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_back;
 uniform vec3 sun_dir = vec3(0.4, 0.3, 0.85);
 uniform float old_world = 0.0;
 uniform float drift = 0.0;
+uniform float daylight = 1.0;
 varying vec3 v_loc;
 varying vec3 v_wnorm;
 varying vec3 v_wpos;
@@ -202,8 +221,8 @@ float n3(vec3 p) {
 	return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
 }
 float fbm(vec3 p) {
-	float v = 0.0; float a = 0.52;
-	for (int i = 0; i < 4; i++) { v += a * n3(p); p = p * 2.07 + vec3(3.1, -1.7, 2.4); a *= 0.48; }
+	float v = 0.0; float a = 0.387;
+	for (int i = 0; i < 5; i++) { v += a * n3(p); p = p.zxy * 2.16 + vec3(3.1, -1.7, 2.4); a *= 0.66; }
 	return v;
 }
 void vertex() {
@@ -214,21 +233,25 @@ void vertex() {
 void fragment() {
 	float ca = cos(drift); float sa = sin(drift);
 	vec3 q = vec3(v_loc.x * ca - v_loc.z * sa, v_loc.y, v_loc.x * sa + v_loc.z * ca);
-	// Slight shear along trade-wind / jet-stream latitude bands
-	float swirl = fbm(q * 2.8 + vec3(0.0, q.y * 1.4, 0.0));
-	float c_raw = fbm(q * vec3(3.6, 5.2, 3.6) + vec3(swirl * 1.35, 0.0, -swirl * 1.1));
+	// Jet streams at high latitudes shear the smaller cloudlets. The two
+	// scales of curl stay continuous across the date line and the poles.
+	float swirl = n3(q*3.8) + 0.32*n3(q*9.9);
+	float shear = 1.0 + 0.38*smoothstep(0.3,0.77,abs(q.y));
+	vec3 warped = q*vec3(6.8,9.9*shear,6.8) + vec3(swirl*2.3,-swirl*1.8,swirl*1.3);
+	float c_raw = fbm(warped + 0.30*n3(warped*3.8));
+	float crest = n3(warped*vec3(17.0,23.0,19.0));
 	float polar_fade = 1.0 - smoothstep(0.76, 0.96, abs(v_loc.y));
-	float wisp = smoothstep(0.55, 0.82, c_raw) * (0.45 + 0.55 * polar_fade);
+	float wisp = smoothstep(0.53,0.80,c_raw+0.13*(crest-0.5)) * (0.45 + 0.55 * polar_fade);
 	float ndl = dot(normalize(v_wnorm), normalize(sun_dir));
-	float dayf = smoothstep(-0.18, 0.32, ndl);
-	float term = exp(-pow((ndl + 0.02) / 0.16, 2.0));
+	float dayf = smoothstep(-0.18, 0.32, ndl) * daylight;
+	float term = exp(-pow(abs(ndl + 0.02) / 0.16, 2.0)) * daylight;
 	vec3 vdir = normalize(CAMERA_POSITION_WORLD - v_wpos);
 	float fres = pow(1.0 - clamp(dot(normalize(v_wnorm), vdir), 0.0, 1.0), 2.4);
 	vec3 day_c = mix(vec3(0.90, 0.94, 0.98), vec3(0.86, 0.79, 0.66), old_world);
-	vec3 night_c = mix(vec3(0.14, 0.20, 0.32), vec3(0.22, 0.17, 0.12), old_world);
+	vec3 night_c = mix(vec3(0.022, 0.039, 0.084), vec3(0.060, 0.045, 0.029), old_world);
 	vec3 rim_c = mix(vec3(0.95, 0.62, 0.42), vec3(0.84, 0.64, 0.38), old_world);
-	vec3 col = mix(night_c, day_c, dayf) + rim_c * term * 0.24 + vec3(0.45, 0.68, 0.95) * (1.0 - old_world) * fres * 0.20;
-	float alpha = wisp * mix(0.16, 0.28, dayf) * (1.0 + 0.32 * fres);
+	vec3 col = mix(night_c, day_c*(0.72+0.28*crest), dayf) + rim_c * term * 0.38 + vec3(0.45, 0.68, 0.95) * (1.0 - old_world) * fres * 0.20;
+	float alpha = wisp * mix(0.12, 0.28, dayf) * (1.0 + 0.32 * fres);
 	ALBEDO = col;
 	ALPHA = clamp(alpha, 0.0, 0.32);
 }"""
@@ -259,13 +282,16 @@ func set_active(on: bool) -> void:
 	map_view.globe_active = on
 	map_view._shader_mat.set_shader_parameter("globe_mode", 1.0 if on else 0.0)
 	map_view._shader_mat.set_shader_parameter("linear_out", 0.0 if on else 1.0) # the globe texture is not HDR
-	_map_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
+	_texture_age = 1.0
 	_vp3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if on:
 		face_uv(map_view.cam_center, false)
 		_t_dist = clampf(3.6 - map_view.zoom * 0.35, 1.6, 3.6)
-	elif cinematic:
-		map_view.sun_lon_override = NAN
+	else:
+		map_view._shader_mat.set_shader_parameter("eye_local", Vector3.ZERO)
+		if cinematic:
+			map_view.sun_lon_override = NAN
 
 
 ## Main-menu background: turns slowly (holds still with Reduced Motion), keeps the night side toward the camera so
@@ -281,6 +307,7 @@ func set_cinematic(shift: float, facing: Vector2, dist: float = 3.6, pitch: floa
 	_t_pitch = pitch
 	_dist = dist
 	_t_dist = dist
+	map_view.sun_lon_override = wrapf(-_yaw + 2.40, -PI, PI)
 
 
 ## Rotate so the given map uv faces the camera.
@@ -350,17 +377,19 @@ func screen_to_uv(pos: Vector2) -> Vector2:
 	return local_to_uv(_basis().inverse() * hit)
 
 
+var keyboard_locked := false
+
 func _process(delta: float) -> void:
 	if not active:
 		return
 	_time += delta
-	var k: float = clampf(delta * 8.0, 0.0, 1.0)
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
+	var k: float = 1.0 if reduced else 1.0 - exp(-9.0 * delta)
 	for i in range(_fx_pops.size() - 1, -1, -1):
 		_fx_pops[i]["age"] = float(_fx_pops[i]["age"]) + delta
 		if float(_fx_pops[i]["age"]) >= float(_fx_pops[i]["dur"]):
 			_fx_pops.remove_at(i)
-	if not cinematic and is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+	if not cinematic and is_visible_in_tree() and not keyboard_locked and get_viewport().gui_get_focus_owner() == null:
 		var rot_dir := Vector2.ZERO
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): rot_dir.x += 1.0
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): rot_dir.x -= 1.0
@@ -393,7 +422,7 @@ func _process(delta: float) -> void:
 	var r_h: float = 0.5 * tan(ang) / tan(deg_to_rad(_cam.fov) * 0.5)
 	var sm: ShaderMaterial = _stars.material as ShaderMaterial
 	sm.set_shader_parameter("globe_r", r_h)
-	sm.set_shader_parameter("reduced", 1.0 if reduced else 0.0)
+	sm.set_shader_parameter("reduced", 1.0 if reduced or bool(GameState.settings.get("reduce_flashing", false)) else 0.0)
 	# Era tint of the air (halo, limb haze, polar caps): only when the era changes
 	var ow: float = 0.0
 	if map_view != null and map_view.sim_data != null:
@@ -415,13 +444,42 @@ func _process(delta: float) -> void:
 	_off = Vector2(shift_px, 0.0)
 	var vp_size: Vector2 = get_viewport_rect().size
 	sm.set_shader_parameter("centre", (get_global_rect().get_center() + _off) / Vector2(maxf(1.0, vp_size.x), maxf(1.0, vp_size.y)))
-	# Sun circles slowly (real time) so the terminator drifts across the globe
-	var sa: float = _time * 0.05
-	var sdir := Vector3(sin(sa), 0.30, cos(sa))
+	# Subsolar point in planet space, then camera space. Terrain, ocean,
+	# cirrus and atmospheric scattering agree through every drag and zoom.
+	var lon: float = map_view._sun_lon
+	var dec: float = map_view._sun_dec
+	var solar := Vector3(sin(lon) * cos(dec), sin(dec), cos(lon) * cos(dec))
+	var sdir := _globe.basis * solar
+	var lit: float = 1.0 if bool(GameState.settings.get("daynight", true)) else 0.0
+	sm.set_shader_parameter("sun_cam", sdir)
+	sm.set_shader_parameter("limb_z", 1.0 / _dist)
+	sm.set_shader_parameter("daylight", lit)
+	map_view._shader_mat.set_shader_parameter("eye_local", _globe.basis.inverse() * _cam.position)
 	_sphere_mat.set_shader_parameter("sun_dir", sdir)
+	_sphere_mat.set_shader_parameter("daylight", lit)
+	_atmo_mat.set_shader_parameter("sun_dir", sdir)
+	_atmo_mat.set_shader_parameter("daylight", lit)
+	# Close-up detail off saves over half the terrain shading on low-end GPUs.
+	# Only the map texture is throttled. The sphere, hit tests and atmospheric
+	# shells follow the display rate, even while turning the globe.
+	var detail := bool(GameState.settings.get("map_detail", true))
+	var resolution := Vector2i(MAP_W, MAP_H) if detail else Vector2i(2048, 1024)
+	if _map_vp.size != resolution:
+		_map_vp.size = resolution
+		_map_rect.size = Vector2(resolution)
+		_texture_age = 1.0
+	_texture_age += delta
+	var budget: float = 1.0 / (12.0 if cinematic else (30.0 if detail else 20.0))
+	if _texture_age >= budget or _dragging or _map_hover != map_view.hovered_region_id or _map_focus != map_view.selected_region_id or _last_lens != map_view.map_mode:
+		_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_texture_age = 0.0
+		_map_focus = map_view.selected_region_id
+		_map_hover = map_view.hovered_region_id
+		_last_lens = map_view.map_mode
 	if _clouds != null and _cloud_mat != null:
 		_clouds.visible = bool(GameState.settings.get("weather", true))
 		_cloud_mat.set_shader_parameter("sun_dir", sdir)
+		_cloud_mat.set_shader_parameter("daylight", lit)
 		_cloud_mat.set_shader_parameter("drift", 0.0 if reduced else (_time * 0.006))
 	queue_redraw()
 
@@ -531,6 +589,8 @@ func _draw() -> void:
 	if not active or map_view == null or map_view.sim_data == null:
 		return
 	var st: SimState = map_view.sim_state
+	var reduced := bool(GameState.settings.get("reduced_motion", false))
+	var steady := reduced or bool(GameState.settings.get("reduce_flashing", false))
 	var f_lbl: Font = ThemeFactory.font_caps()
 	if map_view.sim_data.era_id == "modern":
 		_draw_orbits()
@@ -614,10 +674,16 @@ func _draw() -> void:
 	var placed: Array[Rect2] = []
 	if st != null and not cinematic:
 		_draw_cure_labs(st, placed)
+		for c in st.collectibles:
+			var token := uv_to_screen(Vector2(float(c["uv_x"]), float(c["uv_y"])))
+			if token.x >= 0.0:
+				placed.append(Rect2(token - Vector2(25,25), Vector2(50,50)))
 	# Labels in priority order: selected country first, then Tier 1, then Tier 2 when zoomed in
 	if show_labels:
+		var name_mode: String = str(GameState.settings.get("map_labels", "all"))
+		var name_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
 		var pass_list: Array[int] = [0, 1]
-		if _dist < 2.2:
+		if _dist < 2.2 and name_mode == "all":
 			pass_list.append(2)
 		for pass_t in pass_list:
 			for r_def in map_view.sim_data.regions:
@@ -627,30 +693,38 @@ func _draw() -> void:
 				if pass_t == 0:
 					if not is_sel: continue
 				else:
-					if is_sel or tier != pass_t: continue
+					if is_sel or tier != pass_t or name_mode == "off": continue
 				var sp: Vector2 = uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
 				if sp.x < 0.0:
 					continue
 				if not is_sel and (sp.y < 56.0 or sp.y > size.y - 114.0):
 					continue
 				var txt: String = str(r_def["name"]).to_upper()
-				var fs: int = 11 if is_sel else (9 if tier == 1 else 8)
+				var fs: int = roundi((15 if is_sel else (12 if tier == 1 else 11)) * name_scale)
 				var w: float = f_lbl.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-				var box := Rect2(sp + Vector2(-w * 0.5 - 3.0, -8.0), Vector2(w + 6.0, 15.0))
+				var box := Rect2(sp + Vector2(-w * 0.5 - 3.0, 2.0 - fs), Vector2(w + 6.0, fs + 7.0))
 				if box.position.x < map_view.label_clip_left or box.end.x > size.x - map_view.label_clip_right:
 					continue   # under an overlay (menu column, side panel), as on the flat map
 				var hit: bool = false
 				for pr in placed:
+					if is_sel and pr.intersects(box):
+						var dy := pr.position.y - box.end.y - 3.0
+						if box.position.y + dy < 52.0:
+							dy = pr.end.y - box.position.y + 3.0
+						sp.y += dy
+						box.position.y += dy
 					if pr.intersects(box):
 						hit = true
 						break
-				if hit and not is_sel:
+				if hit or box.position.y < 50.0 or box.end.y > size.y - 108.0:
+					continue
+				if is_sel and map_view._rect_hits(box, placed):
 					continue
 				placed.append(box)
 				draw_string_outline(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.03, 0.03, 0.035, 0.75))
 				draw_string(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ThemeFactory.COL_BONE if is_sel else Color(0.925, 0.900, 0.855, 0.85 if tier == 1 else 0.70))
 	# DNA / Cure bubbles as hex tokens (plus edge compass pips for tokens on the far hemisphere)
-	if st != null:
+	if st != null and not cinematic:
 		var globe_c: Vector2 = size * 0.5 + _off
 		var rad_px: float = (size.y * 0.5) * tan(asin(clampf(1.0 / _dist, 0.0, 1.0))) / tan(deg_to_rad(_cam.fov) * 0.5)
 		for c in st.collectibles:
@@ -680,7 +754,7 @@ func _draw() -> void:
 				var ang: float = PI / 6.0 + float(i) * TAU / 6.0
 				hex_o.append(sp2 + Vector2(cos(ang), sin(ang)) * 16.0)
 				hex_i.append(sp2 + Vector2(cos(ang), sin(ang)) * 12.5)
-			draw_circle(sp2, 22.0 + 3.0 * sin(_time * 4.0), Color(oc.r, oc.g, oc.b, 0.14))
+			draw_circle(sp2, 22.0 if steady else 22.0 + 3.0 * sin(_time * 4.0), Color(oc.r, oc.g, oc.b, 0.14))
 			draw_colored_polygon(hex_o, oc)
 			draw_colored_polygon(hex_i, Color(0.05, 0.05, 0.055, 0.96))
 			draw_arc(sp2, 20.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(life_left, 0.0, 1.0), 32, Color(oc.r, oc.g, oc.b, 0.85), 2.0, true)
@@ -692,8 +766,9 @@ func _draw() -> void:
 		var col_fx: Color = fx["col"]
 		var ease_fx: float = 1.0 - pow(1.0 - p_fx, 3.0)
 		var center_fx: Vector2 = fx["pos"]
-		draw_arc(center_fx, lerpf(12.0, 38.0, ease_fx), 0.0, TAU, 28, Color(col_fx.r, col_fx.g, col_fx.b, (1.0 - p_fx) * 0.8), 2.0, true)
-		var pop_pos: Vector2 = center_fx + Vector2(0.0, -18.0 - 34.0 * ease_fx)
+		if not steady:
+			draw_arc(center_fx, lerpf(12.0, 38.0, ease_fx), 0.0, TAU, 28, Color(col_fx.r, col_fx.g, col_fx.b, (1.0 - p_fx) * 0.8), 2.0, true)
+		var pop_pos: Vector2 = center_fx + Vector2(0.0, -35.0 if reduced else -18.0 - 34.0 * ease_fx)
 		var a_fx: float = 1.0 - smoothstep(0.45, 1.0, p_fx)
 		var fcol := Color(col_fx.r, col_fx.g, col_fx.b, a_fx).lightened(0.15)
 		var t_fx: String = str(fx["text"])

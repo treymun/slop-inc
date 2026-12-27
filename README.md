@@ -5,14 +5,14 @@
 <p align="center">
   <a href="https://github.com/treymun/slop-inc/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-Windows%20.exe-c8102e?style=for-the-badge" alt="Download for Windows"></a>
   <a href="https://treymun.github.io/slop-inc/"><img src="https://img.shields.io/badge/WEBSITE-treymun.github.io%2Fslop--inc-1f2230?style=for-the-badge" alt="The Slop Inc website"></a>
-  <img src="https://img.shields.io/badge/Godot-4.7-1f2230?style=for-the-badge" alt="Made with Godot 4.7">
+  <img src="https://img.shields.io/badge/Godot-4.8-1f2230?style=for-the-badge" alt="Made with Godot 4.8">
   <img src="https://img.shields.io/badge/Eras-1919%20%C2%B7%202019%20%C2%B7%20Today-1f2230?style=for-the-badge" alt="Three eras">
 </p>
 
 <p align="center">
-  You design a plague, pick the country it starts in and try to reach every person on Earth<br>
-  before the world finishes a Cure. A homage to <i>Plague Inc.</i>, with slower, longer campaigns<br>
-  and its own world, writing and art.
+  <b>Slop Inc 7.0 • Windows remaster</b><br>
+  Follow a world through a crisis, from the first telegram to the last broadcast.<br>
+  Three eras, eight original stories, six playable strains and a library of alternate timelines.
 </p>
 
 <p align="center">
@@ -21,11 +21,15 @@
 
 ## Play
 
+Start with **Scenarios → Original Stories → Night Shift**. A Berlin nurse has found a tape of herself taken four years before she was born. Choose who sees it, follow the evidence on the map and try another decision from the Campaign Library.
+
+This release is a standalone Windows x64 game. The trailer, gallery and browser edition show the earlier version.
+
 More pictures, the eras and the scenarios are on the **[website](https://treymun.github.io/slop-inc/)**.
 
 1. Download **SlopInc.exe** from the [latest release](https://github.com/treymun/slop-inc/releases/latest).
-2. Run it. Nothing to install: the game data is inside the exe.
-3. Windows may warn about an unsigned app. Choose **More info**, then **Run anyway**.
+2. Run the EXE directly. It contains all of the game data.
+3. The EXE is unsigned. Its release notes include a SHA-256 checksum.
 
 It needs 64-bit Windows 10 or 11 and a graphics card that supports Vulkan or DirectX 12.
 
@@ -53,14 +57,15 @@ Ten **historical outbreaks**, each with what really happened next to it:
 | The Manchurian Plague, 1910–21 | Bird Flu in the Herds, 2024 on |
 | Sleeping Sickness, 1896–1920s | Mpox Clade Ib, 2023 on |
 
-Seven **original starts** too, such as Greenland Zero, Silent Passengers and The Slow Fold.
+Each [original story](docs/STORY_CAMPAIGNS.md) has two decisions, four endings and a trail of evidence. The world keeps running after the chapter ends. The Campaign Library separates your tutorial, active worlds and finished campaigns. Look back at a timeline, watch a documentary, or revisit a saved decision as a new branch.
+
+**Create & Share** lets you write a story with two or four endings and add locations for players to investigate. Send a challenge as a text code or JSON.
 
 ## Found footage
 
 <p align="center"><img src="docs/media/tapes.webp" alt="Six of the game's tapes playing: a departures board flipping to CANCELLED, Notre-Dame burning, the treaty signed at Versailles, a 1919 inoculation tent, fireworks over tall ships for America's 250th, and a votes-for-women march" width="100%"></p>
 
-The game is full of short tapes, rendered in 3D and run through a worn camcorder or old film. 2019 and today get
-VHS tapes from 1997; 1919 gets newsreels.
+The Windows game includes 139 remastered 3D clips. The 72 modern recordings and 67 archival films use separate sets. Open a bulletin to watch the news in your era. Each edition draws its stories from your campaign.
 
 - **Every trait** has one, playing in the Evolve screen as you point at it.
 - **The big moments of a game** have one each: the first case abroad, the first death, a border closing, a riot,
@@ -137,7 +142,10 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 | Key | Does |
 |---|---|
 | `Q` / `E` | Open or close the Evolve screen |
-| `Tab` | The World screen: every country, the news and the economy |
+| `Tab` | World statistics, country search, the news and the economy |
+| `J` | Case journal, letters and objectives |
+| `B` | Bulletins and recorded clips. Press `W` there to watch the news |
+| Drag or scroll on a specimen | Rotate or zoom. Right-click for the original slide, double-click to reset |
 | `G` | Flat map or globe |
 | `Space` | Pause or resume |
 | `1` `2` `3` `4` | Speed: 1×, 2.5×, 5× and 10× |
@@ -152,15 +160,16 @@ Each set has its own sound and score. Every tape you have seen waits in the Tape
 
 ## Building from source
 
-Open the folder in Godot 4.7 and press Play, or run `godot --path .`
+Open the folder in Godot 4.8 and press Play, or run `godot --path .`
 
-To build the exe:
+Install matching 4.8 export templates and create the output folder first. Build the standalone EXE with these commands.
 
 ```
+godot --headless --path . --import
 godot --headless --path . --export-release "Windows Desktop" builds/win64/SlopInc.exe
 ```
 
-The preset embeds the game data in the exe.
+The preset embeds the game data in the EXE. See the [remaster engineering guide](docs/REMASTER.md) for the test profiles, video pipeline and release procedure.
 
 | Task | Command |
 |---|---|

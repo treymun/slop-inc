@@ -94,6 +94,9 @@ var suppress_era_intro: bool = false   # probes and screenshot runs skip the era
 var last_completed_state: SimState = null
 var newly_unlocked_modifiers: Array[String] = []
 var last_feats: Array = []   # titles the last finished campaign earned: [{id, title, desc}]
+var library := preload("res://src/core/WorldLibrary.gd").new()
+var viewing_archive: bool = false
+var archive_error: String = ""
 
 
 func _ready() -> void:
@@ -133,6 +136,20 @@ func keyboard_nav_active() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	# Joypad navigation uses the same ring as keyboard navigation. Ignore
+	# analogue drift and leave gameplay inputs alone when no panel is open.
+	if event is InputEventJoypadButton and event.pressed:
+		_kb_nav = true
+		if event.button_index in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and get_viewport().gui_get_focus_owner() == null:
+			var scope := _kb_nav_root()
+			var target := _first_focusable(scope) if scope != null else null
+			if target:
+				target.grab_focus()
+				get_viewport().set_input_as_handled()
+		return
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] and absf(event.axis_value) > 0.55:
+		_kb_nav = true
+		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		if _kb_nav and (not (event is InputEventMouseMotion) or (event as InputEventMouseMotion).relative.length() > 2.0):
 			_kb_nav = false
@@ -247,13 +264,9 @@ func _migrate_old_user_dir() -> void:
 
 
 func load_profile() -> void:
-	if not FileAccess.file_exists(PROFILE_PATH):
-		return
-	var txt: String = FileAccess.get_file_as_string(PROFILE_PATH)
-	var parsed: Variant = JSON.parse_string(txt)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return
-	var d: Dictionary = parsed as Dictionary
+	var d := SaveManager.read_json(PROFILE_PATH)
+	if d.is_empty():
+		d = SaveManager.read_json(PROFILE_PATH + ".bak")
 	if d.has("settings") and typeof(d["settings"]) == TYPE_DICTIONARY:
 		for k in (d["settings"] as Dictionary).keys():
 			settings[k] = d["settings"][k]
@@ -272,10 +285,9 @@ func save_profile() -> void:
 		"settings": settings,
 		"career": career,
 	}
-	var f: FileAccess = FileAccess.open(PROFILE_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(payload, "\t"))
-		f.close()
+	var result := SaveManager.write_checked(PROFILE_PATH, JSON.stringify(payload, "\t"))
+	if not result.ok:
+		push_warning("Could not save player profile. " + str(result.error))
 
 
 func reset_settings_to_defaults() -> void:
@@ -586,7 +598,79 @@ func apply_window_resolution(res_str: String) -> void:
 
 
 func has_continue_save() -> bool:
-	return FileAccess.file_exists(AUTOSAVE_PATH)
+	return not library.list_runs(false).is_empty()
+
+
+func latest_world() -> SimState:
+	return library.latest_world()
+
+
+func start_run(st: SimState, cfg: Dictionary) -> Dictionary:
+	viewing_archive = false
+	return library.start_run(st, cfg)
+
+
+func resume_run(st: SimState) -> void:
+	viewing_archive = false
+	library.ensure_run(st)
+	pending_campaign_config = st.flavor.archive.config.duplicate(true)
+
+
+func save_run(st: SimState, ui: Dictionary = {}) -> Dictionary:
+	return library.save_run(st, ui)
+
+
+func checkpoint(st: SimState, label: String = "") -> Dictionary:
+	var result := library.checkpoint(st, label)
+	if not result.ok:
+		push_warning("Could not keep this chapter. " + str(result.error))
+	return result
+
+
+func note_news(st: SimState, entry: Dictionary) -> void:
+	library.note_news(st, entry)
+
+
+func continue_run(result: Dictionary) -> void:
+	var state: SimState = result.sim_state
+	pending_loaded_state = state
+	pending_loaded_ui_state = result.get("ui_state", {})
+	resume_run(state)
+	goto_scene("res://src/scenes/GameSession.tscn")
+
+
+func replay_run(st: SimState) -> void:
+	# A reread never awards titles, unlocks or career wins a second time.
+	viewing_archive = true
+	archive_error = ""
+	pending_loaded_state = null
+	pending_loaded_ui_state = {}
+	last_completed_state = st
+	newly_unlocked_modifiers.clear()
+	last_feats = st.flavor.get("archive", {}).get("feats", [])
+	goto_scene("res://src/scenes/CampaignResultScreen.tscn")
+
+
+func retry_world(st: SimState) -> void:
+	pending_loaded_state = null
+	pending_loaded_ui_state = {}
+	pending_campaign_config = library.retry_config(st)
+	goto_scene("res://src/scenes/GameSession.tscn")
+
+
+func archive_run(st: SimState) -> bool:
+	library.ensure_run(st)
+	st.flavor.archive["feats"] = last_feats.duplicate(true)
+	st.flavor.archive["editions"] = library.turning_points(st)
+	st.flavor.archive["footage"] = library.footage(st)
+	# Keep the actual issues even when the player has turned the broadcast off.
+	# Later updates to the writing or news templates must not rewrite old editions.
+	var press := NewsBroadcast.new()
+	st.flavor.archive["papers"] = press.prepare_editions(st).duplicate(true)
+	press.free()
+	var result := library.save_run(st)
+	archive_error = str(result.get("error", ""))
+	return result.ok
 
 
 func is_modifier_unlocked(mod_id: String) -> bool:
@@ -651,6 +735,8 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 		var t: String = str(ft.get("title", ""))
 		fc[t] = int(fc.get(t, 0)) + 1
 	career["feats"] = fc
+	viewing_archive = false
+	archive_run(sim_state)
 	save_profile()
 	return newly_unlocked_modifiers
 

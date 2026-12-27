@@ -75,7 +75,8 @@ func start_new_campaign(config: Dictionary) -> void:
 	_expose_region(state.starting_region_id, 1.0, true, "")
 	# The first news item is who caught it first; the doctors' "cluster of odd cases" report (first_hotspot)
 	# follows once there is a cluster (SimFlavor.step). No RNG: flavour picks hash the seed.
-	SimFlavor.open_campaign(self)
+	SimFlavor.open_campaign(self, str(config.get("story_id", "")))
+	SimFlavor.Stories.attach(self, config)
 
 	# Spawn one immediate early orange bio-bubble on starting country
 	_spawn_collectible("surge", state.starting_region_id, 3)
@@ -637,6 +638,8 @@ func use_active_ability() -> bool:
 		_add_news("ability", "UPRISING", _fmt_template("uprising", {"region": where}), lead_rid)
 		_emit({"type": "ability_used", "id": "uprising", "raised": raised})
 
+	if state.flavor.has("story"):
+		SimFlavor.Stories.on_ability(self)
 	state.rng_state = rng.get_state()
 	return true
 

@@ -8,7 +8,7 @@ extends Control
 ## (assets/tapes_1919/ev_*.ogv); both are made by tools/tapes like the symptom tapes. Each plays at most once a
 ## campaign, bookkept in SimState.flavor["ev_tapes"] (never read by the sim) so a resumed save doesn't repeat
 ## them. The last one, ev_extinction, plays in the end broadcast instead (NewsBroadcast).
-## Setting: event_tapes (Options > Gameplay). Click the tape to switch it off early.
+## Setting: event_tapes (Options > Gameplay). Left click opens the original report. Right click dismisses playback.
 
 const DELAY: float = 1.2       # lets the event's own sting and announcer line land first
 const GAP: float = 9.0         # quiet seconds between two tapes
@@ -23,6 +23,7 @@ const IDS: Array[String] = ["ev_spread", "ev_discovered", "ev_lockdown", "ev_res
 	"ev_first_death", "ev_all_infected", "ev_cure_half", "ev_half_dead"]
 
 var st: SimState = null
+signal open_report(item: Dictionary)
 var blocked: bool = false      # GameSession sets this: an overlay covers the map, photo mode, the game is over
 var top_y: float = 58.0        # where the tape hangs from: under the top bar, or under the tutorial panel
 
@@ -44,7 +45,7 @@ func _ready() -> void:
 	_box = Control.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_box.tooltip_text = "Click to switch the tape off"
+	_box.tooltip_text = "Open this bulletin   •   Right-click to dismiss"
 	_box.visible = false
 	_box.gui_input.connect(_on_box_input)
 	_box.draw.connect(_draw_caption)
@@ -73,19 +74,29 @@ static func has_event_tape(ev_id: String) -> bool:
 
 
 ## Queue the tape for an event (once a campaign). `headline` is the caption under the tape.
-func trigger(ev_id: String, headline: String) -> void:
-	if st == null or not bool(GameState.settings.get("event_tapes", true)):
+func trigger(ev_id: String, headline: String, report: Dictionary = {}) -> void:
+	if st == null or not has_event_tape(ev_id):
+		return
+	# Accession and playback are independent. No footage is lost to the on-screen
+	# queue, even at maximum speed or when autoplay is switched off.
+	var clips: Dictionary = st.flavor.get("footage", {})
+	if not clips.has(ev_id):
+		var row := report.duplicate(true)
+		row.merge({"tick": st.tick, "day": st.get_day(), "title": headline, "text": headline,
+			"stamp": st.get_date_string(SimData.get_shared().balance), "kind": "milestone"})
+		row["tape"] = ev_id
+		clips[ev_id] = row
+		st.flavor["footage"] = clips
+	if not bool(GameState.settings.get("event_tapes", true)):
 		return
 	var played: Dictionary = st.flavor.get("ev_tapes", {})
-	if played.has(ev_id) or ev_id == _cur or not has_event_tape(ev_id):
+	if played.has(ev_id) or ev_id == _cur:
 		return
 	for q in _queue:
 		if str(q["id"]) == ev_id:
 			return
 	if _queue.size() >= MAX_QUEUE:
 		return   # a burst of news at 10x speed: the rest stay unplayed and can come up another time
-	played[ev_id] = st.get_day()
-	st.flavor["ev_tapes"] = played
 	_queue.append({"id": ev_id, "headline": headline, "at": _t + DELAY})
 
 
@@ -109,7 +120,7 @@ func _process(delta: float) -> void:
 
 
 func _tape_width() -> float:
-	return clampf(get_viewport_rect().size.x * 0.19, 236.0, 320.0)
+	return clampf(get_viewport_rect().size.x * 0.217, 246.0, 376.0)
 
 
 func _place() -> void:
@@ -132,7 +143,11 @@ func _show(ev_id: String, headline: String) -> void:
 	_place()
 	_box.visible = true
 	var info: Dictionary = TapeMonitor.index_entries(TapeMonitor.has_film(ev_id)).get(ev_id, {})
-	_mon.stamp = st.get_date_string(SimData.get_shared().balance) if st != null else ""   # the tape happens today
+	var played: Dictionary = st.flavor.get("ev_tapes", {})
+	var record: Dictionary = st.flavor.get("footage", {}).get(ev_id, {})
+	played[ev_id] = record.get("day", st.get_day())
+	st.flavor["ev_tapes"] = played
+	_mon.stamp = str(record.get("stamp", st.get_date_string(SimData.get_shared().balance)))
 	_mon.show_tape(ev_id, str(info.get("label", headline)))
 	if _tw:
 		_tw.kill()
@@ -166,9 +181,12 @@ func _switch_off(instant: bool = false) -> void:
 
 
 func _on_box_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		AudioManager.play_sfx("ui_click")
-		_switch_off()
+		var record: Dictionary = st.flavor.get("footage", {}).get(_cur, {})
+		_switch_off(true)
+		if ev.button_index == MOUSE_BUTTON_LEFT and not record.is_empty():
+			open_report.emit(record)
 		accept_event()
 
 

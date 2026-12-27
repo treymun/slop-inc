@@ -1,0 +1,1499 @@
+{
+  "campaigns": {
+    "night_shift": {
+      "opening": "Berlin nurse Mara Weiss has posted video of herself in a morgue. The tape was made four years before her birth.",
+      "title": "Night Shift",
+      "trail": [
+        {
+          "region_id": "aut",
+          "title": "A second badge",
+          "clue": "One of the broadcasts passed through a city on the Danube. Look for the Austrian relay.",
+          "text": "In Vienna a technician kept one frame. Nine people share Mara’s badge number. The picture has a Czech postmark."
+        },
+        {
+          "region_id": "cze",
+          "title": "A tenth name",
+          "clue": "Trace the Czech postmark to the last relay.",
+          "text": "Prague signs off with a tenth name on its roster. Yours."
+        }
+      ],
+      "thread": "Mara Weiss",
+      "nodes": {
+        "start": {
+          "title": "Night Shift",
+          "text": "Berlin night nurse Mara Weiss posts a tape she found in the morgue. It shows her climbing off the table in May 1997, four years before she was born. Every screen playing the tape is a door for the dead.",
+          "tape": "ab_risen",
+          "stamp": "Berlin    /    02:13    /    Morgue B",
+          "choices": [
+            {
+              "label": "Take over live TV",
+              "next": "tv",
+              "detail": "Reach three cities until the stations go dark at dawn.",
+              "dna": 0,
+              "delay": 0
+            },
+            {
+              "label": "Stay on hospital CCTV",
+              "next": "ward",
+              "detail": "Keep one building and access to the original tape.",
+              "dna": 0,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "tv": {
+          "title": "One minute on air",
+          "text": "Vienna and Prague pick up the Berlin feed. Mara calls the studio. “Look at my badge. Please, just freeze the picture.” You have one Uprising.",
+          "tape": "ab_bite",
+          "stamp": "SNN    /    Night desk    /    05:59",
+          "choices": [
+            {
+              "label": "Trigger Uprising",
+              "next": "blackout",
+              "detail": "Claim three cities. The tape burns out.",
+              "dna": 0,
+              "delay": 0
+            },
+            {
+              "label": "Freeze the picture",
+              "next": "badge",
+              "detail": "Give up the cities. Read the date on the badge.",
+              "dna": 0,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "ward": {
+          "title": "The rewind",
+          "text": "Mara runs the tape backwards. The staff back out of the ward. One woman keeps walking towards the camera. She’s holding a second cassette. You have one Uprising.",
+          "tape": "ab_horde",
+          "stamp": "Camera 04    /    Block C    /    04:41",
+          "choices": [
+            {
+              "label": "Trigger Uprising",
+              "next": "loop",
+              "detail": "Keep Berlin’s hospital as a permanent door.",
+              "dna": 0,
+              "delay": 0
+            },
+            {
+              "label": "Follow the woman",
+              "next": "original",
+              "detail": "Give up the building. Recover the second tape.",
+              "dna": 0,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "blackout": {
+          "postscript": "In the studio log, your shift starts at dawn. The first item on the running order is a live report from the other side of the screen.",
+          "title": "Three cities go dark",
+          "text": "All three stations sign off with a shot of Mara. In Berlin she’s wearing a hospital gown. In Vienna she’s reading the news. In Prague she’s climbing out of the set.",
+          "tape": "ev_anarchy",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "Three walking dead in each capital. Uprising is active for 21 days. The tape is gone."
+        },
+        "badge": {
+          "postscript": "The producer calls your number. “You’re reading the news with Mara. We’ll send a car in twenty-nine years.”",
+          "title": "A date for the archive",
+          "text": "The badge says “Night shift, 14 March 2055.” At dawn, a producer finds tomorrow’s programme on his desk. Mara is listed as the presenter.",
+          "tape": "ab_bite",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "Your Uprising is unspent. Look for the sealed 2055 reel in the Tape Archive."
+        },
+        "loop": {
+          "postscript": "Your first job is to sign the nine of them out. There are twenty-seven years of blank pages left in the book.",
+          "title": "The shift never ends",
+          "text": "The power company cuts the line at six. The cameras keep running. Every twelve hours, the same nine people walk into the ward and clock in.",
+          "tape": "ev_hospitals",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "Uprising is active for 21 days. Every future Uprising brings nine more walkers back to Berlin."
+        },
+        "original": {
+          "postscript": "Under your name the producer has pencilled an address. It’s the kitchen. The kettle’s just started to sing.",
+          "title": "A message for Mara",
+          "text": "A kitchen. An older Mara steps out of frame to put the kettle on. “If you’ve found this one, love, you’ve already posted the first one.”",
+          "tape": "ev_extinction",
+          "stamp": "Tape 02    /    14 March 2055",
+          "effect": "Your Uprising is unspent. Tape 02 unlocks a new opening in Scenarios where Mara never posts the first clip."
+        }
+      }
+    },
+    "night_shift_alt": {
+      "opening": "A night porter in Berlin wheeled a television into the ward where Mara Weiss was starting her shift. Its screen showed her kitchen.",
+      "title": "Night Shift · Tape 02",
+      "trail": [
+        {
+          "region_id": "pol",
+          "title": "The kettle",
+          "clue": "The kitchen window looks out on a stretch of the Polish coast.",
+          "text": "A woman in Gdańsk remembers the kettle. Her sister bought it for a flat in Berlin."
+        },
+        {
+          "region_id": "deu",
+          "title": "Back at the ward",
+          "clue": "Find the flat in Germany.",
+          "text": "The ward sits on the foundations of the flat. Beneath the tiles Mara finds a spare key."
+        }
+      ],
+      "thread": "Mara Weiss",
+      "nodes": {
+        "start": {
+          "title": "No upload",
+          "text": "Mara turns off her phone. Nobody will ever see the first tape. From the corridor, the night porter calls her name. He’s wheeling in an old television. The kettle on its screen is coming to a boil.",
+          "tape": "ev_extinction",
+          "stamp": "Berlin    /    Alternate opening    /    02:11",
+          "choices": [
+            {
+              "label": "Answer the door",
+              "next": "porter",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 14
+            },
+            {
+              "label": "Wait for the whistle",
+              "next": "kettle",
+              "detail": "Hold the line for 14 days to earn +5 DNA.",
+              "contract": {
+                "when": "days",
+                "target": 14,
+                "days": 14,
+                "reward": 5,
+                "goal": "Hold the line"
+              },
+              "delay": 14
+            }
+          ],
+          "effect": ""
+        },
+        "porter": {
+          "title": "A borrowed name",
+          "text": "The porter has been covering Mara’s shifts for a fortnight. She looks up his number. It is already ringing in her pocket.",
+          "tape": "ab_risen",
+          "stamp": "Duty roster    /    Office",
+          "choices": [
+            {
+              "label": "Give him the phone",
+              "next": "swap",
+              "detail": "Collect four tokens in 35 days for +8 DNA.",
+              "contract": {
+                "when": "collect",
+                "target": 4,
+                "days": 35,
+                "reward": 8,
+                "goal": "Collect four tokens"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Take his shift",
+              "next": "relief",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "kettle": {
+          "title": "A second cup",
+          "text": "The kitchen on the screen is empty. Two cups wait on the table. Seconds later, a hand reaches into the picture and turns the handle towards Mara.",
+          "tape": "ev_extinction",
+          "stamp": "Home video    /    2055",
+          "choices": [
+            {
+              "label": "Reach in",
+              "next": "cup",
+              "detail": "Use an ability in 35 days for +7 DNA.",
+              "contract": {
+                "when": "ability",
+                "target": 1,
+                "days": 35,
+                "reward": 7,
+                "goal": "Use an ability"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Unplug the set",
+              "next": "glass",
+              "detail": "+4 DNA now",
+              "dna": 4,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "swap": {
+          "postscript": "Mara rings Gran from the flat. “That’s better,” Gran says. “That nice young man sounds nothing like you.”",
+          "title": "The wrong number",
+          "text": "The porter answers in perfect imitation of Mara’s voice. He promises Gran he’ll visit on Sunday.",
+          "tape": "ab_bite",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "The porter has taken over the line."
+        },
+        "relief": {
+          "postscript": "Mara leaves the key under the mat. Her reflection needs somewhere to sleep when the shift ends.",
+          "title": "A clean handover",
+          "text": "At six Mara leaves by the staff exit. On the other side of town, her reflection clocks in.",
+          "tape": "ab_risen",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "The ward has a new night nurse."
+        },
+        "cup": {
+          "postscript": "The younger Mara tries the key. It opens a cupboard full of chipped blue cups, each with a different year on the bottom.",
+          "title": "Kitchen for two",
+          "text": "A second Mara sits opposite, much older. She asks where they keep the sugar. They both point.",
+          "tape": "ev_extinction",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "Both copies have made it home."
+        },
+        "glass": {
+          "postscript": "When Mara tries the lock, the television comes on in an empty kitchen. A hand reaches through and turns it off.",
+          "title": "Cold tea",
+          "text": "There is a warm circle on the dusty glass where the cup used to be. Mara takes the set home anyway.",
+          "tape": "ev_extinction",
+          "stamp": "Morning edition    /    06:00",
+          "effect": "The original tape stays sealed."
+        }
+      }
+    },
+    "greenland_zero": {
+      "opening": "A ferry operator in Greenland answered a distress call at midnight. The voice on the radio belonged to the operator, Ane Lund.",
+      "title": "Greenland Zero",
+      "trail": [
+        {
+          "region_id": "isl",
+          "title": "Echo sounding",
+          "clue": "A beacon east of Greenland answers from a harbour near Reykjavík.",
+          "text": "The Icelandic harbourmaster points to an entry from the previous winter. A ferry arrived from Norway with no one aboard."
+        },
+        {
+          "region_id": "nor",
+          "title": "Summer ticket",
+          "clue": "Check the ferry register on Norway’s west coast.",
+          "text": "The register shows Ane signed for the empty vessel six days before she was born."
+        }
+      ],
+      "thread": "Ane Lund",
+      "nodes": {
+        "start": {
+          "title": "A light under the ice",
+          "text": "Ane runs the night ferry. Her radio picks up a distress call in her own voice. It gives two positions, one out at sea and one under the ferry terminal.",
+          "tape": "ab_cold",
+          "stamp": "Nuuk Harbour    /    01",
+          "choices": [
+            {
+              "label": "Trace the beacon",
+              "next": "left",
+              "detail": "Collect three tokens in 24 days for +6 DNA.",
+              "contract": {
+                "when": "collect",
+                "target": 3,
+                "days": 24,
+                "reward": 6,
+                "goal": "Collect three tokens"
+              },
+              "delay": 24
+            },
+            {
+              "label": "Open the ice log",
+              "next": "right",
+              "detail": "+2 DNA now",
+              "dna": 2,
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "The return crossing",
+          "text": "Ane finds a ferry in the fog. Every porthole is lit. Its passengers are waiting at the rail with return tickets printed in her handwriting.",
+          "tape": "tx_water",
+          "stamp": "Nuuk Harbour    /    02",
+          "choices": [
+            {
+              "label": "Accept the tickets",
+              "next": "a",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            },
+            {
+              "label": "Sound the horn",
+              "next": "b",
+              "detail": "Use an ability in 45 days for +7 DNA.",
+              "contract": {
+                "when": "ability",
+                "target": 1,
+                "days": 45,
+                "reward": 7,
+                "goal": "Use an ability"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "One way home",
+          "postscript": "Ane presses the ticket punch to the paper. This time it bites. Behind her the ship’s engine turns over.",
+          "text": "Ane checks every ticket. Only when the pier is empty does she notice the punch in her hand has no teeth.",
+          "tape": "tx_water",
+          "stamp": "Nuuk Harbour    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "b": {
+          "title": "Whiteout",
+          "postscript": "Ane cups a hand to her mouth and calls the ship by name. The answering horn is so close she feels it in her ribs.",
+          "text": "From beneath the water a dozen horns answer. The harbour adds another departure to the board.",
+          "tape": "tx_water",
+          "stamp": "Nuuk Harbour    /    Final edition",
+          "effect": "Use an ability in 45 days for +7 DNA."
+        },
+        "right": {
+          "title": "The old terminal",
+          "text": "The survey shows a second waiting room inside the ice. A small hand is rubbing a clear circle in the frost.",
+          "tape": "ab_cold",
+          "stamp": "Nuuk Harbour    /    02",
+          "choices": [
+            {
+              "label": "Write your name",
+              "next": "c",
+              "detail": "Bank 24 DNA in 35 days for +7 DNA.",
+              "contract": {
+                "when": "bank",
+                "target": 24,
+                "days": 35,
+                "reward": 7,
+                "goal": "Bank 24 DNA"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Draw a door",
+              "next": "d",
+              "detail": "+4 DNA now",
+              "dna": 4,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "A child's ticket",
+          "postscript": "Ane asks for a pen. Below the signature she writes a note for the little girl. “Take that job at the harbour.”",
+          "text": "A girl writes back. It takes Ane a moment to recognise her childhood nickname.",
+          "tape": "ab_cold",
+          "stamp": "Nuuk Harbour    /    Final edition",
+          "effect": "Bank 24 DNA in 35 days for +7 DNA."
+        },
+        "d": {
+          "title": "Footprints",
+          "postscript": "The address beside her signature leads straight to the house with the light on. A pair of wet boots waits on the step.",
+          "text": "From the door a single set of footprints leads across the snow to Ane’s house. The porch light is on.",
+          "tape": "ab_cold",
+          "stamp": "Nuuk Harbour    /    Final edition",
+          "effect": "+4 DNA now"
+        }
+      }
+    },
+    "east_asian_drift": {
+      "opening": "Station attendant Lin Qiao let the first passenger off a train that disappeared in 1998. The man still had a valid ticket.",
+      "title": "East Asian Drift",
+      "trail": [
+        {
+          "region_id": "jpn",
+          "title": "A one-way ticket",
+          "clue": "A fare inspector in the country of the rising sun has a second ticket.",
+          "text": "The ticket machine in Osaka has printed a transfer for a station under Shanghai."
+        },
+        {
+          "region_id": "chn",
+          "title": "Closing time",
+          "clue": "Return to Lin’s station in China.",
+          "text": "Lin lifts the ticket to the light. The tiny pinholes spell out the date his father retired."
+        }
+      ],
+      "thread": "Lin Qiao",
+      "nodes": {
+        "start": {
+          "title": "Next stop, yesterday",
+          "text": "A train with no driver pulls into Lin’s station. The destination shown on its board is a date that has already passed. The first passenger asks for directions to a street demolished in 1998.",
+          "tape": "tx_air",
+          "stamp": "Shanghai · Line 0    /    01",
+          "choices": [
+            {
+              "label": "Board the train",
+              "next": "left",
+              "detail": "See one spontaneous mutation in 24 days for +7 DNA.",
+              "contract": {
+                "when": "drift",
+                "target": 1,
+                "days": 24,
+                "reward": 7,
+                "goal": "See one spontaneous mutation"
+              },
+              "delay": 24
+            },
+            {
+              "label": "Check the timetable",
+              "next": "right",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "A seat for Lin",
+          "text": "The route map is changing faster than the train moves. One seat has Lin’s name stitched into the upholstery.",
+          "tape": "sy_insomnia",
+          "stamp": "Shanghai · Line 0    /    02",
+          "choices": [
+            {
+              "label": "Sit down",
+              "next": "a",
+              "detail": "Wait 20 days for +6 DNA.",
+              "contract": {
+                "when": "days",
+                "target": 20,
+                "days": 20,
+                "reward": 6,
+                "goal": "Wait"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Pull the cord",
+              "next": "b",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "End of the line",
+          "postscript": "Lin shows the apprentice. His father counts forward on his fingers and grins. “All that time? You’ll have to teach me to drive.”",
+          "text": "Lin wakes in the depot. An apprentice leans over him. It’s his father on his first day at work.",
+          "tape": "sy_insomnia",
+          "stamp": "Shanghai · Line 0    /    Final edition",
+          "effect": "Wait 20 days for +6 DNA."
+        },
+        "b": {
+          "title": "The missing street",
+          "postscript": "Lin takes his father back to the row of tailors. The first passenger has finished hemming his retirement suit.",
+          "text": "The doors open onto a street full of tailors and bicycles. The first passenger waves and gets off.",
+          "tape": "sy_insomnia",
+          "stamp": "Shanghai · Line 0    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "right": {
+          "title": "The correction",
+          "text": "The timetable printer produces a single sheet. It lists the names of everyone who has missed the train, including Lin.",
+          "tape": "ab_lab",
+          "stamp": "Shanghai · Line 0    /    02",
+          "choices": [
+            {
+              "label": "Print a second copy",
+              "next": "c",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            },
+            {
+              "label": "Cancel Line 0",
+              "next": "d",
+              "detail": "Devolve a trait in 40 days for +7 DNA.",
+              "contract": {
+                "when": "devolve",
+                "target": 1,
+                "days": 40,
+                "reward": 7,
+                "goal": "Devolve a trait"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "Paper chase",
+          "postscript": "His father’s apology was returned unopened. Lin takes it round himself. They spend the afternoon mending a bicycle.",
+          "text": "By dawn, everyone in the city has received an apology for a delay of twenty-eight years.",
+          "tape": "ab_lab",
+          "stamp": "Shanghai · Line 0    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "d": {
+          "title": "A short walk",
+          "postscript": "His father has been walking beside him for three stations. Lin slows down and offers him an arm.",
+          "text": "The train fades. A thousand commuters look up from their phones and walk home together.",
+          "tape": "ab_lab",
+          "stamp": "Shanghai · Line 0    /    Final edition",
+          "effect": "Devolve a trait in 40 days for +7 DNA."
+        }
+      }
+    },
+    "madagascar_spores": {
+      "opening": "Port worker Vola Rakoto reported rain in a locked container. The dockside weather station recorded a dry night.",
+      "title": "Madagascar Spores",
+      "trail": [
+        {
+          "region_id": "lka",
+          "title": "Message in a bottle",
+          "clue": "A second recording has washed up south of India, near Colombo.",
+          "text": "A lighthouse keeper on the island remembers a sailor from Cape Town tapping the beat on a glass."
+        },
+        {
+          "region_id": "zaf",
+          "title": "A familiar tune",
+          "clue": "Find the sailor’s family in South Africa.",
+          "text": "His daughter taps back. The sound in Vola’s headphones stops. For the first time, she can hear the sea."
+        }
+      ],
+      "thread": "Vola Rakoto",
+      "nodes": {
+        "start": {
+          "title": "A forest in the hold",
+          "text": "Vola hears rain inside a sealed cargo container. Its manifest lists one hundred square metres of forest and a single return address at the bottom of the sea.",
+          "tape": "ab_spore",
+          "stamp": "Toamasina · Field recorder    /    01",
+          "choices": [
+            {
+              "label": "Break the seal",
+              "next": "left",
+              "detail": "Use an ability in 24 days for +7 DNA.",
+              "contract": {
+                "when": "ability",
+                "target": 1,
+                "days": 24,
+                "reward": 7,
+                "goal": "Use an ability"
+              },
+              "delay": 24
+            },
+            {
+              "label": "Record the rain",
+              "next": "right",
+              "detail": "+2 DNA now",
+              "dna": 2,
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "A canopy of stars",
+          "text": "Behind the door a narrow path runs between huge trees. A strip of shipping labels marks the way. Vola can smell the tide coming in.",
+          "tape": "tx_water",
+          "stamp": "Toamasina · Field recorder    /    02",
+          "choices": [
+            {
+              "label": "Walk uphill",
+              "next": "a",
+              "detail": "Reach two more countries in 50 days for +8 DNA.",
+              "contract": {
+                "when": "reach",
+                "target": 2,
+                "days": 50,
+                "reward": 8,
+                "goal": "Reach two more countries"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Lock the door",
+              "next": "b",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "A second island",
+          "postscript": "Vola waves both arms. Across the water a girl takes off her headphones and waves back.",
+          "text": "On the far side of the hill Vola can see Madagascar. Someone on the beach is waving back.",
+          "tape": "tx_water",
+          "stamp": "Toamasina · Field recorder    /    Final edition",
+          "effect": "Reach two more countries in 50 days for +8 DNA."
+        },
+        "b": {
+          "title": "Dry season",
+          "postscript": "Vola opens the last locker. A pair of yellow boots, exactly her size, stands in a puddle of salt water.",
+          "text": "The rain stops in the container. It starts instead in a row of left-luggage lockers across town.",
+          "tape": "tx_water",
+          "stamp": "Toamasina · Field recorder    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "right": {
+          "title": "Between drops",
+          "text": "When Vola slows the recording down, the rain sounds like a crowd reciting the names of ships that never came home.",
+          "tape": "ab_spore",
+          "stamp": "Toamasina · Field recorder    /    02",
+          "choices": [
+            {
+              "label": "Play it on the pier",
+              "next": "c",
+              "detail": "+4 DNA now",
+              "dna": 4,
+              "delay": 0
+            },
+            {
+              "label": "Reverse the tape",
+              "next": "d",
+              "detail": "Collect five tokens in 45 days for +8 DNA.",
+              "contract": {
+                "when": "collect",
+                "target": 5,
+                "days": 45,
+                "reward": 8,
+                "goal": "Collect five tokens"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "The roll call",
+          "postscript": "The sailor takes the headphones. He tells his daughter his name. She says she knows.",
+          "text": "A sailor answers to every name. By dawn he remembers which one is his.",
+          "tape": "ab_spore",
+          "stamp": "Toamasina · Field recorder    /    Final edition",
+          "effect": "+4 DNA now"
+        },
+        "d": {
+          "title": "High tide",
+          "postscript": "The first ship comes alongside. Its name is painted both ways round, one for leaving and one for coming home.",
+          "text": "One by one the ships are named backwards. Their bows appear over the horizon.",
+          "tape": "ab_spore",
+          "stamp": "Toamasina · Field recorder    /    Final edition",
+          "effect": "Collect five tokens in 45 days for +8 DNA."
+        }
+      }
+    },
+    "silent_passengers": {
+      "opening": "Bia Lima went to collect her luggage in Brazil. Sixteen people she remembered from school were listed as arriving on the same flight.",
+      "title": "Silent Passengers",
+      "trail": [
+        {
+          "region_id": "prt",
+          "title": "Lost property",
+          "clue": "A luggage tag bears the code LIS. Look for the airport on the western edge of Iberia.",
+          "text": "A clerk in Lisbon says the luggage was checked through to Buenos Aires. She has Bia’s handwriting."
+        },
+        {
+          "region_id": "arg",
+          "title": "Checked through",
+          "clue": "Trace the last passenger to Argentina.",
+          "text": "The passenger is Bia at eighty-six. She smiles and asks if anyone found her phone."
+        }
+      ],
+      "thread": "Bia Lima",
+      "nodes": {
+        "start": {
+          "title": "The empty carousel",
+          "text": "A suitcase goes round and round. Bia hears a phone ringing inside. At the same moment the arrivals board fills with the names of her childhood friends.",
+          "tape": "ev_lockdown",
+          "stamp": "São Paulo · Arrivals    /    01",
+          "choices": [
+            {
+              "label": "Answer it",
+              "next": "left",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 24
+            },
+            {
+              "label": "Let it ring",
+              "next": "right",
+              "detail": "Bank 21 DNA in 24 days for +6 DNA.",
+              "contract": {
+                "when": "bank",
+                "target": 21,
+                "days": 24,
+                "reward": 6,
+                "goal": "Bank 21 DNA"
+              },
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "Baggage claim",
+          "text": "The caller asks Bia to describe the suitcase. Every detail she gives disappears from it. She is holding a plain white box.",
+          "tape": "sy_paranoia",
+          "stamp": "São Paulo · Arrivals    /    02",
+          "choices": [
+            {
+              "label": "Describe the handle",
+              "next": "a",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            },
+            {
+              "label": "Describe the airport",
+              "next": "b",
+              "detail": "Spend 15 DNA in 40 days for +8 DNA.",
+              "contract": {
+                "when": "spend",
+                "target": 15,
+                "days": 40,
+                "reward": 8,
+                "goal": "Spend 15 DNA"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "Nothing to declare",
+          "postscript": "Bia hands over her phone. The old woman says one word into it. Somewhere in Brazil a handle drops onto a moving belt.",
+          "text": "The last word costs Bia the handle. The box stays circling the carousel long after the power fails.",
+          "tape": "sy_paranoia",
+          "stamp": "São Paulo · Arrivals    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "b": {
+          "title": "Open skies",
+          "postscript": "The old woman dials a number. Bia looks up as the stars blink out, gate by gate.",
+          "text": "Bia finishes naming the departure gates. Above her head the stars come out.",
+          "tape": "sy_paranoia",
+          "stamp": "São Paulo · Arrivals    /    Final edition",
+          "effect": "Spend 15 DNA in 40 days for +8 DNA."
+        },
+        "right": {
+          "title": "A familiar ringtone",
+          "text": "The melody follows Bia all the way home. Her old friends are sitting on the stairs with identical white suitcases.",
+          "tape": "ev_spread",
+          "stamp": "São Paulo · Arrivals    /    02",
+          "choices": [
+            {
+              "label": "Invite them inside",
+              "next": "c",
+              "detail": "Buy two traits in 40 days for +7 DNA.",
+              "contract": {
+                "when": "evolve",
+                "target": 2,
+                "days": 40,
+                "reward": 7,
+                "goal": "Buy two traits"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Take the stairs",
+              "next": "d",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "Class photograph",
+          "postscript": "The old woman takes the picture again. For once Bia can see the years in her own face.",
+          "text": "They take a group photo. Everyone has grown older except Bia.",
+          "tape": "ev_spread",
+          "stamp": "São Paulo · Arrivals    /    Final edition",
+          "effect": "Buy two traits in 40 days for +7 DNA."
+        },
+        "d": {
+          "title": "Going up",
+          "postscript": "Bia gives her the phone. They set an alarm for the ground floor and walk down together.",
+          "text": "On the next landing her friends are waiting, a little younger now. She keeps climbing.",
+          "tape": "ev_spread",
+          "stamp": "São Paulo · Arrivals    /    Final edition",
+          "effect": "+3 DNA now"
+        }
+      }
+    },
+    "layover": {
+      "opening": "Eli Hart missed his connection to London. A clerk at the transfer desk offered him a seat on a flight that had left a week earlier.",
+      "title": "Layover",
+      "trail": [
+        {
+          "region_id": "gbr",
+          "title": "The family album",
+          "clue": "Gran left an album beside the arrivals board at Heathrow.",
+          "text": "Eli finds a picture of a young man in a red scarf at the Eiffel Tower. He has Eli’s eyes."
+        },
+        {
+          "region_id": "fra",
+          "title": "An extra day",
+          "clue": "Follow the photograph to France.",
+          "text": "The photographer’s son still has the negative. On the back is a promise to meet again next Sunday."
+        }
+      ],
+      "thread": "Eli Hart",
+      "nodes": {
+        "start": {
+          "title": "An extra Sunday",
+          "text": "Eli is due home to see Gran. The departure screen shows two flights with the same number. One leaves on Sunday. The other leaves last Sunday.",
+          "tape": "ev_lockdown",
+          "stamp": "Gate 19 · Transit lounge    /    01",
+          "choices": [
+            {
+              "label": "Take last Sunday",
+              "next": "left",
+              "detail": "Wait 21 days for +5 DNA.",
+              "contract": {
+                "when": "days",
+                "target": 21,
+                "days": 21,
+                "reward": 5,
+                "goal": "Wait"
+              },
+              "delay": 24
+            },
+            {
+              "label": "Call Gran",
+              "next": "right",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "An hour early",
+          "text": "Eli lands with two copies of the same boarding pass. In the arrivals hall he sees himself talking to Gran. Both are wearing red scarves.",
+          "tape": "tx_air",
+          "stamp": "Gate 19 · Transit lounge    /    02",
+          "choices": [
+            {
+              "label": "Leave them alone",
+              "next": "a",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            },
+            {
+              "label": "Join them",
+              "next": "b",
+              "detail": "Collect four tokens in 35 days for +7 DNA.",
+              "contract": {
+                "when": "collect",
+                "target": 4,
+                "days": 35,
+                "reward": 7,
+                "goal": "Collect four tokens"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "Another week",
+          "postscript": "Eli goes round with the film programme. Gran has kept the ticket stub from the seat beside his.",
+          "text": "Eli spends his extra Sunday at the cinema. Gran saves him a slice of cake, as she always does.",
+          "tape": "tx_air",
+          "stamp": "Gate 19 · Transit lounge    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "b": {
+          "title": "Two grandsons",
+          "postscript": "Eli holds the negative up to the light. In the café window he can just make out a second red scarf.",
+          "text": "Gran has brought a spare scarf. “Honestly, Eli,” she says. “You did this last year.”",
+          "tape": "tx_air",
+          "stamp": "Gate 19 · Transit lounge    /    Final edition",
+          "effect": "Collect four tokens in 35 days for +7 DNA."
+        },
+        "right": {
+          "title": "A small favour",
+          "text": "Gran wants Eli to check lost property for a blue cardigan. The clerk brings out a box labelled with next Sunday’s date.",
+          "tape": "sy_insomnia",
+          "stamp": "Gate 19 · Transit lounge    /    02",
+          "choices": [
+            {
+              "label": "Open it now",
+              "next": "c",
+              "detail": "+4 DNA now",
+              "dna": 4,
+              "delay": 0
+            },
+            {
+              "label": "Wait until Sunday",
+              "next": "d",
+              "detail": "Wait seven days for +5 DNA.",
+              "contract": {
+                "when": "days",
+                "target": 7,
+                "days": 7,
+                "reward": 5,
+                "goal": "Wait"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "Something borrowed",
+          "postscript": "Gran has a second picture from Paris. This time she points to the young man. “That’s your grandfather. He was late too.”",
+          "text": "Inside the box is a photo of Gran at the same airport, seventeen years old and late for her honeymoon.",
+          "tape": "sy_insomnia",
+          "stamp": "Gate 19 · Transit lounge    /    Final edition",
+          "effect": "+4 DNA now"
+        },
+        "d": {
+          "title": "Something blue",
+          "postscript": "Eli gets home in time for tea. Gran takes the cardigan, folds it neatly and books two tickets to Paris.",
+          "text": "The cardigan is still warm. In the pocket is a boarding pass home.",
+          "tape": "sy_insomnia",
+          "stamp": "Gate 19 · Transit lounge    /    Final edition",
+          "effect": "Wait seven days for +5 DNA."
+        }
+      }
+    },
+    "homeward_bound": {
+      "opening": "Luc Moreau returned to France among hundreds of men carrying letters home. A whole sack of them bore his signature.",
+      "title": "Homeward Bound",
+      "trail": [
+        {
+          "region_id": "gbr",
+          "title": "Crossed letters",
+          "clue": "Find the post office across the Channel, near Dover.",
+          "text": "The postmistress has kept a message for Luc. A regiment from Canada took the wrong mailbag."
+        },
+        {
+          "region_id": "can",
+          "title": "Postage paid",
+          "clue": "Find the troopship in Halifax, Canada.",
+          "text": "All the letters have gone home. In the empty sack Luc finds his own birth certificate, freshly signed."
+        }
+      ],
+      "thread": "Luc Moreau",
+      "nodes": {
+        "start": {
+          "title": "The last post",
+          "text": "A sack of undelivered mail comes ashore with the men. Luc recognises the handwriting on every envelope. Each letter is addressed to his mother. He wrote none of them.",
+          "tape": "tx_water",
+          "stamp": "Brest · Admiralty wire    /    01",
+          "choices": [
+            {
+              "label": "Read the letters",
+              "next": "left",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 24
+            },
+            {
+              "label": "Take them to the quay",
+              "next": "right",
+              "detail": "Buy two traits in 24 days for +7 DNA.",
+              "contract": {
+                "when": "evolve",
+                "target": 2,
+                "days": 24,
+                "reward": 7,
+                "goal": "Buy two traits"
+              },
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "Other sons",
+          "text": "One letter describes a baker’s apprenticeship. Another describes a wedding. In each, a different Luc has survived the war.",
+          "tape": "ev_first_death",
+          "stamp": "Brest · Admiralty wire    /    02",
+          "choices": [
+            {
+              "label": "Send the wedding letter",
+              "next": "a",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            },
+            {
+              "label": "Send them all",
+              "next": "b",
+              "detail": "Spend 18 DNA in 40 days for +8 DNA.",
+              "contract": {
+                "when": "spend",
+                "target": 18,
+                "days": 40,
+                "reward": 8,
+                "goal": "Spend 18 DNA"
+              },
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "Wedding bells",
+          "postscript": "The ink is still wet. Luc asks his mother who signed as witness. “Your wife, of course.”",
+          "text": "By the next post a reply arrives. Mother would very much like to meet her daughter-in-law.",
+          "tape": "ev_first_death",
+          "stamp": "Brest · Admiralty wire    /    Final edition",
+          "effect": "+3 DNA now"
+        },
+        "b": {
+          "title": "Sunday dinner",
+          "postscript": "His mother has sent a seating plan. Luc finds a place for every name on the letters and one more at the head of the table.",
+          "text": "Mother writes to say she has borrowed two trestle tables. There is room enough.",
+          "tape": "ev_first_death",
+          "stamp": "Brest · Admiralty wire    /    Final edition",
+          "effect": "Spend 18 DNA in 40 days for +8 DNA."
+        },
+        "right": {
+          "title": "The night boat",
+          "text": "On the quay a sailor holds up a sack of replies. His boat has no funnel, no oars and no wake.",
+          "tape": "tx_water",
+          "stamp": "Brest · Admiralty wire    /    02",
+          "choices": [
+            {
+              "label": "Trade sacks",
+              "next": "c",
+              "detail": "Use an ability in 30 days for +7 DNA.",
+              "contract": {
+                "when": "ability",
+                "target": 1,
+                "days": 30,
+                "reward": 7,
+                "goal": "Use an ability"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Wave him on",
+              "next": "d",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "Return to sender",
+          "postscript": "The ticket collector accepts the certificate. “Children travel free,” he says, returning Luc’s fare.",
+          "text": "Every reply contains a railway ticket. Luc catches the last train.",
+          "tape": "tx_water",
+          "stamp": "Brest · Admiralty wire    /    Final edition",
+          "effect": "Use an ability in 30 days for +7 DNA."
+        },
+        "d": {
+          "title": "Safe passage",
+          "postscript": "The first two lines of the song are written in the margin. Luc adds the second verse in his best hand.",
+          "text": "As the boat slips out of sight Luc hears his mother singing. He remembers the second verse.",
+          "tape": "tx_water",
+          "stamp": "Brest · Admiralty wire    /    Final edition",
+          "effect": "+3 DNA now"
+        }
+      }
+    },
+    "the_slow_fold": {
+      "opening": "London resident June Bell called the exchange to report a street missing from the directory. Within the hour its residents were calling her.",
+      "title": "The Slow Fold",
+      "trail": [
+        {
+          "region_id": "nld",
+          "title": "A stray canal",
+          "clue": "June’s map has acquired an address in Amsterdam.",
+          "text": "The mapmaker in Amsterdam used paper from a mill in Sweden. The mill closed fifty years ago."
+        },
+        {
+          "region_id": "swe",
+          "title": "Watermark",
+          "clue": "Check the old paper mill in Sweden.",
+          "text": "A worker holds the map up to the sun. The watermark shows June leaning over a table, folding a map."
+        }
+      ],
+      "thread": "June Bell",
+      "nodes": {
+        "start": {
+          "title": "A street in the crease",
+          "text": "June folds a map of London. When she opens it, a new street runs down the crease. The telephone exchange has already assigned every house a number.",
+          "tape": "ab_prion",
+          "stamp": "London · Map room    /    01",
+          "choices": [
+            {
+              "label": "Call number one",
+              "next": "left",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 24
+            },
+            {
+              "label": "Fold it again",
+              "next": "right",
+              "detail": "Bank 25 DNA in 24 days for +7 DNA.",
+              "contract": {
+                "when": "bank",
+                "target": 25,
+                "days": 24,
+                "reward": 7,
+                "goal": "Bank 25 DNA"
+              },
+              "delay": 24
+            }
+          ],
+          "effect": ""
+        },
+        "left": {
+          "title": "The house next door",
+          "text": "The woman who answers wants June to turn down her radio. June hasn’t owned a radio in years.",
+          "tape": "ab_bite",
+          "stamp": "London · Map room    /    02",
+          "choices": [
+            {
+              "label": "Turn the dial",
+              "next": "a",
+              "detail": "Use an ability in 30 days for +7 DNA.",
+              "contract": {
+                "when": "ability",
+                "target": 1,
+                "days": 30,
+                "reward": 7,
+                "goal": "Use an ability"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Apologise",
+              "next": "b",
+              "detail": "+4 DNA now",
+              "dna": 4,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "a": {
+          "title": "A quiet street",
+          "postscript": "In the watermark June spots a tiny dial. She turns it back one click. A single bus pulls up outside.",
+          "text": "June finds a dial behind the wallpaper. One click and all the traffic in London stops.",
+          "tape": "ab_bite",
+          "stamp": "London · Map room    /    Final edition",
+          "effect": "Use an ability in 30 days for +7 DNA."
+        },
+        "b": {
+          "title": "Good neighbours",
+          "postscript": "The woman next door is in the watermark too. She’s knocking on June’s door with an empty cup.",
+          "text": "The woman accepts the apology. A cup of sugar appears in the hall.",
+          "tape": "ab_bite",
+          "stamp": "London · Map room    /    Final edition",
+          "effect": "+4 DNA now"
+        },
+        "right": {
+          "title": "The city in miniature",
+          "text": "Each fold halves the distance between June’s house and the sea. A gull settles on the kitchen sill.",
+          "tape": "tx_water",
+          "stamp": "London · Map room    /    02",
+          "choices": [
+            {
+              "label": "Make one final fold",
+              "next": "c",
+              "detail": "Collect six tokens in 55 days for +9 DNA.",
+              "contract": {
+                "when": "collect",
+                "target": 6,
+                "days": 55,
+                "reward": 9,
+                "goal": "Collect six tokens"
+              },
+              "delay": 0
+            },
+            {
+              "label": "Smooth it flat",
+              "next": "d",
+              "detail": "+3 DNA now",
+              "dna": 3,
+              "delay": 0
+            }
+          ],
+          "effect": ""
+        },
+        "c": {
+          "title": "At the water’s edge",
+          "postscript": "The worker tips the paper gently. A little boat sails out of the crease and into the palm of his hand.",
+          "text": "The tide comes up to the skirting boards. June puts a little boat in the sink.",
+          "tape": "tx_water",
+          "stamp": "London · Map room    /    Final edition",
+          "effect": "Collect six tokens in 55 days for +9 DNA."
+        },
+        "d": {
+          "title": "High ground",
+          "postscript": "The gull drops a scrap of paper on the sill. It’s the street, folded into a tiny concertina.",
+          "text": "The street vanishes by morning. The gull waits on the sill for breakfast.",
+          "tape": "tx_water",
+          "stamp": "London · Map room    /    Final edition",
+          "effect": "+3 DNA now"
+        }
+      }
+    }
+  },
+  "contacts": {
+    "e2019": {
+      "name": "Eli & Gran",
+      "subject": "Sunday visits",
+      "region_id": "gbr",
+      "first": "Gran, yes I’m wearing a scarf. No, a scarf doesn’t stop germs. Yes, I’ll wear it anyway. Love you",
+      "window": "Gran, the home says no visitors. I’ll wave at your window on Sunday. Wear the blue cardigan x",
+      "wait": "Eli here. They’ve moved you upstairs. If you see a red scarf on the end of a broom, that’s me x",
+      "lost": "Gran, I hope someone reads this to you. I love you. I’m sorry I couldn’t come",
+      "return": "Gran, they’re letting visitors back into the home. See you Sunday. Wear the blue cardigan x",
+      "home": "Gran says I can have the blue cardigan if I give her back the scarf. She’s got a date on Sunday."
+    },
+    "e1919": {
+      "name": "Rose & Emile",
+      "subject": "Letters to Rouen",
+      "region_id": "fra",
+      "first": "Dear Emile, I have sewn your dinner jacket up at the elbows. Come home while the rest still fits.",
+      "window": "Dear Emile, the band still plays on Sundays, although there is no one left to play the cornet.",
+      "wait": "My dear, the postman has started returning letters. I have taken to walking beside him.",
+      "lost": "Dear Emile, I shall leave this under the stone where you hid the ring. No stamps left.",
+      "return": "Dear Rose, I shall be home on Sunday. Do ask whether the band still needs a cornet.",
+      "home": "Emile, they have hung bunting in our street. I saved you a strip to mend that wretched jacket."
+    },
+    "modern": {
+      "name": "Noor & Pip",
+      "subject": "Doorbell camera",
+      "region_id": "gbr",
+      "first": "Mum, your dog’s figured out the doorbell. Check the porch cam. Third clip. Sound on.",
+      "window": "Left your shopping at the gate. Pip’s still ringing for me. Can you tell him I’ll be over soon?",
+      "wait": "Pip’s been asleep on the step for hours. Can you turn a light on in there so I know you’re OK?",
+      "lost": "Last activity at the front door · 04:18. A dog presses his nose against the bell. No response.",
+      "return": "Back at Mum’s. I walked up to the house and rang the bell. Pip rang it straight back.",
+      "home": "Unlocked the gate this morning. Pip’s dragged the doorbell into the garden. Guess I’m home."
+    }
+  },
+  "events": {
+    "e1919": [
+      {
+        "title": "A wire from Fleet Street",
+        "text": "Ida Ross has one length of paper left for the evening wire. {reach} countries are in the ledger. The names alone will fill the sheet.",
+        "tape": "ev_discovered",
+        "stamp": "London    /    Telegram",
+        "choices": [
+          {
+            "label": "Print the roll call",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "Ida sets the names in type so small that readers share magnifying glasses on the tram."
+          },
+          {
+            "label": "Send it in code",
+            "next": "",
+            "detail": "Collect four tokens in 30 days for +6 DNA.",
+            "contract": {
+              "when": "collect",
+              "target": 4,
+              "days": 30,
+              "reward": 6,
+              "goal": "Collect four tokens"
+            },
+            "delay": 0,
+            "response": "Ida has received a reply from a retired signalman. He has signed it with his old call sign."
+          }
+        ],
+        "effect": "",
+        "thread": "Ida Ross",
+        "region_id": "gbr"
+      },
+      {
+        "title": "The line goes quiet",
+        "text": "Halfway through the night edition the wire goes dead. Across the Channel a lamp is blinking Ida’s initials.",
+        "followups": [
+          {"text": "A compositor in Paris spots a mistake in Ida’s roll call. Before he can send a correction the wire goes dead. Across the Channel a lamp begins to blink."},
+          {"title": "A familiar code", "text": "The wire goes dead. A light flickers across the Channel. Ida recognises the retired signalman’s call sign. His next message is addressed to her."}
+        ],
+        "tape": "ev_anarchy",
+        "stamp": "Paris    /    Wire interrupted",
+        "choices": [
+          {
+            "label": "Read the light",
+            "next": "",
+            "detail": "Wait 12 days for +5 DNA.",
+            "contract": {
+              "when": "days",
+              "target": 12,
+              "days": 12,
+              "reward": 5,
+              "goal": "Wait"
+            },
+            "delay": 0,
+            "response": "The lamp spells out the names of the typesetters still on duty. Ida knows every one."
+          },
+          {
+            "label": "Run a blank page",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "Letters pour in from readers who used the blank page to write home."
+          }
+        ],
+        "effect": "",
+        "thread": "Ida Ross",
+        "region_id": "fra"
+      }
+    ],
+    "e2019": [
+      {
+        "title": "We interrupt this programme",
+        "text": "Rae is live when the autocue dies. The floor manager points at two feeds. One carries a map of all {reach} countries. The other is a call from a care home.",
+        "tape": "ev_discovered",
+        "stamp": "SNN    /    Cable 7",
+        "choices": [
+          {
+            "label": "Show the map",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "Rae comes back from the break to find a child has phoned in to correct the map."
+          },
+          {
+            "label": "Take the caller",
+            "next": "",
+            "detail": "Use an ability in 40 days for +6 DNA.",
+            "contract": {
+              "when": "ability",
+              "target": 1,
+              "days": 40,
+              "reward": 6,
+              "goal": "Use an ability"
+            },
+            "delay": 0,
+            "response": "Gran tells Rae to wear a scarf. The clip leads every bulletin that week."
+          }
+        ],
+        "effect": "",
+        "thread": "Rae Cole",
+        "region_id": "gbr"
+      },
+      {
+        "title": "Thirty seconds of silence",
+        "text": "The feed cuts to an empty studio on day {day}. Rae is still on the line. She asks the control room to stay with her.",
+        "followups": [
+          {"text": "The child who corrected Rae’s map calls again on day {day}. One by one the studio lights go out. Rae asks the control room to stay with her."},
+          {"title": "A voice in the dark", "text": "The picture goes black as Rae calls the care home. In the darkness she hears Gran telling the other residents to quiet down. She’s on television."}
+        ],
+        "tape": "ev_discovered",
+        "stamp": "SNN    /    Breaking news",
+        "choices": [
+          {
+            "label": "Keep the line open",
+            "next": "",
+            "detail": "Collect four tokens in 30 days for +6 DNA.",
+            "contract": {
+              "when": "collect",
+              "target": 4,
+              "days": 30,
+              "reward": 6,
+              "goal": "Collect four tokens"
+            },
+            "delay": 0,
+            "response": "The picture returns. Rae is sitting on the studio floor reading out messages from viewers."
+          },
+          {
+            "label": "Roll the credits",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "The credits run for eight minutes. Rae has added everyone who ever answered a call."
+          }
+        ],
+        "effect": "",
+        "thread": "Rae Cole",
+        "region_id": "usa"
+      }
+    ],
+    "modern": [
+      {
+        "title": "Connection unstable",
+        "text": "Jo’s stream freezes on a map of {reach} countries. Ten thousand viewers are still typing. Someone in the comments has her studio on a second camera.",
+        "tape": "ev_discovered",
+        "stamp": "SNN    /    Live feed",
+        "choices": [
+          {
+            "label": "Switch cameras",
+            "next": "",
+            "detail": "Spend 12 DNA in 30 days for +6 DNA.",
+            "contract": {
+              "when": "spend",
+              "target": 12,
+              "days": 30,
+              "reward": 6,
+              "goal": "Spend 12 DNA"
+            },
+            "delay": 0,
+            "response": "The other camera was in the canteen. Jo’s lunch has acquired its own fan account."
+          },
+          {
+            "label": "Pin the last frame",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "Jo returns to find that her frozen expression is now the most popular sticker on the app."
+          }
+        ],
+        "effect": "",
+        "thread": "Jo Vega",
+        "region_id": "usa"
+      },
+      {
+        "title": "Last seen on day {day}",
+        "text": "Jo stopped posting in the middle of a sentence. A minute ago her account sent a voice note. The waveform is flat except for three little peaks.",
+        "followups": [
+          {"text": "The canteen camera catches Jo leaving in the middle of lunch. On day {day}, her account sends a voice note. The waveform is flat except for three little peaks."},
+          {"title": "A sticker with sound", "text": "Jo has gone quiet. Her best-known sticker has started playing a voice note. Three little peaks appear on the waveform."}
+        ],
+        "tape": "ev_extinction",
+        "stamp": "SNN    /    Voice note",
+        "choices": [
+          {
+            "label": "Turn it up",
+            "next": "",
+            "detail": "+2 DNA now",
+            "dna": 2,
+            "delay": 0,
+            "response": "Three knocks, then a dog barking. Jo posts a picture of Pip asleep against the front door."
+          },
+          {
+            "label": "Ask for a reply",
+            "next": "",
+            "detail": "Bank 18 DNA in 30 days for +6 DNA.",
+            "contract": {
+              "when": "bank",
+              "target": 18,
+              "days": 30,
+              "reward": 6,
+              "goal": "Bank 18 DNA"
+            },
+            "delay": 0,
+            "response": "Jo sends a five-second clip of the sunrise. Within an hour there are thousands of replies."
+          }
+        ],
+        "effect": "",
+        "thread": "Jo Vega",
+        "region_id": "gbr"
+      }
+    ]
+  }
+}

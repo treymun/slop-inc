@@ -11,6 +11,8 @@ render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
 
 uniform vec3 glow_color : source_color = vec3(0.30, 0.48, 0.70);
 uniform float strength = 0.9;
+uniform vec3 sun_dir = vec3(0.6, 0.35, 0.72);
+uniform float daylight = 1.0;
 
 void fragment() {
 	vec3 centre = (VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -21,5 +23,8 @@ void fragment() {
 		discard;
 	}
 	float g = 1.0 - smoothstep(SIL, 0.42, ndv);          // over the planet: a thin band of air at the edge
-	ALBEDO = glow_color * g * strength * 0.5;
+	float mu = dot(n, sun_dir);
+	float facing = daylight * smoothstep(-0.22, 0.54, mu);
+	float sunset = daylight * (1.0 - smoothstep(0.02, 0.17, abs(mu)));
+	ALBEDO = (glow_color * (0.16 + 0.64 * facing) + vec3(0.24,0.08,0.03) * sunset) * g * strength;
 }

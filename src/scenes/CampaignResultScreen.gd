@@ -22,37 +22,110 @@ var _card_path: String = ""
 # Short windows (large Interface Size): smaller verdict, chart and margins, and the event list folds away, so
 # the buttons at the bottom always stay on screen
 var _compact: bool = false
+var _archive_open := false
+var _broadcast_active := false
+var _content: Control
+var _taking_card := false
+const Dossier := preload("res://src/ui/WorldDossier.gd")
 
 
 func _ready() -> void:
 	sim_data = SimData.get_shared()
-	theme = ThemeFactory.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sim_state = GameState.last_completed_state
 	if sim_state == null:
 		var e := SimEngine.new(sim_data)
 		e.start_new_campaign({"strain_name": "Demo", "archetype_id": "bacteria", "starting_region_id": "egy"})
 		sim_state = e.state
-	if NewsBroadcast.wanted():
-		# The ending plays as a TV special report first; the results build underneath when it signs off
-		set_process(false)
-		var nb := NewsBroadcast.new()
-		nb.setup(sim_state)
-		add_child(nb)
-		nb.finished.connect(func():
-			_build_ui()
-			_set_frame(0)
-			set_process(true)
-			move_child(nb, -1)
-			nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var tw := create_tween()
-			tw.tween_property(nb, "modulate:a", 0.0, 0.5)
-			tw.tween_callback(nb.queue_free)
-		, CONNECT_ONE_SHOT)
+	sim_data.apply_era(sim_state.era_id)
+	theme = ThemeFactory.get_theme()
+	AudioManager.set_gramophone(str(sim_data.era.get("music", "")) == "gramophone")
+	if NewsBroadcast.wanted() and not GameState.viewing_archive:
+		_play_documentary(true)
 		return
 	_build_ui()
 	_set_frame(0)
 	set_process(true)
+
+
+func _play_documentary(first: bool = false, return_to: Control = null) -> void:
+	if _broadcast_active or _taking_card:
+		return
+	_broadcast_active = true
+	var saved_focus := get_viewport().gui_get_focus_owner()
+	if _content:
+		_content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	set_process(false)
+	var nb := NewsBroadcast.new()
+	nb.setup(sim_state)
+	add_child(nb)
+	nb.finished.connect(func():
+		if first:
+			_build_ui()
+			_set_frame(0)
+		_content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+		set_process(true)
+		move_child(nb, -1)
+		nb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nb.focus_mode = Control.FOCUS_NONE
+		nb.set_process_input(false)
+		if bool(GameState.settings.get("reduced_motion", false)):
+			nb.queue_free()
+		else:
+			var tw := create_tween()
+			tw.tween_property(nb, "modulate:a", 0.0, 0.35)
+			tw.tween_callback(nb.queue_free)
+		_broadcast_active = false
+		if is_instance_valid(return_to):
+			set_process(false)
+			_content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+			return_to.restore_after_film()
+		elif is_instance_valid(saved_focus) and saved_focus.is_visible_in_tree():
+			saved_focus.grab_focus()
+		else:
+			_btn_play.grab_focus()
+	, CONNECT_ONE_SHOT)
+
+
+func _open_dossier(tab: int = 0) -> void:
+	if _archive_open or _broadcast_active or _taking_card:
+		return
+	var saved_focus := get_viewport().gui_get_focus_owner()
+	_content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	_archive_open = true
+	set_process(false)
+	var archive := Dossier.new()
+	archive.state = sim_state
+	archive.initial_tab = tab
+	archive.closed.connect(func():
+		_archive_open = false
+		_content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+		if is_instance_valid(saved_focus) and saved_focus.is_visible_in_tree():
+			saved_focus.grab_focus()
+		else:
+			_btn_play.grab_focus()
+		set_process(true))
+	archive.watch.connect(_play_documentary.bind(false, archive))
+	archive.jump.connect(_jump_to_day)
+	archive.forked.connect(func(result: Dictionary):
+		GameState.career["campaigns_started"] = int(GameState.career.get("campaigns_started", 0)) + 1
+		GameState.save_profile()
+		GameState.continue_run(result))
+	add_child(archive)
+	ThemeFactory.pop_in(archive)
+
+
+func _result_button(parent: Control, caption: String, fn: Callable, primary: bool = false) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.custom_minimum_size = Vector2(114, 44)
+	if primary:
+		ThemeFactory.style_accent_button(b, ThemeFactory.COL_CRIMSON, 14)
+	else:
+		ThemeFactory.style_ghost_button(b, 14)
+	b.pressed.connect(fn)
+	parent.add_child(b)
+	return b
 
 
 func _build_ui() -> void:
@@ -63,6 +136,7 @@ func _build_ui() -> void:
 	add_child(ThemeFactory.make_backdrop(Color(accent.r * 0.45, accent.g * 0.25, accent.b * 0.25, 0.14)))
 
 	var m := MarginContainer.new()
+	_content = m
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.add_theme_constant_override("margin_left", 34)
 	m.add_theme_constant_override("margin_right", 34)
@@ -123,6 +197,7 @@ func _build_ui() -> void:
 	bv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h1 := Label.new()
 	h1.text = "VICTORY  ·  TOTAL EXTINCTION" if is_win else ("DEFEAT  ·  THE CURE WON" if sim_state.status == "defeat_countermeasure" else "DEFEAT  ·  PLAGUE BURNED OUT")
+	h1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h1.add_theme_font_override("font", ThemeFactory.font_display_bold())
 	h1.add_theme_font_size_override("font_size", 30 if _compact else 40)
 	h1.add_theme_color_override("font_color", accent)
@@ -147,12 +222,22 @@ func _build_ui() -> void:
 	# The era it was played in, in the era's colour
 	var era_l := Label.new()
 	era_l.text = EraStyle.get_s("result_line", "Modern day").to_upper()
+	if GameState.viewing_archive:
+		era_l.text = "ARCHIVE   /   " + era_l.text
+	var ending := str(sim_state.flavor.get("story", {}).get("ending", ""))
+	if ending != "":
+		era_l.text += "   ·   " + ending.to_upper()
+	era_l.clip_text = true
+	era_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	era_l.custom_minimum_size.y = 16
 	# and the name the press gave it
 	if sim_state.press_name != "":
 		era_l.text += "   ·   KNOWN AS %s" % sim_state.press_name.to_upper()
 	era_l.add_theme_font_override("font", ThemeFactory.font_caps())
 	era_l.add_theme_font_size_override("font_size", 11)
 	era_l.add_theme_color_override("font_color", EraStyle.accent())
+	era_l.tooltip_text = era_l.text
+	era_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	bv.add_child(era_l)
 	# Epilogue after an extinction: who died last
 	if is_win:
@@ -214,6 +299,8 @@ func _build_ui() -> void:
 		uh.add_child(ust)
 		var ul := Label.new()
 		ul.text = "NEW GENES UNLOCKED   " + ", ".join(u_names)
+		ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		ul.add_theme_font_override("font", ThemeFactory.font_display_bold())
 		ul.add_theme_font_size_override("font_size", 15)
@@ -362,10 +449,12 @@ func _build_ui() -> void:
 	_btn_play.text = "❚❚ PAUSE"
 	_btn_play.custom_minimum_size = Vector2(102, 32)
 	ThemeFactory.style_accent_button(_btn_play, ThemeFactory.COL_BONE, 13)
-	_btn_play.pressed.connect(func():
-		_playing = not _playing
-		_btn_play.text = "❚❚ PAUSE" if _playing else "▶ PLAY"
-	)
+	_btn_play.pressed.connect(_toggle_play)
+	_btn_play.tooltip_text = "Play or pause the replay   [Space]"
+	_btn_play.disabled = sim_state.snapshots.size() < 2
+	if _btn_play.disabled:
+		_btn_play.text = "STILL"
+		_playing = false
 	ctrl_h.add_child(_btn_play)
 
 	_scrub = HSlider.new()
@@ -374,6 +463,7 @@ func _build_ui() -> void:
 	_scrub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scrub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_scrub.value_changed.connect(func(v: float):
+		_stop_replay()
 		_set_frame(int(v))
 	)
 	ctrl_h.add_child(_scrub)
@@ -463,8 +553,9 @@ func _build_ui() -> void:
 	_chart.interactive = true
 	_chart.tooltip_text = ""
 	var notable: Array = []
-	for ev in sim_state.event_log:
-		if str(ev.get("kind", "")) in ["milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery", "combo"] or str(ev.get("tag", "")) in ["official", "scientist", "letter", "joke"]:
+	var reports := GameState.library.reports_for(sim_state)
+	for ev in reports:
+		if str(ev.get("kind", "")) in ["decision", "ending", "milestone", "collapse", "research", "alert", "outcome", "mutation", "recovery", "combo"] or str(ev.get("tag", "")) in ["official", "scientist", "letter", "joke"]:
 			notable.append(ev)
 	_chart.events = notable
 	_chart.scrubbed.connect(func(i: int):
@@ -498,16 +589,20 @@ func _build_ui() -> void:
 	list_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_v.add_theme_constant_override("separation", 4)
 	var eco_seen: int = 0
-	for ev in sim_state.event_log:
+	for ev in reports:
 		var kind: String = str(ev.get("kind", ""))
 		# the health official's arc and the situational jokes belong in the story; other filler does not
-		if kind in ["ambient", "response", "world_event", "world", "advert"] and not (str(ev.get("tag", "")) in ["official", "joke"]):
+		if kind in ["ambient", "response", "world_event", "world", "advert"] and not (str(ev.get("tag", "")) in ["official", "joke"]) and not ev.has("tape"):
 			continue
 		if kind == "economy" and str(ev.get("region_id", "")) != "":
 			eco_seen += 1
 			if eco_seen > 2:
 				continue # one or two national recessions tell the story; the rest are noise here
-		var row: HBoxContainer = NewsStyle.build_row(ev, sim_state, sim_data.balance)
+		var entry: Dictionary = ev
+		if str(ev.get("choice", "")) != "":
+			entry = ev.duplicate()
+			entry["text"] = "“%s”   %s" % [str(ev.choice), str(ev.get("effect", ""))]
+		var row: HBoxContainer = NewsStyle.build_row(entry, sim_state, sim_data.balance)
 		var dl: Label = row.get_child(1) as Label
 		# click a line to jump the replay to that day
 		var ev_day: int = int(ev["day"])
@@ -528,11 +623,25 @@ func _build_ui() -> void:
 
 	# --- BOTTOM CONTROLS ---
 	var bot := HBoxContainer.new()
-	bot.add_theme_constant_override("separation", 12)
+	bot.add_theme_constant_override("separation", 8)
+	if GameState.archive_error != "":
+		var failed := HBoxContainer.new()
+		var note := Label.new()
+		note.text = "ARCHIVE NOT SAVED   /   " + GameState.archive_error
+		note.add_theme_color_override("font_color", ThemeFactory.COL_AMBER)
+		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		failed.add_child(note)
+		_result_button(failed, "RETRY SAVE", func():
+			if GameState.archive_run(sim_state):
+				failed.queue_free()
+			else:
+				note.text = "ARCHIVE NOT SAVED   /   " + GameState.archive_error)
+		root.add_child(failed)
 	# Shareable outbreak card: one designed PNG of this campaign in user://cards/
 	_btn_card = Button.new()
 	_btn_card.text = "SAVE CARD"
-	_btn_card.custom_minimum_size = Vector2(150, 44)
+	_btn_card.custom_minimum_size = Vector2(114, 44)
 	_btn_card.tooltip_text = "Save a picture of this outbreak to share"
 	ThemeFactory.style_ghost_button(_btn_card, 15)
 	_btn_card.pressed.connect(_save_card)
@@ -553,24 +662,69 @@ func _build_ui() -> void:
 				OS.shell_open(ProjectSettings.globalize_path(_card_path.get_base_dir())))
 	bot.add_child(_lbl_card)
 
-	var btn_retry := Button.new()
-	btn_retry.text = "NEW CAMPAIGN"
-	btn_retry.custom_minimum_size = Vector2(210, 44)
-	ThemeFactory.style_accent_button(btn_retry, ThemeFactory.COL_CRIMSON, 16)
-	btn_retry.pressed.connect(func():
-		GameState.goto_scene("res://src/scenes/CampaignSetup.tscn")
-	)
-	bot.add_child(btn_retry)
-
-	var btn_menu := Button.new()
-	btn_menu.text = "MAIN MENU"
-	btn_menu.custom_minimum_size = Vector2(180, 44)
-	ThemeFactory.style_ghost_button(btn_menu, 15)
-	btn_menu.pressed.connect(func():
-		GameState.goto_scene("res://src/scenes/MainMenu.tscn")
-	)
-	bot.add_child(btn_menu)
+	_result_button(bot, "FILM", _play_documentary).tooltip_text = "Watch this campaign’s documentary   [F]"
+	_result_button(bot, "PAPERS & TAPES", _open_dossier).tooltip_text = "Read this world's editions, replay footage or copy its challenge code.   [P]"
+	_result_button(bot, "COMPARE", _open_dossier.bind(3))
+	if not sim_state.flavor.get("archive", {}).get("bookmarks", []).is_empty():
+		_result_button(bot, "BRANCH", _open_dossier.bind(2)).tooltip_text = "Return to a turning point in a separate slot."
+	_result_button(bot, "RETRY WORLD", GameState.retry_world.bind(sim_state), true).tooltip_text = "Same seed, era, starting country and choices still ahead."
+	_result_button(bot, "NEW CAMPAIGN", GameState.goto_scene.bind("res://src/scenes/CampaignSetup.tscn"))
+	_result_button(bot, "LIBRARY" if GameState.viewing_archive else "MAIN MENU", _leave_results)
 	root.add_child(bot)
+	_btn_play.grab_focus.call_deferred()
+
+
+func _leave_results() -> void:
+	if GameState.viewing_archive:
+		GameState.set_meta("return_world", sim_state.flavor.get("archive", {}).get("id", ""))
+	GameState.goto_scene("res://src/scenes/MainMenu.tscn")
+
+
+func _stop_replay() -> void:
+	_scrub_resume = -1
+	_playing = false
+	_btn_play.text = "STILL" if _btn_play.disabled else "▶ PLAY"
+
+
+func _toggle_play() -> void:
+	if _btn_play.disabled or _taking_card:
+		return
+	_playing = not _playing
+	_scrub_resume = -1
+	_btn_play.text = "❚❚ PAUSE" if _playing else "▶ PLAY"
+
+
+func _input(event: InputEvent) -> void:
+	if _archive_open or _broadcast_active or not is_visible_in_tree():
+		return
+	if _taking_card:
+		if event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton:
+			get_viewport().set_input_as_handled()
+		return
+	var viewport := get_viewport()
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_SPACE: _toggle_play()
+			KEY_F: _play_documentary()
+			KEY_P: _open_dossier()
+			KEY_ESCAPE: _leave_results()
+			KEY_HOME, KEY_END:
+				_stop_replay()
+				_set_frame(0 if event.keycode == KEY_HOME else sim_state.snapshots.size() - 1)
+			_: return
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_START: _toggle_play()
+			JOY_BUTTON_X: _open_dossier()
+			JOY_BUTTON_Y: _play_documentary()
+			JOY_BUTTON_B: _leave_results()
+			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+				_stop_replay()
+				_set_frame(_frame_idx + (1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1))
+			_: return
+	else:
+		return
+	viewport.set_input_as_handled()
 
 
 ## The history-book epilogue: a short excerpt from a history of this outbreak written years later, set off by a
@@ -618,8 +772,7 @@ func _jump_to_day(day: int) -> void:
 		if int(sim_state.snapshots[i].get("day", 0)) >= day:
 			best = i
 			break
-	_playing = false
-	_btn_play.text = "▶ PLAY"
+	_stop_replay()
 	AudioManager.play_sfx("ui_click")
 	_set_frame(best)
 
@@ -643,12 +796,13 @@ func _set_frame(idx: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _playing or sim_state.snapshots.size() <= 1:
+	if not _playing or _taking_card or sim_state.snapshots.size() <= 1:
 		return
-	_play_accum += delta * 14.0
+	# Leave short runs on screen long enough to read, even with just two samples.
+	_play_accum += delta * clampf(float(sim_state.snapshots.size()) / 24.0, 0.6, 30.0)
 	if _play_accum >= 1.0:
-		_play_accum = 0.0
-		var nxt: int = (_frame_idx + 1) % sim_state.snapshots.size()
+		var nxt: int = (_frame_idx + int(_play_accum)) % sim_state.snapshots.size()
+		_play_accum = fmod(_play_accum, 1.0)
 		_set_frame(nxt)
 
 
@@ -661,6 +815,9 @@ func _save_card() -> void:
 	_lbl_card.text = ""
 	_btn_card.disabled = true
 	_btn_card.text = "SAVING…"
+	_taking_card = true
+	var old_frame := _frame_idx
+	_chart.interactive = false
 	var was_playing: bool = _playing
 	_playing = false
 	_btn_play.text = "▶ PLAY"
@@ -706,8 +863,11 @@ func _save_card() -> void:
 		return
 	_btn_card.disabled = false
 	_btn_card.text = "SAVE CARD"
+	_taking_card = false
+	_chart.interactive = true
+	_set_frame(old_frame)
 	_playing = was_playing
-	_btn_play.text = "❚❚ PAUSE" if _playing else "▶ PLAY"
+	_btn_play.text = "STILL" if _btn_play.disabled else ("❚❚ PAUSE" if _playing else "▶ PLAY")
 	if _card_path != "":
 		AudioManager.play_sfx("collect_mp")
 		# file name first, then the folder, so a narrow window trims the folder rather than the name

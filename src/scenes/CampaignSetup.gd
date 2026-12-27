@@ -52,7 +52,19 @@ func _ready() -> void:
 	if not (sim_data.balance.get("eras", {}) as Dictionary).has(last_era):
 		last_era = sim_data.default_era_id()
 	selected_era = last_era
+	var cfg: Dictionary = GameState.pending_campaign_config
+	var returning: bool = cfg.erase("return_from_map")
+	if returning:
+		selected_era = str(cfg.get("era",last_era))
+		selected_archetype = str(cfg.get("archetype_id",selected_archetype))
+		selected_difficulty = str(cfg.get("difficulty_id",selected_difficulty))
+		for slot in selected_modifiers:
+			for item in sim_data.modifiers_by_slot[slot]:
+				if item.id in cfg.get("modifier_ids",[]): selected_modifiers[slot] = item.id
 	_rebuild(false)
+	if returning:
+		_name_edit.text = str(cfg.get("strain_name",_name_edit.text))
+		_seed_edit.text = str(cfg.get("seed",_seed_edit.text))
 	get_viewport().size_changed.connect(_fit_layout)
 
 
@@ -234,6 +246,7 @@ func _build_ui() -> void:
 	_name_edit = LineEdit.new()
 	_name_edit.text = RANDOM_NAMES[randi() % RANDOM_NAMES.size()]
 	_name_edit.placeholder_text = "Give it a name"
+	_name_edit.max_length = 48
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.add_theme_font_override("font", ThemeFactory.font_display())
 	_name_edit.add_theme_font_size_override("font_size", 17)
@@ -291,6 +304,7 @@ func _build_ui() -> void:
 			btn.custom_minimum_size = Vector2(0, 30)
 			var m_ref: Dictionary = mod
 			btn.mouse_entered.connect(func(): _show_modifier_preview(m_ref, unlocked))
+			btn.focus_entered.connect(func(): _show_modifier_preview(m_ref, unlocked))
 			btn.pressed.connect(func():
 				AudioManager.play_sfx("ui_click")
 				_toggle_modifier(slot, mid)
@@ -349,9 +363,17 @@ func _fit_layout() -> void:
 	if is_instance_valid(_lay.get("feat_top")):
 		(_lay["feat_top"] as Control).add_theme_constant_override("separation", 14 if narrow else 26)
 	if _feat_stage != null:
-		_feat_stage.custom_minimum_size = Vector2(220, 220) if narrow else Vector2(330, 330)
+		_feat_stage.custom_minimum_size = Vector2(220, 220) if narrow else Vector2(302, 302)
 	if _feat_name != null:
 		_feat_name.add_theme_font_size_override("font_size", 40 if narrow else 52)
+	for eid in _era_tiles:
+		var info: Dictionary = _era_tiles[eid]
+		var short_tags := {"e1919":"Steamships and telegrams","e2019":"Air travel at its peak","modern":"Fast labs, divided public"}
+		var short_stats := {"e1919":"NO FLIGHTS   ·   1.8 BN","e2019":"SLOW RESPONSE   ·   7.7 BN","modern":"FAST RESEARCH   ·   8.3 BN"}
+		var e: Dictionary = sim_data.get_era(eid)
+		info.year.add_theme_font_size_override("font_size", 39 if narrow else 46)
+		info.tagline.text = short_tags.get(eid,e.tagline) if narrow else e.tagline
+		info.chips.text = short_stats.get(eid,info.full_chips) if narrow else info.full_chips
 	var bl = _lay.get("launch")
 	if is_instance_valid(bl):
 		bl.custom_minimum_size.x = 250.0 if narrow else 330.0
@@ -362,13 +384,13 @@ func _fit_layout() -> void:
 func _build_feature() -> Control:
 	var fv := VBoxContainer.new()
 	fv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fv.add_theme_constant_override("separation", 14)
+	fv.add_theme_constant_override("separation", 9)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 26)
 	fv.add_child(top)
 	_lay["feat_top"] = top
 	_feat_stage = _SpecimenStage.new()
-	_feat_stage.custom_minimum_size = Vector2(330, 330)
+	_feat_stage.custom_minimum_size = Vector2(302, 302)
 	top.add_child(_feat_stage)
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -461,7 +483,7 @@ func _build_feature() -> Control:
 	fv.add_child(quotes)
 	# What the pathogen starts out good at: climate and routes, the same gauges as the Disease page
 	var strip_gap := Control.new()
-	strip_gap.custom_minimum_size = Vector2(0, 18)
+	strip_gap.custom_minimum_size = Vector2(0, 4)
 	fv.add_child(strip_gap)
 	fv.add_child(ThemeFactory.make_section_header("STARTING STRENGTHS", ThemeFactory.COL_TEXT_MUTED))
 	_feat_strip = _StrengthStrip.new()
@@ -521,9 +543,14 @@ func _build_arch_row(arch: Dictionary) -> Control:
 	var row := PanelContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	row.focus_mode = Control.FOCUS_ALL
+	row.focus_entered.connect(func(): row.self_modulate = Color(1.45,1.45,1.7))
+	row.focus_exited.connect(func(): row.self_modulate = Color.WHITE)
 	row.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and selected_archetype != aid:
-			AudioManager.play_sfx("ui_click")
+		var activate: bool = ev.is_action_pressed("ui_accept") or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT)
+		if activate and selected_archetype != aid:
+			row.accept_event()
+			AudioManager.play_sfx("specimen_open")
 			_select_archetype(aid)
 	)
 	row.mouse_entered.connect(func():
@@ -594,11 +621,17 @@ func _build_era_tile(eid: String) -> Control:
 	tile.mouse_filter = Control.MOUSE_FILTER_STOP
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tile.tooltip_text = str(e.get("description", ""))
+	tile.focus_mode = Control.FOCUS_ALL
+	tile.focus_entered.connect(func(): tile.self_modulate = Color(1.45,1.45,1.7))
+	tile.focus_exited.connect(func(): tile.self_modulate = Color.WHITE)
 	tile.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and selected_era != eid:
+		var activate: bool = ev.is_action_pressed("ui_accept") or (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT)
+		if activate and selected_era != eid:
+			tile.accept_event()
 			AudioManager.play_sfx("ui_click")
 			selected_era = eid
 			_rebuild.call_deferred(true)
+			_focus_era.call_deferred()
 	)
 	tile.mouse_entered.connect(func(): tile.create_tween().tween_property(tile, "self_modulate", Color(1.10, 1.10, 1.10), 0.12))
 	tile.mouse_exited.connect(func(): tile.create_tween().tween_property(tile, "self_modulate", Color.WHITE, 0.18))
@@ -649,8 +682,13 @@ func _build_era_tile(eid: String) -> Control:
 	for lbl in [tt, tg, cl]:
 		(lbl as Label).add_theme_color_override("font_outline_color", Color(ThemeFactory.COL_BG_DEEP, 0.92))
 		(lbl as Label).add_theme_constant_override("outline_size", 6)
-	_era_tiles[eid] = {"tile": tile, "art": art, "year": yr, "title": tt, "chips": cl, "acc": acc}
+	_era_tiles[eid] = {"tile": tile, "art": art, "year": yr, "title": tt, "tagline": tg, "chips": cl, "full_chips": cl.text, "acc": acc}
 	return tile
+
+
+func _focus_era() -> void:
+	if _era_tiles.has(selected_era):
+		_era_tiles[selected_era]["tile"].grab_focus()
 
 
 func _era_style(acc: Color, on: bool) -> StyleBoxFlat:
@@ -864,12 +902,24 @@ func _toggle_modifier(slot: String, mid: String) -> void:
 		_style_gene_chip(btn, true, selected_modifiers[info["slot"]] == k, info["col"])
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_close")
+		GameState.goto_scene("res://src/scenes/MainMenu.tscn")
+	elif event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode==KEY_ENTER:
+		get_viewport().set_input_as_handled()
+		_on_proceed_pressed()
+
+
 func _on_proceed_pressed() -> void:
 	AudioManager.play_sfx("ui_open")
 	var mods: Array[String] = []
 	for s in ["catalyst", "vector", "adaptation"]:
 		if selected_modifiers[s] != "":
 			mods.append(selected_modifiers[s])
+	if _name_edit.text.strip_edges().is_empty():
+		_name_edit.text = RANDOM_NAMES.pick_random()
 	var seed_val: int = int(_seed_edit.text) if _seed_edit.text.is_valid_int() else randi_range(10000, 9999999)
 	GameState.pending_loaded_state = null
 	GameState.career["last_era"] = selected_era
@@ -917,18 +967,14 @@ class _SpecimenStage extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_img = TextureRect.new()
-		_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		_img.material = mat
+		_img = preload("res://src/ui/SpecimenViewer.gd").new()
 		add_child(_img)
+		if _tex: _img.display(_tex)
 		set_process(true)
 
 	func set_specimen(tex: Texture2D, col: Color, animate: bool) -> void:
 		_tex = tex
+		if _img: _img.display(tex)
 		_col = col
 		_pop = 0.0 if animate and not bool(GameState.settings.get("reduced_motion", false)) else 1.0
 		queue_redraw()
@@ -967,8 +1013,8 @@ class _SpecimenStage extends Control:
 			draw_line(c + dir * r0, c + dir * r1, Color(rim_col, rim_col.a * (1.3 if major else 0.7)), 1.2 if major else 1.0, true)
 		# Quiet dark-field optical scale caption along bottom edge of aperture
 		var mf: Font = ThemeFactory.font_mono()
-		var cap: String = "SPECIMEN SLIDE  ·  ×400" if sk == "e1919" else "DARK-FIELD  ·  ×4000"
-		draw_string(mf, Vector2(0.0, c.y + rad * 0.81), cap, HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(ThemeFactory.COL_TEXT_MUTED, 0.68))
+		var cap: String = "DRAG TO TURN" if sk == "e1919" or rad < 135 else "3D   /   DRAG TO TURN"
+		draw_string(mf, Vector2(0.0, c.y + rad * 0.81), cap, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, Color(0.82,0.86,0.90,0.86))
 		# Tight grounding shadow under specimen
 		var sh := PackedVector2Array()
 		for k in range(24):
@@ -980,7 +1026,6 @@ class _SpecimenStage extends Control:
 			var e: float = 1.0 - pow(1.0 - _pop, 3.0)
 			var s: float = rad * 1.56 * (0.92 + 0.08 * e)
 			var bob: float = 0.0 if calm else sin(_t * 0.9) * 2.5
-			_img.texture = _tex
 			_img.size = Vector2(s, s)
 			_img.position = c - Vector2(s, s) * 0.5 + Vector2(0, bob - 5.0 * (1.0 - e))
 			_img.modulate = Color(1, 1, 1, e)
