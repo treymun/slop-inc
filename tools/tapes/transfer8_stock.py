@@ -221,6 +221,10 @@ def plan(meta, spec):
     cfg['rate'] = meta['rate']
     cfg['seed'] = zlib.crc32((medium+'/'+tid).encode('utf8')) & 0xffff
     cfg['revision'] = 8
+    # The visitor walking through live searchlight should still have
+    # eyes. Print his cheek at zone VII, leave the lantern hotter.
+    if medium == 'film' and tid == 'sy_paranoia':
+        cfg.setdefault('printing_light', 'sentry')
     # Specific witnesses in the three pilot exposures.
     if medium == 'vhs' and tid == 'ab_risen':
         cfg.setdefault('strain_at', 46/30.)
@@ -279,6 +283,9 @@ class Transfer:
             mono = _scene_luma(img, self.medium=='film')
             samples.append(cv.resize(mono, (72,54), interpolation=cv.INTER_AREA))
         self.curve = _grade(np.array(samples), self.medium)
+        if cfg.get('printing_light')=='sentry':
+            self.curve=np.interp(np.arange(256), [0,12,28,49,75,114,157,191,218,255],
+                [6,16,29,55,88,123,152,181,201,231]).astype(np.uint8)
         self.mid = float(np.median(samples))
         self.iris = {}
         if self.medium=='film' and cfg.get('press_at'):

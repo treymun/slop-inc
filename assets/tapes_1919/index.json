@@ -74,7 +74,29 @@
  "sy_paranoia": {
   "no": 12,
   "date": "JUN 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A sentry works back along the trench, turning at a far latch. The observer checks the opening and almost loses him.",
+   "dye": "night",
+   "wear": 1.04,
+   "burn": 171,
+   "grab": 162,
+   "duration": 5.83333,
+   "rate": 18,
+   "seed": 41195,
+   "revision": 8,
+   "printing_light": "sentry",
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.5,
+   "splice_strength": 1.64,
+   "grab_at": 5.366667,
+   "burn_at": 5.666667
+  },
+  "seconds": 5.833333
  },
  "sy_seizures": {
   "no": 13,
@@ -441,7 +463,31 @@
    "ab_rev_hunger_2",
    "ab_rev_frenzy",
    "ab_rev_carrier_bite"
-  ]
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A dispatch cameraman finds a torn cuff snagged in the binding and cuts across the bay as a follower emerges.",
+   "cuts": [
+    122
+   ],
+   "dye": "night",
+   "splice_strength": 1.38,
+   "wear": 1.12,
+   "grab": 170,
+   "duration": 7.0,
+   "rate": 18,
+   "seed": 725,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    73
+   ],
+   "edge_flare": 1.15,
+   "grab_at": 5.633333
+  },
+  "seconds": 7.0
  },
  "ab_horde": {
   "no": 60,

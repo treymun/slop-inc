@@ -12,7 +12,26 @@
  "sy_rash": {
   "no": 3,
   "date": "MAR 4 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A relative films over her left shoulder, trying to catch what she first saw in the damp mirror.",
+   "strain": 77,
+   "wear": 1.08,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 9928,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.533333,
+   "counter": 469,
+   "clock_date": "MAR 04 1997",
+   "clock_start": "8:03:17 PM",
+   "pickup": 0.51
+  },
+  "seconds": 5.0
  },
  "sy_insomnia": {
   "no": 4,
