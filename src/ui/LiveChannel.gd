@@ -23,6 +23,7 @@ var _cue := 0
 var _duration := 0.0
 var _elapsed := 0.0
 var _cue_time := 0.0
+var _tail_hold := 0.0
 var _paused := false
 var _ended := false
 var _auto := true
@@ -39,16 +40,13 @@ class Picture extends TapeMonitor:
 		_sticker.hide()
 
 	func freeze(on: bool) -> void:
-		_vp.paused = on
-		set_process(visible and not on)
+		set_transport_paused(on)
 
 	func start(item: Dictionary) -> void:
 		stamp = item.stamp
+		_slate.on_air = true
+		premiere = not item.interrupt and not item.returning
 		show_tape(item.tape, item.title)
-		if GameState.settings.get("reduce_flashing", false):
-			if _static_tw:
-				_static_tw.kill()
-			_mat.set_shader_parameter("static_amt", 0.0)
 
 
 func _ready() -> void:
@@ -190,6 +188,7 @@ func _show_story(index: int) -> void:
 	_cue = 0
 	_elapsed = 0.0
 	_cue_time = 0.0
+	_tail_hold = 0.0
 	_duration = 0.0
 	_ended = false
 	for cue in item.cues:
@@ -207,7 +206,14 @@ func _show_story(index: int) -> void:
 		var length := maxf(lead.duration, _presenter.stream.get_length() + 0.12)
 		_duration += length - lead.duration
 		lead.duration = length
-		_refresh()
+	if _monitor.visible and not item.get("cut", false):
+		# A short bulletin can accompany a longer eyewitness recording.
+		# Let the tape reach its last beat, including a held return after
+		# breaking news. Keep this timing local to the current playthrough.
+		var cut: float = float(_monitor._scan.get("duration", 0.0)) - _monitor._t
+		_tail_hold = maxf(0.0, cut + _monitor._slate_left - _duration)
+		_duration += _tail_hold
+	_refresh()
 
 
 func _illustration(item: Dictionary) -> Texture2D:
@@ -304,8 +310,13 @@ func _process(delta: float) -> void:
 	var item: Dictionary = _lineup[_index]
 	_elapsed = minf(_elapsed + delta, _duration)
 	_cue_time += delta
-	while _cue_time >= float(item.cues[_cue].duration):
-		_cue_time -= float(item.cues[_cue].duration)
+	while true:
+		var length := float(item.cues[_cue].duration)
+		if _cue + 1 == item.cues.size():
+			length += _tail_hold
+		if _cue_time < length:
+			break
+		_cue_time -= length
 		if _cue + 1 == item.cues.size():
 			if _auto and _index < _lineup.size() - 1:
 				_next()

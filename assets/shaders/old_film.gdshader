@@ -7,6 +7,9 @@ global uniform float hdr_2d;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform float amount : hint_range(0.0, 1.0) = 1.0;
+// A documentary can inset an already projected print. Exclude it from
+// this background plate so its black level, colour and grain stay intact.
+uniform vec4 projected_print = vec4(0.0);
 uniform float time_sec = 0.0;
 uniform float motion = 1.0; // 0 with reduced motion: no flicker, frozen grain
 
@@ -54,5 +57,7 @@ void fragment() {
 	vec2 d = UV - 0.5;
 	float vig = clamp(1.0 - dot(d, d) * 1.25, 0.0, 1.0);
 	vec3 o = (sep * flick + grain * black_gate) * vig + (vec3(0.92, 0.86, 0.74) * scr * 0.22 - dust * 0.35) * black_gate;
-	COLOR = vec4(mix(c_lin, to_linear(max(o, vec3(0.0))), amount), 1.0);
+	vec2 inside = step(projected_print.xy, UV) * step(UV, projected_print.zw);
+	float blend = amount * (1.0 - inside.x * inside.y);
+	COLOR = vec4(mix(c_lin, to_linear(max(o, vec3(0.0))), blend), 1.0);
 }

@@ -432,7 +432,26 @@
   "no": 62,
   "date": "JUN 1919",
   "music": "newsreel",
-  "label": "VERSAILLES"
+  "label": "VERSAILLES",
+  "scan8": {
+   "medium": "film",
+   "note": "Pool camera at press rail. Cut in on wet ink, then back to the flash and the witness.",
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 55994,
+   "revision": 8,
+   "dye": "sepia",
+   "joins": [
+    31,
+    79
+   ],
+   "press_at": [
+    4.533333333333333,
+    4.933333333333334
+   ],
+   "print_date": "1919-06-28"
+  },
+  "seconds": 6.0
  },
  "hi_peace_day": {
   "no": 63,

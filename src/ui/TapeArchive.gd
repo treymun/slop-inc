@@ -144,6 +144,7 @@ func _ready() -> void:
 	_guide.add_theme_color_override("font_color", ThemeFactory.COL_BONE)
 	_idle.add_child(_guide)
 	_player = TapeMonitor.new()
+	_player.premiere = true
 	_player_box.add_child(_player)
 	_controls = HBoxContainer.new()
 	_controls.add_theme_constant_override("separation", 6)

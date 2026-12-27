@@ -61,6 +61,7 @@ func _ready() -> void:
 	_article.add_theme_constant_override("separation",26)
 	_scroll.add_child(_article)
 	_monitor = TapeMonitor.new()
+	_monitor.premiere = true
 	_monitor.size_flags_vertical = SIZE_SHRINK_CENTER
 	_article.add_child(_monitor)
 	var body := VBoxContainer.new()

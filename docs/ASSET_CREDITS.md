@@ -1,6 +1,14 @@
-# Clade Zero — Asset Credits & Licensing
+# Slop Inc • asset credits
 
-All project assets are either original productions created specifically for **Clade Zero** or derived from permissive Public Domain / Open Font License sources.
+## 8.0 production
+
+The cast uses selected [MakeHuman core data](https://static.makehumancommunity.org/about/license.html) from [MPFB](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data) and the [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Thanks to the MakeHuman team and contributing artists. See the [MPFB core asset FAQ](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) for the distinction between data and software. The CC0 mesh, targets, weights, eyes, brows, teeth, hair and surface maps are production inputs. The add-on is unnecessary. The Blender scripts use the data to build original fictional adult performers in costume. The Windows package contains their finished recordings. The original archive and working files stay out of the game. Pinned downloads and checksums are in `tools/tapes/get_cast8.py` and `cast8_inputs.json`.
+
+Original audio effects for 8.0 include edited synthetic recordings made with OpenAI Sound. The isolated studio selections used for picture synchronisation live under `art_src/tapes/foley8`. Their performances, editing and processing are specific to the production. `field8.py` makes additional procedural sounds, places impacts and movement at the relevant frame, and mixes in room reflections. `transfer8_sound.py` adds transport noise and moving defects. The camera-roll textures in `art_src/tapes/modern8` are secondary Blender viewpoints of this production.
+
+## Earlier production history
+
+Some older notes refer to the game's working title, Clade Zero. These credits preserve the origins of the artwork, recordings and tools used by earlier releases. Some of that material has been superseded. Service and licence statements here are the historical production record. Review the original agreements before commercial distribution.
 
 | Asset Group | Location | Source / Tool | License |
 |---|---|---|---|

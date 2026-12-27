@@ -127,6 +127,7 @@ func _ready() -> void:
 
 	if _tape_id != "":
 		_tape = TapeMonitor.new()
+		_tape.premiere = true
 		_tape.play_once = _tape_id.begins_with("ev_")   # the ending tapes end on their own (the tape runs out); don't loop them
 		add_child(_tape)
 
@@ -137,8 +138,8 @@ func _ready() -> void:
 	add_child(_fx)
 	_fx.draw.connect(_paint)
 	if _old:
-		# The film pass reads the screen. The tape's own film pass takes a copy before the titles are drawn, so take
-		# a fresh one here or the newsreel titles vanish while the film plays.
+		# Process the surrounding period titles only. Exclude the print
+		# inside the cabinet, which already has its own lamp and gate.
 		var bbc := BackBufferCopy.new()
 		bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 		add_child(bbc)
@@ -446,6 +447,17 @@ func _layout_tape() -> void:
 	var y: float = clampf(size.y * 0.47 - h * 0.5, top_guard, maxf(top_guard, bot_guard - h))
 	_tape.size = Vector2(w, h)
 	_tape.position = Vector2((size.x - w) * 0.5, y)
+	if _film != null and size.x > 0 and size.y > 0:
+		var rect := _tape._screen_rect()
+		var a := (_tape.position + rect.position) / size
+		var b := (_tape.position + rect.end) / size
+		(_film.material as ShaderMaterial).set_shader_parameter("projected_print", Vector4(a.x,a.y,b.x,b.y))
+
+
+func _programme_finished() -> void:
+	if not _tape_hidden and not _skipping:
+		_tape_end = _t + 0.40
+		_sign_end = _tape_end + SIGN_DUR
 
 
 func _on_resized() -> void:
@@ -455,6 +467,8 @@ func _on_resized() -> void:
 
 func _process(delta: float) -> void:
 	if _ended or _paused:
+		return
+	if not _skipping and _tape != null and _tape.intertitle_active():
 		return
 	_t += delta
 	if _film != null:
@@ -499,12 +513,22 @@ func _process(delta: float) -> void:
 			_tape_started = true
 			_layout_tape()
 			_tape.stamp = _date_for_day(_clip_day) if _clip_day >= 0 else st.get_date_string(sd.balance)
+			var film := TapeMonitor.has_film(_tape_id)
+			var key := TapeMonitor.film_for(_tape_id) if film else TapeMonitor.tape_for(_tape_id)
+			var scan: Dictionary = TapeMonitor.index_entries(film).get(key, {}).get("scan8", {})
+			if float(scan.get("duration", 0.0)) > 0.0:
+				# Follow the final clapper, including an extended close or
+				# end-of-tape damage. The timeout covers interrupted playback.
+				_tape.play_once = true
+				_tape.finished_once.connect(_programme_finished, CONNECT_ONE_SHOT)
+				_tape_end = _t + float(scan.duration) + 1.4
+				_sign_end = _tape_end + SIGN_DUR
 			_tape.show_tape(_tape_id, _tape_title)
-			if _old and _tape._film != null:
-				_tape._film.visible = false
 		if _tape_started and not _tape_hidden and _t >= _tape_end - 0.4:
 			_tape_hidden = true
 			_tape.hide_tape()
+			if _film != null:
+				(_film.material as ShaderMaterial).set_shader_parameter("projected_print", Vector4.ZERO)
 	# Sign-off
 	if _t >= _tape_end:
 		_sfx_once("static", "news_static" if (st.status == "victory" and not _old and not _stream) else "news_sting")
@@ -543,10 +567,7 @@ func _toggle_pause() -> void:
 	_paused = not _paused
 	_map.set_process(not _paused)
 	if _tape != null and _tape_started and not _tape_hidden:
-		_tape._vp.paused = _paused
-		_tape.set_process(not _paused)
-		for player in _tape._mus:
-			player.stream_paused = _paused
+		_tape.set_transport_paused(_paused)
 	_fx.queue_redraw()
 
 
@@ -618,6 +639,8 @@ func _paint() -> void:
 			var cap: String
 			if _clip_day >= 0:
 				cap = "FROM THE ARCHIVE  ·  DAY %d" % _clip_day
+			elif _tape_id.begins_with("hi_"):
+				cap = "WORLD NEWSREEL" if _old else "ARCHIVE RECORDING"
 			elif _old:
 				cap = "THE LAST FILM EVER SHOT" if st.status == "victory" else "FILM FROM THE FRONT"
 			else:

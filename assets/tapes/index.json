@@ -409,7 +409,22 @@
    "ab_rev_embalmed",
    "ab_rev_lazarus"
   ],
-  "label": "MORGUE B"
+  "label": "MORGUE B",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Ward B inventory. A key fouls the camera housing.",
+   "duration": 11.0,
+   "rate": 30,
+   "seed": 44982,
+   "revision": 8,
+   "strain_at": 1.5333333333333334,
+   "grab_at": 10.5,
+   "unravel_at": 10.033333333333333,
+   "loss_at": 10.833333333333334,
+   "counter": 2005,
+   "pickup": 1.0
+  },
+  "seconds": 11.0
  },
  "ab_bite": {
   "no": 59,
@@ -446,7 +461,18 @@
   "no": 62,
   "date": "APR 15 '19",
   "music": "archive",
-  "label": "NOTRE-DAME"
+  "label": "NOTRE-DAME",
+  "scan8": {
+   "medium": "phone",
+   "note": "Witness behind another phone. The sensor meters for its screen, loses the burning roof, then finds the spire. No tape counter.",
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 60708,
+   "revision": 8,
+   "flare_at": 2.533333333333333,
+   "handset_at": 1.1666666666666667
+  },
+  "seconds": 5.0
  },
  "hi_redsky": {
   "no": 63,

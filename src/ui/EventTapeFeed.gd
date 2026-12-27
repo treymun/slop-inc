@@ -148,6 +148,9 @@ func _show(ev_id: String, headline: String) -> void:
 	played[ev_id] = record.get("day", st.get_day())
 	st.flavor["ev_tapes"] = played
 	_mon.stamp = str(record.get("stamp", st.get_date_string(SimData.get_shared().balance)))
+	# Allow a first-run title for a scheduled historical newsreel. A
+	# time-sensitive bulletin must show its evidence immediately.
+	_mon.premiere = ev_id.begins_with("hi_")
 	_mon.show_tape(ev_id, str(info.get("label", headline)))
 	if _tw:
 		_tw.kill()

@@ -1,10 +1,8 @@
 class_name TapeMonitor
 extends Control
 
-## A little CRT that plays the found-footage symptom tape (assets/tapes/<symptom_id>.ogv) while the
-## player points at a symptom hex. The clips are camcorder footage of a low-poly patient showing the
-## symptom; they loop with a tracking glitch at the seam. Swapping tapes shows channel-change static,
-## showing and hiding uses the old power-on / power-off line.
+## Single playback path for previews, the archive and programme windows.
+## Recording damage is in the transfer. Projection is driven by its transport.
 
 const TAPE_DIR: String = "res://assets/tapes/"
 const INDEX_PATH: String = "res://assets/tapes/index.json"
@@ -31,6 +29,19 @@ signal finished_once
 
 var play_once: bool = false        # play the tape through once instead of looping it
 var with_score: bool = true        # the tapes' own score (index "music") under the tape
+var premiere := false              # full programme or archive, never a hover
+
+const MEDIA := ["vhs", "film", "phone", "cctv", "stream"]
+var _scan: Dictionary = {}
+var _medium := "vhs"
+var _reduced := false
+var _transport_paused := false
+var _slate: _Intertitle
+var _slate_left := 0.0
+var _presented: Dictionary = {}
+var _pending_music := ""
+var _music_delay := 0.0
+var _mix_key := Vector3(-1, -1, -1)
 
 var _vp: VideoStreamPlayer
 var _mat: ShaderMaterial
@@ -213,10 +224,10 @@ func _ready() -> void:
 	_mat.shader = load("res://assets/shaders/crt_tape.gdshader")
 	_vp.material = _mat
 	add_child(_vp)
-	# The film pass reads the screen. Frosted backdrops read it earlier in the frame, so refresh the copy here,
-	# after the video has drawn, or the film would show the backdrop instead of the tape.
+	# A single region copy is only required for a legacy recording standing
+	# in for a lost print. Dedicated newsreels already contain their emulsion.
 	_bbc = BackBufferCopy.new()
-	_bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	_bbc.copy_mode = BackBufferCopy.COPY_MODE_DISABLED
 	add_child(_bbc)
 	_film = ColorRect.new()
 	_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -225,6 +236,10 @@ func _ready() -> void:
 	fm.shader = load("res://assets/shaders/old_film.gdshader")
 	_film.material = fm
 	add_child(_film)
+	_slate = _Intertitle.new()
+	_slate.mouse_filter = MOUSE_FILTER_IGNORE
+	_slate.hide()
+	add_child(_slate)
 	_sticker = _Sticker.new()
 	add_child(_sticker)
 	for _i in range(2):
@@ -255,6 +270,8 @@ func _layout() -> void:
 	_vp.size = r.size
 	_film.position = r.position
 	_film.size = r.size
+	_slate.position = r.position
+	_slate.size = r.size
 	if _bbc != null:
 		_bbc.rect = Rect2(r.position, r.size)
 	_sticker.size = Vector2(minf(size.x * (0.86 if size.x < 380.0 else 0.74), 330.0), STICKER_H)   # small sets: room for the label
@@ -309,9 +326,117 @@ func _apply_volume() -> void:
 	var on: bool = bool(GameState.settings.get("tape_sound", true))
 	var master: float = float(GameState.settings.get("master_volume", 0.85))
 	var sfx: float = float(GameState.settings.get("sfx_volume", 0.85))
-	# each tape's measured level correction keeps quiet and loud tapes close together
-	var lv: float = _level_db("tapes_1919" if _tape_id.begins_with("film:") else "tapes", _tape_id.trim_prefix("film:"))
-	_vp.volume_db = (linear_to_db(maxf(0.0001, master * sfx * 0.55)) + lv) if on else -80.0
+	# Legacy files carry measured gain offsets. Applying these again to a
+	# mastered transfer destroys the balance between camera, room and score.
+	var lv := 0.0
+	if int(_scan.get("revision", 0)) < 8:
+		lv = _level_db("tapes_1919" if _tape_id.begins_with("film:") else "tapes", _tape_id.trim_prefix("film:"))
+	_vp.volume_db = (linear_to_db(master * sfx * 0.55) + lv) if on and master * sfx > 0.0 else -80.0
+	_mix_key = _mix_signature()
+	if _music_db() <= -80.0:
+		if _pending_music.is_empty():
+			_pending_music = _mus_track
+		for i in _mus.size():
+			if _mus_tw[i] != null and (_mus_tw[i] as Tween).is_valid():
+				(_mus_tw[i] as Tween).kill()
+			_mus[i].stop()
+		_mus_track = ""
+		if _ducked and _mix_key.x * _mix_key.y <= 0.0:
+			AudioManager.duck_music(false)
+			_ducked = false
+
+
+func _mix_signature() -> Vector3:
+	if not bool(GameState.settings.get("tape_sound", true)):
+		return Vector3.ZERO
+	var settings := GameState.settings
+	return Vector3(float(settings.get("master_volume", 0.85)), float(settings.get("sfx_volume", 0.85)), float(settings.get("music_volume", 0.65)))
+
+
+func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> void:
+	_scan = info.get("scan8", {})
+	# Cabinets used by the proof room may open a pilot before the catalogue
+	# is replaced. Never infer damage timings or gain correction by era.
+	var fallback := "film" if old else ("phone" if nid == "hi_notredame" else "vhs")
+	_medium = str(_scan.get("medium", fallback)) if not (old and not film) else "film"
+	if _medium not in MEDIA:
+		_medium = fallback
+	_mat.set_shader_parameter("medium", MEDIA.find(_medium))
+	_mat.set_shader_parameter("revision", float(_scan.get("revision", 0)))
+	_mat.set_shader_parameter("print_seed", float(_scan.get("seed", 0)) / 512.0)
+	_mat.set_shader_parameter("frame_rate", float(_scan.get("rate", 18 if film else 30)))
+	_mat.set_shader_parameter("duration", float(_scan.get("duration", 0)))
+	for cue in ["strain_at", "unravel_at", "grab_at", "loss_at", "flare_at"]:
+		_mat.set_shader_parameter(cue, float(_scan.get(cue, -12.0)))
+	# Press times are seconds. Joins are frame indices of the destination shot.
+	for key in ["press_at", "joins"]:
+		var cues: Array = _scan.get(key, [])
+		var pair := Vector2(float(cues[0]) if cues.size() else -12.0, float(cues[1]) if cues.size() > 1 else -12.0)
+		_mat.set_shader_parameter("print_joins" if key == "joins" else "press_at", pair)
+	_mat.set_shader_parameter("pickup", clampf(float(_scan.get("pickup", 0.0)), 0.0, 1.25))
+	_mat.set_shader_parameter("wear", clampf(float(_scan.get("wear", 1.0)), 0.0, 1.34))
+	_mat.set_shader_parameter("edge_flare", clampf(float(_scan.get("edge_flare", 0.85)), 0.0, 2.0))
+	_mat.set_shader_parameter("crop", 0.4 if old and not film else 0.0)
+	_film_mode = old
+	_film.visible = old and not film
+	_bbc.copy_mode = BackBufferCopy.COPY_MODE_RECT if _film.visible else BackBufferCopy.COPY_MODE_DISABLED
+	(_film.material as ShaderMaterial).set_shader_parameter("amount", 0.66)
+	_set_reduced(_safety_on())
+
+
+func _safety_on() -> bool:
+	return bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
+
+
+func _set_reduced(on: bool) -> void:
+	_reduced = on
+	_mat.set_shader_parameter("motion", 0.0 if on else 1.0)
+	_mat.set_shader_parameter("scan", 0.0 if on else 1.0)
+	(_film.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if on else 1.0)
+	if on or _medium != "vhs":
+		if _static_tw:
+			_static_tw.kill()
+		_mat.set_shader_parameter("static_amt", 0.0)
+
+
+func intertitle_active() -> bool:
+	return _slate_left > 0.0
+
+
+## Pausing an intertitle must not start the film early on resume.
+func set_transport_paused(on: bool) -> void:
+	_transport_paused = on
+	_vp.paused = on or intertitle_active()
+	for p in _mus:
+		p.stream_paused = on
+	set_process(visible and not on)
+	queue_redraw()
+
+
+func _begin_programme(key: String, info: Dictionary, film: bool) -> void:
+	_t = 0.0
+	_mat.set_shader_parameter("cue_time", _t)
+	_slate_left = 0.0
+	_slate.hide()
+	_transport_paused = false
+	if film and premiere and not _presented.has(key) and not _reduced:
+		_slate_left = 1.12
+		var print_date := str(_scan.get("print_date", _sticker._date))
+		_slate.present(_sticker._title, print_date, int(info.get("no", 0)))
+	_vp.paused = intertitle_active()
+	for p in _mus:
+		p.stream_paused = false
+	if not with_score:
+		return
+	var track := str(info.get("music", ""))
+	# Contemporary transfers retain only their on-location sound. A pianist
+	# accompanies the silent programme. Both respect the player's music mix.
+	if not film and int(_scan.get("revision", 0)) >= 8:
+		track = ""
+	if _mus_track != track:
+		_stop_music()
+	_pending_music = track
+	_music_delay = 0.2 if premiere else 0.55
 
 
 ## Play the tape for `nid`. `title` is the symptom's display name. `force_film` (the tape archive): -1 picks by
@@ -340,6 +465,8 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	elif ev and force_film < 0:
 		_remember_date(("film:" if film else "tape:") + nid, stamp)
 	var ev_short: String = ("%s %d '%02d" % [sp[0], sp[1], int(sp[2]) % 100]) if not sp.is_empty() else ""
+	_sticker.period = old
+	_sticker.digital = (str(info.get("scan8", {}).get("medium", "")) in ["phone", "stream"]) or nid == "hi_notredame"
 	if film and ev:
 		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), ("%s %d" % [sp[0], sp[2]]) if not sp.is_empty() else "")
 	elif film:
@@ -356,17 +483,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 		_sticker.set_text("CLIP %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), posted)
 	else:
 		_sticker.set_text("TAPE %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "")))
-	_apply_volume()
-	var reduced: bool = (bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing",false)))
-	_mat.set_shader_parameter("motion", 0.0 if reduced else 1.0)
-	_film.visible = old
-	# the trench films have the old-film look baked in and no date stamp: no crop, a light extra pass, no TV lines
-	_mat.set_shader_parameter("crop", 0.0 if film else (0.40 if old else 0.0))
-	_mat.set_shader_parameter("scan", 0.0 if old or reduced else .42)
-	_mat.set_shader_parameter("curve", 0.009 if old else 0.042)
-	(_film.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if reduced else 1.0)
-	(_film.material as ShaderMaterial).set_shader_parameter("amount", 0.16 if film else 0.66)
-	_film_mode = old
+	_configure_deck(info, nid, film, old)
 	# the camcorder clock for a tape that has none of its own (index "clock": its start time of day)
 	var clock: String = "" if (film or old) else str(info.get("clock", ""))
 	_osd_on = clock != ""
@@ -382,6 +499,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	_vp.loop = not play_once
 	if key != _tape_id:
 		_tape_id = key
+		_begin_programme(key, info, film)
 		_apply_volume()
 		var ogv: String = (FILM_DIR if film else TAPE_DIR) + nid + ".ogv"
 		if OS.has_feature("web"):
@@ -395,8 +513,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 			_channel_static()
 	elif not _vp.is_playing() and _vp.stream != null:
 		_vp.play()
-	if with_score:
-		_play_music(str(info.get("music", "lullaby")), FILM_DIR if film else TAPE_DIR)
+	_vp.paused = _transport_paused or intertitle_active()
 	if _showing:
 		return
 	_showing = true
@@ -405,7 +522,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	if _anim:
 		_anim.kill()
 	_anim = create_tween()
-	if reduced:
+	if _reduced or _medium != "vhs":
 		_set_power(1.0)
 		modulate.a = 0.0
 		_anim.tween_property(self, "modulate:a", 1.0, 0.12)
@@ -423,7 +540,7 @@ func hide_tape(instant: bool = false) -> void:
 	_showing = false
 	if _anim:
 		_anim.kill()
-	if instant or (bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing",false))):
+	if instant or _safety_on() or _medium != "vhs":
 		_finish_hide()
 		return
 	_anim = create_tween()
@@ -436,8 +553,7 @@ func _music_db() -> float:
 		return -80.0
 	var master: float = float(GameState.settings.get("master_volume", 0.85))
 	var music: float = float(GameState.settings.get("music_volume", 0.65))
-	# 10 dB under: the score files are mastered ~6 dB hotter than the tapes' own sound, which they used to cover
-	return linear_to_db(maxf(0.0001, master * maxf(music, 0.35) * 0.95)) - 10.0
+	return linear_to_db(master * music) - 14.0 if master * music > 0.0 else -80.0
 
 
 func _fade(i: int, to_db: float, dur: float, stop_after: bool) -> void:
@@ -459,6 +575,8 @@ func _play_music(track: String, dir: String = TAPE_DIR) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var target: float = _music_db()
+	if target <= -80.0:
+		return
 	if track == _mus_track and _mus[_mus_idx].playing:
 		_fade(_mus_idx, target, 0.5, false)
 		return
@@ -469,11 +587,11 @@ func _play_music(track: String, dir: String = TAPE_DIR) -> void:
 	if st is AudioStreamOggVorbis:
 		(st as AudioStreamOggVorbis).loop = true
 	p.stream = st
-	p.volume_db = -40.0
-	p.play(randf() * maxf(0.0, st.get_length() - 8.0))
+	p.volume_db = minf(-48.0, target)
+	p.play()
 	_fade(_mus_idx, target, 0.9, false)
 	if _mus[old].playing:
-		_fade(old, -50.0, 0.9, true)
+		_fade(old, -80.0, 0.45, true)
 	if not _ducked:
 		AudioManager.duck_music(true)
 		_ducked = true
@@ -484,9 +602,11 @@ func _stop_music() -> void:
 	if _mus_track == "" and not _ducked:
 		return
 	for i in range(_mus.size()):
-		if _mus[i].playing:
+		if _mus[i].stream_paused:
+			_mus[i].stop()
+		elif _mus[i].playing:
 			if is_inside_tree():
-				_fade(i, -50.0, 0.6, true)
+				_fade(i, -80.0, 0.38, true)
 			else:
 				_mus[i].stop()
 	_mus_track = ""
@@ -505,6 +625,11 @@ func _finish_hide() -> void:
 	visible = false
 	set_process(false)
 	_vp.stop()
+	_slate.hide()
+	_slate_left = 0.0
+	_transport_paused = false
+	_vp.paused = false
+	_pending_music = ""
 	_tape_id = ""
 	_stop_music()
 
@@ -517,21 +642,50 @@ func _set_power(v: float) -> void:
 
 
 func _channel_static(strength: float = 1.0) -> void:
-	if GameState.settings.get("reduced_motion",false) or GameState.settings.get("reduce_flashing",false):
-		_mat.set_shader_parameter("static_amt",0.)
+	if _medium != "vhs" or _reduced:
 		return
-	strength *= .38
+	strength *= 0.14 if int(_scan.get("revision", 0)) >= 8 else 0.25
 	if _static_tw:
 		_static_tw.kill()
 	_mat.set_shader_parameter("static_amt", strength)
 	_static_tw = create_tween()
-	_static_tw.tween_method(func(v: float): _mat.set_shader_parameter("static_amt", v), strength, 0.0, 0.24)
-	if strength >= 0.34:
-		AudioManager.play_sfx_pitched("dna_tick", 0.55)
+	_static_tw.tween_method(func(v: float): _mat.set_shader_parameter("static_amt", v), strength, 0.0, 0.14)
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	if _transport_paused:
+		return
+	if _reduced != _safety_on():
+		_set_reduced(not _reduced)
+		if _reduced and _showing:
+			if _anim:
+				_anim.kill()
+			modulate.a = 1.0
+			_set_power(1.0)
+	if _mix_key != _mix_signature():
+		_apply_volume()
+		if not _mus_track.is_empty():
+			_fade(_mus_idx, _music_db(), 0.08, false)
+	if with_score and _showing:
+		_music_delay -= delta
+		if _music_delay <= 0.0:
+			if not _ducked and _mix_key.x * _mix_key.y > 0.0 and DisplayServer.get_name() != "headless":
+				AudioManager.duck_music(true)
+				_ducked = true
+			if not _pending_music.is_empty() and _music_db() > -80.0:
+				_play_music(_pending_music, FILM_DIR if _film_mode else TAPE_DIR)
+				_pending_music = ""
+	if intertitle_active():
+		_slate_left = maxf(0.0, _slate_left - delta) if not _reduced else 0.0
+		_slate.modulate.a = smoothstep(0.0, 0.14, _slate_left)
+		if intertitle_active():
+			return
+		_presented[_tape_id] = true
+		_slate.hide()
+		_vp.paused = false
+	if _vp.is_playing():
+		_t = _vp.stream_position
+		_mat.set_shader_parameter("cue_time", _t)
 	if _osd_on:
 		_update_osd()
 	if _film.visible:
@@ -542,7 +696,7 @@ func _process(delta: float) -> void:
 ## Redraws the camcorder clock when its second changes: the campaign date over the tape's own time of day,
 ## ticking with the playback (and jumping where the tape was paused, "cuts").
 func _update_osd() -> void:
-	var pos: float = _vp.stream_position if _vp.is_playing() else 0.0
+	var pos: float = _vp.stream_position if _vp.is_playing() else _t
 	var secs: int = _osd_secs + int(pos)
 	for c in _osd_cuts:
 		if int(pos * 30.0) >= int(c[0]):
@@ -610,23 +764,103 @@ func _draw() -> void:
 		var x: float = size.x - PAD - 8.0 - float(k) * 7.0
 		draw_rect(Rect2(Vector2(x, fy + 2.0), Vector2(3.0, FOOT_H - 12.0)), Color(0, 0, 0, 0.6))
 	var f: Font = ThemeFactory.font_mono()
-	var playing: bool = _showing and _vp.is_playing()
+	var playing: bool = _showing and (_vp.is_playing() or _transport_paused or intertitle_active())
 	var foot_s: String = "PLAY" if playing else "STOP"
 	if _clip and playing:
 		var views: float = 180000.0 + float(abs(hash(_tape_id)) % 3200000) + _t * 37.0
 		foot_s = "PLAYING  ·  %.1fM VIEWS" % (views / 1.0e6) if views >= 1.0e6 else "PLAYING  ·  %dK VIEWS" % int(views / 1000.0)
 	elif _film_mode and playing:
 		foot_s = "PROJECTING"
-	draw_string(f, Vector2(PAD + 18.0, fy + 11.0), foot_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
-		Color(0.925, 0.900, 0.855, 0.55))
-	var led_on: bool = playing and fmod(_t, 1.0) < 0.62
+		f = _Intertitle.BOLD
+	if _transport_paused:
+		foot_s = "PAUSED"
+	var point := 12 if size.x >= 294.0 else 10
+	draw_string(f, Vector2(PAD + 18.0, fy + 11.0), foot_s, HORIZONTAL_ALIGNMENT_LEFT, -1, point,
+		Color(0.925, 0.900, 0.855, 0.83))
+	if _film_mode:
+		draw_rect(Rect2(PAD + 2.0, fy + 4.0, 9.0, 5.0), Color("edba6b") if playing else Color("715a36"))
+		return
+	var led_on: bool = playing and (_reduced or _transport_paused or fmod(_t, 1.0) < 0.62)
 	draw_circle(Vector2(PAD + 7.0, fy + 7.0), 3.2, Color(0.95, 0.18, 0.12, 1.0) if led_on else Color(0.3, 0.06, 0.05, 1.0))
 	if led_on:
 		draw_circle(Vector2(PAD + 7.0, fy + 7.0), 6.0, Color(1.0, 0.2, 0.1, 0.18))
 
 
+## A short, hand-set leader. Use the film type even when the archive has
+## been opened in a present-day skin. The plate underneath stays on frame 1.
+class _Intertitle extends Control:
+	const BOLD := preload("res://assets/fonts/OldStandard-Bold.ttf")
+	const ROMAN := preload("res://assets/fonts/OldStandard-Regular.ttf")
+	const INK := Color("f1dfb9")
+	const RULE := Color("b4a079")
+	const MONTHS := ["January","February","March","April","May","June","July","August","September","October","November","December"]
+	var on_air := false
+	var _head := ""
+	var _issue := ""
+	var _date := ""
+
+	func present(head: String, date: String, issue: int) -> void:
+		_head = head
+		_issue = "Reel No. %d" % issue if issue > 0 else "News Reel"
+		_date = date
+		var parts := date.split("-")
+		if parts.size() == 3 and int(parts[1]) in range(1,13):
+			_date = "%d %s, %s" % [int(parts[2]), MONTHS[int(parts[1])-1], parts[0]]
+		else:
+			for month in MONTHS:
+				if _date.begins_with(month.left(3).to_upper() + " "):
+					_date = month + ", " + date.substr(4)
+		modulate.a = 1.0
+		show()
+		queue_redraw()
+
+	func _type(face: Font, text: String, place: float, point: float) -> void:
+		var fs := maxi(12, roundi(point * size.x))
+		while fs > 11 and face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x * 0.78:
+			fs -= 1
+		draw_string(face, Vector2(0, place * size.y + fs * 0.33), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, INK)
+
+	func _draw() -> void:
+		if size.x < 40.0:
+			return
+		var unit := size.x / 640.0
+		var center := size * 0.5
+		var base := Rect2(Vector2.ZERO, size)
+		draw_rect(base, Color("171612"))
+		for i in range(34):
+			draw_rect(base.grow(-i * unit), Color(0.33, 0.28, 0.22, 0.028), false, unit)
+		var inner := base.grow(-34.0 * unit)
+		if on_air:
+			# The station identifier and caption strip sit above and below
+			# this picture. Set the upper and lower ornaments inside them.
+			inner = inner.grow_individual(0.0, -size.y * 0.112, 0.0, -size.y * 0.112)
+		draw_rect(inner.grow(6.0 * unit), RULE, false, maxf(1.0, 2.3 * unit), true)
+		draw_rect(inner, RULE, false, maxf(1.0, unit), true)
+		for x in [-1.0, 1.0]:
+			for y in [-1.0, 1.0]:
+				var where := center + Vector2(x, y) * inner.size * 0.5
+				# A mitred corner, two engraved leaves and a rosette.
+				draw_circle(where, unit * 13.0, Color("171612"))
+				draw_circle(where, unit * 10.0, RULE, false, 1.6 * unit, true)
+				draw_circle(where, unit * 3.5, INK, true, -1, true)
+				for axis: Vector2 in [Vector2(-x,0.0), Vector2(0.0,-y)]:
+					var side := Vector2(-x,-y) - axis
+					var stem := where + axis * unit * 16.0
+					draw_colored_polygon(PackedVector2Array([stem, stem + unit * (axis * 16.0 + side * 8.0), stem + unit * (axis * 64.0 + side * 4.0)]), RULE)
+				var origin := center + Vector2(0, y * size.y * 0.127)
+				draw_line(origin + Vector2(x * 13.0, 0) * unit, origin + Vector2(x * 88.0, 0) * unit, RULE, maxf(1.0, unit), true)
+				draw_circle(origin + Vector2(x * 101.0, 0) * unit, 2.2 * unit, RULE, true, -1, true)
+				if x > 0:
+					draw_colored_polygon(PackedVector2Array([origin - Vector2(8,0)*unit, origin - Vector2(0,5)*unit, origin + Vector2(8,0)*unit, origin + Vector2(0,5)*unit]), INK)
+		_type(ROMAN, _issue, 0.263, 0.045)
+		_type(BOLD, _head, 0.50, 0.071)
+		_type(ROMAN, _date, 0.735, 0.049)
+
+
 ## The handwritten-label sticker on top of the monitor.
 class _Sticker extends Control:
+	var period := false
+	var digital := false
 	var _no: String = ""
 	var _title: String = ""
 	var _date: String = ""
@@ -636,7 +870,8 @@ class _Sticker extends Control:
 		rotation = deg_to_rad(-1.4)
 
 	func set_text(no: String, title: String, date: String) -> void:
-		_no = no
+		_no = no.replace("TAPE", "CLIP") if digital else no
+		rotation = 0.0 if period or digital else deg_to_rad(-1.4)
 		_title = title
 		_date = date
 		queue_redraw()
@@ -644,28 +879,48 @@ class _Sticker extends Control:
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(Rect2(r.position + Vector2(2, 3), r.size), Color(0, 0, 0, 0.35))
-		draw_rect(r, TapeMonitor.LABEL_COL)
-		# ruled lines and a red margin, like a real VHS label
-		for k in range(1, 3):
-			draw_line(Vector2(0, size.y * k / 3.0), Vector2(size.x, size.y * k / 3.0), Color(0.45, 0.55, 0.75, 0.25), 1.0)
-		draw_line(Vector2(10, 0), Vector2(10, size.y), Color(0.85, 0.25, 0.25, 0.45), 1.0)
-		var fb: Font = ThemeFactory.font_display_bold()
-		var fm: Font = ThemeFactory.font_mono()
+		var ink := TapeMonitor.INK_COL
+		if period:
+			draw_rect(r, Color("cfb583"))
+			draw_rect(r.grow(-3.0), Color("604b31"), false)
+			for x in [6.5, size.x - 6.5]:
+				draw_circle(Vector2(x, size.y * 0.5), 1.7, Color("53402b"))
+			ink = Color("3c271d")
+		elif digital:
+			draw_rect(r, Color("1c2737"))
+			draw_rect(r, Color("486176"), false)
+			draw_rect(Rect2(0, 0, 3.0, size.y), Color("72becd"))
+			ink = Color("e0f0ff")
+		else:
+			draw_rect(r, TapeMonitor.LABEL_COL)
+			for k in range(1, 3):
+				draw_line(Vector2(0, size.y * k / 3.0), Vector2(size.x, size.y * k / 3.0), Color(0.45, 0.55, 0.75, 0.25), 1.0)
+			draw_line(Vector2(10, 0), Vector2(10, size.y), Color(0.85, 0.25, 0.25, 0.45), 1.0)
+		var fb: Font = _Intertitle.BOLD if period else ThemeFactory.font_display_bold()
+		var fm: Font = _Intertitle.BOLD if period else ThemeFactory.font_mono()
 		var x: float = 16.0
-		draw_string(fb, Vector2(x, size.y * 0.5 + 7.0), _no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, TapeMonitor.INK_COL)
+		draw_string(fb, Vector2(x, size.y * 0.5 + 7.0), _no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ink)
 		x += fb.get_string_size(_no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 9.0
-		var date_w: float = fm.get_string_size(_date, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var title_w: float = size.x - x - date_w - 14.0
+		var date_size := (13 if period else 12) if size.x > 260.0 else 11
+		var inset := 15.0 if period else 10.0
+		var date_w := fm.get_string_size(_date, HORIZONTAL_ALIGNMENT_LEFT, -1, date_size).x
+		var title_w := size.x - x - date_w - inset - 5.0
+		var show_date := title_w >= 48.0
+		if not show_date:
+			title_w += date_w
 		# a long label ("EMERGENCY WARD") on a small set: smaller writing first, then an ellipsis, never a cut-off word
-		var fs: int = 14
+		var fs: int = 16 if period else 14
 		while fs > 10 and fb.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > title_w:
 			fs -= 1
 		var t: String = _title
 		while t.length() > 3 and fb.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > title_w:
 			t = t.left(t.length() - 2).strip_edges() + "…"
 		draw_string(fb, Vector2(x, size.y * 0.5 + 6.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
-			Color(TapeMonitor.INK_COL, 0.92))
-		draw_string(fm, Vector2(size.x - date_w - 8.0, size.y * 0.5 + 5.0), _date, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
-			Color(0.55, 0.12, 0.12, 0.9))
+			Color(ink, 0.92))
+		if show_date:
+			draw_string(fm, Vector2(size.x - date_w - inset, size.y * 0.5 + 5.0), _date, HORIZONTAL_ALIGNMENT_LEFT, -1, date_size,
+				Color("9eccda") if digital else Color("601d16"))
+		if period or digital:
+			return
 		# a strip of clear tape holding the label on
 		draw_rect(Rect2(Vector2(size.x * 0.42, -4.0), Vector2(36.0, 10.0)), Color(1, 1, 1, 0.22))

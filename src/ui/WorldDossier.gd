@@ -358,6 +358,7 @@ func _footage(index: int) -> void:
 	box.size_flags_stretch_ratio = 1.45
 	row.add_child(box)
 	_player = TapeMonitor.new()
+	_player.premiere = true
 	box.add_child(_player)
 	box.resized.connect(_size_clip.bind(box))
 	_play_clip(index)
