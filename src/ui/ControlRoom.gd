@@ -4,8 +4,8 @@ extends TextureRect
 ## with tools/station/control.py. The title has no access to a writer.
 const P := preload("res://src/ui/Print.gd")
 var carrier: SubViewport
-var atlas: WorldMapView
-var globe: GlobeView
+const Sphere := preload("res://src/ui/StationSphere.gd")
+var globe: Sphere
 var display: ShaderMaterial
 var past := false
 var active := true
@@ -36,7 +36,7 @@ func _ready() -> void:
 	carrier = SubViewport.new()
 	carrier.name = "ReturnLine"
 	carrier.size = Vector2i(768,576)
-	carrier.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	carrier.render_target_update_mode = SubViewport.UPDATE_ONCE
 	carrier.gui_disable_input = true
 	carrier.use_hdr_2d = false
 	add_child(carrier)
@@ -52,6 +52,9 @@ func configure() -> void:
 		return
 	at_rest = bool(GameState.settings.get("reduced_motion",false))
 	var quiet := at_rest or bool(GameState.settings.get("reduce_flashing",false))
+	if globe:
+		globe.configure()
+		carrier.render_target_update_mode = SubViewport.UPDATE_ONCE
 	display.set_shader_parameter("running",0. if at_rest else 1.)
 	display.set_shader_parameter("quiet",1. if quiet else 0.)
 	display.set_shader_parameter("hdr",1. if get_viewport().use_hdr_2d else 0.)
@@ -67,29 +70,12 @@ func _receive() -> void:
 	if not is_inside_tree():
 		return
 	var data := SimData.get_shared()
-	if not st:
-		var tour := SimEngine.new(data)
-		tour.start_new_campaign({"strain_name":"West desk", "seed":9901, "starting_region_id":"egy",
-				"era":data.era_id, "archetype_id":"bacteria", "difficulty_id":"standard"})
-		st = tour.state
-	else:
-		past = true
-	atlas = WorldMapView.new()
-	atlas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	atlas.hover_card_enabled = false
-	atlas.label_clip_left = 0.
-	atlas.replay_lift = .52
-	atlas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	carrier.add_child(atlas)
-	atlas.bind_state(st)
-	globe = GlobeView.new()
-	globe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	past = st != null
+	globe = Sphere.new()
+	globe.name="BroadcastEarth"
 	carrier.add_child(globe)
-	globe.setup(atlas)
-	atlas.globe = globe
-	var point: Array = data.region_by_id.get(st.starting_region_id,{}).get("uv_center",[.58,.417])
-	var lat := clampf(deg_to_rad(GlobeView.LAT_MAX - float(point[1])*GlobeView.LAT_SPAN),-.85,.85)
-	globe.set_cinematic(.0, Vector2(float(point[0])+.043,float(point[1])),3.37,lat)
+	var point: Array = data.region_by_id.get(st.starting_region_id if past else "egy",{}).get("uv_center",[.58,.417])
+	globe.station(data.era_id,str(data.era.get("atlas","")),Vector2(point[0],point[1]),st)
 	if past:
 		for item in st.event_log:
 			if item.get("kind","") in ["milestone","collapse","alert","research","response","world","letter","civic"]:
@@ -133,9 +119,7 @@ func _receive() -> void:
 func _switch(on: bool) -> void:
 	if not globe or not is_instance_valid(globe):
 		return
-	carrier.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
-	if globe.has_method("set_cinematic_paused"):
-		globe.call("set_cinematic_paused", not on)
+	carrier.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
 	carrier.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
@@ -158,12 +142,19 @@ func _process(dt: float) -> void:
 		return
 	if clock<1.37 and not at_rest and not GameState.settings.get("reduce_flashing",false):
 		display.set_shader_parameter("age",clampf(clock*1.55,0.,1.))
+	if is_instance_valid(globe) and not at_rest:
+		accum+=dt
+		if accum>=.039:
+			globe.advance(accum)
+			accum=.0
+			carrier.render_target_update_mode=SubViewport.UPDATE_ONCE
 	if not at_rest:
 		drift=drift.lerp(get_local_mouse_position()/size.max(Vector2.ONE)-Vector2(.5,.5),1.-exp(-3.*dt))
 		display.set_shader_parameter("lean",drift.clamp(-Vector2.ONE,Vector2.ONE))
 	since+=dt
-	if since>7. and reports.size()>1 and is_instance_valid(band):
+	if not at_rest and since>7. and reports.size()>1 and is_instance_valid(band):
 		since=0.
 		transmission=(transmission+1)%mini(8,reports.size())
 		band.text=reports[transmission].to_upper()
+		carrier.render_target_update_mode=SubViewport.UPDATE_ONCE
 
