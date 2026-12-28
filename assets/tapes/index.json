@@ -124,7 +124,58 @@
  "sy_cysts": {
   "no": 5,
   "date": "MAR 8 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A visitor goes to read the instructions clipped to the cot and swings up when the woman trying to stand has to catch herself on the sheet.",
+   "grab": 49,
+   "strain": 113,
+   "wear": 0.91,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 63408,
+   "revision": 8,
+   "origin": "bedside",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.733333,
+   "counter": 641,
+   "clock_date": "MAR 08 1997",
+   "clock_start": "2:15:40 PM",
+   "thread_map": [
+    0.76,
+    -0.68,
+    0.049,
+    0.115
+   ],
+   "pickup": 0.52,
+   "kick_at": 1.6
+  },
+  "seconds": 5.0,
+  "source8": "The rail on bed six",
+  "receipt8": "She could sit up by herself if I gave her a minute. I put my hands in my pockets so she could see I meant it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[The clipboard rattles against the bed.]"
+   },
+   {
+    "at": 1.3,
+    "text": "[She catches her breath.]"
+   },
+   {
+    "at": 2.4,
+    "text": "[A long squeal from the bed frame.]"
+   },
+   {
+    "at": 3.4,
+    "text": "[She gasps. The mattress shifts.]"
+   },
+   {
+    "at": 4.433333,
+    "text": "[A hollow clunk.]"
+   }
+  ]
  },
  "sy_anaemia": {
   "no": 6,
@@ -252,7 +303,56 @@
  "sy_skin_lesions": {
   "no": 11,
   "date": "MAR 16 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The visitor asks for a slow turn and films the answering glance too late, getting a clearer view of her marked elbow than her face.",
+   "strain": 69,
+   "pickup": 0.861,
+   "wear": 0.94,
+   "duration": 5.66667,
+   "rate": 30,
+   "seed": 13552,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.266667,
+   "counter": 2570,
+   "clock_date": "MAR 16 1997",
+   "clock_start": "6:20:55 PM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ]
+  },
+  "seconds": 5.666667,
+  "source8": "A full turn",
+  "receipt8": "She was looking straight at me when she asked how bad it was. On the tape I kept the camera on her sleeve.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Two short electronic tones.]"
+   },
+   {
+    "at": 1.366667,
+    "text": "[Cloth scrapes against the microphone.]"
+   },
+   {
+    "at": 2.333333,
+    "text": "[The camera knocks against something.]"
+   },
+   {
+    "at": 3.3,
+    "text": "[A door rattles on its runners.]"
+   },
+   {
+    "at": 4.766667,
+    "text": "[A sharp breath.]"
+   }
+  ]
  },
  "sy_paranoia": {
   "no": 12,
@@ -369,7 +469,54 @@
  "sy_abscesses": {
   "no": 15,
   "date": "MAR 22 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Her free hand loses a dressing. A visitor keeps filming from the empty bed as she turns the other palm over to find the raised marks.",
+   "grab": 38,
+   "strain": 55,
+   "pickup": 0.963,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 59748,
+   "revision": 8,
+   "wear": 0.87,
+   "origin": "bedside",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 1.8,
+   "counter": 2503,
+   "clock_date": "MAR 22 1997",
+   "clock_start": "3:02:48 PM",
+   "thread_map": [
+    0.76,
+    -0.68,
+    0.049,
+    0.115
+   ],
+   "kick_at": 1.233333
+  },
+  "seconds": 5.0,
+  "source8": "Bed six, visiting time",
+  "receipt8": "I went round to her side to pick up the packet. When I got there, she had tucked both hands inside her sleeves and wanted to know what our cat had eaten.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A paper packet crackles.]"
+   },
+   {
+    "at": 1.166667,
+    "text": "[Paper tears. A shoe squeaks.]"
+   },
+   {
+    "at": 2.233333,
+    "text": "[Cloth rustles. She draws breath.]"
+   },
+   {
+    "at": 3.8,
+    "text": "[A soft rubbing sound.]"
+   }
+  ]
  },
  "sy_haemophilia": {
   "no": 16,

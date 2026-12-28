@@ -59,7 +59,55 @@
  "sy_cysts": {
   "no": 5,
   "date": "APR 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A postcard written by candlelight. The man has just written the word ‘well’. As the pencil escapes he examines the swelling under his wristband. He pushes the card away, unsigned.",
+   "cuts": [
+    43,
+    98
+   ],
+   "dye": "amber",
+   "edge_flare": 0.447,
+   "wear": 0.916,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 49802,
+   "revision": 8,
+   "origin": "bedside",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    25,
+    58
+   ],
+   "splice_strength": 1.04
+  },
+  "seconds": 5.0,
+  "source8": "Field post, unsigned",
+  "receipt8": "On every other card he signed himself ‘your devoted nuisance’. I turned this one over and over, hoping he had run out of room.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A pencil scratches on card.]"
+   },
+   {
+    "at": 1.277778,
+    "text": "[The pencil drops and rolls.]"
+   },
+   {
+    "at": 1.944444,
+    "text": "[A gasp. Cloth pulls tight.]"
+   },
+   {
+    "at": 3.222222,
+    "text": "[He exhales. Paper slides over wood.]"
+   },
+   {
+    "at": 4.333333,
+    "text": "[A draught catches the flame.]"
+   }
+  ]
  },
  "sy_anaemia": {
   "no": 6,
@@ -198,7 +246,59 @@
  "sy_skin_lesions": {
   "no": 11,
   "date": "JUN 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "The barber's stall. One finger trails across the silver. A man inspects his own palms in a chipped basin, hears the latch behind him and pulls the blind across his reflection.",
+   "cuts": [
+    49,
+    91
+   ],
+   "wear": 0.89,
+   "edge_flare": 0.597,
+   "dye": "sepia",
+   "duration": 5.66667,
+   "rate": 18,
+   "seed": 4339,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    29,
+    54
+   ],
+   "splice_strength": 0.69
+  },
+  "seconds": 5.666667,
+  "source8": "The shaving glass",
+  "receipt8": "He asked me to turn the looking glass round to the wall. I did, and there on the back was a row of little dates in pencil. The first was in February.",
+  "captions": [
+   {
+    "at": 0.055556,
+    "text": "[A drip in an enamel bowl.]"
+   },
+   {
+    "at": 0.888889,
+    "text": "[A finger squeaks against wet glass.]"
+   },
+   {
+    "at": 2.0,
+    "text": "[Water spills over the rim.]"
+   },
+   {
+    "at": 3.166667,
+    "text": "[A breath. The door latch lifts.]"
+   },
+   {
+    "at": 4.444444,
+    "text": "[He groans.]"
+   },
+   {
+    "at": 5.111111,
+    "text": "[Curtain rings scrape along brass.]"
+   }
+  ]
  },
  "sy_paranoia": {
   "no": 12,
@@ -264,7 +364,59 @@
  "sy_abscesses": {
   "no": 15,
   "date": "JUL 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "Mail room. The third drawer sticks. He gets the letters out but the tape takes hold of a damp dressing. One letter has slipped its bundle.",
+   "cuts": [
+    33,
+    47,
+    62,
+    121
+   ],
+   "dye": "sepia",
+   "wear": 0.793,
+   "edge_flare": 1.13,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 59041,
+   "revision": 8,
+   "origin": "bedside",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    19,
+    28,
+    37,
+    72
+   ],
+   "splice_strength": 0.88
+  },
+  "seconds": 5.0,
+  "source8": "The third drawer",
+  "receipt8": "I knew that hand before I saw what the post office had stamped across it. My mother always wrote the address first, so I could post it for her on my way home.",
+  "captions": [
+   {
+    "at": 0.222222,
+    "text": "[A drawer sticks, then jolts open.]"
+   },
+   {
+    "at": 1.166667,
+    "text": "[Cloth catches. He cries out.]"
+   },
+   {
+    "at": 1.777778,
+    "text": "[A bundle thumps against the floor.]"
+   },
+   {
+    "at": 2.722222,
+    "text": "[He groans, stumbling.]"
+   },
+   {
+    "at": 3.833333,
+    "text": "[Rain at the window. Paper slides.]"
+   }
+  ]
  },
  "sy_haemophilia": {
   "no": 16,
@@ -722,6 +874,56 @@
    "tr_bird_2",
    "tr_livestock_1",
    "tr_livestock_2"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "An orderly doubles over beside an open carrier. The pigeon on its lid wears a message on one leg. The convoy takes off by fits and starts. A last bird waits on the threshold.",
+   "cuts": [
+    47,
+    88,
+    119
+   ],
+   "dye": "amber",
+   "wear": 0.824,
+   "edge_flare": 0.37,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 49143,
+   "revision": 8,
+   "origin": "loft",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    28,
+    52,
+    71
+   ],
+   "splice_strength": 1.37
+  },
+  "seconds": 5.0,
+  "source8": "The last bird",
+  "receipt8": "He could name them all by the way they took the air. Molly was always last. It took a fortnight for her to come back, with a blank slip of paper round her leg.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Pigeons coo behind a loose latch.]"
+   },
+   {
+    "at": 0.611111,
+    "text": "[A man coughs twice.]"
+   },
+   {
+    "at": 1.444444,
+    "text": "[Wings beat past the camera.]"
+   },
+   {
+    "at": 2.777778,
+    "text": "[Fluttering. A cough across the loft.]"
+   },
+   {
+    "at": 4.222222,
+    "text": "[One low coo. Four wingbeats.]"
+   }
   ]
  },
  "tx_blood": {
