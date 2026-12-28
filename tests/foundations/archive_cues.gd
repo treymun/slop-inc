@@ -222,6 +222,20 @@ func screening(archive):
 			check(paper._receipt.text.contains("Mara"),"recovered case slip")
 		var strip=paper.strip
 		check(strip.picks.size()==3 and strip.visible,"three contacts "+item.id)
+		p.size=Vector2(1230,692)
+		p._fit()
+		await wait_frames()
+		check(strip.visible and strip.position.y>=paper._receipt.position.y+paper._receipt.size.y,"large text contact access "+item.id)
+		check(strip.position.y+strip.size.y<=paper._group-6,"no overlap with running order")
+		p.size=Vector2(1600,904)
+		p._fit()
+		if i==0:
+			var saved=p._lengths[0]
+			p._lengths[0]=.78
+			p._tick(.11)
+			p._tick(.31)
+			check(paper._duration.text.begins_with("0:01 /"),"fractional running time advances through source second")
+			p._lengths[0]=saved
 		for j in strip.picks.size():
 			strip.buttons[j].pressed.emit()
 			check(p.bench.frame_index()==int(strip.picks[j]) and p.bench.paused,"contact selects source exposure")
@@ -252,6 +266,9 @@ func screening(archive):
 	p.bench._complete(p.bench._generation)
 	await wait_frames()
 	check(p._finished and p._hold.text=="Replay all","final hold")
+	var display=p._programme._duration.text.split(" / ")
+	check(display.size()==2 and display[0]==display[1],"counter ends on full programme length")
+	check(p._hold.accessibility_name=="Replay all","spoken key follows last exposure")
 	p._toggle()
 	check(p.index==0 and not p.bench.paused,"replay all")
 	p.dismiss()

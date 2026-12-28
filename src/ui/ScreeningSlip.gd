@@ -84,7 +84,8 @@ func shortcuts() -> Array:
 
 
 func set_time(sec:float) -> void:
-	_duration.text=UI.seconds_text(floorf(sec))+" / "+UI.seconds_text(_total)
+	var seconds:=_total if is_equal_approx(sec,_total) else floorf(sec)
+	_duration.text=UI.seconds_text(seconds)+" / "+UI.seconds_text(_total)
 
 
 func _stamp_for(d: Dictionary) -> String:
@@ -139,9 +140,9 @@ func _position(label: Label, y: float, px: int, minimum: float) -> float:
 	UI.position(label,_inset,y,w,minimum)
 	var face:=label.get_theme_font("font")
 	var lines:=face.get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,w-3.,px)
-	var height:=maxf(minimum,ceilf(lines.y*1.09)+3.)
-	label.size.y=height
-	return y+height
+	var height:=maxf(label.get_minimum_size().y+2.,ceilf(lines.y*1.05)+3.)
+	label.size.y=maxf(minimum,height)
+	return label.position.y+label.size.y
 
 
 func _arrange() -> void:
@@ -162,17 +163,22 @@ func _arrange() -> void:
 	y+=15.
 	var limit:=minf(101.,h*.128)
 	var pts:=16 if compact else clampi(roundi(w*.052),17,20)
+	# Shorten the two upcoming rows before the reader loses an exposure.
+	# A particularly long case receipt can use the second row as well.
+	var contacts:=not strip.picks.is_empty()
+	var reserve:=96. if contacts else 24.
+	var last:=h-_inset-31.
 	var stop:=_position(_receipt,y,pts,0.)
-	while stop>h-limit*2.-68. and pts>14:
+	while stop+reserve>last-112. and pts>14:
 		pts-=1
 		stop=_position(_receipt,y,pts,0.)
-	_group=floorf(maxf(stop+27.,h-2.*limit-_inset-48.))
-	if _group+81.>h-_inset and _left>0:_group=floorf(minf(_group,h-_inset-82.))
-	var room:=floorf(_group-stop-31.)
-	strip.visible=room>=71. and not strip.picks.is_empty()
+	_group=floorf(maxf(stop+reserve,h-2.*limit-_inset-48.))
+	_group=minf(_group,floorf(last-55.))
+	var room:=floorf(_group-stop-24.)
+	strip.visible=room>=62. and contacts
 	if strip.visible:
 		var sh:=minf(room,floorf(w*.25+31.))
-		UI.position(strip,_inset,stop+floorf((_group-stop-sh)*.47),w,sh)
+		UI.position(strip,_inset,stop+floorf((_group-stop-sh)*.4),w,sh)
 	UI.position(_next,_inset,_group,w,24.)
 	var entry_h:=floorf((h-_inset-_group-31.)/2.)
 	for i in 2:
@@ -181,10 +187,13 @@ func _arrange() -> void:
 		var box:=_rows[i]
 		box.visible=i<_left and not (i==1 and short)
 		UI.position(box,_inset-6.,_group+31.+rh*i,w+12.,rh)
-		var ph:=minf(72.,rh-13.)
+		var ph:=minf(72. if w>=275. else 53.,rh-13.)
 		var pw:=roundf(ph*4./3.)
 		UI.position(_thumbs[i],6.,(rh-ph)*.5,pw,ph)
 		var pad:=pw+15.
+		var point:=17
+		while point>14 and UI.BODY.get_string_size(_lines[i].text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x>w-pad+7:point-=1
+		_lines[i].add_theme_font_size_override("font_size",point)
 		UI.position(_lines[i],pad,rh*.5-23,w-pad+7,24.)
 		UI.position(_numbers[i],pad,rh*.5+1,w-pad+7,21.)
 		_numbers[i].add_theme_font_size_override("font_size",12 if compact else 13)

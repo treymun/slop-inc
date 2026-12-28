@@ -115,7 +115,6 @@ func _show_index(i: int) -> void:
 	var options:={"muted":Notes.get_pref("muted",false),"premiere":true,"loop":false}
 	_failed=not bench.load_sources(row,{},options)
 	_programme.set_page(order,index,_total)
-	_programme.set_time(_lengths[index])
 	_last_clock=-1
 	_fit()
 	_changed()
@@ -163,6 +162,8 @@ func _changed() -> void:
 	_inspect.face(_film)
 	_picture.face(_film,_dark)
 	_keys.back().face(_film)
+	for key:Button in [_hold,_picture,_mute]:
+		key.accessibility_name=key.text
 	_tick(bench.at)
 	var nav:Array=[]
 	nav.append_array(_keys)
@@ -180,9 +181,10 @@ func _tick(at: float) -> void:
 	elif _captioned and not bench.decks[0].intertitle_active():
 		caption=Bench.caption_at(order[index],at)
 	if _subtitle.text!=caption:_subtitle.text=caption
-	var clock:=floori(at)
+	var elapsed:=_total if _finished else _lengths[index]+at
+	var clock:=roundi(elapsed) if _finished else floori(elapsed)
 	if _last_clock!=clock:
-		_programme.set_time(_lengths[index]+at)
+		_programme.set_time(elapsed)
 		_last_clock=clock
 	_rail.queue_redraw()
 
@@ -194,7 +196,6 @@ func _advance() -> void:
 		_changeover.call_deferred(index)
 	else:
 		_finished=true
-		_programme.set_time(_total)
 		_changed()
 		_hold.grab_focus()
 
