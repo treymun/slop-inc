@@ -46,6 +46,7 @@ var _dismissed := false
 var _failure := false
 var _holder: Control
 var _message_until := 0
+var _answer_at := -1.0
 
 
 func _ready() -> void:
@@ -104,6 +105,7 @@ func open_recording(primary: Dictionary, secondary: Dictionary = {}, options: Di
 	case_id = str(options.get("case_id",""))
 	_authored = options.get("marks",[]).duplicate(true)
 	_selected = {}
+	_answer_at = -1.
 	_captions_on = bool(options.get("cc",Notes.get_pref("cc",true)))
 	var settings := options.duplicate()
 	settings.merge({"muted":Notes.get_pref("muted",false),"loop":Notes.get_pref("loop",false)})
@@ -155,6 +157,7 @@ func _select_context() -> void:
 	var paired := bench.sources.size() == 2
 	_heading.text = str(_options.get("title",row.title)) if not paired else str(_options.get("title","Compare recordings"))
 	_heading.add_theme_font_override("font",UI.STOCK if row.film else UI.HEAD)
+	_heading.tooltip_text=_heading.text
 	var detail := str(row.source)
 	if detail.is_empty():
 		detail = str(row.stamp if row.stamp else row.date)
@@ -188,9 +191,19 @@ func _refresh_status() -> void:
 
 
 func _announce(text: String) -> void:
+	_answer_at = -1.
 	_status.text = text
 	_message_until = Time.get_ticks_msec()+3400
 	set_process(true)
+
+
+## Let a player read the comparison result while the pair is held.
+## Clear it on the next seek, including when captions are disabled.
+func reply_to_mark(text:String) -> void:
+	_answer_at=bench.at
+	_status.text=text
+	_message_until=0
+	set_process(false)
 
 
 func _process(_delta: float) -> void:
@@ -223,6 +236,9 @@ func _lines(row: Dictionary) -> Array:
 
 
 func _update_caption(at: float) -> void:
+	if _answer_at>=0. and not is_equal_approx(at,_answer_at):
+		_answer_at=-1.
+		_refresh_status()
 	if bench.sources.is_empty() or not _captions_on:
 		_subtitle.text = ""
 		return
@@ -240,7 +256,7 @@ func _refresh_marks() -> void:
 		point.at = clampf(float(point.get("at",0.)),bench.start,bench.last())
 		point["authored"] = true
 		_marks.append(point)
-	for stamp in Notes.marks(row):
+	for stamp in ([] if _options.get("transient",false) else Notes.marks(row)):
 		var at := float(stamp)-float(row.offset)
 		if at < bench.start-.0001 or at >= bench.length-.0001 or not _near(at,.01).is_empty():
 			continue
@@ -272,7 +288,8 @@ func mark_frame() -> void:
 	_selected["source"] = row.id
 	if _selected.get("title","") == "":
 		_selected.title = "Marked frame"
-	Notes.set_mark(row,bench.at+float(row.offset),true)
+	if not _options.get("transient",false):
+		Notes.set_mark(row,bench.at+float(row.offset),true)
 	_refresh_marks()
 	_announce("Marked    %s    %s" % [UI.stamp(bench.at,bench.rate),str(_selected.title)])
 	marked.emit(case_id,str(row.id),id,bench.at)
@@ -329,7 +346,11 @@ func _fit() -> void:
 		right-=bw
 		UI.position(b,right,14,bw,35)
 		right-=6
-	UI.position(_heading,inset,5,right-inset-6,30)
+	var available:=right-inset-6.
+	var point:=22
+	while point>14 and _heading.get_theme_font("font").get_string_size(_heading.text,HORIZONTAL_ALIGNMENT_LEFT,-1,point).x>available:point-=1
+	_heading.add_theme_font_size_override("font_size",point)
+	UI.position(_heading,inset,5,available,30)
 	UI.position(_owner,inset,33,right-inset-6,20)
 	if paired:
 		var pair_w := (cw-105.)/2.

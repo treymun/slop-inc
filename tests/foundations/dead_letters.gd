@@ -1,0 +1,174 @@
+extends SceneTree
+## Exercise the provenance of every envelope, mixed clocks, proof through
+## captions, personal marks and persistence in an isolated archive.
+const Lab := preload("res://tests/foundations/Lab.gd")
+var game
+var post
+var bag
+var checks:=0
+var failures:=0
+
+
+func _initialize():
+	if not Lab.isolated():
+		quit(9)
+		return
+	run.call_deferred()
+
+
+func check(value:bool,what:String):
+	checks+=1
+	if not value:
+		print("FAIL ",what)
+		failures+=1
+
+
+func settle():
+	for i in 3:
+		await process_frame
+
+
+func mail(i:int):
+	var letter=post.LETTERS[i]
+	var id:String=letter.id
+	bag._pick(i)
+	check(not bag._available and bag._compare.disabled,"no evidence "+id)
+	for row in [letter.a,letter.b]:
+		var source=post.address(row)
+		check(source.sealed and source.size()==2 and not source.ref.ends_with(" 000"),"number only "+id)
+	check(not post.file(letter,0.),"no filing sealed "+id)
+	check(not bag._page._photos[0].texture and not bag._page._photos[1].texture,"no photos "+id)
+	game.career.tapes_seen[letter.a[0]]=true
+	bag._pick(i)
+	check(bag._page._photos[0].texture!=null and not bag._page._photos[1].texture,"one photo "+id)
+	check(not post.ready(letter) and post.match_pair(letter).is_empty(),"one copy "+id)
+	game.career.tapes_seen[letter.b[0]]=true
+	bag._pick(i)
+	check(post.count_waiting()==1 and not bag._compare.disabled,"pair available "+id)
+	var pair=post.match_pair(letter)
+	check(not pair.is_empty(),"shared time "+id)
+	if pair.is_empty():return
+	for row in [pair.a,pair.b]:
+		var frame:float=(pair.at+row.offset)*row.rate
+		check(abs(frame-round(frame))<.001,"exposed frame "+id)
+		check(not row.captions.is_empty(),"transcript available "+id)
+	check(not post.file(letter,NAN) and not post.file(letter,INF) and not post.file(letter,-.01),"finite only "+id)
+	check(not post.file(letter,pair.at+pair.margin+.01),"outside late "+id)
+	check(not post.file(letter,pair.at-pair.margin-.01),"outside early "+id)
+	bag._clue()
+	check(bag._page._body.text.contains(letter.b_hint),"paired hint "+id)
+	bag._play()
+	await settle()
+	var deck=bag._inspector
+	check(not deck._failure and deck.bench.sources.size()==2,"threaded "+id)
+	if deck._failure:
+		deck.dismiss()
+		return
+	deck.bench.seek(0.,true)
+	deck.mark_frame()
+	check(deck._status.text.contains("Too early") and deck.bench.paused,"early held "+id)
+	check(not post.filed(letter) and deck._marks.is_empty(),"private mark "+id)
+	deck.bench.seek(pair.at+.19,true)
+	check(not deck._status.text.contains("Too early"),"clear old feedback "+id)
+	var listening:int=1 if i%2 or i==2 else 0
+	var at:float=deck.bench.at
+	deck.bench.choose(listening,true)
+	deck.mark_frame()
+	await settle()
+	check(bag._inspector==null and post.filed(letter),"letter "+id)
+	check(bag._page._body.text==letter.letter and not bag._hint.visible,"open page "+id)
+	check(post.count_filed()==i+1 and post.count_waiting()==0,"count "+id)
+	check(bag._enclosure.disabled==(i+1<post.ENCLOSURE),"enclosure lock "+id)
+	check(post.file(letter,pair.at),"second answer "+id)
+	check(absf(at-post.replay_position(letter,pair))<.0001,"first answer kept "+id)
+	bag._play()
+	await settle()
+	deck=bag._inspector
+	check(deck.bench.active==listening and deck.bench.paused,"saved ear "+id)
+	check(absf(deck.bench.at-at)<.0001,"no time drift "+id)
+	deck.dismiss()
+	await settle()
+
+
+func cassette():
+	var sound=root.get_node("AudioManager")
+	var enclosure=load("res://src/ui/Enclosure.gd")
+	var start:int=sound._duck_count
+	var prev:=-1.
+	for line in enclosure.CAPTIONS:
+		check(line[0]>prev and line[0]<15.2 and line[1].length()<=64,"transcript "+str(line[0]))
+		prev=line[0]
+	for guard in ["","reduce_flashing","reduced_motion","recording_stills"]:
+		for key in ["reduce_flashing","reduced_motion","recording_stills"]:game.settings[key]=key==guard
+		game.career.viewing_shelf.muted=false
+		game.career.viewing_shelf.cc=true
+		game.settings.tape_sound=true
+		bag._watch()
+		var film=bag._packet
+		await settle()
+		check(not film._failed and film._final_photo and film._cover,"all media "+guard)
+		if film._failed:
+			film.dismiss()
+			await settle()
+			continue
+		check(film._paper.visible==(guard!="") and film._player.visible==(guard==""),"safe presentation "+guard)
+		if guard=="":
+			check(film._mat.get_shader_parameter("revision")==8.,"correct deck")
+			check(film._mat.get_shader_parameter("strain_at")>7.,"handling cue")
+		check(sound._duck_count==start+1,"listening "+guard)
+		film._play()
+		check(film._player.paused and sound._duck_count==start,"pause "+guard)
+		film._captions()
+		await settle()
+		check(film._label.text.is_empty(),"captions off "+guard)
+		film._captions()
+		film._play()
+		film._sound()
+		check(film._player.volume_db<=-79. and sound._duck_count==start,"mute "+guard)
+		film._sound()
+		check(sound._duck_count==start+1,"resume "+guard)
+		film.dismiss()
+		await settle()
+		check(sound._duck_count==start and bag._packet==null,"clean close "+guard)
+
+
+func run():
+	game=root.get_node("GameState")
+	post=load("res://src/ui/DeadLetters.gd")
+	game.career["tapes_seen"]={}
+	var personal={"tape:sy_sweating":[.31]}
+	game.career["viewing_shelf"]={"marks":personal.duplicate(true),"cc":true}
+	game.settings.tape_sound=false
+	game.settings.recording_stills=true
+	bag=load("res://src/ui/MailBag.gd").new()
+	root.add_child(bag)
+	await settle()
+	check(not post.count_filed() and not post.count_waiting(),"empty profile")
+	bag._watch()
+	check(bag._packet==null,"enclosure protected")
+	for i in post.LETTERS.size():await mail(i)
+	check(game.career.viewing_shelf.marks==personal,"personal marks unchanged")
+	check(game.career.tapes_seen.size()==14,"no extra discoveries")
+	var saved=game.career.duplicate(true)
+	game.career.viewing_shelf={}
+	check(post.count_filed()==0,"another shelf")
+	game.load_profile()
+	check(post.count_filed()==7,"seven restored")
+	for letter in post.LETTERS:
+		var expected=saved.viewing_shelf.letters.get(letter.id,{})
+		var reopened=game.career.viewing_shelf.letters.get(letter.id,{})
+		check(expected.get("ear")==reopened.get("ear"),"saved ear "+letter.id)
+		check(absf(float(expected.get("at",0.))-float(reopened.get("at",-1.)))<.00001,"saved frame "+letter.id)
+		check(post.replay_source(letter)==int(expected.get("ear",-1)),"ear from disk "+letter.id)
+	game.career.tapes_seen.erase(post.LETTERS[0].a[0])
+	check(post.count_filed()==6,"lost source reseals")
+	game.career.viewing_shelf.letters={"cup":"bad record","wire":{"at":NAN}}
+	check(post.count_filed()==0,"invalid records")
+	game.career=saved
+	bag._pick(6)
+	if post.count_filed()==7:await cassette()
+	bag.dismiss()
+	await settle()
+	print("Dead letters ",checks," checks, failures ",failures)
+	quit(1 if failures else 0)
+

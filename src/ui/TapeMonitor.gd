@@ -379,6 +379,34 @@ func _mix_signature() -> Vector3:
 	return Vector3(float(settings.get("master_volume", 0.85)), float(settings.get("sfx_volume", 0.85)), float(settings.get("music_volume", 0.65)))
 
 
+## The private cassette and both shelves run on the same playback head.
+static func configure_signal(mat:ShaderMaterial, scan:Dictionary, medium:String, film:=false, old:=false) -> void:
+	mat.set_shader_parameter("medium", MEDIA.find(medium))
+	mat.set_shader_parameter("revision", float(scan.get("revision", 0)))
+	mat.set_shader_parameter("print_seed", float(scan.get("seed", 0)) / 512.0)
+	var head := Vector4(0.104, 0.32, 0.107, 0.184)
+	var run_in: Array = scan.get("thread_map", [])
+	if run_in.size() == 4:
+		head = Vector4(float(run_in[0]), float(run_in[1]), maxf(0.01, run_in[2]), maxf(0.03, run_in[3]))
+	mat.set_shader_parameter("thread_map", head)
+	mat.set_shader_parameter("frame_rate", float(scan.get("rate", 18 if film else 30)))
+	mat.set_shader_parameter("duration", float(scan.get("duration", 0)))
+	mat.set_shader_parameter("handling", maxi(0, ["normal", "heat", "nausea", "insanity", "flash"].find(scan.get("mode", "normal"))))
+	for cue in ["strain_at", "unravel_at", "grab_at", "loss_at", "flare_at", "kick_at"]:
+		mat.set_shader_parameter(cue, float(scan.get(cue, -12.0)))
+	# Press times are seconds. Joins are frame indices of the destination shot.
+	for key in ["press_at", "joins"]:
+		var cues: Array = scan.get(key, [])
+		var pair := Vector2(float(cues[0]) if cues.size() else -12.0, float(cues[1]) if cues.size() > 1 else -12.0)
+		mat.set_shader_parameter("print_joins" if key == "joins" else "press_at", pair)
+		if key == "joins":
+			mat.set_shader_parameter("extra_joins", Vector2(float(cues[2]) if cues.size() > 2 else -12.0, float(cues[3]) if cues.size() > 3 else -12.0))
+	mat.set_shader_parameter("pickup", clampf(float(scan.get("pickup", 0.0)), 0.0, 1.25))
+	mat.set_shader_parameter("wear", clampf(float(scan.get("wear", 1.0)), 0.0, 1.34))
+	mat.set_shader_parameter("edge_flare", clampf(float(scan.get("edge_flare", 0.85)), 0.0, 2.0))
+	mat.set_shader_parameter("crop", 0.4 if old and not film else 0.0)
+
+
 func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> void:
 	_scan = info.get("scan8", {})
 	# Cabinets used by the proof room may open a pilot before the catalogue
@@ -387,30 +415,7 @@ func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> vo
 	_medium = str(_scan.get("medium", fallback)) if not (old and not film) else "film"
 	if _medium not in MEDIA:
 		_medium = fallback
-	_mat.set_shader_parameter("medium", MEDIA.find(_medium))
-	_mat.set_shader_parameter("revision", float(_scan.get("revision", 0)))
-	_mat.set_shader_parameter("print_seed", float(_scan.get("seed", 0)) / 512.0)
-	var head := Vector4(0.104, 0.32, 0.107, 0.184)
-	var run_in: Array = _scan.get("thread_map", [])
-	if run_in.size() == 4:
-		head = Vector4(float(run_in[0]), float(run_in[1]), maxf(0.01, run_in[2]), maxf(0.03, run_in[3]))
-	_mat.set_shader_parameter("thread_map", head)
-	_mat.set_shader_parameter("frame_rate", float(_scan.get("rate", 18 if film else 30)))
-	_mat.set_shader_parameter("duration", float(_scan.get("duration", 0)))
-	_mat.set_shader_parameter("handling", maxi(0, ["normal", "heat", "nausea", "insanity", "flash"].find(_scan.get("mode", "normal"))))
-	for cue in ["strain_at", "unravel_at", "grab_at", "loss_at", "flare_at", "kick_at"]:
-		_mat.set_shader_parameter(cue, float(_scan.get(cue, -12.0)))
-	# Press times are seconds. Joins are frame indices of the destination shot.
-	for key in ["press_at", "joins"]:
-		var cues: Array = _scan.get(key, [])
-		var pair := Vector2(float(cues[0]) if cues.size() else -12.0, float(cues[1]) if cues.size() > 1 else -12.0)
-		_mat.set_shader_parameter("print_joins" if key == "joins" else "press_at", pair)
-		if key == "joins":
-			_mat.set_shader_parameter("extra_joins", Vector2(float(cues[2]) if cues.size() > 2 else -12.0, float(cues[3]) if cues.size() > 3 else -12.0))
-	_mat.set_shader_parameter("pickup", clampf(float(_scan.get("pickup", 0.0)), 0.0, 1.25))
-	_mat.set_shader_parameter("wear", clampf(float(_scan.get("wear", 1.0)), 0.0, 1.34))
-	_mat.set_shader_parameter("edge_flare", clampf(float(_scan.get("edge_flare", 0.85)), 0.0, 2.0))
-	_mat.set_shader_parameter("crop", 0.4 if old and not film else 0.0)
+	configure_signal(_mat,_scan,_medium,film,old)
 	_film_mode = old
 	_film.visible = old and not film
 	_bbc.copy_mode = BackBufferCopy.COPY_MODE_RECT if _film.visible else BackBufferCopy.COPY_MODE_DISABLED

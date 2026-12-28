@@ -14,6 +14,8 @@ const Bench := preload("res://src/ui/TapeBench.gd")
 const Controls := preload("res://src/ui/TapeControls.gd")
 const Inspector := preload("res://src/ui/TapeInspector.gd")
 const Screening := preload("res://src/ui/TapeScreening.gd")
+const Post := preload("res://src/ui/DeadLetters.gd")
+const Mail := preload("res://src/ui/MailBag.gd")
 const CATALOGUE := ["Video", "1919 films", "Case files", "Saved"]
 const GAP := 11
 var _player: TapeMonitor
@@ -41,6 +43,8 @@ var _screening:Control
 var _continue_preview:=false
 var _close: Button
 var _sealed: Button
+var _mail: Button
+var _bag: Control
 var _idle: PanelContainer
 var _leader := preload("res://src/ui/ArchiveLeader.gd").new()
 var _idle_title: Label
@@ -100,6 +104,7 @@ func _ready() -> void:
 		_tabs.append(Switch.build(self,CATALOGUE[i],_select_tab.bind(i),"",15))
 	if GameState.career.get("story_endings",{}).has("night_shift/badge"):
 		_sealed=Switch.build(self,"Sealed reel",_show_2055,"Mara Weiss    /    Berlin    /    March 2055")
+	_mail=Switch.build(self,"Letters",_read_mail,"Look for correspondence between two recordings    D")
 	_close=Switch.build(self,"Close",close,"Return to the menu    Esc",15)
 	_shelf_title = UI.label(self,"",18,UI.condensed())
 	_counts = UI.label(self,"",12,UI.NUMBER,UI.SUB)
@@ -202,6 +207,8 @@ func _fit_width() -> void:
 	var bar_y:=roundf((top-bar_h)/2.)
 	UI.position(_close,right-82.,bar_y,82.,bar_h)
 	right-=95.
+	UI.position(_mail,right-95.,bar_y,95.,bar_h)
+	right-=103.
 	if _sealed:
 		UI.position(_sealed,right-91.,bar_y,91.,bar_h)
 		right-=99.
@@ -211,6 +218,7 @@ func _fit_width() -> void:
 		right-=5.
 	_stamp_x=mx
 	_stamp_y=top*.5
+	_title.text="Recordings" if right-mx-55.<215. else "Recording archive"
 	UI.position(_title,mx+50.,6.,right-mx-55.,34.)
 	UI.position(_count,mx+50.,top-29.,right-mx-55.,20.)
 	var x:=roundf(w*clampf(.47+.11*(w-1000.)/1400.,.445,.585))
@@ -353,6 +361,37 @@ func _shelve_programme() -> void:
 		_order()
 
 
+func _read_mail() -> void:
+	if is_instance_valid(_bag):return
+	if not _pending_pair.is_empty():_cancel_pair()
+	_continue_preview=not _candidate.is_empty() and not _bench.paused
+	_bench.pause()
+	_bag=Mail.new()
+	add_child(_bag)
+	_bag.closed.connect(_return_from_mail)
+
+
+func _postmark() -> void:
+	var waiting:=Post.count_waiting()
+	_mail.text="Letters %d"%waiting if waiting>0 else "Letters"
+	_mail.face(_film,waiting>0)
+	_mail.tooltip_text="Dead letters    /    %d ready to compare    D"%waiting
+
+
+func _return_from_mail() -> void:
+	_bag=null
+	_postmark()
+	if not _candidate.is_empty():
+		var muted:=bool(Notes.get_pref("muted",false))
+		if _bench.muted!=muted:_bench.toggle_mute()
+		_bench.looped=bool(Notes.get_pref("loop",false))
+		if _continue_preview and _bench.paused:_bench.toggle_play()
+		_refresh_card()
+	_continue_preview=false
+	_order()
+	_mail.grab_focus()
+
+
 func _show_2055() -> void:
 	_eject()
 	preload("res://src/ui/StoryDirector.gd").show_reel(self)
@@ -396,6 +435,8 @@ func _input(event: InputEvent) -> void:
 		_step(-1 if event.keycode==KEY_BRACKETLEFT else 1)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R and not event.ctrl_pressed and not event.alt_pressed:
 		_screen_all()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D and not event.ctrl_pressed and not event.alt_pressed:
+		_read_mail()
 	elif _cc.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		_toggle_captions()
 	elif _deck.visible and _deck.shortcut(event):
@@ -878,6 +919,7 @@ func _rebuild(keep_playing := false) -> void:
 	for control in _wells+[_close]:
 		control.face(_film)
 	if _sealed:_sealed.face(_film,true)
+	_postmark()
 	_count.text="%d of %d recovered" % [recovered,rows.size()] if _tab!=3 else "%d saved recordings" % [recovered]
 	_counts.text="%d shown" % [_tiles.size()]
 	for i in _tabs.size():
@@ -902,7 +944,7 @@ func _rebuild(keep_playing := false) -> void:
 func _order() -> void:
 	var links: Array=[]
 	links.append_array(_tabs)
-	links.append_array([_sealed,_close,_search,_filter,_continuous])
+	links.append_array([_sealed,_mail,_close,_search,_filter,_continuous])
 	if _deck.visible:
 		if _cc.visible:links.append(_cc)
 		links.append_array(_deck.focus_list())

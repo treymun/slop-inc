@@ -144,7 +144,7 @@ func load_sources(a: Dictionary, b := {}, options := {}) -> bool:
 	paused = bool(options.get("paused", false))
 	var target := float(options.get("at", start))
 	if target > 0.0 or paused or sources.size() > 1 or float(sources[0].offset) != 0.0:
-		seek(target, paused)
+		seek(target, paused, not bool(options.get("restore_pair",false)))
 	else:
 		at = start
 		_refresh(true)
@@ -298,13 +298,15 @@ func _refresh(force := false) -> void:
 		changed.emit()
 
 
-func seek(target: float, hold := true) -> void:
+func seek(target: float, hold := true, snap := true) -> void:
 	if sources.is_empty():
 		return
 	_generation += 1
 	ended = false
 	paused = hold
-	at = to_time(_frame_at(target))
+	# An A/B switch can leave an 18 Hz pair on a frame held by the
+	# 30 Hz head. Reopening the same pair must not move either picture.
+	at = to_time(_frame_at(target)) if snap else clampf(target,start,last())
 	for i in sources.size():
 		decks[i].seek_transport(at + float(sources[i].offset), paused)
 	_correction_after = Time.get_ticks_msec()+120
