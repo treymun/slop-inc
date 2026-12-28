@@ -150,7 +150,7 @@ static func _sealed_index(path: String) -> Dictionary:
 	return {"ok": true, "summary": row, "generation": generation}
 
 
-static func _read_campaign(path: String, preview: bool = false) -> Dictionary:
+static func _read_campaign(path: String, preview: bool = false, receipt: bool = false) -> Dictionary:
 	if preview:
 		var compact := _sealed_index(path)
 		if not compact.is_empty():
@@ -169,7 +169,9 @@ static func _read_campaign(path: String, preview: bool = false) -> Dictionary:
 			return {"ok": false, "error": "The save is missing its integrity check."}
 		if (raw.left(split + 1) + raw.substr(start + 66)).sha256_text() != digest:
 			return {"ok": false, "error": "The world or its catalogue entry has changed on disk."}
-	var result := _decode(d, preview)
+	var result := _decode(d, preview, receipt)
+	if receipt and result.ok:
+		result["digest"] = input.text.sha256_text()
 	if result.ok:
 		var stamp: Variant = result.summary.get("saved_at", d.get("saved_at_unix", FileAccess.get_modified_time(path)))
 		var saved_at := float(stamp) if _number(stamp) else float(FileAccess.get_modified_time(path))
@@ -210,7 +212,14 @@ static func read_summary(path: String) -> Dictionary:
 	return summary
 
 
-static func _decode(d: Dictionary, preview: bool = false) -> Dictionary:
+## The returns desk accepts only a primary file. It must never pick up
+## a staged write or quietly attribute a recording to an older backup.
+## Check the whole envelope and payload, bypassing the shared menu cache.
+static func read_receipt(path: String) -> Dictionary:
+	return _read_campaign(path, false, true)
+
+
+static func _decode(d: Dictionary, preview: bool = false, receipt: bool = false) -> Dictionary:
 	var ver := _version(d.get("save_version"))
 	if ver < MIN_SUPPORTED_VERSION or ver > SAVE_VERSION:
 		return {"ok": false, "state": "future" if ver > SAVE_VERSION else "damaged",
@@ -237,11 +246,21 @@ static func _decode(d: Dictionary, preview: bool = false) -> Dictionary:
 		if not d.get("sim_state") is Dictionary:
 			return {"ok": false, "error": "Missing simulation payload."}
 		raw = d.sim_state
-	var validation := _validate(raw)
+	var validation := _validate(raw, SimState.new().to_dict() if receipt else {})
 	if not validation.ok:
 		return validation
 	var state: Variant
-	if preview and ver >= 3 and raw.has_all(["flavor", "strain_name", "archetype_id", "difficulty_id",
+	if receipt:
+		# Don't rebuild the journal or retain a simulation on the UI thread.
+		# Only the legacy fallback needs the action log and owned upgrades.
+		if raw.get("is_tutorial", false) or raw.get("status", "ongoing") == "ongoing":
+			return {"ok": false}
+		var subset := {}
+		for k in ["flavor", "strain_name", "status", "era_id", "start_year", "tick", "civic", "owned_upgrades", "action_log"]:
+			if raw.has(k):
+				subset[k] = raw[k]
+		state = SimState.from_dict(subset)
+	elif preview and ver >= 3 and raw.has_all(["flavor", "strain_name", "archetype_id", "difficulty_id",
 		"regions_reached", "research_progress", "status", "era_id", "start_year", "starting_region_id",
 		"final_score", "is_tutorial", "initial_seed"]):
 		state = raw
@@ -255,18 +274,20 @@ static func _decode(d: Dictionary, preview: bool = false) -> Dictionary:
 	}
 
 
-static func _validate(raw: Dictionary) -> Dictionary:
+static func _validate(raw: Dictionary, defaults: Dictionary = {}) -> Dictionary:
 	var schema := _version(raw.get("schema_version", 1))
 	if schema > SimState.SAVE_SCHEMA_VERSION:
 		return {"ok": false, "state": "future", "error": "Unsupported world version: %d" % schema}
 	if schema < 1 or not raw.get("regions") is Dictionary or raw.regions.is_empty() or _version(raw.get("tick")) < 0:
 		return {"ok": false, "error": "The world data is incomplete."}
-	if _defaults.is_empty():
-		_defaults = SimState.new().to_dict()
+	if defaults.is_empty():
+		if _defaults.is_empty():
+			_defaults = SimState.new().to_dict()
+		defaults = _defaults
 	for key in raw:
-		if not _defaults.has(key):
+		if not defaults.has(key):
 			continue
-		var expected := typeof(_defaults[key])
+		var expected := typeof(defaults[key])
 		if expected in [TYPE_INT, TYPE_FLOAT]:
 			if not _number(raw[key]):
 				return {"ok": false, "error": "Invalid numeric campaign value."}

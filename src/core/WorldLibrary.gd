@@ -72,7 +72,7 @@ func catalogue() -> Dictionary:
 	return {"live":live, "finished":finished, "problems":problems}
 
 
-## The returns desk walks this list incrementally, one file per frame.
+## The returns desk walks this list incrementally, one file per worker job.
 ## Keep path handling and verification in the same place as the library.
 func return_slots() -> Array:
 	return _slot_ids()
@@ -81,12 +81,15 @@ func return_slots() -> Array:
 func read_ending(id: String) -> Dictionary:
 	var path := _slot_path(id)
 	if path.is_empty(): return {}
-	var entry := SaveManager.inspect_campaign(path)
-	if not entry.ok or entry.state != "clean" or entry.summary.status=="ongoing" or entry.summary.get("tutorial",false):
-		return {}
-	var source := SaveManager.load_campaign(path)
-	if not source.ok or source.state != "clean": return {}
+	if not FileAccess.file_exists(path): return {}
+	var source := SaveManager.read_receipt(path)
+	if not source.ok: return {}
 	return source
+
+
+func same_ending(id: String, digest: String) -> bool:
+	var path := _slot_path(id)
+	return path != "" and digest != "" and FileAccess.file_exists(path) and FileAccess.get_sha256(path) == digest
 
 
 func list_runs(completed: bool) -> Array:

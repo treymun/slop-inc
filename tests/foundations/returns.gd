@@ -63,8 +63,8 @@ func prepare():
 
 
 func wait_for(m):
-	for i in 60:
-		if not m._pending:break
+	var until:=Time.get_ticks_msec()+15000
+	while m._pending and Time.get_ticks_msec()<until:
 		await process_frame
 	await frames()
 	check(not m._pending,"scan completed")
@@ -84,10 +84,25 @@ func run():
 	var orig=hashes(lib)
 	check(orig.size()==6,"all fixtures")
 	var intake=load("res://src/ui/ReturnsDesk.gd")
+	# Quit the drawer while the first read is in flight. Neither the worker
+	# nor its pending results should outlive the job or affect a second desk.
+	var first=intake.new()
+	root.add_child(first)
+	first._process(0.)
+	var job=first.index._job
+	check(job!=null and first._pending,"private worker dispatched")
+	first.dismiss()
 	var desk=intake.new()
 	root.add_child(desk)
 	await wait_for(desk)
+	check(not is_instance_valid(first) and job.ready,"cancelled drawer reaped")
 	check(desk.index.worlds==3,"valid endings")
+	var tampered:Dictionary=desk._tickets[0].duplicate(true)
+	tampered.source.id="sy_sneezing"
+	check(not desk.index.verify(tampered),"altered address rejected")
+	tampered=desk._tickets[0].duplicate(true)
+	tampered.stamp="APR 01, 2000"
+	check(not desk.index.verify(tampered),"altered date rejected")
 	check(gs.career.tapes_seen.is_empty(),"nothing opened by scan")
 	check(desk._tickets.size()==14,"distinct unfiled sources")
 	var keys=[]
@@ -161,6 +176,17 @@ func run():
 	desk._check()
 	await wait_for(desk)
 	check(desk._tickets.size()==11 and desk._tickets[0].world=="New name","fresh claim")
+	var replacement:Dictionary=desk._tickets[0]
+	var path=lib._slot_path(replacement.slot)
+	var staged=path+".writing"
+	var backup=path+".bak"
+	check(FileAccess.file_exists(backup),"older generation present")
+	check(DirAccess.rename_absolute(path,staged)==OK,"simulate interrupted save")
+	check(not desk.index.verify(replacement),"do not claim the backup")
+	desk._check()
+	await wait_for(desk)
+	check(desk.index.worlds==2 and not desk._tickets.any(func(x):return x.slot==replacement.slot),"skip staged and backup sources")
+	check(DirAccess.rename_absolute(staged,path)==OK,"restore fixture")
 	desk.dismiss()
 	await frames()
 	check(shelf._returns.has_focus(),"restored focus")
