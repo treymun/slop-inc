@@ -21,6 +21,8 @@ var _plate:=ShaderMaterial.new()
 var _photo:=TextureRect.new()
 var _frame:Control
 var _swap:Button
+var _expand:Button
+var _atlas_selected:=false
 var _view:Button
 var _title:Label
 var _city:Label
@@ -96,8 +98,7 @@ func _ready() -> void:
 	_city.mouse_filter=MOUSE_FILTER_PASS
 	_swap=P.button(strip,"Atlas",_swap_view,"link",_edition,14)
 	_swap.tooltip_text="Change between the reconstructed street and the regional plate"
-	var arena:=P.button(strip,"Expand",_panorama,"quiet",_edition,14)
-	arena.tooltip_text="Inspect the street at full size"
+	_expand=P.button(strip,"Expand",_panorama,"quiet",_edition,14)
 	_status=P.text(P.margin(stack,12,0,10,7),"","mono",12,P.color("soft"),_edition,true)
 	_status.max_lines_visible=2
 	var selectors:=P.row(stack,2,true)
@@ -124,8 +125,27 @@ func _ready() -> void:
 
 
 func _street_changed() -> void:
-	if _skyline._window.visible:
+	_present_view()
+	if _skyline._window.is_visible_in_tree():
 		_skyline._view.grab_focus()
+	elif _expand.is_visible_in_tree():
+		_expand.grab_focus()
+
+
+func _present_view() -> void:
+	# Keep the region beside the enlarged street. A temporary change here
+	# should never replace the player's preferred view after closing it.
+	var expanded:=_skyline._window.visible
+	var has_plate:=_photo.texture!=null
+	_photo.visible=has_plate and (expanded or _atlas_selected)
+	_swap.visible=has_plate and not expanded
+	_swap.text="Street" if _atlas_selected else "Atlas"
+	_frame.visible=has_plate or not expanded
+	_skyline.thumbnail.visible=not expanded and not _photo.visible
+	_expand.text="Reduce" if expanded else "Expand"
+	_expand.tooltip_text="Close the enlarged street    [Esc]" if expanded else "Inspect the street at full size"
+	_view.tooltip_text=_expand.tooltip_text
+	_view.accessibility_name=_expand.text+" street view in "+_skyline.city
 
 
 func _visibility() -> void:
@@ -151,14 +171,12 @@ func _process(_delta:float) -> void:
 
 
 func _panorama() -> void:
-	if _photo.visible:_swap_view()
 	_skyline.toggle_panorama()
 
 
 func _swap_view() -> void:
-	_photo.visible=not _photo.visible
-	_skyline.show_thumbnail(not _photo.visible)
-	_swap.text="Street" if _photo.visible else "Atlas"
+	_atlas_selected=not _atlas_selected
+	_present_view()
 
 
 func _page_to(idx:int) -> void:
@@ -365,8 +383,7 @@ func _portrait(r:Dictionary,act:float,dead:float,rec:float) -> void:
 		_plate_id=current_region_id
 		var path:=sim_data.portrait_path(current_region_id)
 		_photo.texture=load(path) if path!="" else null
-		_swap.visible=_photo.texture!=null
-		if not _swap.visible and _photo.visible:_swap_view()
+		_present_view()
 		var mask:=sim_data.portrait_path(current_region_id,"_lights.png")
 		_plate.set_shader_parameter("lights_tex",load(mask) if mask!="" else null)
 		_plate.set_shader_parameter("has_mask",1. if mask!="" else 0.)
@@ -374,7 +391,8 @@ func _portrait(r:Dictionary,act:float,dead:float,rec:float) -> void:
 	_plate.set_shader_parameter("dead",dead)
 	_plate.set_shader_parameter("cured",rec)
 	_plate.set_shader_parameter("anarchy",1. if int(r.govt_stage)>=7 else 0.)
-	_plate.set_shader_parameter("motion",0. if _flags[1] or _flags[2] else 1.)
+	var still:=bool(GameState.settings.get("reduced_motion",false)) or bool(GameState.settings.get("reduce_flashing",false))
+	_plate.set_shader_parameter("motion",0. if still else 1.)
 	_plate.set_shader_parameter("old_world",float(sim_data.era.get("old_world",0.)))
 
 
@@ -417,7 +435,6 @@ func refresh(st:SimState) -> void:
 	while px>13 and f.get_string_size(area,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>278.:px-=1
 	_title.add_theme_font_size_override("font_size",px)
 	var city:=str(c.get("city",area))
-	_view.tooltip_text="Expand the reconstructed street in "+city
 	var status:="No active cases"
 	if lost/pop>.5:status="Fallen"
 	elif st.research_deployed and rec>act and rec>=1.:status="Recovering"

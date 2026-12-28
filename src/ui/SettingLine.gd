@@ -118,12 +118,21 @@ func refresh() -> void:
 	if item.get("key")=="graphics_quality":
 		val=Book.quality()
 		_title.text="Quality    /    Custom" if val=="custom" else "Quality"
+	# An alternate palette supplies contrast itself. Show the effective
+	# value without overwriting the user's standard palette preference.
+	var included:bool=item.get("key")=="contrast_text" and not enabled
+	if included:val=ThemeFactory._high_contrast()
 	var memo:=str([val,enabled,mark,ThemeFactory._high_contrast()])
 	if memo==_cached:return
 	_cached=memo
 	_mark.color=P.CALLOUT if mark else Color.TRANSPARENT
 	reset.visible=mark
-	_field.modulate.a=1. if enabled else .54
+	_field.modulate.a=1. if enabled or included else .54
+	if item.get("key")=="contrast_text":
+		var saved:="On" if GameState.settings.get("contrast_text",false) else "Off"
+		_desc.text="Included with this palette. Your standard palette setting is %s."%saved if included else item.desc
+		reset.tooltip_text="Reset extra contrast for the standard palette"
+		reset.accessibility_name=reset.tooltip_text
 	_title.add_theme_color_override("font_color",P.color("type" if enabled else "muted"))
 	_desc.add_theme_color_override("font_color",P.color("muted"))
 	if item.kind=="key":
@@ -145,7 +154,7 @@ func refresh() -> void:
 		b.disabled=not enabled
 		if same:
 			first=b
-			b.add_theme_stylebox_override("disabled",P.style(P.color("line"),12,8))
-			b.add_theme_color_override("font_disabled_color",P.color("type"))
-		b.accessibility_description=item.desc+(" Selected." if same else "")
+			b.add_theme_stylebox_override("disabled",P.style(P.color("paper" if included else "line"),12,8))
+			b.add_theme_color_override("font_disabled_color",P.color("ink" if included else "type"))
+		b.accessibility_description=_desc.text+(" Selected." if same else "")
 
