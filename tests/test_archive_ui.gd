@@ -83,6 +83,25 @@ func _run() -> void:
 	_check(source.flavor.archive.papers.size() == 3 and source.flavor.archive.papers[0].off is Vector2, "Printed editions survive the save")
 	var challenge := Challenge.decode(Challenge.encode(lib.retry_config(source)))
 	_check(challenge.ok and challenge.cfg.seed == CONFIG.seed and challenge.cfg.story_id == CONFIG.story_id, "Challenge code preserves the original setup")
+	var first = load("res://src/ui/WorldDossier.gd").new()
+	first.state = source
+	first.initial_tab = 3
+	root.add_child(first)
+	await _frame()
+	var links := []
+	for child in first._stack.find_children("*","Button",true,false):
+		if child.text.begins_with("Branch from day "):
+			links.append(child)
+	_check(links.size() == 1, "First comparison links the original decision without repeating a simultaneous date")
+	var prior: Array = source.flavor.archive.bookmarks
+	source.flavor.archive.bookmarks = []
+	first._show(3)
+	await _frame()
+	var actions = first._stack.find_children("*","Button",true,false)
+	_check(actions.size() == 1 and actions.front().text == "See replay options", "No branch offered in an older edition without a bookmark")
+	source.flavor.archive.bookmarks = prior
+	first.queue_free()
+	await _frame()
 	var marker: Dictionary = source.flavor.archive.bookmarks[1]
 	var branch := lib.branch(source, marker)
 	_check(branch.ok, "Branch load")

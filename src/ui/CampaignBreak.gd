@@ -79,7 +79,7 @@ func _fill() -> void:
 	pages.scroll_vertical=0
 	guide.text="Campaign details" if field else "Field guide"
 	if field:
-		_chapter("Time    /    Space, 1–4, 5","Space holds or releases time. The number keys change speed. Press 5 to run to the next decision, arrival or major change. Shift + 5 limits the trip to one week. Press again to stop.")
+		_chapter("Time    /    Space, 1–4, 5","Space holds or releases time. Keys 1–4 set speed. Press 5 to run to the next decision, arrival or major change, up to 31 days. After the last office and case close, the limit can reach 180 days. Shift + 5 limits the trip to one week. Press again to stop.")
 		if not observer:
 			_chapter("Evolution    /    {Q}","Use DNA to change your fictional strain. Move over tokens to collect their full value. {X} takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
 		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} changes the colours and overlays. {F} searches for a country, city or service. Select a country to inspect its street.")

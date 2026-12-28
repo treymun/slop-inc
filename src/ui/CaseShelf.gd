@@ -5,6 +5,7 @@ extends "res://src/ui/EditionSheet.gd"
 const Catalogue := preload("res://src/sim/CaseCatalogue.gd")
 const Studio := preload("res://src/ui/ScenarioWorkshop.gd")
 var tab := "original"
+var suggested := ""
 var tabs := {}
 var rows: Array
 var cases: Array[Button]
@@ -129,9 +130,16 @@ func _switch(key: String, click:=true) -> void:
 		keycap.focus_neighbor_top=keycap.get_path_to(cases[i-1] if i else tabs[key])
 		keycap.focus_neighbor_bottom=keycap.get_path_to(cases[mini(i+1,cases.size()-1)])
 	var chosen:int=mini(_last.get(tab,0),rows.size()-1)
+	if not suggested.is_empty() and tab=="original":
+		for i in rows.size():
+			if rows[i].id==suggested:
+				chosen=i
+				break
+		suggested=""
 	if chosen>=0:
 		_choose(chosen,false)
 		cases[chosen].grab_focus()
+		if chosen>0: index.ensure_control_visible.call_deferred(cases[chosen])
 	_lay.call_deferred()
 
 

@@ -512,7 +512,8 @@ func _chapters() -> void:
 	_label(_stack, "Start a separate campaign with the world, resources and decisions exactly as they were. This edition stays in your archive.")
 	if bookmarks.is_empty():
 		_label(_stack, "No checkpoints were recorded. You can still replay the same starting world.", 16, ThemeFactory.COL_TEXT_MUTED)
-	_button(_stack, "Play again from the beginning", GameState.retry_world.bind(state))
+	var replay := _button(_stack, "Play again from the beginning", GameState.retry_world.bind(state))
+	replay.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var decisions := GameState.library.decision_log(state)
 	for point in bookmarks:
 		_stack.add_child(ThemeFactory.make_divider(false))
@@ -520,13 +521,9 @@ func _chapters() -> void:
 		var copy := _column(row, 4)
 		_label(copy, "DAY %d    /    %s" % [int(point.day), _press._long_date(int(point.day)).to_upper()], 13, EraStyle.accent(), true)
 		_label(copy, GameState.library.chapter_label(point), 19, ThemeFactory.COL_BONE, true)
-		if point.story:
-			for entry in decisions:
-				if int(entry.tick)!=int(point.tick): continue
-				if point.get("civic_id","")!="" and entry.get("id")!=point.civic_id: continue
-				if point.get("decision","")=="" or entry.get("id")==point.decision:
-					_label(copy, ("Local decision    /    %s" if entry.get("automatic",false) else "You chose “%s”") % str(entry.choice), 15, ThemeFactory.COL_AMBER)
-					break
+		var prior := _prior_choice(point, decisions)
+		if not prior.is_empty():
+			_label(copy, _decision_text(prior), 15, ThemeFactory.COL_AMBER)
 		_button(row, "Show on map", _jump_at.bind(int(point.tick)))
 		_button(row, "Branch here", _fork.bind(point), true)
 
@@ -538,6 +535,86 @@ func _fork(point: Dictionary) -> void:
 		return
 	close()
 	forked.emit(result)
+
+
+func _comparison_head(column: Control, st: SimState, tag: String, color: Color) -> void:
+	_label(column, "%s   /   %d   /   SEED %d" % [tag, st.start_year, st.initial_seed], 13, color, true)
+	var verdict := "Victory" if st.status == "victory" else (("Serum won" if st.era_id == "e1919" else "Cure won") if st.status == "defeat_countermeasure" else "Burnout")
+	_label(column, "%s   ·   %s" % [st.strain_name, verdict], 23, ThemeFactory.COL_BONE, true)
+	var story: Dictionary = st.flavor.get("story", {})
+	if str(story.get("ending", "")) != "":
+		_label(column, story.ending, 18, color, true)
+	var countries := "1 country" if st.regions_reached == 1 else "%d countries" % st.regions_reached
+	_label(column, "Day %d    /    %s    /    %s points" % [st.get_day(), countries, FormatUtil.format_commas(float(st.final_score))], 16)
+	if Civic.enabled(st):
+		var routes := Civic.routes(st).filter(func(x):return x.open)
+		var desks := Civic.stations(st).filter(func(x):return x.on_air)
+		_label(column,"%d open routes   ·   %d stations   ·   %d receipts" % [routes.size(),desks.size(),Civic.evidence(st).size()],15,color,true)
+		var office := Civic.summary(st)
+		_label(column,"Hall   /   %s     ·     Coast   /   %s" % [office.cases.hall.agreement,office.cases.coast.agreement],15)
+	var chart := TimelineChart.new()
+	chart.era = st.era_id
+	chart.custom_minimum_size.y = 178
+	chart.interactive = true
+	chart.events = GameState.library.reports_for(st)
+	column.add_child(chart)
+	chart.set_data(st.snapshots)
+	if st == state:
+		chart.picked.connect(func(i: int): _jump_at(TimelineChart.tick(st.snapshots[i])))
+
+
+## Give a first-time player the same record they will compare against.
+## Offer only checkpoints in this edition.
+func _first_pair(meta: Dictionary) -> void:
+	var pair := _row(_stack, 22)
+	var column := _column(pair, 9)
+	_comparison_head(column, state, "THIS EDITION", EraStyle.accent())
+	P.rule(pair, P.color("line", state.era_id), 1, true)
+	var next := _column(pair, 9)
+	var marks: Array = meta.get("bookmarks", [])
+	_label(next, "SECOND EDITION", 14, ThemeFactory.COL_CYAN, true)
+	_label(next, "What would you change?", 23, ThemeFactory.COL_BONE, true)
+	_label(next, "Finish another campaign to put the two timelines side by side. The archive will mark the first choice that changed.")
+	if marks.is_empty():
+		_label(next, "This copy has no saved turning points. Replay the opening with the same starting world and seed.", 16, ThemeFactory.COL_TEXT_MUTED)
+	else:
+		_label(next, "A branch makes a new save. This edition stays here.", 16, ThemeFactory.COL_TEXT_MUTED)
+		var decisions := GameState.library.decision_log(state)
+		var selected := []
+		var seen := {}
+		# Prefer dates with a known answer to automatic checkpoints.
+		for point in marks:
+			var d := _prior_choice(point, decisions)
+			if d.is_empty() or d.get("automatic",false): continue
+			if seen.has(point.tick): continue
+			seen[point.tick] = true
+			selected.append(point)
+		if selected.is_empty(): selected = [marks.back()]
+		for idx in ([0, selected.size()-1] if selected.size()>1 else [0]):
+			var point: Dictionary = selected[idx]
+			P.rule(next, P.color("line", state.era_id))
+			_label(next, "DAY %d     /     %s" % [point.day, _press._long_date(point.day).to_upper()], 14, ThemeFactory.COL_CYAN, true)
+			_label(next, GameState.library.chapter_label(point), 18, ThemeFactory.COL_BONE, true)
+			var d := _prior_choice(point, decisions)
+			if not d.is_empty(): _label(next, _decision_text(d), 16)
+			var fork := _button(next, "Branch from day %d" % point.day, _fork.bind(point))
+			fork.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var browse := _button(next, "See replay options" if marks.is_empty() else "All turning points and replay", _show.bind(2))
+	browse.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+
+func _prior_choice(point: Dictionary, decisions: Array) -> Dictionary:
+	if point.get("story",false):
+		for entry in decisions:
+			if int(entry.tick) != int(point.tick): continue
+			if point.get("civic_id","") != "" and entry.get("id") != point.civic_id: continue
+			if point.get("decision","") == "" or entry.get("id") == point.decision:
+				return entry
+	return {}
+
+
+func _decision_text(entry: Dictionary) -> String:
+	return ("Local decision    /    %s" if entry.get("automatic",false) else "You chose “%s”") % str(entry.choice)
 
 
 func _compare() -> void:
@@ -554,9 +631,7 @@ func _compare() -> void:
 			unrelated.append(other)
 	options.append_array(unrelated)
 	if options.is_empty():
-		_label(_stack, "Another ending awaits", 25, ThemeFactory.COL_BONE, true)
-		_label(_stack, "Finish a second campaign to compare choices, headlines and outcomes side by side.")
-		_button(_stack, "CHOOSE A TURNING POINT", _show.bind(2), true)
+		_first_pair(meta)
 		return
 	var row := _row(_stack, 18)
 	var heading := _label(row, "COMPARE AGAINST", 14, ThemeFactory.COL_TEXT_MUTED, true)
@@ -614,26 +689,7 @@ func _show_comparison(id: String) -> void:
 			tag = "ALTERNATE" if (i == 0) == this_is_branch else "ORIGINAL"
 			if i == 0:
 				tag += "   ·   THIS EDITION"
-		_label(column, "%s   /   %d   /   SEED %d" % [tag, st.start_year, st.initial_seed], 13, color, true)
-		var verdict := "Victory" if st.status == "victory" else ("Cure won" if st.status == "defeat_countermeasure" else "Burnout")
-		_label(column, "%s   ·   %s" % [st.strain_name, verdict], 23, ThemeFactory.COL_BONE, true)
-		var story: Dictionary = st.flavor.get("story", {})
-		if str(story.get("ending", "")) != "":
-			_label(column, story.ending, 18, color, true)
-		var countries := "1 country" if st.regions_reached == 1 else "%d countries" % st.regions_reached
-		_label(column, "Day %d    /    %s    /    %s points" % [st.get_day(), countries, FormatUtil.format_commas(float(st.final_score))], 16)
-		if Civic.enabled(st):
-			var routes := Civic.routes(st).filter(func(x):return x.open)
-			var desks := Civic.stations(st).filter(func(x):return x.on_air)
-			_label(column,"%d open routes   ·   %d stations   ·   %d receipts" % [routes.size(),desks.size(),Civic.evidence(st).size()],15,color,true)
-			var office := Civic.summary(st)
-			_label(column,"Hall   /   %s     ·     Coast   /   %s" % [office.cases.hall.agreement,office.cases.coast.agreement],15)
-		var chart := TimelineChart.new()
-		chart.custom_minimum_size.y = 164
-		chart.interactive = true
-		chart.events = GameState.library.reports_for(st)
-		column.add_child(chart)
-		chart.set_data(st.snapshots)
+		_comparison_head(column, st, tag, color)
 		if not divergence.is_empty():
 			_label(column, "FIRST DIFFERENT DECISION", 13, color, true)
 			var d: Dictionary = divergence[i]
@@ -659,7 +715,8 @@ func _show_comparison(id: String) -> void:
 		for entry in chapters:
 			_label(column, "Day %d   ·   %s" % [int(entry.day), str(entry.title)], 15, ThemeFactory.COL_TEXT_MUTED)
 		if i == 1:
-			_button(column, "OPEN THIS EDITION", GameState.replay_run.bind(other))
+			var open := _button(column, "Open this edition", GameState.replay_run.bind(other))
+			open.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 
 ## The map summary has room for a handful of milestones. This log keeps every

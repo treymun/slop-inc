@@ -38,6 +38,8 @@ The [case files](CASE_FILES.md) list all nineteen witnesses, the first assignmen
 
 The first service request is due on day five in a new standard campaign. Read it with **C**. Look at what can leave, which route it takes, when it should arrive and when the office meets again. A promise and a signed receipt are different entries in the ledger. A line can go down in between.
 
+Press **5** to run up to 31 days, stopping for decisions, arrivals and major changes. The date on the clock tells you where the trip will end if nothing interrupts it. **Shift + 5** stops within a week. Press again to hold. After the last district is permanently lost and the case work is over, the trip can extend to 180 days. You still see each important interruption.
+
 There are two shared authorisations for twelve district routes. For example, a crew can leave the pier kitchen in Montevideo for Buenos Aires. While it is away, someone elsewhere may need that authorisation. Check the crew's return terms, the state of the route and the effect on the people still at home. Hearings fall on the first of the month. A crew on its way back still occupies its place until it arrives.
 
 Select a country and expand its street. **Change view** shows the same district from the other camera. Weather, street traffic, emergency work, closed facilities and electricity can change over time. A site with its own power and a working transmitter can give you different answers.
@@ -59,7 +61,7 @@ A location model is an illustration of the place at filing time. A recording has
 
 At the result, press **F** for the documentary or **P** for the campaign file. **Page Up** and **Page Down** change chapters. **Space** holds the film. Look for the last letter, the dates on the maps and the before and after views of a district. A world can finish while someone is still waiting for a reply.
 
-Open a saved chapter in the library to branch into a separate slot. Compare the two records to find the decision where they parted. **Career record** keeps discovered outcomes, distinctions, deliveries and unlocks across those worlds. **Tape archive** lets you return to recovered footage.
+Open **Compare** in your first completed world to see its timeline. Select a date on the graph to return to the map, or use a saved decision to start a branch in its own slot. **Branch** shows every available turning point. After a second ending, **Compare** shows both records and the decision where they parted. **Career record** keeps discovered outcomes, distinctions, deliveries and unlocks across those worlds. **Tape archive** lets you return to recovered footage. Its empty shelves offer a way into a new campaign, Homeward Bound or Night Shift.
 
 ## Make a challenge
 

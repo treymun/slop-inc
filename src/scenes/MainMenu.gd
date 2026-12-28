@@ -111,7 +111,18 @@ func _show_options_modal() -> void:
 
 func _show_tape_archive() -> void:
 	AudioManager.play_sfx("ui_open")
-	_mount(TapeArchive.new())
+	var shelf:=TapeArchive.new()
+	shelf.browse.connect(_archive_offer)
+	_mount(shelf)
+
+
+func _archive_offer(request:String) -> void:
+	if request=="setup":
+		_new()
+		return
+	var browse:=CaseShelf.new()
+	browse.suggested=request
+	_mount(browse)
 
 
 func _show_library(completed := false, focus_id := "") -> void:
@@ -163,7 +174,15 @@ func _show_stats_modal() -> void:
 func _book(section: String) -> void:
 	var module: Script=preload("res://src/ui/CareerNotebook.gd")
 	var book: Control=module.open_book(self,section)
+	book.connect("choose",_career_offer)
 	_mount(book,false)
+
+
+func _career_offer(request: String) -> void:
+	match request:
+		"stories": _show_scenarios_modal()
+		"tutorial": _on_tutorial_pressed()
+		"setup": _new()
 
 
 func _show_credits_modal() -> void:

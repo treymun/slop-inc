@@ -3,6 +3,7 @@ extends Control
 ## A private record collection. Reading the catalogue never changes a finding.
 ## Time marks and shelf pins live in the profile, separately from story outcomes.
 signal closed
+signal browse(request: String)
 
 const UI := preload("res://src/ui/TapeUI.gd")
 const Tile := preload("res://src/ui/ArchiveTile.gd")
@@ -41,6 +42,7 @@ var _leader := preload("res://src/ui/ArchiveLeader.gd").new()
 var _idle_title: Label
 var _guide: Label
 var _start: Button
+var _offer := ""
 var _screen_title: Label
 var _screen_data: Label
 var _previous: Button
@@ -369,6 +371,26 @@ func _key(item: Dictionary) -> String:
 
 
 func _first() -> void:
+	match _offer:
+		"clear":
+			_search.clear()
+			_rebuild(true)
+			_search.grab_focus()
+			return
+		"back":
+			_set_panel(false)
+			_start.grab_focus()
+			return
+		"browse":
+			_select_tab(0)
+			_tabs[0].grab_focus()
+			return
+		"setup","homeward_bound","night_shift":
+			if not browse.get_connections().is_empty():
+				var destination := _offer
+				close()
+				browse.emit(destination)
+			return
 	if _found.is_empty():return
 	var key:=_found.front() as String
 	_play(key)
@@ -385,6 +407,7 @@ func _eject() -> void:
 	_bench.clear()
 	_deck.scale_bar.cancel_scrub()
 	_set_panel(false)
+	_order()
 
 
 func _step(direction: int) -> void:
@@ -528,8 +551,15 @@ func _locked(card: Tile) -> void:
 	var item:=card.row
 	var msg:=_recovery(item)
 	if _candidate.is_empty():
-		_idle_title.text="Recording %03d"%int(item.no)
+		# A locked sleeve must never offer to play an unrelated first
+		# recovery or leave its picture under this catalogue number.
+		_leader.set_card({},bool(item.film))
+		_idle_title.text=("Film %03d" if item.film else "Recording %03d")%int(item.no)
 		_guide.text=msg
+		if not _found.is_empty():
+			_offer="back"
+			_start.text="Show first recovery"
+			_start.tooltip_text="Return to the first recovered title on this shelf"
 	else:
 		_readout.text=msg
 
@@ -561,7 +591,9 @@ func _set_panel(playing: bool) -> void:
 	_screen_title.add_theme_font_override("font",UI.HEAD)
 	_screen_data.text="SYNCHRONIZED PLAYBACK    /    FRAME INSPECTION"
 	_screen_data.add_theme_color_override("font_color",UI.SUB)
-	_start.visible=not _found.is_empty()
+	_offer=""
+	_start.visible=true
+	_start.tooltip_text="Start with the first recovered recording"
 	_idle_title.add_theme_font_override("font", UI.STOCK if _film else UI.HEAD)
 	if _found.is_empty():
 		_leader.set_card({},_film)
@@ -569,10 +601,18 @@ func _set_panel(playing: bool) -> void:
 		_guide.text=[
 			"Open Evolve and preview a trait in any modern campaign. News reports may bring more recordings.",
 			"Start Homeward Bound or another 1919 campaign. Look for a film in Evolve or the newspapers.",
-			"Follow a story and open the recordings sent to you. Recovered case files stay here between campaigns.",
+			"Open the ward inventory in Night Shift. Recordings you inspect stay here between campaigns.",
 			"Open any recovered recording. Pin it here or choose Inspect to save a particular frame."
 		][_tab]
+		_offer=["setup","homeward_bound","night_shift","browse"][_tab]
+		_start.text=["Set up a campaign","Find Homeward Bound","Find Night Shift","Browse recordings"][_tab]
+		_start.tooltip_text="Browse the video collection" if _tab==3 else "Choose a campaign. It will only start when you confirm it."
+		_start.visible=_tab==3 or not browse.get_connections().is_empty()
 		if not _search.text.is_empty():
+			_offer="clear"
+			_start.visible=true
+			_start.text="Clear search"
+			_start.tooltip_text="Show the collection again"
 			_idle_title.text="No matching titles"
 			_guide.text="Search recovered footage by name, source or catalogue number."
 	else:
