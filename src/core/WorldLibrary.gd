@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Record := preload("res://src/sim/CampaignRecord.gd")
+const Memory := preload("res://src/core/CampaignMemory.gd")
+const Civic := preload("res://src/sim/CivicOffice.gd")
 
 ## A run owns one named save throughout its life. Its final write turns that same file
 ## into a replay. Other slots, including the tutorial, never need to be deleted or reused.
@@ -191,6 +193,10 @@ func retry_config(st: SimState) -> Dictionary:
 	cfg["story_id"] = story.get("id", cfg.get("story_id", "world"))
 	if story.has("script"):
 		cfg["story_script"] = story.script.duplicate(true)
+	cfg["civic"] = Civic.enabled(st)
+	cfg["cases"] = cfg.get("cases",story.get("edition",0)==8)
+	if Civic.enabled(st):
+		cfg["civic_lead"] = st.civic.get("lead","hall")
 	cfg["_retry"] = str(archive.get("id", ""))
 	return cfg
 
@@ -210,6 +216,17 @@ func checkpoint(st: SimState, label: String = "") -> Dictionary:
 	var story := label != ""
 	var pending: Dictionary = st.flavor.get("story", {}).get("pending", {})
 	var decision := str(pending.get("id", "")) if story else ""
+	var civic_id := ""
+	if story and Civic.enabled(st):
+		var order := Civic.brief(st)
+		if not order.is_empty() and (label.ends_with(order.id) or label == order.title):
+			civic_id=order.id
+		else:
+			for crew in Civic.roster(st):
+				if label.ends_with(crew.id):
+					civic_id=crew.id
+					break
+		if civic_id!="": decision=""
 	var last_auto := 0
 	for item in bookmarks:
 		# Custom stories may intentionally repeat a chapter name at the same tick.
@@ -227,10 +244,23 @@ func checkpoint(st: SimState, label: String = "") -> Dictionary:
 	var result := SaveManager.save_campaign(path, st)
 	if result.ok:
 		bookmarks.append({"tick": st.tick, "day": st.get_day(), "label": label, "story": story,
-			"decision": decision, "owner": archive.id, "index": key})
+			"decision": decision, "civic_id":civic_id, "owner": archive.id, "index": key})
 	else:
 		last_error = result.error
 	return result
+
+
+## The private checkpoint key remains a lookup field. Older labels may
+## carry it after the authored title to disambiguate simultaneous requests.
+func chapter_label(point: Dictionary) -> String:
+	var title := str(point.get("label","")).strip_edges()
+	var civic_id := str(point.get("civic_id",""))
+	if civic_id!="" and title.ends_with(civic_id):
+		title=title.trim_suffix(civic_id).strip_edges()
+		for delimiter in ["/","·","–","—","[","("]:
+			title=title.trim_suffix(delimiter).strip_edges()
+	if title.is_empty(): return "Field office    /    Day %d" % int(point.get("day",0))
+	return title
 
 
 func _chapter(point: Dictionary) -> Dictionary:
@@ -246,6 +276,8 @@ func _chapter(point: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "The chapter no longer matches the campaign."}
 	if point.get("decision", "") != "" and point.decision != fork.flavor.get("story", {}).get("pending", {}).get("id"):
 		return {"ok": false, "error": "The chapter contains a different decision."}
+	if point.get("civic_id","")!="" and Civic.brief(fork,point.civic_id).is_empty():
+		return {"ok":false,"error":"The duty assignment has changed since this chapter."}
 	return loaded
 
 
@@ -274,7 +306,7 @@ func branch(st: SimState, point: Dictionary) -> Dictionary:
 	fork.record["parent_cursor"] = fork.record.events.size()
 	meta["parent"] = archive.id
 	meta["branch_day"] = fork.get_day()
-	meta["branch_label"] = point.label
+	meta["branch_label"] = chapter_label(point)
 	meta["bookmarks"].append(point.duplicate(true))
 	var written := save_run(fork)
 	if not written.ok:
@@ -344,7 +376,7 @@ func footage(st: SimState) -> Array:
 	for e in st.flavor.get("story", {}).get("history", []):
 		var tape := str(e.get("tape", ""))
 		if tape != "" and not reels.has(tape):
-			reels[tape] = {"tape": tape, "day": int(e.get("day", 0)), "title": e.get("title", ""), "text": e.get("text", "")}
+			reels[tape] = {"tape": tape, "day": int(e.get("day", 0)), "tick":Memory._tick(e), "title": e.get("title", ""), "text": e.get("text", "")}
 	for record in st.flavor.get("footage", {}).values():
 		if record.has("tape") and not reels.has(record.tape):
 			reels[record.tape] = record.duplicate(true)
@@ -371,7 +403,12 @@ func footage(st: SimState) -> Array:
 ## Preserve the three editions even after the live ticker rolls past its oldest items.
 ## Choose the opening decision, the fork and the story outcome. In free play, fill
 ## missing editions from the world's recorded news, never a fabricated player action.
+func private_record(st: SimState) -> bool:
+	return Civic.enabled(st) or st.flavor.get("story",{}).get("edition")==8 or st.flavor.get("archive",{}).get("config",{}).get("cases",false)
+
+
 func turning_points(st: SimState) -> Array:
+	if private_record(st): return Memory.public_points(st)
 	var decisions := []
 	var ending := {}
 	var secondary := []
@@ -419,26 +456,32 @@ func decision_log(st: SimState) -> Array:
 	for entry in st.flavor.get("story", {}).get("history", []):
 		if str(entry.get("choice", "")) != "":
 			items.append(entry)
+	for e in Civic.ledger(st):
+		if e.get("moment")=="decision":
+			var copy: Dictionary=e.duplicate(true)
+			copy["id"]=e.get("order_id","")
+			items.append(copy)
+	items.sort_custom(Memory._by_date)
 	return items
 
 
-## Matching decisions are skipped so two alternate histories open on the first
-## choice that actually changed. Fall back to dated player actions in silent games.
+## Include gameplay choices even when two related worlds later diverged in
+## the civic or case file. Delaying the same order can also change its result.
 func first_difference(a: SimState, b: SimState) -> Array:
 	var left := decision_log(a)
 	var right := decision_log(b)
+	left.append_array(_action_choices(a))
+	right.append_array(_action_choices(b))
+	left.sort_custom(Memory._by_date)
+	right.sort_custom(Memory._by_date)
 	for i in range(maxi(left.size(), right.size())):
 		var one: Dictionary = left[i] if i < left.size() else {}
 		var two: Dictionary = right[i] if i < right.size() else {}
-		if one.get("id") != two.get("id") or one.get("choice") != two.get("choice"):
-			return [one, two]
-	left = _action_choices(a)
-	right = _action_choices(b)
-	for i in range(maxi(left.size(), right.size())):
-		var one: Dictionary = left[i] if i < left.size() else {}
-		var two: Dictionary = right[i] if i < right.size() else {}
-		if one != two:
-			return [one, two]
+		if one.is_empty() or two.is_empty() or Memory._tick(one)!=Memory._tick(two):
+			return [one,two]
+		for field in ["id","action_id","choice","automatic","destination"]:
+			if one.get(field,false)!=two.get(field,false):
+				return [one,two]
 	return []
 
 

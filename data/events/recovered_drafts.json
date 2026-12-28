@@ -1,0 +1,113 @@
+{
+  "receipt": {
+    "strain_name": "Mallow",
+    "thread": "Jutta Klein",
+    "starting_region_id": "deu",
+    "seed": 19191111,
+    "civic_lead": "hall",
+    "prompt": "The little girl kept asking for the cloakroom key. I cut her one out of a luggage ticket. She put it in the lock and turned it.",
+    "left": "Hold the door",
+    "right": "Keep the ticket",
+    "first": "Every coat hanging there was mine. Some of them had been let out at the seams for a woman much older than I am.",
+    "second": "The punch marks form a timetable. There is a train from Vienna each night and a small round hole instead of a destination.",
+    "branches": [
+      {
+        "left": "Search the pockets",
+        "right": "Try the oldest coat",
+        "first": "A girl’s mitten in each left pocket. They fit together, smallest to largest, a hand within a hand.",
+        "second": "It fit me exactly. When I looked in the glass I was still outside in the hall, holding the door."
+      },
+      {
+        "left": "Mark the platform",
+        "right": "Punch another hole",
+        "first": "I wrote a number in the margin. Now there is another staircase beside the clock, still wet with ink.",
+        "second": "When the train drew in it had no windows. The man at the door asked to see my key."
+      }
+    ],
+    "workshop": {
+      "terms": [
+        "quiet",
+        "collect",
+        "advance",
+        "watch",
+        "quiet",
+        "wait"
+      ],
+      "days": [
+        3,
+        16
+      ]
+    }
+  },
+  "guarantee": {
+    "strain_name": "Red Lamp",
+    "thread": "Rui Tavares",
+    "starting_region_id": "prt",
+    "seed": 19150917,
+    "civic_lead": "coast",
+    "prompt": "Our live picture from the harbour has a thirty-second delay. We just watched the sound man turn and run. Through the window he’s still winding up the cable.",
+    "left": "Cut to the studio",
+    "right": "Leave the camera live",
+    "first": "The floor manager is counting down from thirty. She says we have time to get one person out.",
+    "second": "His shoes are still showing at the bottom of the frame. I can hear the cable paying out, one turn, another turn, another turn.",
+    "branches": [
+      {
+        "left": "Call the sound man",
+        "right": "Go to the window",
+        "first": "His line rang here at the desk. I took the call. I could hear myself telling him to run.",
+        "second": "The glass had a red tally light on it. The whole harbour was looking back in."
+      },
+      {
+        "left": "Pull the cable",
+        "right": "Let go",
+        "first": "The plug came up dry. Someone on the jetty was clapping in time with the little red light.",
+        "second": "It ran for another eleven minutes. The last few feet were wound round a studio chair."
+      }
+    ],
+    "workshop": {
+      "terms": [
+        "wait",
+        "watch",
+        "quiet",
+        "advance",
+        "collect",
+        "retainer"
+      ],
+      "days": [
+        1,
+        11
+      ]
+    }
+  },
+  "branch": {
+    "strain_name": "Daylight",
+    "thread": "Pilar Reyes",
+    "starting_region_id": "ury",
+    "seed": 20260314,
+    "prompt": "The street vendor sells ten-minute phone charges. Twice this week strangers have come back to the stand to return the ten minutes.",
+    "left": "Accept a return",
+    "right": "Check the receipts",
+    "first": "He pressed a warm coin into my hand. The woman ahead of me in the queue walked backwards into a taxi.",
+    "second": "Fourteen receipts were signed with my name. The last one was dated tomorrow and had a coffee stain across the signature.",
+    "workshop": {
+      "terms": [
+        "watch",
+        "quiet"
+      ]
+    },
+    "trail": [
+      {
+        "region_id": "arg",
+        "title": "Across the estuary",
+        "clue": "Meet the last customer at the ferry terminal in Buenos Aires.",
+        "text": "He handed me the coin. There was a tiny spray of salt on the side facing Montevideo."
+      },
+      {
+        "region_id": "ury",
+        "title": "Ten minutes",
+        "clue": "Go back to the vendor in Uruguay.",
+        "text": "This time I stood behind the counter. It felt natural to be waiting for myself."
+      }
+    ]
+  }
+}

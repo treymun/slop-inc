@@ -3,10 +3,25 @@ extends RefCounted
 ## Portability boundary. A challenge is a small JSON description of a starting
 ## position and optional story text. Never deserialize Godot objects, paths or code.
 const Story = preload("res://src/sim/StoryCampaign.gd")
+const Cases := preload("res://src/sim/CaseCatalogue.gd")
 const PREFIX := "SLOP1-"
 const LIMIT := 8192
 const CHOICE_LIMITS := {"left": 28, "right": 28, "first": 200, "second": 200}
 const LEAD_LIMITS := {"region_id": 12, "title": 36, "clue": 134, "text": 180}
+## The workshop exposes only authored, finite contracts. Shared presets never
+## supply arbitrary action dictionaries, scripts or unrestricted rewards.
+const TERMS := {
+	"advance":{"detail":"+3 DNA now", "dna":3},
+	"retainer":{"detail":"+2 DNA now", "dna":2},
+	"collect":{"detail":"Collect three tokens in 30 days for +6 DNA.",
+		"contract":{"when":"collect","target":3,"days":30,"reward":6,"goal":"Collect three tokens"}},
+	"wait":{"detail":"Wait 12 days for +5 DNA.",
+		"contract":{"when":"days","target":12,"days":12,"reward":5,"goal":"Wait 12 days"}},
+	"watch":{"detail":"Collect one token in 7 days for +4 DNA.",
+		"contract":{"when":"collect","target":1,"days":7,"reward":4,"goal":"Collect one token"}},
+	"quiet":{"detail":"Keep the account on file. No reward."}
+}
+const DEFAULT_TERMS := ["advance","collect","retainer","wait","retainer","wait"]
 static var _atlases := {}
 
 
@@ -86,6 +101,19 @@ static func _validate(raw: Dictionary) -> Dictionary:
 			return _error("Use at most one gene from each group.")
 		slots.append(slot)
 		cfg.modifier_ids.append(id)
+	for option in ["civic","cases"]:
+		if raw.has(option) and not raw[option] is bool:
+			return _error("Use true or false for " + option + ".")
+	cfg["civic"] = raw.get("civic", false)
+	cfg["cases"] = raw.get("cases", cfg.civic)
+	if raw.has("civic_lead"):
+		if raw.civic_lead not in ["hall","coast"]:
+			return _error("Choose a civic opening in Berlin or the North Atlantic.")
+		cfg["civic_lead"] = raw.civic_lead
+	if raw.has("tape02"):
+		if cfg.story_id != "night_shift_alt" or raw.tape02 not in Cases.WARDS:
+			return _error("Invalid Tape 02 handover.")
+		cfg["tape02"] = raw.tape02
 	if cfg.story_id == "community":
 		var limits := {"title": 40, "thread": 28, "prompt": 220}
 		limits.merge(CHOICE_LIMITS)
@@ -114,16 +142,47 @@ static func _validate(raw: Dictionary) -> Dictionary:
 			if trail.rows[0].region_id == trail.rows[1].region_id:
 				return _error("Choose a different country for each map clue.")
 			text["trail"] = trail.rows
+		if raw.has("workshop"):
+			var design: Variant = raw.workshop
+			if not design is Dictionary or not design.get("terms") is Array:
+				return _error("Check the workshop terms.")
+			var with_branches := text.has("branches")
+			if design.terms.size() != (6 if with_branches else 2):
+				return _error("Choose one term for each decision.")
+			for term in design.terms:
+				if not term is String or not TERMS.has(term):
+					return _error("Unknown decision term.")
+			var terms := {"terms":design.terms.duplicate()}
+			if with_branches:
+				var dates: Variant = design.get("days",[24,24])
+				if not dates is Array or dates.size()!=2:
+					return _error("Choose two follow-up dates.")
+				terms["days"] = []
+				for day in dates:
+					if typeof(day) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(day)) or day < 1 or day > 90 or int(day) != day:
+						return _error("Follow-ups must be 1–90 days after the first choice.")
+					terms.days.append(int(day))
+			text["workshop"] = terms
 		cfg.story_script = _script(text)
 		# Check the canonical code too. Text within all field limits can still exceed
 		# the byte limit when it contains many four-byte characters.
-		if PREFIX.length() + Marshalls.utf8_to_base64(JSON.stringify(description(cfg))).length() > LIMIT:
+		if _pack(description(cfg)).length() > LIMIT:
 			return _error("The share code exceeds 8192 characters. Shorten the story and try again.")
 	elif cfg.story_id != "world":
-		if not Story.book().campaigns.has(cfg.story_id):
+		var catalogue := Cases.listing(cfg.story_id)
+		var prior: bool = Story.book().campaigns.has(cfg.story_id)
+		if catalogue.is_empty() and not prior:
 			return _error("Unknown story. Check the game version.")
 		if cfg.story_id.begins_with("night_shift") and (cfg.era != "modern" or cfg.archetype_id != "revenant" or cfg.starting_region_id != "deu"):
 			return _error("Night Shift needs a modern Berlin start with the Revenant.")
+		if not catalogue.is_empty():
+			var base: Dictionary = catalogue.cfg
+			if cfg.era != base.era or cfg.starting_region_id != base.starting_region_id:
+				if not prior or cfg.cases:
+					return _error("This case requires the original era and starting location.")
+				cfg.cases = false
+			elif not prior:
+				cfg.cases = true
 	return {"ok": true, "cfg": cfg, "error": ""}
 
 
@@ -158,6 +217,21 @@ static func _script(t: Dictionary) -> Dictionary:
 					"text": source.first if j == 0 else source.second, "effect": outcome.detail,
 					"tape": "ev_research" if j == 0 else "ev_hospitals",
 					"stamp": "Community  /  Edition " + ["A", "B"][i] + str(j + 1)}
+	if t.has("workshop"):
+		var edit: Dictionary = t.workshop
+		script["workshop"] = edit.duplicate(true)
+		for i in edit.terms.size():
+			var section: String = ["start","first","second"][int(i/2)]
+			var route: Dictionary = script.nodes[section].choices[i%2]
+			route.erase("contract")
+			route.erase("dna")
+			route.merge(TERMS[edit.terms[i]].duplicate(true), true)
+			var dest: Dictionary = script.nodes[route.next]
+			if dest.has("choices"):
+				route["delay"] = edit.days[i]
+				dest["stamp"] = "Community  /  Day %d" % int(route.delay)
+			else:
+				dest.effect = route.detail
 	if t.has("trail"):
 		script["trail"] = t.trail
 	return script
@@ -165,7 +239,7 @@ static func _script(t: Dictionary) -> Dictionary:
 
 static func description(cfg: Dictionary) -> Dictionary:
 	var raw := {"version": 1, "era": cfg.get("era", "modern"), "story_id": cfg.get("story_id", "world")}
-	for key in ["strain_name", "archetype_id", "difficulty_id", "starting_region_id", "modifier_ids", "seed"]:
+	for key in ["strain_name", "archetype_id", "difficulty_id", "starting_region_id", "modifier_ids", "seed", "cases", "civic", "civic_lead", "tape02"]:
 		if cfg.has(key):
 			raw[key] = cfg[key]
 	# Godot reads JSON numbers as floats. Preserve long seeds as signed decimal text.
@@ -185,6 +259,8 @@ static func description(cfg: Dictionary) -> Dictionary:
 					if a.is_empty() or b.is_empty():
 						return {}
 					raw.branches.append({"left": a.title, "right": b.title, "first": a.text, "second": b.text})
+			if data.has("workshop"):
+				raw["workshop"] = data.workshop.duplicate(true)
 			if data.has("trail"):
 				raw["trail"] = data.trail.duplicate(true)
 	return raw
@@ -194,6 +270,15 @@ static func encode(cfg: Dictionary) -> String:
 	var raw := description(cfg)
 	if not _validate(raw).ok:
 		return ""
+	return _pack(raw)
+
+
+static func _pack(raw: Dictionary) -> String:
+	# Legacy challenges did not carry feature flags. Preserve their exact
+	# bytes, including near-limit authored stories with long signed seeds.
+	if not raw.get("civic",false) and not raw.get("cases",false):
+		raw.erase("civic")
+		raw.erase("cases")
 	return PREFIX + Marshalls.utf8_to_base64(JSON.stringify(raw))
 
 

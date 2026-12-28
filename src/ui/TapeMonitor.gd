@@ -249,6 +249,7 @@ func _ready() -> void:
 	_slate.hide()
 	add_child(_slate)
 	_sticker = _Sticker.new()
+	_sticker.visible = not aperture_only
 	add_child(_sticker)
 	for _i in range(2):
 		var mp := AudioStreamPlayer.new()

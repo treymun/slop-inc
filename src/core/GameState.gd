@@ -669,12 +669,14 @@ func retry_world(st: SimState) -> void:
 	goto_scene("res://src/scenes/GameSession.tscn")
 
 
+const Ledger := preload("res://src/core/CareerLedger.gd")
+const Memory := preload("res://src/core/CampaignMemory.gd")
 var _finishing_slot := ""
 
 
 func archive_run(st: SimState) -> bool:
 	library.ensure_run(st)
-	var award: bool = _finishing_slot == st.flavor.archive.id
+	var award: bool = _finishing_slot == st.flavor.archive.id and not Ledger.observer(st)
 	if award:
 		var staged := Awards.stage(library.root, st)
 		if not staged.ok:
@@ -684,11 +686,17 @@ func archive_run(st: SimState) -> bool:
 	st.flavor.archive["feats"] = last_feats.duplicate(true)
 	st.flavor.archive["editions"] = library.turning_points(st)
 	st.flavor.archive["footage"] = library.footage(st)
-	# Keep the actual issues even when the player has turned the broadcast off.
-	# Later updates to the writing or news templates must not rewrite old editions.
-	var press := NewsBroadcast.new()
-	st.flavor.archive["papers"] = press.prepare_editions(st).duplicate(true)
-	press.free()
+	st.flavor.archive["retrospective"] = Memory.compose(st)
+	if award: st.flavor.archive["ledger"] = Ledger.issue(st)
+	# A personal letter is never a front page. Pre-existing editions keep
+	# their original type and copy, even with the broadcast turned off.
+	if library.private_record(st):
+		st.flavor.archive["press_verified"] = true
+		st.flavor.archive["papers"] = Memory.papers(st,st.flavor.archive.editions)
+	else:
+		var press := NewsBroadcast.new()
+		st.flavor.archive["papers"] = press.prepare_editions(st).duplicate(true)
+		press.free()
 	var result := library.save_run(st)
 	archive_error = str(result.get("error", ""))
 	if not result.ok or not award:
@@ -736,6 +744,11 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 		if archive.has("completion_id") or (previous.ok and previous.summary.status != "ongoing"):
 			return newly_unlocked_modifiers
 		_finishing_slot = archive.id
+	if Ledger.observer(sim_state):
+		_finishing_slot = ""
+		last_feats = []
+		archive_run(sim_state)
+		return newly_unlocked_modifiers
 	last_feats = SimFlavor.feats(sim_state, SimData.get_shared())
 	archive_run(sim_state)
 	return newly_unlocked_modifiers
@@ -805,6 +818,7 @@ func _credit(sim_state: SimState) -> bool:
 		var t: String = str(ft.get("title", ""))
 		fc[t] = int(fc.get(t, 0)) + 1
 	career["feats"] = fc
+	Ledger.credit(career,sim_state.flavor.get("archive",{}).get("ledger",{}))
 	var result := save_profile()
 	if not result.ok:
 		career = before
