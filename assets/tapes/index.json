@@ -1083,7 +1083,48 @@
    "ab_heat_1",
    "ab_heat_2"
   ],
-  "label": "HEATWAVE"
+  "label": "HEATWAVE",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Three broad blades spin between the lens and the only open window. When the motor winds down she tries to push the cage round.",
+   "strain": 79,
+   "wear": 0.967,
+   "pickup": 1.041,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 27340,
+   "revision": 8,
+   "origin": "home",
+   "mode": "heat",
+   "source_edits": 0,
+   "strain_at": 2.6,
+   "counter": 343,
+   "clock_date": "JUL 19 1997",
+   "clock_start": "2:55:12 PM",
+   "thread_map": [
+    0.767,
+    -0.225,
+    0.041,
+    0.175
+   ]
+  },
+  "seconds": 5.0,
+  "source8": "The last turn",
+  "receipt8": "Mum put a saucer of ice behind the fan and sat me on a chair in front of it. By three the saucer was dry enough to put away.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Fan motor labours.]"
+   },
+   {
+    "at": 2.1,
+    "text": "[A clunk. The blades slow down.]"
+   },
+   {
+    "at": 3.1,
+    "text": "[A gasp. The wire guard rattles.]"
+   }
+  ]
  },
  "ab_lab": {
   "no": 39,
@@ -1103,7 +1144,52 @@
    "ab_bac_shell_3",
    "ab_pri_shell"
   ],
-  "label": "LAB 3"
+  "label": "LAB 3",
+  "scan8": {
+   "medium": "vhs",
+   "note": "From the inspection door. The signatures split apart and the cabinet throws a red mismatch warning. A hand slams the raised cut-out and kills the CRT.",
+   "wear": 0.947,
+   "strain": 106,
+   "pickup": 0.897,
+   "duration": 6.16667,
+   "rate": 30,
+   "seed": 61155,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.5,
+   "counter": 502,
+   "clock_date": "MAY 01 1997",
+   "clock_start": "10:12:44 PM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ]
+  },
+  "seconds": 6.166667,
+  "source8": "Hold File 03",
+  "receipt8": "When I came back to get my things, all the little red lamps were still going. The night porter said they ran off a separate line.",
+  "captions": [
+   {
+    "at": 0.533333,
+    "text": "[Keys clatter.]"
+   },
+   {
+    "at": 1.966667,
+    "text": "[Error tone, then a steady buzz.]"
+   },
+   {
+    "at": 3.5,
+    "text": "[Switch clunks. The buzz dies.]"
+   },
+   {
+    "at": 4.6,
+    "text": "[A ragged breath.]"
+   }
+  ]
  },
  "ab_drug": {
   "no": 40,
