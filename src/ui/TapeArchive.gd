@@ -45,6 +45,8 @@ var _close: Button
 var _sealed: Button
 var _mail: Button
 var _bag: Control
+var _returns:Button
+var _intake:Control
 var _idle: PanelContainer
 var _leader := preload("res://src/ui/ArchiveLeader.gd").new()
 var _idle_title: Label
@@ -134,6 +136,7 @@ func _build_catalogue() -> void:
 			_play(_found.front()))
 	add_child(_search)
 	_filter = Switch.build(self,"Found only",_toggle_filter,"Filter out unrecovered sleeves")
+	_returns=Switch.build(self,"Lost & found",_look_back,"Find recordings you missed in completed campaigns    U",14)
 	_continuous=Switch.build(self,"Play shelf",_screen_all,"Watch recovered titles in this view from the beginning    R")
 	_scroller.follow_focus = true
 	# The prior grid's minimum width can survive a viewport resize until
@@ -238,9 +241,10 @@ func _fit_width() -> void:
 	UI.position(_filter,mx+col_w-space+7.,y,filter_width,37.)
 	UI.position(_continuous,mx+col_w-play_width,y,play_width,37.)
 	_search.placeholder_text="Find title, number or sound" if col_w-space>210. else "Search"
-	UI.position(_shelf_title,mx,y+43.,col_w*.64,22.)
-	UI.position(_counts,mx+col_w*.60,y+43.,col_w*.40,22.)
-	UI.position(_scroller,mx,y+70.,col_w,footer-y-70.)
+	UI.position(_shelf_title,mx,y+46.,col_w-221.,23.)
+	UI.position(_counts,mx+col_w-218.,y+46.,83.,22.)
+	UI.position(_returns,mx+col_w-123.,y+43.,123.,29.)
+	UI.position(_scroller,mx,y+79.,col_w,footer-y-79.)
 	_cols=clampi(floori((col_w-17.+GAP)/(148.+GAP)),1,6)
 	_tile_width=floori((col_w-18.-GAP*float(_cols-1))/float(_cols))
 	for grid in _grids: _size_grid(grid)
@@ -361,6 +365,22 @@ func _shelve_programme() -> void:
 		_order()
 
 
+func _look_back() -> void:
+	if is_instance_valid(_intake):return
+	if not _pending_pair.is_empty():_cancel_pair()
+	_continue_preview=not _candidate.is_empty() and not _bench.paused
+	_bench.pause()
+	_intake=preload("res://src/ui/ReturnsDesk.gd").new()
+	_intake.closed.connect(_return_to_shelf)
+	add_child(_intake)
+
+
+func _return_to_shelf(changed:bool) -> void:
+	_intake=null
+	_resume_shelf(changed)
+	_returns.grab_focus()
+
+
 func _read_mail() -> void:
 	if is_instance_valid(_bag):return
 	if not _pending_pair.is_empty():_cancel_pair()
@@ -389,7 +409,14 @@ func _postmark() -> void:
 
 
 func _return_from_mail() -> void:
+	var changed:bool=_bag.recovered
 	_bag=null
+	_resume_shelf(changed)
+	_mail.grab_focus()
+
+
+func _resume_shelf(changed:bool) -> void:
+	if changed:_rebuild(true)
 	_postmark()
 	if not _candidate.is_empty():
 		var muted:=bool(Notes.get_pref("muted",false))
@@ -399,7 +426,6 @@ func _return_from_mail() -> void:
 		_refresh_card()
 	_continue_preview=false
 	_order()
-	_mail.grab_focus()
 
 
 func _show_2055() -> void:
@@ -445,6 +471,8 @@ func _input(event: InputEvent) -> void:
 		_step(-1 if event.keycode==KEY_BRACKETLEFT else 1)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R and not event.ctrl_pressed and not event.alt_pressed:
 		_screen_all()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_U and not event.ctrl_pressed and not event.alt_pressed:
+		_look_back()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_D and not event.ctrl_pressed and not event.alt_pressed:
 		_read_mail()
 	elif _cc.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
@@ -942,6 +970,7 @@ func _rebuild(keep_playing := false) -> void:
 	_filter.face(_film,_found_only)
 	_continuous.disabled=_found.is_empty()
 	_continuous.face(_film,not _continuous.disabled)
+	_returns.face(_film)
 	_continuous.tooltip_text="Recover a recording to play this shelf." if _continuous.disabled else "Watch all %d recovered titles in this view    R"%_found.size()
 	_set_panel(not _candidate.is_empty())
 	_fit_width()
@@ -957,7 +986,7 @@ func _rebuild(keep_playing := false) -> void:
 func _order() -> void:
 	var links: Array=[]
 	links.append_array(_tabs)
-	links.append_array([_sealed,_mail,_close,_search,_filter,_continuous])
+	links.append_array([_sealed,_mail,_close,_search,_filter,_continuous,_returns])
 	if _deck.visible:
 		if _cc.visible:links.append(_cc)
 		links.append_array(_deck.focus_list())

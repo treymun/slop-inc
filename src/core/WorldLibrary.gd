@@ -72,6 +72,23 @@ func catalogue() -> Dictionary:
 	return {"live":live, "finished":finished, "problems":problems}
 
 
+## The returns desk walks this list incrementally, one file per frame.
+## Keep path handling and verification in the same place as the library.
+func return_slots() -> Array:
+	return _slot_ids()
+
+
+func read_ending(id: String) -> Dictionary:
+	var path := _slot_path(id)
+	if path.is_empty(): return {}
+	var entry := SaveManager.inspect_campaign(path)
+	if not entry.ok or entry.state != "clean" or entry.summary.status=="ongoing" or entry.summary.get("tutorial",false):
+		return {}
+	var source := SaveManager.load_campaign(path)
+	if not source.ok or source.state != "clean": return {}
+	return source
+
+
 func list_runs(completed: bool) -> Array:
 	return catalogue()["finished" if completed else "live"]
 

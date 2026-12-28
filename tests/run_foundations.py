@@ -18,7 +18,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 PROJECT = Path(__file__).resolve().parents[1]
-PROBES = ("clock", "writer", "record", "office", "live", "field", "field_live", "workshop", "memory", "replay", "stats", "wire", "station", "preferences", "case_recordings", "archive_cues", "dead_letters", "audio", "recovery")
+PROBES = ("clock", "writer", "record", "office", "live", "field", "field_live", "workshop", "memory", "replay", "stats", "wire", "station", "preferences", "case_recordings", "archive_cues", "dead_letters", "returns", "audio", "recovery")
 
 
 def find_engine():

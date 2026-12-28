@@ -1,9 +1,12 @@
 extends Control
-## A locked bag of mail. Nothing the operator does here can uncover a recording
-## or report a mark to a campaign. The two selected sources must both be known.
+## Comparing an envelope requires two known recordings. A separate search
+## can find them among finished campaigns without changing a case.
 signal closed
 signal browse(request:String)
 var can_browse:=false
+var recovered:=false
+var _returns:Button
+var _intake:Control
 const Post := preload("res://src/ui/DeadLetters.gd")
 const Stock := preload("res://src/ui/ArchiveFinish.gd")
 const Switch := preload("res://src/ui/ArchiveKey.gd")
@@ -58,6 +61,8 @@ func _ready() -> void:
 	set_process(false)
 	_route=Switch.build(self,"Campaign setup",_offer,"Open the campaign choices")
 	_compare=Switch.build(self,"Play both",_play,"Look for a moment in both recordings    Space",17)
+	_returns=Switch.build(self,"Lost & found",_look_back,"Look for these copies in completed campaigns    U")
+	_returns.face(true)
 	_enclosure=Switch.build(self,"",_watch,"Watch the enclosure after opening three letters")
 	for i in Post.LETTERS.size():
 		var b:=Button.new()
@@ -127,6 +132,7 @@ func _pick(index:int) -> void:
 	_compare.text="Replay pair" if _complete else "Play both"
 	_compare.face(true,_available)
 	_listen.visible=_complete
+	_returns.visible=not _available and can_browse and current.id!="face"
 	_hint.visible=not _complete
 	_hint.text="Hide hint" if _clues else ("Hint" if _available else "Where to look")
 	_hint.tooltip_text="Reveal the clues" if _available else "Show recovery instructions for both copies"
@@ -141,7 +147,7 @@ func _pick(index:int) -> void:
 	elif _available:
 		_note.text="Choose Mark or press B at the same moment. Use Notes to follow the sounds."
 	_fit()
-	UI.tab_cycle(_keys+_page._eyes+[_compare,_route,_hint,_listen,_enclosure,_close])
+	UI.tab_cycle(_keys+_page._eyes+[_compare,_route,_hint,_returns,_listen,_enclosure,_close])
 	queue_redraw()
 
 
@@ -229,6 +235,25 @@ func _notification(what:int) -> void:
 		_line.stream_paused=true
 		_duck(false)
 		_reading_key()
+
+
+func _look_back() -> void:
+	if not _returns.visible or is_instance_valid(_intake):return
+	var letter:Dictionary=Post.LETTERS[_current]
+	_intake=preload("res://src/ui/ReturnsDesk.gd").new()
+	_intake.addresses=[letter.a[0],letter.b[0]]
+	_intake.request=letter.title
+	_intake.closed.connect(_letters_back)
+	add_child(_intake)
+
+
+func _letters_back(changed:bool) -> void:
+	_intake=null
+	recovered=recovered or changed
+	if Post.ready(Post.LETTERS[_current]):_clues=false
+	_pick(_current)
+	if _available:_compare.grab_focus()
+	else:_returns.grab_focus()
 
 
 func _offer(side:=-1) -> void:
@@ -350,7 +375,8 @@ func _fit() -> void:
 	UI.position(_route,mx+w-163.,y,163.,39.)
 	UI.position(_hint,mx+w-305.,y,131.,39.)
 	UI.position(_listen,mx+w-305.,y,131.,39.)
-	UI.position(_note,mx,y,w-325.,39.)
+	UI.position(_returns,mx+w-447.,y,131.,39.)
+	UI.position(_note,mx,y,w-(464. if _returns.visible else 325.),39.)
 	_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	queue_redraw()
 
@@ -392,10 +418,12 @@ func _input(event:InputEvent) -> void:
 			KEY_1, KEY_2:
 				var side:=0 if event.keycode==KEY_1 else 1
 				if _page._eyes[side].visible:_play(side)
+			KEY_U:_look_back()
 			KEY_L:_read_aloud()
 			KEY_M:_silence()
 			KEY_SPACE:
-				if _listen.has_focus():_read_aloud()
+				if _returns.has_focus():_look_back()
+				elif _listen.has_focus():_read_aloud()
 				elif _page._eyes[0].has_focus():_play(0)
 				elif _page._eyes[1].has_focus():_play(1)
 				else:_play()
