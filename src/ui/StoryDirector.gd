@@ -367,6 +367,7 @@ func _show_tape(parent: Control, w: float, tape: String) -> bool:
 		_player.with_score = false
 		parent.add_child(_player)
 		_player.stamp = "MAR 14, 2055" if _mode == "reel" else _engine.state.get_date_string(_engine.data.balance)
+		_player.allow_discovery = _mode != "reel" and TapeMonitor.can_collect(_engine.state)
 		_player.show_tape(tape, str(_node["title"]), 0 if _mode == "reel" else -1)
 	else:
 		var img := TextureRect.new()
@@ -379,8 +380,8 @@ func _show_tape(parent: Control, w: float, tape: String) -> bool:
 		var path := "res://assets/tape_thumbs/%s/%s.jpg" % [key, asset]
 		if ResourceLoader.exists(path):
 			img.texture = load(path)
-			if play and available:
-				TapeMonitor.mark_seen(("film:" if film else "tape:") + asset)
+			if play and available and _mode != "reel":
+				TapeMonitor.file_copy(_engine.state,{"film":film,"id":asset})
 		parent.add_child(img)
 	return play and available and opt_in
 

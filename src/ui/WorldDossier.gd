@@ -485,7 +485,8 @@ func _examine() -> void:
 	add_child(_inspector)
 	_inspector.closed.connect(_resume_after_inspection)
 	_content.hide()
-	_inspector.open_recording({"id":key,"film":film,"title":item.title,"stamp":_press._date_for_day(item.day)}, {}, {"at":at,"paused":true})
+	_inspector.open_recording({"id":key,"film":film,"title":item.title,"stamp":_press._date_for_day(item.day)}, {},
+		{"at":at,"paused":true,"transient":not TapeMonitor.can_collect(state)})
 
 
 func _resume_after_inspection() -> void:

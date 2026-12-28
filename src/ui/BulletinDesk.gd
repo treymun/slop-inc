@@ -3,6 +3,7 @@ extends Control
 ## address in that edition, never a caller-supplied article or private cue.
 signal focus_region(region_id:String)
 
+const Inspector:=preload("res://src/ui/TapeInspector.gd")
 const P:=preload("res://src/ui/Print.gd")
 const Clock:=preload("res://src/sim/StationClock.gd")
 const Edition:=preload("res://src/sim/SignalEdition.gd")
@@ -31,6 +32,8 @@ var _library:=preload("res://src/broadcast/StudioLibrary.gd").new()
 var _frame:=preload("res://src/broadcast/IssuePrint.gd").new()
 var _street:=preload("res://src/broadcast/FieldFeed.gd").new()
 var _monitor:=TapeMonitor.new()
+var _inspection:Inspector
+var _picture:={}
 var _scroll:=ScrollContainer.new()
 var _article:=VBoxContainer.new()
 var _buttons:Dictionary={}
@@ -71,6 +74,10 @@ func _ready() -> void:
 	_frame.add_child(_monitor)
 	_monitor.with_score=false
 	_monitor.aperture_only=true
+	_monitor.mouse_filter=MOUSE_FILTER_STOP
+	_monitor.mouse_default_cursor_shape=CURSOR_POINTING_HAND
+	_monitor.tooltip_text="Inspect this frame   [I]"
+	_monitor.gui_input.connect(_picture_input)
 	_watch=_button("film",_watch_news,"Open this story on the channel   [W]")
 	_button("tune",_schedule,"Watch the scheduled edition   [T]")
 	_button("exit",dismiss,"Return to the map   [Esc]")
@@ -80,6 +87,7 @@ func _ready() -> void:
 	_button("history",_go_back,"Return to the page you came from   [Backspace]")
 	_location=_button("map",_focus,"Open the country on the map   [L]")
 	_button("still",_pause_picture,"Hold or resume the recording   [Space]")
+	_button("inspect",_inspect_picture,"Inspect this frame, read the notes or step through the recording   [I]")
 	_button("compare",_follow,"Open the earlier item   [R]")
 	_clips=_button("pictures",_toggle_clips,"Show recordings in this issue   [2]")
 	_button("section",_cycle_section,"Choose section   [1 to 5]")
@@ -129,6 +137,7 @@ func _place(id:String,label:String,r:Rect2,kind:="quiet",px:=15)->void:
 
 func open_report(state:SimState,selected:Dictionary={}) -> void:
 	if not is_inside_tree() or state==null:return
+	if is_instance_valid(_inspection):_inspection.dismiss()
 	if not visible:_prior=get_viewport().gui_get_focus_owner()
 	_state=state
 	_all=Edition.reports(state)
@@ -303,14 +312,18 @@ func _select(n:int) -> void:
 func _display() -> void:
 	_monitor.hide_tape(true)
 	_street.shut()
+	_picture={}
 	if _file.is_empty():return
-	var tape:=str(_selected().get("tape",""))
-	if tape!="" and TapeMonitor.has_tape(tape) and (not _frame.old or TapeMonitor.has_film(tape)):
+	# Resolve only the picture attached to this published article. Loading a
+	# decoder on a narrow page does not count as seeing the recording.
+	var tape:=TapeMonitor.recorded_id(str(_selected().get("tape","")),_frame.old)
+	if tape!="":
 		_frame.has_film=true
 		_frame.photo="MOTION PICTURE" if _frame.old else "RECORDED PICTURES" if _frame.cable else "SAVED VIDEO"
 		_frame.border=str(_file.source)
 		_monitor.stamp=str(_selected().get("stamp",_file.stamp))
-		_monitor.show_tape(tape,_file.headline)
+		_picture={"id":tape,"film":_frame.old,"stamp":_monitor.stamp}
+		_monitor.show_tape(tape,_file.headline,int(_frame.old))
 		_monitor.aperture_only=true
 		return
 	if _file.region_id=="" or size.x<898:return
@@ -389,11 +402,19 @@ func _layout() -> void:
 	_monitor.position=_frame.image_area.position
 	_monitor.size=_frame.image_area.size
 	_buttons.still.visible=_frame.has_film and _frame.facing
+	_buttons.inspect.visible=_frame.has_film
 	if _frame.has_film:
 		_monitor.visible=_frame.facing
 		_monitor.set_transport_paused(_frozen or not _frame.facing)
 		if _frame.facing and GameState.settings.get("tape_sound",true):AudioManager.duck_for_dialog(_monitor)
-		_place("still","Resume picture" if _frozen else "Pause picture",Rect2(a.position.x+p,_frame.image_area.end.y+37,a.size.x-2*p,hh),"paper" if _frame.old or _frame.cable else "quiet",size2)
+		if _frame.facing:
+			if _monitor._vp.stream!=null:TapeMonitor.file_copy(_state,_picture)
+			var span:=a.size.x-2*p
+			var hold:=floorf((span-7.)*.44)
+			var by:=_frame.image_area.end.y+37
+			var ink:="paper" if _frame.old or _frame.cable else "quiet"
+			_place("still","Resume" if _frozen else "Pause",Rect2(a.position.x+p,by,hold,hh),ink,size2)
+			_place("inspect","Inspect   [I]",Rect2(a.position.x+p+hold+7.,by,span-7.-hold,hh),ink,size2)
 	if _frame.has_view:_street.visible=_frame.facing
 	if _location.visible:
 		var pos:=Rect2(a.position.x+p,a.end.y-51,a.size.x-2*p,hh)
@@ -405,6 +426,9 @@ func _layout() -> void:
 	var link:=not _comparison.is_empty()
 	_buttons.compare.visible=link
 	var lower:=p
+	if _frame.has_film and not _frame.facing:
+		lower+=hh+9
+		_place("inspect","Inspect recording   [I]",Rect2(paper.position.x+p,paper.end.y-lower+6,paper.size.x-2*p,hh),contrast,size1)
 	if link:
 		lower+=hh+9
 		_place("compare","Read earlier report   [R]",Rect2(paper.position.x+p,paper.end.y-lower+6,paper.size.x-2*p,hh),"paper" if _frame.old or _frame.cable else "quiet",size1)
@@ -510,7 +534,40 @@ func _pause_picture() -> void:
 	if not _monitor.visible:return
 	_frozen=not _frozen
 	_monitor.set_transport_paused(_frozen)
-	_buttons.still.text="Resume picture" if _frozen else "Pause picture"
+	_buttons.still.text="Resume" if _frozen else "Pause"
+
+
+func _picture_input(e:InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		_monitor.accept_event()
+		_inspect_picture()
+
+
+func _inspect_picture() -> void:
+	if _picture.is_empty() or not _frame.visible or is_instance_valid(_inspection):return
+	# Hold the actual read head on the page. Moving through the inspection
+	# copy must not move the reader, their scroll, or the article's clock.
+	var at:=_monitor.transport_time()
+	_snapshot={"scroll":_scroll.scroll_vertical,"frozen":_frozen}
+	_monitor.set_transport_paused(true)
+	_monitor.hide()
+	_frame.hide()
+	set_process(false)
+	_inspection=Inspector.new()
+	add_child(_inspection)
+	_inspection.closed.connect(_inspection_closed)
+	var viewing:=TapeMonitor.can_collect(_state)
+	if TapeMonitor.index_entries(_picture.film)[_picture.id].has("case8"):viewing=false
+	if _inspection.open_recording(_picture,{},{"at":at,"paused":true,"transient":not viewing,"score":false}):
+		TapeMonitor.file_copy(_state,_picture)
+		if GameState.settings.get("tape_sound",true):AudioManager.duck_for_dialog(_inspection)
+
+
+func _inspection_closed() -> void:
+	_inspection=null
+	if not visible or _state==null:return
+	_restore_page()
+	_buttons.inspect.grab_focus()
 
 
 func _schedule() -> void:
@@ -538,6 +595,12 @@ func _watch_news(schedule:=false) -> void:
 
 func _desk_return() -> void:
 	if not visible or _state==null:return
+	_restore_page()
+	if _scheduled:_buttons.tune.grab_focus()
+	else:_watch.grab_focus()
+
+
+func _restore_page() -> void:
 	_frame.show()
 	_read_time=.0
 	if not _frame.has_film:_display()
@@ -545,8 +608,6 @@ func _desk_return() -> void:
 	_layout()
 	_restore_y=int(_snapshot.get("scroll",0))
 	_height_wait=2
-	if _scheduled:_buttons.tune.grab_focus()
-	else:_watch.grab_focus()
 	set_process(true)
 
 
@@ -563,6 +624,8 @@ func dismiss() -> void:
 	hide()
 	set_process(false)
 	if is_instance_valid(_channel) and _channel.visible:_channel.dismiss()
+	if is_instance_valid(_inspection):_inspection.dismiss()
+	_picture={}
 	_monitor.hide_tape(true)
 	_street.shut()
 	_library.clear()
@@ -640,6 +703,7 @@ func _input(ev:InputEvent) -> void:
 				KEY_R:_follow()
 				KEY_BACKSPACE:_go_back()
 				KEY_SPACE:_pause_picture()
+				KEY_I:_inspect_picture()
 				KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:_section(GROUPS[ev.keycode-KEY_1])
 				KEY_HOME:
 					if not _rows.is_empty():_select(0)

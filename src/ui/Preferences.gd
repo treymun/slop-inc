@@ -24,6 +24,8 @@ const GUIDE:=[
 	["Arrows / WASD","Pan the map. Drag to move or turn it. Scroll to zoom."],
 	["Pointer","Move over a token for full credit"],
 	["E","Alternate key to open and close evolution"],
+	["2 / I","At the news desk, press 2 for pictures and I to inspect a recording."],
+	["N / B","In Inspect, N opens the sound log. B marks the current frame."],
 	["F11 / F12","In photo mode, show or hide markers with F11 and save with F12."],
 	["Esc","Return to the previous view or pause the campaign"]
 ]

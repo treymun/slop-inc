@@ -30,6 +30,7 @@ static var _levels: Dictionary = {}     # "tapes/<id>" / "tapes_1919/<id>" -> pl
 ## Emitted when a tape shown with play_once reaches its end (the event tapes on the map play once, then switch off).
 signal finished_once
 
+var allow_discovery := true        # observer and teaching desks can view but never collect
 var play_once: bool = false        # play the tape through once instead of looping it
 var with_score: bool = true        # the tapes' own score (index "music") under the tape
 var premiere := false              # full programme or archive, never a hover
@@ -315,6 +316,23 @@ func _layout() -> void:
 	queue_redraw()
 
 
+static func can_collect(st: SimState) -> bool:
+	return st != null and not st.is_tutorial and not preload("res://src/core/CareerLedger.gd").observer(st)
+
+
+## A public broadcast may only add ordinary recordings. A case original
+## needs a receipt from the case reader, even if an article shows it.
+static func file_copy(st: SimState, item: Dictionary) -> void:
+	if not can_collect(st) or item.is_empty(): return
+	var film: bool = item.film
+	var reel: String = item.id
+	var info: Dictionary = index_entries(film).get(reel,{})
+	if info.is_empty() or info.has("case8"): return
+	var when: String = item.get("stamp","")
+	var dated := _campaign_dated(reel,film) and not stamp_parts(when).is_empty()
+	mark_seen(("film:" if film else "tape:") + reel, when if dated else "")
+
+
 ## Save discovery and its first dated receipt together. Older profiles
 ## may already know the recording without having its original date.
 static func mark_seen(key: String, date: String = "") -> void:
@@ -590,10 +608,7 @@ func show_recorded(st: SimState, trait_id: String, title: String) -> void:
 	show_tape(reel, title, int(film))
 	if not _showing or _vp.stream == null or st.status == "ongoing" or st.is_tutorial:
 		return
-	if index_entries(film)[reel].has("case8") or preload("res://src/core/CareerLedger.gd").observer(st):
-		return
-	var key := ("film:" if film else "tape:") + reel
-	mark_seen(key, stamp if _campaign_dated(reel, film) and not stamp_parts(stamp).is_empty() else "")
+	file_copy(st,{"film":film,"id":reel,"stamp":stamp})
 
 
 ## Play the tape for `nid`. `title` is the symptom's display name. `force_film` (the tape archive): -1 picks by
@@ -616,7 +631,7 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	var ev := nid.begins_with("ev_")
 	var dated := _campaign_dated(nid, film)
 	var sp: Array = stamp_parts(stamp) if dated else []
-	if force_film < 0:
+	if force_film < 0 and allow_discovery and not info.has("case8"):
 		mark_seen(archive_id, stamp if not sp.is_empty() else "")
 	if dated and sp.is_empty():
 		sp = stamp_parts(str((GameState.career.get("tape_dates", {}) as Dictionary).get(archive_id, "")))

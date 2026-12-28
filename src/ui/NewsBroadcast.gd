@@ -523,6 +523,7 @@ func _process(delta: float) -> void:
 				_tape.finished_once.connect(_programme_finished, CONNECT_ONE_SHOT)
 				_tape_end = _t + float(scan.duration) + 1.4
 				_sign_end = _tape_end + SIGN_DUR
+			_tape.allow_discovery = TapeMonitor.can_collect(st)
 			_tape.show_tape(_tape_id, _tape_title)
 		if _tape_started and not _tape_hidden and _t >= _tape_end - 0.4:
 			_tape_hidden = true

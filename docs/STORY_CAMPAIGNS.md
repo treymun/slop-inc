@@ -50,6 +50,8 @@ Select a country and expand its street. **Change view** shows the same district 
 
 **B** opens the public desk. A private letter can be in your file even when the paper has no story. Look for a correction or a second account and press **R** to follow it. **Backspace** returns to the earlier page. **L** goes to the location. Press **1–5** to change section, the arrows to browse and **End** to return to the latest report.
 
+- Press **2** for pictures. On a report with a recording, click the picture or press **I** to inspect the frame in front of you. **,** and **.** step one frame, **B** marks it and **N** opens the sound log. Choose a time to see what made a sound. **Esc** returns to the article at its original position.
+- In Observe and the tutorial you can hold and replay a moment without adding it to your collection. Case recordings still need a receipt from their case file.
 - **W** watches the selected report. **T** opens the schedule.
 - On air, **G** opens the guide. **[** and **]** move between editions. **Home** returns to the current programme.
 - **Space** holds the picture. **C** toggles speaker captions, **A** toggles automatic advance and **F** enlarges the picture. Some cues are carried only as text.

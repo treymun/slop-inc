@@ -272,6 +272,7 @@ func _picture_for(index: int) -> void:
 	_monitor.hide_tape(true)
 	_still.visible = item.tape == ""
 	if item.tape!="":
+		_monitor.allow_discovery = TapeMonitor.can_collect(_st)
 		_monitor.start(item)
 
 

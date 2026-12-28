@@ -1139,6 +1139,7 @@ func _open_video(item: Dictionary, prior: Dictionary, cue := -1.0) -> void:
 	viewer.marked.connect(_camera_mark)
 	viewer.closed.connect(_camera_closed)
 	var opts := {"case_id":_s.id,"title":"Compare the recordings" if paired else item.title,
+		"transient":_s.observed or _s.observer,
 		"marks":marks,"paused":true,"split":paired,"at":0.54 if paired else maxf(0.0,cue),"active":1 if paired else 0}
 	if viewer.open_recording(media[0],media[1] if paired else {},opts):
 		for source in media:

@@ -292,7 +292,10 @@ func mark_frame() -> void:
 		Notes.desk("pencil")
 		Notes.set_mark(row,bench.at+float(row.offset),true)
 	_refresh_marks()
-	_announce("Marked    %s    %s" % [UI.stamp(bench.at,bench.rate),str(_selected.title)])
+	if _options.get("transient",false):
+		_announce("Held for this viewing    "+UI.stamp(bench.at,bench.rate))
+	else:
+		_announce("Marked    %s    %s" % [UI.stamp(bench.at,bench.rate),str(_selected.title)])
 	marked.emit(case_id,str(row.id),id,bench.at)
 
 

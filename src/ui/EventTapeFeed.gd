@@ -151,6 +151,7 @@ func _show(ev_id: String, headline: String) -> void:
 	# Allow a first-run title for a scheduled historical newsreel. A
 	# time-sensitive bulletin must show its evidence immediately.
 	_mon.premiere = ev_id.begins_with("hi_")
+	_mon.allow_discovery = TapeMonitor.can_collect(st)
 	_mon.show_tape(ev_id, str(info.get("label", headline)))
 	if _tw:
 		_tw.kill()
