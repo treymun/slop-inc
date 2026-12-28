@@ -27,6 +27,7 @@ var alongside: MeshInstance3D
 var berthing: Vector3
 var rng:=RandomNumberGenerator.new()
 var dispatch: MeshInstance3D
+var dispatch_side:=1.
 var train: MeshInstance3D
 var medic:=false
 var material: ShaderMaterial
@@ -44,6 +45,12 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 	width=city.boulevard
 	low=level==0
 	rng.seed=city.info.seed+877
+	var shot:=preload("res://src/map/city/Approaches.gd").view(city.info)
+	var bus_bay:bool=not shot.is_empty() and shot[0]=="upper"
+	# Keep the dispatch lane clear of parked cars, the rail approach
+	# and the two observation buses. Aid arrives on that same pavement.
+	dispatch_side= -1. if left_driving else 1.
+	if bus_bay:dispatch_side=-signf(shot[1].x)
 	var exposure:=int(city.rise)
 	var coach:=str(city.fixture)
 	var office_van:bool=city.info.broadcast and city.info.service_site and not city.info.water
@@ -80,14 +87,14 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 			steamer.rotation.y=PI*.354
 	if width>2.9:
 		var n:=2+2*mini(1,exposure) if historic else (6+exposure*2)
-		if station or hall: n=8
+		if station or hall or bus_bay: n=8
 		if n>=10 and (seafront or width<5.43 or city.section=="median"):n=8
 		for i in n:
 			var model:=Fleet.new(i+247)
 			var s:=-1. if i%2==0 else 1.
 			if left_driving:s=-s
 			var lane:=1.91 if width>5. else 1.623
-			if has_median(city):lane=2.39
+			if has_median(city):lane=1.907 if bus_bay and s*dispatch_side<.0 else 2.39
 			if seafront:lane=1.393
 			if rails:lane=2.11
 			var idle:=i>7
@@ -113,7 +120,7 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 			body.rotation.y=.0 if s>0 else PI
 			if idle:
 				body.set_instance_shader_parameter("lamps_on",.0)
-				body.position=Vector3((width-1.095)*(-1. if i==8 else 1.),.0,4.64 if i==8 else -14.88)
+				body.position=Vector3(-dispatch_side*(width-1.16),.0,4.64 if i==8 else -14.88)
 				continue
 			var direction:=s*(1. if left_driving else -1.)
 			body.rotation.y=.0 if direction>0 else PI
@@ -199,6 +206,12 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 		walkers.append({"variant":variant,"role":role,"side":s,
 			"x":s*sidewalk,"z":z,"to":to,"angle":turn,"stride":scale_person,
 			"step":rng.randf_range(.0,1.),"speed":speed,"chance":chance})
+	for local in city.residents:
+		var point:Vector3=local[0]
+		var index:=posmod(int(local[4]),types-1)
+		walkers.append({"variant":index,"role":local[2],"side":signf(point.x),
+			"x":point.x,"y":point.y,"z":point.z,"to":1.,"angle":local[1],
+			"stride":1.,"step":rng.randf_range(.0,1.),"speed":.0,"chance":local[3]})
 
 
 func has_median(city)->bool:
@@ -255,7 +268,7 @@ func play(t: float) -> void:
 		var body: MeshInstance3D=item.body
 		var heading: float=item.direction
 		var move:bool=people>item.show and not weather.vacant and not (rails and heading>0. and train_on)
-		if responders and is_instance_valid(dispatch) and item.x>0. and width-1.165-item.x<2.16:
+		if responders and is_instance_valid(dispatch) and item.x*dispatch_side>0. and width-1.244-absf(item.x)<2.32:
 			move=false
 		body.visible=move
 		if not move:continue
@@ -270,7 +283,9 @@ func play(t: float) -> void:
 		body.set_instance_shader_parameter("rotation_run",across)
 	if is_instance_valid(dispatch):
 		dispatch.visible=responders
-		dispatch.position=Vector3(width-1.165,.018,8.91+22.*(1.-smoothstep(0.,7.,phase))-28.*smoothstep(19.,25.,phase))
+		var arrival:=51.671*(1.-smoothstep(.0,7.491,phase))
+		var departure:=72.43*smoothstep(17.647,25.,phase)
+		dispatch.position=Vector3(dispatch_side*(width-1.244),.018,8.91+arrival-departure)
 		dispatch.set_instance_shader_parameter("rotation_run",-dispatch.position.z)
 	var counts:=PackedInt32Array()
 	counts.resize(batches.size())
@@ -319,6 +334,15 @@ func play(t: float) -> void:
 					x=remap(x,-width-.531,width+.531,-2.893,width+.461)
 					if x<0.: y=0.
 				go=1. if progress>0. and progress<1. else 0.
+			"host","talk","view","rest":
+				if role=="host" and not open:continue
+				rot=walker.angle
+				go=.0
+				y=walker.y
+				if role=="rest":
+					y-=.728
+					action=2.
+				elif role!="view":action=1.
 			"aid":
 				action=3.
 				var pass_in:=smoothstep(8.,12.,phase)
@@ -326,9 +350,9 @@ func play(t: float) -> void:
 				var arc:=pass_in-pass_out
 				if arc<.03 or arc>.979:continue
 				dist=arc*2.911
-				x=width-.38+dist
-				rot=PI*.5 if phase<=13. else -PI*.5
-				y=smoothstep(width-.237,width+.14,x)*.157
+				x=dispatch_side*(width-.38+dist)
+				rot=dispatch_side*(PI*.5 if phase<=13. else -PI*.5)
+				y=smoothstep(width-.237,width+.14,absf(x))*.157
 		var mx:=Transform3D(Basis(Vector3.UP,rot).scaled(Vector3.ONE*stride),Vector3(x,y,z))
 		var phase_step:=fposmod(dist/(stride*1.08)+walker.step,1.)
 		batches[idx].set_instance_transform(i,mx)

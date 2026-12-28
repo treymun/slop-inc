@@ -482,7 +482,7 @@ func _command(action:String,value:Variant=null) -> void:
 		_set_speed(int(value))
 		return
 	if _modal() or _panorama():return
-	_camera_down()
+	if action not in ["globe","reset"]:_camera_down()
 	if action!="layers":_hud_layer.tray.dismiss()
 	match action:
 		"bulletin":_show_desk()
@@ -550,7 +550,9 @@ func _after_collect() -> void:
 
 
 func _camera_down() -> void:
-	if _effects._photo_mode:_effects._set_photo_mode(false)
+	if _effects._photo_mode:
+		_effects._set_photo_mode(false)
+		_event_tapes.show()
 
 
 func _warn(message:String) -> void:
@@ -650,8 +652,15 @@ func _unhandled_input(ev:InputEvent) -> void:
 			KEY_F1:_command("guide")
 			KEY_H:
 				_hud_layer.tray.dismiss()
+				if country_inspector.visible:_clear_country()
 				_effects._set_photo_mode(not _effects._photo_mode)
-			KEY_F12:_effects._save_photo()
+				_event_tapes.visible = not _effects._photo_mode
+			KEY_F11:
+				if not _effects._photo_mode:return
+				_effects._toggle_markers()
+			KEY_F12:
+				if not _effects._photo_mode:return
+				_effects._save_photo()
 			_:return
 	else:return
 	get_viewport().set_input_as_handled()

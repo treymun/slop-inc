@@ -56,7 +56,8 @@ func afar(w:float,serial:int) -> void:
 	var roof:Color=pick([IRON,VERDE,PINE])
 	block(0.,h*.5,-3.92,w-.067,h,7.829,dye(col,.22),WOOD if cold else STONE)
 	var floors:=maxi(1,roundi(h/3.14))
-	if absf(basis.origin.x)<33. and basis.origin.z> -30.:
+	if absf(basis.origin.x)<33. and basis.origin.z> -36.:
+		outside(w,w-.067,h,7.829,floors,col,roof,serial==0 and absf(basis.origin.z+10.212)<.01)
 		for j in floors:
 			var y:=h*(.5+j)/floors
 			for k in 4:
@@ -483,6 +484,14 @@ func industrial(w:float,serial:int,hero:bool) -> void:
 		"marble":wall=Color("ebe6d5")
 		"deco":wall=pick([Color("a9c8bb"),Color("d9c8a6"),Color("c68d72")])
 		"yokohama","east":wall=pick([Color("92a0a4"),Color("b3aca7"),Color("7c7769")])
+	var warsaw:bool=info.region=="pol" and not historic
+	if warsaw:
+		wall=[Color("c9b391"),Color("7b887d"),Color("daab88"),Color("ad7651")][serial%4]
+		trim=Color("695952")
+		district=true
+		brick=false
+		levels=3+serial%3
+		top=levels*floor_h+3.496
 	wall=dye(wall,.131)
 	if district:trim=wall.lightened(.29)
 	var casing:=wall.lightened(.191)
@@ -527,7 +536,11 @@ func industrial(w:float,serial:int,hero:bool) -> void:
 				if fine:block(x,y+1.069,.061,ww+.328,.134,.189,trim)
 			elif style in ["deco","concrete","steppe","east"] and (i+serial)%3==1:
 				balcony(x,y-1.18,inc*.984,.871,ash)
-			if style=="loft" and i==n-1 and f<4:
+			if warsaw:
+				if f==0 or (f==2 and i==floori(n*.5)):
+					balcony(x,y-1.063,ww+.592,.711,casing)
+				block(x,y+1.16,.136,ww+.531,.227,.31,casing)
+			elif style=="loft" and i==n-1 and f<4:
 				block(x,y-1.147,.579,inc,.138,1.242,TAR,METAL)
 				block(x,y-.313,1.189,inc,.054,.067,IRON)
 				for k in 6:block(x+(k-2.5)*inc*.179,y-.717,1.192,.044,.779,.044,IRON)
@@ -714,15 +727,20 @@ func curtain_block(w:float,serial:int,hero:bool) -> void:
 
 
 
-func outside(lot_width:float,wall_width:float,height:float,depth:float,levels:int,wall:Color,trim:Color) -> void:
+func outside(lot_width:float,wall_width:float,height:float,depth:float,levels:int,wall:Color,trim:Color,side_street:bool=false) -> void:
 	# Exposed ends at the intersection. The inward corner of the row
 	# remains solid so the two shop fronts meet without a slit of sky.
 	var s:=signf(basis.origin.x)
 	var end:=basis.origin.z+lot_width*.5
-	if end> -9.52 or end< -25.12:return
-	if absf(end+10.1)>.05 and (s>.0 or absf(end+24.)>.051):return
+	var rear:=absf(end-lot_width+1.9)<.091 and not harbour
+	if not side_street and not rear and absf(end+10.1)>.05 and absf(end+11.)>.04 and (s>.0 or absf(end+24.)>.051):return
 	var perspective:=basis
-	at(perspective*Vector3(s*wall_width*.5,.0,-depth*.5))
+	if side_street:
+		at(perspective*Vector3(-s*wall_width*.5,.0,-depth*.5),-s*PI*.5)
+	elif rear:
+		at(perspective*Vector3(-s*wall_width*.5,.0,-depth*.5),PI)
+	else:
+		at(perspective*Vector3(s*wall_width*.5,.0,-depth*.5))
 	var narrow:=style in DRY or style=="ice" or historic
 	var masonry:=style in URBAN or style in ["paris","prague","ring"]
 	var bays:=3 if depth<9. else (5 if masonry else 4)

@@ -67,6 +67,26 @@ var view_insets: Vector4 = Vector4.ZERO
 ## Visible floating parts of the HUD in map coordinates. The outer frame
 ## belongs in view_insets. Shared by the map, globe and report cards.
 var label_exclusions:Array[Rect2]=[]
+## Photo mode hides the interactive layer on either projection and keeps
+## cameras, weather, simulation colours and vehicles live. Don't consume
+## invisible tokens or replace a selection when panning for a picture.
+var photo_clean := false:
+	set(value):
+		if photo_clean == value:
+			return
+		photo_clean = value
+		_pressed_report = ""
+		if value:
+			hovered_region_id = ""
+			mouse_default_cursor_shape = Control.CURSOR_ARROW
+			chart.clear_hits()
+		if is_instance_valid(_pip):
+			_pip.visible = not value and not _pip_ev.is_empty()
+		refresh_gpu_state()
+		if is_instance_valid(globe):
+			globe.photo_visibility_changed()
+		queue_redraw()
+
 ## 0..1. Replays on the results screen set this: dead land is drawn as pale ash, the map sits lighter and the
 ## clouds thin out, so a won game (nearly every country dead) stays readable.
 var replay_lift: float = 0.0
@@ -1036,7 +1056,7 @@ func _start_pip(ev: Dictionary) -> void:
 	ev["t"] = 0.0
 	_pip_ev = ev
 	_cine_last = _time_sec
-	_pip.visible = true
+	_pip.visible = not photo_clean
 	AudioManager.play_sfx("ui_open")
 
 
@@ -1819,7 +1839,7 @@ func _gui_input(event: InputEvent) -> void:
 				_pressed_report = chart.hit(mb.position,observation)
 				_drag_last = mb.position
 			else:
-				if _dragging and not _drag_moved:
+				if _dragging and not _drag_moved and not photo_clean:
 					var rid := _pressed_report
 					if rid.is_empty(): rid = chart.hit(mb.position,observation)
 					if rid.is_empty(): rid = pick_region_at_screen(mb.position)
@@ -1849,7 +1869,7 @@ func _gui_input(event: InputEvent) -> void:
 				var scaled: Vector2 = _get_base_map_size() * zoom
 				target_cam_center -= Vector2(delta_px.x / maxf(1.0, scaled.x), delta_px.y / maxf(1.0, scaled.y))
 				_clamp_camera()
-		else:
+		elif not photo_clean:
 			var hov := chart.hit(mm.position,observation)
 			if hov.is_empty(): hov = pick_region_at_screen(mm.position)
 			if hov != hovered_region_id:
@@ -1924,7 +1944,7 @@ func _layout_tokens() -> void:
 
 
 func _pick_collectible(screen_pt: Vector2) -> int:
-	if sim_state == null:
+	if photo_clean or sim_state == null:
 		return -1
 	var best_id: int = -1
 	var best_dist: float = 30.0
@@ -2101,6 +2121,9 @@ func refresh_gpu_state() -> void:
 		if rid == selected_region_id: sel_hov = 1.0
 		elif rid == hovered_region_id: sel_hov = 0.5
 		var flash: float = float(_region_flash.get(rid, 0.0))
+		if photo_clean:
+			sel_hov = 0.0
+			flash = 0.0
 
 		var dists: Array = r_def.get("districts", [])
 		var fallback_c: Array = r_def["uv_center"]
@@ -2182,12 +2205,12 @@ func _draw() -> void:
 			shifts.append(r0.size.x)
 	var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else _time_sec
 	var label_placed: Array[Rect2] = []
-	if not globe_active and sim_data != null:
+	if not photo_clean and not globe_active and sim_data != null:
 		chart.begin(self)
 	_city_grid.fill(0)
 	_marker_rects.clear()
 	_marker_rects.append_array(extra_marker_rects)
-	if sim_state != null and playback_snapshot.is_empty():
+	if not photo_clean and sim_state != null and playback_snapshot.is_empty():
 		# Reserve this frame's positions, including the token's lift, bob and halo.
 		_token_pos_frame = Engine.get_process_frames()
 		_layout_tokens()
@@ -2211,11 +2234,17 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 	# 0. Era ambience under everything else: 1919 telegraph wires, modern satellites (2019's contrails live in
 	# the traffic below). Faint, gone by mid zoom, faded under overlays.
 	if observation == 0: _draw_era_ambience(reduced)
-	chart.routes(self,self)
+	if not photo_clean:chart.routes(self,self)
 
 	# 1. Subtle ambient global white airplanes & cargo ships (disabled when ports closed!)
 	if not use_snap and not origin_selection_mode and sim_state != null and observation in [0,3]:
 		_draw_ambient_traffic()
+
+	if photo_clean:
+		if sim_state != null and not use_snap:
+			_draw_infected_transits(t)
+			_draw_cure_planes(0.0 if reduced else _veh_t)
+		return
 
 	# 2. High-detail pinpoint outbreak epicenters, live frontier case sparks, hub markers & border arcs
 	if sim_state != null and not use_snap and map_mode == 0:
@@ -2299,7 +2328,7 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 
 
 func _draw_screen_overlays(t: float) -> void:
-	if sim_data == null or globe_active:
+	if photo_clean or sim_data == null or globe_active:
 		return
 	var use_snap: bool = not playback_snapshot.is_empty()
 

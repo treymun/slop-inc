@@ -41,7 +41,10 @@ func build(p:Dictionary,detail:bool,width:float,colour:Color) -> void:
 	poles=PLANK.darkened(.22) if historic else Color("304044")
 	half=width+.364
 	clearance=6.76 if info.layout=="rail" else 5.61
-	at(Vector3(0.,0.,-6.38))
+	var crossing_z:float=-6.38
+	if not p.archive and p.region=="npl":crossing_z=-3.84
+	if p.archive and p.region=="jpn":crossing_z=-8.72
+	at(Vector3(0.,0.,crossing_z))
 	match family:
 		"screens","ropeway","wings","clock","girders":_portal()
 		"linen","cloth","squares","matting","ribs","umbrellas":_solar()

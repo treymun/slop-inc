@@ -72,10 +72,14 @@ func hit(pos: Vector2, layer: int) -> String:
 	return ""
 
 
-func begin(view) -> void:
+func clear_hits() -> void:
 	_hits.clear()
 	_clearance.clear()
 	_drawn = 0
+
+
+func begin(view) -> void:
+	clear_hits()
 	var st: SimState = view.sim_state
 	if st == null or view.origin_selection_mode or not view.playback_snapshot.is_empty():
 		_layer = -1

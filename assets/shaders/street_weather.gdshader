@@ -10,6 +10,10 @@ uniform float wind;
 uniform float sweep;
 uniform int kind;
 uniform float extent;
+uniform bool shore=false;
+uniform vec4 roof=vec4(0.);
+uniform vec2 vault=vec2(.0);
+uniform float eaves=0.;
 varying float fade;
 varying float haze;
 varying vec2 flow;
@@ -27,7 +31,11 @@ void vertex(){
 	float gust=wind*(.59+.31*seed.y+.21*sin(t*.616));
 	float drift=gust*(snow?8.7:2.36);
 	vec3 center=vec3((seed.z-.5)*extent,height,seed.w*52.-28.);
-	center.x+=drop*drift;
+	// Wrap a stationary rain volume around the part of the street
+	// between the lens and the crossing, including the far half of a pier.
+	float port=clamp(CAMERA_POSITION_WORLD.x*.51,-13.1,9.5);
+	center.x+=port+drop*drift;
+	float surface=shore && center.x< -5.18 ? -1.342:.0;
 	if(snow){
 		center.x+=.73*sin(t*1.21+seed.z*63.);
 		center.z+=.41*sin(t+seed.w*18.);
@@ -54,11 +62,17 @@ void vertex(){
 		deep=.050;
 		center.y=.046;
 	}
+	if(!plume && !dust) center.y+=surface;
 	float dist=distance(CAMERA_POSITION_WORLD,center);
 	float active=1.-smoothstep(strength-.041,strength+.067,seed.y);
 	if(dust||plume)active=strength;
 	fade=active*smoothstep(1.61,5.67,dist)*(1.-smoothstep(19.,43.,dist));
 	if(plume)fade=active;
+	else if(!dust){
+		bool inside=center.y<eaves && center.x>roof.x && center.x<roof.z && center.z>roof.y && center.z<roof.w;
+		bool market=center.y<vault.y && abs(center.x)<vault.x && center.z< -12.274 && center.z> -37.81;
+		if(inside||market)fade=.0;
+	}
 	flow+=vec2(seed.z*4.,seed.x*3.);
 	vec4 view=VIEW_MATRIX*vec4(center,1.);
 	float scale=(.82+.39*seed.w)*mix(1.,1.48,smoothstep(10.,28.,dist));

@@ -26,6 +26,12 @@ func assemble(address:Dictionary,high:bool,curb:float) -> void:
 	var x:float=lateral*(curb+4.272)
 	var z:float=-5.716
 	random.seed=int(info.seed)+6513
+	var path:=preload("res://src/map/city/Approaches.gd").view(address)
+	if not path.is_empty() and path[0] in ["souk","shelter","window","arcade","tea","veranda","ticket","souq","temple"]:
+		# The newspaper bay belongs to the side of the station where
+		# this street opens into a hall. Keep the public passage clear.
+		recess(path[1],str(path[0]))
+		return
 	at(Vector3(x,.011,z),yaw)
 	if historic:
 		if harbour and section in ["slips","steps","bulk","sand"]:scales()
@@ -49,6 +55,33 @@ func assemble(address:Dictionary,high:bool,curb:float) -> void:
 		elif info.service_site or section in ["median","axial","fingers","terraces","sunken","line"]:
 			directory()
 		else:parking()
+
+
+func recess(eye:Vector3,kind:String) -> void:
+	var side:=1. if eye.z< -5.95 else -1.
+	var x:=eye.x-(1.211 if harbour else -1.231)
+	var distance:=2.013 if kind=="souk" else 2.71
+	var h:=.157 if harbour or kind=="souk" else maxf(.153,eye.y-1.916)
+	at(Vector3(x,h,-5.98+distance*side),PI if side>0 else .0)
+	var frame:=OAK if historic else GRAPHITE
+	for s in [-1.,1.]:
+		post(s*.483,.0,.0,2.344,.055,frame,WOOD if historic else METAL,6)
+	block(.0,1.721,.0,1.019,1.176,.16,frame)
+	block(.0,1.113,.084,1.131,.123,.483,frame)
+	if historic:
+		front(.0,1.731,.085,.919,1.026,LINEN)
+		front(.0,2.042,.092,.73,.119,COPPER)
+		for k in 6:
+			front(.0,1.876-.084*k,.093,.69-k*.04,.042,frame)
+		for k in 3:
+			block(.089,1.182+k*.031,.131,.396,.037,.364,LINEN)
+	else:
+		front(.0,1.756,.091,.931,.86,BLUE,MONITOR,.34)
+		block(-.248,1.241,.099,.272,.061,.076,GOLD,LAMP,.43)
+		if info.broadcast:
+			block(.19,2.453,-.044,.57,.316,.283,CHALK,METAL)
+			tube(Vector3(.171,2.424,.081),Vector3(.171,2.424,.364),.111,GRAPHITE,METAL,9,.147)
+			block(.366,2.629,.073,.077,.044,.076,SIGNAL_RED,BEACON,.313)
 
 
 func wheel(x:float,y:float,z:float,r:float,wooden:bool) -> void:

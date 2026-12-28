@@ -37,14 +37,14 @@ func make(profile:Dictionary,detail:bool) -> void:
 			crossing()
 			return
 		var x:float=-17.81 if info.layout!="canal" else -22.41
+		if info.region=="dji":x=-39.11
 		at(Vector3(x,.27,-78.67),.162)
 		block(.0,-1.426,-3.,44.849,2.891,29.14,ASH)
 		block(.0,.096,-3.,45.091,.371,29.494,STONEWORK)
 		for j in 15:
 			block(21.-j*3.,-.904,11.87,.347,2.03,.561,SHALE)
 		if design not in ["dome","istanbul","shells","beacon","cranes","derrick","bastion","castle","salvo","cn","auckland","minato","shard"]:
-			for j in [-1.,1.]:
-				wing(j*13.62,6.,.27,14.,real(6.,11.),STONEWORK)
+			pier_head()
 	elif bridge:
 		viaduct()
 		return
@@ -603,6 +603,38 @@ func court() -> void:
 
 
 func cupola() -> void:
+	if design=="helsinki":
+		for j in 8:
+			block(.0,.271+j*.279,4.931-.468*j,26.917-j*.119,.371,12.612-j*.238,ASH.lightened(.219))
+		wing(.0,4.679,2.341,17.36,9.19,IVORY,false)
+		for s in [-1.,1.]:
+			var q:float=s*8.902
+			block(q,5.472,-1.121,6.238,7.521,11.621,IVORY)
+			block(q,9.481,-1.131,6.526,.791,12.112,CHALK)
+			post(q,.0,9.771,11.312,2.861,IVORY,STONE,12)
+			bell(q,.0,11.261,2.857,COPPER)
+			for z in [-3.261,2.319]:
+				post(q,z,9.76,12.313,.817,IVORY,STONE,8)
+				bell(q,z,12.291,.876,COPPER)
+			for j in 3:
+				front(q-1.781+j*1.781,5.832,4.743,.821,3.881,GLASSY,GLASS,.612)
+		block(.0,6.811,5.03,10.392,8.219,2.631,IVORY)
+		front(.0,5.716,6.371,3.623,6.59,DARK_GLASS,GLASS,.661)
+		for i in 6:
+			var xx:=i*1.853-4.631
+			post(xx,7.821,2.326,10.481,.447,WHITE,STONE,8,.319)
+			post(xx,7.821,10.251,10.544,.58,WHITE,STONE,8)
+		block(.0,10.821,5.138,10.941,.714,6.792,IVORY)
+		face(Vector3(-5.719,11.046,8.61),Vector3(5.719,11.046,8.61),Vector3(.01,13.227,8.61),Vector3(-.01,13.227,8.61),IVORY)
+		for s in [-1.,1.]:
+			bar(Vector3(5.79*s,11.034,8.67),Vector3(.0,13.317,8.67),.296,WHITE)
+		post(.0,.0,11.211,16.477,4.531,IVORY,STONE,16)
+		post(.0,.0,16.176,16.781,4.789,CHALK,STONE,16)
+		for j in 11:
+			var p:=Vector3(cos(j*TAU/11.),.0,sin(j*TAU/11.))*4.462
+			box(p+Vector3.UP*14.013,Vector3(.774,2.638,.774),GLASSY,GLASS,.526)
+		bell(.0,.0,16.677,4.987,COPPER)
+		return
 	var onion:=design=="onion"
 	var orthodox:=design=="orthodox"
 	var col:=Color("994e37") if onion else IVORY
@@ -622,10 +654,6 @@ func cupola() -> void:
 		rise=24.128
 		radius=3.596
 		tint=GILT
-	elif design=="helsinki":
-		for s in [-1.,1.]:
-			wing(s*8.471,3.431,13.143,5.394,3.777,col)
-			bell(s*8.471,.0,16.731,2.873,COPPER)
 	elif design=="ringdome":
 		for s in [-1.,1.]:
 			wing(10.126*s,4.617,13.397,4.284,3.257,col)
@@ -971,6 +999,34 @@ func engineering() -> void:
 
 
 func monolith() -> void:
+	if info.region=="prk":
+		# Three inclined wings over a stepped podium. Keep the torch
+		# sculpture on the working pier as its own silhouette.
+		var blue:=Color("355569")
+		block(.0,1.191,.0,34.63,2.441,15.727,STONEWORK)
+		for j in 3:
+			var a:=TAU*j/3.+.513
+			var axis:=Vector3(cos(a),.0,sin(a))
+			var side:=Vector3(-axis.z,.0,axis.x)
+			for s in [-1.,1.]:
+				var seat:Vector3=side*s*2.233
+				var low:=axis*14.371+seat+Vector3.UP*2.371
+				var cap:=axis*2.141+seat*.771+Vector3.UP*31.819
+				face(seat+Vector3.UP*2.371,low,cap,seat*.771+Vector3.UP*31.819,GLASSY,GLASS,.914)
+				bar(low,cap,.349,IVORY)
+			for i in range(34):
+				var u:=float(i)/34.
+				var h:=2.371+29.448*u
+				var p:=Vector3.UP*h+axis*(14.371-12.23*u)
+				var edge:=side*(2.179-.456*u)
+				bar(p+edge,p-edge,.774,blue if i%3 else SLATE)
+				for s in [-1.,1.]:
+					var rim:Vector3=s*edge*1.031
+					bar(rim+Vector3.UP*h,rim+p,.091,IVORY)
+		post(.0,.0,29.128,33.766,3.017,SLATE,STONE,10,2.771)
+		for h in [29.937,31.16,32.33,33.614]:post(.0,.0,h,h+.184,3.024,IVORY,STONE,10)
+		post(.0,.0,33.748,35.894,2.533,blue,METAL,8,.184)
+		return
 	if design=="windtower":
 		wing(.0,4.826,.0,17.617,11.183,SAND)
 		for s in [-1.,1.]:
@@ -981,6 +1037,9 @@ func monolith() -> void:
 			block(x,24.,.0,6.611,.319,7.312,SAND)
 		return
 	if design=="beacon":
+		if info.region=="dji":
+			pilot_beacon()
+			return
 		post(.0,.0,.0,19.247,3.511,IVORY,STONE,13,1.97)
 		post(.0,.0,7.613,12.63,2.976,OXIDE,STONE,13,2.579)
 		post(.0,.0,19.141,20.181,3.001,IRON,METAL,13)
@@ -1115,4 +1174,87 @@ func shrine() -> void:
 	arch(.0,6.43,8.49,2.746,3.941,IVORY,DARK,STONE,.28,.26)
 	for j in 11:
 		block((j-5.)*.709,11.326,8.411,.399,.391,.212,gold,METAL)
+
+
+
+func pier_head() -> void:
+	# Completion of the promenade at the focal point. Keep a clear
+	# apron in front of the actual monument. Vary the edge of the
+	# promontory by what meets the water in the surrounding district.
+	var rid:String=info.region
+	if rid in ["fin","swe","tza","ind","rus","prk","tha","idn","che","dnk","hun","vnm","lva","sle","tls","guy","egy","moz","khm","ury","lka","nic"]:
+		var baltic:=rid in ["fin","swe","rus","prk","dnk","che","hun","lva"]
+		var harbour_stone:=Color("897164") if baltic else Color("c4a468")
+		for i in range(4):
+			block(.0,.147+i*.201,10.771-i*.42,39.631-i*.271,.247,1.911,harbour_stone)
+		for j in [-1.,1.]:
+			for k in 3:
+				var x:float=j*(14.272+k*2.84)
+				var z:float=4.71-k*3.37
+				var h:float=real(3.8,9.26)
+				if baltic:
+					var tint:=GILT if rid=="rus" else SLATE
+					var width:=real(3.477,5.716)
+					block(x,h*.5,z,width,h,width*1.151,OXIDE if rid=="rus" else dye(IVORY,.226))
+					post(x,z,h-.128,h+.29,width*.757,STONEWORK,STONE,4)
+					post(x,z,h+.23,h+real(2.,4.24),width*.751,tint,METAL,4,.083)
+					front(x,h*.489,z+width*.58,width*.71,h*.716,GLASSY,CITY,2.211)
+				else:
+					var p:=Vector3(x,.014,z)
+					var top:=p+Vector3(j*.874,h+1.41,1.71)
+					tube(p,top,.218,BRONZE,STONE,6,.118)
+					for leaf_index in (10 if fine else 5):
+						var rad:=leaf_index*2.3813
+						var axis:=Vector3(cos(rad),.0,sin(rad))
+						var side:=axis.cross(Vector3.UP)*.61
+						var end:=top+axis*real(2.18,3.577)+Vector3.UP*real(-1.7,.876)
+						var fold:=end.lerp(top,.58)+Vector3.UP*.652
+						face(top,fold+side,end,fold-side,dye(Color("436f43"),.351),LEAF)
+	elif rid in ["arg","cod","cmr","gin","isl","lbr","cbn","lao","ken","mdg","ner","som","zaf","aus","nzl"]:
+		# A row of uneven corrugated sheds in the industrial ports.
+		for j in 4:
+			var x:=10.294*(j-1.5)
+			var h:=real(2.74,5.835)
+			var tint:=CLAY if j%3!=0 else SLATE
+			block(x,h*.5,-5.738,9.651,h,7.631,tint)
+			front(x,h*.484,-1.899,8.414,h*.736,SHALE)
+			for side in [-1.,1.]:
+				box(Vector3(x+side*2.443,h+.871,-5.731),Vector3(5.511,.26,8.34),STONEWORK,EAVE,.1,Basis(Vector3.BACK,-side*.341))
+	else:
+		for i in range(7):
+			var x:float= -18.69+i*6.128
+			if absf(x)<7.813:continue
+			var h:float=real(4.73,11.727)
+			var tint:Color=pick([CLAY,SAND,COPPER,IVORY])
+			block(x,h*.5,-6.147,6.045,h,8.174,tint)
+			block(x,h,-6.284,6.271,.282,8.921,IVORY)
+			front(x,h*.536,-2.038,4.937,h*.741,SLATE,CITY,roundf(h*.33)+.121)
+			for r in [-1.,1.]:
+				block(x+2.334*r,h+1.311,-6.021,.271,2.817,.16,ASH)
+	if rid in ["fin","mar","dnk","hun","cub","swe","prk","tza","som","ind","rus"]:
+		for t in range(9):
+			var x:=4.131*(t-4)
+			var y:=5.719 if t%3==1 else 2.437
+			post(x,8.164,.0,y,.117,ASH,METAL,6)
+			post(x,8.164,y-.114,y+.613,.326,GOLD,LAMP,7,.179)
+
+
+func pilot_beacon() -> void:
+	# Steel-laced signal mast on the headland. Keep a broad gap
+	# between the box of lanterns and the ground-level daymark.
+	for a in [-1.,1.]:
+		for b in [-1.,1.]:
+			for k in range(6):
+				var y:float=k*3.221
+				var width:=4.137-.509*k
+				var upper:=width-.509
+				var foot:=Vector3(a*width,y,b*width)
+				var top:=Vector3(a*upper,y+3.221,b*upper)
+				bar(foot,top,.491,OXIDE)
+				bar(foot,Vector3(-top.x,top.y,top.z),.215,IVORY)
+				bar(foot,Vector3(top.x,top.y,-top.z),.215,IVORY)
+				bar(foot,Vector3(-foot.x,foot.y,foot.z),.176,OXIDE)
+	block(.0,19.187,.0,4.412,.517,4.412,SLATE)
+	post(.0,.0,19.271,20.936,1.303,GOLD,LAMP,9)
+	post(.0,.0,20.824,22.547,1.816,OXIDE,METAL,10,.111)
 

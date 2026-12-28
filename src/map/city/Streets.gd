@@ -1,5 +1,6 @@
 extends "res://src/map/city/Facades.gd"
 
+const Approach:=preload("res://src/map/city/Approaches.gd")
 const Section:=preload("res://src/map/city/StreetSection.gd")
 const Terrain:=preload("res://src/map/city/Landforms.gd")
 const Landmark:=preload("res://src/map/city/Landmark.gd")
@@ -45,6 +46,9 @@ func compose(profile: Dictionary, detailed: bool) -> void:
 	var relay:=preload("res://src/map/city/StreetPost.gd").new()
 	relay.assemble(info,fine,boulevard)
 	append_section(relay)
+	var approach:=Approach.new()
+	approach.compose(info,fine,boulevard,sidewalk)
+	append_section(approach)
 
 
 func civic_lot() -> void:
@@ -161,7 +165,7 @@ func lots() -> void:
 		var j:=0
 		var strips:= [[-58.,-10.1],[-1.9,34.]]
 		if not hall and not tokyo:
-			if section in ["sheds","banks","sunken"] and side < .0:
+			if (section in ["sheds","banks","sunken"] or fixture=="fountains") and side < .0:
 				strips=[[-58.,-24.],[-1.9,34.]]
 			elif section == "mews" and side<0.:
 				strips=[[-58.,-11.],[-1.97,33.]]
@@ -181,6 +185,8 @@ func lots() -> void:
 				if not hall and not tokyo:
 					if side < .0:
 						setback+=setback_m
+						if street_z>-.9 and Approach.opens_court(info):
+							setback+=10.71
 						if section=="banks":setback+=3.09
 						if section=="courtyard":setback+=2.153
 					elif street_z < -10.:
@@ -221,6 +227,9 @@ func lots() -> void:
 		for k in [-1.,1.]:
 			for j in 6:
 				var x: float=k*(sidewalk+11.+j*9.+(setback_m if k < 0. else .0))
+				# The upper landing is wider than a shopfront. Continue
+				# the cross street behind the stone retaining wall.
+				if k<.0 and section in ["banks","sunken","sheds"]:x-=4.753
 				at(Vector3(x,.146,-10.212),0.)
 				if not hall and not tokyo:afar(8.94,j)
 				else:apartment(8.94,random.randi_range(3,5),j,false)
@@ -476,6 +485,7 @@ func warehouse(w: float, j: int) -> void:
 
 
 func furniture() -> void:
+	var approach:=Approach.view(info)
 	if hall or siding and not tokyo:
 		catenary()
 	if tokyo:wires()
@@ -500,9 +510,16 @@ func furniture() -> void:
 				if side>0. and zz>0. and hall:continue
 				if style=="ice" or info.terrain in ["arid","desert"]:continue
 				if side<0. and zz>6. and zz<11.:continue
-				if info.palms:palm(side*(boulevard+.566),zz,real(5.411,8.7))
-				elif cool:fir(side*(boulevard+.664),zz)
-				elif not plaza or zz<.0:tree(side*(boulevard+.612),zz)
+				var tree_z:float=zz
+				if hall and side<0. and zz>19.:tree_z+=4.172
+				# Leave the stand clear where a bus pulls up or a loge
+				# projects over the footpath. Plant beyond it in the row.
+				if zz>.0 and zz<10. and not approach.is_empty() and approach[0] in ["loge","balcony","upper","viaduct"]:
+					var eye:Vector3=approach[1]
+					if side*eye.x>.0 and absf(zz-eye.z)<6.411:tree_z+=11.783
+				if info.palms:palm(side*(boulevard+.566),tree_z,real(5.411,8.7))
+				elif cool:fir(side*(boulevard+.664),tree_z)
+				elif not plaza or tree_z<.0:tree(side*(boulevard+.612),tree_z)
 		for i in 9:
 			if hall and side>0:continue
 			post(side*(boulevard+.177),2.2*i+.594,.1,.853,.068,IRON,METAL,6)
@@ -554,6 +571,7 @@ func quay() -> void:
 	var cuts := [-278.,-191.,-132.,-93.,-72.]
 	for x in range(-40,-4,divisions):far.append(float(x))
 	for z in range(-64,43,divisions):cuts.append(float(z))
+	cuts.append_array([48.,58.,73.,104.,173.,253.])
 	far.append(-4.83)
 	for j in range(1,far.size()):
 		var a:float=far[j-1]
@@ -562,11 +580,13 @@ func quay() -> void:
 			var n:float=cuts[k-1]
 			var m:float=cuts[k]
 			face(Vector3(a,-1.342,n),Vector3(b,-1.342,n),Vector3(b,-1.342,m),Vector3(a,-1.342,m),Color("257678"),WATER)
+	# Leave a gate in the fixed railing in front of a new landing.
+	var boarding:=Approach.gate(info)
 	for i in range(-77,47,3):
 		block(-4.936,-.721,i,.497,1.504,2.972,dye(CHALK,.16))
 		if i < -6.31 or i > .85:
 			block(-4.883,.036,i,.619,.148,2.972,CHALK)
-		if i%2==0 and (i < -6.31 or i > .85):
+		if i%2==0 and (i < -6.31 or i > .85) and absf(i-boarding)>1.127:
 			post(-4.617,i,.01,.457,.147,IRON,METAL,8,.117)
 			post(-4.617,i,.417,.502,.215,IRON,METAL,8)
 	# Cargo stays on the working apron. Public quays have mooring
@@ -580,16 +600,18 @@ func quay() -> void:
 		at(Vector3.ZERO)
 		for i in 4:
 			var zz:=2.713+i*3.14
+			if absf(zz-boarding)<1.34:continue
 			if section in ["bulk","slips"]:
 				post(-4.121,zz,.0,.888,.318,Color("72513a"),WOOD,11,.309)
 				for y in [.148,.716]:post(-4.121,zz,y,y+.079,.347,IRON,METAL,11)
 			else:
 				block(-4.444,.471,zz,.191,.946,.187,IRON,METAL)
 				post(-4.444,zz,.937,1.093,.141,GOLD,LAMP,8,.116,.751)
-				if i<3:wire(Vector3(-4.444,.859,zz),Vector3(-4.444,.859,zz+3.14),.281,.053,IRON)
+				if i<3 and absf(zz+1.57-boarding)>2.912:wire(Vector3(-4.444,.859,zz),Vector3(-4.444,.859,zz+3.14),.281,.053,IRON)
 	elif section=="seawall" or fixture in ["arches","columns","pergola","boulevard"]:
 		for i in 6:
 			var z:float=1.238+2.441*i
+			if absf(z-boarding)<1.186:continue
 			block(-4.628,.424,z,.581,.844,.621,GREY)
 			block(-4.628,.872,z,.673,.163,.686,CHALK)
 			if i%2==0:
@@ -598,15 +620,16 @@ func quay() -> void:
 					var q:=Vector3(-4.628,1.323,z)
 					var b:=q+Vector3(real(-.41,.422),real(.196,.647),real(-.47,.537))
 					tube(q,b,.256,dye(Color("5a6c36"),.37),LEAF,6,.103)
-			if i>0:
+			if i>0 and absf(z-1.22-boarding)>2.41:
 				block(-4.628,.676,z-1.219,.263,.161,2.472,CHALK)
 				for k in 5:post(-4.631,z-.57-.324*k,.127,.631,.088,CHALK,STONE,6,.042)
 	elif section in ["lace","terraces","steps","reefs"] or cool:
 		var enamel:=VERDE if not cool else Color("99413e")
 		for i in 6:
 			var z:float=1.266+i*2.991
+			if absf(z-boarding)<1.128:continue
 			post(-4.631,z,.073,1.117,.064,enamel,METAL,6)
-			if i==5:continue
+			if i==5 or absf(z+1.496-boarding)<2.644:continue
 			for h in [.391,.711,1.011]:block(-4.636,h,z+1.496,.041,.073,3.029,enamel,METAL)
 			if i==1 or i==3:
 				for j in 14:
@@ -617,6 +640,7 @@ func quay() -> void:
 	elif section=="sand":
 		for j in 3:
 			var p:=Vector3(-4.381,.783,2.35+3.62*j)
+			if absf(p.z-boarding)<1.484:continue
 			post(p.x,p.z,.0,1.883,.074,IRON,METAL)
 			var flap:=p+Vector3.UP*.869
 			face(flap,flap+Vector3(.0,-.154,.69),flap+Vector3(.0,-.548,.67),flap-Vector3.UP*.468,GOLD,SAIL)
@@ -964,7 +988,7 @@ func disruption() -> void:
 			box(p+Vector3.UP*h*.5,Vector3(.377,h,.312),tint,RUBBLE,condition,rotation)
 			box(p+Vector3.UP*h,Vector3(.377,.031,.088),paper,RUBBLE,condition,rotation)
 	for i in range(3):
-		var center:=Vector3(boulevard-.612,.081,2.296+i*2.236)
+		var center:=Vector3(boulevard+.236,.196,2.296+i*2.236)
 		var orientation:=Basis(Vector3.UP,real(-.048,.073))
 		for j in [-.913,.913]:
 			var p:=center+Vector3(.0,.0,j)
@@ -992,6 +1016,7 @@ func streetside() -> void:
 			for index in range(6):
 				var z:float=-27.34+6.776*index+.498*edge
 				if z> -11. and z<.991:continue
+				if edge<.0 and z>.0 and Approach.opens_court(info):continue
 				at(Vector3(edge*(boulevard+3.19),.15,z),-PI*.5*edge)
 				var canvas:Color=pick([PLUM,MOSS,NAVY,LINEN,OXIDE])
 				for s in [-1.,1.]:

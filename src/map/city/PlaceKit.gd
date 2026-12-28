@@ -27,6 +27,7 @@ var hall: bool
 var boulevard: float
 var sidewalk: float
 var signs: Array = []
+var residents: Array = []
 var lamp_points: Array = []
 var clock_base := Transform3D.IDENTITY
 var lamps_neon: Array = []
@@ -78,6 +79,14 @@ func append_section(section) -> void:
 	var base:int=indices.size()-section.indices.size()
 	for i in section.indices.size():indices[base+i]=section.indices[i]+offset
 	signboards.append_array(section.signboards)
+	residents.append_array(section.residents)
+
+
+func resident(point:Vector3,direction:float,kind:String,minimum:float,costume:int=0) -> void:
+	# Attached at build time so people move with the actual stall,
+	# stair or seat, even when its entrance faces a side street.
+	var forward:=basis.basis*Vector3(sin(direction),.0,cos(direction))
+	residents.append([basis*point,atan2(forward.x,forward.z),kind,minimum,costume])
 
 
 func arch(x:float,y:float,z:float,r:float,rise:float,frame:Color,pane:Color,kind:int=GLASS,ckt:float=.4,thick:float=.107,lattice:bool=false) -> void:

@@ -11,6 +11,9 @@ uniform float darkness;
 uniform float grid;
 uniform float wet;
 uniform float snow;
+uniform vec4 roof=vec4(0.);
+uniform vec2 vault=vec2(.0);
+uniform float eaves=0.;
 uniform float wind;
 uniform float service_power;
 uniform float activity;
@@ -41,6 +44,10 @@ float hash(vec2 p) {
 
 void vertex(){
 	tag=UV2;
+	if(UV2.x>35.9&&UV2.x<36.1){
+		// The municipal jets stop as pressure falls or the pool freezes.
+		if(grid<.131+UV2.y*.392 || snow>.668 || emptiness>.711)VERTEX=vec3(.0,-42.,.0);
+	}
 	if(UV2.x>23.9&&UV2.x<29.5){
 		bool off=emptiness<UV2.y;
 		if(UV2.x<24.5){
@@ -165,12 +172,19 @@ void fragment(){
 	vec3 env=vec3(0.);
 	float gloss=.762;
 	float metal=.0;
-	float damp=wet;
+	// The shelter or an overhead market vault intercepts precipitation.
+	// Carry only a narrow damp edge over the threshold.
+	vec2 dist=min(world.xz-roof.xy,roof.zw-world.xz);
+	float cover=world.y<eaves?smoothstep(.0,.453,min(dist.x,dist.y)):.0;
+	if(world.y<vault.y && world.z< -12.274 && world.z> -37.81){
+		cover=max(cover,smoothstep(.0,.581,vault.x-abs(world.x)));
+	}
+	float damp=wet*(1.-.873*cover);
 	vec3 N=NORMAL;
 	vec3 C=pigment;
 	vec3 specular=vec3(0.);
 	vec3 rainbow=vec3(.06,.247,.48);
-	float snow_mask=snow*smoothstep(.032,.485,grit-.031)*smoothstep(.46,.91,upright.y);
+	float snow_mask=snow*(1.-cover)*smoothstep(.032,.485,grit-.031)*smoothstep(.46,.91,upright.y);
 	float high=max(0.,world.y);
 	if(mode==0. || mode==11. || mode==20.){
 		float band=field(vec2(p.x*.053,p.y*.004));
@@ -197,8 +211,8 @@ void fragment(){
 			wear+=.079*sin(p.y*12.);
 		}
 		if(mode==20.)gloss=.32;
-		C*=wear*(1.-.26*wet);
-		gloss-=wet*.26;
+		C*=wear*(1.-.26*damp);
+		gloss-=damp*.26;
 	}else if(mode==1. || mode==12.){
 		float variation=field(p*.059);
 		float seam=field(p*.021+vec2(.5));
@@ -337,7 +351,7 @@ void fragment(){
 		float dots=smoothstep(.41,.72,wave*.32+rush*.42+eddy*.21+ripple*.13);
 		env+=sodium*lamp*dots*(.39+.61*gleam)*(signal+reflections*.84)*shadow*1.21;
 		metal=.043;
-		gloss=.295+.17*chop;
+		gloss=.443+.19*chop;
 		snow_mask=.0;
 	}else if(mode==8.){
 		if(key>.1){
@@ -397,6 +411,22 @@ void fragment(){
 		float crest=smoothstep(.68,.89,key+.09*seams)*(.5+.5*abs(upright.y));
 		C=mix(C,vec3(.708,.742,.814),crest);
 		snow_mask=max(snow_mask,snow*crest);
+	}else if(mode==36.){
+		float spray=.5+.5*sin(world.y*14.1+clock*8.117+key*13.);
+		C*=.581+spray*.229;
+		env+=vec3(.194,.371,.528)*(.16+.421*spray)*(.57+.39*lamp);
+		gloss=.153;
+		snow_mask=.0;
+	}else if(mode==37.){
+		vec2 tile=world.xz*5.6;
+		float wake=field(tile*.69+vec2(clock*.576,-clock*.458));
+		float joint=smoothstep(.862,.978,max(fract(tile).x,fract(tile).y));
+		vec3 tint=C*(.8+.721*wake);
+		float churning=smoothstep(.22,.51,grid)*(1.-smoothstep(.48,.72,emptiness));
+		C=mix(C*.53,tint,churning)+vec3(.073,.051,.03)*joint;
+		env+=vapour*(.043+.32*lamp)*(.533+.451*wake)*churning;
+		env+=vec3(.22,.29,.32)*smoothstep(.546,.96,wake)*churning*(1.-darkness*.771);
+		gloss=.19+.33*wake;
 	}else if(mode==35.){
 		// The local broadcast panel follows the live service, including
 		// a dark screen when that feed or its supply goes down.
@@ -462,5 +492,7 @@ void fragment(){
 	EMISSION=env;
 	METALLIC=metal;
 	ROUGHNESS=clamp(gloss,.089,.978);
-	SPECULAR=.38;
+	// Grazing views from the reverse quay face the sun. Limit the
+	// direct solar lobe while preserving the animated sky sheen.
+	SPECULAR=mode==7.?.109:.38;
 }

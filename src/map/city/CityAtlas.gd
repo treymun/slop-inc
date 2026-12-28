@@ -356,4 +356,5 @@ static func locality(data:SimData,rid:String,civic_city:String="") -> Dictionary
 		"landmark":row[3],"layout":row[4],"sign":sign,"mark":row[6],
 		"era":data.era_id,"archive":old,"region":rid,"seed":(city+"/"+rid).hash(),
 		"palms":tropical,"warm":rid in WARM,"frigid":row[1] in FRIGID,"water":row[4] in WATER,
-		"left":left,"broadcast":data.era_id=="e2019","service_site":not civic_city.is_empty()}
+		"left":left,"broadcast":data.era_id=="e2019","service_site":not civic_city.is_empty(),
+		"substation":city!=usual}

@@ -87,7 +87,7 @@ func _fill() -> void:
 		_chapter("Districts    /    {C}","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
 		_chapter("The first of the month","A signed receipt can settle a district claim for 45 days. Calling someone back early can invalidate it. A guarantee lets another district ask for shared terms. The Record links each decision to what followed.")
 		_chapter("Bulletins    /    {B}, {N}","{B} opens public reports in the order they reached the desk. {N} recalls the last thirty personal notices. A public report can be corrected. A silent transmitter cannot send a new account.")
-		_chapter("Your record    /    Tab","Tab opens world statistics. {H} hides the interface, then F12 saves a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
+		_chapter("Your record    /    Tab","Tab opens world statistics. {H} opens photo mode. Use {G} for the globe, F11 for markers and F12 to save a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
 		return
 	var format:=str(engine.data.get_difficulty(_st.difficulty_id).get("name",_st.difficulty_id)).capitalize()
 	var home:=str(engine.data.region_by_id.get(_st.starting_region_id,{}).get("name",""))

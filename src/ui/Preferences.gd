@@ -24,7 +24,7 @@ const GUIDE:=[
 	["Arrows / WASD","Pan the map. Drag to move or turn it. Scroll to zoom."],
 	["Pointer","Move over a token for full credit"],
 	["E","Alternate key to open and close evolution"],
-	["F12","Save a picture in photo mode"],
+	["F11 / F12","In photo mode, show or hide markers with F11 and save with F12."],
 	["Esc","Return to the previous view or pause the campaign"]
 ]
 const BOARD:=[

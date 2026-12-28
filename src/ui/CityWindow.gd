@@ -5,6 +5,26 @@ const Atlas:=preload("res://src/map/city/CityAtlas.gd")
 const Street:=preload("res://src/map/city/StreetScene.gd")
 const Streets:=preload("res://src/map/city/Streets.gd")
 const Conditions:=preload("res://src/map/WorldConditions.gd")
+const Approach:=preload("res://src/map/city/Approaches.gd")
+const VIEW_NAMES:={
+	"watch":"Lookout", "cutter":"Boat deck", "drum":"Boat deck",
+	"wherry":"Rowboat", "offshore":"Offshore", "jetty":"Jetty",
+	"wash":"Low steps", "boardwalk":"Boardwalk", "sandstone":"Stone pier",
+	"load":"Loading dock", "barrel":"Wharf",
+	"fishing":"Fishing pier", "canopy":"Landing", "bridge":"Bridge",
+	"gallery":"Gallery", "belfry":"Tower", "return":"Quay road",
+	"balcony":"Balcony", "steps":"Quay steps",
+	"arcade":"Arcade", "window":"Ticket window", "shelter":"Shelter",
+	"hall":"Waterfront", "promenade":"Promenade", "quayside":"Quayside",
+	"court":"Square", "passerelle":"Footbridge", "souk":"Stalls",
+	"pool":"Fountain", "arc":"Colonnade", "temple":"Porch",
+	"awning":"Market", "upper":"Upper deck", "viaduct":"Overpass",
+	"perron":"Upper steps", "veranda":"Veranda", "orchard":"Garden",
+	"gazebo":"Pavilion", "patio":"Café", "loge":"Gallery",
+	"tea":"Tea room", "souq":"Arcade", "ticket":"Ticket hall",
+	"vines":"Pergola", "grain":"Stalls", "shade":"Market",
+	"tribune":"Terrace", "island":"Boulevard"
+}
 
 
 var city: String
@@ -198,14 +218,23 @@ func _switch() -> void:
 		_transition.tween_property(_image,"self_modulate:a",1.,.212).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-func _camera_name() -> String:
+func _camera_name(next:bool=false) -> String:
 	if _atlas.is_empty():return "Street"
+	var side:=1-_angle if next else _angle
+	var pose:=Approach.view(_atlas)
+	if not pose.is_empty():
+		if side==0 and VIEW_NAMES.has(pose[0]):return VIEW_NAMES[pose[0]]
+		if side==1 and Approach.use_street_axis(pose):
+			if _atlas.water:return "Shore road"
+			if _atlas.layout=="rail":return "Tram line"
+			if _atlas.layout=="market":return "Market street"
+			return "Avenue"
 	match _atlas.layout:
-		"quay","river","canal","lake":return "Waterfront" if _angle==0 else "Moorings"
-		"rail":return "Approach" if _angle==0 else ("Platform" if _atlas.architecture=="tokyo" else "Entrance")
-		"market":return "Market square" if _angle==0 else "Arcade"
-		"harbour":return "Quayside" if _angle==0 else "Harbour"
-		_:return "Avenue" if _angle==0 else "Crossing"
+		"quay","river","canal","lake":return "Waterfront" if side==0 else "Moorings"
+		"rail":return "Approach" if side==0 else ("Platform" if _atlas.architecture=="tokyo" else "Entrance")
+		"market":return "Market square" if side==0 else "Arcade"
+		"harbour":return "Quayside" if side==0 else "Harbour"
+		_:return "Avenue" if side==0 else "Crossing"
 
 
 func _position_window() -> void:
@@ -263,6 +292,8 @@ func _caption() -> void:
 		item.tooltip_text=item.text
 	_report.add_theme_color_override("font_color",ThemeFactory.COL_TEXT if GameState.settings.get("high_contrast",false) else ThemeFactory.COL_TEXT_MUTED)
 	_view.text="ANGLE" if _window.size.x<547. else "CHANGE VIEW"
+	_view.tooltip_text="Switch camera   /   "+_camera_name(true)
+	_image.tooltip_text=_view.tooltip_text
 
 
 func update_view(data:SimData,state:SimState,rid:String,_loss:float,_active:float,_cured:float,_risen:float) -> void:

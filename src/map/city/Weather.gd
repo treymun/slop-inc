@@ -10,11 +10,50 @@ var rng:=RandomNumberGenerator.new()
 var port: MeshInstance3D
 
 
-func build(city,grain:Texture2D,liner:MeshInstance3D) -> void:
+func build(city,grain:Texture2D,liner:MeshInstance3D,street:ShaderMaterial=null) -> void:
 	noise=grain
 	rng.seed=city.info.seed
 	precipitation=column(3664 if city.fine else 1391,Vector3.ZERO,0)
-	precipitation.material_override.set_shader_parameter("extent",city.sidewalk*2.271)
+	var rain:ShaderMaterial=precipitation.material_override
+	rain.set_shader_parameter("extent",maxf(city.sidewalk*2.271,29. if city.harbour else 18.7))
+	rain.set_shader_parameter("shore",city.harbour)
+	var roof:=Vector4.ZERO
+	var eaves:=.0
+	var vault:=Vector2.ZERO
+	if city.section=="covered":
+		vault=Vector2(city.boulevard+2.614,5.719+city.rise*.509)
+	var approach:=preload("res://src/map/city/Approaches.gd").view(city.info)
+	if not approach.is_empty():
+		var eye:Vector3=approach[1]
+		match str(approach[0]):
+			"arcade","window","shelter":
+				roof=Vector4(city.sidewalk-.26,-10.,eye.x+2.09,-2.)
+				eaves=eye.y+1.96
+			"souk":
+				roof=Vector4(eye.x-1.99,-8.84,eye.x+1.99,-3.09)
+				eaves=3.517
+			"tea","souq","veranda","temple","ticket":
+				roof=Vector4(eye.x-2.289,-9.819,eye.x+2.994,-2.157)
+				eaves=maxf(.153,eye.y-1.916)+3.661
+			"jetty","canopy":
+				var w:float=1.36 if approach[0]=="jetty" else 1.85
+				roof=Vector4(eye.x-1.19,eye.z-w,-5.28 if approach[0]=="jetty" else eye.x+1.91,eye.z+w)
+				eaves=3.41
+			"loge":
+				if not (city.info.region in ["slv","ukr"] and not city.historic):
+					roof=Vector4(eye.x-1.616,eye.z-3.111,city.sidewalk+.77,eye.z+3.631)
+					eaves=eye.y+1.181
+			"gazebo","awning":
+				roof=Vector4(eye.x-3.118,eye.z-2.728,eye.x+4.051,eye.z+2.718)
+				eaves=4.318 if approach[0]=="gazebo" else eye.y+1.394
+			"passerelle","viaduct":
+				roof=Vector4(-city.sidewalk,eye.z-2.03,city.sidewalk,eye.z+2.211)
+				eaves=eye.y-2.267 if approach[0]=="viaduct" else eye.y+.987
+	for surface in [rain,street]:
+		if not surface:continue
+		surface.set_shader_parameter("vault",vault)
+		surface.set_shader_parameter("roof",roof)
+		surface.set_shader_parameter("eaves",eaves)
 	# The plume belongs to a shuttered block. Its root remains below
 	# the roofs instead of hovering in the open harbour.
 	var x:float=city.sidewalk+2.143+float(city.setback_m)*.537

@@ -90,7 +90,7 @@ func build(address: Dictionary, high: int, view: Dictionary, scenery: Streets = 
 	add_child(traffic)
 	traffic.build(city,material,level)
 	add_child(air)
-	air.build(city,material.get_shader_parameter("grain_tex"),traffic.steamer)
+	air.build(city,material.get_shader_parameter("grain_tex"),traffic.steamer,material)
 	material.set_shader_parameter("highway",city.boulevard)
 	if city.hall:
 		var pivot:=Node3D.new()
@@ -152,22 +152,28 @@ func install(block, parent: Node = null) -> MeshInstance3D:
 
 func camera_view(which: int) -> void:
 	angle=which
+	var approach:=preload("res://src/map/city/Approaches.gd").view(place)
+	var axis:=which
+	# If the first lens already looks across the port, preserve a
+	# street-axis view on the second camera instead of repeating it.
+	if which==1 and preload("res://src/map/city/Approaches.gd").use_street_axis(approach):
+		axis=0
 	var at:=Vector3(-4.324,5.491,21.028)
 	var target:=Vector3(3.357,5.769,-8.023)
 	var fov:=47.322
-	if angle==1:
+	if axis==1:
 		at=Vector3(-4.073,4.386,10.133)
 		target=Vector3(7.224,3.488,6.817)
 		fov=46.1
 	if place.architecture=="tokyo":
-		at=Vector3(-1.814,4.313,11.161) if angle==0 else Vector3(2.964,2.128,1.774)
-		target=Vector3(.281,4.764,-11.341) if angle==0 else Vector3(-1.288,4.667,-19.411)
-		fov=48.4 if angle==0 else 38.4
+		at=Vector3(-1.814,4.313,11.161) if axis==0 else Vector3(2.964,2.128,1.774)
+		target=Vector3(.281,4.764,-11.341) if axis==0 else Vector3(-1.288,4.667,-19.411)
+		fov=48.4 if axis==0 else 38.4
 	if place.water:
 		var step:float=place.plan[1]
 		var berth:String=place.plan[2]
 		var elevated:bool=berth in ["terraces","reefs","bulk","seawall","lighters"]
-		if angle==0:
+		if axis==0:
 			# Sight lines vary with the shape of the quay so that the
 			# landing and the opposite shore don't hide one another.
 			at=Vector3(.41+step*.27,4.62+.18*step,17.71)
@@ -205,7 +211,7 @@ func camera_view(which: int) -> void:
 		var rise:int=place.plan[5]
 		var narrow:=row in ["covered","bazaar","mews","courtyard"]
 		var high:=row in ["axial","median","sunken","mall","banks"]
-		if angle==0:
+		if axis==0:
 			at=Vector3(-curb*.692,4.22+rise*.358,14.881+.267*bay)
 			target=Vector3(3.97,4.626,-11.386)
 			fov=51.34
@@ -243,7 +249,7 @@ func camera_view(which: int) -> void:
 				target=Vector3(curb+2.817,3.978,-5.071)
 				fov=47.467
 	# A television field camera sees both the feed point and the street.
-	if angle==0 and place.broadcast:
+	if axis==0 and place.broadcast:
 		at.y+=.57
 		at.z+=1.21
 		if place.water:
@@ -253,12 +259,37 @@ func camera_view(which: int) -> void:
 			at.x+=.891
 			target.x-=2.397
 		fov+=1.67
-	elif angle==0 and place.archive and place.architecture not in ["tokyo","berlin"]:
+	elif axis==0 and place.archive and place.architecture not in ["tokyo","berlin"]:
 		at.y-=.36
 		at.x+=.387
 		target.x-=.48
 	if place.layout=="rail" and not place.architecture in ["tokyo","berlin"]:
 		at.y=maxf(at.y,4.791)
+	if not approach.is_empty():
+		if which==0:
+			at=approach[1]
+			target=approach[2]
+			fov=approach[3]
+		elif approach[0] in ["passerelle","viaduct"]:
+			at=Vector3(-4.171,3.231,7.348)
+			target=Vector3(2.871,4.747,-10.417)
+			fov=58.438
+	if which==1:
+		var alternate:=preload("res://src/map/city/Approaches.gd").reverse(place)
+		if not alternate.is_empty():
+			at=alternate[0]
+			target=alternate[1]
+			fov=alternate[2]
+	# The collector on a passing trolley reaches above its passenger
+	# windows. Do not position a camera in the swept wire envelope.
+	if place.layout=="rail" and not place.architecture in ["tokyo","berlin"]:
+		var track:float=2.11 if place.left else -2.11
+		if absf(at.x-track)<1.724 and at.y<5.871:
+			if axis==1:
+				at.x=.107*signf(track)
+			else:
+				at.y=6.647
+				if absf(at.z-12.16)<3.346:at.z=16.281
 	camera.fov=fov
 	camera.position=at
 	camera.look_at(target)

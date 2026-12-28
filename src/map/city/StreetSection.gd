@@ -279,37 +279,214 @@ func landing() -> void:
 		var u:float=(n+1.)/21.
 		var h:=y*u
 		block(x+.516-(setback_m+3.841)*u,h*.5,z,1.026,h,8.882,dye(CHALK,.094))
-		if n%4==0 and fine:
+		if n%4==0 and (fine or n%8==0 or n==20):
 			for side in [-1.,1.]:
-				post(x+.516-(setback_m+3.841)*u,z+side*4.01,h,h+.916,.059,iron,METAL,6)
+				post(x+.516-(setback_m+3.841)*u,z+side*4.01,h,h+.961,.059,iron,METAL,6)
 	for side in [-1.,1.]:
-		bar(Vector3(x+.431,1.,z+4.01*side),Vector3(landing+4.22,y+.932,z+4.01*side),.078,iron)
-		var w:float=landing+3.247
-		post(w,z+side*4.73,y,y+2.99,.117,iron,METAL)
-		post(w,z+side*4.73,y+2.975,y+3.611,.289,GOLD,LAMP,7,.35)
+		var run:float=setback_m+3.841
+		var edge_z:float=z+4.01*side
+		var edge_x:float=x+.516-run
+		bar(Vector3(x+.516,.942,edge_z),Vector3(edge_x,y+.942,edge_z),.087,iron)
+		bar(Vector3(edge_x,y+.942,edge_z),Vector3(landing-2.15,y+.942,edge_z),.087,iron)
+		for j in range(1,13):
+			var u:=j/12.
+			var pos:=lerpf(edge_x,landing-2.15,u)
+			post(pos,edge_z,y,y+.953,.038,iron,METAL,6)
+		var w:float=landing+(.741 if info.region not in ["dza","col","rwa"] else -.941)
+		var s:float=z+side*4.83
+		if info.region=="tib":
+			streamer(w,s,y,side)
+		elif info.region=="ukr" or info.region=="bol" or info.region=="dza":
+			baluster_lamp(w,s,y,side)
+		else:
+			loggia_lamp(w,s,y,side)
 	block(landing-2.367,y+1.073,z,.812,2.27,11.89,CHALK)
 	for k in 5:
 		post(landing-2.33,z-4. +2.*k,y+2.02,y+2.49,.199,masonry,STONE,6,.142)
 
 
+func baluster_lamp(x:float,z:float,y:float,side:float) -> void:
+	var cold:bool=info.region=="ukr"
+	var body:=Color("3e4a46") if cold else OAK
+	post(x,z,y,y+.621,.237,masonry,STONE,8,.141)
+	post(x,z,y+.518,y+3.331,.117,body,METAL,8,.057)
+	post(x,z,y+2.617,y+2.723,.163,OCHRE,METAL,8,.127)
+	for j in (2 if cold else 1):
+		var dx:=.38*(1.-2.*j) if cold else .0
+		bar(Vector3(x,y+2.792,z),Vector3(x+dx,y+3.127,z),.06,body,METAL)
+		post(x+dx,z,y+3.126,y+3.267,.107,body,METAL,8,.211)
+		post(x+dx,z,y+3.263,y+3.714,.178,GOLD,LAMP,8,.241)
+		post(x+dx,z,y+3.709,y+3.902,.291,body,METAL,8,.047)
+		for i in 4:
+			var radial:=Vector3(cos(i*PI*.5),.0,sin(i*PI*.5)*side)
+			var c:=Vector3(x+dx,y+3.25,z)
+			bar(c+radial*.181,c+radial*.252+Vector3.UP*.473,.027,body,METAL)
+
+
+func loggia_lamp(x:float,z:float,y:float,side:float) -> void:
+	var glass:=Color("f1d299") if historic else Color("f3eac7")
+	var column:=iron if historic else Color("405863")
+	post(x,z,y,y+.774,.248,column,METAL,8,.154)
+	post(x,z,y+.756,y+3.576,.117,column,METAL,9,.077)
+	var corner:=Vector3(x,y+3.487,z)
+	var end:=corner+Vector3(.711,.0,-side*.181)
+	bar(corner,end,.074,column,METAL)
+	bar(corner-Vector3.UP*.781,end-Vector3.RIGHT*.154,.048,column,METAL)
+	post(end.x,end.z,y+3.32,y+3.502,.352,column,METAL,9,.097)
+	post(end.x,end.z,y+3.032,y+3.317,.132,glass,LAMP,9,.247)
+	post(end.x,end.z,y+3.014,y+3.08,.059,column,METAL,9,.147)
+
+
+func streamer(x:float,z:float,y:float,side:float) -> void:
+	post(x,z,y,y+4.31,.067,OAK,TIMBER,6)
+	var tints:=[COBALT,FLAX,LACQUER,Color("347051"),OCHRE]
+	for j in 16:
+		var u:=float(j)/16.
+		var v:=float(j+1)/16.
+		var a:=Vector3(x+6.1*u,y+4.21-1.326*u-.916*sin(u*PI),z)
+		var b:=Vector3(x+6.1*v,y+4.21-1.326*v-.916*sin(v*PI),z)
+		bar(a,b,.019,OAK)
+		var sweep:=Vector3(.05,-.384,side*.19*sin(u*13.1))
+		face(a,a+sweep,b+sweep,b,tints[j%5],SAIL)
+	post(x+6.1,z,.0,y+2.905,.077,OAK,TIMBER,7)
+
+
+const JET:=36
+const RIPPLE:=37
+
+
 func basin() -> void:
-	var x:float=minf(-apron-setback_m*.617,-boulevard-6.663)
+	# The water court is open to the western side street. Lift the tiled
+	# lip above its pavement and leave the footway along the street clear.
+	var x:float=minf(-apron-setback_m*.617,-boulevard-6.94)
 	var z:=-17.1
-	for i in 3:
-		post(x,z,.149+.24*i,.399+.24*i,4.373-.51*i,masonry,STONE,14)
-	post(x,z,.876,.945,3.134,COBALT,TILES,17)
-	post(x,z,.94,1.81,1.33,CHALK,STONE,12,1.019)
-	post(x,z,1.803,3.846,.592,masonry,STONE,12,.364)
-	post(x,z,3.81,4.272,.296,CHALK,STONE,14,1.512)
-	post(x,z,4.263,4.49,1.496,CHALK,STONE,14)
-	for i in 12:
-		var a:=Vector3(cos(i*TAU/12.),0.,sin(i*TAU/12.))
-		var start:=Vector3(x,4.501,z)+a*1.138
-		for j in 6:
-			var u:float=(j+1.)/6.
-			var end:=Vector3(x,4.47+.45*u-u*u*3.991,z)+a*(1.138+u*1.392)
-			bar(start,end,.055,GLINT)
-			start=end
+	var restore:=basis
+	at(Vector3(x,.0,z))
+	match str(info.region):
+		"arm":
+			# Two ranks of jets along an elliptical apron, rose tufa coping.
+			var tuff:=Color("b97b64")
+			for i in 2:
+				block(.0,.347+i*.243,.0,8.723-.651*i,.26,11.711-.671*i,tuff)
+			block(.0,.752,.0,7.748,.193,10.677,CHALK)
+			block(.0,.872,.0,7.46,.131,10.363,Color("30768c"),RIPPLE)
+			for f in [-1.,1.]:
+				for i in 7:
+					var e:=.32+absf(i-3.)*.214
+					var a:=Vector3((3.1-e)*f,1.044,(i-3)*1.384)
+					var b:=a+Vector3(-f*1.92,-.124,.0)
+					post(a.x,a.z,.863,1.048,.179,BRONZE,METAL,7,.067)
+					jet(a,b,(1.22-e)*3.864,.044,i*.132)
+			for i in 6:
+				for s in [-1.,1.]:
+					post(3.91*s,i*1.794-4.484,.751,.84,.103,GOLD,LAMP,7)
+		"irn":
+			# A tiled rill and eight-pointed star at one end. Two cypresses
+			# flank the lower channel and stay under the rail soffit.
+			var jade:=Color("14827d")
+			block(.0,.329,.0,7.914,.388,10.514,Color("bf8a68"))
+			block(.0,.533,.0,7.426,.093,9.876,CHALK)
+			block(.0,.547,.0,1.713,.159,9.526,jade,TILES)
+			block(.0,.623,.0,1.329,.083,9.466,jade,RIPPLE)
+			for i in 2:
+				box(Vector3(.0,.652,1.314),Vector3(4.781,.301,4.781),COBALT,TILES,.5,Basis(Vector3.UP,i*PI*.25))
+				box(Vector3(.0,.813+.004*i,1.314),Vector3(4.44,.197,4.44),jade,RIPPLE,.5,Basis(Vector3.UP,i*PI*.25))
+			for i in 8:
+				var a:=Vector3(sin(PI*i*.25),.0,cos(PI*i*.25))
+				var c:=Vector3(.0,.964,1.314)
+				post(a.x*2.97,a.z*2.97+1.314,.831,1.012,.116,OCHRE,METAL,8)
+				jet(c+a*2.97,c+a*.19,1.682,.044,.54)
+			for s in [-1.,1.]:
+				for i in 2:
+					var px:float=2.511*s
+					var pz:float=-1.854-i*1.941
+					post(px,pz,.491,.829,.673,jade,TILES,8)
+					post(px,pz,.754,1.271,.149,OAK,TIMBER,6)
+					post(px,pz,1.031,1.546,.171,GARDEN,LEAF,8,.632)
+					post(px,pz,1.514,4.386,.633,Color("304d32"),LEAF,9,.074)
+		"zwe":
+			# Balancing stones, a pair of shallow overflow pools and reeds.
+			var clay:=Color("946447")
+			var rock:=Color("887269")
+			post(.0,.0,.166,.557,4.247,clay,STONE,11)
+			post(.0,.0,.51,.637,3.973,Color("416654"),RIPPLE,11)
+			for i in 3:
+				var p:=Vector3(-.29+.426*(i%2),.497+i*1.097,-.381+.671*(i%2))
+				var r:=1.514-i*.236
+				var shale:=rock.darkened(.1*i)
+				post(p.x,p.z,p.y,p.y+.248,r*.642,shale,STONE,7,r)
+				post(p.x,p.z,p.y+.243,p.y+.941,r,shale,STONE,7,r*.901)
+				post(p.x,p.z,p.y+.936,p.y+1.113,r*.901,shale,STONE,7,r*.53)
+			for j in 9:
+				var d:=Vector3(sin(j*TAU/9.),.0,cos(j*TAU/9.))
+				jet(d*3.353+Vector3.UP*.693,d*1.471+Vector3.UP*.613,.759,.041,.69)
+				post(d.x*3.353,d.z*3.353,.614,.734,.097,IRON,METAL,6)
+			for k in 14:
+				var u:=Vector3(-3.171+sin(k)*.577,.572,1.283+cos(k*1.573)*.764)
+				bar(u,u+Vector3(sin(k)*.373,.783+cos(k*.77)*.474,.114),.067,GARDEN)
+		"sau":
+			# Folded bronze ribs meeting at a star above a limestone pool.
+			var bronze:=Color("af803a")
+			for i in 3:
+				post(.0,.0,.156+i*.247,.419+i*.247,4.31-.347*i,CHALK,STONE,10)
+			post(.0,.0,.91,.958,3.33,Color("17828e"),RIPPLE,10)
+			for k in 5:
+				var a:=Vector3(sin(k*TAU*.2),.0,cos(k*TAU*.2))
+				var b:=Vector3(sin((k+.5)*TAU*.2),.0,cos((k+.5)*TAU*.2))
+				var start:=a*1.996+Vector3.UP*.947
+				var peak:=b*.017+Vector3.UP*5.493
+				var centre:=b*1.318+Vector3.UP*3.211
+				bar(start,centre,.187,bronze,METAL)
+				bar(centre,peak,.181,bronze,METAL)
+				bar(centre,a*1.316+Vector3.UP*3.211,.083,GOLD,LAMP)
+				jet(centre,b*3.039+Vector3.UP*.916,.721,.043,.366)
+		"mda":
+			# A mosaic roundel under three standing rings.
+			for i in 3:
+				post(.0,.0,.139+i*.193,.353+i*.193,4.37-i*.319,masonry,STONE,19)
+			post(.0,.0,.702,.789,3.316,Color("335d7c"),RIPPLE,23)
+			for k in 3:
+				var r:=2.365-.512*k
+				var z0:=.797*(k-1)
+				var c:=Vector3(.0,1.153,z0)
+				for j in 21:
+					var a:=PI*j/21.
+					var b:=PI*(j+1)/21.
+					bar(c+Vector3(cos(a),sin(a),.0)*r,c+Vector3(cos(b),sin(b),.0)*r,.169,VERDE if j%2 else COBALT,TILES)
+				for f in [-1.,1.]:
+					post(r*f,z0,.716,1.247,.172,IRON,METAL,8)
+				jet(c+Vector3.UP*r,c+Vector3.DOWN*.428,.096,.051,.432)
+			for i in 36:
+				var a:=TAU*i/36.
+				box(Vector3(sin(a)*3.479,.768,cos(a)*3.479),Vector3(.611,.057,.244),COBALT if i%2 else WHITE,TILES,.5,Basis(Vector3.UP,a))
+		_:
+			# The older iron fountain in San Salvador.
+			var patina:=Color("285952")
+			for i in 3:
+				post(.0,.0,.149+.24*i,.399+.24*i,4.373-.51*i,masonry,STONE,14)
+			post(.0,.0,.876,.945,3.134,Color("3d6f63"),RIPPLE,17)
+			post(.0,.0,.94,1.81,1.33,CHALK,STONE,12,1.019)
+			post(.0,.0,1.803,4.421,.592,patina,METAL,12,.231)
+			for i in 2:
+				var y:=2.661+i*1.441
+				var r:=1.738-i*.681
+				post(.0,.0,y-.347,y,.333,patina,METAL,16,r)
+				post(.0,.0,y,y+.143,r,patina,METAL,16)
+				for k in 8:
+					var a:=Vector3(cos(k*TAU*.125),0.,sin(k*TAU*.125))
+					jet(a*r+Vector3.UP*(y+.116),a*(r+.457)+Vector3.UP*(.937 if i==0 else 2.771),.311,.046,.379)
+			post(.0,.0,4.389,4.581,.166,OCHRE,METAL,8,.093)
+	basis=restore
+
+
+func jet(outlet:Vector3,end:Vector3,height:float,diameter:float,phase:float) -> void:
+	var p:=outlet
+	var steps:=9 if fine else 5
+	for i in steps:
+		var u:float=(i+1.)/steps
+		var q:=outlet.lerp(end,u)+Vector3.UP*(4.*u*(1.-u)*height)
+		bar(p,q,diameter,GLINT,JET,phase)
+		p=q
 
 
 func skyway() -> void:
@@ -318,7 +495,7 @@ func skyway() -> void:
 		return
 	var span:=apron+maxf(1.73,setback_m+1.291)
 	if section=="median":span=maxf(span,apron+2.56)
-	var z:=-21.287
+	var z:=-33.416 if info.region=="irn" else -21.287
 	var h:=6.83
 	for f in [-1.,1.]:
 		var x:float=f*(boulevard+2.604)
@@ -339,12 +516,15 @@ func skyway() -> void:
 
 func parterre() -> void:
 	var depth:=maxf(1.65,setback_m*.692)
-	for i in 5:
+	# Give the sunken water court its own hard-surface apron.
+	var first:=2 if fixture=="fountains" else 0
+	for i in range(first,5):
 		var x:float=-apron-depth*.416
 		var z:float=-13.81-i*5.743
 		block(x,.393,z,depth,.761,4.882,masonry)
 		block(x,.78,z,depth+.12,.152,4.998,CHALK)
-		block(x,1.024,z,depth*.861,.52,4.721,dye(IVY,.23),LEAF)
+		block(x,1.014,z,depth*.861,.38,4.721,IVY.darkened(.33),33)
+		block(x,1.084,z,depth*.887,.51,4.764,dye(IVY,.23),LEAF)
 		if fixture in ["columns","fountains"]:
 			post(x,z,.88,4.664,.358,CHALK,STONE,10,.286)
 			post(x,z,4.616,4.843,.514,masonry,STONE,8)

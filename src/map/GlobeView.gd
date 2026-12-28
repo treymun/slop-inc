@@ -582,7 +582,7 @@ func _process(delta: float) -> void:
 		# crescent on the right limb (the map shader's subsolar longitude follows the turn)
 		map_view.sun_lon_override = wrapf(-_yaw + 2.40, -PI, PI)
 	# Slow idle drift so the globe feels alive
-	elif not _dragging and not _folding and map_view.selected_region_id.is_empty() and _time - _last_input_t > 6.0 and not reduced:
+	elif not map_view.photo_clean and not _dragging and not _folding and map_view.selected_region_id.is_empty() and _time - _last_input_t > 6.0 and not reduced:
 		_t_yaw += delta * 0.03
 	_yaw = lerpf(_yaw, _t_yaw, k)
 	_pitch = lerpf(_pitch, _t_pitch, k)
@@ -711,7 +711,7 @@ func _gui_input(event: InputEvent) -> void:
 				_drag_start = mb.position
 				_pressed_report = map_view.chart.hit(mb.position,map_view.observation)
 			else:
-				if _dragging and not _drag_moved:
+				if _dragging and not _drag_moved and not map_view.photo_clean:
 					var uv: Vector2 = screen_to_uv(mb.position)
 					var rid := _pressed_report
 					if rid.is_empty(): rid = map_view.chart.hit(mb.position,map_view.observation)
@@ -738,7 +738,7 @@ func _gui_input(event: InputEvent) -> void:
 				var s: float = 0.0042 * (_dist - 0.9) / 2.2
 				_t_yaw += mm.relative.x * s
 				_t_pitch = clampf(_t_pitch + mm.relative.y * s, -1.25, 1.25)
-		else:
+		elif not map_view.photo_clean:
 			var uv2: Vector2 = screen_to_uv(mm.position)
 			var hov := map_view.chart.hit(mm.position,map_view.observation)
 			if hov.is_empty() and uv2.x >= 0.: hov = map_view.pick_region_at_uv(uv2)
@@ -777,8 +777,15 @@ func _spawn_collect_fx(cid: int, fallback_pos: Vector2) -> void:
 			return
 
 
+func photo_visibility_changed() -> void:
+	_pressed_report = ""
+	_texture_age = 1.0
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	queue_redraw()
+
+
 func _pick_bubble(pos: Vector2) -> int:
-	if map_view.sim_state == null:
+	if map_view.photo_clean or map_view.sim_state == null:
 		return -1
 	var best: int = -1
 	var best_d: float = 28.0
@@ -802,7 +809,7 @@ func _draw() -> void:
 	var f_lbl: Font = ThemeFactory.font_caps()
 	if map_view.sim_data.era_id == "modern" and map_view.observation == 0:
 		_draw_orbits()
-	if not cinematic:
+	if not cinematic and not map_view.photo_clean:
 		map_view.chart.begin(map_view)
 		map_view.chart.routes(self,map_view)
 	# Sparse ambient air & sea traffic on the visible hemisphere (thins out naturally as hubs close)
@@ -880,7 +887,8 @@ func _draw() -> void:
 		# Live blue Cure research / delivery flights curving across the globe!
 		_draw_globe_cure_flights(st)
 		# Archetype active-ability bursts & persistent buffs on the globe
-		_draw_globe_ability_fx(st)
+		if not map_view.photo_clean:_draw_globe_ability_fx(st)
+	if map_view.photo_clean:return
 	# Live Cure Lab Beacons & Disruption/Release FX on visible hemisphere
 	var placed: Array[Rect2] = []
 	if st != null and not cinematic:
