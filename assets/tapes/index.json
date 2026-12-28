@@ -606,7 +606,58 @@
  "sy_systemic_inf": {
   "no": 26,
   "date": "APR 9 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "She stumbles through the visitor curtain. The recorder hits a trolley, takes the weight of one outstretched hand and spins free.",
+   "strain": 42,
+   "grab": 112,
+   "loss": 132,
+   "pickup": 1.046,
+   "wear": 1.193,
+   "duration": 4.66667,
+   "rate": 30,
+   "seed": 48360,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 1.366667,
+   "loss_at": 4.366667,
+   "counter": 3005,
+   "clock_date": "APR 09 1997",
+   "clock_start": "6:06:41 AM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ],
+   "kick_at": 3.7,
+   "grab_at": 4.130667,
+   "unravel_at": 3.790667
+  },
+  "seconds": 4.666667,
+  "source8": "The visitor's chair",
+  "receipt8": "There are no visiting hours on the card by her bed. They let me sit there all night. I didn't think to stop the tape until I heard it hit the tiles.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A pump wheezes behind a curtain.]"
+   },
+   {
+    "at": 1.233333,
+    "text": "[The rings slide. A heel skids.]"
+   },
+   {
+    "at": 2.466667,
+    "text": "[Fabric drags across the rail.]"
+   },
+   {
+    "at": 3.666667,
+    "text": "[A slap. The recorder hits the floor.]"
+   }
+  ]
  },
  "sy_necrosis": {
   "no": 27,
@@ -771,7 +822,58 @@
    "tr_rodent_2",
    "tr_zoonosis"
   ],
-  "label": "RATS"
+  "label": "RATS",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A scratch under a cable, then a woman unpacking a split mail carton. Something pushes through the cloth, springs against her hand and jumps toward the camera.",
+   "wear": 1.1,
+   "pickup": 1.17,
+   "strain": 65,
+   "grab": 88,
+   "duration": 5.5,
+   "rate": 30,
+   "seed": 50405,
+   "revision": 8,
+   "origin": "loft",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.133333,
+   "counter": 2864,
+   "clock_date": "APR 09 1997",
+   "clock_start": "1:33:51 AM",
+   "thread_map": [
+    0.657,
+    -0.48,
+    0.061,
+    0.189
+   ],
+   "kick_at": 2.9
+  },
+  "seconds": 5.5,
+  "source8": "Damaged returns",
+  "receipt8": "The form had a space for how many were in the carton. We put one. Then we watched the last second of the tape again.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Feet scurry. Cardboard tears.]"
+   },
+   {
+    "at": 1.366667,
+    "text": "[A squeal. She gasps.]"
+   },
+   {
+    "at": 2.333333,
+    "text": "[A thud. Claws skitter past the mic.]"
+   },
+   {
+    "at": 3.633333,
+    "text": "[She catches her breath. A shoe scrapes.]"
+   },
+   {
+    "at": 4.766667,
+    "text": "[A squeak from the shelf.]"
+   }
+  ]
  },
  "tx_insect": {
   "no": 34,
@@ -1158,7 +1260,56 @@
   "date": "JUN 11 '97",
   "music": "bulletin",
   "label": "CORRIDOR C",
-  "clock": "2:48:33 AM"
+  "clock": "2:48:33 AM",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The camera pushes past the empty wheelchair. An amber light sweeps in as the orderly with a stack of linen stops beside a raised arm.",
+   "grab": 37,
+   "strain": 105,
+   "pickup": 1.043,
+   "wear": 1.127,
+   "duration": 5.5,
+   "rate": 30,
+   "seed": 40942,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.466667,
+   "counter": 2990,
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ],
+   "kick_at": 1.2
+  },
+  "seconds": 5.5,
+  "source8": "Corridor C",
+  "receipt8": "I painted those yellow arrows on a Sunday morning. By Monday the beds were on both sides of them. By Wednesday they had given the corridor a ward number.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "PA: Please keep the fire doors clear."
+   },
+   {
+    "at": 1.6,
+    "text": "[Wheels catch. Someone coughs.]"
+   },
+   {
+    "at": 2.7,
+    "text": "WOMAN: Nurse?"
+   },
+   {
+    "at": 3.466667,
+    "text": "[A trolley bumps. Steps approach.]"
+   },
+   {
+    "at": 4.4,
+    "text": "[Coughs overlap. Linen rustles.]"
+   }
+  ]
  },
  "ev_anarchy": {
   "no": 49,

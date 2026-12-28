@@ -486,6 +486,56 @@
   "for": [
    "tr_water_1",
    "tr_water_2"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A posted warning, noticed by the camp camera long before the thirsty man beside it. At the last moment the camera follows the mug instead of his face.",
+   "dye": "amber",
+   "wear": 0.929,
+   "grab": 157,
+   "edge_flare": 0.541,
+   "cuts": [
+    60,
+    136
+   ],
+   "duration": 6.66667,
+   "rate": 18,
+   "seed": 35606,
+   "revision": 8,
+   "origin": "kitchen",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    36,
+    81
+   ],
+   "splice_strength": 1.04,
+   "grab_at": 5.2
+  },
+  "seconds": 6.666667,
+  "source8": "The sign on the butt",
+  "receipt8": "My brother painted those boards. He sent his pay home in a folded sheet of newspaper, still tacky with the black paint.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A fly drones. Tin taps against the wood.]"
+   },
+   {
+    "at": 0.888889,
+    "text": "[Water gurgles, then drips.]"
+   },
+   {
+    "at": 2.555556,
+    "text": "[A gulp. A sharp breath.]"
+   },
+   {
+    "at": 4.722222,
+    "text": "[A clatter. Knees hit the boards.]"
+   },
+   {
+    "at": 5.611111,
+    "text": "[A groan. The cup spins to a stop.]"
+   }
   ]
  },
  "tx_rodent": {
