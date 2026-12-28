@@ -340,6 +340,7 @@ def heather(n):
         if abs(x-5.5)<4.4:
             v.co.z=level(x,y)
     ground.update()
+    near_grass(level)
     # Clumps share a bend field, not a rubbery wave from base to tips.
     pts=[];faces=[];indices=[]
     for i in range(1147):
@@ -384,6 +385,103 @@ def heather(n):
         for f in range(1,n+1,4):
             target.value=.734*sin(f*.128+j*pi*.5)+.257*sin(f*.33+2.31*j)
             target.keyframe_insert("value",frame=f)
+
+
+def near_grass(level):
+    # A separate foreground plate within the same camera. Avoid
+    # disturbing the colour or ground below the cockpit after the cut.
+    source=bpy.data.objects["bog_ground"]
+    bed=source.copy()
+    bed.data=source.data.copy()
+    bpy.context.scene.collection.objects.link(bed)
+    bed.name="Tiled turf"
+    # Grid creation leaves a second, unit-square unwrap set for render.
+    # Use the original metre-scale unwrap so each tuft of peat is a few
+    # millimetres across in the wet ground instead of almost a metre.
+    uv=bed.data.uv_layers[-1]
+    uv.active_render=True
+    uv.active=True
+    earth=bed.data.materials[0]=source.data.materials[0].copy()
+    tree=earth.node_tree
+    tex=next(node for node in tree.nodes if node.type=="TEX_IMAGE")
+    tex.interpolation="Linear"
+    ground=tree.nodes.get("Principled BSDF")
+    ground.inputs["Roughness"].default_value=.773
+    grain=tree.nodes.new("ShaderNodeBump")
+    grain.inputs["Distance"].default_value=.0097
+    grain.inputs["Strength"].default_value=.387
+    tree.links.new(tex.outputs["Color"],grain.inputs["Height"])
+    tree.links.new(grain.outputs["Normal"],ground.inputs["Normal"])
+    def gate(obj,first):
+        for frame in (1,50):
+            obj.hide_render=(frame==1)!=first
+            obj.keyframe_insert("hide_render",frame=frame)
+    gate(bed,True)
+    gate(source,False)
+    # A carpet of low sedges gives way to the path trodden by the men.
+    # Blade tips and fruiting heads share an easterly gust.
+    rng=random.Random(739)
+    pts=[];faces=[];indices=[];bends=[]
+    palette=[(.133,.097,.041),(.273,.207,.091),(.137,.141,.04),(.079,.067,.023),(.444,.327,.174)]
+    for i in range(1697):
+        x=rng.uniform(-1.4,6.1)
+        y=rng.uniform(9.4,16.2)
+        if i<317:
+            x=2.49+rng.uniform(-1.1,.953)
+            y=rng.uniform(9.661,11.951)
+        mat=rng.randrange(4)
+        tall=(i%29==7 and 10.1<y<14.4)
+        for j in range(8):
+            xx=x+rng.uniform(-.071,.071)
+            yy=y+rng.uniform(-.103,.103)
+            p=V((xx,yy,level(xx,yy)-.012))
+            angle=rng.uniform(.0,tau)
+            w=.009+rng.uniform(-.003,.004)
+            h=rng.uniform(.093,.313)*(1.44 if tall else 1.)
+            if 4.63<x<5.61:
+                h*=.447
+            width=V((w*sin(angle),-w*cos(angle),.0))
+            sag=V((.023+.094*cos(angle),.081*sin(angle),.0))
+            start=len(pts)
+            for k,q in enumerate((.0,.56,1.)):
+                m=p+V((.0,.0,q*h))+sag*q*q
+                if k==2:
+                    pts.append(m)
+                    bends.append(1.)
+                else:
+                    pts.extend((m+width,m-width))
+                    width*=.63
+                    bends.extend((q*q,q*q))
+            faces.extend(((start,start+1,start+3,start+2),(start+2,start+3,start+4)))
+            indices.extend((mat,mat if rng.random()<.619 else rng.randrange(5)))
+            if tall and j==1:
+                axis=V((.0,.0,.041))+sag*.281
+                begin=len(pts)
+                width=width.normalized()*.0097
+                pts.extend((m-width,m+width,m+axis+width*.731,m+axis-width*.731,m+axis*1.27))
+                bends.extend((1.,1.,1.,1.,1.))
+                faces.extend(((begin,begin+1,begin+2,begin+3),(begin+2,begin+3,begin+4)))
+                indices.extend((4,4))
+    mesh=bpy.data.meshes.new("Sedge")
+    mesh.from_pydata(pts,[],faces)
+    for j,col in enumerate(palette):
+        mesh.materials.append(L.mat("Sedge "+str(j),col,rough=.873))
+    mesh.polygons.foreach_set("material_index",indices)
+    mesh.update()
+    sedge=bpy.data.objects.new("Sedge",mesh)
+    bpy.context.scene.collection.objects.link(sedge)
+    sedge.shape_key_add(name="Rest")
+    for j in range(2):
+        shift=sedge.shape_key_add(name="Wind",from_mix=False)
+        for i,(x,y,z) in enumerate(pts):
+            offset=.054*bends[i]*sin(x*.843+y*1.181+j*1.571+.813)
+            shift.data[i].co.x+=offset
+            shift.data[i].co.y-=offset*.34
+        shift.slider_min=-1.
+        for f in range(1,53,4):
+            shift.value=.713*sin(f*.128+j*1.57)+.216*sin(f*.33+2.31*j)
+            shift.keyframe_insert("value",frame=f)
+    gate(sedge,True)
 
 
 def shoot(s,scene,actors,n):

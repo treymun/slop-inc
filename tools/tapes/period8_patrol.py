@@ -286,6 +286,24 @@ import period8_tread
 ROLL.update(period8_tread.ROLL)
 import period8_gong
 ROLL.update(period8_gong.ROLL)
+import period8_postcard
+ROLL.update(period8_postcard.ROLL)
+import period8_glass
+ROLL.update(period8_glass.ROLL)
+import period8_roster
+ROLL.update(period8_roster.ROLL)
+import period8_stove
+ROLL.update(period8_stove.ROLL)
+import period8_seam
+ROLL.update(period8_seam.ROLL)
+import period8_damp
+ROLL.update(period8_damp.ROLL)
+import period8_berth
+ROLL.update(period8_berth.ROLL)
+import period8_night
+ROLL.update(period8_night.ROLL)
+import period8_sister
+ROLL.update(period8_sister.ROLL)
 import period8_manifest
 import period8_parade
 ROLL.update(period8_manifest.ROLL)

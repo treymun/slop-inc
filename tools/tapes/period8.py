@@ -499,10 +499,47 @@ def direct(tid, spec, scene, actors, n):
 
 
 def postcast(tid, spec, scene, actors, n):
+    if tid=="sy_coma":
+        from period8_billet import band
+        for a in actors.values():
+            band(a)
+    if tid=="ab_horde":
+        from period8_stave import nape
+        from period8_runner import underchin
+        for a in actors.values():
+            underchin(a)
+            nape(a)
+    if tid == "sy_insomnia":
+        from period8_billet import band
+        for a in actors.values():
+            band(a)
+    if tid == "tx_air":
+        from period8_billet import band
+        from period8_stave import nape
+        for name,a in actors.items():
+            (band if name in ("extra1","extra2") else nape)(a)
+    if tid == "tx_insect":
+        from period8_seam import pinch
+        pinch(actors["patient"])
     if tid == "sy_diarrhoea":
         from period8_duck import overcast
         overcast(actors["patient"])
-    if tid in ("tx_water","sy_paralysis"):
+    if tid == "sy_cysts":
+        from period8_postcard import grip
+        grip(actors["patient"])
+    if tid == "sy_skin_lesions":
+        from period8_glass import silver
+        silver(actors["patient"])
+    if tid in ("sy_systemic_inf","ab_risen"):
+        from period8_runner import underchin
+        underchin(actors["patient"])
+    if tid in ("sy_organ_failure","sy_pulm_fibrosis"):
+        from period8_gong import shade
+        shade(actors["patient"])
+    if tid in ("sy_fever","sy_skin_lesions","sy_rash","tx_insect"):
+        from period8_billet import band
+        band(actors["patient"])
+    if tid in ("tx_water","sy_paralysis","sy_haem_shock","sy_seizures","sy_cysts","sy_organ_failure","sy_pulm_fibrosis","sy_systemic_inf","ab_risen","ab_spore"):
         from period8_stave import nape
         nape(actors["patient"])
     if tid in ("hi_suffrage","hi_peace_day"):

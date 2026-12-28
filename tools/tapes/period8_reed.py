@@ -37,11 +37,13 @@ def prepare(s):
          [76,[.949,.006,.105],1.],[86,[.958,-.025,.213],1.],
          [97,[.99,-.117,.282],1.],[103,[1.012,-.174,.307],1.],
          [114,[1.035,-.208,.26],1.],[122,[1.074,-.223,.214],1.],
-         [127,[1.077,-.23,.183],1.],[132,[1.071,-.226,.126],1.],
-         [136,[1.067,-.219,.119],1.],[144,[1.039,-.219,.116],1.],
-         [152,[1.057,-.221,.133],1.],[158,[1.078,-.228,.103],1.],
-         [163,[1.063,-.213,.115],1.],[169,[1.041,-.204,.12],1.],
-         [177,[1.033,-.206,.133],1.]]),
+         [127,[1.077,-.23,.183],1.],[132,[1.071,-.226,.121],1.],
+         [136,[1.067,-.219,.117],1.],[139,[1.058,-.219,.118],1.],
+         [144,[1.039,-.219,.123],1.],
+         [152,[1.057,-.221,.133],1.],[158,[1.078,-.228,.105],1.],
+         [160,[1.073,-.222,.102],1.],[163,[1.063,-.213,.114],1.],
+         [166,[1.052,-.207,.111],1.],[169,[1.041,-.204,.114],1.],
+         [173,[1.036,-.205,.121],1.],[177,[1.033,-.206,.13],1.],[180,[1.033,-.206,.131],1.]]),
         dict(bone="RightForeArm",keys=[
           [1,[.585,-.493,.093],1.],[34,[.594,-.489,.092],1.],
           [49,[.616,-.479,.09],1.],[66,[.605,-.482,.077],1.],
@@ -211,16 +213,33 @@ def marsh(n):
         return z-.24*max(.0,min(1.,.32-rim))+h*(.061+.187*cos(x*1.11-y*2.51)+.07*sin(y*6.37+x*3.01))
     skin("Marsh bank",[[(x,y,bank(x,y)) for x in (-7.047+i*.078 for i in range(151))]
              for y in (-2.943+j*.078 for j in range(153))],sand)
-    # Waveless ground directly under the coat, muddy runnels at the edges.
-    # Dark wet alluvium under the sternum retains an imprint where
-    # he struggles to lift his chest clear of the bank.
-    for i in range(39):
-        x=.291+.089*cos(i*1.3)+.081*(i%5)
-        y=.076+.193*sin(i*1.41)+.311*(i//20)
-        r=rng.uniform(.056,.126)
-        clod=L.ball("Silt bank",r,(x,y,.004),mud,2,(1.391,1.247,.823))
-        for v in clod.data.vertices:
-            v.co*=rng.uniform(.81,1.14)
+    # A shallow tongue of silt runs under his jacket and breaks away
+    # at either elbow. Dry crests, darker runnels near the waterline.
+    loam=layered("Alluvial seam",(.019,.013,.009),(.136,.092,.059),31,.026,.711)
+    def tongue(x,y):
+        d=(x-.538+.217*y)*2.253
+        across=(y-.354)*1.373
+        t=max(.0,1.-across*across-d*d)
+        r=t*t*(3.-2.*t)
+        g=.004*sin(45*y-6*x)+.007*cos(23*y+3*x)+.0025*sin(41*x-117*y)*sin(69*x+93*y)
+        toe=.011*sin(18*x+11*y)+.017*sin(9*x-5*y)+.008*cos(34*x-23*y)
+        return bank(x,y)-.006+(.094+toe+g)*r+g*t
+    skin("Foreshore",[[(x,y,tongue(x,y)) for x in (-.151+i*.009 for i in range(142))]
+             for y in (-.452+j*.009 for j in range(173))],loam)
+    for i in range(71):
+        x=rng.uniform(.217,.849)
+        y=rng.uniform(-.36,.229)
+        z=max(bank(x,y),tongue(x,y))
+        chip=L.ball("Shale",rng.uniform(.003,.013),(x,y,z),salt if not i%3 else mud,1,
+                    (1.28,.497,.481))
+        chip.rotation_euler.z=rng.uniform(-3.,3.)
+    for x,y,yaw in ((.628,-.258,1.),(.741,-.227,-.183),(.543,-.291,2.51),(.78,.122,1.78)):
+        stem=[]
+        for k in range(16):
+            x+=.006*cos(yaw+.02*k)
+            y+=.006*sin(yaw+.02*k)
+            stem.append((x,y,max(bank(x,y),tongue(x,y))+.002+.002*sin(.37*k)))
+        rope("Broken straw",stem,straw,.0016)
     rng=random.Random(771)
     for site in range(2):
         x0,y0,w,d=((-4.117,1.26,4.2,3.6),(1.091,.84,.861,.571))[site]

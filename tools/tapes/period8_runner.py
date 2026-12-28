@@ -175,16 +175,18 @@ def _prepare_haze(s):
     actor(s,5,"gasp",[(1,.23),(18,.41),(36,.66),(65,.47),(85,.69),(107,.683),
         (119,.564),(132,.667),(151,.731),(164,.582)],[(1,-.66,.27),(24,-.37,-.43),(49,.18,.04),
           (73,-.27,-.17),(98,.55,.25),(114,.74,-.413),(143,.67,-.59),(164,-.61,.07)],
-        [17,43,66,91,128,147,165],hat=False,cut="short04",
+        [17,43,66,91,128,147,165],hat=False,cut="short04",tight_collar=False,
         gripL=[(1,.36),(33,.55),(62,.94),(96,.66),(126,.074),(145,.083),(166,.113)],
         gripR=[(1,.41),(33,.69),(61,.49),(92,.76),(131,.09),(162,.61)])
     bend(s,pose("Head","x",(1,-6),(24,-4),(62,-7),(77,0),(103,-2),(131,-8),(157,-23),(170,-37)),
         pose("Head","y",(1,-27),(19,-15),(38,9),(68,-4),(84,-11),(102,21),(125,29),(141,21),(161,-15),(170,-23)),
         pose("Spine","z",(1,-3),(31,1),(96,-2),(128,6),(143,11),(167,0)))
     s["reach"]=[dict(bone="LeftForeArm",keys=[
-       [104,[.26,.622,1.221],0],[113,[.429,.531,1.095],.71],[122,[.535,.439,1.009],1.],
-       [134,[.531,.39,1.005],.991],[146,[.521,.308,1.005],1.],
-       [155,[.521,.294,1.004],1.],[169,[.524,.268,1.004],1.]])]
+       [104,[.26,.622,1.221],0],[113,[.429,.531,1.198],.716],
+       [117,[.463,.493,1.173],.933],[120,[.503,.462,1.141],1.],
+       [123,[.525,.439,1.016],1.],[126,[.526,.427,1.015],1.],
+       [134,[.521,.39,1.015],1.],[141,[.511,.335,1.008],1.],
+       [146,[.521,.308,1.009],1.],[155,[.521,.294,1.01],1.],[169,[.524,.268,1.011],1.]])]
     directions(s,"The operator is watching the wet rail when a man breaks through the drifting haze. He can run as far as the rail.",
         [(1,'water ticking on a wet rail'),(21,'sharp intake, wire hum far back'),
          (39,'boots beginning to strike hard'),(54,'heel catches a warped tread'),(68,'footfall carries out of haze'),
@@ -195,10 +197,10 @@ def _prepare_haze(s):
 
 def _haze(s,scene,actors,n):
     a=actors['patient']
-    kit.dress(a,False,True,True)
+    kit.dress(a,False,True,True,collar=.591)
     palm(a,"Left",[(102,0,(.31,-.83,-.28),(-1.,0,0)),(113,.75,(.41,-.86,-.18),(-1.,0,0)),
-        (121,1,(.436,-.836,-.014),(-1.,0,0)),(133,1,(.41,-.826,-.014),(-1.,0,0)),
-        (146,1,(.28,-.791,.012),(-1.,0,0)),(170,1,(.184,-.762,.004),(-1.,0,0))])
+        (121,1,(.436,-.836,.051),(-1.,0,.227)),(133,1,(.41,-.826,.051),(-1.,0,.227)),
+        (146,1,(.28,-.791,.041),(-1.,0,.101)),(170,1,(.184,-.762,.038),(-1.,0,.073))])
     from period8_weather import hazy_sky
     half,end,h=trench(s,n,134)
     hazy_sky()
@@ -258,7 +260,7 @@ def _prepare_snag(s):
     actor(s,3,"fear",[(1,.19),(21,.61),(31,.77),(55,.38),(76,.813),(94,.61),(110,.96),(127,.89)],
           [(1,-.76,-.077),(11,.52,-.32),(26,.04,.28),(41,.17,.14),(63,-.21,-.34),
            (79,.72,-.49),(96,.26,.045),(106,.57,-.48),(119,-.04,.038),(131,-.42,-.26)],
-          [14,33,72,99,117],hat=True,hair=False,gripL=[(1,.47),(18,.616),(44,.23),(78,.59),
+          [14,33,72,99,117],hat=True,hair=False,tight_collar=False,gripL=[(1,.47),(18,.616),(44,.23),(78,.59),
           (91,.54),(102,.14),(114,.31),(126,.67)],gripR=[(1,.44),(41,.26),(66,.63),(107,.31)])
     bend(s,pose("Head","y",(1,-31),(14,13),(29,-14),(56,6),(77,22),(97,21),(112,13),(128,-27)),
          pose("Head","x",(1,-7),(16,12),(27,-14),(47,-4),(64,-21),(75,-31),(86,-29),(98,-39),
@@ -281,7 +283,8 @@ def _prepare_snag(s):
 def _snag(s,scene,actors,n):
     from period8_weather import hazy_sky
     a=actors["patient"]
-    kit.dress(a,"cap",True,False,brace=True)
+    kit.dress(a,"cap",True,False,brace=True,collar=.681)
+    knit(a,True)
     palm(a,"Left",[(96,0.,(-.1,-1.,0.),(-1.,0,0)),(107,.83,(-.218,-1.,.059),(-1.,0,0)),
         (111,1.,(-.11,-1.,.067),(-1.,0,0)),(114,1.,(-.143,-1.,.056),(-1.,0,0)),
         (119,.35,(.033,-1.,-.1),(-1.,0,0)),(126,.0,(.12,-.91,-.3),(-1.,0,0))])
@@ -351,3 +354,78 @@ def _snag(s,scene,actors,n):
 
 
 ROLL={'sy_systemic_inf':(_prepare_snag,_snag),'sy_pulm_fibrosis':(_prepare_haze,_haze),'sy_sweating':(_prepare_dry,_dry)}
+
+def knit(a,brown=False):
+    """A doubled length of knitting under the pack straps. Give the lap
+    a diagonal return so the two thicknesses read in grazing light."""
+    for name in ("Field muffler","Upright collar"):
+        ob=bpy.data.objects.get(name)
+        if ob:
+            ob.hide_render=True
+    b=bind(a,"Spine","Roll",(-.004,-.017,1.372))
+    wool=layered("Homespun",(.043,.027,.013) if brown else (.041,.047,.039),
+           (.276,.185,.103) if brown else (.227,.209,.161),9,.004,.879,.0,.231)
+    rib=layered("Worsted hem",(.037,.024,.01) if brown else (.037,.031,.019),
+            (.167,.086,.039) if brown else (.147,.126,.097),17,.006,.821,.0,.134)
+    def drape(p,angle,k):
+        x,y,z=p
+        # Falls down the sternum, rises at the back of the neck. Leave
+        # a close dark ring of wool under the nape when he turns.
+        wrinkle=.0016*sin(17*angle+12*z)+.0023*cos(9*angle-9*z)
+        x+=cos(angle)*wrinkle
+        y+=sin(angle)*wrinkle
+        z+=.012*sin(angle)-.013*cos(angle)+.004*sin(4.*angle+.31*k)
+        return x,y-.009,z
+    profile=[(.086,.102,-.074),(.104,.125,-.061),(.111,.133,-.057),
+           (.118,.134,-.047),(.115,.129,-.041),(.114,.124,-.037),
+           (.119,.134,-.032),(.12,.139,-.027),(.116,.136,-.019),
+           (.116,.13,-.017),(.114,.128,-.013),(.117,.129,-.007),
+           (.118,.127,.0),(.113,.121,.009),(.101,.114,.011),
+           (.103,.117,.017),(.106,.119,.021),(.103,.109,.029),
+           (.093,.099,.034),(.083,.086,.039),(.071,.07,.041),
+           (.061,.064,.038),(.052,.047,.036),(.043,.039,.011),(.043,.037,-.039)]
+    cloth=rings("Doubled muffler",profile,wool,b,98,drape)
+    sub=cloth.modifiers.new("Loop stitch","SUBSURF")
+    sub.render_levels=1
+    for k in (2,7,16):
+        x,y,z=profile[k]
+        prop(rope("Purl",[drape(((x+.0007)*cos(t),(y+.0008)*sin(t),z),t,k)
+              for t in (j*tau/161. for j in range(162))],rib,.00121),b)
+    # A narrow rib across the tucked end. Keep it on the outside of
+    # the coat but behind both shoulder straps.
+    rows=[]
+    for j in range(25):
+        t=j/24.
+        x=-.086+.169*t
+        z=-.041+.083*t
+        rows.append([(x-.006*k,-.151+.063*(2.*t-1.)**2+.0021*k*k,
+                 z+.011*k-.0051*sin(t*pi*3.)) for k in range(-2,3)])
+    tab=skin("Crossed end",rows,wool,b)
+    tab.modifiers.new("Double","SOLIDIFY").thickness=.0026
+    prop(rope("Purl",[row[0] for row in rows],rib,.00181),b)
+
+def underchin(a):
+    # Fine penumbra from the jaw on the light knitted roll. The upper
+    # torso shifts with a heavy pack and grazes the original shadow map.
+    import numpy as np
+    ob=next(o for o in a['arm'].children if o.name.startswith("Portrait"))
+    mesh=ob.data
+    arm=a["arm"]
+    rest=arm.data.bones["Head"].head_local*a["scale"]
+    xyz=np.array([v.co*a["scale"]-rest for v in mesh.vertices])
+    back=np.clip((xyz[:,1]+.137)/.049,.0,1.)
+    k=np.clip((.061-xyz[:,2])/.065,.0,1.)*back
+    attr=mesh.attributes.new(name="Chin",type="FLOAT",domain="POINT")
+    attr.data.foreach_set("value",k.astype(np.float32))
+    mat=ob.active_material=ob.active_material.copy()
+    tree=mat.node_tree
+    dest=tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    src=dest.links[0].from_socket
+    read=tree.nodes.new("ShaderNodeAttribute")
+    read.attribute_name="Chin"
+    mix=tree.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type="MULTIPLY"
+    mix.inputs[2].default_value=(.439,.367,.311,1.)
+    tree.links.new(read.outputs["Fac"],mix.inputs[0])
+    tree.links.new(src,mix.inputs[1])
+    tree.links.new(mix.outputs[0],dest)

@@ -100,11 +100,43 @@ def stones(n):
     rng=random.Random(435)
     limestone=layered("Crust",(.17,.129,.064),(.704,.62,.416),6,.008,.932)
     ore=layered("Margin",(.051,.032,.022),(.44,.319,.251),6,.011,.868)
-    for j in range(104):
+    # The lip is a flared Boolean cut. Nominal radii leave crumbs
+    # unsupported on the low side. Trace the actual stone at both
+    # depths, leaving only part of each chip clear of its bed.
+    for ob in list(bpy.context.scene.objects):
+        if ob.name.startswith("seal_lump"):
+            ob.hide_render=True
+    dep=bpy.context.evaluated_depsgraph_get()
+    wall=bpy.data.objects["seal_wall"].evaluated_get(dep)
+    mat=wall.matrix_world
+    inv=mat.inverted()
+    sill=min((mat@V(p)).y for p in wall.bound_box)
+    fixed=[]
+    for j in range(153):
         t=rng.random()*tau
-        b=L.ball("Granular edge",rng.uniform(.005,.024),(.3+.568*cos(t),5.198+rng.uniform(-.002,.009),
-              1.501+.437*sin(t)),rng.choice((ore,limestone)),1,(1.6,.76,.537))
-        b.rotation_euler.y=-t
+        r=rng.uniform(.006,.029)
+        if j>115:
+            r*=1.57
+        y=sill+rng.uniform(.004,.192)
+        start=V((.3,y,1.501))
+        d=V((cos(t),.0,sin(t)))
+        ok,p,norm,_=wall.ray_cast(inv@start,inv.to_3x3()@d)
+        if not ok:
+            continue
+        hit=mat@p
+        if (hit-start).length>.721:
+            continue
+        fixed.append((hit,t,r,rng.choice((ore,limestone))))
+    for p,t,r,material in fixed:
+        shard=L.ball("Granular edge",r,p,material,2,(1.091,.847,.691))
+        shard.rotation_euler.y=-t+.347
+        for v in shard.data.vertices:
+            v.co*=rng.uniform(.886,1.113)
+        shard.data.update()
+    # Fine moving grit follows the original paths.
+    rng=random.Random(435)
+    for j in range(104):
+        rng.random(); rng.random(); rng.random(); rng.choice((0,1))
     for j in range(48):
         f0=rng.choice((11,33,68))+rng.randint(0,5)
         x=rng.choice((-.071,.665))+.031*rng.random()
