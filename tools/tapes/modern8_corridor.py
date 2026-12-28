@@ -17,6 +17,10 @@ def prepare(tid,s):
         wheeze(s)
     elif tid=="sy_diarrhoea":
         runner(s)
+    elif tid=="ab_bite":
+        bite(s)
+    elif tid=="ab_horde":
+        crowd(s)
 
 
 def direct(tid,s,scene,actors,n):
@@ -32,18 +36,44 @@ def direct(tid,s,scene,actors,n):
         wheels(scene,n)
     elif tid=="sy_diarrhoea":
         dash(scene,actors["patient"],n)
+    elif tid=="ab_bite":
+        night_desk(scene,n)
+    elif tid=="ab_horde":
+        rush(scene,n)
 
 
 def postcast(tid,s,scene,actors,n):
     if tid=="ab_hive":
+        from modern8_bed import collar_fit
+        for actor in actors.values():
+            collar_fit(actor)
+            # Sink the sleeve heads into the shoulder rather than leaving
+            # three pairs of rigid, separate caps on the front rank.
+            for piece in actor["arm"].children:
+                if piece.type!="MESH" or not piece.name.startswith("Sleeve"):continue
+                for p in piece.data.vertices:
+                    scale=actor["scale"]
+                    blend=max(0.,min(1.,(p.co.z*scale-1.297)/.132))
+                    p.co.x*=1.-.063*blend
+                    p.co.z-=.016*blend/scale
+                piece.data.update()
         uniforms(actors,["marsh","ice","clay"])
     elif tid=="sy_seizures":
         uniforms(actors,["ice"])
     elif tid=="sy_tumours":
         uniforms(actors,["iron"])
+        from modern8_bed import collar_fit
+        collar_fit(actors["patient"])
         dressing(actors["patient"])
     elif tid=="sy_pulm_fibrosis":
         uniforms(actors,["pearl"])
+        winded(actors["patient"],n)
+        shoulder_blend(actors["patient"])
+    elif tid=="ab_bite":
+        uniforms(actors,[None,"ice"])
+        bracelet(actors["patient"])
+    elif tid=="ab_horde":
+        uniforms(actors,["iron","clay"])
 
 
 def hive(s):
@@ -239,7 +269,8 @@ def collapse(s):
     slate(s,"vhs","A visitor backs away as her arm strikes a packet cart, then loses sight of her face for the first beat of the fall.",
           [(1,"metronomic tubing squeak"),(31,"breath strained through teeth"),(74,"close shoes dragging"),
            (104,"arm against the lower rail"),(113,"casters skitter and tin slides"),
-           (120,"paired knee impact"),(132,"paper scatter"),(144,"sleeve skids on floor"),(156,"metal lid settles")])
+           (120,"paired knee impact"),(132,"paper scatter"),(144,"sleeve skids on floor"),
+           (151,"heel rattles softly"),(156,"metal lid settles"),(161,"other shoe stops")])
     s["scan8"].update(strain=135,wear=.89,grab=144)
     act(s,3,"pain",[(1,.34),(19,.83),(48,.57),(67,.87),(93,.68),(110,.99),(143,.53),(165,.26)],
         [(1,.39,.13),(22,.67,.69),(46,-.12,.37),(77,-.56,.18),(95,.54,-.25),(114,.22,-.89),(133,-.11,-.3),(156,-.3,.14)],
@@ -247,14 +278,27 @@ def collapse(s):
         gripR=[(1,.34),(20,.79),(48,.16),(78,.8),(101,.41),(120,.11),(162,.16)])
     # Carry the hips and feet through the clipped end of the live action.
     # All offsets ease against the two planted elbows as the legs settle.
-    pose(s,"LeftUpLeg","x",[(1,0),(139,0),(148,-2.6),(153,-2.83),(158,-2.41),(169,-2.6)])
+    pose(s,"LeftUpLeg","x",[(1,0),(139,0),(148,-3.3),(151,-4.53),(154,-3.72),(159,-3.41),(169,-3.39)])
+    # The nearer foot rolls from toe to instep before coming to rest.
+    # Let the knee turn with the hip. Keep the sole in contact throughout.
+    pose(s,"LeftUpLeg","x",[(1,0),(147,0),(152,.55),(156,-.41),(160,-2.),(164,-2.88),(170,-2.97)])
+    for bone,axis,angle in (("LeftUpLeg","y",-57.1),("LeftLeg","x",-9.62),("LeftFoot","x",31.9),
+                            ("LeftFoot","y",-12.),("LeftFoot","z",-10.3)):
+        pose(s,bone,axis,[(1,0),(145,0),(148,.054*angle),(152,.244*angle),(156,.617*angle),
+                          (160,.856*angle),(164,angle),(170,angle)])
     for axis,end in [("x",-8.9),("y",19.85),("z",-20.15)]:
         pose(s,"RightUpLeg",axis,[(1,0),(140,0),(146,.26*end),(155,.91*end),(161,end),(170,.979*end)])
     pose(s,"RightLeg","x",[(1,0),(141,0),(148,-16),(153,-32),(160,-52),(165,-50),(170,-52)])
-    pose(s,"RightLeg","z",[(1,0),(141,0),(148,-4),(153,-11),(160,-17),(166,-16),(170,-17)])
-    pose(s,"Spine01","x",[(1,0),(138,0),(146,8),(154,16),(163,14),(169,15)])
+    pose(s,"RightLeg","z",[(1,0),(141,0),(148,-4),(153,-16),(161,-34.24),(165,-32.1),(169,-34.8)])
+    pose(s,"RightFoot","z",[(1,0),(146,0),(155,-12),(161,-25),(166,-23),(169,-26)])
+    pose(s,"Spine01","x",[(1,0),(138,0),(144,12),(147,7),(154,17),(158,16.6),(163,16),(169,16.8)])
     pose(s,"LeftArm","y",[(1,0),(139,0),(147,-9),(159,-15),(169,-15)])
+    pose(s,"LeftArm","z",[(1,0),(139,0),(144,-11),(148,-10),(155,-18),(161,-18.9),(170,-18.5)])
+    pose(s,"LeftForeArm","x",[(1,0),(143,0),(148,-1),(154,-.44),(161,-2.95),(168,-2.43)])
     pose(s,"RightArm","y",[(1,0),(141,0),(147,3),(159,11),(168,9)])
+    pose(s,"RightArm","z",[(1,0),(141,0),(147,11),(156,29),(162,31),(168,30)])
+    pose(s,"RightArm","y",[(1,0),(144,0),(147,1),(153,-7),(161,-16),(166,-16)])
+    pose(s,"RightForeArm","x",[(1,0),(149,0),(156,-1),(161,1.4),(169,2.1)])
     pose(s,"Head","y",[(1,0),(141,0),(146,8),(155,11),(167,8)])
     mark(s,[(1,(-.455,-.863,1.386),(-.211,2.48,1.12)),
            (37,(-.254,-.737,1.46),(.187,2.744,1.286)),
@@ -272,24 +316,24 @@ def collapse(s):
 def collision(scene,n):
     import modern8_hall as hall
     scuffs(15)
-    origin=(-.759,2.41,.002)
+    origin=(-.797,2.41,.002)
     cart,wheels=hall.cart(origin)
-    hall.move_cart(cart,wheels,[(1,origin,0),(101,origin,0),(108,(-.819,2.442,.006),-.052),
-       (113,(-.895,2.513,.002),-.13),(123,(-.943,2.601,.002),-.159),
+    hall.move_cart(cart,wheels,[(1,origin,0),(101,origin,0),(108,(-.848,2.442,.006),-.052),
+       (113,(-.901,2.513,.002),-.13),(123,(-.943,2.601,.002),-.159),
        (144,(-.951,2.703,.002),-.174),(167,(-.949,2.724,.002),-.182)])
     # Hinged instrument tin. The lid clears the moving tray after contact.
     tin=M("8 Medical steel",(.361,.378,.361),metal=.658,rough=.347)
     box("8 Case",(.281,.138,.068),(.019,-.177,.765),tin,.023,parent=cart)
     rim=box("8 Edge",(.286,.142,.027),(.019,-.177,.798),hall.steel(),.011,parent=cart)
-    lid=box("8 Tin",(.287,.144,.022),(-.704,2.202,.814),tin,.01)
-    key(lid,"location",[(1,(-.704,2.202,.817)),(104,(-.704,2.202,.817)),(112,(-.661,2.166,.838)),
+    lid=box("8 Tin",(.287,.144,.022),(-.742,2.202,.814),tin,.01)
+    key(lid,"location",[(1,(-.742,2.202,.817)),(104,(-.742,2.202,.817)),(112,(-.67,2.166,.838)),
         (117,(-.622,2.126,.795)),(123,(-.528,2.084,.622)),(130,(-.438,2.03,.069)),
         (134,(-.405,1.981,.124)),(140,(-.371,1.914,.037)),(149,(-.33,1.874,.029)),(157,(-.322,1.871,.015))])
     key(lid,"rotation_euler",[(1,(0,0,0)),(105,(0,0,0)),(113,(.13,.04,-.18)),(120,(.38,.16,-.32)),
         (130,(.824,.011,-.59)),(133,(-.437,.101,-.78)),(140,(.19,-.028,-.841)),(149,(-.14,0,-.879)),(157,(0.,0.,-.884))])
     paper=M("8 Waiver",(.494,.433,.321))
     for i in range(3):
-        x=-.739+.061*i
+        x=-.777+.061*i
         angle=.071*(i-1)
         slip=box("8 Slip",(.096,.153,.0015),(x,2.155,.831+.002*i),paper,parent=None)
         key(slip,"location",[(104,(x,2.155,.831+.002*i)),(112,(x+.067,2.072,.941+.019*i)),
@@ -326,8 +370,13 @@ def shoulder(s):
     s["reach"]=[dict(bone="LeftForeArm",pole=[-.095,6.,.814],pole_angle=-168,keys=[
         [1,near("Spine02",-.216,.16,-.071),0],[61,near("Spine02",-.216,.158,-.137),.054],
         [72,near("Spine02",-.229,.267,-.033),.41],[83,near("Spine02",-.153,.31,.147),.73],
-        [105,near("RightArm",-.098,.101,-.057),1.],
-        [129,near("RightArm",-.099,.094,-.054),1.],[157,near("RightArm",-.098,.102,-.094),.99],
+        [105,near("RightArm",-.115,.174,-.057),1.],
+        [119,near("RightArm",-.127,.139,-.051),1.],
+        [124,near("RightArm",-.126,.138,-.053),1.],
+        [135,near("RightArm",-.113,.159,-.062),1.],
+        [143,near("RightArm",-.109,.147,-.077),1.],
+        [149,near("RightArm",-.106,.149,-.086),1.],
+        [157,near("RightArm",-.105,.158,-.093),1.],
         [179,near("Spine02",-.069,.286,.09),.9]])]
     mark(s,[(1,(.841,5.61,1.163),(.49,3.295,1.269)),(38,(.818,5.528,1.207),(.231,3.481,1.338)),
            (72,(.797,5.529,1.214),(.194,3.657,1.36)),(117,(.733,5.473,1.23),(.211,3.904,1.407)),
@@ -395,9 +444,33 @@ def dressing(a):
         nt.links.new(attr.outputs["Fac"],mix.inputs[0])
         nt.links.new(mix.outputs[0],socket)
     for ob in list(bpy.context.scene.objects):
+        if ob.parent==a["arm"] and ob.name.startswith(("Patient band","Ward B")):
+            for i in range(0,len(ob.data.vertices),32):
+                row=list(ob.data.vertices)[i:i+32]
+                center=sum((p.co for p in row),V())/len(row)
+                for p in row:p.co=p.co.lerp(center,.108)
+            ob.data.update()
         if ob.parent!=a["arm"] or ob.type!="MESH" or not ob.name.startswith((
-            "Ward blouse","8 Binding","Sleeve","Binding","Collar","8 Neckband","Narrow piping","Neck","Piping")):
+            "Ward blouse","8 Binding","Sleeve","Binding","Collar","8 Neckband","Narrow piping","Neck","Piping",
+            "V ","Bias piping","Placket","Pearl stud")):
             continue
+        if ob.name.startswith(("Sleeve","Binding")):
+            # Take the bell out of the open sleeve. Set the seam inside
+            # the shoulder cap, and ease the cuff over the bending bicep.
+            for i in range(0,len(ob.data.vertices),36):
+                row=list(ob.data.vertices)[i:i+36]
+                c=sum((p.co for p in row),V())/len(row)
+                ax="Left" if c.x>0 else "Right"
+                b=a["arm"].data.bones[ax+"Arm"]
+                d=a["arm"].data.bones[ax+"ForeArm"].head_local-b.head_local
+                t=(c-b.head_local).dot(d)/d.length_squared
+                s=max(0.,min(1.,(t-.22)/.29))
+                line=b.head_local+t*d
+                for p in row:
+                    p.co=p.co.lerp(c,.195*s)
+                    p.co+=(line-c)*(.747*s)
+                    p.co.x*=1.-.046*(1.-s)
+                    p.co.z-=.014*(1.-s)/a["scale"]
         blocks=[ob.data.vertices] if ob.data.shape_keys is None else [key.data for key in ob.data.shape_keys.key_blocks]
         for block in blocks:
             for v in block:
@@ -414,18 +487,19 @@ def dressing(a):
 def wheeze(s):
     slate(s,"vhs","The porter pulls his trolley sideways to let her through and follows the sound of her breathing along the rails.",
          [(1,"trolley rollers on alternate floor slabs"),(18,"small metallic squeal"),(32,"short cough"),(64,"rapid shoe falls"),
-          (92,"rubber tyre knocks camera side"),(131,"palms brush cotton"),(153,"laboured inhale"),(167,"clip against wall")])
+          (92,"rubber tyre knocks camera side"),(97,"fingers at collar"),(131,"palm brushes cotton"),(153,"laboured inhale"),(167,"clip against wall")])
     s["scan8"].update(wear=.79,strain=91,grab=165)
     act(s,12,"pain",[(1,.19),(31,.84),(48,.38),(92,.46),(116,.33),(145,.79),(167,.96)],
         [(1,.17,-.27),(22,.19,-.51),(54,-.46,-.22),(87,.31,-.23),(132,-.36,-.64),(160,.07,-.71)],
-        outfit="ward",standing=True,tight_collar=True,footfall=True,cut="ponytail01",blink=[31,50,90,114,137,158])
+        outfit="ward",standing=True,tight_collar=True,footfall=True,cut="ponytail01",blink=[31,50,90,114,137,158],
+        gripR=[(1,.166),(34,.253),(58,.324),(82,.25),(94,.083),(107,.176),(117,.216),(128,.14),(143,.271),(165,.167)])
     pose(s,"Head","y",[(1,6),(32,-11),(67,-18),(92,-29),(127,-12),(147,-29),(160,-21),(170,-13)])
     pose(s,"Spine","x",[(1,0),(31,6),(53,1),(87,-3),(133,3),(158,7),(170,9)])
     mark(s,[(1,(-.895,3.138,.622),(-.19,5.428,1.045)),
          (19,(-.99,3.017,.784),(.036,5.353,1.125)),(41,(-.926,2.861,1.233),(.071,4.866,1.198)),
-         (64,(-.848,2.609,1.371),(.021,3.168,1.282)),(84,(-.991,2.076,1.37),(-.053,1.922,1.27)),
-         (98,(-1.13,1.53,1.322),(.062,1.059,1.277)),(116,(-1.07,.923,1.278),(.05,.666,1.29)),
-         (142,(-1.097,.444,1.194),(-.107,.41,1.162)),(155,(-1.14,.116,1.129),(-.09,.311,1.19)),
+         (64,(-.848,2.609,1.371),(.021,3.168,1.282)),(84,(-.991,1.429,1.37),(-.053,1.922,1.27)),
+         (98,(-1.096,.427,1.322),(.062,1.059,1.277)),(116,(-1.086,.061,1.278),(.05,.666,1.31)),
+         (133,(-1.108,-.136,1.271),(-.052,.529,1.323)),(142,(-1.123,-.162,1.211),(-.107,.41,1.214)),(155,(-1.164,-.211,1.129),(-.09,.311,1.19)),
          (166,(-1.163,-.232,1.164),(-.146,.17,1.184)),(170,(-1.177,-.363,1.144),(-.48,.113,1.17))],
        [(1,28),(27,33),(52,26),(74,23),(100,28),(129,33),(148,34),(170,33)],.0089,2.397,39)
 
@@ -549,7 +623,7 @@ def runner(s):
          (172,"palm on the door"),(178,"metal closer rattles")])
     s["scan8"].update(wear=.91,grab=172,strain=86)
     s.update(pos=[.15,3.713,0])
-    act(s,12,"pain",[(1,.17),(36,.56),(88,.39),(132,.63),(173,.97)],shirt="driver",
+    act(s,12,"pain",[(1,.17),(36,.56),(88,.39),(132,.63),(173,.97)],shirt="driver",tuck=True,
         gripR=[(1,.19),(47,.51),(103,.62),(151,.34),(169,.13),(180,.24)])
     pose(s,"Head","y",[(1,-4),(55,5),(117,9),(144,26),(170,-4),(179,1)])
     pose(s,"Spine","x",[(1,0),(66,7),(143,9),(171,2)])
@@ -647,4 +721,264 @@ def dash(scene,a,n):
         tube(i,[(1,e),(179,e*.946)],(.841,.93,.734))
     focus(scene,[(1,3.008),(68,3.106),(104,3.741),(130,3.417),(150,3.51),(178,3.481)],6.119)
     exposure(scene,[(1,-.284),(49,-.211),(96,-.37),(121,-.142),(171,-.028),(180,-.336)])
+
+
+
+def bite(s):
+    slate(s,"vhs","The night porter lets a friend film his bitten wrist, then loses his balance as someone else appears where the phone is still swinging.",
+          [(1,"loose lead taps the metal phone shelf"),(19,"gauze pulls tight"),(33,"sudden intake of breath"),
+           (49,"sharp step, body lunges away"),(65,"bare palm against bandage"),
+           (112,"shoes behind the subject"),(125,"operator backs into rail"),(158,"groan against sleeves"),
+           (187,"nearest bulb fails"),(204,"a breath on the microphone")])
+    s["scan8"].update(strain=124,grab=128,loss=207,wear=1.07)
+    s["set_opts"].update(lit=[0,1,2,3,4,5],dead=[],flicker={})
+    act(s,14,"fear",[(1,.24),(31,.57),(48,.91),(82,.87),(114,.64),(126,.94),(164,.79),(199,.94)],
+        [(1,-.41,-.79),(32,.04,-.76),(44,.37,.22),(58,-.17,-.67),(98,.43,-.72),(137,.19,.71),(183,.64,.17)],
+        shirt="linen",rolled=["Left"],long_tail=True,blink=[9,29,51,74,122,139,153,167,184,201],
+        gripR=[(1,.17),(44,.14),(58,.51),(69,.68),(104,.51),(125,.21),(155,.35),(206,.46)],
+        gripL=[(1,.18),(37,.26),(53,.61),(75,.68),(104,.43),(121,.28),(185,.43)])
+    act(s["extras"][0],3,"anger",[(1,.43),(112,.81),(179,.33)],[(1,.07,-.25),(143,-.26,-.12)],
+        outfit="ward",cut="bob02",standing=True,tight_collar=True,footfall=True,lod="support")
+    pose(s["extras"][0],"Head","z",[(1,19),(101,-17),(113,-6),(185,-11),(210,17)])
+    mark(s,[(1,(.998,.329,1.072),(.384,.731,.904)),
+           (27,(.949,.31,1.084),(.392,.764,1.005)),
+           (47,(.923,.258,1.141),(.34,.718,1.061)),
+           (64,(.961,.056,1.373),(.261,1.061,1.277)),
+           (88,(.996,.021,1.514),(.391,1.08,1.311)),
+           (115,(.981,-.085,1.432),(.298,1.192,1.298)),
+           (129,(.553,-.482,1.591),(.18,1.161,1.368)),
+           (154,(-.174,-.921,1.471),(.051,1.21,1.238)),
+           (184,(-.66,-1.041,1.392),(.037,1.056,1.319)),
+           (209,(-.799,-.966,1.401),(.047,1.119,1.356))],
+        [(1,58),(28,61),(47,49),(62,32),(89,36),(118,34),(134,29),(164,41),(185,44),(210,56)],
+          .0056,2.52,83)
+
+
+def night_desk(scene,n):
+    import modern8_hall as hall
+    phone(n)
+    scuffs(38)
+    hall.leaf(0,(-1.244,.535,.013),[(1,6),(45,14),(81,25),(122,12),(159,23),(210,26)],True)
+    # Emergency linen cart abandoned on its side. The rail lies across the
+    # witness's route, entering the bottom of the frame on the retreat.
+    chrome=hall.steel()
+    wire("8 Crash bar",[(-1.151,-.491,.008),(-1.149,-.492,.72),(-1.146,-.477,.91),
+          (-.939,-.439,.918),(-.737,-.381,.899),(-.664,-.334,.724),(-.659,-.336,.01)],.019,chrome)
+    for i in (-1,1):
+        y=-.413+i*.246
+        rod("8 Guard",(-1.179,y,.76),(-.96,y,.76),.013,chrome)
+    textile=wardrobe8.cloth("8 Stranded coat",(.137,.126,.084))
+    fold=ruffle("8 Abandoned coat",-.892,-.458,.929,.346,.604,textile,5,.017,.072,2)
+    fold.rotation_euler.z=.24
+    for i in range(7):
+        e=[16,24,9,31,12,4,.01][i]
+        tube(i,[(1,e),(49,e*.91),(61,e*.47),(77,e*.74),(129,e*.64),(185,e),(189,e*(.08 if i in (1,2) else .5))],
+            (.568,.91,.806))
+    keylight=aim(lamp("8 Night desk","AREA",(.888,-.072,1.637),(1.,.52,.268),16.,.451),(.114,.922,1.053))
+    keylight.data.use_shadow=False
+    intensity(keylight,[(1,9.),(31,11.),(58,21.),(118,18.),(154,12.),(193,10.)])
+    glow=lamp("8 Phone glow","POINT",(.739,3.326,1.371),(.216,.553,1.),8.1,.314)
+    glow.data.use_shadow=False
+    intensity(glow,[(1,4.),(96,7.),(134,19.),(205,23.)])
+    focus(scene,[(1,.711),(23,.703),(42,.743),(62,1.22),(91,1.29),(124,1.43),
+                 (139,1.98),(164,2.35),(183,2.19),(206,2.144)],5.48)
+    exposure(scene,[(1,-.354),(37,-.38),(64,-.21),(126,-.23),(152,.01),(194,.14),(210,.32)])
+
+
+def bracelet(a):
+    import cast8 as cast
+    import cast_geo8 as geo
+    import numpy as np
+    cuff=wardrobe8.cloth("8 Field dressing",(.417,.367,.241),(.642,.618,.456),thread=.003)
+    trim=wardrobe8.cloth("8 Binding",(.278,.217,.136),thread=.004)
+    e=cast.rest(a,"LeftForeArm")
+    w=cast.rest(a,"LeftHand")
+    basis=geo.basis(w-e,(0,-1,.13))
+    def roll(i,row,t):
+        d,r=row
+        wrinkle=.00077*sin(14*t+325*d)+.0017*cos(6*t+111*d)
+        return w+basis@np.array([d+.005*sin(t+18*d),(r+wrinkle)*1.14*cos(t),(r+wrinkle)*sin(t)]),0.
+    cloth=wardrobe8.loft(a,"8 Linen strip",cuff,["LeftForeArm"],
+          [(-.139,.044),(-.137,.047),(-.131,.046),(-.122,.045),(-.111,.043),(-.104,.046),(-.099,.044),
+           (-.088,.044),(-.083,.041),(-.076,.042),(-.073,.043),(-.064,.041),(-.057,.038),
+           (-.049,.038),(-.043,.036),(-.039,.038),(-.032,.035),(-.027,.036),
+           (-.021,.036),(-.018,.037),(-.011,.035),(-.006,.032),(-.006,.023)],roll,128,1,False)
+    cloth.data.materials.append(trim)
+    rng=Random(883)
+    for poly in cloth.data.polygons:
+        i,j=divmod(poly.index,128)
+        if i in (1,5,9,15,20): poly.material_index=1
+    marks=cloth.data.attributes.new("Welt",'FLOAT','POINT')
+    for index,val in enumerate(marks.data):
+        i,j=divmod(index,128)
+        j*=52/128
+        x=min([j-c for c in [2,19,37,54]],key=abs)*.838
+        y=(i-7.93)*.937+.27*cos(1.06*j)
+        t=np.arctan2(x,y)
+        r=sqrt(x*x+y*y)
+        tooth=(.48+.51*cos(t*12.+.27*sin(3.*t)))
+        target=3.84+.21*sin(3*t)+.26*cos(5*t)
+        stain=exp(-((target-r)/1.87)**2)*(.38+tooth*.44)
+        stain+=.81*exp(-((target-r)/.943)**2)*tooth
+        stain+=.45*exp(-((r-3.8)/.83)**2)*abs(sin(t))**3
+        stain+=.18*exp(-((target-r)/3.72)**2)
+        val.value=stain*rng.uniform(.71,1.31)
+    for mat in (cuff,trim):
+        nt=mat.node_tree
+        bs=next(o for o in nt.nodes if o.type=="BSDF_PRINCIPLED")
+        socket=bs.inputs["Base Color"]
+        attr=nt.nodes.new("ShaderNodeAttribute")
+        attr.attribute_name="Welt"
+        mix=nt.nodes.new("ShaderNodeMixRGB")
+        nt.links.new(socket.links[0].from_socket,mix.inputs[1])
+        mix.inputs[2].default_value=(.084,.009,.007,1.)
+        nt.links.new(attr.outputs["Fac"],mix.inputs[0])
+        nt.links.new(mix.outputs[0],socket)
+    band=empty("8 Unravelling end")
+    fasten(band,skin_frames(a,"LeftForeArm"),w+basis@np.array([-.078,-.009,.042]))
+    loose=ruffle("8 Loose strip",0,0,0,.039,.073,cuff,3,.002,.021)
+    loose.parent=band
+    key(loose,"rotation_euler",[(1,(.18,.03,.41)),(33,(.44,.063,.22)),(53,(.59,-.533,.16)),
+             (65,(.07,-.941,.08)),(94,(-.128,-.93,.204)),(119,(-.17,-.914,.328)),
+             (134,(-.616,.113,.319)),(181,(-.573,.218,.281)),(210,(-.28,.159,.23))])
+
+
+def crowd(s):
+    slate(s,"vhs","The camera starts low between a runaway cart and the crash rail, then tilts up into the first reaching hand.",
+        [(1,"low trolley rumble and distant shouting"),(37,"loose right caster catches"),(58,"shuffling slap against rail"),
+         (89,"an answering groan farther away"),(108,"lamp starter gives up"),(142,"the operator steps back"),
+         (172,"close wheeze"),(189,"hand on camera housing"),(195,"strap against floor, signal drops")])
+    s["scan8"].update(grab=190,loss=195,strain=105,wear=1.13)
+    s["set_opts"].update(dead=[],lit=[0,1,2,3,4,5],flicker={})
+    for j,c in enumerate([s,*s["extras"]]):
+        c.update(char="gown",glb="gown_lib0.glb")
+        style=dict(outfit="ward",standing=True,footfall=True) if j<=1 else dict(hands=False)
+        if j>=2:style.update(lod="support")
+        act(c,[7,4,17,9,13][j],["anger","dread","fear","weak","pain"][j],
+            [(1,.45),(37,.65),(82,.43),(123,.66),(167,.88),(186,.94)],
+            [(1,.037,-.415),(39,-.347,.361),(85,.251,-.061),(121,-.414,.08),(186,.09,-.118)],
+            cut=["bob02","afro01","ponytail01","braid01","bob02"][j],tight_collar=True,
+            blink=[28+j,91+j*4,146-j,173+j*2],gripR=[(1,.46),(61,.81),(113,.57),(165,.41),(185,.19),(194,.62)],**style)
+        if j:
+            c["clips"][0]["hold"]=[0,4,13,8,15][j]
+            c["clips"][1]["speed"]=[0,.453,.415,.381,.493][j]
+            c["yaw"]=[0,2,-4,1,5][j]
+        pose(c,"Head","x",[(1,13-j*2),(42,4+j),(86,-3),(137,9+j),(174,2),(196,-7)])
+        pose(c,"Head","z",[(1,11*j-22),(42,16-9*j),(96,-12+j*5),(149,11-j*9),(186,5)])
+    s["reach"]=[dict(bone="RightForeArm",keys=[[1,[-.811,.692,1.21],0],[158,[-.771,.694,1.092],0.],
+        [171,[-.697,.461,1.102],.62],[182,[-.603,.137,1.147],.93],
+        [190,[-.594,-.039,1.244],1.],[194,[-.578,-.118,1.183],1.],[199,[-.543,-.221,1.055],1.]])]
+    mark(s,[(1,(.599,.588,.696),(-.015,3.83,1.067)),(32,(.476,.511,.743),(-.104,3.498,1.136)),
+           (51,(.191,.491,.821),(-.219,3.082,1.247)),(83,(-.089,.258,.89),(-.09,2.773,1.271)),
+           (102,(-.157,.171,.966),(-.064,2.385,1.28)),(131,(-.283,.148,1.073),(-.196,1.952,1.229)),
+           (152,(-.481,.046,1.166),(-.371,1.456,1.297)),(175,(-.566,-.078,1.186),(-.456,.762,1.373)),
+           (189,(-.594,-.165,1.204),(-.551,.435,1.356)),(194,(-.609,-.18,1.173),(-.562,.313,1.327)),
+           (200,(-.918,-.443,.681),(-.46,.36,1.419))],
+         [(1,31),(51,28),(107,24),(152,23),(173,22),(192,20),(200,21)],.0067,1.726,85)
+
+
+def rush(scene,n):
+    import modern8_hall as hall
+    scene.camera.data.clip_start=.013
+    scuffs(11)
+    phone(n)
+    cart,wh=hall.cart((.858,1.838,0),-.033,2)
+    hall.move_cart(cart,wh,[(1,(.898,1.794,.001),-.084),(29,(.931,1.182,.001),-.039),
+                      (37,(.916,.884,.013),.032),(42,(.916,.764,.001),.106),
+                      (61,(.912,.278,.001),.09),(96,(.905,-.364,.001),-.123),
+                      (151,(.926,-.936,.001),-.116),(193,(.915,-1.106,.001),-.106)])
+    hall.leaf(0,(-1.253,.532,.023),[(1,11),(47,23),(89,17),(143,14),(184,16),(199,11)],True)
+    for k in range(7):
+        e=[17,24,29,51,23,10,2][k]
+        end=e*(.24 if k<4 else .79)
+        tube(k,[(1,e),(31,e*.81),(54,e*.96),(102,e*.77),(109,end),(189,end*.76)],
+             (.536,.767,1.) if k%2 else (.74,.972,.868))
+    red=lamp("8 Alarm","POINT",(-.948,2.27,1.483),(1.,.096,.045),26.,.306)
+    red.data.use_shadow=False
+    intensity(red,[(1,7.),(29,19.),(67,9.),(101,5.),(115,21.),(159,19.),(192,7.)])
+    light=aim(lamp("8 Rig","AREA",(-.638,-.496,1.452),(1.,.706,.408),12.,.359),(-.321,1.01,1.33))
+    light.data.use_shadow=False
+    intensity(light,[(1,19.),(68,24.),(109,21.),(162,14.),(178,12.),(189,5.),(197,.06)])
+    focus(scene,[(1,1.33),(17,2.787),(54,2.243),(81,1.771),(123,1.414),
+                 (152,1.11),(178,.82),(189,.612),(194,.334),(200,.271)],4.93)
+    exposure(scene,[(1,-.25),(37,-.41),(94,-.21),(116,.16),(149,.23),(185,-.267),(198,-.64)])
+
+
+def shoulder_blend(a):
+    """Fit the neck and armhole of the short-sleeved running uniform."""
+    from modern8_bed import collar_fit
+    collar_fit(a)
+    stand=next(ob for ob in a["arm"].children if ob.name.startswith("8 Neckband"))
+    for p in stand.data.vertices:
+        height=p.co.z*a["scale"]
+        t=max(0.,min(1.,(height-1.406)/.053))
+        p.co.z+=.024*t/a["scale"]
+        p.co.x*=1.+.041*t
+    stand.data.update()
+    for ob in list(a["arm"].children):
+        if ob.type!="MESH" or not ob.name.startswith("Forearm"):continue
+        side="Right" if ob.name.endswith(".001") else "Left"
+        arm=a["arm"].data.bones
+        c=arm[side+"Arm"].head_local
+        v=arm[side+"ForeArm"].head_local-c
+        for p in ob.data.vertices:
+            t=(p.co-c).dot(v)/v.length_squared
+            fit=max(0.,min(1.,(.71-t)/.199))
+            if fit:p.co=p.co.lerp(c+t*v,.221*fit)
+        ob.data.update()
+
+
+def winded(a,n):
+    from modern8_contact import plant
+    # Keep the rhythm in the stride but reduce the backward swing behind
+    # the ribs. After the phone she draws her hand to the collar instead.
+    keys=[(1,0.),(79,0.),(86,.26),(91,.741),(97,.998),(105,1.),
+          (122,1.),(129,.926),(135,.591),(142,.077),(149,0.)]
+    palms=[]
+    for side,sign in (("Left",1.),("Right",-1.)):
+        wristpath=[]
+        elbowpath=[]
+        for j in range(n):
+            f=j+1
+            arm=a["bp"][side+"Arm"][j]
+            elbow=a["bp"][side+"ForeArm"][j]
+            wrist=a["bp"][side+"Hand"][j]
+            swing=max(0.,atan2(elbow.y-arm.y,arm.z-elbow.z)-.19)
+            load=H.keyed([(1,.23),(31,.318),(52,.49),(65,.667),(112,.638),(127,.273),(151,0.)],f)
+            q=Quaternion(V((1.,0.,0.)),-swing*load)
+            elbow=arm+q@(elbow-arm)
+            wrist=arm+q@(wrist-arm)
+            if side=="Right":
+                strength=H.keyed(keys,f)
+                neck=a["bp"]["neck"][j]
+                across=(a["bp"]["LeftArm"][j]-arm).normalized()
+                behind=(neck-a["bp"]["Spine02"][j]).cross(across).normalized()
+                up=across.cross(behind)
+                turn=Matrix((across,behind,up)).transposed().to_quaternion()
+                slope=H.keyed([(1,-.446),(97,-.68),(111,-.796),(129,-.586),(135,-.182),(145,.62)],f)
+                palm=turn@Quaternion(V((0.,1.,0.)),slope)@Quaternion(V((1.,0.,0.)),1.57)
+                palms.append(palm)
+                placement=neck+turn@V((-.034,-.161,-.103+.011*cos(j*.21)))
+                target=placement-palm@V((.079,0.,0.))
+                wrist=wrist.lerp(target,strength)
+                # Withdraw forward before the hand descends. Account for
+                # the collar seam and the flare at the waist.
+                wrist.y-=H.keyed([(1,0.),(95,0.),(98,.005),(103,.011),
+                                   (114,.01),(124,.004),(127,.008),(129,.019),
+                                   (131,.043),(133,.03),(135,.009),(138,0.)],f)
+                elbow=elbow.lerp(arm+turn@V((-.147,-.051,-.29)),strength)
+            wristpath.append((f,tuple(wrist),1.))
+            elbowpath.append((f,tuple(elbow)))
+        plant(a,side,wristpath,elbowpath)
+    target=empty("8 Pressing hand")
+    target.rotation_mode="QUATERNION"
+    p=a["arm"].pose.bones["RightHand"].constraints.new("COPY_ROTATION")
+    p.owner_space=p.target_space="WORLD"
+    p.target=target
+    key(p,"influence",keys)
+    for j,m in enumerate(glove_space(a)):
+        q=palms[j]@m.to_quaternion().inverted()@a["mats"]["RightHand"][j].to_quaternion()
+        if q.dot(target.rotation_quaternion)<0:q.negate()
+        target.rotation_quaternion=q
+        target.keyframe_insert("rotation_quaternion",frame=j+1)
 

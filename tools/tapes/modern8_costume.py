@@ -34,6 +34,22 @@ def trim(a):
             x,y,z=(basis@pt.co)*a["scale"]
             if z>1.027 or abs(x)>.229 and z>.564:
                 clear.append(pt)
+            elif z>.854 and a["spec"]["acting"].get("tuck"):
+                # Fold the old waistband inside the untucked shirt tail.
+                if z>.964:
+                    clear.append(pt)
+                    continue
+                p=basis@pt.co
+                fac=min(1.,max(0.,(z-.854)/.072))
+                p.x*=1.-.135*fac
+                p.y*=1.-.26*fac
+                pt.co=basis.inverted()@p
+            elif z>.882 and a["spec"].get("acting",{}).get("dart"):
+                amount=min(1.,(z-.882)/.076)
+                p=basis@pt.co
+                p.x*=1.-.11*amount
+                p.y*=1.-.28*amount
+                pt.co=basis.inverted()@p
         bmesh.ops.delete(bm,geom=clear,context="VERTS")
         bm.to_mesh(m.data)
         bm.free()
@@ -63,6 +79,8 @@ def office(a):
         if welt.parent==a["arm"] and welt.name.startswith("Armhole welt"):
             welt.hide_render=True
     body=["Hips","Spine02","Spine01","Spine"]
+    if act.get("tie_clip"):
+        body=["Hips","Spine02","Spine"]
     # Rest panels measured at hem, waist and hip, three darts at the upper
     # chest, a breast pocket centred clear of the armhole and the tie.
     panel=np.array([
@@ -73,25 +91,50 @@ def office(a):
         (1.339,.216,.144,.026,.68),(1.383,.214,.13,.039,.39),(1.418,.194,.116,.041,.38),
         (1.438,.157,.102,.041,.26),(1.449,.103,.089,.042,.17),(1.463,.073,.064,.044,.03)])
     x0=C.rest(a,"Hips")[0]
+    if act.get("dart"):
+        for row in panel:
+            z=row[0]
+            fac=min(1.,max(0.,(z-.978)/.062))
+            row[2]-=.029*exp(-((z-1.046)/.135)**2)*fac
+            row[3]+=.009*exp(-((z-1.038)/.158)**2)*fac
     def surface(z,t,relief=0):
         w,d,y,f=[np.interp(z,panel[:,0],col) for col in panel.T[1:]]
         wrinkle=.0034*sin(t*8+.8*z)+.0014*sin(t*22-6*z)+.0024*cos(4.*t+z*15.)
         wrinkle+=.008*exp(-((z-1.039)/.114)**2)*cos(t*3.+z*61.+2.*cos(t*2.))
         wrinkle+=.0034*exp(-((z-1.359)/.078)**2)*sin(15*t+z*27.)
+        if act.get("lived"):
+            # Compressed cotton creases fan out from the side seams.
+            # Darts at the breast and placket pull against the grain.
+            side=sin(t)
+            gather=exp(-((z-1.213)/.173)**2)*(.37+.63*abs(side))
+            gather*=act.get("wear",1.)
+            wrinkle+=gather*(.0082*cos(92*z+15*side-1.8*cos(t*5))+
+                             .0043*sin(159*z-9*side+3*cos(t*6+13*z)))
+            dart=exp(-((z-1.324)/.109)**2)*max(0.,cos(t))
+            wrinkle+=dart*.0051*sin(54*z+27*t+1.2*cos(t*6))
         r=f*wrinkle+relief
         p=np.array((x0+(w+r)*sin(t),y-(d+r)*cos(t),z+.003*f*sin(9*t+2.4*z)))
+        if act.get("dart") and z<.951:
+            fac=max(.5,1.-10.*(.951-z))
+            p[:2]*=fac
+        if act.get("tie_clip"):
+            return p,np.interp(z,[1.012,1.092,1.39],[0,.5,1.])
         return p,np.interp(z,[1.012,1.127,1.232,1.354],[0,1/3,2/3,1.])
     def seam(name,material,heights,relief):
         def sample(i,z,t):
             return surface(z,t,relief)
         return loft(a,name,material,body,heights,sample,60,1,False)
-    seam("8 Shirt",poplin,panel[:,0],0.)
+    heights=np.unique(np.r_[panel[:,0],np.linspace(.999,1.428,51)]) if act.get("lived") else panel[:,0]
+    seam("8 Shirt",poplin,heights,0.)
     seam("8 Belt",leather,[.942,.947,.951,.967,.977,.979],.004)
     seam("8 Belt seam",facing,[.973,.975],.0057)
-    if model=="driver":
+    if model=="driver" or act.get("long_tail"):
         def hem(i,row,t):
             p,weight=surface(row,t,.013)
-            p[2]-=.038*max(0.,-cos(t))**4
+            if act.get("long_tail"):
+                p[2]-=.094*max(0.,(1.031-row)/.057)
+            else:
+                p[2]-=.038*max(0.,-cos(t))**4
             return p,weight
         loft(a,"8 Shirt tails",poplin,body,[.974,.977,.997,1.012,1.021,1.031],hem,48,1,False)
     def strip(name,material,zs,u,w,stand,d=.002,seg=18):
@@ -102,12 +145,14 @@ def office(a):
             return surface(z,ang+amount*sin(t),off+d*cos(t))
         return loft(a,name,material,body,zs,p,seg,1)
     placket=np.linspace(.972,1.457,56)
+    if act.get("tie_clip"): placket=np.linspace(.972,1.196,24)
     lean=lambda z:.013+.019*sin((z-1.21)*7.8)
     strip("8 Placket",facing,placket,lean,.077,.0058)
     strip("8 Facing",poplin,placket,lean,.069,.0076)
     for sign in (-1.,1.):
         strip("8 Seam",hemming,placket,lambda z:lean(z)+.058*sign,.0036,.0096,.0009)
     for h in [1.039,1.119,1.201,1.281,1.371,1.419]:
+        if act.get("tie_clip"): continue
         strip("8 Shirt stud",white,[h-.005,h-.004,h,h+.004,h+.005],lean,
               lambda z:.026-.016*((h-z)/.005)**2,.011,.0028,14)
     # Right breast double hemmed pocket with retaining clip.
@@ -131,6 +176,11 @@ def office(a):
         def lapel(i,row,t):
             x,z,w,d,amt=row
             depth=sin(t)*w
+            if act.get("lived"):
+                sag=max(0.,(1.446-z)/.066)**1.7
+                x+=sign*sag*.006
+                z+=sign*sag*.011
+                d-=sag*(.006+.004*sign)
             return np.array((x0+sign*(x+depth),d+cos(t)*.004+depth*.31,z+depth*.26)),amt
         loft(a,"8 Collar point",hemming,neck,[
             (.071,1.38,.002,-.091,.059),(.069,1.385,.011,-.091,.071),
@@ -141,10 +191,20 @@ def office(a):
         def point(i,row,t):
             z,w,d,u=row
             return surface(z,u+w*sin(t),d+.005*cos(t)+.0022*cos(t*3.))
-        loft(a,"8 Four in hand",silk,body,[
+        scarf=[
             (1.003,.004,.028,.21),(1.051,.222,.029,.189),(1.058,.224,.029,.186),
             (1.109,.218,.029,.161),(1.181,.175,.024,.114),(1.246,.152,.023,.062),
-            (1.358,.092,.021,.018),(1.403,.13,.021,.008),(1.426,.083,.022,.003)],point,28,1)
+            (1.358,.092,.021,.018),(1.403,.13,.021,.008),(1.426,.083,.022,.003)]
+        if act.get("tie_clip"):
+            # Preserve the central fold through the patient's sharp forward
+            # heave. The silk and the shirt now carry the same vertex rows.
+            ref=np.array(scarf)
+            zs=sorted({*ref[:,0],*(v for v in panel[:,0] if 1.01<v<1.426)})
+            scarf=[(z,np.interp(z,ref[:,0],ref[:,1])*1.11,
+                     np.interp(z,[1.003,1.187,1.221,1.284,1.339,1.361,1.409],[.024,.02,.022,.038,.036,.025,.019]),
+                     np.interp(z,ref[:,0],ref[:,3])*.63) for z in zs]
+            strip("8 Tie clip",brass,[1.192,1.193,1.2,1.201],.053,.209,.029,.0023,24)
+        loft(a,"8 Four in hand",silk,body,scarf,point,28,1)
         loft(a,"8 Knot",silk,body,[(1.388,.074,.023,.004),(1.398,.117,.031,.003),
               (1.429,.192,.033,.002),(1.44,.216,.025,0.),(1.451,.112,.012,0.)],point,24,1)
 
@@ -186,6 +246,10 @@ def rolled_sleeve(a,side,poplin,facing,thread):
         u,r=row
         radius=r+.0027*sin(t*7+u*13.)+.0019*cos(t*5-u*28.)
         center=shoulder+(elbow-shoulder)*u
+        if a["spec"]["acting"].get("short"):
+            radius*=.886
+            center[0]*=1.-.062*np.clip((.131-u)/.266,0.,1.)
+            center[2]-=.008*np.clip((.14-u)/.26,0.,1.)
         point=center+sh[:,1]*(radius*1.08*cos(t))+sh[:,2]*(radius*sin(t))
         return point,np.interp(u,[-.28,.09,.24],[.41,.86,1.])
     loft(a,"8 High sleeve",poplin,["Spine",upper],[(-.29,.02),(-.25,.047),(-.19,.067),(-.09,.083),

@@ -13,7 +13,9 @@ def prepare(tid,s):
     s["set_opts"].update(sun_e=3.7,pend_e=124,win_e=69,sleeve=False,nurse=None)
     act(s,5,"dread",[(1,.13),(50,.33),(68,.46),(87,.78),(108,.62),(138,.27),(161,.09),(180,.13)],
         [(1,.21,-.11),(52,.34,-.58),(76,-.38,-.71),(98,-.04,-.05),(121,-.36,-.37),(159,.18,.23)],
-        shirt="overtime",rolled=["Left"],blink=[32,63,87,94,132,165],gripR=[(1,.32),(45,.39),(73,.51),(96,.71),(123,.58),(156,.23)])
+        shirt="overtime",rolled=["Left"],hair=False,blink=[32,63,87,94,132,165],
+        gripR=[(1,.32),(45,.39),(73,.51),(86,.86),(96,.96),(111,.929),(123,.58),(156,.23)],
+        gripL=[(1,.08),(59,.14),(79,.29),(91,.72),(101,.85),(117,.63),(132,.24),(159,.09)])
     staff=s["extras"][0]
     staff.update(char="gown",glb="gown_lib0.glb",pos=[.714,.576,0.])
     staff["reach"][0]["keys"]=[
@@ -101,6 +103,10 @@ def direct(tid,s,scene,actors,n):
 
 def postcast(tid,s,scene,actors,n):
     a,b=actors["patient"],actors["extra0"]
+    from modern8_bed import collar_fit
+    collar_fit(a,-.012)
+    collar_fit(b,-.006)
+    exposed_wrist(a,"Left")
     # The small orange housing is mostly obscured by the hand. Keep the
     # contact fixed in the camera-facing side of the sleeve even as he turns.
     grip=glove_space(b,"Left")
@@ -118,4 +124,23 @@ def postcast(tid,s,scene,actors,n):
         q=(aimat-co).to_track_quat("Z","Y")
         poses.append(Matrix.Translation(co)@q.to_matrix().to_4x4())
     fasten(housing,poses,(0,0,0))
+
+
+def exposed_wrist(a,side):
+    """Blend the hand's allowance into the shaped rolled-up forearm."""
+    wrist=a["arm"].data.bones[side+"Hand"].head_local
+    elbow=a["arm"].data.bones[side+"ForeArm"].head_local
+    axial=(wrist-elbow).normalized()
+    for ob in bpy.context.scene.objects:
+        if ob.parent!=a["arm"] or not ob.name.startswith("Fingers") or side not in ob.name:
+            continue
+        keys=ob.data.shape_keys
+        for block in (keys.key_blocks if keys else [None]):
+            for vert in block.data if block else ob.data.vertices:
+                rel=vert.co-wrist
+                reach=rel.dot(axial)
+                u=min(1.,max(0.,(-a["scale"]*reach-.011)/.037))
+                vert.co-=(rel-axial*reach)*(.41*u*u*(3.-2.*u))
+        ob.modifiers[0].use_deform_preserve_volume=True
+        ob.data.update()
 
