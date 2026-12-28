@@ -5,6 +5,13 @@ const PrintFace := preload("res://src/ui/Print.gd")
 
 var _picture := Rect2()
 var _safe := .82
+var still := false:
+	set(on):
+		if still == on:
+			return
+		still = on
+		if visible:
+			_typeset()
 var _entry: Dictionary = {}
 var _current := ""
 var _face: Font
@@ -102,5 +109,5 @@ func _typeset() -> void:
 				block=divided
 				w=ceilf(block.x)+16.
 	size = Vector2(w,ceilf(block.y)+6.)
-	position = (_picture.position+Vector2((_picture.size.x-size.x)*.5,_picture.size.y*_safe-size.y)).round()
+	position = (_picture.position+Vector2((_picture.size.x-size.x)*.5,_picture.size.y*(.983 if still else _safe)-size.y)).round()
 

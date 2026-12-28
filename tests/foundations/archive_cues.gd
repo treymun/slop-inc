@@ -40,6 +40,8 @@ func metadata():
 		var index=lib.index_entries(film)
 		for tid in index:
 			var meta: Dictionary=index[tid]
+			var asset := "res://assets/tape_thumbs/%s/%s.jpg" % ["film" if film else "vhs",tid]
+			check(ResourceLoader.exists(asset),"still available "+asset)
 			if meta.has("case8"):continue
 			original+=1
 			var item:={"id":tid,"film":film}
@@ -101,8 +103,25 @@ func campaign():
 	deck.seek_transport(4.1)
 	await wait_frames()
 	check(deck._sound_line.text.contains("boot"),"35 mm after switching")
+	var held:float=deck.transport_time()
+	gs.settings.recording_stills=true
+	gs.apply_changes(["recording_stills"])
+	await wait_frames()
+	check(deck._photo.visible and deck._photo.cover!=null and deck._photo.period,"hold one film still")
+	check(deck._vp.paused and deck._vp.self_modulate.a==0. and deck.transport_time()==held,"held clock undisturbed")
+	check(deck._sound_line.text.contains("boot") and deck._sound_line.still,"on the listening strip")
+	deck.show_tape("ab_risen","Morgue B",0)
+	deck.seek_transport(4.975)
+	await wait_frames()
+	check(deck._photo.visible and not deck._photo.period and deck._photo.source_path.ends_with("/vhs/ab_risen.jpg"),"change picture")
+	check(deck._screen_rect().encloses(deck._sound_line.get_rect()),"inside the small still")
+	gs.settings.recording_stills=false
+	gs.apply_changes(["recording_stills"])
+	await wait_frames()
+	check(not deck._photo.visible and deck._vp.self_modulate.a==1.,"return to video")
+	check(deck._vp.paused and deck._sound_line.text.contains("rings again"),"resume at the same cue")
 	deck.hide_tape(true)
-	check(not deck._sound_line.visible,"caption hidden on power off")
+	check(not deck._sound_line.visible and not deck._photo.visible,"caption hidden on power off")
 	deck.queue_free()
 	await wait_frames()
 

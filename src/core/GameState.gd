@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"mute_unfocused": false,
 	"tape_sound": true,
 	"recording_captions": false,
+	"recording_stills": false,
 	"ambience": true,
 	"announcer": true,
 	# Gameplay
@@ -372,6 +373,8 @@ func apply_settings() -> void:
 ## reset its size, resize a viewport or rebuild the post-processing stack.
 func apply_changes(keys:Array) -> void:
 	settings["high_contrast"] = bool(settings.get("contrast_text",false)) or str(settings.get("cb_mode", "off")) != "off"
+	if keys.has("recording_stills") or keys.has("recording_captions"):
+		get_tree().call_group("recording_screens", "refresh_presentation")
 	if DisplayServer.get_name() == "headless":
 		return
 	if keys.has("display_mode") or keys.has("resolution") or keys.has("monitor"):

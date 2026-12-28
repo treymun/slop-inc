@@ -211,6 +211,10 @@ static func rows() -> Array:
 	S.append({"tab": "access", "kind": "switch", "key": "reduce_flashing", "title": "Reduce Flashing",
 		"desc": "Countries no longer flash bright when they are reached, closing borders don't snap bright and new outbreaks don't flicker.", "tags": "photosensitive epilepsy flash"})
 
+	S.append({"tab":"access","kind":"switch","key":"recording_stills","title":"Listen with stills",
+		"desc":"Show one still per recording, including in the archive. Sound, captions and the playback clock continue. Use this to avoid flashes in the footage.",
+		"tags":"photo tape video recording film light flashes flicker motion audio"})
+
 	S.append({"tab":"controls","kind":"section","title":"Controller pointer"})
 	S.append({"tab":"controls","kind":"switch","key":"pad_cursor","title":"Right stick pointer","tags":"controller gamepad handheld cursor",
 		"desc":"Move the right stick to point and click. Use the D-pad to go back to button navigation."})

@@ -39,6 +39,8 @@ var _scan: Dictionary = {}
 var _medium := "vhs"
 var _reduced := false
 var _transport_paused := false
+var _photo := _ListeningCard.new()
+var _photo_path := ""
 var _transport_muted := false
 var external_captions := false
 var _sound_line := preload("res://src/ui/RecordingCaption.gd").new()
@@ -249,6 +251,10 @@ func _ready() -> void:
 	fm.shader = load("res://assets/shaders/old_film.gdshader")
 	_film.material = fm
 	add_child(_film)
+	add_to_group("recording_screens")
+	_photo.mouse_filter = MOUSE_FILTER_IGNORE
+	_photo.hide()
+	add_child(_photo)
 	add_child(_sound_line)
 	_slate = _Intertitle.new()
 	_slate.mouse_filter = MOUSE_FILTER_IGNORE
@@ -289,6 +295,8 @@ func _layout() -> void:
 	_film.size = r.size
 	_slate.position = r.position
 	_slate.size = r.size
+	_photo.position = r.position
+	_photo.size = r.size
 	_sound_line.fit(r)
 	if _bbc != null:
 		_bbc.rect = Rect2(r.position, r.size)
@@ -411,7 +419,7 @@ func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> vo
 
 
 func _safety_on() -> bool:
-	return bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
+	return bool(GameState.settings.get("recording_stills",false)) or bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
 
 
 func _set_reduced(on: bool) -> void:
@@ -493,6 +501,29 @@ func seek_transport(seconds: float, hold := true) -> void:
 		_update_osd()
 	set_transport_paused(hold)
 	_sync_captions()
+
+
+## Use an opaque card and also hide the live image. Playback, the end
+## signal, the score and both caption clocks still follow the Theora file.
+func refresh_presentation() -> void:
+	var on := bool(GameState.settings.get("recording_stills",false))
+	_vp.self_modulate.a = 0.0 if on else 1.0
+	_photo.present(_photo_path if on else "", _medium)
+	_photo.margin = on and not external_captions and bool(GameState.settings.get("recording_captions",false))
+	_photo.queue_redraw()
+	_sound_line.still = on
+	_set_reduced(_safety_on())
+	if on:
+		_slate.hide()
+		_slate_left = 0.0
+		_vp.paused = _transport_paused
+		if _showing:
+			if _anim:
+				_anim.kill()
+			modulate.a = 1.0
+			_set_power(1.0)
+	_sync_captions()
+	queue_redraw()
 
 
 func _sync_captions() -> void:
@@ -577,6 +608,8 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	else:
 		_sticker.set_text("TAPE %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "")))
 	_configure_deck(info, nid, film, old)
+	_photo_path = "res://assets/tape_thumbs/%s/%s.jpg" % ["film" if film else "vhs",nid]
+	refresh_presentation()
 	# the camcorder clock for a tape that has none of its own (index "clock": its start time of day)
 	var clock: String = "" if (film or old or _medium in ["stream", "phone"]) else str(info.get("clock", ""))
 	_osd_on = clock != ""
@@ -726,6 +759,8 @@ func _finish_hide() -> void:
 	visible = false
 	set_process(false)
 	_vp.stop()
+	_photo_path = ""
+	_photo.present("",_medium)
 	_slate.hide()
 	_slate_left = 0.0
 	_transport_paused = false
@@ -879,6 +914,8 @@ func _draw() -> void:
 	elif _film_mode and playing:
 		foot_s = "PROJECTING"
 		f = Press.face("OldStandard-Bold")
+	if _photo.visible and playing:
+		foot_s = "STILL"
 	if _transport_paused:
 		foot_s = "PAUSED"
 	var point := 12 if size.x >= 294.0 else 10
@@ -935,6 +972,8 @@ func _draw_transport_case(y: float, aperture: Rect2) -> void:
 	var dot := Color("f1c56c") if _transport_paused else accent
 	draw_circle(Vector2(18,y+6.),3.,dot,true,-1.,true)
 	draw_string(face,Vector2(29.,y+10.),state,HORIZONTAL_ALIGNMENT_LEFT,-1,12,dot)
+	if _photo.visible:
+		head = "STILL"
 	if size.x>=309.:
 		draw_string(face,Vector2(109.,y+10.),head,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("c6bfb2"))
 	var counter_w := face.get_string_size(counter,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
@@ -942,6 +981,40 @@ func _draw_transport_case(y: float, aperture: Rect2) -> void:
 	if px>101.:
 		draw_rect(Rect2(px-6.,y-2.,counter_w+12.,16.),Color("080c0f"))
 		draw_string(face,Vector2(px,y+10.),counter,HORIZONTAL_ALIGNMENT_LEFT,-1,12,accent)
+
+
+class _ListeningCard extends Control:
+	var cover: Texture2D
+	var source_path := ""
+	var period := false
+	var margin := false
+
+	func present(asset: String, medium: String) -> void:
+		if source_path == asset:
+			return
+		period = medium == "film"
+		source_path = asset
+		visible = not asset.is_empty()
+		cover = load(asset) if visible and ResourceLoader.exists(asset) else null
+		queue_redraw()
+
+	func _draw() -> void:
+		var area := Rect2(Vector2.ZERO,size)
+		# This remains opaque if a cover is unavailable during import.
+		draw_rect(area, Color("181410" if period else "0b1014"))
+		var ink := Color("e5c793" if period else "a8c8cd")
+		var inset := maxf(1.0, floorf(size.x*.012))
+		var field := size
+		if margin and field.y > 94.:
+			field.y -= minf(38.+field.y*.062,field.y*.34)
+		var w := minf(660.0, minf(field.x-2.*inset,(field.y-2.*inset)*4./3.))
+		if w < 8.0:
+			return
+		var extent := Vector2(w,roundf(w*.75))
+		var print_rect := Rect2(((field-extent)*.5).round(),extent)
+		if cover:
+			draw_texture_rect(cover,print_rect,false)
+		draw_rect(print_rect.grow(1.),Color(ink,.49),false,1.)
 
 
 ## A short, hand-set leader. Use the film type even when the archive has
