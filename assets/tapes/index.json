@@ -600,7 +600,62 @@
    "tr_water_1",
    "tr_water_2"
   ],
-  "label": "TAP WATER"
+  "label": "TAP WATER",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The kitchen tap is already running. The camcorder finds the notice too late and follows the glass all the way down to the floor.",
+   "strain": 58,
+   "grab": 154,
+   "pickup": 1.043,
+   "wear": 1.18,
+   "duration": 7.0,
+   "rate": 30,
+   "seed": 48684,
+   "revision": 8,
+   "origin": "kitchen",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 1.9,
+   "counter": 3397,
+   "clock_date": "APR 05 1997",
+   "clock_start": "7:42:15 AM",
+   "thread_map": [
+    0.088,
+    0.13,
+    0.049,
+    0.114
+   ],
+   "kick_at": 5.1
+  },
+  "seconds": 7.0,
+  "source8": "Kitchen safety demonstration",
+  "receipt8": "Dad stuck one by the sink and a second one where he could see it on playback. On the box he wrote that the first four takes were just a rehearsal.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Water runs into a glass.]"
+   },
+   {
+    "at": 1.733333,
+    "text": "[A pipe knocks. One last drip.]"
+   },
+   {
+    "at": 2.9,
+    "text": "[The rim clicks. Two loud gulps.]"
+   },
+   {
+    "at": 4.133333,
+    "text": "[His breath catches.]"
+   },
+   {
+    "at": 5.066667,
+    "text": "[Glass shatters. A cry.]"
+   },
+   {
+    "at": 6.166667,
+    "text": "[Paper rustles by the tap.]"
+   }
+  ]
  },
  "tx_rodent": {
   "no": 33,

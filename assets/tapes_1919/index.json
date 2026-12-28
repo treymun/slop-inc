@@ -1134,7 +1134,59 @@
   "no": 67,
   "date": "NOV 1922",
   "music": "newsreel",
-  "label": "TUTANKHAMUN"
+  "label": "TUTANKHAMUN",
+  "scan8": {
+   "medium": "film",
+   "note": "A watchman on either side of a sealed inner door. The first operator frames the break from the dark side of the excavation.",
+   "dye": "amber",
+   "cuts": [
+    45,
+    91,
+    157
+   ],
+   "wear": 1.021,
+   "edge_flare": 0.53,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 41390,
+   "revision": 8,
+   "origin": "loft",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    27,
+    54,
+    94
+   ],
+   "print_date": "1922-11-26",
+   "splice_strength": 1.51,
+   "dark_stock": true
+  },
+  "seconds": 6.0,
+  "source8": "Inner wall, lamp test",
+  "receipt8": "Someone had put the candle out and pulled the wick straight. They let us in for another look at the room before dawn.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Brushing. Stone taps and scrapes.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[Leather creaks. A held breath.]"
+   },
+   {
+    "at": 2.611111,
+    "text": "[Falling plaster. A whisper.]"
+   },
+   {
+    "at": 3.888889,
+    "text": "[The echo reaches the far wall.]"
+   },
+   {
+    "at": 5.111111,
+    "text": "[A murmur by the candle.]"
+   }
+  ]
  },
  "hb_bag": {
   "no": 68,
