@@ -21,6 +21,7 @@
   "film/sy_sneezing": {"indices": [13, 43, 67], "hash": "608161a03179ac2c5ac43c8e075ad06f967c3afd97cfb90f34771b4a7d374b58", "image": "1de9a0c738f3afdfe49edcb5c3f0c72a12629b37fe15a322f27de749537d5b68"},
   "film/sy_sweating": {"indices": [14, 43, 74], "hash": "755db1285bdc02e0525cd10255f16de56f79209350e06c0c232476a2875c5e0c", "image": "1c44d9ba7b42e1537b24bbc87f0008e83dca716c5c76f8080c6d4bd8720dbdb2"},
   "film/sy_systemic_inf": {"indices": [13, 43, 70], "hash": "48e5e15c26499c8f2320b56af457fe86ae5f45dde017820e736e582031c31ad3", "image": "47099452b7aefa4aa6fa0c612739e97ca2c1a3d7a26098abdecc6e5036912036"},
+  "film/tx_water": {"indices": [19, 57, 99], "hash": "b8868e66c8d5ede4ee0ad327cb736e28feb9f369ef6fd08f68a9473a100dc56a", "image": "ebbc4a07da93d00dbeba15d89c31c295abec3db3be1ddde196505b6cd98fb5f9"},
   "vhs/ab_bite": {"indices": [39, 100, 174], "hash": "8e4504cf9aff2d52c13ad11f18eb4803875e51f4d4eb38aaaddcfcc207bba9b3", "image": "960a74c7adbb18091dba042a168b827daf0ff579adbbdc6232eab94f4b87266c"},
   "vhs/ab_drug": {"indices": [36, 90, 165], "hash": "a5588eb8fc056f6273b4f6d699463957fe1b4c0ce05dbaf6c0e1b12cdb19cc5b", "image": "511d6f6f51ef2a3f758b4acec772861d005e1278ec296c1a6deb32ac0b40c6bf"},
   "vhs/ab_hive": {"indices": [31, 113, 160], "hash": "a25f318a7221d3ff5fc695af29133712c4af1dc4b2d06cbecb4a09871aac12f7", "image": "59f4b0518474ef4ee2637df519f870b0fa681d827da8bd4dd71618daec061bcf"},
@@ -31,6 +32,7 @@
   "vhs/ev_cure": {"indices": [36, 86, 149], "hash": "7ba830fcc7122135e298719adef12ade7baddbe237523b4d24eca62dcc1dc0af", "image": "67e874c7b32f6e2298eed853cdff5c76ea489a15c4d346e6a6edb2fd59146011"},
   "vhs/ev_discovered": {"indices": [28, 86, 156], "hash": "f790f32f10430d80f94d4c7166a1b730098e2305d576f87a6a3c5a71ebe6f965", "image": "0b2e036356b0893afb0648ed1ef26b6d81aea38a799f33f66c7ef0451b405cfa"},
   "vhs/ev_extinction": {"indices": [45, 100, 174], "hash": "b9009d85c646706134ed602e20c12bb5a8b213fa476abc9c064cae21e5927458", "image": "abae06cda3cd804d961a0ccd6bdb16610bc97979930b10fccb39786249f3546b"},
+  "vhs/ev_hospitals": {"indices": [26, 79, 137], "hash": "0c6f1121c9cb898f7b6e1059e7901ee3a845c4a1ff91250b5c43cab028c71305", "image": "a4caf866d43d3176bb05f1033e11b14d705b784119fd4d2fad63c674e1cf016f"},
   "vhs/ev_lockdown": {"indices": [29, 86, 157], "hash": "8dcef005e7128ca13f47b7db2418916abf6fa6cb41f84d1fc83d2d9d09b1f868", "image": "b45c68e6a32ee51d1c7f4d8cd184a0ba61d939c1dce609ab7ef1cb89379c00e6"},
   "vhs/gr_berth": {"indices": [40, 117, 203], "hash": "53c3e12e654530a010293237b50bb0cd145a6f145895568838f46f8df56c8f1f", "image": "0efe4e8f8ec95bf11f12f88bddf25a97f526b2f9c6264a5b19bedc4c16b18297"},
   "vhs/hi_blackhole": {"indices": [23, 72, 124], "hash": "a2dfbe59f1c2117a8c04eec417a3496cff308915e385f0d2b9f74fe18231d3e5", "image": "929f19f8d9833cd09753785fbbd9f3cf9fd4c130b3089379f8620f89121dcc9f"},
@@ -55,7 +57,9 @@
   "vhs/sy_rash": {"indices": [23, 71, 124], "hash": "162de7803af5977b16816fd3d48630b8cb3a1cba530c495501692b1ba5a111d8", "image": "af0ac75e08776ea5edd85eb6a9bda5e4c8c59f95018fb31cb59e54769cae7673"},
   "vhs/sy_seizures": {"indices": [27, 81, 141], "hash": "deae3c251c945e80cf57dbfdd49658593d6c004fc3887ca9111b661bf0bbc805", "image": "dec03b9bc1fdce96c527ba0ba8ddabae78e9f7af7988ec4ed463d05dd8773bb8"},
   "vhs/sy_sweating": {"indices": [23, 71, 124], "hash": "f020dd172a7fcf72a6814512547df128fade405d1f9e99318ba285c3c1d369a1", "image": "9d1a6f93fa94e896ad79c37c3701e7b3f4579590bfe64eea05edcb31b3524e01"},
+  "vhs/sy_systemic_inf": {"indices": [22, 66, 116], "hash": "0da175f268be430b92efef4b7054ec421ca070dae574f79ae12b807755af214a", "image": "9b8b38100723f52a0177000bc93c2754fcda2ce9977f0acdb688d9aa7574876e"},
   "vhs/sy_tumours": {"indices": [29, 86, 149], "hash": "e0ca078462c584de617bb72a3cbadf617e15ff454d21466acb7dc25f64aa398f", "image": "3a6696ab2189980b2951c573518d75bd3c3d8dcf749059a60dca5e79ed6a7316"},
   "vhs/tx_blood": {"indices": [28, 83, 141], "hash": "0cbd4960b29115e3d51f4c5f3aacc13ddb61b1ff0cff1a67415818141e4596f5", "image": "66e01409915768d9d3acb749a4956e32a1a66e6c5956da40ce6f710f89cc2ae3"},
+  "vhs/tx_rodent": {"indices": [26, 61, 139], "hash": "ad52b46213c5c6b2025bc5bfff8dea753a724a7487cb005d57987c2a06209231", "image": "5a003f00b928bdf7816c5f828a3a99b4e676c03a2bf4685c1d574c1f8eeda940"},
   "vhs/tx_water": {"indices": [33, 100, 174], "hash": "a056392fce9aa6a5fa2af18b580910e2974f7d0bb85f0df20704435dc4a8ea5a", "image": "a167e5154b44d86515626ac38cba2de22f71a2ff427bf7d1c98b0d9058522a81"}
 }
