@@ -1204,7 +1204,58 @@
   "no": 64,
   "date": "JAN 1920",
   "music": "newsreel",
-  "label": "PROHIBITION"
+  "label": "PROHIBITION",
+  "scan8": {
+   "medium": "film",
+   "note": "A news cameraman starts across from the tavern, comes in too close to the flying stave and follows the last of the barrel to the drain.",
+   "cuts": [
+    44,
+    89
+   ],
+   "wear": 0.969,
+   "grab": 109,
+   "splice_strength": 0.834,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 48526,
+   "revision": 8,
+   "origin": "street",
+   "mode": "normal",
+   "source_edits": 0,
+   "dye": "sepia",
+   "joins": [
+    26,
+    53
+   ],
+   "print_date": "1920-01-17",
+   "edge_flare": 1.13,
+   "grab_at": 3.6
+  },
+  "seconds": 6.0,
+  "source8": "Opposite the public house",
+  "receipt8": "First they counted the barrels. Then they counted the men with buckets on the next street, standing where the drain came out.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Water trickles. A handle creaks.]"
+   },
+   {
+    "at": 1.055556,
+    "text": "[Oak rings. A metal hoop rattles.]"
+   },
+   {
+    "at": 2.277778,
+    "text": "[Another blow. The wood groans.]"
+   },
+   {
+    "at": 3.555556,
+    "text": "[Wood splits. Liquid gushes out.]"
+   },
+   {
+    "at": 4.944444,
+    "text": "[A horn. A voice in the street.]"
+   }
+  ]
  },
  "hi_suffrage": {
   "no": 65,

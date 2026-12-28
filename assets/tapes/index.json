@@ -1240,7 +1240,62 @@
   "date": "NOV 30 '97",
   "music": "bulletin",
   "label": "LAST TAPE",
-  "clock": "6:48:02 AM"
+  "clock": "6:48:02 AM",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Camcorder left running facing the last breakfast. Light reaches the empty chair as a bird lands on the sill. The answer machine fills, the tape tears at 169, field blue at 178, no signal 184.",
+   "wear": 1.231,
+   "pickup": 0.967,
+   "unravel": 169,
+   "loss": 184,
+   "duration": 7.0,
+   "rate": 30,
+   "seed": 9487,
+   "revision": 8,
+   "origin": "street",
+   "mode": "normal",
+   "source_edits": 0,
+   "unravel_at": 5.6,
+   "loss_at": 6.1,
+   "counter": 2248,
+   "mute_at": 6.1,
+   "thread_map": [
+    0.563,
+    0.706,
+    0.083,
+    0.228
+   ],
+   "strain_at": 1.033333
+  },
+  "seconds": 7.0,
+  "source8": "The thirtieth message",
+  "receipt8": "He never left a message. He'd wait for the beep and whistle a few bars. I listened to number thirty with both hands over the headphones.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A clock ticks. A bird calls.]"
+   },
+   {
+    "at": 1.433333,
+    "text": "[Double ring. Two taps on the sill.]"
+   },
+   {
+    "at": 2.566667,
+    "text": "[Two more rings. A bird sings.]"
+   },
+   {
+    "at": 3.566667,
+    "text": "[Ringing. The answerphone beeps.]"
+   },
+   {
+    "at": 4.733333,
+    "text": "[Wings flutter. Tape stretches.]"
+   },
+   {
+    "at": 5.9,
+    "text": "[A click. Silence.]"
+   }
+  ]
  },
  "ev_first_death": {
   "no": 54,
@@ -1485,7 +1540,49 @@
   "no": 61,
   "date": "APR 10 '19",
   "music": "archive",
-  "label": "BLACK HOLE"
+  "label": "BLACK HOLE",
+  "scan8": {
+   "medium": "stream",
+   "note": "Camera B. A tally light, a slip of focus, the new picture. Reporters' hands and screens make a low skyline below the podium.",
+   "flare": 98,
+   "handset": 18,
+   "wear": 0.47,
+   "pickup": 0.853,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 45326,
+   "revision": 8,
+   "origin": "pool",
+   "mode": "normal",
+   "source_edits": 0,
+   "flare_at": 3.233333,
+   "handset_at": 0.566667,
+   "counter": 537,
+   "clock_date": "APR 10 2019",
+   "clock_start": "9:07:31 AM",
+   "packet_at": 3.233333
+  },
+  "seconds": 5.0,
+  "source8": "Camera B, press seats",
+  "receipt8": "For two days every paper asked for the same picture. The photographer in our row sold one of the room looking at it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A chair creaks. A low murmur.]"
+   },
+   {
+    "at": 1.4,
+    "text": "[Inhale. A projector clicks.]"
+   },
+   {
+    "at": 2.433333,
+    "text": "[A gasp, applause and camera shutters.]"
+   },
+   {
+    "at": 3.833333,
+    "text": "[Shutters accelerate. A whoop.]"
+   }
+  ]
  },
  "hi_notredame": {
   "no": 62,
@@ -1540,7 +1637,50 @@
   "no": 65,
   "date": "FEB 18 '21",
   "music": "archive",
-  "label": "MARS"
+  "label": "MARS",
+  "scan8": {
+   "medium": "stream",
+   "note": "A dropped headset, a high-five between two masked flight controllers. A camera tries to keep up with the first image from the ground.",
+   "flare": 120,
+   "handset": 63,
+   "wear": 0.513,
+   "pickup": 0.981,
+   "duration": 5.33333,
+   "rate": 30,
+   "seed": 5164,
+   "revision": 8,
+   "origin": "pool",
+   "mode": "normal",
+   "source_edits": 0,
+   "flare_at": 3.966667,
+   "handset_at": 2.066667,
+   "counter": 578,
+   "clock_date": "FEB 18 2021",
+   "clock_start": "12:55:12 PM",
+   "packet_at": 3.933333,
+   "packet_sound": true
+  },
+  "seconds": 5.333333,
+  "source8": "Flight control, live camera",
+  "receipt8": "Ellis lost the headset in the first cheer. When they replayed the landing he watched the desk. He wanted to know which bit had made that second little noise.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Radio] Three. Two. One."
+   },
+   {
+    "at": 1.666667,
+    "text": "[Intercom] Touchdown confirmed!"
+   },
+   {
+    "at": 2.766667,
+    "text": "[Palms slap. Laughter and cheering.]"
+   },
+   {
+    "at": 3.866667,
+    "text": "[A tone breaks up. A collective gasp.]"
+   }
+  ]
  },
  "hi_suez": {
   "no": 66,
