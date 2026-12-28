@@ -4,7 +4,7 @@ from field8 import ROOT,edge,secs,TAU,SR,band
 from sound_modern8 import pulse,switch
 
 
-def neighbour(m,source,at,from_s,points,db,pan,through=650.,wet=.765):
+def neighbour(m,source,at,from_s,points,db,pan,through=650.,wet=.765,speaker=False):
     # The original voice tracks in the shipping project are dry. Route
     # them through a small speaker cabinet, the plaster and this room.
     import av
@@ -16,6 +16,9 @@ def neighbour(m,source,at,from_s,points,db,pan,through=650.,wet=.765):
     t=np.arange(len(x))/SR
     env=np.interp(t*30+at,*zip(*points))
     box=band(x,241.,1224.)+.84*band(x,511.,813.)
+    if speaker:
+        # Camera beside the set hears consonants above the cabinet resonance.
+        box=.387*box+.936*band(x,149.,4482.)
     box+=np.roll(box,371)*.29+np.roll(box,512)*.119
     wall=band(np.tanh(box*3.21),163.,through,3.76)
     m.add(at,edge(wall*env,.091,.109),db,pan,wet)

@@ -228,8 +228,15 @@ def editing(cfg, meta, spec):
         # A live operator can recover from a knock. Only lose vertical
         # hold through the end for an explicit signal loss, the original
         # terminal grabs or a grab in the last half second of footage.
-        if 'grab' in cfg and 'grab_at' in cfg and 'loss_at' not in cfg and cfg['grab_at'] < end-.50:
-            cfg.setdefault('kick_at',cfg.pop('grab_at'))
+        if 'grab' in cfg and 'grab_at' in cfg and cfg['grab_at'] < end-.50:
+            # A rail impact and a later power cut are two events. Keeping
+            # the vertical field unlocked between them hides the struggle
+            # at the telephone. Recover, then lose sync at the last cut.
+            loss=cfg.get('loss_at')
+            if loss is None or loss-cfg['grab_at']>.48:
+                cfg.setdefault('kick_at',cfg.pop('grab_at'))
+                if loss is not None:
+                    cfg['grab_at']=max(0.,loss-.236)
         stop=physical.get('signal_loss')
         if stop:
             choose('loss',stop)
