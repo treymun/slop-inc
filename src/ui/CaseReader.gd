@@ -16,6 +16,7 @@ const Inquiry := preload("res://src/sim/CaseInquiry.gd")
 const Post := preload("res://src/sim/PrivatePost.gd")
 const Diagram := preload("res://src/ui/CaseDiagram.gd")
 const Inspector := preload("res://src/ui/TapeInspector.gd")
+const Bench := preload("res://src/ui/TapeBench.gd")
 const TESTIMONY := "res://assets/audio/testimony/%s.ogg"
 const POST_KINDS := ["letter", "outgoing", "absence"]
 const SHEETS := ["Assignment", "File", "Post", "Places", "Compare"]
@@ -182,7 +183,7 @@ func _focus_after_layout(target: Button, version: int, previous: Array) -> void:
 	# Defer the focus jump until the first actual layout. In particular the
 	# operator should always see the top of a newly received picture.
 	await get_tree().process_frame
-	if version != _paint_index or not is_inside_tree() or not is_instance_valid(target):
+	if version != _paint_index or not is_inside_tree() or not is_instance_valid(target) or is_instance_valid(_viewer):
 		return
 	for i in _columns.size():
 		_columns[i].scroll_vertical = previous[i] if i < previous.size() else 0
@@ -288,46 +289,90 @@ func _read(entry: Dictionary) -> void:
 					b.text += " · %d" % n
 
 
-func _source_image(parent: Control, tape: String, width: float, height: float) -> TextureRect:
-	var path := "res://assets/tape_thumbs/vhs/" + tape + ".jpg"
+# A tape name on a decision is a reference, not a second delivery. Only
+# receipts in the current save contain the reading strip and original marks.
+func _recording(doc: Dictionary) -> Dictionary:
+	if doc.get("captions", []).is_empty() or doc.get("tape", "") == "":
+		return {}
+	if _s.id in ["world","community"] or doc.get("case_id","") != _s.id or int(doc.get("received_tick",0)) > _st.tick:
+		return {}
+	var id := str(doc.tape)
+	# Early Night Shift development saves used the evolution tape's name.
+	# The 417 inventory now has its own identity on the evidence shelf.
+	if _s.id == "night_shift" and doc.id == "inventory" and id == "ab_risen":
+		id = "ns_berlin"
+	var film := _era == "e1919"
+	var index := TapeMonitor.index_entries(film)
+	if index.has(id) and index[id].get("case8","") != _s.id:
+		return {}
+	return {"id":id, "film":film, "source":doc.source, "title":doc.title,
+		"captions":doc.captions, "stamp":doc.get("provenance","")}
+
+
+func _recording_page(item: Dictionary, pages: Array) -> Dictionary:
+	if item.get("tape", "") == "":
+		return {}
+	for page in pages:
+		if item.kind == "evidence" and item.get("caused_by",0) != page.event_id:
+			continue
+		var reel := _recording(page)
+		if not reel.is_empty() and (item.tape == reel.id or item.tape == page.tape):
+			return page
+	return {}
+
+
+func _source_image(parent: Control, copy: Dictionary, height: float) -> void:
+	var base := "film" if copy.film else "vhs"
+	var path := "res://assets/tape_thumbs/%s/%s.jpg" % [base,copy.id]
 	if not ResourceLoader.exists(path):
-		return null
+		return
 	var img := TextureRect.new()
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.custom_minimum_size = Vector2(width, height)
+	img.custom_minimum_size = Vector2(0, height)
+	img.size_flags_horizontal = SIZE_EXPAND_FILL
 	img.texture = load(path)
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(img)
-	return img
 
 
 func _video(parent: Control, doc: Dictionary, featured: bool = false) -> void:
-	var prior := File.latest(_st, doc.get("compare", ""))
-	var pair := not prior.is_empty() and TapeMonitor.has_tape(prior.tape)
-	var shell := P.panel(parent, Color.BLACK, 8, 7)
-	var strip := P.row(shell, 6)
-	var width := _columns[0].size_flags_stretch_ratio * minf(size.x,1560) - 85
-	var high := clampf(width*.35, 105, 137 if _compact and featured else 222)
+	var copy := _recording(doc)
+	if not Bench.valid(copy):
+		if featured:
+			_button(parent,"read/"+doc.id,"Read & mark    /    "+doc.title,_select.bind(1,doc),"quiet",15,true)
+		return
+	var prior := File.latest(_st,doc.compare) if doc.has("compare") else {}
+	var original := _recording(prior)
+	var pair := Bench.valid(original)
+	var strip := P.row(P.panel(parent,Color.BLACK,8,7),8)
+	var height := clampf(size.x * (.119 if featured else .162),105,134 if _compact and featured else 222)
 	if pair:
-		var first := _source_image(strip, prior.tape, 0, high)
-		if first:
-			first.size_flags_horizontal = SIZE_EXPAND_FILL
-	var picture := _source_image(strip,doc.tape,0,high)
-	if picture:
-		picture.size_flags_horizontal = SIZE_EXPAND_FILL
+		_source_image(strip,original,height)
+	_source_image(strip,copy,height)
+	var spec := Bench.describe(copy)
+	var row: Control
 	if not pair:
-		var codes := P.col(strip, 5, true)
+		var codes := P.col(strip,4,true)
 		codes.size_flags_vertical = SIZE_SHRINK_CENTER
-		_text(codes, "WARD B    /    01", "number", 13, "soft")
-		_text(codes, "15 MAY 1997", "strong", 17)
-		_text(codes, "04:44:12", "mono", 13, "type")
-		_text(codes, "11.00 s     SP", "mono", 12, "muted")
-	var row := P.row(parent,6)
-	if TapeMonitor.has_tape(doc.tape):
-		_button(row,"inspect/"+doc.id,"Compare A + B" if pair else "Inspect tape",_open_video.bind(doc,prior),"quiet",15,true)
+		var stock := preload("res://src/ui/TapeUI.gd").stock(spec.medium)
+		if spec.medium == "stream":
+			stock = "STREAM"
+		if featured and _compact:
+			_text(codes,"%s  /  %03d   ·   %.2f s" % [stock,spec.no,spec.seconds],"number",13,"soft")
+			_text(codes,doc.title,"strong",15)
+			row = codes
+		else:
+			_text(codes,"%s    /    %03d" % [stock,spec.no],"number",13,"soft")
+			_text(codes,doc.title,"strong",16)
+			_text(codes,doc.source,"body",15,"muted")
+			_text(codes,"%s    ·    %.2f s" % [spec.date,spec.seconds],"mono",12,"soft")
+	if row == null:
+		row = P.row(parent,6)
+	var label := "Inspect film" if copy.film else ("Inspect tape" if spec.medium == "vhs" else "Inspect clip")
+	_button(row,"inspect/"+doc.id,"Compare A + B" if pair else label,_open_video.bind(doc,prior if pair else {}),"quiet",15,true)
 	if featured:
-		_button(row,"read/"+doc.id,"Read & mark",_navigate.bind(1,doc),"quiet",15,true)
+		_button(row,"read/"+doc.id,"Read & mark",_select.bind(1,doc),"quiet",15,true)
 	elif pair:
 		_button(row,"alone/"+doc.id,"View B alone",_open_video.bind(doc,{}),"quiet",15,true)
 
@@ -388,15 +433,20 @@ func _assignment(left: VBoxContainer, right: VBoxContainer) -> void:
 		var page := File.latest(_st,key)
 		if not page.is_empty():
 			pages.append(page)
-	var video := File.latest(_st,"relay") if _pending.get("tape","") == "ns_relay" else File.latest(_st,"inventory")
-	if not _pending.tape.is_empty() and not video.is_empty():
+	var video := _recording_page(_pending,pages)
+	# Keep the desk in reach. The two inventory cameras form part of the
+	# apparatus. The other recordings are optional sources, never a gate.
+	var inventory: bool = video.get("id","") in ["inventory","relay"] and _s.id == "night_shift"
+	if inventory:
 		_video(left,video,true)
 	_instrument(left)
 	if not pages.is_empty():
-		if not _pending.tape.is_empty() and not video.is_empty():
-			var source_list := P.row(left,6)
+		if not video.is_empty():
+			if not inventory:
+				_video(left,video,true)
+			var source_list: Control = P.row(left,6) if pages.size() <= 3 else P.col(left,6)
 			for page in pages:
-				if not page.has("captions"):
+				if page.event_id != video.event_id:
 					_link(source_list,page,"source/")
 		elif opening and _s.table.is_empty():
 			_clipping(left,pages[0])
@@ -611,7 +661,12 @@ func _link(parent: Control, item: Dictionary, prefix: String) -> Button:
 func _select(section: int, item: Dictionary) -> void:
 	_stop_voice()
 	var moved := _tab != section
-	if moved or _list_kind != 0 and item.kind not in ["decision","evidence","world","ending","afterword"]:
+	var keep := false
+	match _list_kind:
+		1: keep = item.has("marks") or item.kind == "evidence" or _s.secrets.has(item.id)
+		2: keep = item.kind in ["decision","world","ending","afterword"]
+		3: keep = item.has("captions")
+	if moved or not keep:
 		_list_kind = 0
 	_notice = ""
 	_tab = section
@@ -625,9 +680,14 @@ func _select(section: int, item: Dictionary) -> void:
 func _files(left: Control, right: Control) -> void:
 	var mail := _tab == 2
 	var rows := []
+	var filmed := false
 	for j in range(_s.history.size()-1,-1,-1):
 		var item: Dictionary = _s.history[j]
 		if (item.kind in POST_KINDS) != mail:
+			continue
+		if item.has("captions"):
+			filmed = true
+		elif not mail and _list_kind == 3:
 			continue
 		if not mail and _list_kind == 1 and not item.has("marks") and item.kind != "evidence" and not _s.secrets.has(item.id):
 			continue
@@ -642,8 +702,11 @@ func _files(left: Control, right: Control) -> void:
 	else:
 		var filters := HFlowContainer.new()
 		left.add_child(filters)
-		for i in 3:
-			var text: String = ["All","Findings","Decisions"][i]
+		var sections := ["All","Findings","Decisions"]
+		if filmed:
+			sections.append("Recordings")
+		for i in sections.size():
+			var text: String = sections[i]
 			_button(filters,"filter/"+str(i),text,_filter.bind(i),"chosen" if i == _list_kind else "quiet",14)
 	if rows.is_empty():
 		_text(right,"The file is empty","title",28)
@@ -726,6 +789,13 @@ func _document(parent: Control, item: Dictionary) -> void:
 	_text(_ear(parent),"%s    /    %s    /    %s" % [badge,receipt,_engine.data.news_name(item.region_id)],"label",13,"soft")
 	if item.has("captions") and not item.tape.is_empty():
 		_video(parent,item)
+	elif not item.tape.is_empty():
+		var receipt_page := _recording_page(item,_s.history)
+		if not receipt_page.is_empty():
+			var paths := P.row(parent,6)
+			if item.has("cue") and Bench.valid(_recording(receipt_page)):
+				_button(paths,"replay/"+receipt_page.id,"Replay marked frame",_open_video.bind(receipt_page,{},float(item.cue.at)),"quiet",15,true)
+			_link(paths,receipt_page,"recording/")
 	var paper := P.col(P.panel(parent,_color("paper"),17 if _compact else 24,17),9)
 	var ruler := P.row(paper,8)
 	_text(ruler,str(item.source).to_upper(),"label",13,"mark")
@@ -1040,25 +1110,28 @@ func _exit_tree() -> void:
 	_stop_voice()
 
 
-func _open_video(item: Dictionary, prior: Dictionary) -> void:
+func _open_video(item: Dictionary, prior: Dictionary, cue := -1.0) -> void:
 	if is_instance_valid(_viewer):
 		return
-	_stop_voice()
 	var media := []
 	var marks := []
+	var received := {}
 	for page in [prior,item]:
-		if page.is_empty() or not TapeMonitor.has_tape(page.tape):
+		if page.is_empty():
 			continue
-		var copy := {"id":page.tape,"source":page.source,"title":page.title,"captions":page.get("captions",[]),
-			"stamp":page.get("provenance","")}
+		var copy := _recording(page)
+		if not Bench.valid(copy):
+			return
 		media.append(copy)
+		received[copy.id] = page
 		for note in page.get("marks",[]):
-			if _s.observer or not note.has("at"):
+			if not File.writable(_st) or not note.has("at") or not File.matches(_st,note.get("if","")):
 				continue
-			marks.append({"id":note.id, "title":note.title, "text":note.text, "source":page.tape,
+			marks.append({"id":note.id, "title":note.title, "text":note.text, "source":copy.id,
 				"at":note.at, "window":note.get("window",.45)})
 	if media.is_empty():
 		return
+	_stop_voice()
 	var paired := media.size()>1
 	var viewer := Inspector.new()
 	_viewer = viewer
@@ -1066,19 +1139,22 @@ func _open_video(item: Dictionary, prior: Dictionary) -> void:
 	viewer.marked.connect(_camera_mark)
 	viewer.closed.connect(_camera_closed)
 	var opts := {"case_id":_s.id,"title":"Compare the recordings" if paired else item.title,
-		"marks":marks,"paused":true,"split":paired,"at":0.54,"active":1 if paired else 0}
+		"marks":marks,"paused":true,"split":paired,"at":0.54 if paired else maxf(0.0,cue),"active":1 if paired else 0}
 	if viewer.open_recording(media[0],media[1] if paired else {},opts):
-		if not _s.observed:
-			for source in media:
-				TapeMonitor.mark_seen("tape:" + source.id)
-				TapeMonitor._remember_date("tape:" + source.id, item.stamp)
+		for source in media:
+			var receipt: Dictionary = received[source.id]
+			_read(receipt)
+			if not _s.observed and not _s.observer:
+				var key := Bench.archive_key(source)
+				TapeMonitor.mark_seen(key)
+				TapeMonitor._remember_date(key, receipt.stamp)
 
 
 func _camera_mark(case_id: String, recording_id: String, mark_id: String, _at: float) -> void:
-	if case_id != _s.id or mark_id.is_empty():
+	if case_id != _s.id or recording_id.is_empty() or mark_id.is_empty():
 		return
 	for page in _s.history:
-		if page.tape != recording_id or not page.has("captions"):
+		if _recording(page).get("id","") != recording_id:
 			continue
 		var count := int(_s.secrets.size())
 		_engine.last_events.clear()

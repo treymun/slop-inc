@@ -85,6 +85,60 @@
 				}
 			]
 		},
+		"carousel": {
+			"title": "Another lap",
+			"source": "Belt 2",
+			"region_id": "bra",
+			"stamp": "São Paulo   /   14 MAR 2026   /   08:26",
+			"form": "video",
+			"tape": "br_claim",
+			"text": "It takes two turns of the belt to get both photographs. Bia asks the clerk to put her thumb over the faces and read the numbers first.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 2.08,
+					"text": "Bia catches the strap of a yellow case."
+				},
+				{
+					"at": 2.08,
+					"until": 4.16,
+					"text": "B. LIMA, 4176. A young face with closed eyes."
+				},
+				{
+					"at": 4.16,
+					"until": 5.29,
+					"text": "The bag slips away."
+				},
+				{
+					"at": 5.29,
+					"until": 7.34,
+					"text": "Second lap. Grey hair now. The eyes are still shut."
+				},
+				{
+					"at": 7.34,
+					"until": 9.4,
+					"text": "A phone buzzes on the case. GRU 4176."
+				}
+			],
+			"marks": [
+				{
+					"id": "second_lap",
+					"title": "Second circuit",
+					"text": "Compare the eyes on the two prints.",
+					"finding": "The same blink, sixty years apart. Bia has missed the flash both times.",
+					"at": 6.45,
+					"window": 0.66
+				},
+				{
+					"id": "ticket",
+					"title": "The call",
+					"text": "Compare the ringing phone with the claim number.",
+					"finding": "GRU 4176. The phone and Bia’s bag travelled on the same ticket.",
+					"at": 8.09,
+					"window": 0.57
+				}
+			]
+		},
 		"stub": {
 			"title": "First owner",
 			"source": "Inês Cruz",
@@ -233,7 +287,8 @@
 			"act": "I    /    LOST PROPERTY",
 			"files": [
 				"tag",
-				"photo"
+				"photo",
+				"carousel"
 			],
 			"desk": {
 				"mode": "claim",
@@ -288,7 +343,8 @@
 					}
 				}
 			],
-			"objective": "Check the receipt with Lisbon. A correct match can restore a torn tag."
+			"objective": "Check the receipt with Lisbon. A correct match can restore a torn tag.",
+			"tape": "br_claim"
 		},
 		"notice": {
 			"title": "On the board",

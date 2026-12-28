@@ -552,15 +552,23 @@ func _build_sealed(w: float) -> void:
 	_label(heading, "PROOF    %02d / 03" % (_reel_index+1), 14, print_kit.PORCELAIN, "mono").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var dock: Control = _row(_box,18) if w >= 720 else _column(_box)
 	var strip := _column(dock,10)
-	var id := "ab_risen" if _reel_index == 0 else "ns_relay"
+	var sources: Dictionary = Story.Cases.File.source("night_shift").documents
+	var id := str(sources["inventory" if _reel_index == 0 else "relay"].tape)
 	var still := TextureRect.new()
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	still.texture = load("res://assets/tape_thumbs/vhs/%s.jpg" % id)
+	var path := "res://assets/tape_thumbs/vhs/%s.jpg" % id
+	if ResourceLoader.exists(path):
+		still.texture = load(path)
 	still.custom_minimum_size = Vector2(0,minf(263,w*.33))
 	strip.add_child(still)
 	_label(strip, "REFERENCE IMAGE    /    15 MAY 1997",13,print_kit.VERDIGRIS,"mono")
-	_button(strip,"Compare source recordings",_compare_sealed)
+	var can_compare := true
+	for key in ["inventory", "relay"]:
+		if not preload("res://src/ui/TapeBench.gd").valid({"id":sources[key].tape}):
+			can_compare = false
+	if can_compare:
+		_button(strip,"Compare source recordings",_compare_sealed)
 	var tray := print_kit.panel(dock,print_kit.PORCELAIN,18,16)
 	tray.size_flags_horizontal = SIZE_EXPAND_FILL
 	var sheet := _column(tray,12)

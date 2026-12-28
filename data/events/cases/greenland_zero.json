@@ -87,6 +87,83 @@
 				}
 			]
 		},
+		"finder": {
+			"title": "Two bearings",
+			"source": "Deckhand’s phone",
+			"region_id": "grl",
+			"stamp": "Nuuk   /   14 MAR 2026   /   00:01",
+			"form": "video",
+			"tape": "gr_berth",
+			"text": "‘I used to make a little cross on the chart for every call. That night I got the pencil down once. Then I had to move it.’",
+			"captions": [
+				{
+					"at": 0,
+					"until": 0.34,
+					"text": "Radio static."
+				},
+				{
+					"at": 0.34,
+					"until": 1.28,
+					"text": "Radio · ‘Terminal light.’"
+				},
+				{
+					"at": 1.28,
+					"until": 2.21,
+					"text": "Ane holds her earpiece."
+				},
+				{
+					"at": 2.21,
+					"until": 3.76,
+					"text": "The needle settles at 120°."
+				},
+				{
+					"at": 3.76,
+					"until": 4.32,
+					"text": "Radio · ‘Wait.’"
+				},
+				{
+					"at": 4.32,
+					"until": 5.62,
+					"text": "The needle swings to 150°."
+				},
+				{
+					"at": 5.62,
+					"until": 6.93,
+					"text": "A child’s fare. Red paint in both holes."
+				},
+				{
+					"at": 6.93,
+					"until": 8.2,
+					"text": "Nuuk and Reykjavík. Both punched at 00:01."
+				}
+			],
+			"marks": [
+				{
+					"id": "finder_a",
+					"title": "First fix",
+					"text": "Read the needle as the camera reaches the table.",
+					"finding": "120°. The terminal. The first sweep agrees with the voice on the radio.",
+					"at": 2.97,
+					"window": 0.35
+				},
+				{
+					"id": "finder_b",
+					"title": "Second fix",
+					"text": "Look where the needle comes to rest.",
+					"finding": "150°. The light at sea. The second position is thirty degrees away.",
+					"at": 4.56,
+					"window": 0.42
+				},
+				{
+					"id": "two_holes",
+					"title": "The painted tooth",
+					"text": "Look at the left edge of each hole in the fare.",
+					"finding": "Each hole has a red edge. The same punch has stamped both ports at 00:01.",
+					"at": 7.35,
+					"window": 0.55
+				}
+			]
+		},
 		"pass": {
 			"title": "The outward half",
 			"source": "Sigrún Ólafsdóttir",
@@ -276,7 +353,8 @@
 			"window": 19,
 			"files": [
 				"voice",
-				"ticket"
+				"ticket",
+				"finder"
 			],
 			"desk": {
 				"mode": "harbour",
@@ -329,7 +407,8 @@
 					}
 				}
 			],
-			"objective": "Request the outward ticket from Reykjavík. Watch the post for the crew’s return."
+			"objective": "Request the outward ticket from Reykjavík. Watch the post for the crew’s return.",
+			"tape": "gr_berth"
 		},
 		"register": {
 			"title": "The empty ferry",
@@ -634,7 +713,7 @@
 					"line": "Ane had Pavia’s punch. Two holes carry its mark.",
 					"miss": "",
 					"requires": "two_holes",
-					"hint": "Mark both holes in the captain’s ticket."
+					"hint": "Mark both holes on the ticket or in the wheelhouse recording."
 				},
 				{
 					"file": "boat",

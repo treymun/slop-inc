@@ -85,6 +85,60 @@
 				}
 			]
 		},
+		"counter": {
+			"title": "Counter 6",
+			"source": "Passenger’s phone",
+			"region_id": "gul",
+			"stamp": "Dubai   /   14 MAR 2019   /   08:13",
+			"form": "video",
+			"tape": "ly_gate",
+			"text": "The clerk slides the two passes apart. Eli’s hand is still in his pocket when Gran makes the choice difficult.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 2.18,
+					"text": "H 072. The gate flips from 10 MAR to 17 MAR."
+				},
+				{
+					"at": 2.18,
+					"until": 4.2,
+					"text": "The clerk brings the slips forward, one over the other."
+				},
+				{
+					"at": 4.2,
+					"until": 5.7,
+					"text": "Two Sundays. Both lower right corners are cut away."
+				},
+				{
+					"at": 5.7,
+					"until": 7.42,
+					"text": "The phone buzzes. GRAN is calling at 08:13."
+				},
+				{
+					"at": 7.42,
+					"until": 9,
+					"text": "The camera lifts to the clerk’s face."
+				}
+			],
+			"marks": [
+				{
+					"id": "twins",
+					"title": "A corner missing",
+					"text": "Read both cards as they come apart.",
+					"finding": "One pass is for the tenth, one for the seventeenth. The tear is in the same place.",
+					"at": 5.19,
+					"window": 0.36
+				},
+				{
+					"id": "counter_call",
+					"title": "Time of the call",
+					"text": "Read the clock above the caller’s name.",
+					"finding": "08:13. A minute after leaving her message, Gran is calling again.",
+					"at": 6,
+					"window": 0.4
+				}
+			]
+		},
 		"album": {
 			"title": "The young man in the scarf",
 			"source": "Val",
@@ -262,7 +316,8 @@
 			"window": 3,
 			"files": [
 				"sunday",
-				"pass"
+				"pass",
+				"counter"
 			],
 			"question": "Which booking should the desk keep?",
 			"desk": {
@@ -316,7 +371,8 @@
 					}
 				}
 			],
-			"objective": "Request the Heathrow album. A second Sunday is already in the book."
+			"objective": "Request the Heathrow album. A second Sunday is already in the book.",
+			"tape": "ly_gate"
 		},
 		"print": {
 			"title": "The visitors’ book",

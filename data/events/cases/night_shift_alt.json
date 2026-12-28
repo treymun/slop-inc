@@ -88,6 +88,65 @@
 				}
 			]
 		},
+		"trolley": {
+			"title": "The service set",
+			"source": "Switchboard technician",
+			"region_id": "deu",
+			"stamp": "Trolley 04   /   14 MAR 2055   /   06:04:07",
+			"tape": "ns_phone",
+			"form": "video",
+			"text": "Otto’s note on the repair order. ‘I was looking at the cups. Didn’t think to look at the floor till I tried to push it again.’",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.29,
+					"text": "The trolley squeals. The set flickers on."
+				},
+				{
+					"at": 1.29,
+					"until": 2.48,
+					"text": "A kitchen on the screen. A faint whistle."
+				},
+				{
+					"at": 2.48,
+					"until": 4.25,
+					"text": "A woman turns the red cup towards us."
+				},
+				{
+					"at": 4.25,
+					"until": 6.03,
+					"text": "The wall phone rings. Otto leaves it on the hook."
+				},
+				{
+					"at": 6.03,
+					"until": 7.43,
+					"text": "The picture goes to static. Otto checks the wheel."
+				},
+				{
+					"at": 7.43,
+					"until": 9,
+					"text": "Brass at the broken tile. A muffled ring."
+				}
+			],
+			"marks": [
+				{
+					"id": "cart_call",
+					"title": "The first call",
+					"text": "Watch the handset while the kitchen is on screen.",
+					"finding": "The call reaches the wall phone before the screen goes dark.",
+					"at": 4.81,
+					"window": 0.53
+				},
+				{
+					"id": "loose_corner",
+					"title": "Under the set",
+					"text": "Something catches the light by the wheel.",
+					"finding": "A corner of the tile sits proud of the floor. Otto knows who laid it.",
+					"at": 7.94,
+					"window": 0.44
+				}
+			]
+		},
 		"call": {
 			"title": "Otto’s first call",
 			"source": "Otto Kern",
@@ -261,11 +320,12 @@
 			"source": "Otto Kern",
 			"region_id": "deu",
 			"stamp": "Berlin   /   Other side of the door",
-			"text": "This time Mara turns off her phone. Otto’s pushing the old television along the corridor when the screen lights up. He recognises a kitchen he once worked in. There is a cup of tea on each side of the set.",
+			"text": "This time Mara turns off her phone. Otto’s pushing the old television along the corridor when the screen lights up. He recognises a kitchen he once worked in. On the screen, two cups of tea are going cold.",
 			"act": "I    /    THE SERVICE CALL",
 			"files": [
 				"slip",
-				"kettle"
+				"kettle",
+				"trolley"
 			],
 			"window": 12,
 			"question": "What gets through first?",
@@ -329,7 +389,8 @@
 					}
 				}
 			],
-			"objective": "Connect the calls. A label on the kettle gives you a Polish address."
+			"objective": "Connect the calls. A label on the kettle gives you a Polish address.",
+			"tape": "ns_phone"
 		},
 		"phone": {
 			"title": "Someone still owes a visit",

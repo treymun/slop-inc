@@ -85,6 +85,73 @@
 				}
 			]
 		},
+		"packet": {
+			"title": "The red sack",
+			"source": "Quay mail room",
+			"region_id": "fra",
+			"stamp": "Brest   /   14 MAR 1919   /   08:17",
+			"form": "video",
+			"tape": "hb_bag",
+			"text": "The sack is still laced. Luc slips his knife under the string on the inspection packet. Three addresses. His mother would know that hand anywhere.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 2.08,
+					"text": "Luc stands by a tied packet and a mail sack."
+				},
+				{
+					"at": 2.08,
+					"until": 3.7,
+					"text": "The blade catches the string. The knot flies apart."
+				},
+				{
+					"at": 3.7,
+					"until": 5.38,
+					"text": "Nantes, Brest, Dover. Each letter bears L. Moreau."
+				},
+				{
+					"at": 5.38,
+					"until": 6.48,
+					"text": "The scorched Dover letter bears M in wax."
+				},
+				{
+					"at": 6.48,
+					"until": 7.56,
+					"text": "A brass ring falls into flour on the bench."
+				},
+				{
+					"at": 7.56,
+					"until": 9,
+					"text": "Back to Luc. A whistle sounds."
+				}
+			],
+			"marks": [
+				{
+					"id": "packet_hand",
+					"title": "A hand repeated",
+					"text": "The same signature on different letters.",
+					"finding": "Three addresses. Each L closes on itself in exactly the same place.",
+					"at": 5.03,
+					"window": 0.52
+				},
+				{
+					"id": "oven",
+					"title": "The red seal",
+					"text": "Look opposite the scorched corner on the Dover envelope.",
+					"finding": "A small M in the wax. The same stamp is on all three letters.",
+					"at": 6.01,
+					"window": 0.32
+				},
+				{
+					"id": "ring_trace",
+					"title": "The loose enclosure",
+					"text": "Look where the ring lands.",
+					"finding": "There is flour on the bench as well as in the seal. Which did the baker touch first?",
+					"at": 6.92,
+					"window": 0.52
+				}
+			]
+		},
 		"docket": {
 			"title": "The wrong bag",
 			"source": "Mrs Crane",
@@ -240,7 +307,8 @@
 			"window": 12,
 			"files": [
 				"voice",
-				"torn"
+				"torn",
+				"packet"
 			],
 			"question": "Who will open the letters?",
 			"desk": {
@@ -296,7 +364,8 @@
 						"text": "Forty sealed letters held for the crossing."
 					}
 				}
-			]
+			],
+			"tape": "hb_bag"
 		},
 		"berth": {
 			"title": "A penny for the crossing",
@@ -637,7 +706,7 @@
 					"line": "The edge of the letter is scorched. A tiny M pressed into the wax.",
 					"miss": "",
 					"requires": "oven",
-					"hint": "Mark what survived the first summer at the bakery."
+					"hint": "Mark the scorched paper in Luc’s account or the seal on the Dover letter in the film."
 				},
 				{
 					"file": "receipt",

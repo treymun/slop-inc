@@ -79,6 +79,60 @@
 				}
 			]
 		},
+		"quay": {
+			"title": "The sealed hold",
+			"source": "Pier 6 night watch",
+			"region_id": "mdg",
+			"stamp": "Toamasina   /   14 MAR 2026   /   06:14",
+			"form": "video",
+			"tape": "md_hold",
+			"text": "The watch keeps the camera on Vola’s hand. She wants a clear view of the gap between her knuckles and the steel when the knock comes back.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.89,
+					"text": "Rain inside. Vola presses the microphone to steel."
+				},
+				{
+					"at": 1.89,
+					"until": 3.98,
+					"text": "She taps twice. Two beats of rest."
+				},
+				{
+					"at": 3.98,
+					"until": 4.94,
+					"text": "One dull knock. The padlock rattles."
+				},
+				{
+					"at": 4.94,
+					"until": 6.95,
+					"text": "Two more taps. Two more beats of rest."
+				},
+				{
+					"at": 6.95,
+					"until": 8.4,
+					"text": "A distant knock. Vola steps back. Still locked."
+				}
+			],
+			"marks": [
+				{
+					"id": "long_pause",
+					"title": "The first answer",
+					"text": "How long after the two taps does the lock rattle?",
+					"finding": "Beats three and four are silent. The name of a ship would fit in the gap.",
+					"at": 4.24,
+					"window": 0.43
+				},
+				{
+					"id": "hand_clear",
+					"title": "The last knock",
+					"text": "Watch Vola’s hand when the answer comes.",
+					"finding": "The fifth beat comes after she has stopped tapping. The door is still shut.",
+					"at": 7.1,
+					"window": 0.44
+				}
+			]
+		},
 		"colombo": {
 			"title": "The lamp keeper’s strip",
 			"source": "Anu Perera",
@@ -250,7 +304,8 @@
 			"act": "I    /    THE WALL",
 			"files": [
 				"hand",
-				"taps"
+				"taps",
+				"quay"
 			],
 			"desk": {
 				"mode": "pulse",
@@ -307,7 +362,8 @@
 					}
 				}
 			],
-			"objective": "Send the timing strip to Colombo. Listen for a ship’s name."
+			"objective": "Send the timing strip to Colombo. Listen for a ship’s name.",
+			"tape": "md_hold"
 		},
 		"lamp": {
 			"title": "Weather report",
@@ -641,7 +697,7 @@
 					"line": "Between the knocks a space just long enough to say a ship’s name.",
 					"miss": "",
 					"requires": "long_pause",
-					"hint": "Mark the pause on the microphone."
+					"hint": "Mark the rests on the microphone strip or the first answer on the quay recording."
 				}
 			],
 			"answer": [

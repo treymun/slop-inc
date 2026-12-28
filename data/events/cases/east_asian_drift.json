@@ -78,6 +78,65 @@
 				"SIDING  05:47"
 			]
 		},
+		"booth": {
+			"title": "The platform dish",
+			"source": "South platform",
+			"region_id": "chn",
+			"stamp": "Shanghai   /   14 MAR 2026   /   05:41",
+			"form": "video",
+			"tape": "ea_window",
+			"text": "The first camera faces the train. The second looks down into the ticket dish. The platform clock and the fare agree to the minute. They’re twenty-eight years apart.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.4,
+					"text": "Wheels squeal outside Lin’s booth."
+				},
+				{
+					"at": 1.4,
+					"until": 2.78,
+					"text": "The destination board reads 14.03.1998."
+				},
+				{
+					"at": 2.78,
+					"until": 3.9,
+					"text": "Lin turns away from the train, towards her counter."
+				},
+				{
+					"at": 3.9,
+					"until": 5.38,
+					"text": "Overhead view. A ticket held above a steel dish."
+				},
+				{
+					"at": 5.38,
+					"until": 6.55,
+					"text": "Two clicks in the dish. The fare reads 1998."
+				},
+				{
+					"at": 6.55,
+					"until": 8,
+					"text": "Two holes together at the top, one below."
+				}
+			],
+			"marks": [
+				{
+					"id": "coach_sign",
+					"title": "Destination",
+					"text": "Read the lights over the cab.",
+					"finding": "14 March 1998. The destination board gives a date where a station name ought to be.",
+					"at": 2.08,
+					"window": 0.48
+				},
+				{
+					"id": "left_hand",
+					"title": "Pattern in the dish",
+					"text": "Check the short edge beside the year on the ticket.",
+					"finding": "Two holes together at the top, one below. Someone has turned the punch round for a left hand.",
+					"at": 6.96,
+					"window": 0.74
+				}
+			]
+		},
 		"transfer": {
 			"title": "Shanghai via Osaka",
 			"source": "Miki Arai",
@@ -244,7 +303,8 @@
 			"window": 14,
 			"files": [
 				"clerk",
-				"diagram"
+				"diagram",
+				"booth"
 			],
 			"question": "Send someone with him?",
 			"desk": {
@@ -299,7 +359,8 @@
 					}
 				}
 			],
-			"objective": "Request the other half of the fare from Osaka. Compare the ticket with the punch."
+			"objective": "Request the other half of the fare from Osaka. Compare the ticket with the punch.",
+			"tape": "ea_window"
 		},
 		"sheet": {
 			"title": "Two working days",

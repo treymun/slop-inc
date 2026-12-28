@@ -31,7 +31,7 @@
 			"region_id": "deu",
 			"stamp": "15 MAY 1997   /   04:44:12–22",
 			"text": "A woman lies on a trolley beside the steel drawers. The wall clock never moves. Mara recognised the missing paint on B04 before she recognised her own face.",
-			"tape": "ab_risen",
+			"tape": "ns_berlin",
 			"form": "video",
 			"captions": [
 				{
@@ -294,11 +294,44 @@
 					"id": "fourth",
 					"title": "The fourth clock",
 					"text": "Only I. Hrubá has signed out.",
-					"finding": "Irena Hrubá clocked out before the closing statement attributed to her."
+					"finding": "Irena Hrubá clocked out before the closing statement attributed to her.",
+					"at": 1.06,
+					"window": 0.95
+				},
+				{
+					"id": "last_slip",
+					"title": "The tenth slip",
+					"text": "Watch the slot while Hana has her back to it.",
+					"finding": "WEISS comes out of the machine. No one handed Hana the card.",
+					"at": 6.59,
+					"window": 0.48
 				}
 			],
 			"facts": [
 				"signed_prague"
+			],
+			"tape": "ns_prague",
+			"captions": [
+				{
+					"at": 0,
+					"until": 2,
+					"text": "Nine cards, all 417. Card four is punched OUT."
+				},
+				{
+					"at": 2,
+					"until": 3.56,
+					"text": "A hand stops the rattling pager."
+				},
+				{
+					"at": 3.56,
+					"until": 5.2,
+					"text": "The door opens. The clerk turns away."
+				},
+				{
+					"at": 5.2,
+					"until": 7.2,
+					"text": "A tenth card clatters out. M. WEISS, 417."
+				}
 			]
 		},
 		"prague_carbon": {
@@ -474,12 +507,66 @@
 				"RETURN   04:50"
 			]
 		},
+		"corridor": {
+			"title": "Block C   /   The return",
+			"source": "Security camera 04",
+			"region_id": "deu",
+			"stamp": "Berlin   /   15 MAY 1997   /   04:41:36",
+			"text": "The time on the corridor camera is more than two minutes behind the first lift entry. Watch the woman with the cassette. Then keep your eyes on the trolley.",
+			"tape": "ns_ward",
+			"form": "video",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.74,
+					"text": "Wheels rattle. A trolley rolls backwards."
+				},
+				{
+					"at": 1.74,
+					"until": 3.88,
+					"text": "A bell rings in reverse. A man hangs up."
+				},
+				{
+					"at": 3.88,
+					"until": 5.41,
+					"text": "One woman walks forward against the traffic."
+				},
+				{
+					"at": 5.41,
+					"until": 6.94,
+					"text": "She takes a cassette in both hands. A key swings."
+				},
+				{
+					"at": 6.94,
+					"until": 8,
+					"text": "Green cord. Tape 02. A breath."
+				}
+			],
+			"marks": [
+				{
+					"id": "counterstep",
+					"title": "Against the traffic",
+					"text": "Follow the wheels and the woman’s feet.",
+					"finding": "Run the strip either way. Someone is always going backwards.",
+					"at": 4.7,
+					"window": 1.02
+				},
+				{
+					"id": "second_tape",
+					"title": "The label",
+					"text": "Read the number as she passes under the camera.",
+					"finding": "02. This is the other cassette Mara asked about.",
+					"at": 7.28,
+					"window": 0.56
+				}
+			]
+		},
 		"kitchen": {
 			"title": "Tape 02   /   The kitchen",
 			"source": "Unlisted caller",
 			"region_id": "deu",
 			"stamp": "Paper label   /   14 MARCH 2055",
-			"text": "A kettle rises to a whistle. Two mugs on a table. A sleeve the colour of Mara’s uniform. A hand turns the handle round for the person on this side of the camera.",
+			"text": "Steam rising from two mugs. The red handle points to the right. She turns it round for the person on this side of the camera. You can listen to the voice on its own.",
 			"audio": "case_mara_late",
 			"transcript": "If you’ve found this one, love, you’ve already posted the first one.",
 			"form": "kitchen",
@@ -488,7 +575,42 @@
 					"id": "handle",
 					"title": "A cup turned round",
 					"text": "The handle faces the camera.",
-					"finding": "Someone is making tea for the operator. Remember Mara’s message to her father."
+					"finding": "Someone is making tea for the operator. Remember Mara’s message to her father.",
+					"at": 9.78,
+					"window": 0.9
+				}
+			],
+			"tape": "ns_kitchen",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.32,
+					"text": "Two steaming mugs. A woman steps away."
+				},
+				{
+					"at": 1.32,
+					"until": 4.06,
+					"text": "‘If you’ve found this one, love,"
+				},
+				{
+					"at": 4.06,
+					"until": 6.64,
+					"text": "you’ve already posted the first one.’"
+				},
+				{
+					"at": 6.64,
+					"until": 8.57,
+					"text": "The kettle whistles. She comes back."
+				},
+				{
+					"at": 8.57,
+					"until": 10.78,
+					"text": "She turns the red handle towards us."
+				},
+				{
+					"at": 10.78,
+					"until": 12.2,
+					"text": "She reaches for the camera. Two taps."
 				}
 			]
 		},
@@ -705,7 +827,7 @@
 				"cover",
 				"porter"
 			],
-			"tape": "ab_risen",
+			"tape": "ns_berlin",
 			"question": "Who gets a copy?",
 			"objective": "Read the inventory or inspect the tape. Mark what interests you. Edit only the outgoing copy.",
 			"desk": {
@@ -1170,14 +1292,15 @@
 			"source": "Mara Weiss",
 			"region_id": "deu",
 			"stamp": "Ward B   /   Rewind",
-			"text": "The trolley rolls away from the locked door. Two men back into the lift. One woman keeps walking towards the camera. Mara stops the machine.\n\n‘She’s got my other tape. If you run it to the end, you’ll make her do this every night.’",
+			"text": "The trolley rolls back towards the far doors. A man hangs up the phone. One woman keeps walking towards the camera. Mara stops the machine.\n\n‘She’s got my other tape. If you run it to the end, you’ll make her do this every night.’",
 			"act": "V    /    THE LAST HANDOVER",
 			"window": 24,
 			"default": 1,
 			"files": [
 				"step",
 				"controller",
-				"phone"
+				"phone",
+				"corridor"
 			],
 			"question": "Let the woman through?",
 			"objective": "The service monitor has one last pass. Choose who keeps it.",
@@ -1214,7 +1337,8 @@
 					"next": "original",
 					"delay": 0
 				}
-			]
+			],
+			"tape": "ns_ward"
 		},
 		"blackout": {
 			"title": "Three cities go dark",
@@ -1296,7 +1420,7 @@
 			"source": "Otto Kern",
 			"region_id": "deu",
 			"stamp": "Tape 02   /   Kitchen",
-			"text": "A battered kettle. Two mugs. The woman is older now. Before she sits down she turns one handle towards the person holding the camera.\n\n‘If you’ve found this one, love, you’ve already posted the first one.’",
+			"text": "A battered kettle. Two mugs. The woman is older now. She turns one handle towards the person holding the camera.\n\n‘If you’ve found this one, love, you’ve already posted the first one.’",
 			"effect": "The porter keeps Tape 02. His side of the story is available in Scenarios.",
 			"files": [
 				"kitchen",
@@ -1326,7 +1450,8 @@
 					"value": "In the kitchen copy, the person behind the camera has turned the other handle too. The tea was for both of them."
 				},
 				"Under the tray the porter finds two white circles in the dust. The distance between them is the width of a television screen."
-			]
+			],
+			"tape": "ns_kitchen"
 		}
 	},
 	"checks": [

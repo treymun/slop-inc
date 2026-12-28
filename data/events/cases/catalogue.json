@@ -22,7 +22,7 @@
 		"interaction": "Compare two copies",
 		"desc": "Berlin, 02:13. Mara Weiss finds herself on a hospital tape recorded four years before her birth. She wants one name taken off a night roster.",
 		"era": "modern",
-		"tape": "ab_risen"
+		"tape": "ns_berlin"
 	},
 	"night_shift_alt": {
 		"title": "NIGHT SHIFT · TAPE 02",
@@ -47,7 +47,7 @@
 		"interaction": "Route a phone call",
 		"desc": "Mara keeps her phone in her pocket. On the other side of the ward door, the night porter is trying to return a borrowed Sunday.",
 		"era": "modern",
-		"tape": ""
+		"tape": "ns_phone"
 	},
 	"greenland_zero": {
 		"title": "GREENLAND ZERO",
@@ -74,7 +74,7 @@
 		"interaction": "Plot a rescue",
 		"desc": "The ferry receives two calls for help in Ane’s voice. She can see both lights from the bridge. There’s one boat left to send.",
 		"era": "modern",
-		"tape": ""
+		"tape": "gr_berth"
 	},
 	"east_asian_drift": {
 		"title": "EAST ASIAN DRIFT",
@@ -99,7 +99,7 @@
 		"interaction": "Set a junction",
 		"desc": "A traveller presents a ticket punched in 1998. To get him home, Lin will have to reopen the station his father helped close.",
 		"era": "modern",
-		"tape": ""
+		"tape": "ea_window"
 	},
 	"madagascar_spores": {
 		"title": "MADAGASCAR SPORES",
@@ -126,7 +126,7 @@
 		"interaction": "Rebuild a rhythm",
 		"desc": "At the docks, rain is falling inside a locked container. Vola borrows a recorder from her daughter. Someone taps back.",
 		"era": "modern",
-		"tape": ""
+		"tape": "md_hold"
 	},
 	"silent_passengers": {
 		"title": "SILENT PASSENGERS",
@@ -151,7 +151,7 @@
 		"interaction": "Match a claim",
 		"desc": "A suitcase goes round the belt twice. In the time it takes to make a circuit its owner ages sixty years. She’s asking for Bia.",
 		"era": "modern",
-		"tape": ""
+		"tape": "br_claim"
 	},
 	"layover": {
 		"title": "LAYOVER",
@@ -176,7 +176,7 @@
 		"interaction": "Keep a Sunday",
 		"desc": "Eli promised Gran a visit. The transfer desk can get him home with a week to spare. The same flight takes off twice.",
 		"era": "e2019",
-		"tape": ""
+		"tape": "ly_gate"
 	},
 	"homeward_bound": {
 		"title": "HOMEWARD BOUND",
@@ -203,7 +203,7 @@
 		"interaction": "Sort the letters",
 		"desc": "Every man on the troopship has written to the same woman. Luc knows her address, and his own handwriting, on all the envelopes.",
 		"era": "e1919",
-		"tape": ""
+		"tape": "hb_bag"
 	},
 	"the_slow_fold": {
 		"title": "THE SLOW FOLD",
@@ -228,7 +228,7 @@
 		"interaction": "Fold a street map",
 		"desc": "A new street appears in the crease of June’s map. The telephone exchange has already given each house a number. One of them is hers.",
 		"era": "modern",
-		"tape": ""
+		"tape": "sf_proof"
 	},
 	"hist_funston": {
 		"title": "THE SPANISH FLU",

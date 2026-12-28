@@ -85,6 +85,73 @@
 				}
 			]
 		},
+		"lamp": {
+			"title": "The proof lamp",
+			"source": "Map room",
+			"region_id": "gbr",
+			"stamp": "London   /   14 MAR 2026   /   17:04",
+			"form": "video",
+			"tape": "sf_proof",
+			"text": "June takes the proof back to the map room. They have a lamp there for finding things that should never have made it into print. Nobody has ever asked them to find a neighbour.",
+			"captions": [
+				{
+					"at": 0,
+					"until": 1.86,
+					"text": "A lamp hums under an open atlas."
+				},
+				{
+					"at": 1.86,
+					"until": 3.49,
+					"text": "Pages 46 and 47. A red No. 1 in the fold."
+				},
+				{
+					"at": 3.49,
+					"until": 4.96,
+					"text": "As the proof flattens, a canal replaces the street."
+				},
+				{
+					"at": 4.96,
+					"until": 6.24,
+					"text": "The desk phone rings. The display reads 407."
+				},
+				{
+					"at": 6.24,
+					"until": 7.59,
+					"text": "A second ring, further off."
+				},
+				{
+					"at": 7.59,
+					"until": 9,
+					"text": "A knock. June turns towards the wall."
+				}
+			],
+			"marks": [
+				{
+					"id": "crease_one",
+					"title": "The first house",
+					"text": "Look where the pages meet.",
+					"finding": "There’s room for No. 1 while the map is folded. The address disappears when the proof lies flat.",
+					"at": 2.32,
+					"window": 0.5
+				},
+				{
+					"id": "back",
+					"title": "Light through the sheet",
+					"text": "Follow the blue line under the print.",
+					"finding": "A canal shows through the back of the page. At the end of it is a little trail of sugar.",
+					"at": 4.45,
+					"window": 0.53
+				},
+				{
+					"id": "desk_line",
+					"title": "An extension",
+					"text": "Which number flashes on the telephone?",
+					"finding": "407. Two addresses share that number in the directory proof.",
+					"at": 5.84,
+					"window": 0.65
+				}
+			]
+		},
 		"canal": {
 			"title": "The wet edge",
 			"source": "Roos Blom",
@@ -256,7 +323,8 @@
 			"window": 14,
 			"files": [
 				"bell",
-				"directory"
+				"directory",
+				"lamp"
 			],
 			"question": "Who should take the fault?",
 			"desk": {
@@ -312,7 +380,8 @@
 						"text": "Extension 407 has been assigned to the map room."
 					}
 				}
-			]
+			],
+			"tape": "sf_proof"
 		},
 		"exchange": {
 			"title": "The house next door",

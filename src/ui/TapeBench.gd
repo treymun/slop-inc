@@ -58,7 +58,7 @@ static func archive_key(source: Dictionary) -> String:
 	return ("film:" if source.get("film", false) else "tape:") + str(source.get("id", ""))
 
 
-static func describe(item: Dictionary) -> Dictionary:
+static func describe(item: Dictionary, for_playback := false) -> Dictionary:
 	var id := str(item.get("id", ""))
 	var film := bool(item.get("film", false))
 	var info: Dictionary = TapeMonitor.index_entries(film).get(id, {})
@@ -76,6 +76,17 @@ static func describe(item: Dictionary) -> Dictionary:
 		"offset":0.0, "captions":info.get("captions", []), "case_id":info.get("case8","")
 	}
 	rec.merge(item, true)
+	# The case reader supplies the actual receipt. Playing that source later
+	# in a finished world needs the strip too, even if the operator only
+	# read the paper copy. A locked sleeve never loads a transcript.
+	var book := str(info.get("case8", ""))
+	var readable := for_playback or bool(GameState.career.get("tapes_seen", {}).get(archive_key(item),false))
+	if readable and not book.is_empty() and rec.captions.is_empty():
+		var pages: Dictionary = preload("res://src/sim/CaseFile.gd").source(book).get("documents", {})
+		for page in pages.values():
+			if page.get("tape", "") == id and page.has("captions"):
+				rec.captions = page.captions.duplicate(true)
+				break
 	return rec
 
 
@@ -88,9 +99,9 @@ func load_sources(a: Dictionary, b := {}, options := {}) -> bool:
 	looped = bool(options.get("loop", false))
 	muted = bool(options.get("muted", false))
 	_premiere = b.is_empty() and bool(options.get("premiere", false))
-	sources.append(describe(a))
+	sources.append(describe(a,true))
 	if not b.is_empty():
-		sources.append(describe(b))
+		sources.append(describe(b,true))
 		if decks.size() == 1:
 			_make_deck(1)
 	start = 0.0
