@@ -4,6 +4,9 @@ extends Control
 ## Single playback path for previews, the archive and programme windows.
 ## Recording damage is in the transfer. Projection is driven by its transport.
 
+# A monitor is reachable from GameState before the initial font import.
+# Resolve physical faces when drawing through the common type cache.
+const Press := preload("res://src/ui/Print.gd")
 const TAPE_DIR: String = "res://assets/tapes/"
 const INDEX_PATH: String = "res://assets/tapes/index.json"
 # 1919 era: each symptom has its own newsreel film of a soldier in the trenches (tools/tapes/film.py)
@@ -853,7 +856,7 @@ func _draw() -> void:
 		foot_s = "PLAYING  ·  %.1fM VIEWS" % (views / 1.0e6) if views >= 1.0e6 else "PLAYING  ·  %dK VIEWS" % int(views / 1000.0)
 	elif _film_mode and playing:
 		foot_s = "PROJECTING"
-		f = _Intertitle.BOLD
+		f = Press.face("OldStandard-Bold")
 	if _transport_paused:
 		foot_s = "PAUSED"
 	var point := 12 if size.x >= 294.0 else 10
@@ -869,7 +872,7 @@ func _draw() -> void:
 
 
 func _draw_transport_case(y: float, aperture: Rect2) -> void:
-	var face := preload("res://assets/fonts/IBMPlexMono-Medium.ttf")
+	var face := Press.face("IBMPlexMono-Medium")
 	var accent := Color("83d9b8")
 	var digital := _medium in ["phone","cctv","stream"]
 	var head := "SP   /   VHS"
@@ -922,8 +925,6 @@ func _draw_transport_case(y: float, aperture: Rect2) -> void:
 ## A short, hand-set leader. Use the film type even when the archive has
 ## been opened in a present-day skin. The plate underneath stays on frame 1.
 class _Intertitle extends Control:
-	const BOLD := preload("res://assets/fonts/OldStandard-Bold.ttf")
-	const ROMAN := preload("res://assets/fonts/OldStandard-Regular.ttf")
 	const INK := Color("f1dfb9")
 	const RULE := Color("b4a079")
 	const MONTHS := ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -985,9 +986,9 @@ class _Intertitle extends Control:
 				draw_circle(origin + Vector2(x * 101.0, 0) * unit, 2.2 * unit, RULE, true, -1, true)
 				if x > 0:
 					draw_colored_polygon(PackedVector2Array([origin - Vector2(8,0)*unit, origin - Vector2(0,5)*unit, origin + Vector2(8,0)*unit, origin + Vector2(0,5)*unit]), INK)
-		_type(ROMAN, _issue, 0.263, 0.045)
-		_type(BOLD, _head, 0.50, 0.071)
-		_type(ROMAN, _date, 0.735, 0.049)
+		_type(Press.face("OldStandard-Regular"), _issue, 0.263, 0.045)
+		_type(Press.face("OldStandard-Bold"), _head, 0.50, 0.071)
+		_type(Press.face("OldStandard-Regular"), _date, 0.735, 0.049)
 
 
 ## The handwritten-label sticker on top of the monitor.
@@ -1029,8 +1030,8 @@ class _Sticker extends Control:
 			for k in range(1, 3):
 				draw_line(Vector2(0, size.y * k / 3.0), Vector2(size.x, size.y * k / 3.0), Color(0.45, 0.55, 0.75, 0.25), 1.0)
 			draw_line(Vector2(10, 0), Vector2(10, size.y), Color(0.85, 0.25, 0.25, 0.45), 1.0)
-		var fb: Font = _Intertitle.BOLD if period else ThemeFactory.font_display_bold()
-		var fm: Font = _Intertitle.BOLD if period else ThemeFactory.font_mono()
+		var fb: Font = Press.face("OldStandard-Bold") if period else ThemeFactory.font_display_bold()
+		var fm: Font = Press.face("OldStandard-Bold") if period else ThemeFactory.font_mono()
 		var x: float = 16.0
 		draw_string(fb, Vector2(x, size.y * 0.5 + 7.0), _no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ink)
 		x += fb.get_string_size(_no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 9.0
