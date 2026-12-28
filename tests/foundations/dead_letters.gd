@@ -37,6 +37,11 @@ func mail(i:int):
 		var source=post.address(row)
 		check(source.sealed and source.size()==2 and not source.ref.ends_with(" 000"),"number only "+id)
 	check(not post.file(letter,0.),"no filing sealed "+id)
+	bag._read_aloud()
+	check(not bag._listen.visible and not bag._line.stream,"no reading under seal "+id)
+	bag._clue()
+	check(bag._page._body.text.contains(post.ROUTES[letter.a[0]]) and bag._page._body.text.contains(post.ROUTES[letter.b[0]]),"two route hints "+id)
+	bag._clue()
 	check(not bag._page._photos[0].texture and not bag._page._photos[1].texture,"no photos "+id)
 	game.career.tapes_seen[letter.a[0]]=true
 	bag._pick(i)
@@ -45,6 +50,7 @@ func mail(i:int):
 	game.career.tapes_seen[letter.b[0]]=true
 	bag._pick(i)
 	check(post.count_waiting()==1 and not bag._compare.disabled,"pair available "+id)
+	check(not bag._listen.visible and not bag._line.stream,"reading still hidden "+id)
 	var pair=post.match_pair(letter)
 	check(not pair.is_empty(),"shared time "+id)
 	if pair.is_empty():return
@@ -78,6 +84,16 @@ func mail(i:int):
 	check(bag._inspector==null and post.filed(letter),"letter "+id)
 	check(bag._page._body.text==letter.letter and not bag._hint.visible,"open page "+id)
 	check(post.count_filed()==i+1 and post.count_waiting()==0,"count "+id)
+	check(bag._listen.visible and not bag._listen.disabled and not bag._line.stream,"reading opt-in "+id)
+	var voice:AudioStream=load("res://assets/letters/%s.ogg"%id)
+	check(voice!=null and voice.get_length()>20. and voice.get_length()<30. and not voice.loop,"complete reading "+id)
+	game.settings.voice_volume=0.
+	bag._pick(i)
+	bag._read_aloud()
+	check(bag._listen.disabled and not bag._line.stream,"voice slider "+id)
+	game.settings.voice_volume=.8
+	bag._pick(i)
+	check(not bag._listen.disabled,"voice restored "+id)
 	check(bag._enclosure.disabled==(i+1<post.ENCLOSURE),"enclosure lock "+id)
 	check(post.file(letter,pair.at),"second answer "+id)
 	check(absf(at-post.replay_position(letter,pair))<.0001,"first answer kept "+id)

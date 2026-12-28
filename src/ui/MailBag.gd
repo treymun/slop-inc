@@ -24,6 +24,9 @@ var _close:Button
 var _route:Button
 var _compare:Button
 var _hint:Button
+var _listen:Button
+var _line:=AudioStreamPlayer.new()
+var _speaking:=false
 var _enclosure:Button
 var _inspector:Control
 var _current:=-1
@@ -48,6 +51,10 @@ func _ready() -> void:
 	_note=UI.label(self,"",16,UI.BODY,UI.SUB)
 	_close=Switch.build(self,"Close",dismiss,"Return to the archive    Esc")
 	_hint=Switch.build(self,"Hint",_clue,"Reveal a clue for each source")
+	_listen=Switch.build(self,"Listen    L",_read_aloud)
+	add_child(_line)
+	_line.finished.connect(_silence)
+	set_process(false)
 	_route=Switch.build(self,"Campaign setup",_offer,"Open the campaign choices")
 	_compare=Switch.build(self,"Play both",_play,"Look for a moment in both recordings    Space",17)
 	_enclosure=Switch.build(self,"",_watch,"Watch the enclosure after opening three letters")
@@ -81,6 +88,7 @@ func _ready() -> void:
 
 
 func _pick(index:int) -> void:
+	_silence()
 	if _current!=index:_clues=false
 	_current=index
 	var opened:=Post.count_filed()
@@ -113,6 +121,7 @@ func _pick(index:int) -> void:
 	_compare.disabled=not _available
 	_compare.text="Replay pair" if _complete else "Play both"
 	_compare.face(true,_available)
+	_listen.visible=_complete
 	_hint.visible=not _complete
 	_hint.text="Hide hint" if _clues else ("Hint" if _available else "Where to look")
 	_hint.tooltip_text="Reveal the clues" if _available else "Show recovery instructions for both copies"
@@ -121,12 +130,98 @@ func _pick(index:int) -> void:
 	if not _available and _clues and not bool(GameState.settings.get("symptom_tapes",true)) and current.id not in ["wire","face"]:
 		_note.text="To preview a trait, turn on Trait Tapes in Gameplay options."
 	if _complete:
-		_note.text="Replay starts with both copies held at your mark."
+		_reading_key()
 	elif _available:
 		_note.text="Choose Mark or press B at the same moment. Use Notes to follow the sounds."
 	_fit()
-	UI.tab_cycle(_keys+[_compare,_route,_hint,_enclosure,_close])
+	UI.tab_cycle(_keys+[_compare,_route,_hint,_listen,_enclosure,_close])
 	queue_redraw()
+
+
+# These are spoken letters on the voice channel. They are always opt-in.
+# Toggling a reading never changes the state of either projection deck.
+func _reading_level() -> float:
+	var s:=GameState.settings
+	return float(s.get("master_volume",.85))*float(s.get("voice_volume",.85))
+
+
+func _reading_key() -> void:
+	_listen.visible=_complete
+	if not _complete:return
+	_listen.disabled=_reading_level()<=0.
+	_listen.text="Pause    L" if _speaking else ("Resume    L" if _line.stream_paused else "Listen    L")
+	_listen.tooltip_text="Pause the reading. M stops it." if _speaking else "Hear this letter read aloud. The projector stays silent."
+	_listen.face(true,_speaking)
+	if _listen.disabled:
+		_listen.tooltip_text="Turn up Master and Voices in the sound options."
+		_note.text=_listen.tooltip_text
+	elif _speaking or _line.stream_paused:
+		_clock_line()
+	elif Post.Notes.get_pref("muted",false) or not GameState.settings.get("tape_sound",true):
+		_note.text="Tape sound is off. Listen plays just the voice reading."
+	else:
+		_note.text="Replay starts with both copies held at your mark."
+
+
+func _clock_line() -> void:
+	if not _line.stream:return
+	var pos:=_line.get_playback_position()
+	var letter:Dictionary=Post.LETTERS[_current]
+	var who:=str(letter.from)
+	if letter.id=="face":who="Edie" if pos>=7.23 and pos<18.51 else "Kit"
+	var label:="Reading" if _speaking else "Paused"
+	_note.text="%s    /    %s       %s of %s       M to stop"%[label,who,UI.seconds_text(floorf(pos)),UI.seconds_text(_line.stream.get_length())]
+
+
+func _process(_delta:float) -> void:
+	if _speaking:_clock_line()
+
+
+func _read_aloud() -> void:
+	if not _complete or _listen.disabled or not UI.topmost(self):return
+	if _speaking:
+		_line.stream_paused=true
+		_duck(false)
+	elif _line.stream_paused:
+		_line.stream_paused=false
+		_duck(true)
+	else:
+		var path:="res://assets/letters/%s.ogg"%Post.LETTERS[_current].id
+		if not ResourceLoader.exists(path) or DisplayServer.get_name()=="headless":
+			_note.text="The reading could not be played."
+			return
+		_line.stream=load(path)
+		_line.volume_db=linear_to_db(_reading_level())
+		_line.play()
+		_duck(true)
+	_reading_key()
+
+
+func _duck(on:bool) -> void:
+	if on==_speaking:return
+	AudioManager.duck_music(on)
+	_speaking=on
+	set_process(on)
+
+
+func _silence() -> void:
+	_duck(false)
+	if is_instance_valid(_line):
+		_line.stop()
+		_line.stream_paused=false
+		_line.stream=null
+	if is_inside_tree() and is_instance_valid(_listen):_reading_key()
+
+
+func _exit_tree() -> void:
+	_duck(false)
+
+
+func _notification(what:int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and _speaking and GameState.settings.get("mute_unfocused",false):
+		_line.stream_paused=true
+		_duck(false)
+		_reading_key()
 
 
 func _offer() -> void:
@@ -147,6 +242,7 @@ func _play() -> void:
 	if pair.is_empty():
 		_note.text="One copy could not be threaded. Return to the archive to check it."
 		return
+	_silence()
 	_solved=false
 	_inspector=Inspector.new()
 	add_child(_inspector)
@@ -185,6 +281,7 @@ func _back() -> void:
 func _watch() -> void:
 	if _enclosure.disabled:return
 	if is_instance_valid(_packet) or Post.count_filed()<Post.ENCLOSURE:return
+	_silence()
 	_packet=preload("res://src/ui/Enclosure.gd").new()
 	add_child(_packet)
 	_packet.closed.connect(_put_away)
@@ -227,6 +324,7 @@ func _fit() -> void:
 	UI.position(_compare,mx+w-163.,y,163.,39.)
 	UI.position(_route,mx+w-163.,y,163.,39.)
 	UI.position(_hint,mx+w-305.,y,131.,39.)
+	UI.position(_listen,mx+w-305.,y,131.,39.)
 	UI.position(_note,mx,y,w-325.,39.)
 	_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	queue_redraw()
@@ -264,7 +362,11 @@ func _input(event:InputEvent) -> void:
 			KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
 				_pick(posmod(_current+(-1 if event.keycode==KEY_BRACKETLEFT else 1),_keys.size()))
 				_keys[_current].grab_focus()
-			KEY_SPACE:_play()
+			KEY_L:_read_aloud()
+			KEY_M:_silence()
+			KEY_SPACE:
+				if _listen.has_focus():_read_aloud()
+				else:_play()
 			_:return
 	else:return
 	get_viewport().set_input_as_handled()
@@ -272,6 +374,7 @@ func _input(event:InputEvent) -> void:
 
 func dismiss() -> void:
 	if is_queued_for_deletion():return
+	_silence()
 	hide()
 	if is_instance_valid(_restore) and _restore.is_visible_in_tree():_restore.grab_focus()
 	closed.emit()
