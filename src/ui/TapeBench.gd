@@ -41,6 +41,7 @@ func _make_deck(n: int) -> void:
 	deck.name = "RecordA" if n == 0 else "RecordB"
 	deck.play_once = true
 	deck.inspection = true
+	deck.external_captions = true
 	deck.finished_once.connect(_finish.bind(n))
 	decks.append(deck)
 	add_child(deck)
@@ -100,16 +101,7 @@ static func describe(item: Dictionary, for_playback := false) -> Dictionary:
 ## Both the small player and the inspection screen follow the selected
 ## reel. A mark in the common timeline can refer to a different local time.
 static func caption_at(row: Dictionary, at: float) -> String:
-	var lines = row.get("captions",[])
-	if not lines is Array:
-		return ""
-	var time := at + float(row.get("offset",0.))
-	for n in lines.size():
-		var entry: Dictionary = lines[n]
-		var next := float(lines[n+1].at) if n+1<lines.size() else float(row.seconds)
-		if time+.0001>=float(entry.at) and time<float(entry.get("until",next))-.0001:
-			return str(entry.get("text",""))
-	return ""
+	return preload("res://src/ui/RecordingCaption.gd").line_at(row,at)
 
 
 func load_sources(a: Dictionary, b := {}, options := {}) -> bool:

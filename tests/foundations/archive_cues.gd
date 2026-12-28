@@ -68,6 +68,35 @@ func metadata():
 	gs.career.tapes_seen=observed
 
 
+func campaign():
+	var deck=lib.new()
+	deck.size=Vector2(244,lib.height_for(244))
+	deck.with_score=false
+	deck.premiere=true
+	root.add_child(deck)
+	gs.settings.tape_sound=false
+	gs.settings.recording_captions=false
+	deck.show_tape("ab_risen","Morgue B",0)
+	deck.seek_transport(4.975)
+	await wait_frames()
+	check(not deck._sound_line.visible,"default off on campaign sets")
+	gs.settings.recording_captions=true
+	deck.seek_transport(4.975)
+	await wait_frames()
+	check(deck._sound_line.visible and deck._sound_line.text.contains("rings again"),"held bell even on a muted set")
+	check(deck._screen_rect().encloses(deck._sound_line.get_rect()),"inside the picture at small size")
+	deck.show_tape("ab_bite","Bitten",1)
+	await wait_frames()
+	check(deck.intertitle_active() and not deck._sound_line.visible,"no caption over the intertitle")
+	deck.seek_transport(4.1)
+	await wait_frames()
+	check(deck._sound_line.text.contains("boot"),"35 mm after switching")
+	deck.hide_tape(true)
+	check(not deck._sound_line.visible,"caption hidden on power off")
+	deck.queue_free()
+	await wait_frames()
+
+
 func run():
 	gs=root.get_node("GameState")
 	gs.career["tapes_seen"]={}
@@ -75,6 +104,7 @@ func run():
 	bench=load("res://src/ui/TapeBench.gd")
 	lib=load("res://src/ui/TapeMonitor.gd")
 	metadata()
+	await campaign()
 	var archive=load("res://src/ui/TapeArchive.gd").new()
 	root.add_child(archive)
 	await wait_frames()
@@ -88,6 +118,7 @@ func run():
 	if "ab_risen" in archive._found:
 		archive._first()
 		await wait_frames()
+		check(not archive._player._sound_line.visible,"no double captions on archive player")
 		check(archive._bench.paused and archive._bench.frame_index()==148,"film head on bell")
 		check(archive._cc.visible and archive._readout.text.contains("rings again"),"captions on preview")
 		archive._cc.pressed.emit()

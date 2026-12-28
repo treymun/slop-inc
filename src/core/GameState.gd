@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"ambience_volume": 1.0,
 	"mute_unfocused": false,
 	"tape_sound": true,
+	"recording_captions": false,
 	"ambience": true,
 	"announcer": true,
 	# Gameplay

@@ -40,6 +40,8 @@ var _medium := "vhs"
 var _reduced := false
 var _transport_paused := false
 var _transport_muted := false
+var external_captions := false
+var _sound_line := preload("res://src/ui/RecordingCaption.gd").new()
 var inspection := false  # Immediate, stable presentation for frame examination.
 var aperture_only := false:
 	set(on):
@@ -247,6 +249,7 @@ func _ready() -> void:
 	fm.shader = load("res://assets/shaders/old_film.gdshader")
 	_film.material = fm
 	add_child(_film)
+	add_child(_sound_line)
 	_slate = _Intertitle.new()
 	_slate.mouse_filter = MOUSE_FILTER_IGNORE
 	_slate.hide()
@@ -286,6 +289,7 @@ func _layout() -> void:
 	_film.size = r.size
 	_slate.position = r.position
 	_slate.size = r.size
+	_sound_line.fit(r)
 	if _bbc != null:
 		_bbc.rect = Rect2(r.position, r.size)
 	_sticker.size = Vector2(minf(size.x * (0.86 if size.x < 380.0 else 0.74), 330.0), STICKER_H)   # small sets: room for the label
@@ -483,9 +487,17 @@ func seek_transport(seconds: float, hold := true) -> void:
 	if _osd_on:
 		_update_osd()
 	set_transport_paused(hold)
+	_sync_captions()
+
+
+func _sync_captions() -> void:
+	if external_captions: return
+	var running:= _showing and not intertitle_active() and (_transport_paused or _vp.is_playing())
+	_sound_line.cue(_t,running and bool(GameState.settings.get("recording_captions",false)))
 
 
 func _begin_programme(key: String, info: Dictionary, film: bool) -> void:
+	_sound_line.load_track({} if external_captions else info,_medium)
 	_t = 0.0
 	_mat.set_shader_parameter("cue_time", _t)
 	_slate_left = 0.0
@@ -618,6 +630,7 @@ func hide_tape(instant: bool = false) -> void:
 	if not _showing and not visible:
 		return
 	_showing = false
+	_sound_line.cue(0.,false)
 	if _anim:
 		_anim.kill()
 	if instant or _safety_on() or _medium != "vhs":
@@ -766,6 +779,7 @@ func _process(delta: float) -> void:
 	if _vp.is_playing():
 		_t = _vp.stream_position
 		_mat.set_shader_parameter("cue_time", _t)
+	_sync_captions()
 	if _osd_on:
 		_update_osd()
 	if _film.visible:
@@ -1033,13 +1047,16 @@ class _Sticker extends Control:
 		var fb: Font = Press.face("OldStandard-Bold") if period else ThemeFactory.font_display_bold()
 		var fm: Font = Press.face("OldStandard-Bold") if period else ThemeFactory.font_mono()
 		var x: float = 16.0
-		draw_string(fb, Vector2(x, size.y * 0.5 + 7.0), _no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ink)
-		x += fb.get_string_size(_no, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 9.0
+		var small:=size.x<185.
+		var printed_no:=_no.get_slice(" ",1) if small and " " in _no else _no
+		var px:=14 if small else 17
+		draw_string(fb, Vector2(x, size.y * 0.5 + 6.0), printed_no, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+		x += fb.get_string_size(printed_no, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 9.0
 		var date_size := (13 if period else 12) if size.x > 260.0 else 11
 		var inset := 15.0 if period else 10.0
 		var date_w := fm.get_string_size(_date, HORIZONTAL_ALIGNMENT_LEFT, -1, date_size).x
 		var title_w := size.x - x - date_w - inset - 5.0
-		var show_date := title_w >= 48.0
+		var show_date := not small and title_w >= 48.0
 		if not show_date:
 			title_w += date_w
 		# a long label ("EMERGENCY WARD") on a small set: smaller writing first, then an ellipsis, never a cut-off word

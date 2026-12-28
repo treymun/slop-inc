@@ -203,6 +203,8 @@ static func rows() -> Array:
 		"desc":"Boost text, boundaries and map markers on the standard palette. Both alternate palettes already include extra contrast.","on":"cb_mode","on_val":"off"})
 	S.append({"tab": "access", "kind": "slider", "key": "ui_scale", "title": "Interface Size", "min": 0.8, "max": 1.3, "step": 0.05, "fmt": "pct",
 		"desc": "Makes every menu and panel bigger or smaller. Applies when you let go of the slider.", "tags": "text font scale zoom"})
+	S.append({"tab":"access","kind":"switch","key":"recording_captions","title":"Campaign recording captions",
+		"desc":"Describe sounds on campaign tapes and films, even with the volume down. The recording archive has its own CC button.", "tags":"hearing subtitles cc sound audio video"})
 	S.append({"tab": "access", "kind": "section", "title": "Motion and light"})
 	S.append({"tab": "access", "kind": "switch", "key": "reduced_motion", "title": "Reduced Motion",
 		"desc": "Limits camera motion, stops automatic specimen rotation and lets you start story clips yourself.", "tags": "animation"})
