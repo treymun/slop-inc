@@ -62,48 +62,53 @@ def boot(x,y,r,sign):
     for i in (6,8,9):
         prop(rope("Piping",rows[i]+[rows[i][0]],sole,.0021),root)
     # The top two laces have been pulled free.
-    tongue=skin("Tongue",[[(-.029+.014*k,-.089+.021*j/9.,.091+.142*j/9.)
+    tongue=skin("Tongue",[[(-.031+.0151*k,-.062-.059*exp(-.77*j),.077+.157*j/9.)
              for k in range(5)] for j in range(10)],sole,root)
     tongue.modifiers.new("Roll","SOLIDIFY").thickness=.004
     for s in (-1.,1.):
         path=[]
+        facing=skin("Lace stay",[[((.016+.007*i)*s,-.061-.061*exp(-.696*j)+.004*i+.001*i*i,
+               .079+.021*j-.002*i) for i in range(5)] for j in range(9)],oily,root)
+        facing.modifiers.new("Creased edge","SOLIDIFY").thickness=.003
         for j in range(8):
             pos=V(((.021+.004*sin(1.71*j))*s*(-1.)**j,
-                   -.054-.069*exp(-.73*j),.087+.021*j))
+                   -.061-.063*exp(-.73*j),.087+.021*j))
             prop(L.cyl("Eyelet",.0041,.014,pos,metal,18,(90,0,0)),root)
             prop(L.cyl("Recess",.0027,.016,pos,dark,12,(90,0,0)),root)
             if j<6:
                 if path:
-                    path.append((.0,pos.y-.033,pos.z-.009+s*.002))
+                    path.append((.0,pos.y-.014,pos.z-.01+s*.002))
                 path.append(tuple(pos))
         p=path[-1]
-        path.extend([(-.049*s,-.113,.164),(-.073*s,-.096,.124),
-             (-.079*s,-.081,.076),(-.084*s,-.083,.049)])
+        for k in range(1,26):
+            t=k/25.
+            path.append((p[0]-(.079*s+p[0])*(1-(1-t)**2.73),
+               p[1]-.013*sin(t*pi)*(1.-t)-.021*t,.192-.143*t**1.29))
         prop(rope("Loose",path,flax,.0024),root)
-        prop(rod("End",path[-1],(-.084*s,-.081,.031),.0028,metal),root)
+        prop(rod("End",path[-1],(-.079*s,-.081,.031),.0028,metal),root)
     return root
 
 
 def pair():
     b=boot(-.147,-.093,-9.,1)
     boot(.097,-.057,24.,-1)
-    water=L.mat("Drips",(.091,.146,.156),rough=.069,metal=.691)
+    water=L.mat("Drips",(.091,.146,.156),rough=.056,metal=.61,emit=(.061,.079,.121),emit_strength=.097)
     for j in (13,24):
-        drip=prop(L.ball("Drip",.003,(.084,-.081,.031),water,3),b)
+        drip=prop(L.ball("Drip",.003,(.079,-.081,.031),water,3),b)
         for f in range(j-7,j+2):
             v=value([(j-7,.0),(j-2,1.),(j,1.),(j+1,.0)],f)
             d=max(.0,(f-j+2.)/30.)
-            key(drip,f,(.084,-.081,.027-4.905*d*d),scale=(v,v,v*1.67))
+            key(drip,f,(.079,-.081,.027-4.905*d*d),scale=(v,v,v*1.67))
         pulse=prop(rope("Drop",[(cos(t),sin(t),.0) for t in (i*tau/18 for i in range(19))],
                       water,.037),b)
         for k in range(9):
             v=.007*k
-            key(pulse,j+k,(.084,-.081,.004 if k<8 else -.004),scale=(v,v,v))
-    prop(L.cyl("Wet",.073,.002,(.084,-.081,.001),water,49),b)
+            key(pulse,j+k,(.079,-.081,.004 if k<8 else -.004),scale=(v,v,v))
+    prop(L.ball("Wet",1.,(.079,-.081,.0001),water,3,(.073,.063,.0021)),b)
     ground_contact([(-.151,-.139,.003,.091,.163,-9.),(.119,-.11,.003,.081,.159,24.)],.914)
 def prepare(s):
     W.clear(s,843,.122)
-    s["skin"]["pattern_edge"]=[.681,[84,.523],[170,.291]]
+    s["skin"].pop("pattern",None)
     s["skin"]["tint_amt"]=.329
     s.update(pos=[.0,.0,Z+.017],yaw=90.)
     actor(s,13,"weak",[(1,.231),(24,.319),(34,.39),(46,.777),(63,.59),
@@ -199,9 +204,10 @@ def cold(a):
     tree.links.new(base.links[0].from_socket,tint.inputs[1])
     tree.links.new(tint.outputs[0],base)
 def night_round(c,n):
-    from period8_runner import knit
+    from period8_runner import knit,inner
     dress(c,"cap",True,False,tilt=-7,brace=False,collar=.73)
     knit(c)
+    inner(c,low=.004)
     # The wire bail rides between the first and second finger. As the
     # bearer bends, keep the lamp on the light side of the dropping hand.
     d=V((-.491,.783,-.324)).normalized()
@@ -256,7 +262,7 @@ def edge_light(a,c,scene,lamp,n):
     panel((-.513,-1.413,1.367),(.117,-.391,.731),7.1,.399,(.479,.817,.919))
     panel((.741,-1.317,1.16),(.117,-.841,.619),21.,.317,(.744,.819,.996))
     # A strip of sky under the shutter reaches the boards below the cot.
-    panel((.217,-.414,.273),(-.117,-.093,.106),1.21,.191,(.611,.793,1.),False,.074)
+    panel((.217,-.414,.273),(-.117,-.093,.106),2.316,.191,(.611,.793,1.),False,.074)
     panel((-.286,.131,.271),(.149,-.083,.094),3.91,.141,(.536,.741,1.),True,.054)
     panel((-.531,-.216,.681),(-.136,-.527,.406),1.61,.174,(.74,.866,.997),False)
     key_power(panel((-.627,-.343,.896),(.209,-.987,1.313),21.7,.491,(1.,.731,.419),False),

@@ -402,6 +402,7 @@ def sister(a,n,tone=(.173,.234,.304)):
     from period8_billet import shirt
     from period8_serge import sew
     from period8_bridgecoat import clear as trim
+    a["tippet"]=True
     trim(a,.367)
     old=set(bpy.context.scene.objects)
     cloth,facing=shirt(a,tone,False)
@@ -463,18 +464,22 @@ def sister(a,n,tone=(.173,.234,.304)):
     panelled("Lawn collar",[[(-.004+rx*sin(t),-.011-ry*cos(t),z-.017*cos(t))
                    for t in (j*tau/64. for j in range(64))]
               for rx,ry,z in ((.127,.113,1.346),(.116,.123,1.37),(.097,.106,1.397),
-                              (.084,.097,1.427),(.083,.091,1.435),(.071,.083,1.436),(.043,.047,1.421))],linen,True)
+                              (.088,.101,1.427),(.083,.089,1.447),(.077,.085,1.454),(.071,.078,1.458),(.044,.052,1.451))],linen,True)
     for sign in (-1.,1.):
         rows=[]
         for z,half,rx,ry in ((1.314,.21,.171,.182),(1.345,.63,.168,.162),
-             (1.374,1.04,.134,.14),(1.391,1.43,.097,.117),(1.42,1.53,.093,.104)):
+             (1.374,1.04,.134,.14),(1.391,1.43,.097,.117),(1.439,1.53,.093,.104)):
             rows.append([(-.004+sign*rx*sin(t),-.023-ry*cos(t),z+.014*sin(t))
                        for t in (.07+half*j/19 for j in range(20))])
         panelled("Badge collar",rows,linen)
-    medallion=bind(a,"Spine","Badge",(-.004,-.193,1.33))
-    prop(L.cyl("Rim",.017,.005,(.0,.0,.0),brass(),31,(90.,.0,.0)),medallion)
-    prop(L.cyl("Enamel",.013,.006,(.0,-.001,.0),trim0,31,(90.,.0,.0)),medallion)
-    prop(L.cyl("Centre",.006,.007,(.0,-.003,.0),linen,26,(90.,.0,.0)),medallion)
+    # Glass cabochon fastens the two collars. Distribute it over the same
+    # bones as the placket so the lean never takes it through her blouse.
+    panelled("Placket",[[(-.004+j*.008,y,z) for j in (-1.73,1.73)] for y,z in
+                 ((-.19,1.304),(-.196,1.315),(-.176,1.346),(-.154,1.375),(-.131,1.392),(-.118,1.44))],shade)
+    for rad,dy,surf in ((.016,.0,brass()),(.013,.003,trim0),(.006,.006,linen)):
+        panelled("Badge",[[(-.004+r*sin(t),-.185+r*cos(t)*.62-dy-.001*offset,1.349+r*cos(t)*.86)
+                        for t in (j*tau/36 for j in range(36))]
+                     for offset,r in enumerate((rad,rad,.86*rad,.0001))],surf,True,.0017)
     veil(a,n,linen,shade)
 
 
@@ -484,6 +489,8 @@ def veil(a,n,linen,shade):
     # Band cut higher over the brows and lower at the nape.
     def fold(p,t,i):
         x,y,z=p
+        if i>=6:
+            return x*.033,y*.033,z
         return x+.002*cos(9*t),y+.0019*cos(4*t),z-.024*sin(t)*(1.-i/8.)+.005*cos(2*t)
     rings("Veil",[(.095,.111,.039),(.097,.119,.048),(.097,.117,.077),
              (.096,.118,.113),(.081,.106,.134),(.055,.077,.149),(.001,.001,.155)],
@@ -537,4 +544,25 @@ def veil(a,n,linen,shade):
             sag.value=axis[j]*(.20+.47*fall+.039*sin(f*.143))
             sag.keyframe_insert("value",frame=f)
     gauze.modifiers.new("Turn","SOLIDIFY").thickness=.0029
+def throat(a):
+    # Gown heads mount 33mm behind the soldier's. Catch the lower join
+    # under the white lawn and keep an uninterrupted line to the jaw.
+    ob=next((o for o in a["arm"].children if o.name.startswith("Portrait")),None)
+    if not ob:
+        return
+    mesh=ob.data
+    channels=[mesh.vertices]
+    if mesh.shape_keys:
+        channels.extend(k.data for k in mesh.shape_keys.key_blocks)
+    for i,v in enumerate(mesh.vertices):
+        x,y,z=v.co*a["scale"]
+        if z>=1.469:
+            continue
+        t=min(1.,(1.469-z)/.019)
+        d=V((x+.004,y+.019,.0))
+        dest=V((-.004,.006,z))+d*(.045/max(.001,d.length))
+        delta=(dest-v.co*a["scale"])*(t*(3.-2.*t)*t/a["scale"])
+        for arr in channels:
+            arr[i].co+=delta
+    mesh.update()
 

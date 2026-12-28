@@ -290,4 +290,21 @@ def direct(s,scene,actors,n):
 
 
 ROLL={"sy_pneumonia":(prepare,direct)}
+def comb(a):
+    """The temple of this face sits about half a millimetre outside the
+    short crop under one oblique angle. Give the hair a close, smooth lift."""
+    hair=next((ob for ob in a["arm"].children if ob.name.startswith("Hair")),None)
+    if hair is None:
+        return
+    mesh=hair.data
+    channels=[mesh.vertices]
+    if mesh.shape_keys:
+        channels.extend(block.data for block in mesh.shape_keys.key_blocks)
+    for i,vertex in enumerate(mesh.vertices):
+        x,y,z=vertex.co*a["scale"]
+        d=exp(-((abs(x+.004)-.072)/.029)**2-((y+.077)/.036)**2-((z-1.596)/.031)**2)
+        dx=V((.0031 if x>0 else -.0031,-.0007,.0005))*(d/a["scale"])
+        for arr in channels:
+            arr[i].co+=dx
+    mesh.update()
 

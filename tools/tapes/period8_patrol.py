@@ -314,6 +314,10 @@ import period8_signal
 ROLL.update(period8_signal.ROLL)
 import period8_pulley
 ROLL.update(period8_pulley.ROLL)
+import period8_slit
+ROLL.update(period8_slit.ROLL)
+import period8_counterfoil
+ROLL.update(period8_counterfoil.ROLL)
 import period8_manifest
 import period8_parade
 ROLL.update(period8_manifest.ROLL)

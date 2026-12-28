@@ -499,16 +499,22 @@ def direct(tid, spec, scene, actors, n):
 
 
 def postcast(tid, spec, scene, actors, n):
+    if tid=="sy_pneumonia":
+        from period8_gutter import comb
+        comb(actors["patient"])
     if tid=="sy_necrosis":
         from period8_billet import band
         from period8_boots import cold
         for a in actors.values():
             band(a)
         cold(actors['patient'])
-    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema"):
+    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema","ab_drug","sy_immune_supp"):
         from period8_billet import band
         for a in actors.values():
             band(a)
+            if a.get("tippet"):
+                from period8_ward import throat
+                throat(a)
     if tid in ("ab_horde","ab_heat"):
         from period8_stave import nape
         from period8_runner import underchin
