@@ -17,36 +17,79 @@ def wick(m,db,pan,level,sparks):
         m.add(f,edge(crack,.00074,.016),db+depth,pan,.23)
 
 
+def overhead(m,frame,db,pan,hz,span):
+    """Muffled air rush across the timbers. Hear wind on the roof first,
+    an unsteady high partial and then the low thud through the wall.
+    """
+    t=secs(span)
+    u=t/span
+    bend=np.arctan(6.4*(u-.692))
+    rate=hz*(1.-.097*bend)*p.grain(m,t,.009,.087)
+    phase=TAU*np.cumsum(rate)/SR
+    distance=np.interp(u,[.0,.29,.51,.72,.83,1.],[.0,.22,.47,1.,.54,0.])
+    rush=m.noise(span,133,574)+.27*m.noise(span,754,1677)
+    rush*=distance*p.grain(m,t,.093,.47)
+    fleeting=m.noise(span,321,736)*.43+m.noise(span,1298,1747)*.21
+    fleeting+=.28*np.sin(phase)+.101*np.sin(phase*1.72)
+    fleeting*=p.grain(m,t,.036,.65)*distance**1.47
+    height=np.clip(bend*.51+.5,.0,1.)
+    first=((1.-height)*(.743*rush+fleeting))
+    second=(height*(.736*rush+fleeting))
+    at=frame-span*30.*.694
+    m.add(at,edge(first,.1,.07),db,pan,.36)
+    m.add(at,edge(second,.1,.07),db-.91,-pan*.71,.47)
+
+
 def sy_insomnia(m):
-    # First light from outside. Long enough before the pressure reaches
-    # the chain for him to realize that he has been counting the seconds.
-    p.booth(m,-26.,.811,-.44,width=1853,focus=[(1,0),(39,-1),(63,-5),(101,-2),(143,-6),(164,-2)])
-    wick(m,-25.,.41,[(1,-4),(42,-1),(53,0),(79,-5),(118,-2),(137,0),(151,-4)],[(9,-2),(53,2),(56,0),(116,1),(141,-4)])
-    p.hall(m,1,6.,-26.,-.31,1.89,pickup="booth",tone=.713,bounds=(68,143),send=.41,
-           focus=[(1,-3),(36,0),(49,-8),(72,-6),(111,-2),(133,0),(143,-7),(172,-2)],rise=.09)
-    p.pick(m,"sleeping",11,-16.,-.38,1.214,.553,.88,.929,.35,138,2340)
-    p.pick(m,"gown",17,-24.,.45,.675,.203,.293,.797,.49,141,1520)
-    p.pick(m,"chain",25,-18.,.13,1.03,.083,.233,.842,.31,348,4346)
-    p.hit(m,25.6,"frame",-19.,.13,1.15,damp=.41,sharp=.25)
-    p.pick(m,"expire",33,-20.,-.01,.975,.489,.297,.924,.21,108,3170)
-    p.knockdown(m,51,-15.,-.47,1.28,send=.33)
-    p.hit(m,52,"panel",-15.5,-.29,.819,sharp=.2,damp=1.13,send=.43)
-    p.pick(m,"chain",53,-15.,.14,.46,.107,.333,1.197,.3,362,5270)
-    p.pick(m,"twill",56,-17.,-.18,.185,.169,.37,.89,.24)
-    p.spill(m,57,.58,22,-19.,-.12,487,1832,width=.44,material="chips")
-    p.pick(m,"keychain",69,-21.,.15,2.59,.117,.118,.77,.28,167,3912)
-    p.hit(m,69.8,"frame",-18.,.14,1.114,damp=.38,sharp=.21)
-    p.pick(m,"breathing",76,-14.,.06,.175,.158,.931,.938,.1,122,3760)
-    p.pick(m,"chair",98,-17.,-.56,1.24,.341,.322,.677,.43,60,1943)
-    p.pick(m,"sleeve",105,-16.,-.52,1.79,.213,.336,.719,.39,146,1987)
-    p.pick(m,"sleeping",117,-17.,-.57,6.34,.253,.431,.88,.46,113,1618)
-    p.knockdown(m,136,-17.,.35,1.56,send=.38)
-    p.pick(m,"chain",137,-17.,.09,3.155,.178,.177,.94,.29,296,3918)
-    p.hit(m,137.2,"frame",-19.,.11,1.131,damp=.31,sharp=.32)
-    p.pick(m,"croak",151,-18.,.49,.49,.163,.421,.818,.51,154,1859)
-    p.pick(m,"quiet",161,-16.5,-.03,.24,.18,.664,1.066,.17,159,3543)
-    p.hit(m,173.1,"frame",-20.,.1,1.12,damp=.28,sharp=.28)
-    m.space(.497,.014,.32,2318)
+    # There should be time to hear the watch again after each report.
+    # The fingertip stills the case but the watch keeps counting.
+    p.booth(m,-27.,.811,-.44,[(36,-29.),(73,-27.),(115,-28.)],width=1629,focus=[(1,-3),(31,-1),(46,-6),(78,-2),(109,-3),(129,-7),(162,-4),(180,-6)])
+    p.air(m,-26.,.29,[(1,-1),(36,0),(49,-8),(72,-6),(111,-2),(133,0),(143,-7),(172,-2)],bass=61,top=194,wash=1253)
+    def swing_at(frame):
+        # Copied as elementary motion from period8_night.arc. Positive
+        # displacement moves the escapement to the right of the hand.
+        def impulse(at,decay):
+            delta=max(0.,frame-at)
+            return np.sin(delta*TAU/39.)*np.exp(-delta/decay)
+        damp=np.interp(frame,[1,78,84,87,88],[1.,1.,.717,.08,0.])
+        return ((.029*impulse(0,51)+.183*impulse(40,36))*damp+
+                .116*impulse(128,54)+.033*impulse(111,19))
+
+    for n in range(30):
+        frame=1.82+6.*n
+        held=88.<=frame<=111.
+        swing=swing_at(frame)
+        db=-21.+1.31*np.cos(n*.39)-(1.15 if held else 0.)+(3.61 if n==29 else 0.)
+        key=.065+.44*swing
+        p.hit(m,frame,"click",db,key,1.06 if n%2 else 1.21,damp=.36 if held else .46,sharp=.47,send=.068)
+        p.hit(m,frame+.09,"hide",db-4.,key,.836,damp=.23,sharp=.29,send=.07)
+    p.pick(m,"sleeping",9,-17.,-.39,1.214,.571,.686,.934,.32,124,1834)
+    p.pick(m,"coat",23,-20.,.19,1.26,.147,.241,.837,.27,111,1790)
+    overhead(m,32,-18.,.47,791.,.937)
+    p.knockdown(m,40,-17.,-.41,1.308,send=.47)
+    p.hit(m,41,"panel",-18.,-.26,.673,damp=.91,sharp=.19,send=.43)
+    p.pick(m,"chain",46,-19.,.17,1.03,.153,.165,.773,.38,219,3042)
+    p.cloth(m,46,.351,-18.,.04,"wool",send=.17)
+    p.pick(m,"wearyworker",54,-19.,.09,.52,.069,.149,.941,.21,136,2252)
+    p.pick(m,"sleeping",63,-18.,.46,4.736,.173,.406,.817,.41,128,1946)
+    p.pick(m,"chair",64,-20.,.43,1.24,.341,.322,.713,.38,97,1567)
+    p.pick(m,"sleeve",76,-17.,.22,.095,.085,.219,.906,.16,126,2960)
+    p.hit(m,88,"hide",-16.,.09,1.165,damp=.53,sharp=.34,send=.13)
+    p.hit(m,88.15,"brass",-21.,.09,.94,damp=.21,sharp=.36,send=.14)
+    p.pick(m,"sleeping",102,-20.,-.43,6.34,.241,.414,.86,.43,113,1621)
+    p.pick(m,"keychain",111,-20.,.09,2.59,.083,.112,.86,.17,218,3071)
+    overhead(m,119,-17.,.61,936.,1.171)
+    p.knockdown(m,128,-14.,-.24,1.56,send=.42)
+    p.hit(m,128.13,"panel",-15.5,-.29,.819,sharp=.2,damp=1.13,send=.31)
+    p.pick(m,"chain",142,-17.,.19,3.155,.123,.246,.743,.33,169,2035)
+    p.hit(m,142.74,"frame",-17.,.17,1.131,damp=.31,sharp=.32)
+    p.spill(m,134,.567,21,-20.,-.12,243,884,width=.29,material="chips")
+    p.pick(m,"wetclay",136,-20.,.03,14.505,.197,.283,.708,.33,154,2346)
+    p.spill(m,138,.487,89,-23.,.07,561,2601,width=.31,material="grit")
+    p.pick(m,"twill",146,-17.,-.14,.185,.097,.263,.88,.23,182,2211)
+    p.pick(m,"sleeping",161,-16.,-.42,7.885,.311,.501,.921,.29,113,1881)
+    p.pick(m,"sleeping",164,-21.,.46,3.531,.458,.529,.863,.41,128,1846)
+    m.space(.536,.017,.36,2177)
 
 
 def scrape(m,frame,db,pan,span,passes,rate=1.,send=.13):
@@ -67,213 +110,345 @@ def scrape(m,frame,db,pan,span,passes,rate=1.,send=.13):
 
 
 def sy_rash(m):
-    p.booth(m,-23.,.878,.49,width=2260,focus=[(1,-2),(28,-4),(68,-1),(89,-5),(112,-4),(148,0)])
-    p.air(m,-23.,-.46,[(1,0),(25,-3),(45,-7),(66,-1),(98,-6),(131,-1),(150,-2)],top=272)
-    p.cloth(m,5,.447,-17.,-.54,"canvas",fold=.28,send=.38)
-    p.pick(m,"membrane",9,-18.,-.56,15.175,.318,.277,.741,.37,82,3411)
-    p.pick(m,"sleeve",17,-14.,.09,.095,.074,.211,1.157,.19)
-    scrape(m,24,-14.,.16,.168,[0,5.1,9.18],.934)
-    p.pick(m,"writing",38,-18.,.26,2.775,.181,.153,1.123,.22,323,3830)
-    p.hit(m,41,"hide",-18.,.17,1.08,damp=.53,sharp=.47)
-    p.pick(m,"twill",51,-18.,.19,.76,.163,.319,.935,.18)
-    p.pick(m,"winded",60,-14.,.01,.6,.176,.23,1.01,.14,124,3180)
-    p.paper(m,74,-18.,-.28,.96,fold=0,send=.21)
-    p.hit(m,79,"frame",-18.,-.24,.71,damp=.47,sharp=.29)
-    p.pick(m,"membrane",83,-20.,-.46,8.125,.112,.136,1.173,.32,316,2826)
-    p.pick(m,"leather",88,-17.,.02,.545,.128,.141,1.081,.23)
-    scrape(m,95,-14.,-.03,.139,[0.,4.14,8.28,12.73],1.182)
+    # The Roster. The first scratch is cut short when he notices
+    # the shadow. Dry hair, then a very different rasp on the cuff.
+    p.booth(m,-24.,.878,.49,[(104,-27.)],width=2260,focus=[(1,-2),(25,-5),(66,-1),(89,-5),(112,-4),(148,-2)])
+    p.air(m,-23.,-.46,[(1,0),(25,-6),(45,-7),(64,-3),(98,-6),(131,-1),(150,-4)],top=272,wash=1392)
+    p.draught(m,1,1.47,-24.,-.34,356,252,drag=.831,send=.29)
+    p.pick(m,"membrane",9,-21.,-.51,15.175,.318,.277,.741,.37,82,2610)
+    p.pick(m,"sleeve",17,-16.,-.18,.095,.074,.211,1.013,.19)
+    for f,span,db in [(21.41,.076,-20.),(24.27,.102,-16.),(30.34,.127,-17.)]:
+        t=secs(span)
+        pressure=np.sin(np.pi*t/span)**.74
+        brush=p.grain(m,t,.0018,.97)*m.noise(span,971,6570)
+        root=m.noise(span,226,871)*p.grain(m,t,.008,.72)
+        m.add(f,edge((.51*brush+.82*root)*pressure,.015,.014),db,-.21,.147)
+        p.spill(m,f+.4,span,33,db-4.,-.18,1187,3572,width=.08,peak=.24,send=.11)
+    p.pick(m,"twill",37,-17.,-.14,.76,.15,.219,1.084,.17,247,3227)
+    p.hit(m,46,"rail",-21.,-.41,.58,damp=.47,sharp=.47,send=.43)
+    p.hit(m,47.35,"rail",-23.,-.43,.51,damp=.38,sharp=.37,send=.41)
+    p.pick(m,"chain",46.62,-20.,-.39,1.03,.087,.17,.674,.39,118,1896)
+    p.pick(m,"pant",60,-16.,.01,.755,.172,.159,.897,.17,132,2521)
+    p.cloth(m,71,.34,-18.,-.14,"linen",fold=.34,send=.21)
+    p.pick(m,"sleeve",75,-16.,-.09,1.79,.134,.257,.841,.28,166,3471)
+    p.pick(m,"membrane",83,-21.,-.24,8.125,.112,.136,1.173,.32,316,2826)
+    p.hit(m,88,"hide",-18.,-.06,.879,damp=.73,sharp=.27)
+    scrape(m,94.71,-14.,-.03,.127,[0.,6.74],1.09)
+    scrape(m,97.66,-19.,-.03,.073,[0.],1.29)
     p.pick(m,"sleeve",107,-17.,.02,1.035,.134,.231,1.116,.18)
-    p.hit(m,115,"hide",-15.,.04,.871,sharp=.31,damp=.74)
-    p.pick(m,"wearyworker",124,-17.,-.07,5.18,.138,.28,1.077,.2,133,2733)
-    p.pick(m,"passingsteps",130,-18.,-.44,6.61,.282,.277,.71,.62,172,1433)
-    p.cloth(m,142,.552,-17.,-.48,"canvas",fold=.61,send=.31)
-    m.space(.397,.014,.31,2426)
+    p.pick(m,"shudder",116,-16.,-.21,.325,.159,.234,.858,.16,154,2511)
+    p.pick(m,"pant",119,-20.,-.23,2.275,.094,.101,.962,.19,143,2913)
+    p.pick(m,"strap",132,-17.,-.29,1.185,.184,.121,.881,.29,121,2972)
+    p.hit(m,135,"frame",-16.,-.32,.714,damp=.67,sharp=.34)
+    p.pick(m,"buckles",135.39,-17.,-.31,.61,.09,.125,.707,.29,291,3750)
+    p.pick(m,"chain",142,-16.,.32,.46,.071,.289,.971,.27,132,4456)
+    p.hit(m,146.26,"brass",-21.,.35,.773,damp=.51,sharp=.33)
+    m.space(.474,.017,.33,2410)
+
+
+def graphite(m,f,db,pan):
+    """A graphite point moves without lifting for the whole word 'well'."""
+    # Distance in mm travelled by the tip on each frame of the card,
+    # measured from STROKE in period8_postcard. The two l loops are
+    # distinct long movements with a quick turn at the top.
+    mm=np.array([3.59,5.78,2.84,5.18,2.75,3.68,2.76,7.91,1.89,2.67,
+       3.13,3.74,4.38,1.84,4.47,3.18,3.19,6.23,10.58,2.75,2.64,7.7,
+       5.77,2.74,10.62,6.97,2.05,5.36,9.71,3.19,6.96])
+    d=len(mm)/30.
+    t=secs(d)
+    speed=np.interp(t*30.,np.arange(len(mm))+.5,mm)/10.62
+    corners=np.arange(1.,32.)
+    pressure=np.ones(31)
+    pressure[[3,6,8,13,19,23,26,30]]=[.22,.51,.36,.24,.52,.62,.45,.09]
+    force=np.interp(t*30.,corners,pressure)*p.grain(m,t,.009,.42)
+    # Soft wood resonating under the graphite, paper tooth and dust.
+    grain=p.grain(m,t,.0018,.853)
+    angle=TAU*np.cumsum((98.+speed*453.)*p.grain(m,t,.004,.59))/SR
+    leaf=m.noise(d,771,4468)*(.29+.71*np.cos(angle)**6)
+    wood=m.noise(d,238,1097)
+    line=force*grain*(speed*leaf+.37*speed**.58*wood)
+    m.add(f,edge(line,.018,.027),db,pan,.16)
+    p.hit(m,f+.12,"click",db-6.,pan,.783,damp=.27,sharp=.29,send=.13)
+    p.hit(m,f+20.9,"click",db-6.,pan+.07,.741,damp=.21,sharp=.31,send=.12)
 
 
 def sy_cysts(m):
-    # The bench, writing and a candle. Do not let a full street crowd
-    # through the canvas when the only movement is the flame.
-    p.booth(m,-24.,.768,-.39,width=1822,focus=[(1,0),(38,-3),(67,-6),(108,-4),(136,-1),(150,-1)])
-    wick(m,-19.,.23,[(1,-4),(43,-3),(57,0),(66,-8),(78,-6),(104,-7),(128,-4),(143,-2)],[(8,-3),(38,-4),(46,-1),(53,1),(56,4),(81,-4),(123,-2),(142,-1)])
-    p.air(m,-24.,-.53,[(1,-3),(17,-4),(44,-6),(62,-3),(96,-6),(121,-8),(150,-1)],top=221,wash=936)
-    p.pick(m,"writing",5,-17.,-.12,3.065,.241,.416,.903,.19,191,5018)
-    p.hit(m,14,"click",-16.,-.21,.78,damp=.53,sharp=.18,send=.28)
-    p.pick(m,"envelope",24,-14.,-.08,1.455,.273,.612,.829,.22,154,4620)
-    p.pick(m,"sleeve",39,-17.,.09,2.115,.241,.173,.956,.17)
-    p.hit(m,42,"frame",-16.5,.23,.936,damp=.66,sharp=.41)
+    # The Postcard. Start close enough to hear the graphite on the
+    # grain, then let the pencil finish travelling while the hand recoils.
+    p.booth(m,-26.,.768,-.39,[(43,-26.),(98,-28.)],width=1822,focus=[(1,-7),(27,-6),(38,-3),(67,-6),(108,-4),(136,-1),(150,-1)])
+    wick(m,-20.,.23,[(1,-6),(42,-5),(57,-2),(66,-7),(78,-4),(104,-6),(121,-4),(129,0),(138,-2),(150,-6)],
+         [(8,-3),(38,-4),(55,-1),(71,2),(79,-2),(124,3),(129,2),(130,1),(139,-3)])
+    p.air(m,-25.,-.53,[(1,-4),(17,-4),(44,-6),(62,-3),(96,-6),(118,-7),(131,0),(150,-3)],top=221,wash=1037)
+    graphite(m,1,-12.5,-.11)
+    p.pick(m,"writing",26,-21.,-.12,3.065,.221,.31,.914,.21,329,4108)
+    p.pick(m,"twill",33,-16.,.09,.185,.113,.261,.825,.13,247,2760)
+    p.hit(m,33.15,"hide",-17.,.04,.914,damp=.47,sharp=.32)
+    p.pick(m,"keychain",33,-20.,.07,3.025,.074,.11,.76,.19,215,3016)
+    p.hit(m,39,"click",-19.,.04,1.07,damp=.36,sharp=.24)
+    p.hit(m,41,"frame",-14.,-.03,1.282,damp=.49,sharp=.53)
+    p.hit(m,41.34,"click",-15.,.04,.87,damp=.76,sharp=.51)
+    # The brass ferrule bounces clear from 42 to 45. The shaft then
+    # turns through just over one full revolution on the boards.
+    for i,at in enumerate([45.,46.11,47.37,48.56,49.71,50.86,52.09,54.06]):
+        loc=.03+i*.027
+        p.hit(m,at,"frame",-16.-.91*i,loc,1.274,damp=.39,sharp=.3,send=.17)
+        p.hit(m,at+.13,"click",-19.-.81*i,loc,.711,damp=.71,sharp=.51,send=.21)
+    p.pick(m,"pen",48,-18.,.17,1.37,.181,.227,.693,.18,333,2844)
+    p.hit(m,57,"click",-13.5,.26,.834,damp=.73,sharp=.43,send=.14)
     p.pick(m,"wearyworker",55,-15.,.03,.205,.161,.295,.937,.21,137,3245)
-    p.draught(m,55,.334,-19.,.14,2740,825,send=.08)
-    p.pick(m,"twill",58,-14.,.12,.185,.16,.392,1.132,.14)
-    p.hit(m,60.5,"hide",-18.,.06,.866,damp=.52,sharp=.46)
-    p.pick(m,"chair",65,-17.,-.31,.92,.123,.191,.947,.47,78,2070)
-    p.cloth(m,91,.39,-21.,-.24,"linen",send=.17,fold=.47)
-    p.pick(m,"expire",100,-15.,-.04,.975,.536,.557,.774,.15,135,2951)
-    p.pick(m,"membrane",118,-18.,-.12,8.125,.319,.275,.766,.17,352,3018)
-    p.paper(m,130,-16.,-.07,1.087,fold=1,send=.24)
-    p.hit(m,135,"hide",-17.,-.08,1.16,damp=.43,sharp=.28)
+    p.pick(m,"sleeve",64,-17.,-.11,2.115,.241,.173,.956,.17)
+    p.hit(m,66,"click",-15.,-.14,.729,damp=.81,sharp=.74)
+    p.hit(m,66.23,"frame",-17.,-.14,1.081,damp=.41,sharp=.29)
+    p.draught(m,76,.32,-19.,-.16,2071,871,send=.08)
+    p.pick(m,"coat",79,-15.,-.07,1.26,.264,.266,1.13,.2,253,2832)
+    p.pick(m,"chair",84,-18.,-.31,.92,.123,.191,.947,.47,78,2070)
+    p.pick(m,"expire",95,-15.,-.04,.975,.356,.336,.814,.15,135,2951)
+    p.pick(m,"envelope",100,-15.,-.12,1.455,.126,.362,.849,.23,174,4379)
+    p.cloth(m,107,.462,-17.,-.14,"linen",send=.17,fold=.53)
+    p.paper(m,115,-15.,-.23,1.017,fold=1,send=.2)
+    p.hit(m,118,"hide",-17.,-.21,1.16,damp=.43,sharp=.28)
+    p.draught(m,125,.611,-22.,-.14,651,313,send=.28)
     m.space(.42,.016,.36,2980)
 
 
-def shiver(m,frame,stop,plate,db,pan,body,weight):
-    """A small spoon trembles intermittently against the lip of a cup.
-    As the cup grows less steady, it touches the saucer more often.
-    """
-    when=frame
-    cycle=0
-    while when<stop:
-        cycle+=1
-        tilt=m.rng.uniform(.42,1.18)
-        phase=(when-frame)/(stop-frame)
-        if m.rng.random()>.23:
-            k=body*m.rng.uniform(.994,1.006)
-            loud=db-8.3*(1.-tilt)
-            if cycle%2:
-                p.hit(m,when,"click",loud,pan,1.51*k,damp=.81,sharp=.19,send=.17)
-                p.hit(m,when+.067,plate,loud-5.5,pan,k,damp=.17,sharp=.16,send=.19)
-            elif tilt>.66:
-                p.hit(m,when,plate,loud,pan,k,damp=.33,sharp=.22,send=.17)
-                p.hit(m,when-.02,"frame",loud-4.,pan,.823,damp=.23,sharp=.27,send=.17)
-            if m.rng.random()<.38:
-                p.hit(m,when+.41*tilt,"click",loud-7.,pan,k*1.17,damp=.51,sharp=.42,send=.19)
-        when+=m.rng.uniform(1.49,3.81)*(1.211-.37*phase)/weight
+def tea_mug(m,pan,across):
+    # The tin cup resonates above the irregularities in the floor.
+    # The final meeting is with the wood of the crate.
+    p.hit(m,26,"heel",-16.,pan,.783,damp=.51,sharp=.33,send=.28)
+    p.hit(m,26.18,"tin",-21.,pan,.731,damp=.43,sharp=.58,send=.31)
+    p.pick(m,"tins",26.2,-14.,pan,1.455,.089,.137,.874,.36,179,4230)
+    p.pick(m,"hollow",38.3,-17.,pan+.57*across,1.975,.212,.41,.664,.27,216,3842)
+    for f,position,duration in [(27.,0.,.28),(33.,.34,.33),(41.,.71,.29)]:
+        phase=secs(duration)/duration
+        roll=m.noise(duration,117,413)+.39*m.noise(duration,631,1118)
+        roll*=p.grain(m,phase,.035,.71)*np.sin(phase*np.pi)**.56
+        m.add(f,edge(roll,.032,.043),-19.-position*2.,pan+across*position,.31)
+    for f,rot,db in [(29.2,.17,-16.),(32.61,.34,-13.5),(35.8,.51,-22.),
+                      (38.58,.63,-12.),(44.6,.79,-18.),(48.3,.94,-21.)]:
+        az=pan+rot*across
+        p.hit(m,f,"frame",db-4.,az,1.13,damp=.29,sharp=.41,send=.27)
+        p.hit(m,f+.19,"tin",db-6.,az,.738,damp=.27,sharp=.41,send=.28)
+    az=pan+across
+    p.hit(m,51,"panel",-14.,az,1.213,damp=.62,sharp=.59)
+    p.hit(m,51.13,"tin",-22.,az,.732,damp=.61,sharp=.57,send=.28)
+    p.pick(m,"tins",51.14,-17.,az,1.08,.116,.192,.742,.31,137,4062)
+    p.hit(m,55.62,"click",-18.,az-.025,.878,damp=.34,sharp=.37)
+    p.hit(m,61,"tin",-19.,az-.05,.742,damp=.224,sharp=.71,send=.21)
 
 
 def sy_fever(m):
-    p.booth(m,-25.,.907,.47,width=2330,focus=[(1,-2),(41,-2),(74,-5),(89,-4),(103,-1),(121,-2),(148,0)])
-    wick(m,-23.,-.48,[(1,-3),(34,-1),(78,-5),(112,-1),(129,0),(148,-2)],[(31,0),(56,-1),(81,2),(86,1),(139,-3)])
-    p.air(m,-25.,.53,[(1,-2),(42,-3),(79,0),(82,-4),(115,-6),(143,-2)],top=174,wash=830)
-    p.pick(m,"shiver",3,-16.,.11,.86,.18,.31,1.09,.19,152,2731)
-    p.pick(m,"tumble",11,-17.,.23,.275,.193,.376,.939,.21,276,3551)
-    shiver(m,8,27,"glaze",-19.,.18,.932,.91)
-    p.pick(m,"twill",25,-17.5,.14,.76,.139,.201,.932,.19)
-    p.hit(m,37,"frame",-16.,.18,.693,damp=.7,sharp=.23)
-    p.pick(m,"sugarcube",37.5,-18.,.21,.305,.133,.153,.743,.21,175,4188)
-    p.pick(m,"shudder",44,-14.,.07,.69,.128,.279,1.138,.12,125,2572)
-    p.pick(m,"membrane",53,-19.,-.31,15.475,.231,.34,.624,.23,103,2216)
-    p.spill(m,61,.62,64,-17.,-.21,269,1719,width=.21,send=.22)
-    p.pick(m,"wetclay",66,-19.,-.39,14.505,.219,.277,1.148,.26)
-    p.pick(m,"twill",76,-18.,.03,.185,.132,.174,.66,.15,146,2194)
-    shiver(m,82,111,"glaze",-17.,.14,.932,1.14)
-    p.pick(m,"shiver",86,-15.,.02,1.55,.211,.24,1.034,.14,143,3113)
-    p.pick(m,"china",93,-19.,.17,3.06,.162,.294,1.049,.31)
-    p.hit(m,115,"hide",-14.,.09,.92,damp=.75,sharp=.36,send=.16)
-    p.pick(m,"sugarcube",115.3,-16.,.1,.52,.106,.131,.737,.15,146,3281)
-    p.cloth(m,121,.61,-18.,.01,"wool",fold=.53)
-    p.pick(m,"expire",138,-17.,.03,.975,.367,.357,.853,.16,116,2834)
+    # Cold Stove. The tiny sound from the far end of the room
+    # hangs in the air before the second shudder travels down the cot.
+    p.booth(m,-26.,.907,.47,[(55,-27.),(104,-29.)],width=2330,focus=[(1,-2),(41,-2),(61,-5),(75,-2),(89,-4),(127,-1),(148,-5)])
+    p.air(m,-23.,.53,[(1,-5),(14,-1),(38,-6),(77,-2),(114,-6),(143,-2)],top=217,wash=815)
+    p.pick(m,"shiver",3,-15.,.11,.86,.13,.32,1.067,.16,145,2741)
+    p.cloth(m,4,.38,-17.,.19,"wool",fold=.32)
+    p.draught(m,8,.651,-19.,-.36,218,466,drag=.73,send=.39)
+    p.pick(m,"coat",18,-18.,.11,1.26,.112,.277,.984,.21,145,2460)
+    tea_mug(m,-.145,-.16)
+    p.pick(m,"shudder",74,-16.,.04,.69,.176,.291,1.071,.19,134,2973)
+    p.hit(m,80,"sole",-14.,.2,.781,damp=1.22,sharp=.29)
+    p.hit(m,80.48,"plank",-15.,.21,.937,damp=.68,sharp=.31)
+    p.pick(m,"shiver",82,-16.,.05,1.55,.217,.253,1.134,.22,146,2831)
+    p.hit(m,92,"panel",-17.,-.33,.634,damp=.49,sharp=.42)
+    p.pick(m,"spigot",92.33,-17.,-.37,.915,.124,.209,.621,.38,171,2771)
+    for f in [92.15,94.27,95.83,98.2]:
+        p.hit(m,f,"rail",-21.-(f-92)*.56,-.36,.672,damp=.59,sharp=.37,send=.39)
+    p.pick(m,"coat",114,-15.,-.09,2.54,.196,.297,.913,.13,131,2917)
+    p.hit(m,117.7,"hide",-19.,-.09,.91,damp=.41,sharp=.24,send=.19)
+    p.cloth(m,112,.64,-17.,-.11,"wool",fold=.48)
+    p.pick(m,"shudder",133,-16.,.02,.325,.213,.38,1.092,.21,178,2816)
+    p.pick(m,"twill",135,-18.,.06,.185,.114,.193,.817,.17)
+    p.pick(m,"intake",147,-15.,.07,.321,.271,.135,1.021,.17,172,3042)
     m.space(.43,.012,.29,2714)
 
 
 def tx_insect(m):
-    # The operator leans very close. Nails on a button, a folded ridge
-    # pulled tight, the two hands coming together out of sight of the room.
-    p.booth(m,-26.,.783,.24,width=1576,focus=[(1,0),(28,-5),(89,-7),(129,-4),(150,-1),(165,0)])
-    p.air(m,-25.,-.48,[(1,0),(32,-5),(51,-9),(84,-10),(131,-3),(154,-2)],top=254,wash=1641)
-    wick(m,-24.,.39,[(1,-2),(56,-6),(89,-2),(128,-6),(146,-4),(161,0)],[(5,-2),(61,2),(79,-4),(112,1),(155,1)])
-    p.pick(m,"quiet",11,-15.,-.09,.24,.17,.62,1.127,.16,173,2803)
-    p.pick(m,"sleeve",21,-16.,.17,1.79,.234,.197,1.13,.11)
-    p.cloth(m,30,.31,-18.,.04,"hemp",fold=.44,send=.08)
-    p.pick(m,"membrane",34,-15.,.01,8.125,.144,.136,.976,.14,431,5720)
-    p.hit(m,40,"click",-13.,.04,.922,damp=.79,sharp=.89,send=.113)
-    p.hit(m,40.15,"hide",-16.,.05,1.09,sharp=.26,damp=.64,send=.104)
-    p.pick(m,"twill",45,-15.,-.09,.185,.145,.233,.811,.075,361,4947)
-    p.pick(m,"sleeve",59,-17.,-.08,1.035,.197,.264,.71,.08,376,4620)
-    p.hit(m,72,"click",-14.,-.03,.947,damp=.58,sharp=.68,send=.112)
-    p.hit(m,72.04,"hide",-15.,.01,1.124,sharp=.37,damp=.51,send=.084)
-    p.cloth(m,75,.308,-19.,.06,"leather",fold=.33,send=.09)
-    scrape(m,81,-18.,.06,.071,[0,2.71],1.23,.08)
-    p.pick(m,"membrane",95,-18.,.04,15.475,.135,.337,.93,.11,176,4387)
-    p.pick(m,"wearyworker",112,-17.,.09,3.94,.183,.31,.923,.17,152,2814)
-    p.hit(m,122,"hide",-16.,.06,.953,sharp=.42,damp=.93)
-    p.pick(m,"coat",127,-16.,.12,1.26,.213,.246,1.093,.18,121,3681)
-    p.pick(m,"chair",140,-16.,-.18,1.16,.271,.386,.827,.43,71,2175)
-    p.pick(m,"strap",153,-18.,.16,1.185,.24,.261,1.042,.21,245,3193)
-    p.cloth(m,159,.28,-17.,.23,"wool",fold=.66)
-    m.space(.384,.013,.27,2371)
+    # Seam. Keep the booth beyond the partition. On the two insert
+    # cuts, individual threads rasp against one another at the lens.
+    p.booth(m,-27.,.783,.24,[(60,-28.),(75,-32.),(135,-32.)],width=1576,
+            focus=[(1,-1),(28,-4),(57,-1),(61,-9),(90,-3),(131,-3),(135,-19),(165,-21)])
+    p.air(m,-22.,-.41,[(1,-4),(32,-6),(51,-2),(63,-9),(81,-10),
+          (114,-3),(131,-5),(136,-17),(154,-14),(165,-19)],top=204,wash=971)
+    p.draught(m,5,1.87,-24.,-.38,312,224,drag=.65,send=.35)
+    p.draught(m,129,1.33,-35.,-.41,221,397,drag=.83,send=.41)
+    p.pick(m,"coat",9,-17.,.08,.34,.19,.39,.771,.14,145,2548)
+    p.creak(m,9.6,.248,-23.,.06,137,164,grain_rate=.016,send=.19)
+    p.pick(m,"sleeve",21,-18.,.17,1.79,.234,.197,1.13,.11)
+    p.cloth(m,28,.264,-20.,.04,"hemp",fold=.44,send=.08)
+    for i,f in enumerate((37.,44.)):
+        p.pick(m,"membrane",f-.8,-17.,.04,8.125,.137,.123,.947+.15*i,.11,431,4857)
+        p.hit(m,f,"click",-15.-i,.04,.913,damp=.62,sharp=.67,send=.11)
+        p.hit(m,f+.19,"hide",-17.,.05,1.11,sharp=.29,damp=.44,send=.08)
+    p.pick(m,"sleeve",49,-18.,-.08,1.035,.154,.186,.789,.12,316,3713)
+    p.pick(m,"shudder",55,-16.,.01,1.05,.157,.213,.921,.21,156,2973)
+    scrape(m,60,-21.,.06,.167,[0],.791,.09)
+    for i,f in enumerate((66.87,68.29,69.08)):
+        p.hit(m,f,"click",-20.-i,.06,1.37-.084*i,damp=.21,sharp=.39,send=.07)
+    p.pick(m,"exhale",72,-14.5,.01,.575,.093,.163,1.049,.16,211,3173)
+    p.hit(m,72.19,"hide",-18.,.03,1.218,damp=.49,sharp=.19,send=.09)
+    p.pick(m,"twill",86,-15.,.04,.185,.136,.171,1.071,.09,173,4727)
+    p.cloth(m,88,.374,-17.,-.09,"wool",fold=.49)
+    p.pick(m,"sleeve",95,-18.,-.16,2.115,.157,.211,.894,.17,141,2543)
+    for i,f in enumerate((101.,108.)):
+        pan=-.06-.08*i
+        p.pick(m,"stopper",f,-15.-1.5*i,pan,.225,.076,.111,1.24-.27*i,.18,126,3491)
+        p.hit(m,f+.1,"frame",-16.-i,pan,.91,damp=.41,sharp=.38,send=.21)
+        p.hit(m,f+.23,"click",-17.-i,pan,.837,damp=.67,sharp=.38,send=.13)
+    p.pick(m,"strap",119,-17.,-.16,1.185,.162,.229,.931,.16,137,2711)
+    scrape(m,120,-17.,-.19,.224,[0],.84,.14)
+    p.pick(m,"membrane",130,-21.,-.16,15.175,.087,.233,.812,.21,74,2047)
+    p.hit(m,137,"click",-30.,-.07,1.47,damp=.23,sharp=.34,send=.08)
+    p.spill(m,142,.226,16,-31.,.03,676,2672,width=.14,peak=.18,send=.14)
+    m.space(.412,.014,.26,2470)
+
+
+def silver(m,f,db,pan):
+    """Damp fingers stick, release and rasp over the cold mirror."""
+    p.hit(m,f,"click",db-2,pan,.793,damp=.31,sharp=.47,send=.148)
+    for n,(start,length,pitch,level) in enumerate([
+            (.65,.086,831.,-2.),(3.3,.177,527.,.5),(6.65,.13,684.,-4.),
+            (9.21,.124,683.,-3.),(12.79,.071,1069.,-4.)]):
+        t=secs(length)
+        press=np.sin(np.pi*t/length)**.62
+        force=p.grain(m,t,.009,.73)*p.grain(m,t,.002,.41)
+        clock=TAU*np.cumsum(pitch*(.73+.27*press)*p.grain(m,t,.007,.19))/SR
+        grain=m.noise(length,324,1874)+.51*m.noise(length,973,3346)
+        rub=(.23*np.sin(clock)+.11*np.sin(clock*1.96))*press
+        y=(grain+rub)*force*press
+        m.add(f+start,edge(y,.003,.004),db+level,pan+start*.008,.22)
 
 
 def sy_skin_lesions(m):
-    # The wind catches a corner of a letter. When the helmet comes
-    # down against the edge of the table it deadens the next impact.
-    p.booth(m,-24.,.872,.28,width=2270,focus=[(1,-1),(44,-2),(87,-5),(119,-4),(153,-1),(169,0)])
-    p.air(m,-23.,.42,[(1,-2),(21,-5),(44,-4),(72,-2),(89,0),(106,-2),(139,-7),(168,-2)],top=321)
-    p.pick(m,"sleeping",9,-16.,-.13,11.24,.314,.51,1.17,.14,131,3214)
-    p.pick(m,"twill",16,-17.,-.37,.76,.224,.186,.897,.39,179,2429)
-    p.hit(m,27,"frame",-14.,-.17,.722,damp=.68,sharp=.41)
-    p.pick(m,"tins",27.3,-17.,-.16,1.455,.106,.229,.624,.39,165,3497)
-    p.hit(m,28.7,"tin",-19.,-.19,.641,damp=.31,sharp=.51)
-    p.pick(m,"strap",36,-17.,-.23,.63,.219,.317,.944,.19,131,2392)
-    p.pick(m,"envelope",49,-14.,.03,1.455,.324,.293,1.17,.21,245,5241)
-    p.cloth(m,57,.329,-16.,.17,"linen",fold=.31,send=.19)
-    p.pick(m,"membrane",61,-17.,.12,8.125,.192,.133,1.142,.17,387,5319)
-    p.hit(m,70,"frame",-15.,-.19,.722,damp=.49,sharp=.13)
-    p.hit(m,70.4,"tin",-20.,-.17,.636,damp=.19,sharp=.39)
-    p.paper(m,85,-15.,.18,.971,fold=1,send=.23)
-    p.pick(m,"quiet",96,-16.,-.02,1.28,.25,.298,1.076,.12,146,2791)
-    p.cloth(m,107,.486,-17.,-.03,"leather",send=.14,fold=.37)
-    p.pick(m,"writing",114,-17.,.16,2.775,.114,.196,.746,.22,328,4871)
-    p.pick(m,"coat",121,-18.,-.05,2.54,.214,.427,.701,.32)
-    p.hit(m,128,"hide",-17.,.09,1.13,damp=.76,sharp=.34)
-    p.pick(m,"wearyworker",140,-15.,.11,4.52,.257,.427,1.028,.26,122,2536)
-    p.pick(m,"membrane",153,-16.,-.16,15.175,.268,.36,.784,.26,196,3294)
-    p.hit(m,164,"click",-19.,-.16,.793,damp=.66,sharp=.46)
-    m.space(.571,.017,.33,2440)
+    # The Shaving Glass. A little air behind a canvas curtain. The
+    # broken ring on the rod is the last thing we hear before it closes.
+    from sound_archive8_ward import vessel
+    p.booth(m,-25.,.872,.28,[(49,-28.),(91,-26.)],width=2270,focus=[(1,-1),(19,-2),(35,-7),(51,-4),(79,-7),
+           (96,-4),(115,-9),(143,-5),(165,-1)])
+    p.air(m,-20.,.33,[(1,-10),(21,-14),(44,-9),(73,-8),(89,-12),(108,-10),
+          (121,0),(133,-3),(147,-5),(156,-7),(163,-15)],top=283,wash=1468)
+    p.droplet(m,1.79,-14.,.19,.79,deep=.14)
+    vessel(m,1.90,-18.,.21,342.,.61,.62)
+    p.pick(m,"oldporter",8,-17.,-.09,4.057,.286,.397,1.19,.25,168,2730)
+    p.cloth(m,15,.391,-18.,.12,"linen",fold=.35)
+    silver(m,22,-17.,.16)
+    p.pick(m,"membrane",37,-18.,.25,8.125,.134,.087,.742,.18,225,2588)
+    p.pick(m,"sleeve",47,-15.,.21,2.115,.144,.275,.751,.16,198,3215)
+    p.pick(m,"tea",57,-18.,-.09,.63,.132,.166,.887,.14,127,2670)
+    p.hit(m,60,"hide",-18.,-.04,.877,damp=.73,sharp=.31,send=.21)
+    p.hit(m,60.23,"frame",-22.,-.09,.776,damp=.58,sharp=.26)
+    p.pick(m,"enamel",59.79,-17.,-.14,.09,.067,.259,.668,.21,155,2914)
+    vessel(m,60.15,-18.,-.14,342.,.61,.39)
+    p.spill(m,59.8,.261,38,-16.,-.11,421,1972,material="water",width=.15)
+    p.pick(m,"splash",66,-15.,-.08,2.36,.138,.41,1.09,.41,134,3657)
+    p.spill(m,66,.348,61,-17.,-.07,354,1931,material="water",send=.24,width=.17)
+    p.droplet(m,73,-17.,-.19,.88,deep=.37)
+    p.droplet(m,80,-14.,-.15,.95,deep=.18)
+    vessel(m,80.13,-18.,-.16,342.,.45,.59)
+    p.pick(m,"shudder",94,-15.,-.08,1.775,.141,.171,1.05,.19,143,3084)
+    p.pick(m,"lock",108,-15.,.26,.275,.114,.216,.847,.46,134,2739)
+    p.hit(m,109.91,"panel",-16.,.29,.709,damp=.63,sharp=.31,send=.47)
+    p.draught(m,111,.708,-21.,.25,913,216,drag=.41,send=.49)
+    p.pick(m,"membrane",118,-17.,.19,15.475,.273,.38,.798,.33,121,3117)
+    p.cloth(m,111,.431,-18.,.32,"linen",send=.42,fold=.29)
+    p.cloth(m,125,.521,-18.,.17,"canvas",send=.29)
+    p.pick(m,"signalman",139,-19.,.09,4.175,.174,.235,.823,.27,143,1483)
+    p.pick(m,"sleeve",147,-16.,.12,1.79,.183,.154,.784,.18,173,3921)
+    # Rings tracking up a rod. Metal gathers at the left jamb.
+    p.hit(m,151,"brass",-20.,.36,.881,damp=.51,sharp=.34)
+    for i,at in enumerate([151,153.13,156.17,157.72,159.07,160.33,162.09]):
+        pan=.36-.079*i
+        p.hit(m,at,"rail",-18.-(i%4),pan,1.128+.017*i,damp=.29,sharp=.71)
+        p.hit(m,at+.27,"click",-19.-(i%3),pan,.827-.021*i,damp=.77,sharp=.35)
+    p.pick(m,"chain",157,-17.,.04,1.03,.187,.209,1.113,.34,371,4230)
+    p.cloth(m,151,.378,-15.,.03,"linen",fold=.67)
+    p.hit(m,164.15,"frame",-17.,-.28,.96,damp=.63,sharp=.21)
+    m.space(.493,.014,.34,2648)
 
 
 def tx_air(m):
-    # The shutter swings out. Three uneven responses travel around
-    # the room. The last is heard from inside the hanging blanket.
-    p.booth(m,-24.,.951,-.26,focus=[(1,-2),(20,-5),(36,-3),(70,0),(114,-2),(142,-1)])
-    p.air(m,-22.,.62,[(1,-6),(16,-3),(28,0),(61,-1),(77,-6),(110,-4),(150,-3)],top=319,wash=2431)
-    p.pick(m,"hinge",5,-17.,.47,.705,.213,.316,.824,.46,77,2531)
-    p.draught(m,4,1.4,-20.,.53,260,475,drag=.86,send=.46)
-    p.pick(m,"gate",16,-14.,.51,.825,.135,.26,.818,.43,171,2673)
-    p.cloth(m,22,.594,-17.,.33,"canvas",fold=.28,send=.34)
-    p.pick(m,"catch",28,-13.,-.42,.265,.15,.583,1.119,.47,163,3024)
-    p.pick(m,"sleeve",39,-18.,-.43,.095,.087,.286,1.026,.42,258,3194)
-    p.pick(m,"keychain",45,-17.,.06,4.45,.137,.192,.865,.28,294,4982)
-    p.hit(m,46,"glaze",-23.,.1,.751,damp=.32,sharp=.21)
-    p.pick(m,"wearyworker",51,-17.,.08,6.73,.179,.202,.853,.19,151,3544)
-    p.pick(m,"hack",62,-13.,.08,1.505,.225,.193,.944,.22,125,3741)
-    p.pick(m,"hack",71,-15.,.07,1.895,.149,.307,.966,.26,146,3094)
-    p.hit(m,72,"plank",-15.,.12,.693,damp=.66,sharp=.32)
-    p.pick(m,"twill",76,-18.,.02,.76,.242,.416,.873,.19)
-    p.pick(m,"chain",88,-19.,-.05,3.155,.193,.191,.82,.26)
-    p.pick(m,"dry",96,-15.,.51,.275,.165,.49,.776,.59,143,2171)
-    p.pick(m,"quiet",108,-19.,.04,.24,.21,.298,.89,.19,152,3352)
-    p.cloth(m,119,.478,-15.,.26,"wool",fold=.51)
-    p.pick(m,"catch",128,-16.,-.36,2.145,.194,.465,1.143,.53,157,1641)
-    p.hit(m,134,"frame",-17.,-.31,.667,damp=.43,sharp=.32)
-    m.space(.83,.019,.42,2516)
+    # The order of the four responses follows the turn of the lamp.
+    # Keep it audible through each new angle, then take it away.
+    p.booth(m,-26.,.951,-.26,[(39,-26.),(73,-25.),(106,-26.),(137,-25.)],
+            focus=[(1,-2),(20,-6),(36,-3),(70,0),(114,-2),(142,-5),(150,-7)])
+    p.air(m,-20.,.41,[(1,-10),(16,-10),(29,-2),(50,-6),(64,-3),(77,-8),
+           (90,-9),(112,-3),(128,-6),(140,0),(146,-5),(150,-9)],top=281,wash=1964)
+    p.draught(m,1,1.55,-22.,.39,315,587,drag=.861,send=.41)
+    p.draught(m,100,1.31,-24.,-.47,496,219,drag=.714,send=.31)
+    wick(m,-22.,-.11,[(1,-3),(21,0),(38,-4),(55,-12),(74,-8),(96,-4),(106,-12),
+          (129,-16),(138,0),(142,-2),(144,-54),(150,-68)],[(11,1),(27,-3),(94,0),(142,3)])
+    p.pick(m,"keychain",9,-16.,-.12,4.45,.13,.179,.829,.41,241,3864)
+    p.hit(m,9.27,"rail",-22.,-.13,.874,damp=.38,sharp=.23,send=.37)
+    # A man beside the lamp. His second effort now comes from the far wall.
+    p.pick(m,"catch",16,-10.,.34,.265,.11,.34,.909,.27,157,3421)
+    p.pick(m,"sleeve",21,-20.,.41,.095,.087,.241,1.018,.42,251,2876)
+    p.creak(m,31,.257,-18.,.01,242,169,grain_rate=.021,send=.34)
+    p.pick(m,"catch",41,-20.,.55,2.145,.144,.366,.877,.69,163,1662)
+    # Cloth right against the mouth for the second one.
+    p.pick(m,"sleeve",46,-15.,-.07,1.035,.158,.259,.946,.13,216,3617)
+    p.pick(m,"hack",49,-13.,-.06,1.03,.209,.256,1.096,.21,174,2814)
+    p.pick(m,"hack",62,-16.,-.08,1.895,.143,.312,1.116,.23,147,1817)
+    p.cloth(m,65,.318,-17.,-.11,"wool",fold=.26,send=.23)
+    # Higher up by the stair, with wood reflecting the reply.
+    p.pick(m,"passingsteps",76,-18.,-.19,2.27,.138,.217,.693,.43,112,2613)
+    p.hit(m,76.67,"plank",-18.,-.17,.762,sharp=.29,damp=.61)
+    p.pick(m,"dry",82,-14.,-.06,.275,.179,.377,.863,.41,128,2473)
+    p.pick(m,"twill",86,-18.,-.17,.76,.142,.264,.971,.21)
+    p.pick(m,"chain",96,-16.,.16,3.155,.146,.211,.779,.32,147,3118)
+    p.hit(m,96.13,"glaze",-21.,.18,.77,damp=.41,sharp=.35)
+    p.pick(m,"catchdry",106,-21.,-.44,.475,.251,.327,.934,.64,207,1977)
+    # Weak waking movement, away from the light.
+    p.pick(m,"chair",112,-16.,.16,1.24,.261,.246,.713,.34,93,1938)
+    p.pick(m,"croak",116,-14.,-.09,.495,.177,.234,.944,.29,148,2733)
+    p.pick(m,"sleeping",120,-19.,.14,4.736,.136,.274,1.04,.26,148,2648)
+    p.pick(m,"shudder",133,-14.,.03,.289,.143,.172,1.074,.23,172,2841)
+    p.draught(m,137,.381,-17.,.03,441,1513,drag=.611,send=.17)
+    p.hit(m,143,"click",-13.,.02,1.063,damp=.54,sharp=.38,send=.21)
+    p.cloth(m,142,.14,-17.,.01,"linen",fold=.44,send=.14)
+    m.space(.79,.021,.39,2516)
 
 
 def ab_spore(m):
     from sound_archive8_front import cord
-    p.booth(m,-23.,.721,-.31,width=2094,focus=[(1,-2),(48,-6),(86,-4),(147,-3),(188,0)])
-    p.air(m,-23.,-.48,[(1,0),(21,-3),(47,-5),(61,-8),(94,-3),(111,-6),(163,-7),(187,-1)],top=314,wash=970)
-    p.pick(m,"pant",5,-17.,-.04,2.71,.216,.366,.867,.31,122,2716)
-    p.pick(m,"passingsteps",14,-16.,-.27,1.15,.164,.269,.861,.46,71,1951)
-    p.pick(m,"coat",22,-16.,.12,1.26,.296,.314,.834,.21,143,2710)
-    cord(m,26,-16.,.26,.341,.974,.48,.24)
-    p.hit(m,34,"frame",-17.,.36,.781,damp=.51,sharp=.37)
-    p.pick(m,"membrane",38,-14.,.27,10.175,.093,.237,.773,.34,181,3917)
-    p.hit(m,38.3,"panel",-16.,.32,.931,sharp=.39,damp=.78)
-    # Chips land on the running board first, then the fines on canvas.
-    p.spill(m,42,.447,57,-16.,.28,499,1961,material="chips",width=.16,send=.31)
-    p.pick(m,"wetclay",47,-17.,.19,14.505,.114,.343,.873,.23,315,3390)
-    p.spill(m,52,1.93,238,-18.,-.03,1113,3578,width=.48,send=.14)
-    p.hit(m,54,"hide",-19.,.14,.931,damp=.61,sharp=.27)
-    p.pick(m,"intake",68,-15.,.01,.345,.168,.221,.911,.18,211,3903)
-    p.pick(m,"throat",83,-13.,.04,.265,.191,.417,.917,.31,151,3855)
-    p.pick(m,"sleeve",91,-14.,-.07,1.035,.237,.213,.861,.21)
-    p.pick(m,"chair",94,-18.,.36,1.16,.23,.32,.723,.47,114,2184)
-    p.spill(m,99,.46,25,-20.,.16,1573,2932,width=.17,send=.12)
-    p.pick(m,"catchdry",111,-14.,.05,.475,.208,.29,.884,.31,136,3121)
-    p.hit(m,116,"frame",-15.,.13,.954,damp=.41,sharp=.38)
+    from sound_archive8_ward import vessel
+    # No. 6. Rain beats on boards and some of it gets through. The
+    # heaviest isolated drop has to compete with nothing at the end.
+    p.booth(m,-25.,.721,-.31,[(48,-28.),(91,-26.),(153,-31.)],width=2094,focus=[(1,-2),(48,-6),(86,-4),(147,-3),(165,-7),(190,-1)])
+    p.air(m,-23.,-.48,[(1,0),(21,-3),(47,-5),(61,-8),(94,-3),(111,-6),(163,-8),(190,-3)],top=314,wash=970)
+    p.spray(m,-23.,.34,[(1,-1),(20,-3),(30,-7),(52,-3),(88,-1),(123,-6),(159,-7),(177,-2),(190,-2)],86,.819)
+    for at,x,k in [(3,.42,.71),(11,.13,1.16),(29,.42,.76),(57,-.1,.84),
+                   (63,.41,.725),(89,-.27,.94),(133,.41,.73),(173,-.23,1.22)]:
+        p.droplet(m,at,-20.,x,k,deep=.47,send=.43)
+    p.pick(m,"coat",12,-16.,.08,1.26,.191,.273,.802,.21,143,2710)
+    p.grit(m,21,.274,-16.,.09,1.13,send=.23)
+    p.creak(m,27,.143,-17.,.33,149,383,grain_rate=.017,send=.37)
+    p.pick(m,"membrane",30,-14.,.27,10.175,.093,.237,.773,.34,181,3917)
+    p.hit(m,30.34,"panel",-16.,.32,.931,sharp=.39,damp=.78)
+    # A handful of chips and then a dusty fall on the canvas.
+    p.spill(m,38,.447,58,-16.,.16,459,1916,material="chips",width=.14,send=.27)
+    p.pick(m,"wetclay",44,-17.,.19,14.505,.111,.314,.944,.18,315,3390)
+    p.spill(m,42,.73,155,-18.,.08,1113,3578,width=.24,send=.14)
+    p.hit(m,49,"hide",-19.,.14,.931,damp=.61,sharp=.27)
+    p.pick(m,"oldporter",56,-17.,.01,5.787,.151,.201,1.041,.19,156,3012)
+    p.hit(m,62,"hide",-15.,.06,.737,damp=.81,sharp=.32)
+    cord(m,62,-16.,.12,.342,.811,.81,.24)
+    p.string(m,63,.466,-22.,.19,107,36,send=.31)
+    p.pick(m,"oldporter",70,-13.,-.13,11.01,.164,.313,1.073,.26,129,3281)
+    p.pick(m,"sleeve",76,-16.,-.07,1.035,.187,.227,.769,.21)
+    p.pick(m,"wetclay",84,-15.,-.05,7.765,.142,.237,1.164,.29,84,2533)
+    p.cloth(m,84,.316,-16.,-.04,"sand",fold=.46)
+    p.hit(m,98,"frame",-14.,-.36,.746,damp=.51,sharp=.29)
+    p.hit(m,98.14,"hide",-14.,-.36,.885,damp=.74,sharp=.17)
+    p.pick(m,"chair",101,-18.,-.39,1.16,.212,.297,.741,.47,114,2184)
+    p.pick(m,"oldporter",112,-16.,.24,14.98,.249,.347,1.141,.26,158,2417)
     p.pick(m,"twill",125,-18.,.15,.185,.171,.201,.8,.23)
-    p.pick(m,"hack",132,-15.,.04,1.03,.238,.19,.976,.28,167,2984)
-    p.pick(m,"shudder",155,-16.,.03,1.75,.183,.397,.912,.26,135,2237)
-    p.creak(m,171,.31,-20.,.41,167,246,grain_rate=.033,send=.36)
-    p.spill(m,176,.383,19,-16.,.03,831,2725,width=.14,send=.22)
+    p.pick(m,"pant",128,-17.,.23,2.275,.163,.217,.947,.26,148,2870)
+    p.pick(m,"croak",154,-16.,-.27,1.195,.148,.162,.957,.28,167,2663)
+    p.pick(m,"oldporter",156,-21.,-.27,11.54,.137,.146,.926,.25,149,2271)
+    p.droplet(m,165,-14.,-.04,.814,deep=.59,send=.36)
+    vessel(m,165.21,-18.,-.02,392.,.52,.62,send=.29)
+    p.hit(m,185,"frame",-17.,.22,.883,damp=.47,sharp=.21)
+    p.cloth(m,182,.216,-19.,.21,"hemp",fold=.34)
     m.space(.66,.017,.41,2576)
 
 
