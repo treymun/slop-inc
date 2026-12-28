@@ -64,7 +64,44 @@
  "sy_anaemia": {
   "no": 6,
   "date": "MAY 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A watch camera moves past the lamp, following a dropped dispatch before returning to the bearer.",
+   "dye": "amber",
+   "wear": 0.93,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 37974,
+   "revision": 8,
+   "origin": "home",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.1,
+   "splice_strength": 1.25
+  },
+  "seconds": 6.0,
+  "source8": "Night watch, dispatch bench",
+  "receipt8": "Inside the case were seven pay envelopes and the key to a room we had boarded up in March. He had been bringing it back every night.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind in the flue. A sleeve rustles.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[Cloth brushes brass.]"
+   },
+   {
+    "at": 2.611111,
+    "text": "[The case drops. A buckle rattles.]"
+   },
+   {
+    "at": 4.222222,
+    "text": "[A long breath against the wood.]"
+   }
+  ]
  },
  "sy_vomiting": {
   "no": 7,

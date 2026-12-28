@@ -387,7 +387,56 @@
  "sy_immune_supp": {
   "no": 22,
   "date": "APR 1 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A visitor films from outside the isolation lock, seeking eye contact past warning tape and a partition that keeps bowing as the extract fan cycles.",
+   "strain": 139,
+   "wear": 0.89,
+   "pickup": 0.72,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 41541,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 4.6,
+   "counter": 3104,
+   "clock_date": "APR 01 1997",
+   "clock_start": "1:23:45 PM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ]
+  },
+  "seconds": 6.0,
+  "source8": "Visitor's camera, B-19",
+  "receipt8": "We were allowed six minutes at the window. I used the first five trying to find out which side of the plastic he could hear.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A fan drones. Plastic flexes.]"
+   },
+   {
+    "at": 1.6,
+    "text": "[A thin rattle in the partition.]"
+   },
+   {
+    "at": 2.566667,
+    "text": "[A tap. A muffled breath in reply.]"
+   },
+   {
+    "at": 3.9,
+    "text": "[The fan cuts out.]"
+   },
+   {
+    "at": 5.0,
+    "text": "[The sheet crackles. A sigh.]"
+   }
+  ]
  },
  "sy_insanity": {
   "no": 23,
@@ -813,7 +862,62 @@
    "ab_rev_frenzy",
    "ab_rev_carrier_bite"
   ],
-  "label": "NIGHT DESK"
+  "label": "NIGHT DESK",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The night porter lets a friend film his bitten wrist, then loses his balance as someone else appears where the phone is still swinging.",
+   "strain": 124,
+   "grab": 128,
+   "loss": 207,
+   "wear": 1.07,
+   "duration": 7.0,
+   "rate": 30,
+   "seed": 46378,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 4.1,
+   "loss_at": 6.866667,
+   "counter": 1765,
+   "clock_date": "MAY 16 1997",
+   "clock_start": "1:13:07 AM",
+   "thread_map": [
+    0.062,
+    0.438,
+    0.091,
+    0.176
+   ],
+   "pickup": 0.98,
+   "kick_at": 4.233333,
+   "grab_at": 6.630667,
+   "unravel_at": 6.290667
+  },
+  "seconds": 7.0,
+  "source8": "West wing, porters' copy",
+  "receipt8": "He made me get the marks on the bandage before I went looking for help. That was why I had my back to the lift.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A loose phone cord taps metal.]"
+   },
+   {
+    "at": 0.966667,
+    "text": "[A gasp. His shoe skids.]"
+   },
+   {
+    "at": 2.233333,
+    "text": "[Cloth pulls tight. Steps behind him.]"
+   },
+   {
+    "at": 3.933333,
+    "text": "[The camera hits the rail.]"
+   },
+   {
+    "at": 5.166667,
+    "text": "[He groans. A breath by the microphone.]"
+   }
+  ]
  },
  "ab_horde": {
   "no": 60,
