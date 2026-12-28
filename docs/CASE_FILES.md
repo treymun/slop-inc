@@ -59,7 +59,7 @@ The dates on the scenario cards are reference dates. The playable calendar start
 
 ## Between assignments
 
-An ordinary world start has a shorter local story. In every era a household can stay in touch for years. Watch for a second correspondent when the direct line fails. If the letters stop, the last successful contact keeps its real date, even if the world later recovers.
+Choose **New campaign** to play without case files or district decisions. News, broadcasts, recordings and country views still follow the outbreak. To play a story, open **Scenarios** and choose a case such as **Night Shift**.
 
-A game saved before this edition keeps its existing story schedule. Start a new case to use the working diagrams and comparisons.
+When you resume an older regular campaign, earlier decisions and receipts stay on file. Pending requests stop without anyone answering on your behalf. Optional story saves keep their existing choices and deadlines.
 

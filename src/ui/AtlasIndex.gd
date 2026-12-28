@@ -74,7 +74,7 @@ func _ready() -> void:
 	_primary=P.text(top,"","label",13,P.color("soft"),_era,true)
 	back=P.button(top,"Back" if origin else "Close   ·   Esc",_exit,"link",_era,14)
 	_title=P.text(c,"Where does it begin?" if origin else "Find a place","title",28,P.color("type"),_era)
-	_help=P.text(c,"Choose a country here or on the map." if origin else "Select a place to inspect its story and streets.","body",16,P.color("muted"),_era,true)
+	_help=P.text(c,"Choose a country here or on the map." if origin else "Select a place to see its streets and local figures.","body",16,P.color("muted"),_era,true)
 	_preview=P.panel(c,P.color("ground"))
 	_city=Street.new()
 	_preview.add_child(_city)
@@ -110,7 +110,7 @@ func _ready() -> void:
 	_tabs=OptionButton.new()
 	_tabs.size_flags_horizontal=SIZE_EXPAND_FILL
 	for i in REGIONS.size():
-		if i==7 and origin:continue
+		if i==7 and (origin or not state or not Civic.enabled(state)):continue
 		_tabs.add_item(REGIONS[i])
 	_tabs.item_selected.connect(func(_i):_filter())
 	opts.add_child(_tabs)

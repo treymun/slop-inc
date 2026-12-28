@@ -265,7 +265,7 @@ func retry_config(st: SimState) -> Dictionary:
 	if Civic.enabled(st):
 		cfg["civic_lead"] = st.civic.get("lead","hall")
 	cfg["_retry"] = str(archive.get("id", ""))
-	return cfg
+	return SimState.play_config(cfg)
 
 
 func _checkpoint_path(id: String, tick: int, index: int) -> String:

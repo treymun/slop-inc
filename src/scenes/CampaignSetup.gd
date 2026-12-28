@@ -202,7 +202,7 @@ func refresh() -> void:
 	var wait:=ceili(maxi(24,roundi(cooldown*6.))/6.)
 	slides.refresh(arch,wait)
 	form.refresh(diff,initial)
-	_status.text=ERA_NOTES[selected_era] if not observer else "Observer mode follows local decisions. You can watch, change the speed and save. No career rewards."
+	_status.text=ERA_NOTES[selected_era] if not observer else "Watch the outbreak, adjust the speed and save at any time. No career rewards."
 	if not _lead.is_empty() and not observer:
 		var fits_era:bool=(selected_era=="e1919")==(_route.era=="e1919")
 		var fits_role:bool=_route.role=="" or selected_archetype==_route.role
@@ -270,7 +270,7 @@ func _configuration() -> Dictionary:
 	var number:=int(digits) if not digits.is_empty() else randi_range(10000,9999999)
 	var cfg:={"era":selected_era,"strain_name":designation,"archetype_id":selected_archetype,
 		"difficulty_id":selected_difficulty,"modifier_ids":chosen,"seed":number,"observer":observer,
-		"civic":true,"cases":true,"is_tutorial":false,"skip_origin_picker":false}
+		"civic":false,"cases":false,"is_tutorial":false,"skip_origin_picker":false}
 	if sim_data.region_by_id.has(_origin):cfg.starting_region_id=_origin
 	return cfg
 

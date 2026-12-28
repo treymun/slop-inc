@@ -100,6 +100,11 @@ func _build_layers() -> void:
 	layers.size.x=306.
 
 
+func set_services(available:bool) -> void:
+	_details["services"].visible=available
+	_details["normal"].size_flags_horizontal=SIZE_SHRINK_BEGIN if available else SIZE_EXPAND_FILL
+
+
 func _apply(m:int,view:String) -> void:
 	command.emit("layers",[_mode if m<0 else m,_view if view.is_empty() else view])
 

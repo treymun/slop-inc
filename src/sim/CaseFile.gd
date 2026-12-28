@@ -11,7 +11,7 @@ static var _books: Dictionary = {}
 
 
 static func active(st: SimState) -> bool:
-	return st != null and st.flavor.get("story", {}).get("edition", 0) == 8
+	return st != null and st.has_live_story() and st.flavor.story.get("edition", 0) == 8
 
 
 static func writable(st: SimState) -> bool:

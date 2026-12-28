@@ -124,6 +124,42 @@ var next_ambient_news_tick: int = 48
 var last_news_index: int = -1
 
 
+## Only a named scenario (including a Workshop story) opts into decisions.
+## The old "world" ID is still read from saves and share codes.
+static func scenario_id(id: String) -> bool:
+	return id != "" and id != "world"
+
+
+static func play_config(source: Dictionary) -> Dictionary:
+	var cfg := source.duplicate(true)
+	var story := not bool(cfg.get("is_tutorial", false)) and scenario_id(str(cfg.get("story_id", "")))
+	cfg.civic = story and bool(cfg.get("civic", true))
+	cfg.cases = story and bool(cfg.get("cases", true))
+	if not story:
+		cfg.erase("story_id")
+		cfg.erase("civic_lead")
+	return cfg
+
+
+func in_scenario() -> bool:
+	var cfg: Dictionary = flavor.get("archive", {}).get("config", {})
+	return not is_tutorial and scenario_id(str(flavor.get("story", {}).get("id", cfg.get("story_id", ""))))
+
+
+## Freeze the original papers in place on a live resume. Their receipts,
+## timestamps, decisions, observer status and checkpoint references still
+## belong to the archive. Never answer a pending request for the player.
+func resume_play() -> void:
+	if status != "ongoing" or in_scenario():
+		return
+	if flavor.has("story") or not civic.is_empty():
+		flavor["desks_archived"] = true
+
+
+func has_live_story() -> bool:
+	return flavor.has("story") and not flavor.get("desks_archived", false)
+
+
 func get_day() -> int:
 	return int(tick / 6)
 

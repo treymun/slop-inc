@@ -643,7 +643,7 @@ func use_active_ability() -> bool:
 		_add_news("ability", "UPRISING", _fmt_template("uprising", {"region": where}), lead_rid)
 		_emit({"type": "ability_used", "id": "uprising", "raised": raised})
 
-	if state.flavor.has("story"):
+	if state.has_live_story():
 		SimFlavor.Stories.on_ability(self)
 	state.rng_state = rng.get_state()
 	return true
@@ -776,7 +776,7 @@ func step_tick() -> Array:
 	# 8. Victory / Defeat evaluation
 	_evaluate_outcome()
 	if state.status == "ongoing":
-		if not state.civic.is_empty():
+		if Civic.enabled(state):
 			Civic.step(self)
 		for dispatch in Record.release_due(state):
 			_publish(dispatch)

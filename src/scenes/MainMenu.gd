@@ -66,8 +66,8 @@ func _build_ui() -> void:
 		var sub := "DAY %d  /  %s" % [newest.get("day",0),str(newest.get("strain_name","")).to_upper().left(22)]
 		_station.register("Continue","Continue tutorial" if newest.get("tutorial",false) else "Continue",
 			"Read your last dispatches before the clock starts.",_on_continue_pressed,false,"",sub)
-	_station.register("New","New campaign","Choose a starting year and write a different history.",_new)
-	_station.register("Stories","Scenarios","Open a story, change history or build your own scenario.",_show_scenarios_modal,false,"")
+	_station.register("New","New campaign","Choose a year, evolve your strain and race the Cure.",_new)
+	_station.register("Stories","Scenarios","Play a story with choices, change history or write your own.",_show_scenarios_modal,false,"")
 	_station.register("Library","Campaign library","Load a save or revisit a finished world.",_show_library,false,str(items.size()) if not items.is_empty() else "")
 	_station.register("Archive","Tape archive",Post.archive_hint(),_show_tape_archive)
 	_refresh_post()

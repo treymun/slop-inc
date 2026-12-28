@@ -101,7 +101,7 @@ func _ready() -> void:
 	P.rule(row,P.color("line"),1,true)
 	_right=P.col(row,4)
 	world=Switch.add(_right,"World","chart",243,66,command.emit.bind("stats",0),"World","Research","Tab","ivory")
-	world.tooltip_text="World timeline, countries, service changes and research    [Tab]"
+	world.tooltip_text="World timeline, countries, news and research    [Tab]"
 	response=Dials.CureBar.new()
 	response.mouse_filter=MOUSE_FILTER_IGNORE
 	response.custom_minimum_size.y=8
@@ -236,11 +236,11 @@ func _resources(engine:SimEngine) -> void:
 	if _observer:
 		evolve.symbol="globe"
 		evolve.style="tool"
-		evolve.copy("Observer","Local decisions")
-		evolve.tooltip_text="Local authorities choose. No career rewards. Open the world summary."
+		evolve.copy("Observer","World overview")
+		evolve.tooltip_text="Watch the outbreak without earning career rewards. Open the world summary."
 		ability.disabled=true
 		collect.disabled=true
-		ability.copy("Automatic decisions")
+		ability.copy("Watching")
 		collect.copy("No career rewards")
 		return
 	var key:=[GameState.map_key("Q"),st.archetype_id,st.status,st.mp,st.owned_upgrades.keys().hash(),st.stats.get("cost_escalation",.2)]

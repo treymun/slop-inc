@@ -42,6 +42,8 @@ static func attach(e: SimEngine, cfg: Dictionary) -> void:
 
 
 static func brief(st: SimState) -> Dictionary:
+	if not st.has_live_story():
+		return {}
 	if Cases.File.active(st):
 		return Cases.brief(st)
 	var old: Dictionary = st.flavor.get("story", {})
@@ -108,7 +110,7 @@ static func _advance(e: SimEngine) -> void:
 
 
 static func pending(st: SimState) -> Dictionary:
-	return st.flavor.get("story", {}).get("pending", {})
+	return st.flavor.story.get("pending", {}) if st.has_live_story() else {}
 
 
 static func _record(e: SimEngine, node: Dictionary, choice: String, effect: String) -> Dictionary:
@@ -196,7 +198,7 @@ static func acknowledge(st: SimState) -> void:
 ## simulation event there. The same evidence can be found on either map.
 static func clue(st: SimState) -> Dictionary:
 	var s: Dictionary = st.flavor.get("story", {})
-	if observing(st):
+	if not st.has_live_story() or observing(st):
 		return {}
 	if Cases.File.active(st) and s.id != "community":
 		var queue := Cases.Routes.leads(st)

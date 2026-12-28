@@ -180,7 +180,7 @@ func _rows(focus: bool) -> void:
 		var title:="No finished worlds yet" if completed else ("No campaigns in progress" if _other>0 else "Your first file begins in play")
 		var hint:="Each campaign has its own save. Start a second world whenever you like. The tutorial stays separate."
 		if completed:
-			hint="Finish a campaign to revisit its map, read the last edition and compare your decisions."
+			hint="Finish a campaign to revisit its map, read the last edition and compare runs."
 		elif _other>0:
 			hint="Your previous worlds are safe under Finished. Revisit one to choose a turning point and play a different outcome."
 		if search!="":
@@ -202,7 +202,7 @@ func _rows(focus: bool) -> void:
 				stories.emit())
 			P.rule(body,P.color("line"))
 			P.text(body,"IN THE ARCHIVE","label",14,P.color("soft"))
-			for guide in [["01     Replay","Return to a specific day and watch a country change."],["02     Branch","Make a different decision from a saved checkpoint. The original stays on file."],["03     Compare","View the first time the two histories went their separate ways."]]:
+			for guide in [["01     Replay","Return to a specific day and watch a country change."],["02     Branch","Try a new strategy from a saved checkpoint. The original stays on file."],["03     Compare","View the first time the two histories went their separate ways."]]:
 				var entry:=P.row(body,19)
 				var number:=P.text(entry,guide[0],"strong",17,P.color("soft"))
 				number.custom_minimum_size.x=167
@@ -262,7 +262,8 @@ func _open(id: String) -> void:
 func _requests(stack: VBoxContainer, st: SimState) -> void:
 	var observer:=Office.observing(st) or Story.observing(st) or bool(st.flavor.get("archive",{}).get("config",{}).get("observer",false))
 	if observer:
-		P.text(stack,"OBSERVING    /    Local desks make the decisions. This world stays out of your career totals.","strong",16,P.CALLOUT,"",true)
+		P.text(stack,"OBSERVING    /    This world stays out of your career totals.","strong",16,P.CALLOUT,"",true)
+	if not st.in_scenario():return
 	var requests:=[Story.pending(st),Office.brief(st)]
 	requests.sort_custom(func(a:Dictionary,b:Dictionary):return int(a.get("deadline_tick",0x7fffffff))<int(b.get("deadline_tick",0x7fffffff)))
 	for request in requests:

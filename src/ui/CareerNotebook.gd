@@ -183,7 +183,7 @@ func _first_file():
 	_note("Each world gets its own file. Even a defeat leaves a record you can revisit.")
 	var routes := [
 		["tutorial","Tutorial","Learn the controls","Play at your own pace in a separate save. Pause the clock to inspect a country."],
-		["setup","New campaign","Collect a signed receipt","Choose Crews in District services (Service office in 1919). Authorize a home shift, then finish the campaign to keep the receipt here."],
+		["setup","New campaign","Start an outbreak","Pick a starting country. Collect DNA, evolve your strain and watch how the world responds. Finish the run to record your score."],
 		["stories","Scenarios","Follow a witness","Try Night Shift. Read a transcript or pause a recording to mark a detail. Decide what the public gets to hear."]
 	]
 	for route in routes:
@@ -197,7 +197,7 @@ func _first_file():
 		link.custom_minimum_size.x=164
 	P.rule(_leaf,Color(_ink,.31))
 	_section("After the first campaign")
-	_note("The Campaign library keeps your map, the decisions you faced and the newspaper archive. Branch from a saved decision to try another answer.")
+	_note("The Campaign library keeps your map and news archive. Branch from a saved checkpoint to try a different strategy.")
 
 
 func _record():
@@ -280,7 +280,7 @@ func _cases():
 func _services():
 	var cards: Dictionary=_achieved.get("districts",{})
 	_section("First signed delivery   /   %d of %d districts" % [cards.size(),Routes.book().size()])
-	_note("Open District services (Service office in 1919). Choose Crews and authorize a shift at home or abroad. Its first signed account stays here after you finish that campaign.")
+	_note("Play a story in Scenarios. Open District services (Service office in 1919). Choose Crews and authorize a shift at home or abroad. Its first signed account stays here after you finish that campaign.")
 	for id in Routes.book():
 		var region: Dictionary=Routes.book()[id]
 		var card: Dictionary=cards.get(id,{})

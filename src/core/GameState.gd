@@ -622,7 +622,8 @@ func start_run(st: SimState, cfg: Dictionary) -> Dictionary:
 func resume_run(st: SimState) -> void:
 	viewing_archive = false
 	library.ensure_run(st)
-	pending_campaign_config = st.flavor.archive.config.duplicate(true)
+	st.resume_play()
+	pending_campaign_config = SimState.play_config(st.flavor.archive.config)
 
 
 func save_run(st: SimState, ui: Dictionary = {}) -> Dictionary:

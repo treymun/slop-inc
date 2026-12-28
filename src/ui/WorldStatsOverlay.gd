@@ -26,7 +26,9 @@ var _paper := false
 var _compact := false
 var _base: VBoxContainer
 var _tab := 0
-var _tabs := []
+var _tabs := {}
+var _pages := []
+var _has_desks := false
 var _body: VBoxContainer
 var _strip: HBoxContainer
 var _footer: Label
@@ -211,7 +213,9 @@ func refresh():
 	_pin=_review.samples.size()-1
 	_big=false
 	P.clear(self)
-	_tabs=[]
+	_tabs.clear()
+	_has_desks=sim_state.has_live_story() or Civic.enabled(sim_state)
+	_pages=[0,1,2,3,4] if _has_desks else [0,1,3,4]
 	var ground:=P.panel(self,_color("ground"))
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var frame:=P.margin(ground,18,12)
@@ -234,11 +238,12 @@ func refresh():
 	_figures()
 	var track:=P.row(_base,5)
 	_track=track
-	for i in NAV.size():
-		var b:=_action(track,"%d    %s" % [i+1,NAV[i]],_section.bind(i))
+	for i in _pages:
+		var caption:String="News" if i==3 and not _has_desks else NAV[i]
+		var b:=_action(track,"%d    %s" % [_tabs.size()+1,caption],_section.bind(i))
 		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size",16)
-		_tabs.append(b)
+		_tabs[i]=b
 	_body=P.col(_base,10,true)
 	_body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_divider(_base)
@@ -277,13 +282,13 @@ func _cure() -> String:
 func _hint(text: String):
 	_footer.text=text
 	_footer.tooltip_text=text
-	_keys.text="1–5    /    LB  RB    /    Pages"
+	_keys.text="1–%d    /    LB  RB    /    Pages"%_pages.size()
 	if is_instance_valid(_secondary) and not _big:
-		_keys.text="Shift+PgUp/PgDn   Detail     ·     1–5 / LB RB   Pages"
+		_keys.text="Shift+PgUp/PgDn   Detail     ·     1–%d / LB RB   Pages"%_pages.size()
 
 
 func _section(i: int):
-	_tab=posmod(i,NAV.size())
+	_tab=i if i in _pages else 0
 	_back={}
 	_track.show()
 	_destination=null
@@ -296,7 +301,7 @@ func _section(i: int):
 	_chart=null
 	_strip.show()
 	P.clear(_body)
-	for j in _tabs.size():
+	for j in _pages:
 		var b: Button=_tabs[j]
 		_select_style(b,j==_tab,16)
 		if not _paper:
@@ -308,7 +313,7 @@ func _section(i: int):
 		0: _timeline()
 		1: _countries()
 		2: _network(0)
-		3: _index(0)
+		3: _index(0 if _has_desks else 1)
 		4: _economy()
 	_tabs[_tab].grab_focus()
 
@@ -849,7 +854,7 @@ func _index(mode: int):
 	P.clear(_body)
 	var head:=P.row(_body,6)
 	_buttons=[]
-	for i in 4:
+	for i in (4 if _has_desks else 0):
 		var caption:String=["Decisions","News","Hearings","Case file"][i]
 		var b:=_action(head,caption,_index.bind(i))
 		_select_style(b,mode==i)
@@ -869,7 +874,7 @@ func _index(mode: int):
 		3: _rows=_review.decisions.filter(func(x):return x.get("kind")!="civic")
 	_rows.reverse()
 	_find("")
-	_buttons[mode].grab_focus()
+	if _has_desks:_buttons[mode].grab_focus()
 	_hint("The public wire carries only issued reports." if mode==1 else "Private file including local decisions.   [/] Search   [PgUp / PgDn] Pages")
 
 
@@ -1121,8 +1126,8 @@ func _input(event: InputEvent):
 	if event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_B: _cancel()
-			JOY_BUTTON_LEFT_SHOULDER: _section(_tab-1)
-			JOY_BUTTON_RIGHT_SHOULDER: _section(_tab+1)
+			JOY_BUTTON_LEFT_SHOULDER: _section(_pages[_pages.find(_tab)-1])
+			JOY_BUTTON_RIGHT_SHOULDER: _section(_pages[(_pages.find(_tab)+1)%_pages.size()])
 			JOY_BUTTON_Y:
 				if _tab==0: _enlarge()
 				elif is_instance_valid(_search_edit):_search_edit.grab_focus()
@@ -1144,8 +1149,8 @@ func _input(event: InputEvent):
 		var code:int=event.keycode
 		if input and code!=KEY_ESCAPE: return
 		if event.echo and code not in [KEY_LEFT,KEY_RIGHT,KEY_PAGEUP,KEY_PAGEDOWN]:return
-		if code>=KEY_1 and code<=KEY_5:
-			_section(code-KEY_1)
+		if code>=KEY_1 and code<KEY_1+_pages.size():
+			_section(_pages[code-KEY_1])
 		elif code==KEY_SLASH or (code==KEY_F and event.ctrl_pressed):
 			if not is_instance_valid(_search_edit):_section(1)
 			_search_edit.grab_focus()

@@ -13,7 +13,7 @@ const POSTS := {"deu":"rail", "grl":"packet"}
 static func take(st: SimState, notice: Dictionary) -> Dictionary:
 	var rid := str(notice.get("region_id", ""))
 	var line := str(POSTS.get(rid, ""))
-	if line == "" or st.status != "ongoing" or st.civic.is_empty(): return {}
+	if line == "" or st.status != "ongoing" or st.civic.is_empty() or st.flavor.get("desks_archived", false): return {}
 	if notice.get("notice_key") not in ["route/" + line, "service/" + rid]: return {}
 	var id := str(notice.get("station_id", ""))
 	var relay := Clock.station(st, id)

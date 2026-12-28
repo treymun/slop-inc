@@ -56,7 +56,8 @@ func configure(engine: SimEngine) -> void:
 	_engine = engine
 	if _engine == null or _engine.state == null or _engine.state.is_tutorial:
 		return
-	Story.attach(_engine, {"story_id": "world"})
+	if not _engine.state.has_live_story():
+		return
 	var map = get_parent().get("map_view")
 	if map != null and map.has_signal("region_selected"):
 		map.region_selected.connect(_inspect)
@@ -64,6 +65,8 @@ func configure(engine: SimEngine) -> void:
 
 func _available() -> bool:
 	if _engine == null or _engine.state == null or _engine.state.is_tutorial:
+		return false
+	if not _engine.state.has_live_story():
 		return false
 	var story: Variant = _engine.state.flavor.get("story")
 	return story is Dictionary and story.get("history") is Array and story.get("pending") is Dictionary
@@ -477,7 +480,7 @@ func _build_journal() -> void:
 	_button(top, GameState.map_hints("CLOSE    [{J}]"), _close)
 	_box.add_child(ThemeFactory.make_divider())
 	if s.is_empty():
-		_label(_box, "Correspondents and decisions appear in full campaigns. Finish the tutorial to meet them.", 18, ThemeFactory.COL_TEXT)
+		_label(_box, "Open Scenarios from the main menu to play a story.", 18, ThemeFactory.COL_TEXT)
 		return
 	var person: Dictionary = Story.contact(st)
 	var source := _row(_box)

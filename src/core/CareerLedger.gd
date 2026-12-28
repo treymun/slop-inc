@@ -28,7 +28,7 @@ static func observer(st: SimState) -> bool:
 	var story: Dictionary = st.flavor.get("story",{})
 	var cfg: Dictionary = st.flavor.get("archive",{}).get("config",{})
 	return st.civic.get("observed",false) or st.civic.get("observer",false) or story.get("observed",false) \
-		or story.get("observer",false) or cfg.get("case_observer",false) or cfg.get("civic_observer",false)
+		or story.get("observer",false) or cfg.get("observer",false) or cfg.get("case_observer",false) or cfg.get("civic_observer",false)
 
 
 static func _card(st: SimState, row: Dictionary) -> Dictionary:

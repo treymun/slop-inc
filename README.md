@@ -15,8 +15,8 @@ The recording was made four years before she was born.
 Download the standalone **SlopInc.exe** above and run it on 64-bit Windows 10 or 11 with a Vulkan or DirectX 12 capable graphics card. All game data is embedded. The EXE is unsigned. The release page lists its SHA-256.
 
 - For the mystery, choose **Scenarios → Stories → Night Shift → Play story**. Inspect the tape, try an edit and decide who gets a copy. Press **J** during play to reopen the account. The [case guide](docs/CASE_FILES.md) has a few pointers for the first night.
-- For the strategy game, choose **Tutorial** or **New campaign**. Try a year, turn the specimen and pick a starting country. Each of the six strains has its own way of spending DNA.
-- For a seat in the newsroom, choose **Observe**. Open the desk with **B** and tune in with **W**. Witnesses make their own calls when time runs out. Observation earns no career credit.
+- For the strategy game, choose **Tutorial** or **New campaign**. Choose a year, turn the specimen and pick a starting country. Regular campaigns play without story or district choices. Each of the six strains has its own way of spending DNA.
+- For a seat in the newsroom, choose **Observe**. Open the desk with **B** and tune in with **W**. In a story, witnesses make their own calls when time runs out. Observation earns no career credit.
 
 | Night Shift · The inventory | Berlin · Waiting hall |
 | --- | --- |
@@ -32,7 +32,7 @@ Move between an atlas and a globe. Follow the day into the night, watch routes c
 | --- | --- | --- |
 | ![A printed dispatch with an illustration of Paris](docs/screens8/paper.jpg) | ![Nina Park at the television desk](docs/screens8/cable.jpg) | ![Jo Ellis on the overnight desk](docs/screens8/midnight.jpg) |
 
-- **Twelve districts** can call on you for help. Send a crew or leave the decision to someone there. Routes, local services and earlier promises affect what arrives. Keep the receipt.
+- **Twelve districts** can call on you for help in story scenarios. Send a crew or leave the decision to someone there. Routes, local services and earlier promises affect what arrives. Keep the receipt.
 - **Nineteen cases** have four principal outcomes apiece. Work on a telephone exchange, fold a directory or match the reply inside a container. Nine original stories include an unlockable second account of Night Shift. Ten alternate histories revisit an event through the eyes of a witness.
 - **152 recordings** include thirteen new pieces of evidence. Step through the pictures, mark a detail or use the written account. The 139 existing recordings, soundtracks and posters remain as they appeared in 7.0.
 - **Six presenters** work across three eras. A bulletin can be interrupted, corrected or lost. Some reports are carried in print and captions only. The score responds to your campaign, from the first bulletin to the final silence.
@@ -57,7 +57,8 @@ Move between an atlas and a globe. Follow the day into the night, watch routes c
 | Drag · wheel · F | Move the view, zoom or find a place |
 | G · L · R | Switch atlas and globe, open layers or reset the view |
 | Q or E · Tab | Open evolution or the world figures |
-| J · C · N | Case file, district services or recent notices |
+| N | Recent notices |
+| J · C | Case file and district services in story scenarios |
 | B · W or T at the desk | Read reports, watch the selected item or open the programme guide |
 | H · F11 · F12 | Enter photo mode, toggle markers or save a PNG |
 | F1 · Esc | Read the field guide or back out |
@@ -66,7 +67,7 @@ Options has a searchable list of controls, a controller pointer, letter remappin
 
 ## Returning players
 
-Keep a copy of the entire `%APPDATA%\Godot\app_userdata\Slop Inc` folder before using an older release with the same profile. Existing campaigns keep their previous story schedule. Start a fresh case for the new assignments.
+Keep a copy of the entire `%APPDATA%\Godot\app_userdata\Slop Inc` folder before using an older release with the same profile. Regular campaigns resume without pending decisions. Earlier choices stay on file. Saves from optional story scenarios keep their previous story schedule.
 
 ## Build and credits
 

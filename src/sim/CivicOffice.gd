@@ -124,7 +124,7 @@ static func start(engine, cfg: Dictionary) -> bool:
 
 
 static func enabled(st: SimState) -> bool:
-	return st.civic.get("version") == VERSION
+	return st.civic.get("version") == VERSION and not st.flavor.get("desks_archived", false)
 
 
 static func observing(st: SimState) -> bool:
@@ -260,6 +260,8 @@ static func _choice(st: SimState, order: Dictionary, option: Dictionary) -> Dict
 
 
 static func preview(st: SimState, order_id: String, choice_id: String, destination: String = "") -> Dictionary:
+	if not enabled(st):
+		return {}
 	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
 		for choice in Fields.brief(st,order_id,true).get("options",[]):
 			if choice.id == choice_id and destination in ["",choice.destination]:
@@ -278,6 +280,8 @@ static func preview(st: SimState, order_id: String, choice_id: String, destinati
 
 
 static func options(st: SimState, order_id: String) -> Array:
+	if not enabled(st):
+		return []
 	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
 		return Fields.brief(st,order_id).get("options",[])
 	var order: Dictionary = st.civic.get("pending", {})
@@ -290,6 +294,8 @@ static func options(st: SimState, order_id: String) -> Array:
 
 
 static func brief(st: SimState, order_id: String = "") -> Dictionary:
+	if not enabled(st):
+		return {}
 	var order: Dictionary = st.civic.get("pending", {})
 	if st.status != "ongoing":
 		return {}
@@ -307,6 +313,8 @@ static func brief(st: SimState, order_id: String = "") -> Dictionary:
 
 ## Compact menu rows. The full briefing remains the source of previews.
 static func opportunities(st: SimState, region_id: String = "") -> Array:
+	if not enabled(st):
+		return []
 	var out := []
 	var pending: Dictionary = st.civic.get("pending", {})
 	if not pending.is_empty() and (region_id == "" or region_id == pending.rid):
@@ -317,7 +325,7 @@ static func opportunities(st: SimState, region_id: String = "") -> Array:
 
 
 static func roster(st: SimState, region_id: String = "") -> Array:
-	return Crews.roster(st,region_id)
+	return Crews.roster(st,region_id) if enabled(st) else []
 
 
 ## Return the next service change. Host combines this with story, user and

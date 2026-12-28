@@ -173,7 +173,8 @@ func time(st:SimState, sim:SimData, speed:int, running:bool, held:bool, target:S
 	next.copy("Stop" if running else "Next","","5")
 	if _summary!=target:
 		_summary=target
-		next.tooltip_text="Stop at the next decision, delivery or major change    [5]\n"+target+"\nUp to one week    [Shift + 5]"
+		var action:="Stop at the next decision, delivery or major change" if st.has_live_story() else "Advance up to 31 days or until a major event"
+		next.tooltip_text=action+"    [5]\n"+target+"\nUp to one week    [Shift + 5]"
 
 
 func frame(dt:float,st:SimState,blocked:bool) -> void:

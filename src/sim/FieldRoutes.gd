@@ -77,7 +77,7 @@ static func install(st: SimState, data: SimData) -> void:
 
 
 static func enabled(st: SimState) -> bool:
-	return st.civic.get("field", {}).get("version") == 1
+	return st.civic.get("field", {}).get("version") == 1 and not st.flavor.get("desks_archived", false)
 
 
 static func balance() -> Dictionary:

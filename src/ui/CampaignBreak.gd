@@ -35,7 +35,7 @@ func _ready() -> void:
 	controls.custom_minimum_size.x=240
 	_resume=P.button(controls,"Return to map",close,"main",edition,17)
 	_resume.custom_minimum_size.y=46
-	if _st.flavor.has("story"):
+	if _st.has_live_story():
 		_case=P.button(controls,GameState.map_hints("Case file     [{J}]"),_go.bind("case"),"quiet",edition)
 	if Civic.enabled(_st):
 		_station=P.button(controls,GameState.map_hints("Districts     [{C}]"),_go.bind("service"),"quiet",edition)
@@ -79,20 +79,25 @@ func _fill() -> void:
 	pages.scroll_vertical=0
 	guide.text="Campaign details" if field else "Field guide"
 	if field:
-		_chapter("Time    /    Space, 1–4, 5","Space holds or releases time. Keys 1–4 set speed. Press 5 to run to the next decision, arrival or major change, up to 31 days. After the last office and case close, the limit can reach 180 days. Shift + 5 limits the trip to one week. Press again to stop.")
+		var next:="Press 5 to run to the next major event or advance up to 31 days."
+		if _st.has_live_story() or Civic.enabled(_st):
+			next="Press 5 to run to the next decision, arrival or major change, up to 31 days. After the last office and case close, the limit can reach 180 days."
+		_chapter("Time    /    Space, 1–4, 5","Space pauses or resumes play. Keys 1–4 set speed. "+next+" Shift + 5 limits the trip to one week. Press again to stop.")
 		if not observer:
 			_chapter("Evolution    /    {Q}","Use DNA to change your fictional strain. Move over tokens to collect their full value. {X} takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
-		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} changes the colours and overlays. {F} searches for a country, city or service. Select a country to inspect its street.")
-		_chapter("People    /    {J}","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
-		_chapter("Districts    /    {C}","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
-		_chapter("The first of the month","A signed receipt can settle a district claim for 45 days. Calling someone back early can invalidate it. A guarantee lets another district ask for shared terms. The Record links each decision to what followed.")
+		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} changes the colours and overlays. {F} searches for a country or city. Select a country to inspect its street.")
+		if _st.has_live_story():
+			_chapter("People    /    {J}","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
+		if Civic.enabled(_st):
+			_chapter("Districts    /    {C}","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
+			_chapter("The first of the month","A signed receipt can settle a district claim for 45 days. Calling someone back early can invalidate it. A guarantee lets another district ask for shared terms. The Record links each decision to what followed.")
 		_chapter("Bulletins    /    {B}, {N}","{B} opens public reports in the order they reached the desk. {N} recalls the last thirty personal notices. A public report can be corrected. A silent transmitter cannot send a new account.")
-		_chapter("Your record    /    Tab","Tab opens world statistics. {H} opens photo mode. Use {G} for the globe, F11 for markers and F12 to save a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
+		_chapter("Your record    /    Tab","Tab opens world statistics. {H} opens photo mode. Use {G} for the globe, F11 for markers and F12 to save a picture. Your campaign has its own save slot. After the ending you can start a separate run from a saved checkpoint.")
 		return
 	var format:=str(engine.data.get_difficulty(_st.difficulty_id).get("name",_st.difficulty_id)).capitalize()
 	var home:=str(engine.data.region_by_id.get(_st.starting_region_id,{}).get("name",""))
 	P.text(book,"%s     /     %s     /     %s"%[_st.archetype_id.capitalize(),format,home],"head",22,P.color("type"),edition,true)
-	if observer:_chapter("Observing this world","The local desks and witnesses make decisions. This run does not award career progress.")
+	if observer:_chapter("Observing this world","You can adjust the speed, explore the map and save. This run does not award career progress.")
 	var region:=P.row(book,15,true)
 	for item in [["Active",FormatUtil.format_exact_short(_st.global_active)],["Dead",FormatUtil.format_exact_short(_st.global_collapsed+_st.global_risen)],["Cure","%d%%"%int(_st.research_progress)]]:
 		var group:=P.col(region,4,true)
@@ -112,7 +117,7 @@ func _fill() -> void:
 		if not roster.is_empty():
 			_chapter("Civil service","%d of %d permits available. Open Districts to assign a crew or inspect a return journey."%[roster[0].available,roster[0].limit])
 	elif _st.is_tutorial:
-		_chapter("Guided campaign","This world has its own save. The full campaigns include a case file and district requests.")
+		_chapter("Guided campaign","This world has its own save. Start a new campaign whenever you’re ready.")
 		P.button(book,"Show the guide again",_go.bind("tutorial"),"quiet",edition)
 	P.text(book,"SEED    "+str(_st.initial_seed),"mono",13,P.color("muted"),edition,true)
 

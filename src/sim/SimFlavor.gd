@@ -216,7 +216,7 @@ static func unfinished_register(st: SimState) -> bool:
 
 static func on_conclude(e: SimEngine, outcome: String) -> void:
 	var st: SimState = e.state
-	if st.flavor.has("story"):
+	if st.has_live_story():
 		Stories.conclude(e, "unfinished" if unfinished_register(st) else outcome)
 	if outcome == "victory":
 		st.flavor["last_human"] = _compute_last_human(st, e.data)
@@ -240,7 +240,7 @@ static func step(e: SimEngine) -> void:
 		_announce_press(e)
 	if st.tick % 6 == 1:
 		_step_almanac(e)
-	if st.tick % 6 == 0 and f.has("story"):
+	if st.tick % 6 == 0 and st.has_live_story():
 		Stories.day(e)
 	match st.tick % 6:
 		0:
@@ -824,7 +824,7 @@ static func _step_letters(e: SimEngine) -> void:
 	if pool.is_empty():
 		pool = pools.get("mid", [])
 	# Gran's messages have a recurring sender and an order in story campaigns.
-	if f.has("story") and d.era_id == "e2019":
+	if st.has_live_story() and d.era_id == "e2019":
 		pool = pool.filter(func(line): return not str(line).begins_with("Gran,"))
 	f["letter_next"] = st.tick + 6 * (LETTER_MIN_DAYS + roll(st, "letter_gap|%d" % st.tick) % LETTER_SPREAD_DAYS)
 	if pool.is_empty():

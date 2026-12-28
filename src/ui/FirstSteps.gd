@@ -6,7 +6,7 @@ const STEPS:=[
 	["Visit a street","Select a country or press {F} to find one. Its street changes as people leave and the lights go out."],
 	["Follow the reports","Open a headline or press {B} for the bulletin archive. It tells you what people know about your world."],
 	["Read the world","Tab opens the world figures. Watch the research estimate and follow a country’s history on the timeline."],
-	["Set your pace","Space pauses. Use 1 to 4 for speed, or 5 to wait for the next event. The full game adds time-sensitive stories and crews. Keep playing this world or start a new one."]
+	["Set your pace","Space pauses. Use 1 to 4 for speed, or 5 to wait for the next event. Keep playing here or choose New campaign to start your own outbreak."]
 ]
 var position_index:=0
 var stowed:=false

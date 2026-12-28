@@ -147,12 +147,10 @@ func _return_to_setup() -> void:
 func _launch_campaign_with_origin(region_id:String) -> void:
 	if _launched:return
 	_cancel_index()
-	var cfg:=GameState.pending_campaign_config.duplicate(true)
+	var cfg:=SimState.play_config(GameState.pending_campaign_config)
 	cfg.starting_region_id=region_id
 	var teaching:=bool(cfg.get("is_tutorial",false))
 	var observing:=bool(cfg.get("observer",false)) and not teaching
-	cfg.civic=not teaching and bool(cfg.get("civic",true))
-	cfg.cases=not teaching and bool(cfg.get("cases",true))
 	if observing:
 		cfg.case_observer=true
 		cfg.civic_observer=true
@@ -393,7 +391,7 @@ func _find_service(rid:String,show_services:bool) -> void:
 
 
 func _show_journal() -> void:
-	if not engine.state.flavor.has("story"):return
+	if not engine.state.has_live_story():return
 	_stories.open_journal()
 
 
@@ -492,6 +490,8 @@ func _command(action:String,value:Variant=null) -> void:
 		_set_speed(int(value))
 		return
 	if _modal():return
+	if action=="case" and not engine.state.has_live_story():return
+	if action in ["station","service"] and not Civic.enabled(engine.state):return
 	# An explicit command from the visible inspector or clock should
 	# dismiss the large view before acting, just as Escape would.
 	if _panorama():country_inspector._skyline._window.hide()

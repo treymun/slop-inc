@@ -16,6 +16,7 @@ var stop_title:=""
 var last_offer:=""
 var observer:=false
 var _pending:=false
+var _has_cases:=false
 var _check_case:=false
 var _seen_day:=-1
 var _target_day:=-1
@@ -37,7 +38,8 @@ func setup(sim: SimEngine, poll:Callable, dispatch:Callable, running:Callable, r
 	var st:=engine.state
 	observer=Civic.observing(st) or Story.observing(st) or bool(st.flavor.get("archive",{}).get("config",{}).get("observer",false))
 	_pending=not observer and not Civic.brief(st).is_empty()
-	_check_case=not observer
+	_has_cases=not observer and st.has_live_story()
+	_check_case=_has_cases
 	_seen_day=st.get_day()
 	clock.reset()
 
@@ -103,7 +105,7 @@ func watch(events:Array) -> void:
 	for event in events:
 		match event.get("type",""):
 			"civic_offer": _pending=not observer
-			"case_delivery": _check_case=not observer
+			"case_delivery": _check_case=_has_cases
 			"campaign_ended","research_milestone","research_started","discovered","civic_change":
 				if stop_at>=0:
 					_stop_event={"campaign_ended":"World closed","research_milestone":"Research update","research_started":"Research started","discovered":"First identification","civic_change":"District update"}[event.type]
@@ -114,7 +116,7 @@ func watch(events:Array) -> void:
 
 func deliver() -> bool:
 	if observer or engine.state.status!="ongoing":return false
-	if _check_case or not Story.pending(engine.state).is_empty():
+	if _has_cases and (_check_case or not Story.pending(engine.state).is_empty()):
 		_check_case=false
 		if _present.call("case",""):return true
 	if _pending:
@@ -135,7 +137,7 @@ func _step() -> bool:
 	if st.status!="ongoing":return false
 	if st.get_day()!=_seen_day:
 		_seen_day=st.get_day()
-		_check_case=not observer
+		_check_case=_has_cases
 	if deliver():
 		if stop_at>=0:_arrive()
 		return false

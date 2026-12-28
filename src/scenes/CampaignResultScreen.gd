@@ -355,7 +355,7 @@ func _build_register(parent: Control):
 		link.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		link.tooltip_text=str(moment.copy)
-	P.button(v,"Decisions and local records",_open_dossier.bind(5),"paper" if paper else "quiet",era)
+	P.button(v,"Decisions and local records" if sim_state.in_scenario() else "Local records",_open_dossier.bind(5),"paper" if paper else "quiet",era)
 
 
 func _leave_results() -> void:

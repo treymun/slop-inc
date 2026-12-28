@@ -4,7 +4,7 @@ extends PanelContainer
 const P:=preload("res://src/ui/Print.gd")
 const CHALLENGE:={
 	"casual":"A forgiving first run. More DNA and extra time before the Cure gathers pace.",
-	"standard":"The standard game. Balance the race against the Cure with requests from the districts.",
+	"standard":"The standard race against the Cure. Spend DNA carefully as research gathers pace.",
 	"tactical":"Warnings travel faster. Borders close early and the Cure leaves less room for mistakes.",
 	"apex":"For returning players. Governments act almost at once. Even early decisions carry a cost."
 }
@@ -289,7 +289,7 @@ func refresh(diff:Dictionary,initial:int) -> void:
 	_totals[2].text="×%.2f"%(diff.score_mult*era.score_mult) if not editor.observer else "—"
 	_paint(_beholder,editor.observer)
 	_paint(_story,not editor.observer)
-	_role.text="The districts answer their own requests. The run earns no career rewards." if editor.observer else "Race the Cure, assign crews and decide which promises to keep."
+	_role.text="Follow the outbreak on the map. This run earns no career rewards." if editor.observer else "Collect DNA, evolve your strain and race the Cure."
 	var used:int=3-editor.selected_modifiers.values().count("")
 	_gene_tab.text="Genes    %d / 3"%used
 	_gene_tab.accessibility_name=_gene_tab.text+(", selected" if genes else "")

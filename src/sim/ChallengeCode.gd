@@ -183,6 +183,11 @@ static func _validate(raw: Dictionary) -> Dictionary:
 				cfg.cases = false
 			elif not prior:
 				cfg.cases = true
+	else:
+		# Older shared regular campaigns carried both switches by default.
+		cfg.civic = false
+		cfg.cases = false
+		cfg.erase("civic_lead")
 	return {"ok": true, "cfg": cfg, "error": ""}
 
 
