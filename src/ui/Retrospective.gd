@@ -320,7 +320,10 @@ func _show_image(row: Dictionary):
 		_tape.show_tape(tape,row.title,1 if filmed else 0)
 		_duration=maxf(_duration,_tape.transport_length())
 		_tape.set_transport_muted(true)
-		_tape.set_transport_paused(_paused)
+		# A newly opened Theora stream has no picture until its first update.
+		# Decode frame zero explicitly when changing chapters while paused.
+		if _paused: _tape.seek_transport(0.0, true)
+		else: _tape.set_transport_paused(false)
 		_frame.text="ARCHIVE COPY    /    DAY %d" % row.day
 		return
 	var at := Memory.snapshot(st,row.tick)
@@ -387,7 +390,9 @@ func _toggle():
 	_paused=not _paused
 	_map.set_process(_map.visible and not _paused)
 	_voice.stream_paused=_paused
-	if _tape.visible: _tape.set_transport_paused(_paused)
+	if _tape.visible:
+		if _paused and _t==0.0: _tape.seek_transport(0.0, true)
+		else: _tape.set_transport_paused(_paused)
 	_play.text="Resume" if _paused else "Pause"
 
 

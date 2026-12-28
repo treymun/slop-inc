@@ -115,11 +115,17 @@ func lens():
 	await frames()
 	var doc=screen.get_child(-1)
 	verify(doc._counter.get_global_rect().end.x<screen.size.x,"heading")
+	if not doc._paused: doc._toggle()
 	for i in doc._chapters.size():
 		doc._seek(i)
 		await shot("shot%d"%i)
 		verify(doc._play.get_global_rect().end.y<=screen.size.y,"screening")
 		if doc._tape.visible:
+			verify(doc._tape._transport_paused and doc._tape.transport_time()==0.,"held on the first frame")
+			doc._toggle()
+			await frames()
+			verify(not doc._tape._transport_paused,"resume chapter")
+			doc._toggle()
 			verify(not doc._tape._sticker.visible,"the film aperture is unobstructed")
 	await key(KEY_ESCAPE)
 	await frames()
