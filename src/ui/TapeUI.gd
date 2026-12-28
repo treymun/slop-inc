@@ -13,8 +13,12 @@ const STOCK := preload("res://assets/fonts/OldStandard-Bold.ttf")
 const HEAD := preload("res://assets/fonts/Barlow-Bold.ttf")
 const BODY := preload("res://assets/fonts/Barlow-SemiBold.ttf")
 const NUMBER := preload("res://assets/fonts/IBMPlexMono-Medium.ttf")
-const CONDENSED := preload("res://assets/fonts/Rajdhani-Bold.ttf")
+const P := preload("res://src/ui/Print.gd")
 const TYPE := preload("res://assets/fonts/SpecialElite-Regular.ttf")
+
+
+static func condensed() -> Font:
+	return P.face("Oswald-Variable",625)
 
 
 static func accent(medium: String) -> Color:

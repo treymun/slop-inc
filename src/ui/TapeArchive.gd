@@ -91,7 +91,7 @@ func _ready() -> void:
 	if GameState.career.get("story_endings",{}).has("night_shift/badge"):
 		_sealed=Switch.build(self,"Sealed reel",_show_2055,"Mara Weiss    /    Berlin    /    March 2055")
 	_close=Switch.build(self,"Close",close,"Return to the menu    Esc",15)
-	_shelf_title = UI.label(self,"",18,UI.CONDENSED)
+	_shelf_title = UI.label(self,"",18,UI.condensed())
 	_counts = UI.label(self,"",12,UI.NUMBER,UI.SUB)
 	_counts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_build_catalogue()
@@ -710,7 +710,7 @@ func _rebuild(keep_playing := false) -> void:
 	var era:=["VIDEO COLLECTION","FILM COLLECTION","CASE FILES","PERSONAL SHELF"][_tab] as String
 	_shelf_title.text=era
 	_shelf_title.add_theme_color_override("font_color",Finish.INK if _film else _tint)
-	_shelf_title.add_theme_font_override("font",UI.STOCK if _film else UI.CONDENSED)
+	_shelf_title.add_theme_font_override("font",UI.STOCK if _film else UI.condensed())
 	_counts.add_theme_color_override("font_color", Finish.INK if _film else UI.SUB)
 	_title.text="Film archive" if _film else "Recording archive"
 	_count.add_theme_color_override("font_color",Finish.IVORY if _film else UI.SUB)
