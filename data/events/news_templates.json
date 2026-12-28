@@ -8,7 +8,7 @@
     "A telescope sends back a picture of a distant star. The top reply asks for proof it was there.",
     "An orchard is charging visitors to pick their own fruit. Seasonal vacancies are down.",
     "A football ticket site has crashed. The waiting room is selling advertising space.",
-    "Scientists announce a breakthrough in battery storage, again.",
+    "A battery demonstration ran out of time during the introductions. The speaker’s notes are available beside the charging points.",
     "A heatwave warning has been issued for the south. Fans sell out online.",
     "Fuel prices fall for the third week running.",
     "A film festival opens to packed cinemas and a lot of very small dogs.",
@@ -34,7 +34,7 @@
     "A homeowner has sold his place on a waiting list for a heat pump. The house is still on the market.",
     "A pundit has predicted the same football team to win and lose. Two different clips are circulating.",
     "A song written by an AI tops the charts in three countries. The charts announce a new rule.",
-    "One in eight American adults has tried a weight-loss jab. Snack makers issue a profit warning.",
+    "A vending machine has refused to dispense a bag of crisps until the customer agrees to the new terms.",
     "Another country bans phones in schools. Pupils discover the library, and the library's wi-fi."
   ],
   "humorous": [
@@ -66,7 +66,7 @@
     "Volunteers deliver food to neighbours who cannot leave home.",
     "A uniform supplier is selling masks with company logos. Workers pay for the logo out of their first week's wages.",
     "A club is piping crowd noise into an empty ground. You can hear one man asking his son to sit down.",
-    "Online rumours spread faster than the disease. Experts despair.",
+    "A photo of a queue outside a clinic has been shared under six different town names. The photographer says it was taken at a bus stop.",
     "Nurses work double shifts as wards fill up.",
     "Concerts and festivals are cancelled for the rest of the year.",
     "Delivery drivers say they have never been busier.",
@@ -189,7 +189,7 @@
     "A man who stockpiled four hundred rolls of toilet paper is selling them at cost.",
     "Sales of sourdough starter collapse. Bakers breathe a sigh of relief.",
     "A presenter posts a picture of herself getting the Cure. Somebody has recognised the wallpaper in a stock photo.",
-    "Gym memberships soar for a week, then fall again.",
+    "A gym has reimbursed six months of membership fees in the form of six months of gym membership.",
     "A tech firm announces an app to remind you that you have been cured.",
     "The airline that charged for breathing the cabin air is offering it free for a limited time.",
     "Restaurants reopen. Diners have forgotten how to tip."
@@ -297,7 +297,7 @@
     "The papers shrink to a single sheet as the printers fall ill.",
     "A farmer offers half his crop to anyone who will come and help to bring it in.",
     "Coal runs short as miners fall sick. Houses go cold.",
-    "Black crepe hangs from every other door in the street.",
+    "A draper has lent his black window cloth to the house opposite. The rest of the street has put in an order.",
     "Packets addressed to one district have been returned to the sorting office without a mark on them."
   ],
   "humorous_grim_1919": [
@@ -307,7 +307,7 @@
     "A cab proprietor lays claim to the shortest route to the cemetery and invites comparison.",
     "A tailor offers mourning suits at a discount for bulk orders.",
     "A coffin maker is the richest man in town and too busy to spend it.",
-    "Two members attend the council meeting. The first proposes an adjournment and the second has gone.",
+    "Two members attended the council meeting. One proposed an adjournment. The other had gone.",
     "A man writes to the papers to say that things could be worse. The papers print it, out of politeness.",
     "The patent medicine men have fled with the money. Nobody is well enough to chase them.",
     "A club has elected its last waiter president. He has given himself the evening off."
@@ -377,7 +377,7 @@
     "Shares hit a new high. Our markets correspondent is the only one on the panel who hasn't bought any.",
     "A music festival sells out in nine minutes.",
     "Trade talks between the big economies stall again.",
-    "Hospitals report a normal flu season so far.",
+    "Our health correspondent has spent an afternoon filming a waiting room. The woman holding the number one ticket is still there.",
     "A budget airline adds a hundred new routes.",
     "Season ticket holders arrive to find a new sponsor's name over their old seats.",
     "A tech giant unveils a phone that folds in half.",
@@ -397,17 +397,17 @@
     "A drivers' walkout has stranded the reporter sent to cover it.",
     "A cooking show contestant becomes a national hero for a cake shaped like a cake.",
     "A plane full of reporters returned safely after a demonstration of the new seats. Six bags are missing.",
-    "Measles is back in dozens of countries. Doctors blame rumours spread online.",
+    "An old clip of a school closing has been shared thousands of times. The head tells us the school was rebuilt three years ago.",
     "An airline has taken the last jumbo off its morning route. Retired crew bought half the tickets."
   ],
   "humorous_2019": [
     "A panel assembled to discuss falling viewing figures has run over into the weather.",
     "Tonight's exclusive interview with the man who lost his voice has been moved to the website.",
-    "Survey finds 9 out of 10 people think they wash their hands properly.",
+    "A survey of nine hundred viewers has found that most of them take their tea breaks during surveys.",
     "A spokesman for the minister says the minister will make no statement. We go live to the steps for that statement.",
     "Office worker comes in with a fever 'to show commitment'. Colleagues not impressed.",
     "A chemist fitted a security camera over the till. A customer immediately asked if he was on television.",
-    "A man is filmed licking a doorknob for a bet. He wins five pounds.",
+    "A man who stood behind our reporter for six hours has complained we left him out of the highlights.",
     "A cable news panel of eight experts agrees on nothing for an hour.",
     "A celebrity broadcasting from a waiting room has been asked to move. The woman behind her would like a seat.",
     "A company bans handshakes in the office. Staff high-five instead.",
@@ -415,29 +415,29 @@
     "A man flies to six countries in a week to collect air miles, then complains of a cough.",
     "The author of a book on cutting down screen time has agreed to a twelve-part series.",
     "Hotel buffets report record numbers of people touching the tongs.",
-    "A national health service launches a campaign to wash hands. The posters are blurry."
+    "A council has installed hand dryers in the park toilets. The weather microphones are picking them up two streets away."
   ],
   "ambient_crisis_2019": [
     "Supermarkets ration pasta, flour and toilet paper.",
     "Airline crews wait in uniform for routes to be confirmed. Our departures board is changing faster than we can read it.",
     "A family waiting for news of a cruise ship has heard from the photographer who sold them their boarding picture.",
     "Schools close and send pupils home with worksheets.",
-    "Hospitals cancel planned operations to free up beds.",
+    "A ward has turned its operating list over. The other side carries the names of people still waiting for a bed.",
     "Trade talks are called off as borders close.",
     "Stock markets have their worst week since 2008.",
     "Neighbours clap for health workers from their doorsteps.",
     "A sports channel has begun taking requests for old matches.",
     "Video calls replace the office for millions.",
     "The box office at a cancelled festival is handling refunds through a letterbox.",
-    "Online rumours spread faster than the disease. Experts despair.",
+    "A correction to our last bulletin. The coaches in that picture were waiting for drivers. No passengers had been collected.",
     "Holiday resorts stand empty in the middle of the season.",
     "One airline is hiring warehouse space for the luggage that has come back ahead of its owners.",
-    "Cable news runs a death toll ticker in the corner of the screen. It never stops.",
+    "The figures in the corner of your screen are from the morning bulletin. Our correspondent is waiting for the signed copy.",
     "An extra delivery of hand gel was announced live. By the end of the bulletin the shop was taking names.",
     "Factories switch from making cars to making ventilators.",
     "A reporter sent to cover empty streets has been asked to make room for a second camera crew.",
     "Shoppers queue round the block to buy bread flour.",
-    "Health workers wear bin bags because the gowns have run out.",
+    "The night shift has started writing names on paper gowns. A patient asked how many women here are called Nurse.",
     "A commuter station has given its sandwich order to the hospital across the road."
   ],
   "humorous_crisis_2019": [
@@ -597,11 +597,11 @@
     "eco_world_25": "World trade is down a quarter. A merchant has offered the counting house for let, with desks.",
     "eco_world_50": "Half the world's trade has gone. The financial paper is down to a single sheet.",
     "eco_world_75": "Three quarters of the world's trade have gone. A classified notice offers a good coat in exchange for flour.",
-    "end_victory": "{strain} has killed every last man, woman and child. Total extinction.",
+    "end_victory": "The last entry in the register of {strain} brings the number of people alive to none. There is no one to sign the return.",
     "end_victory_revenant": "The last of the living have fallen, and they did not stay down. {strain} walks an empty world.",
-    "end_cure_revenant": "The serum saved the sick and the soldiers burned the walking dead. {strain} is gone. Let the dead pile up before the Cure arrives, and make them harder to kill with Rigor and Ironbone.",
-    "end_cure": "The serum reached every last case and {strain} was wiped out. Bring down the great laboratory nations sooner, or slow the Cure with Genetic Hardening and Reshuffle.",
-    "end_burnout": "{strain} killed or burned through its hosts before it reached everyone, and {survivors} healthy people survive. Hold back Lethality until the whole world is infected.",
+    "end_cure_revenant": "The last ward reports no further cases of {strain}. The night watch has returned the keys to the porter.",
+    "end_cure": "The serum has gone out. The last district to report {strain} has sent in a clean return.",
+    "end_burnout": "The last entry for {strain} has been struck off. The final return lists {survivors} survivors. No serum was issued.",
     "end_timeout": "Six years on, mankind is still standing. The outbreak has run out of time.",
     "uprising": [
       "The dead are walking out of the field hospitals and burial pits of {region}.",
@@ -637,7 +637,7 @@
     "research_90": "The Cure has reached 90%. The cable channels have started a countdown clock with nowhere to count down to.",
     "research_100": "The Cure is ready. For once the programme overran and nobody rang in to complain.",
     "reach_10": "The count for {strain} stands at 15 countries. The studio map is held up with tape.",
-    "reach_25": "{strain} is now in 55 countries. It is officially a pandemic, and officially nobody's fault.",
+    "reach_25": "Reports of {strain} now cover 55 countries. Our correspondents have been asked to send the place names in writing.",
     "reach_45": "{strain} is now in 125 countries. The maps on the news are mostly red.",
     "corridor_closed": [
       "{region} has closed its {mode}. The travel desk will stay on air after the bulletin.",
@@ -653,12 +653,12 @@
     ],
     "global_anarchy": "Governments are falling faster than the foreign desk can clear the old captions.",
     "eco_world_10": "The world economy is down 10%. The market analyst has brought in the chart he last used in 2008.",
-    "end_victory": "{strain} has wiped out every last human. Total extinction.",
+    "end_victory": "The last report on {strain} gives the number of survivors as zero. The picture cuts to an empty studio.",
     "corridor_reopened": "{region} has reopened its {mode}. The travel correspondent is back in the studio."
   },
   "milestones_modern": {
     "first_hotspot": [
-      "A clinic in {region} has flagged a cluster of illnesses. The dashboard calls it an isolated incident in three places.",
+      "A clinic in {region} has reported a cluster of illnesses. The dashboard lists the same notice at three different addresses.",
       "Doctors in {region} are comparing a run of similar cases. Someone has already screenshotted the empty field marked cause."
     ],
     "first_international": [
@@ -670,15 +670,15 @@
     "research_25": "Work on the Cure has reached 25%. The team in {leader} has posted a picture of the people on the night shift.",
     "research_50": "The Cure is halfway there. The team in {leader} has disabled the feature that guesses a finish date.",
     "research_75": "Work on the Cure is 75% complete. Please stop refreshing the page, says a message that disappears on refresh.",
-    "research_90": "The Cure is at 90%. The last ten per cent has its own watch party.",
+    "research_90": "Work on the Cure has reached 90%. The night shift underlined the word ESTIMATE on the schedule.",
     "research_100": "The Cure is out. A nurse has posted a picture of the little paper tickets they give out when the app goes down.",
-    "reach_10": "{strain} is now in 15 countries. Travel apps add a warning nobody reads.",
-    "reach_25": "The count for {strain} has reached 55 countries. A post marked 'This day last year' shows a packed arrivals hall.",
+    "reach_10": "{strain} has reached 15 countries. Travellers are sharing an old version of the arrivals map.",
+    "reach_25": "The count for {strain} has reached 55 countries. A photo from a packed arrivals hall is circulating again without its date.",
     "region_collapsed": [
       "The government of {region} has collapsed. Its labs have dropped out of the Cure totals.",
       "{region} has collapsed. The government account is still posting from a queue of scheduled messages."
     ],
-    "end_victory": "{strain} has wiped out every last human. Total extinction.",
+    "end_victory": "The last count for {strain} shows no one left alive. The page keeps refreshing.",
     "reach_45": "{strain} has reached 125 countries. The list now takes longer to load than the map.",
     "reach_all": "Every country has now recorded {strain}. The filter for places still clear returns an empty page.",
     "region_recovered": [
@@ -738,9 +738,9 @@
     "eco_world_75": "World trade has all but stopped.",
     "end_victory": "{strain} has wiped out every last human. Total extinction.",
     "end_victory_revenant": "The last of the living have fallen, and they didn't stay down. {strain} walks an empty world.",
-    "end_cure_revenant": "The Cure saved the sick and armies put down the last of the walking dead. {strain} is gone. Let the dead pile up before the Cure is out, and make them harder to kill with Rigor and Ironbone.",
-    "end_cure": "The Cure reached every infected person and {strain} was wiped out. Collapse the big research nations sooner, or slow the Cure with Genetic Hardening and Reshuffle.",
-    "end_burnout": "{strain} killed or burned through its hosts before it reached everyone, and {survivors} healthy people survive. Hold back Lethality until the whole world is infected.",
+    "end_cure_revenant": "The final report on {strain} lists no active cases. The ward monitors have gone quiet.",
+    "end_cure": "The Cure has been released. The final count shows no active cases of {strain}.",
+    "end_burnout": "The last case of {strain} has cleared without a Cure. The register closes with {survivors} survivors.",
     "end_timeout": "Six years on, humanity is still standing. The outbreak has run out of time.",
     "uprising": [
       "The dead are getting up all over {region}. Morgues and cemeteries report bodies walking out.",
@@ -890,9 +890,9 @@
     },
     "viral_conspiracy": {
       "now": [
-        "A video calling {strain} a hoax has been watched a billion times. People everywhere ignore the rules for {days} days.",
-        "A viral thread says {strain} was invented to sell masks. People everywhere ignore the rules for {days} days.",
-        "An influencer's 'truth' livestream says {strain} is fake. People everywhere ignore the rules for {days} days."
+        "A clip falsely calling {strain} a hoax is circulating with a forged station logo. Public confidence falls for {days} days.",
+        "An old interview has been cut to suggest {strain} was invented. Compliance falls worldwide for {days} days.",
+        "The station has disowned a fabricated bulletin denying {strain} exists. Public compliance falls for {days} days."
       ]
     },
     "troopships": {
@@ -922,7 +922,7 @@
         "Doctors from every nation meet in {host} to pool their findings. Work on the serum is 22 per cent faster for {days} days."
       ],
       "e2019": [
-        "The top labs are sharing their data. Cure research is 22% faster for {days} days.",
+        "Our correspondent reports an agreement to share laboratory records. Cure research is 22% faster for {days} days.",
         "An emergency summit in {host} agrees, for once, to share everything. Cure research is 22% faster for {days} days."
       ],
       "now": [

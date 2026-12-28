@@ -32,6 +32,25 @@ static func _due(st: SimState, after: int) -> int:
 	return (st.get_day() + maxi(1, after)) * 6
 
 
+## A receipt can land after the next chapter has already opened. The
+## sender still gets a dated page, but it mustn't displace a newer task.
+static func _focus(st: SimState, lead: String, line: String) -> void:
+	var s: Dictionary = st.flavor.story
+	if s.completed or not s.pending.is_empty() or line.is_empty():
+		return
+	if s.facts.get("lead/" + lead, -1) == s.cause:
+		s.objective = line
+
+
+static func _filed(st: SimState, lead: String, paper: String, id: int) -> void:
+	st.flavor.story.facts["answered/" + lead] = id
+	var doc: Dictionary = File.archive(st).documents[paper]
+	var line := File.variant_text(st, doc.get("follow", ""))
+	if line.is_empty():
+		line = "Read “%s” in the file." % File.latest(st, paper).title
+	_focus(st, lead, line)
+
+
 static func schedule(st: SimState, cause: int, spec: Dictionary) -> void:
 	var s: Dictionary = st.flavor.story
 	var book := File.archive(st)
@@ -85,6 +104,7 @@ static func request(e: SimEngine, rid: String, key: String = "") -> bool:
 		s.jobs.append(job)
 		File.action(st, "investigate", event, {"id":task.id, "region_id":rid})
 		File.flag(st, ["sent/" + task.id], event)
+		_focus(st, str(task.id), text)
 		return true
 	return false
 
@@ -135,7 +155,6 @@ static func deliver(e: SimEngine, file_id: String, cause: int, meta: Dictionary 
 
 static func _receipt(e: SimEngine, job: Dictionary) -> void:
 	var st := e.state
-	var s: Dictionary = st.flavor.story
 	var paper := File.variant_text(st, job.file)
 	var meta := {"ordered_tick":job.ordered_tick}
 	var route := str(job.get("route", ""))
@@ -159,7 +178,7 @@ static func _receipt(e: SimEngine, job: Dictionary) -> void:
 	var id := deliver(e, paper, job.cause, meta)
 	if job.has("lead") and id > 0:
 		File.flag(st, ["landed/" + str(job.lead)], id)
-		s.facts["answered/" + str(job.lead)] = id
+		_filed(st, str(job.lead), paper, id)
 
 
 static func advance(e: SimEngine) -> void:
@@ -189,7 +208,7 @@ static func advance(e: SimEngine) -> void:
 		File.flag(st, ["missed/" + str(task.id)], task.cause)
 		var event := deliver(e, str(task.missed), task.cause, {"delivery":"missed"})
 		if event > 0:
-			s.facts["answered/" + str(task.id)] = event
+			_filed(st, str(task.id), str(task.missed), event)
 
 
 static func next_tick(st: SimState) -> int:

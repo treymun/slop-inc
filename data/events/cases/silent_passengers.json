@@ -37,7 +37,7 @@
 			"title": "Ask for the oldest claim",
 			"region_id": "arg",
 			"source": "Aída, arrivals",
-			"clue": "Have Buenos Aires check the passenger’s age on the old book.",
+			"clue": "Ask Buenos Aires to check the passenger’s age in the old register.",
 			"days": 7,
 			"window": 38,
 			"file": "portrait",
@@ -147,21 +147,24 @@
 			"text": "The yellow bag is checked through to Buenos Aires. Inês takes the claim form to the window. Every word is in Bia’s handwriting.",
 			"facts": [
 				"hand"
-			]
+			],
+			"follow": "Lisbon returned a claim form. Look at the hand that filled it in."
 		},
 		"crease": {
 			"title": "Torn in two",
 			"source": "Transfer desk",
 			"region_id": "prt",
 			"stamp": "Carbon copy",
-			"text": "One side says LIS. The other has the word YELLOW and a telephone number written down the crease."
+			"text": "One side says LIS. The other has the word YELLOW and a telephone number written down the crease.",
+			"follow": "The claim form tore in two. See what was written down the crease."
 		},
 		"change": {
 			"title": "Change of gate",
 			"source": "Transfer desk",
 			"region_id": "prt",
 			"stamp": "Expired ticket",
-			"text": "The original was sent ahead on the next flight. Its destination was removed from the board first."
+			"text": "The original was sent ahead on the next flight. Its destination was removed from the board first.",
+			"follow": "The original left on another flight. Bia still has the sewn label."
 		},
 		"portrait": {
 			"title": "Six passengers ahead",
@@ -179,21 +182,24 @@
 					"text": "She blinks. She says Bia Lima.",
 					"finding": "Both the schoolgirl and the old woman have shut their eyes at the same instant."
 				}
-			]
+			],
+			"follow": "Read the description from Buenos Aires. What’s on the woman’s palm?"
 		},
 		"closed": {
 			"title": "The unanswered claim",
 			"source": "Arrivals office",
 			"region_id": "arg",
 			"stamp": "Duplicate ticket",
-			"text": "The passenger gave her age as eighty-six. The shutter came down before she gave her name."
+			"text": "The passenger gave her age as eighty-six. The shutter came down before she gave her name.",
+			"follow": "The shutter fell before the passenger could give her name. Compare her age."
 		},
 		"gone": {
 			"title": "Left without luggage",
 			"source": "Arrivals office",
 			"region_id": "arg",
 			"stamp": "Duplicate refused",
-			"text": "No second photograph was ordered. A stamped claim tag sends the holder to belt two again."
+			"text": "No second photograph was ordered. A stamped claim tag sends the holder to belt two again.",
+			"follow": "No second print was ordered. The claim tag sends the holder back to belt two."
 		},
 		"teacher": {
 			"title": "The register in the picture",
@@ -226,14 +232,32 @@
 					"value": "Every claim was accepted. There is still a white case circling the belt. Its card says NOTHING TO RETURN."
 				},
 				{
+					"if": "automatic/start",
+					"value": "The clerk left the claims in the tray overnight. In the morning there was a new face at the edge of the photograph."
+				},
+				{
+					"if": "photo_held+unclaimed",
+					"value": "The phone and the photograph went round together. Every time the screen lit up, the girl in the picture shut her eyes."
+				},
+				{
+					"if": "photo_held",
+					"value": "Nobody took the photograph. Someone has tucked it into the frame of the belt mirror. Every passenger goes by twice."
+				},
+				{
 					"if": "unclaimed",
-					"value": "The telephone keeps ringing inside the unclaimed bag. Every time it passes, the number on its screen gains a digit."
+					"value": "The telephone keeps ringing on the belt. Every time it passes, the number on the screen gains a digit."
 				},
 				{
 					"if": "friend",
 					"value": "Cida has her photograph. On the white space at the edge, one more girl is starting to appear."
 				},
-				"Someone has changed the public label to read B. LIMA, CLASS PHOTOGRAPH. Cida refuses to sign."
+				"Bia’s name is on the back of the photograph. The clerk puts it under the lamp. There’s room on the line for one more signature."
+			],
+			"add": [
+				{
+					"if": "tag_held",
+					"text": "The loose tag is still making the trip. A baggage handler has been marking off the laps in pencil."
+				}
 			]
 		},
 		"label": {
@@ -283,7 +307,7 @@
 			"source": "Bia Lima",
 			"region_id": "bra",
 			"stamp": "São Paulo   /   Arrivals",
-			"text": "A soft yellow case has gone twice round the belt. Between the first lap and the second, the owner in the claim photograph has aged sixty years. Her phone is ringing.",
+			"text": "Bia catches the yellow strap on a case going round the belt. It slips through her fingers. On its second lap the woman in the photograph is sixty years older. Same name on the tag. Same phone, still ringing.",
 			"act": "I    /    LOST PROPERTY",
 			"files": [
 				"tag",
@@ -320,7 +344,8 @@
 					"service": {
 						"title": "Claim office",
 						"text": "One phone call accepted from belt two."
-					}
+					},
+					"local": "Bia answered the call and left the claims in the order she found them."
 				},
 				{
 					"id": "silent",
@@ -343,7 +368,7 @@
 					}
 				}
 			],
-			"objective": "Check the receipt with Lisbon. A correct match can restore a torn tag.",
+			"objective": "Match the bag, the photograph and the phone to their owners. Send anything doubtful round again.",
 			"tape": "br_claim"
 		},
 		"notice": {
@@ -351,7 +376,7 @@
 			"source": "Cida Mota",
 			"region_id": "bra",
 			"stamp": "Lost property   /   Proposed notice",
-			"text": "Cida sees the names of her childhood friends running across the arrivals board. In the place reserved for their gate numbers there is an age. Hers goes up a year while she watches.",
+			"text": "Cida sees her school friends’ names running across the arrivals board. Where the gate numbers should be there’s an age. Hers goes up a year while she watches. Bia’s has stopped at eighty-six.",
 			"act": "II    /    DESCRIPTIONS",
 			"files": [
 				"rack",
@@ -410,7 +435,8 @@
 							"days": 48,
 							"file": "label"
 						}
-					]
+					],
+					"local": "Cida wrote privately to Buenos Aires. She left the board alone."
 				},
 				{
 					"id": "public",
@@ -481,7 +507,7 @@
 			"add": [
 				{
 					"if": "whole",
-					"text": "Bia can see the teacher through the hole the girl left behind."
+					"text": "Cida can see the teacher’s face through the hole the girl left behind."
 				},
 				{
 					"if": "name+choice/public",
@@ -506,7 +532,8 @@
 							"days": 52,
 							"file": "ring"
 						}
-					]
+					],
+					"local": "Bia honoured the first claim for the case."
 				},
 				{
 					"id": "amend",
@@ -549,7 +576,8 @@
 					"label": "Describe the handle",
 					"detail": "Release the last piece of the bag.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Bia tried to describe the handle to the caller."
 				},
 				{
 					"id": "airport",
@@ -577,7 +605,8 @@
 					"label": "Invite them in",
 					"detail": "Ask the woman in the back row to take another picture.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Cida called everyone in for another photograph."
 				},
 				{
 					"id": "stairs",
@@ -604,11 +633,11 @@
 			"add": [
 				{
 					"if": "unclaimed",
-					"text": "The unclaimed telephone is still under the counter."
+					"text": "The unclaimed telephone makes one last trip round the belt. The caller can hear the handle hit the floor."
 				},
 				{
 					"if": "cleared",
-					"text": "On the original claim form, every name is once again in a different hand."
+					"text": "Three different hands signed the claim book. One has left a yellow thumbprint."
 				}
 			]
 		},
@@ -628,11 +657,11 @@
 			"add": [
 				{
 					"if": "unclaimed",
-					"text": "The unclaimed telephone is still under the counter."
+					"text": "A telephone rings under the desk. The stars blink in time with it."
 				},
 				{
 					"if": "cleared",
-					"text": "On the original claim form, every name is once again in a different hand."
+					"text": "The claim book lies open to a page of stars. Someone has signed for every one."
 				}
 			]
 		},
@@ -652,11 +681,11 @@
 			"add": [
 				{
 					"if": "unclaimed",
-					"text": "The unclaimed telephone is still under the counter."
+					"text": "The phone nobody claimed is in the photograph, on the landing behind them."
 				},
 				{
 					"if": "cleared",
-					"text": "On the original claim form, every name is once again in a different hand."
+					"text": "Three signed receipts stick out of Cida’s pocket in the new photograph."
 				}
 			]
 		},
@@ -676,11 +705,11 @@
 			"add": [
 				{
 					"if": "unclaimed",
-					"text": "The unclaimed telephone is still under the counter."
+					"text": "Down at the belt the unclaimed phone begins to ring. One floor up, somebody picks up."
 				},
 				{
 					"if": "cleared",
-					"text": "On the original claim form, every name is once again in a different hand."
+					"text": "Cida’s still holding the claim forms. On each landing the handwriting gets bigger."
 				}
 			]
 		}
@@ -694,7 +723,7 @@
 			"region_id": "bra",
 			"title": "One pair of closed eyes",
 			"text": "Cida’s about to swear the woman looking for her phone is their old teacher. The clerk in Buenos Aires needs something better than a name. Three passengers have already used that one.",
-			"question": "Which two exhibits show the same involuntary movement, sixty years apart?",
+			"question": "How would Cida recognise Bia in a photograph taken sixty years later?",
 			"hint": "Read Cida’s note on the school photograph and check the new portrait.",
 			"items": [
 				{
@@ -709,7 +738,7 @@
 					"line": "Bia always shuts her eyes when the flash goes off.",
 					"miss": "",
 					"requires": "eyes",
-					"hint": "Mark the schoolgirl Cida remembers."
+					"hint": "Find the girl beside Cida in the class photograph."
 				},
 				{
 					"file": "portrait",
@@ -717,7 +746,7 @@
 					"line": "The old woman shuts her eyes at exactly the same instant as the girl.",
 					"miss": "",
 					"requires": "age",
-					"hint": "Mark the expression in the second photograph."
+					"hint": "Look at the woman’s eyes in the Buenos Aires portrait."
 				},
 				{
 					"file": "rack",

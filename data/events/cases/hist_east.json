@@ -57,28 +57,31 @@
 			"text": "I sent the wool. My aunt Nina gets the tin. She’s the only one of us with enough sense to keep our fares in it. The coat will fit us both, provided we take turns.",
 			"facts": [
 				"aunt"
-			]
+			],
+			"follow": "The sender has named her aunt. Which of them looks after the money?"
 		},
 		"loose": {
 			"title": "The returned cuffs",
 			"source": "Tailors’ club",
 			"region_id": "blr",
 			"stamp": "Returned by hand",
-			"text": "The kitchen table where they did the measuring has been moved. The cuffs tied to the leg are of different lengths."
+			"text": "The kitchen table where they did the measuring has been moved. The cuffs tied to the leg are of different lengths.",
+			"follow": "A pair of cuffs came back. Compare the lengths."
 		},
 		"sale": {
 			"title": "The end of the bolt",
 			"source": "Tailors’ club",
 			"region_id": "blr",
 			"stamp": "Collection closed",
-			"text": "The coat went for the price of a spool of red cotton. All they have left is the chalk outline on the table."
+			"text": "The coat went for the price of a spool of red cotton. All they have left is the chalk outline on the table.",
+			"follow": "The coat was sold. The tailor kept an outline on the table."
 		},
 		"register": {
 			"title": "A signature in chalk",
 			"source": "Permit counter",
 			"region_id": "pol",
 			"stamp": "Warsaw   /   Office copy",
-			"text": "A photograph is clipped to a paper. A young woman stands beside an older one who has a parcel in each hand. The tin is fastened to the other parcel by a little brass clasp.",
+			"text": "A photograph is clipped to the register. A younger woman stands beside an older one. Between them, one woollen parcel and a tin held together with a little brass clasp.",
 			"marks": [
 				{
 					"id": "clasp",
@@ -86,21 +89,24 @@
 					"text": "A long pin and a folded heart.",
 					"finding": "The pin went through both labels before they were torn apart."
 				}
-			]
+			],
+			"follow": "Warsaw sent a photograph. Find the clasp on the parcel."
 		},
 		"shop": {
 			"title": "Unclaimed property",
 			"source": "Permit counter",
 			"region_id": "pol",
 			"stamp": "Office closed",
-			"text": "The shop next door has an old negative. Two women in the foreground with the same coat over their shoulders."
+			"text": "The shop next door has an old negative. Two women in the foreground with the same coat over their shoulders.",
+			"follow": "The register is gone. Two women share one coat in the neighbour’s negative."
 		},
 		"expired": {
 			"title": "A missing page",
 			"source": "Permit counter",
 			"region_id": "pol",
 			"stamp": "Expiry stamp",
-			"text": "The old pages have been taken out in bundles of fifty. There is a square space on the cover where the photograph used to be."
+			"text": "The old pages have been taken out in bundles of fifty. There is a square space on the cover where the photograph used to be.",
+			"follow": "The pages have been carted away. There’s a clean square where the photograph was."
 		},
 		"pin": {
 			"title": "A pin through the heart",
@@ -122,6 +128,22 @@
 			"region_id": "rus",
 			"stamp": "First collection",
 			"text": [
+				{
+					"if": "automatic/start",
+					"value": "Lev wrapped the tags in the translation. Two hands reached through the window at once. Both parcels stayed on the rack."
+				},
+				{
+					"if": "both_held",
+					"value": "The parcels stayed on the rack overnight. In the morning somebody had moved them close enough together to share a label."
+				},
+				{
+					"if": "!joint+matched",
+					"value": "Nina Kowal boarded with the wool. The clerk kept the tin. Nina Koval asked him to keep it within sight of the platform."
+				},
+				{
+					"if": "!joint+split",
+					"value": "The older woman took the wool up to the carriage. The tin had to stay in the office. A younger woman at the window could hear the money moving inside it."
+				},
 				{
 					"if": "matched",
 					"value": "Nina Kowal took the wool. Nina Koval put the little tin into her pocket and made the clerk look away before she opened it."
@@ -263,7 +285,8 @@
 					"service": {
 						"title": "Interpreter’s desk",
 						"text": "One private copy for each of the two shifts."
-					}
+					},
+					"local": "Lev handed the translation to the woman on the platform. He left both labels as he found them."
 				},
 				{
 					"id": "office",
@@ -309,7 +332,7 @@
 				},
 				{
 					"if": "joint",
-					"text": "The younger Nina has caught sight of the word DEPENDANT and is asking to borrow his pencil."
+					"text": "A second name can travel on the same permit. The younger Nina has seen the word DEPENDANT and wants to borrow Lev’s pencil."
 				}
 			],
 			"choices": [
@@ -328,7 +351,8 @@
 							"file": "account"
 						}
 					],
-					"objective": "Match the number with the permit in Warsaw."
+					"objective": "Match the number with the permit in Warsaw.",
+					"local": "Lev sent impressions of both halves to the clerk in Warsaw."
 				},
 				{
 					"id": "pay",
@@ -382,7 +406,8 @@
 					"detail": "Give the road inspector a spoken account.",
 					"next": "road",
 					"delay": 65,
-					"objective": "Look for a coat hanging on the first milepost."
+					"objective": "Look for a coat hanging on the first milepost.",
+					"local": "Nina took the road to the next station."
 				},
 				{
 					"id": "wait",
@@ -424,7 +449,8 @@
 					"label": "Turn it inside out",
 					"detail": "Show both sides to the inspector in turn.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Lev turned the coat inside out for the inspector."
 				},
 				{
 					"id": "hook",
@@ -459,7 +485,8 @@
 					"label": "Sign the entry",
 					"detail": "Use the office as his permanent address.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "The second clerk copied the address from the office door."
 				},
 				{
 					"id": "quit",
@@ -485,8 +512,8 @@
 			"after_days": 135,
 			"add": [
 				{
-					"if": "independent",
-					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+					"if": "file/pin",
+					"text": "One sleeve of the coat is pinned to the other with the brooch the aunt used to keep her niece close."
 				}
 			]
 		},
@@ -505,8 +532,8 @@
 			"after_days": 135,
 			"add": [
 				{
-					"if": "independent",
-					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+					"if": "file/home",
+					"text": "As they pass the landlady’s house they hear her counting the rent aloud. They wait for her to count it all over again."
 				}
 			]
 		},
@@ -526,7 +553,7 @@
 			"add": [
 				{
 					"if": "independent",
-					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+					"text": "Nina Koval and Nina Kowal each have a window seat. They’ve booked them on opposite sides of Lev’s desk."
 				}
 			]
 		},
@@ -546,7 +573,7 @@
 			"add": [
 				{
 					"if": "independent",
-					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+					"text": "Inside the tin, two folded permits. Each woman has signed as a witness for the other."
 				}
 			]
 		}
@@ -560,8 +587,8 @@
 			"region_id": "rus",
 			"title": "One package assembled twice",
 			"text": "The railway inspector believes two travellers have been claiming the same children’s allowance. Lev is looking for evidence that their things and their papers once travelled together.",
-			"question": "Which two originals came with one number and space for two people?",
-			"hint": "The answer is on the labels and the back of the permit.",
+			"question": "Do the torn labels belong to separate journeys or a single permit?",
+			"hint": "Read the number on the parcel labels, then find the same number on the permit.",
 			"items": [
 				{
 					"file": "match",
@@ -575,7 +602,7 @@
 					"line": "Two signatures on the back of the permit numbered 17.",
 					"miss": "",
 					"requires": "pair",
-					"hint": "Mark the fold on the permit."
+					"hint": "Turn the permit over. How many people signed it?"
 				},
 				{
 					"file": "label",
@@ -583,7 +610,7 @@
 					"line": "One thread passed through the tin and the wool. Both labels carry 17.",
 					"miss": "",
 					"requires": "wrong",
-					"hint": "Examine the doubled stitches."
+					"hint": "Who signed the Bergen repair book?"
 				},
 				{
 					"file": "account",

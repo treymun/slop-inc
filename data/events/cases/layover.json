@@ -70,7 +70,7 @@
 			"source": "Transfer desk",
 			"region_id": "gul",
 			"stamp": "Dubai   /   Counter 6",
-			"text": "The clerk has laid three slips in a row. The first flight left four days ago. A single telephone appointment may be attached to any slip.",
+			"text": "Two boarding cards are on the counter. Under them, a waiting-list slip for the following Sunday. The clerk will attach a telephone appointment to any of the three dates, even the one that went by four days ago.",
 			"labels": [
 				"H 072     SUN 10 MAR     FLOWN",
 				"H 072     SUN 17 MAR     OPEN",
@@ -81,7 +81,7 @@
 					"id": "twins",
 					"title": "Flight H 072",
 					"text": "Two Sunday slips have the same torn corner.",
-					"finding": "They were printed together, before the first flight left."
+					"finding": "The cut passes through both cards at the same angle. The clerk could have stamped them together."
 				}
 			]
 		},
@@ -92,7 +92,7 @@
 			"stamp": "Dubai   /   14 MAR 2019   /   08:13",
 			"form": "video",
 			"tape": "ly_gate",
-			"text": "The clerk slides the two passes apart. Eli’s hand is still in his pocket when Gran makes the choice difficult.",
+			"text": "The clerk slides the two passes apart. Before Eli can reach for one his phone lights up. A minute ago Gran left a message. Now she’s calling again.",
 			"captions": [
 				{
 					"at": 0,
@@ -147,21 +147,24 @@
 			"text": "A little album held shut with an elastic band. On the last page, a young man at the foot of the Eiffel Tower. Eli knows those eyes. The scarf has the same knot as his.",
 			"facts": [
 				"album"
-			]
+			],
+			"follow": "Heathrow found the album. Look at the knot in the young man’s scarf."
 		},
 		"pages": {
 			"title": "Two loose pages",
 			"source": "Heathrow clerk",
 			"region_id": "gbr",
 			"stamp": "Duplicate slip",
-			"text": "The desk is closed. A luggage porter has kept a pair of pages with a studio address on the back."
+			"text": "The desk is closed. A luggage porter has kept a pair of pages with a studio address on the back.",
+			"follow": "The porter saved two pages. Turn them over for the studio address."
 		},
 		"lost": {
 			"title": "Album unclaimed",
 			"source": "Found property",
 			"region_id": "gbr",
 			"stamp": "Return post",
-			"text": "The album went back to the address Gran had written in it. The postcode belonged to a building demolished before Eli’s birth."
+			"text": "The album went back to the address Gran had written in it. The postcode belonged to a building demolished before Eli’s birth.",
+			"follow": "The album went home. The address on it is older than Eli."
 		},
 		"negative": {
 			"title": "Under the enlarger",
@@ -179,21 +182,24 @@
 					"text": "The man further back has not tied his scarf.",
 					"finding": "The photographs were taken seven days apart. For a moment there are two of him."
 				}
-			]
+			],
+			"follow": "Paris returned the negative. Count the visitors at the edge of the print."
 		},
 		"stamp": {
 			"title": "A torn stamp",
 			"source": "Paris studio",
 			"region_id": "fra",
 			"stamp": "Duplicate returned",
-			"text": "The print counter is closed. On the envelope somebody has drawn two men with the same pair of eyes."
+			"text": "The print counter is closed. On the envelope somebody has drawn two men with the same pair of eyes.",
+			"follow": "The counter is closed. Someone drew two faces on the envelope."
 		},
 		"shop": {
 			"title": "Last print collected",
 			"source": "Paris studio",
 			"region_id": "fra",
 			"stamp": "Collection expired",
-			"text": "The photographer kept the spare negative with his receipts. The receipts went to a shop that turned paper into flowers."
+			"text": "The photographer kept the spare negative with his receipts. The receipts went to a shop that turned paper into flowers.",
+			"follow": "The negative went with the old receipts. Keep the wool from Gran’s cardigan."
 		},
 		"paris": {
 			"title": "Inside the knot",
@@ -219,14 +225,26 @@
 			"stamp": "March   /   Retained messages",
 			"text": [
 				{
+					"if": "automatic/start",
+					"value": "The desk found an open seat and rang the home. Somebody had booked it yesterday using the same number."
+				},
+				{
 					"if": "same_day",
 					"value": "Two men have signed in at once. Gran’s regular visitor and someone who writes exactly like him."
+				},
+				{
+					"if": "before+fortnight",
+					"value": "The home has put a chair aside for Mr Hart. The telephone appointment is a full fortnight before his flight."
+				},
+				{
+					"if": "after+fortnight",
+					"value": "Two whole Sundays between the flight and the call. Somebody has signed the intervening page with Eli’s initials."
 				},
 				{
 					"if": "before",
 					"value": "A chair has been set aside for Mr Hart. A red scarf lay over it before he left Dubai."
 				},
-				"The room phone rang a week after the visit. Nobody could find the entry in the book."
+				"The room phone is due to ring a week after the flight. Nobody can find a matching entry in the book."
 			]
 		},
 		"lists": {
@@ -267,7 +285,7 @@
 					"id": "blue",
 					"title": "The stitched pocket",
 					"text": "One stitch is red.",
-					"finding": "The cotton in the pocket is wool off the end of a scarf."
+					"finding": "The pocket was stitched shut with a strand of wool from the end of a red scarf."
 				}
 			]
 		},
@@ -332,8 +350,8 @@
 			"choices": [
 				{
 					"id": "fly",
-					"label": "Take the earlier flight",
-					"detail": "Travel on the first available slip. The call will follow your appointment book.",
+					"label": "Keep the flight",
+					"detail": "Use the date on the flight slip. The telephone booking can travel separately.",
 					"next": "print",
 					"delay": 46,
 					"leads": [
@@ -348,12 +366,13 @@
 					"service": {
 						"title": "Counter 6",
 						"text": "Two seats blocked for a single passenger."
-					}
+					},
+					"local": "Eli took the seat the clerk offered him. He left his diary on the counter."
 				},
 				{
 					"id": "ask",
 					"label": "Call Gran first",
-					"detail": "Let the desk place the call. The pass stays in found property.",
+					"detail": "Take Gran’s call on the Sunday you marked. Leave the pass at the counter.",
 					"next": "print",
 					"delay": 46,
 					"leads": [
@@ -371,7 +390,7 @@
 					}
 				}
 			],
-			"objective": "Request the Heathrow album. A second Sunday is already in the book.",
+			"objective": "Choose a Sunday for the journey and a Sunday for Gran’s call. The clerk can book dates that have already passed.",
 			"tape": "ly_gate"
 		},
 		"print": {
@@ -439,7 +458,8 @@
 							"days": 32,
 							"file": "lists"
 						}
-					]
+					],
+					"local": "Eli sent the parcel to the home. Val kept a receipt for it."
 				},
 				{
 					"id": "hold",
@@ -487,7 +507,7 @@
 					"text": "The clerk has cut two badges from the same piece of card."
 				},
 				{
-					"if": "mail/wait/forward",
+					"if": "mail/wait/forward+!absence",
 					"text": "Your hand delivery put a witness beside the chair at just the right time."
 				}
 			],
@@ -509,7 +529,8 @@
 							"days": 68,
 							"file": "diary"
 						}
-					]
+					],
+					"local": "Val kept the Sunday marked at the top of the page."
 				},
 				{
 					"id": "switch",
@@ -540,7 +561,7 @@
 			"source": "Eli’s diary",
 			"region_id": "gbr",
 			"stamp": "Recovered page   /   Sunday",
-			"text": "Eli landed carrying two copies of the same boarding pass. In the arrivals hall he could see himself talking to Gran. Both of them were wearing red scarves.",
+			"text": "Eli landed with two copies of one boarding pass. Across the arrivals hall Gran was talking to a young man in a red scarf. Eli put a hand to his own neck. The man did the same.",
 			"act": "IV    /    MEMORY OF ARRIVALS",
 			"files": [
 				"diary"
@@ -552,7 +573,8 @@
 					"label": "Leave them alone",
 					"detail": "Let the visit belong to the other Eli.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Eli stepped out of the arrivals hall to give them time together."
 				},
 				{
 					"id": "two",
@@ -581,7 +603,8 @@
 					"label": "Open it at once",
 					"detail": "Break the seal on the earlier visit.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Eli broke the seal before he left the airport."
 				},
 				{
 					"id": "wait",
@@ -598,17 +621,29 @@
 			"region_id": "gbr",
 			"stamp": "Reconstructed Sunday",
 			"text": "I sat in the cinema next door, in the dark, for one hour and forty minutes. I wrote the plot in the visitors’ book. For the next seven Sundays Gran had somebody to tell it to.",
-			"effect": "Reception books seven more visits under a single name.",
+			"effect": [
+				{
+					"if": "absence",
+					"value": "Val keeps the page with Gran’s last signed visit."
+				},
+				"Reception books seven more visits under a single name."
+			],
 			"afterword": "A programme for the following week. On the seat plan, two dots at opposite ends of the aisle.",
 			"service": {
 				"title": "Another week",
-				"text": "Reception books seven more visits under a single name."
+				"text": [
+					{
+						"if": "absence",
+						"value": "Val keeps the page with Gran’s last signed visit."
+					},
+					"Reception books seven more visits under a single name."
+				]
 			},
 			"after_days": 144,
 			"add": [
 				{
 					"if": "absence",
-					"text": "Val recovered the page from the March book. There were no later appointments on file."
+					"text": "Val found Eli’s account folded inside the March register. His seven Sundays were already in the past."
 				}
 			]
 		},
@@ -628,7 +663,7 @@
 			"add": [
 				{
 					"if": "absence",
-					"text": "Val recovered the page from the March book. There were no later appointments on file."
+					"text": "The account ends on a page Val saved from the March book. The next page is blank."
 				}
 			]
 		},
@@ -648,7 +683,7 @@
 			"add": [
 				{
 					"if": "absence",
-					"text": "Val recovered the page from the March book. There were no later appointments on file."
+					"text": "There’s an old photograph tucked into Val’s copy. She found it in the book after the last visit."
 				}
 			]
 		},
@@ -668,7 +703,7 @@
 			"add": [
 				{
 					"if": "absence",
-					"text": "Val recovered the page from the March book. There were no later appointments on file."
+					"text": "Val copied that line out of the visitors’ book. It’s the last thing Gran wrote there."
 				}
 			]
 		}
@@ -682,7 +717,7 @@
 			"region_id": "gbr",
 			"title": "The only thing she took away",
 			"text": "The man at the transfer desk insists the cardigan was put into the box long before the visit. Val has watched Gran mending things without looking down at her hands.",
-			"question": "What ties the clothing left on the chair to the bus fare inside the cardigan?",
+			"question": "What connects the scarf Gran asked for with the fare sewn into the cardigan?",
 			"hint": "One piece of wool stands for a visit. Another holds a seam shut.",
 			"items": [
 				{
@@ -703,7 +738,7 @@
 					"line": "A scarf on the chair shows that the visitor came.",
 					"miss": "",
 					"requires": "red_scarf",
-					"hint": "Mark the request on Gran’s message."
+					"hint": "How would Gran know Eli had been? Read her message."
 				},
 				{
 					"file": "box",
@@ -711,7 +746,7 @@
 					"line": "A red stitch is made of wool from the end of a scarf.",
 					"miss": "",
 					"requires": "blue",
-					"hint": "Mark the stitch on the cardigan."
+					"hint": "Look at the thread holding the right pocket shut."
 				}
 			],
 			"answer": [

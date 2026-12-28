@@ -6,7 +6,7 @@
 	"cut": "The packet was stopped at the quay. From the water the words looked like a line of tiny figures waiting to go aboard.",
 	"silence": "The receiving office used up the last of its ink. For a long time afterwards the little notch in the nib left a perfectly legible line on the empty sheet.",
 	"recovered": "A reading room opens in a borrowed front room above the yard. Twice a week a woman brings her own chair and sits with her back to the desk.",
-	"remaining": "The notebook is still in circulation. Every person who borrows it has to bring it back to the person who leant it to them.",
+	"remaining": "The notebook is still in circulation. Each reader has to take it back to the person who lent it to them.",
 	"documents": {
 		"dates": {
 			"title": "Dates in this file",
@@ -58,21 +58,24 @@
 					"text": "An answer has gone into the crease.",
 					"finding": "The line in the crease is a promise to bring the book to Luzia’s house."
 				}
-			]
+			],
+			"follow": "Luanda found the tissue. Look at the fold the clerk put in it."
 		},
 		"strip": {
 			"title": "An impression in wax",
 			"source": "Copy office",
 			"region_id": "ago",
 			"stamp": "Duplicate",
-			"text": "At the bottom of a strip of paper Teresa has rubbed wax over an old impression. Only the last words come up. ‘…the house.’"
+			"text": "At the bottom of a strip of paper Teresa has rubbed wax over an old impression. Only the last words come up. ‘…the house.’",
+			"follow": "Teresa has rubbed wax on the paper. Read the last two words."
 		},
 		"torn": {
 			"title": "Loose leaves",
 			"source": "Copy office",
 			"region_id": "ago",
 			"stamp": "Receipt expired",
-			"text": "The loose tissue went into the bookbinder’s bin at the end of the month. A little blue paper came away with it."
+			"text": "The loose tissue went into the bookbinder’s bin at the end of the month. A little blue paper came away with it.",
+			"follow": "The binder discarded the tissue. Keep the page Luzia put her finger on."
 		},
 		"file": {
 			"title": "One chair",
@@ -87,21 +90,24 @@
 					"text": "The ink goes over the last line of the bill.",
 					"finding": "She wrote, ‘I am here.’ The clerk had already gone."
 				}
-			]
+			],
+			"follow": "Antwerp sent a charge for one chair. Who was meant to sit in it?"
 		},
 		"list": {
 			"title": "No signature",
 			"source": "Shipping office",
 			"region_id": "bel",
 			"stamp": "Retained copy",
-			"text": "The original list is unavailable. The carbon says there was a seat to be collected at the house."
+			"text": "The original list is unavailable. The carbon says there was a seat to be collected at the house.",
+			"follow": "A carbon came through. Look for the address where the seat was to be collected."
 		},
 		"clock": {
 			"title": "The clock in the corridor",
 			"source": "Shipping office",
 			"region_id": "bel",
 			"stamp": "Time expired",
-			"text": "The clerk has dated and sealed the accounts for the packet. From the end of the corridor the stamp looks like an hour hand."
+			"text": "The clerk has dated and sealed the accounts for the packet. From the end of the corridor the stamp looks like an hour hand.",
+			"follow": "The packet accounts have been sealed. Luzia can still question the clerk."
 		},
 		"pocket": {
 			"title": "Inside the coat",
@@ -125,7 +131,7 @@
 			"text": [
 				{
 					"if": "choice/wait",
-					"value": "One notebook returned to its speaker at the gate. The duplicate left aboard the packet with the morning post."
+					"value": "The notebook went back to its speaker at the gate. The copyist kept the tissue. The packet left with a blank cover tied between two boards."
 				},
 				"One bound notebook aboard. A copy of the first page has been left at the gate for the woman who spoke."
 			]
@@ -260,7 +266,8 @@
 						"title": "Yard office",
 						"text": "One bound copy handed back to its owner."
 					},
-					"objective": "Ask the Luanda copyist for the impression."
+					"objective": "Ask the Luanda copyist for the impression.",
+					"local": "Nsona gave the notebook back to Luzia. The copyist kept the tissue."
 				},
 				{
 					"id": "send",
@@ -341,7 +348,8 @@
 							"file": "copy"
 						}
 					],
-					"objective": "Find out in Antwerp what else travelled under that number."
+					"objective": "Find out in Antwerp what else travelled under that number.",
+					"local": "Nsona paid the shipping office to keep a duplicate."
 				},
 				{
 					"id": "house",
@@ -395,7 +403,8 @@
 					"detail": "The speaker will decide how much of her account belongs here.",
 					"next": "house",
 					"delay": 54,
-					"objective": "Nsona has been asked to bring the book back after supper."
+					"objective": "Nsona has been asked to bring the book back after supper.",
+					"local": "Luzia chose to finish the account herself."
 				},
 				{
 					"id": "record",
@@ -445,7 +454,8 @@
 					"label": "Leave them with Luzia",
 					"detail": "She will decide whom to invite.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Luzia took the pages and a chair back to her own room."
 				},
 				{
 					"id": "share",
@@ -474,7 +484,8 @@
 					"label": "Strike the price",
 					"detail": "Leave the entry under L. The book is out on permanent loan.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Nsona struck the price from the entry under L."
 				},
 				{
 					"id": "return",
@@ -501,7 +512,7 @@
 			"add": [
 				{
 					"if": "three",
-					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+					"text": "Three women read the missing sentence for the clerk. Each puts the pause in a different place."
 				}
 			]
 		},
@@ -521,7 +532,7 @@
 			"add": [
 				{
 					"if": "three",
-					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+					"text": "A third woman has the sentence that joins the pages. She’s taking appointments too."
 				}
 			]
 		},
@@ -540,8 +551,8 @@
 			"after_days": 102,
 			"add": [
 				{
-					"if": "three",
-					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+					"if": "file/chair",
+					"text": "Luzia has them write down who owns the chair before anyone gets up."
 				}
 			]
 		},
@@ -560,8 +571,8 @@
 			"after_days": 102,
 			"add": [
 				{
-					"if": "three",
-					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+					"if": "file/pocket",
+					"text": "On the back of the sheet the clerk took away, Nsona draws the way back from Luzia’s house."
 				}
 			]
 		}
@@ -575,7 +586,7 @@
 			"region_id": "cod",
 			"title": "A visit or a collection?",
 			"text": "The shipping clerk says the notebook had already been given to his office by the time the boat arrived. Nsona has the docket and the speaker’s version.",
-			"question": "Which two original accounts disagree about what was to happen the next day?",
+			"question": "Was the clerk entitled to take the book when he came back?",
 			"hint": "Compare what Luzia said to Nsona with the page left in the binding.",
 			"items": [
 				{
@@ -590,7 +601,7 @@
 					"line": "The clerk recorded permission to take the book.",
 					"miss": "",
 					"requires": "hole",
-					"hint": "Check the torn sheet in the clerk’s notebook."
+					"hint": "Look at the gap in the binding of the clerk’s notebook."
 				},
 				{
 					"file": "say",
@@ -598,7 +609,7 @@
 					"line": "She asked the clerk to come back the next day.",
 					"miss": "",
 					"requires": "second",
-					"hint": "Mark the invitation to return."
+					"hint": "What exactly did Luzia offer the clerk?"
 				},
 				{
 					"file": "copy",
@@ -611,7 +622,7 @@
 				1,
 				2
 			],
-			"resolved": "The clerk asked to take the book. The answer gave him permission for a second visit. The mark beside it shows a collection already made.",
+			"resolved": "The clerk asked to take the book. Luzia invited him to come back and ask again. He marked it collected before the second visit could take place.",
 			"sealed": {
 				"label": "Send Luzia the two readings",
 				"detail": "Let her decide whether anybody else hears them.",

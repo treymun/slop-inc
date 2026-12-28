@@ -58,21 +58,24 @@
 					"text": "One of the two chairs has a bent foot.",
 					"finding": "Every few inches the foot catches on the floor. It’s quiet going back the other way."
 				}
-			]
+			],
+			"follow": "The hall manager remembers the chairs. How many went home with Chantal?"
 		},
 		"empty": {
 			"title": "Out of office",
 			"source": "Hall manager",
 			"region_id": "cod",
 			"stamp": "Stuck to the shutter",
-			"text": "The box office is round the corner now. The room behind this shutter is full of chairs."
+			"text": "The box office is round the corner now. The room behind this shutter is full of chairs.",
+			"follow": "The old box office is full of chairs. Nobody sent a plan."
 		},
 		"gone": {
 			"title": "No collection",
 			"source": "Hall manager",
 			"region_id": "cod",
 			"stamp": "New management",
-			"text": "We only kept the accounts. We don’t have a stage book for that year. Try the people who did the roof."
+			"text": "We only kept the accounts. We don’t have a stage book for that year. Try the people who did the roof.",
+			"follow": "The stage book is gone. The manager remembers the year they did the roof."
 		},
 		"part": {
 			"title": "The lower part",
@@ -87,21 +90,24 @@
 					"text": "A pencil mark at the bottom of the page.",
 					"finding": "Beside the low part, which everyone had trouble with, Chantal wrote ‘Dani, if she’ll come.’"
 				}
-			]
+			],
+			"follow": "The choir office found the form. Whose name did Chantal add?"
 		},
 		"blank": {
 			"title": "Last page missing",
 			"source": "Choir secretary",
 			"region_id": "bdi",
 			"stamp": "Office duplicate",
-			"text": "The second page didn’t come through. On the first it’s possible to make out where somebody pressed very hard with a pencil."
+			"text": "The second page didn’t come through. On the first it’s possible to make out where somebody pressed very hard with a pencil.",
+			"follow": "Only the first page arrived. Look for the impression left by the pencil."
 		},
 		"torn": {
 			"title": "At the end of the season",
 			"source": "Choir secretary",
 			"region_id": "bdi",
 			"stamp": "Office duplicate",
-			"text": "Those parts have all been handed out. We’ll have to wait for somebody to bring the right one back."
+			"text": "Those parts have all been handed out. We’ll have to wait for somebody to bring the right one back.",
+			"follow": "The parts went out to the choir. Dani still has the original voice message."
 		},
 		"seat": {
 			"title": "That happened at home",
@@ -246,7 +252,8 @@
 							"days": 4,
 							"file": "wait"
 						}
-					]
+					],
+					"local": "Dani took down the address and asked the hall about the last seat."
 				},
 				{
 					"id": "attach",
@@ -334,7 +341,8 @@
 						"source": "Local listings",
 						"corrects": "warn"
 					},
-					"objective": "Follow the lower part to the choir office in Bujumbura."
+					"objective": "Follow the lower part to the choir office in Bujumbura.",
+					"local": "Dani corrected the ticket listing and left both singers out of the notice."
 				},
 				{
 					"id": "direct",
@@ -421,7 +429,8 @@
 							"file": "poster"
 						}
 					],
-					"objective": "Wait to hear where the second singer is needed."
+					"objective": "Wait to hear where the second singer is needed.",
+					"local": "Chantal received the draft directly. The interviewer got no copy."
 				},
 				{
 					"id": "show",
@@ -485,8 +494,8 @@
 			],
 			"add": [
 				{
-					"if": "choice/direct",
-					"text": "Every enquirer has had an answer now except the woman standing at the door."
+					"if": "choice/direct+!hear+!low+!seat_reply+!choice/duet_plan",
+					"text": "Dani’s answered everybody who wanted a ticket. The one message she still hasn’t sent is for the woman at the door."
 				},
 				{
 					"if": "choice/duet_plan",
@@ -504,7 +513,8 @@
 					"label": "Try the lower part",
 					"detail": "Take the other chair. Leave both phones outside.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Dani took the second chair and left her phone outside."
 				},
 				{
 					"id": "meal",
@@ -520,7 +530,7 @@
 			"source": "Mado, interviewer",
 			"region_id": "cod",
 			"stamp": "Box office closed",
-			"text": "I ask her what happened when she sent her message. ‘Nothing,’ she says. ‘But it seems to have got us here.’ She holds out the phone to the only other woman in the room. I’m up in the box with the lights.",
+			"text": "I ask Chantal what happened when she sent her message. ‘Nothing,’ she says. ‘But it seems to have got us here.’ From the lighting box I can see her holding the phone out to Dani. They’ve left a space between the two chairs.",
 			"add": [
 				{
 					"if": "crossed",
@@ -538,7 +548,8 @@
 					"label": "Use the question",
 					"detail": "Leave the link off. Invite the group over.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Mado put up the question without a link."
 				},
 				{
 					"id": "blank",
@@ -585,7 +596,7 @@
 			"add": [
 				{
 					"if": "choice/duet_plan",
-					"text": "Mado has gone back to the hall to collect a third chair."
+					"text": "On her way out of the hall she goes back for a third chair."
 				}
 			]
 		},
@@ -640,8 +651,8 @@
 			"region_id": "cod",
 			"title": "Was the interview in the hall?",
 			"text": "Mado’s old interview heading has made its way into the group with the recording. It says ‘live in the hall’. The hall manager still has a copy of that year’s stage book.",
-			"question": "Which two items let you challenge the heading?",
-			"hint": "Follow the noise on the floor. Find out who borrowed the one chair that made it.",
+			"question": "Was the voice message made in the concert hall?",
+			"hint": "Match the scrape on the recording with the foot of the chair on loan.",
 			"items": [
 				{
 					"file": "shared",
@@ -649,7 +660,7 @@
 					"line": "Three short catches and a long scrape behind the voice.",
 					"miss": "",
 					"requires": "chair",
-					"hint": "Mark the very last sound in the saved conversation."
+					"hint": "What catches on the floor at the end of the message?"
 				},
 				{
 					"file": "inbox",
@@ -663,7 +674,7 @@
 					"line": "The hall was empty. The sticking chair had gone home with Chantal.",
 					"miss": "",
 					"requires": "noise",
-					"hint": "Find the bent foot on the loan sheet."
+					"hint": "Which chair did Chantal borrow?"
 				},
 				{
 					"file": "wait",
@@ -676,7 +687,7 @@
 				0,
 				2
 			],
-			"resolved": "The message includes a dragging chair from a room that had no chairs that year. The only chair that caught in that way had gone home with the singer. The interview heading was attached to the wrong recording.",
+			"resolved": "The chair with the bad foot makes three short catches and a long scrape. Chantal had taken it home by the time of the interview. The hall was empty. Someone put the interview heading on a private recording.",
 			"sealed": {
 				"label": "Tell the interviewer",
 				"detail": "Send her a note to change the archive entry.",

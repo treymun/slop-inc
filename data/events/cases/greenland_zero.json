@@ -4,7 +4,7 @@
 	"objective": "Choose where the launch goes. Keep a return ticket for the people on the pier.",
 	"interruption": "The crossing suspended",
 	"cut": "The boat shed has the launch key on a length of red wool. A salt line on the chart marks where the boat ought to be.",
-	"silence": "A horn recorded from the empty bridge continued to sound on every crossing in the timetable.",
+	"silence": "The bridge recorder caught a horn at each departure time on the timetable. The last one went on until the reel ran out.",
 	"recovered": "The shore office opened its shutters to a queue already six people long. The last passenger carried no luggage, only a length of wool.",
 	"remaining": "The ferry came to rest in the lee of the waiting room. Six wet coats on the rail dried at different speeds.",
 	"secrets": [
@@ -83,7 +83,7 @@
 					"id": "two_holes",
 					"title": "Matching holes",
 					"text": "A stripe of paint on the edge of each hole.",
-					"finding": "Both holes were cut against one painted tooth. The punch crossed the sea in less than a minute."
+					"finding": "A fleck of the same red paint in each hole. The times on the two halves of the ticket are less than a minute apart."
 				}
 			]
 		},
@@ -158,7 +158,7 @@
 					"id": "two_holes",
 					"title": "The painted tooth",
 					"text": "Look at the left edge of each hole in the fare.",
-					"finding": "Each hole has a red edge. The same punch has stamped both ports at 00:01.",
+					"finding": "A red edge on each hole. Both ports stamped the ticket at 00:01.",
 					"at": 7.35,
 					"window": 0.55
 				}
@@ -172,7 +172,8 @@
 			"text": "A ferry arrived from Norway with the lights on and nobody aboard. Someone had painted one tooth of the punch red to mark a family fare.",
 			"facts": [
 				"family"
-			]
+			],
+			"follow": "Look at the red tooth on the Reykjavík punch. What sort of fare did it mark?"
 		},
 		"copy": {
 			"title": "A ticket brought by hand",
@@ -182,21 +183,24 @@
 			"text": "The packet was unable to take the post. A spare passenger copy came ashore with FAMILY written across the two holes.",
 			"facts": [
 				"family"
-			]
+			],
+			"follow": "A ticket came across by hand. Read the word across the two holes."
 		},
 		"postmark": {
 			"title": "A salt mark",
 			"source": "Landing house",
 			"region_id": "isl",
 			"stamp": "Unsent manifest",
-			"text": "The archive shutter is down. Salt water has washed the class of fare off the outer wrapper."
+			"text": "The archive shutter is down. Salt water has washed the class of fare off the outer wrapper.",
+			"follow": "Salt has washed the fare away. Keep the wrapper beside Ane’s ticket."
 		},
 		"box": {
 			"title": "A locked box",
 			"source": "Landing house",
 			"region_id": "isl",
 			"stamp": "Ticket destruction notice",
-			"text": "The winter tickets were pulped before collection. Someone thought to weigh them. One was missing."
+			"text": "The winter tickets were pulped before collection. Someone thought to weigh them. One was missing.",
+			"follow": "The tickets went to the pulper. The keeper weighed them first."
 		},
 		"punch": {
 			"title": "Before her time",
@@ -214,21 +218,24 @@
 			],
 			"facts": [
 				"metal"
-			]
+			],
+			"follow": "The repair berth sent a signature. Count back from Ane’s birthday."
 		},
 		"rust": {
 			"title": "Rust on the envelope",
 			"source": "Repair berth",
 			"region_id": "nor",
 			"stamp": "Parcel held",
-			"text": "The repair tender didn’t get through. A red mark from the punch has bled into the return label."
+			"text": "The repair tender didn’t get through. A red mark from the punch has bled into the return label.",
+			"follow": "The boat turned back. Compare the red stain on the label with the punch."
 		},
 		"sea": {
 			"title": "At sea again",
 			"source": "Repair berth",
 			"region_id": "nor",
 			"stamp": "Return receipt",
-			"text": "The tool went back out with the winter boat. The owner’s name was never entered in the book."
+			"text": "The tool went back out with the winter boat. The owner’s name was never entered in the book.",
+			"follow": "The punch went to sea. The entry for its owner is still blank."
 		},
 		"daughter": {
 			"title": "The family fare",
@@ -347,7 +354,7 @@
 			"source": "Ane Lund",
 			"region_id": "grl",
 			"stamp": "Nuuk   /   Wheelhouse",
-			"text": "Ane runs the night ferry. The radio picks up a distress call in her own voice. It gives two positions, one at the terminal and one out at sea. The boat shed has a single launch ready.",
+			"text": "Ane runs the night ferry. A call comes over the radio in her own voice. The finder holds steady on the terminal steps, then swings thirty degrees out to sea. Only one launch is ready.",
 			"act": "I    /    TWO FIXES",
 			"question": "Who will keep watch?",
 			"window": 19,
@@ -384,7 +391,8 @@
 					"service": {
 						"title": "Offshore watch",
 						"text": "The night ferry is taking calls from the outer light."
-					}
+					},
+					"local": "Ane took a bearing from the bridge. The ticket office shut while she was away."
 				},
 				{
 					"id": "pier",
@@ -407,7 +415,7 @@
 					}
 				}
 			],
-			"objective": "Request the outward ticket from Reykjavík. Watch the post for the crew’s return.",
+			"objective": "Set a course for the launch. Watch where the needle stops on each sweep.",
 			"tape": "gr_berth"
 		},
 		"register": {
@@ -415,7 +423,7 @@
 			"source": "Pavia Lund",
 			"region_id": "grl",
 			"stamp": "Nuuk   /   Boat shed",
-			"text": "A vessel from Norway has been declared empty. Somebody still has to sign for the six coats drying in the engine room. Pavia takes out the punch he gave his daughter.",
+			"text": "A ferry from Norway came in with nobody aboard. Somebody still has to sign for six coats drying in the engine room. Pavia asks his daughter Ane for the old ticket punch he gave her.",
 			"act": "II    /    THE FAMILY FARE",
 			"files": [
 				"boat",
@@ -479,7 +487,8 @@
 					"service": {
 						"title": "Boat shed",
 						"text": "Pavia can accept a carbon in place of the metal punch."
-					}
+					},
+					"local": "Pavia made a rubbing for the harbour book and kept the punch."
 				},
 				{
 					"id": "ane",
@@ -521,7 +530,7 @@
 			"add": [
 				{
 					"if": "choice/pavia+berth",
-					"text": "Pavia has let the smallest passenger into the bunk he reserved for a grown woman."
+					"text": "Pavia has made up the bunk marked A. Lund for a passenger who can’t yet reach the ladder."
 				},
 				{
 					"if": "file/daughter",
@@ -550,7 +559,8 @@
 							"days": 32,
 							"file": "passenger"
 						}
-					]
+					],
+					"local": "Ane stayed at the post she took on the first night."
 				},
 				{
 					"id": "change",
@@ -593,7 +603,8 @@
 					"label": "Accept the tickets",
 					"detail": "Make the last crossing one way. Clear the pier.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "The harbour accepted a single crossing for everyone at the rail."
 				},
 				{
 					"id": "horn",
@@ -621,7 +632,8 @@
 					"label": "Write your name",
 					"detail": "Add a second Lund to the travel register.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Ane put her name on the passenger list a second time."
 				},
 				{
 					"id": "draw",
@@ -698,7 +710,7 @@
 			"region_id": "grl",
 			"title": "The unissued ticket",
 			"text": "Pavia used to keep Ane’s first ticket in the back of his watch. It was too thick for the lid to shut. He wants to know how old she was when he taught her to use the punch.",
-			"question": "Which two pieces suggest she had the punch before she was born?",
+			"question": "Can you place Pavia’s punch in Ane’s hand before the date on her birth certificate?",
 			"hint": "Look for the dated signature and the mark of one particular tooth.",
 			"items": [
 				{
@@ -713,7 +725,7 @@
 					"line": "Ane had Pavia’s punch. Two holes carry its mark.",
 					"miss": "",
 					"requires": "two_holes",
-					"hint": "Mark both holes on the ticket or in the wheelhouse recording."
+					"hint": "Check the edges of the holes on the ticket or the wheelhouse film."
 				},
 				{
 					"file": "boat",
@@ -727,7 +739,7 @@
 					"line": "A. Lund signed for the punch in her distinctive hand, six days before her birth.",
 					"miss": "",
 					"requires": "signature",
-					"hint": "Mark the signature from Norway."
+					"hint": "Who signed the Bergen repair book?"
 				}
 			],
 			"answer": [

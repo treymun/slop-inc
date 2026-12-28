@@ -35,7 +35,7 @@
 			"source": "Town printing office",
 			"region_id": "usa",
 			"stamp": "First proof   /   To be checked",
-			"text": "The apprentice has set the last line twice. One E is broken. The foreman says there is only one other capital E in the shop and that’s in the headline.",
+			"text": "The apprentice says he set the last line once. It’s on the proof twice. One E is broken. The foreman says the only other good capital E in the shop is holding up the headline.",
 			"labels": [
 				"11    E. HALL    FROM BREST",
 				"12    E. HALL    VIA WINNIPEG"
@@ -57,21 +57,24 @@
 			"text": "A girl brought me a bundle of tickets tied up in a man’s shirt. She took the last one herself. Her name was Ellen Hall. She was a compositor, she told me.",
 			"facts": [
 				"ellen"
-			]
+			],
+			"follow": "The typing pool sent a name. What trade did the woman give at the gangway?"
 		},
 		"carbon": {
 			"title": "A line in blue",
 			"source": "Embarkation office",
 			"region_id": "fra",
 			"stamp": "Brest   /   Carbon",
-			"text": "Only the left half of the typing came through. ELL. The rest is a streak of blue."
+			"text": "Only the left half of the typing came through. ELL. The rest is a streak of blue.",
+			"follow": "Only three letters came through. Put them beside the two slips for E. Hall."
 		},
 		"salt": {
 			"title": "Time expired",
 			"source": "Embarkation office",
 			"region_id": "fra",
 			"stamp": "Disposal slip",
-			"text": "The clerk pasted private card numbers into the expired ledger. The salt has taken the writing off the cover."
+			"text": "The clerk pasted private card numbers into the expired ledger. The salt has taken the writing off the cover.",
+			"follow": "Salt took the cover off the ledger. Keep the two initials from the composing room."
 		},
 		"pass": {
 			"title": "A railway token",
@@ -86,21 +89,24 @@
 					"text": "Two corners are missing.",
 					"finding": "A woman travelling south had already used half of the same ticket."
 				}
-			]
+			],
+			"follow": "The porter’s account has arrived. What did the man pay with after his ticket ran short?"
 		},
 		"back": {
 			"title": "The back of a ticket",
 			"source": "Winnipeg porter",
 			"region_id": "can",
 			"stamp": "Station closed",
-			"text": "A porter has left a note about a man paying the balance out of his sleeve."
+			"text": "A porter has left a note about a man paying the balance out of his sleeve.",
+			"follow": "The porter left a note. How could a man pay the balance out of his sleeve?"
 		},
 		"billed": {
 			"title": "Collect on delivery",
 			"source": "Station accounts",
 			"region_id": "can",
 			"stamp": "Time expired",
-			"text": "The ticket went into the bundle for payment. The porter put a stud in an envelope without an address."
+			"text": "The ticket went into the bundle for payment. The porter put a stud in an envelope without an address.",
+			"follow": "The ticket went for payment. The porter’s envelope has no address."
 		},
 		"first": {
 			"title": "The morning copy",
@@ -108,6 +114,10 @@
 			"region_id": "usa",
 			"stamp": "Saved from the waste tray",
 			"text": [
+				{
+					"if": "automatic/start",
+					"value": "A whole line left for corrections. By morning there were three more names in the margin, all beginning with E."
+				},
 				{
 					"if": "choice/save",
 					"value": "The white space is so long a child has used it to draw a train."
@@ -303,7 +313,8 @@
 						"title": "A train for the homecoming",
 						"text": "The weekly paper will carry a list of those expected at the platform. The editor asks families to submit corrections.",
 						"region_id": "usa"
-					}
+					},
+					"local": "Elsie let the paper go to press. The last line went out as a space for corrections."
 				},
 				{
 					"id": "save",
@@ -361,7 +372,8 @@
 						"text": "A copy of each fare is retained.",
 						"region_id": "can"
 					},
-					"objective": "Try the Canadian ticket window for a receipt."
+					"objective": "Try the Canadian ticket window for a receipt.",
+					"local": "Elsie paid the porter a penny to keep the duplicate."
 				},
 				{
 					"id": "editor",
@@ -387,7 +399,7 @@
 			"source": "Ellen Hall",
 			"region_id": "usa",
 			"stamp": "A sample of work",
-			"text": "I set my name a dozen times before I got up the nerve to pull the handle. I lifted the page. Every time I put my finger on the bad letter there was a noise in the street outside.",
+			"text": "I set my name a dozen times before I got up the nerve to pull the handle. Each time I touched the nick in the E there was a little clang in the street outside. Someone was ringing for the night shift.",
 			"act": "III    /    JOB VACANT",
 			"files": [
 				"slip",
@@ -421,7 +433,8 @@
 						"title": "Printing office",
 						"text": "Both cases open. One new hand engaged."
 					},
-					"objective": "Ellen will bring in her own form of the roll."
+					"objective": "Ellen will bring in her own form of the roll.",
+					"local": "Ellen took the second shift on full pay."
 				},
 				{
 					"id": "platform",
@@ -475,7 +488,8 @@
 					"label": "Reset the page",
 					"detail": "Publish the corrections in daylight.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Ellen called for a clean impression of the page."
 				},
 				{
 					"id": "mirror",
@@ -503,7 +517,8 @@
 					"label": "Give him Elsie’s name",
 					"detail": "Put the compositor on the train.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Elsie gave the conductor her own name."
 				},
 				{
 					"id": "refuse",
@@ -586,7 +601,7 @@
 			"region_id": "usa",
 			"title": "Who printed the second name?",
 			"text": "The foreman is threatening to dock the boy’s wages for a repeated line. Elsie can show that somebody else was in the shop.",
-			"question": "Which two exhibits place the second line in a particular case of type and put another hand at that case?",
+			"question": "Who could have set the extra line after the apprentice went home?",
 			"hint": "Check the break in the E and the five letters in the time book.",
 			"items": [
 				{
@@ -595,7 +610,7 @@
 					"line": "The broken E on line twelve belongs to the night case.",
 					"miss": "",
 					"requires": "damaged",
-					"hint": "Mark the broken capital in the proof."
+					"hint": "Check the capital letter on the last line of the proof."
 				},
 				{
 					"file": "glass",
@@ -615,14 +630,14 @@
 					"line": "The five letters on the night worker’s hand spell ELLEN.",
 					"miss": "",
 					"requires": "shift",
-					"hint": "Read the night worker’s mark."
+					"hint": "Read the night worker’s mark in the time book."
 				}
 			],
 			"answer": [
 				0,
 				3
 			],
-			"resolved": "There was a second hand at the night case. The apprentice cannot be held responsible for the late impression.",
+			"resolved": "That damaged E belongs to the night case. The hand that set it left a name in five ink stains. The foreman takes the cost of the late edition off the apprentice’s bill.",
 			"sealed": {
 				"label": "Clear the boy privately",
 				"detail": "Send the evidence to the foreman. Only the boy receives a copy.",

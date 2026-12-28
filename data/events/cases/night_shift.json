@@ -13,7 +13,7 @@
 			"source": "Mara Weiss",
 			"region_id": "deu",
 			"stamp": "Berlin   /   02:13   /   Voice note",
-			"text": "Mara’s rota has her down for seven nights running. She wants to swap one so she can take her father to see the allotments. He can still tell which tomatoes are hers just from the smell.",
+			"text": "Otto needs Thursday off for his daughter’s concert. Mara’s taking his shift. In return she wants Sunday morning free to take her father to the allotments. He can still tell which tomatoes are hers just from the smell.",
 			"audio": "case_mara_cover",
 			"transcript": "I said I’d take his Thursday. He wants to hear his daughter sing. I already put my number on his card. Could you look up who else signed in?",
 			"marks": [
@@ -29,7 +29,7 @@
 			"title": "Inventory A   /   Berlin",
 			"source": "Ward B, stores",
 			"region_id": "deu",
-			"stamp": "15 MAY 1997   /   04:44:12–22",
+			"stamp": "15 MAY 1997   /   04:44:12–23",
 			"text": "A woman lies on a trolley beside the steel drawers. The wall clock never moves. Mara recognised the missing paint on B04 before she recognised her own face.",
 			"tape": "ns_berlin",
 			"form": "video",
@@ -123,7 +123,7 @@
 					"id": "string",
 					"title": "Green string",
 					"text": "Otto remembers green string.",
-					"finding": "A spare was tied to the clerk’s wrist after a loss. Otto and Mara may be talking about two keys."
+					"finding": "Otto remembers green string. The ward used it to tie a spare to someone’s wrist. Which key did Mara see?"
 				}
 			]
 		},
@@ -131,8 +131,8 @@
 			"title": "Received B   /   Vienna",
 			"source": "Elise Kern",
 			"region_id": "aut",
-			"stamp": "Received dub   /   Berlin time   /   04:44:12–22",
-			"text": "The first movement, the slip on the floor, even the wool caught on the bed wheel are identical. On the back of the machine Elise found an old sticker in her brother Otto’s handwriting. ‘Play the answer first.’",
+			"stamp": "Received dub   /   Berlin time   /   04:44:12–23",
+			"text": "Elise circled the two metal taps on the timing sheet. The marks match Berlin’s to the frame. On the back of the machine she found a sticker in her brother Otto’s handwriting. ‘Play the answer first.’",
 			"tape": "ns_relay",
 			"compare": "inventory",
 			"form": "video",
@@ -226,7 +226,7 @@
 					"id": "cup",
 					"title": "A family habit",
 					"text": "He turns the handle round.",
-					"finding": "Anyone putting tea in front of Mara at six would know which way to turn the handle."
+					"finding": "Mara’s father turns the cup so her sleeve won’t catch in the handle. It’s a small kindness to watch for."
 				}
 			]
 		},
@@ -244,21 +244,23 @@
 					"days": 1,
 					"file": "relay"
 				}
-			]
+			],
+			"follow": "Elise sent her log. Where did Otto say he left the key?"
 		},
 		"vienna_carbon": {
 			"title": "A scorched label",
 			"source": "Receiving room",
 			"region_id": "aut",
 			"stamp": "Recovered from an idle machine",
-			"text": "The Vienna circuit is out. A loose label survives. ‘Empty when inspected.’ The signature and the separate sound roll are missing."
+			"text": "The Vienna circuit is out. A loose label survives. ‘Empty when inspected.’ The signature and the separate sound roll are missing.",
+			"follow": "Only a scorched label came through. Keep Otto’s statement beside the Vienna dub."
 		},
 		"vienna_van": {
 			"title": "A packet under the seat",
 			"source": "Exchange driver",
 			"region_id": "aut",
 			"stamp": "Diverted through the exchange",
-			"text": "The direct line failed. The exchange returned a duplicate in a padded envelope marked EMPTY HOOK in Elise’s careful capitals.",
+			"text": "The direct line failed. The exchange driver found a padded envelope marked EMPTY HOOK. Elise had signed across the flap.",
 			"facts": [
 				"signed_vienna"
 			],
@@ -267,14 +269,16 @@
 					"days": 1,
 					"file": "relay"
 				}
-			]
+			],
+			"follow": "The driver found a packet from Vienna. Read the words on the outside."
 		},
 		"vienna_missed": {
 			"title": "A blank return slip",
 			"source": "Receiving room",
 			"region_id": "aut",
 			"stamp": "Missed collection",
-			"text": "The courier’s pouch went back empty. The standard dub remains on file. The signed test sheet has been destroyed."
+			"text": "The courier’s pouch went back empty. The receiving room has destroyed the signed test sheet. Elise kept the ordinary dub.",
+			"follow": "The signed test sheet is gone. Elise still has the ordinary dub."
 		},
 		"prague_log": {
 			"title": "The fourth card",
@@ -292,9 +296,9 @@
 			"marks": [
 				{
 					"id": "fourth",
-					"title": "The fourth clock",
+					"title": "The fourth timecard",
 					"text": "Only I. Hrubá has signed out.",
-					"finding": "Irena Hrubá clocked out before the closing statement attributed to her.",
+					"finding": "Irena Hrubá is the only one who clocked out. Keep her initial beside the time on the fourth card.",
 					"at": 1.06,
 					"window": 0.95
 				},
@@ -332,14 +336,16 @@
 					"until": 7.2,
 					"text": "A tenth card clatters out. M. WEISS, 417."
 				}
-			]
+			],
+			"follow": "Hana’s film is in. Watch the slot while she answers the door."
 		},
 		"prague_carbon": {
 			"title": "The card rack",
 			"source": "Prague file copy",
 			"region_id": "cze",
 			"stamp": "Carbon   /   Smudged",
-			"text": "The room has stopped answering. Only the fourth slip is legible. 417. OUT. An initial that might be I."
+			"text": "The room has stopped answering. Only the fourth slip is legible. 417. OUT. An initial that might be I.",
+			"follow": "One line survived the copying. Can you read the fourth initial?"
 		},
 		"prague_yard": {
 			"title": "Left in a lunch tin",
@@ -350,28 +356,30 @@
 			"marks": [
 				{
 					"id": "fourth",
-					"title": "The fourth clock",
+					"title": "The fourth timecard",
 					"text": "I. HRUBÁ, 417, OUT.",
-					"finding": "The fourth worker left before anyone signed the closing statement."
+					"finding": "The worker on the fourth card clocked out. The porter saved the only copy of her name."
 				}
 			],
 			"facts": [
 				"signed_prague"
-			]
+			],
+			"follow": "The railway lodge sent nine slips. Find the one hidden in a lunch tin."
 		},
 		"prague_missed": {
 			"title": "The shredder sheet",
 			"source": "Copy room",
 			"region_id": "cze",
 			"stamp": "Missed collection",
-			"text": "Nine strips went through the blades. The tenth stayed in the machine. Three letters on the edge read EIS."
+			"text": "Nine strips went through the blades. The tenth stayed in the machine. Three letters on the edge read EIS.",
+			"follow": "The cards were shredded. Look at the three letters still caught in the machine."
 		},
 		"ward_map": {
 			"title": "Where the operator stood",
 			"source": "Otto Kern",
 			"region_id": "deu",
 			"stamp": "Floor plan   /   B04",
-			"text": "A line of tape runs from the porter's step to the bed and ends under the woman’s right shoe. There is room behind the trolley for a person to pass a camera through the hatch.",
+			"text": "A line of tape runs from the porter’s step to the bed and ends under the woman’s right shoe. There is room behind the trolley for a person to pass a camera through the hatch.",
 			"form": "map",
 			"marks": [
 				{
@@ -383,21 +391,24 @@
 			],
 			"facts": [
 				"signed_berlin"
-			]
+			],
+			"follow": "Otto’s plan puts a strip of tape on the floor. Follow it past the trolley."
 		},
 		"ward_copy": {
 			"title": "Hatch outline",
 			"source": "Porter’s office",
 			"region_id": "deu",
 			"stamp": "Torn copy",
-			"text": "The last available plan shows a rectangle at the foot of the bed. There are two marks where the paper has been handled."
+			"text": "The last available plan shows a rectangle at the foot of the bed. There are two marks where the paper has been handled.",
+			"follow": "Only the outline survived. Which side of the bed could the operator reach?"
 		},
 		"ward_missed": {
 			"title": "Stores closed",
 			"source": "Porter’s office",
 			"region_id": "deu",
 			"stamp": "Missed collection",
-			"text": "The floor plan went out with a box of disused fittings. A narrow strip stuck to the bottom of that box is marked RETURN."
+			"text": "The floor plan went out with a box of disused fittings. A narrow strip stuck to the bottom of that box is marked RETURN.",
+			"follow": "Stores threw out the plan. One label stuck to the packing case."
 		},
 		"tv_cut": {
 			"title": "Picture editor’s reply",
@@ -407,7 +418,7 @@
 			"text": [
 				{
 					"if": "leader",
-					"value": "The television office kept eleven seconds of blank leader. Viewers telephoned to say they had heard their own homes."
+					"value": "Eleven seconds of blank leader. We checked twice before we ran it. Viewers have been ringing in to say they could hear their own houses."
 				},
 				{
 					"if": "kept_badge",
@@ -417,7 +428,7 @@
 			],
 			"add": [
 				{
-					"if": "!kept_reply",
+					"if": "!kept_reply+!leader",
 					"text": "The sound ends before the hall answers. A viewer has sent her own recording of the missing knocks."
 				}
 			]
@@ -428,6 +439,10 @@
 			"region_id": "deu",
 			"stamp": "Ward log   /   Server B",
 			"text": [
+				{
+					"if": "automatic/start",
+					"value": "I locked the uncut tape in the stores cabinet and went to the concert in my work shirt. There’s a paper bird on the handle. Don’t let anybody move it."
+				},
 				{
 					"if": "kept_hook",
 					"value": "I put the copy in the cabinet under the spare key. If the power goes, there’s a battery till dawn. Look for my daughter’s paper bird on the handle."
@@ -475,8 +490,8 @@
 				{
 					"id": "impossible",
 					"title": "The closing name",
-					"text": "Irena Hrubá supplied the missing statement.",
-					"finding": "Look for I. Hrubá in the Prague copy room register. She signed the last line in green ink."
+					"text": "The statement bears Irena Hrubá’s name.",
+					"finding": "One initial and a surname in green ink. Compare the fourth timecard in Prague. Could I. Hrubá have been here to read this?"
 				}
 			],
 			"silence": {
@@ -488,8 +503,12 @@
 			},
 			"add": [
 				{
-					"if": "print_clock",
+					"if": "choice/print+print_clock",
 					"text": "Clock 417 is printed at the foot of the statement. Under the lamp you can make out the same number on the desk underneath."
+				},
+				{
+					"if": "choice/hold+print_clock",
+					"text": "The roster was sealed in Prague. Under the lamp the desk itself shows an impression of the number 417."
 				}
 			]
 		},
@@ -619,7 +638,7 @@
 			"source": "Stores, Berlin",
 			"region_id": "deu",
 			"stamp": "Restricted   /   Reverse of invoice",
-			"text": "One key was struck in April. The replacement was issued in March. Both have the same nick in the tooth. The payee is a woman who has yet to be born.",
+			"text": "The key was cut in April. The replacement was issued a month earlier, in March. Both have the same nick in the tooth. The name on the receipt belongs to a woman who wouldn’t be born for another four years.",
 			"facts": [
 				"verified_key"
 			]
@@ -629,7 +648,7 @@
 			"source": "Irena Hrubá",
 			"region_id": "cze",
 			"stamp": "Inside the fourth timecard",
-			"text": "For whoever reads this. I was already outside. I could hear my voice being tried on in the room. The woman doing it kept getting the end of my name right.",
+			"text": "For whoever reads this. I was outside by then. I could hear somebody trying my voice on in the room. She got the last syllable of my name right every time. I’ve signed this in green so you’ll know which one is mine.",
 			"facts": [
 				"verified_name"
 			]
@@ -639,7 +658,7 @@
 			"source": "Elise Kern",
 			"region_id": "aut",
 			"stamp": "Return head   /   Sound only",
-			"text": "Push the two pairs together. Between the knocks is a small human noise, the huff of someone lifting a weight. The concert programme says Otto was with his daughter. Someone else picked up the camera.",
+			"text": "Push the two pairs together. Between the knocks is a small human noise, the huff of someone lifting a weight. Otto makes that noise. His daughter says he was in the front row watching her sing.",
 			"facts": [
 				"verified_sound"
 			]
@@ -673,8 +692,12 @@
 					"text": "The proof opens on a key hanging beside the door."
 				},
 				{
-					"if": "!kept_hook",
+					"if": "!kept_hook+!automatic/start",
 					"text": "The first image is missing. A handwritten note forbids putting the key back."
+				},
+				{
+					"if": "automatic/start",
+					"text": "The first image is a still from the tape Otto locked away in stores. His daughter’s paper bird is pressed flat under the glass."
 				}
 			]
 		},
@@ -684,6 +707,10 @@
 			"region_id": "aut",
 			"stamp": "Patch book   /   Carbon",
 			"text": [
+				{
+					"if": "automatic/dead_air",
+					"value": "I left one receiver on the hook. The other was for Otto. I could hear him putting the wheels back on the monitor."
+				},
 				{
 					"if": "crossed",
 					"value": "Both calls went to the same receiver. A woman answered in Berlin. The hiss behind her changed when I turned down the volume in my own room."
@@ -701,7 +728,7 @@
 				},
 				{
 					"if": "choice/reroute",
-					"text": "The corrector came through the hatch on her hands and knees, holding the second cassette out before her."
+					"text": "A clerk came through the hatch on her hands and knees, holding the second cassette out in front of her."
 				}
 			]
 		},
@@ -818,7 +845,7 @@
 			"source": "Mara Weiss",
 			"region_id": "deu",
 			"stamp": "Berlin   /   02:13",
-			"text": "Night nurse Mara Weiss posted eleven seconds from the stores camera. She recognised the drawers at work this morning. The tape is dated 15 May 1997.\n\nShe was born in 2001. Now someone has signed out on her number.",
+			"text": "Night nurse Mara Weiss posted eleven seconds from the camera in stores. She knows the drawers, the missing paint, the woman sitting up on the trolley. The woman is her.\n\nThe tape is dated 15 May 1997. Mara was born in 2001. Now somebody has clocked out on her number.",
 			"act": "I    /    THE INVENTORY",
 			"window": 13,
 			"default": 1,
@@ -890,7 +917,8 @@
 					"service": {
 						"title": "Morgue B, Berlin",
 						"text": "One authorised edit on the ward machine. Otto holds the spare."
-					}
+					},
+					"local": "Otto locked the uncut tape in stores. He made no copy for television."
 				}
 			]
 		},
@@ -899,7 +927,7 @@
 			"source": "Elise Kern",
 			"region_id": "aut",
 			"stamp": "Vienna   /   Incoming circuit",
-			"text": "Elise has a dub of the same eleven seconds. She says she received it before her brother Otto ever saw the tape. The woman’s left shoe still catches on the floor at exactly the same instant.",
+			"text": "Elise slides an eleven-second dub across the desk. She says it reached Vienna before her brother Otto even saw the tape. The key makes the same two taps on both recordings. Elise wants to know which sound you heard first.",
 			"act": "II    /    THE RETURN",
 			"window": 18,
 			"files": [
@@ -913,15 +941,19 @@
 			"add": [
 				{
 					"if": "choice/ward",
-					"text": "The ward seal is intact. No one can explain how a private recording crossed the border."
+					"text": "Otto’s seal is intact. Elise has a picture of the ward taken from the other side of the door."
 				},
 				{
-					"if": "!kept_reply+choice/tv",
+					"if": "!kept_reply+choice/tv+!leader",
 					"text": "Vienna somehow kept the reply you cut from the television copy."
 				},
 				{
 					"if": "diverted/vienna",
-					"text": "The line failed during collection. The bureau can certify only its duplicate."
+					"text": "The direct line failed during collection. The sound on Elise’s dub still runs the full eleven seconds."
+				},
+				{
+					"if": "choice/tv+leader",
+					"text": "The editor in Berlin aired eleven seconds of blank leader. Elise can see the whole room."
 				}
 			],
 			"desk": {
@@ -948,7 +980,8 @@
 							"file": "correction"
 						}
 					],
-					"objective": "Ask the Prague clerk who used clock 417. She can trace the receipt."
+					"objective": "Ask the Prague clerk who used clock 417. She can trace the receipt.",
+					"local": "Elise gave Prague her brother’s account. The two sound rolls are still separate."
 				},
 				{
 					"id": "listen",
@@ -995,10 +1028,18 @@
 			"stamp": "Prague   /   Last punch",
 			"text": [
 				{
-					"if": "signed_prague",
-					"value": "Hana kept the rack under a locked cover. Nine people with the same number. Only the fourth went home. Now a tenth clock card is pressing itself through the slot."
+					"if": "file/prague_log",
+					"value": "Hana locked the rack the moment she turned back from the door. Nine people with the same number. Only the fourth clocked out. A tenth card is halfway through the slot."
 				},
-				"A spoiled printer roll gives the total. Nine on the clock and a tenth card in the machine. One worker left before the recording began."
+				{
+					"if": "file/prague_yard",
+					"value": "The railway porter saved nine cards. Only the fourth says OUT. He rubbed a pencil across the blank sheet underneath. A tenth name came up."
+				},
+				{
+					"if": "file/prague_carbon",
+					"value": "There’s one legible entry on the carbon. The fourth worker clocked out. Hana has tried to reconstruct the rest of the roll from memory. She wants you to decide how much to trust."
+				},
+				"The copy room counted nine cards going into the shredder and one still in the machine. Hana thinks she saw someone leave. Her reconstruction of the roll is unsigned."
 			],
 			"act": "III    /    THE CLOCK ROOM",
 			"window": 17,
@@ -1006,15 +1047,15 @@
 				"step"
 			],
 			"question": "What can be put on air?",
-			"objective": "Edit the proof. Keep any lines you want the receiving bureau to read at 04:44.",
+			"objective": "Prepare the roster for 04:44. Choose which lines to keep, then send it or seal it.",
 			"add": [
 				{
-					"if": "verified_key",
+					"if": "verified_key+signed_prague",
 					"text": "On both key receipts the cashier’s hand matches the writing on the fourth strip."
 				},
 				{
 					"if": "verified_sound",
-					"text": "Hana has added a time before zero, as requested. The punch has left a neat hole in the margin."
+					"text": "Hana has added a time before zero. The punch has left a neat hole in the margin."
 				},
 				{
 					"if": "choice/image",
@@ -1024,7 +1065,7 @@
 			"desk": {
 				"mode": "proof",
 				"name": "Handover proof",
-				"hint": "The operator will set only the lines you leave on the sheet.",
+				"hint": "Only the lines you leave on the proof can go to the station. A sealed proof stays in the room.",
 				"initial": [
 					1,
 					1,
@@ -1052,7 +1093,7 @@
 				{
 					"id": "print",
 					"label": "Send the roster",
-					"detail": "The station gets your edited lines. The copy clerk goes on record for the missing worker.",
+					"detail": "The station gets only the lines you leave. Hana will answer for the copy.",
 					"next": "dead_air",
 					"delay": 39,
 					"post": [
@@ -1071,12 +1112,13 @@
 					"service": {
 						"title": "Prague register",
 						"text": "A proof has gone to the exchange. Corrections require the clerk’s signature."
-					}
+					},
+					"local": "Hana sent the station a blank roster. There’s a space for the fourth worker’s signature."
 				},
 				{
 					"id": "hold",
 					"label": "Seal the roster",
-					"detail": "Keep the proof in the room. The station is committed to six minutes with no script.",
+					"detail": "Keep the proof in Prague. The station has booked six minutes and now has no script.",
 					"next": "dead_air",
 					"delay": 39,
 					"post": [
@@ -1098,7 +1140,7 @@
 			"source": "Lotte Hahn",
 			"region_id": "aut",
 			"stamp": "Missing programme   /   04:44–04:50",
-			"text": "There is no picture of the handover. Vienna missed its entire slot. The statement that replaced it bears the name Irena Hrubá. The copy room says she had already gone.\n\nIn the few seconds before silence, someone asked to be put through to the kitchen.",
+			"text": "The exchange expected eleven seconds of film. At 04:44 the screen went dark. It stayed dark for six minutes. When the picture came back, a statement lay on the console in Irena Hrubá’s name.\n\nJust before the break, a caller asked for the kitchen.",
 			"act": "IV    /    THE INTERRUPTION",
 			"window": 19,
 			"default": 1,
@@ -1107,19 +1149,33 @@
 				"step"
 			],
 			"question": "Who keeps the remaining line?",
-			"objective": "Check the name against the fourth clock card and route the two calls.",
+			"objective": [
+				{
+					"if": "signed_prague",
+					"value": "Compare the closing name with the fourth timecard. Route the calls."
+				},
+				"Read the substitute’s statement. Choose where the two calls should go."
+			],
 			"add": [
 				{
-					"if": "choice/hold",
-					"text": "Nobody should have had your proof."
+					"if": "automatic/roll",
+					"text": "Hana says she sent a blank sheet. The station has returned a full page in green ink."
 				},
 				{
-					"if": "print_weiss",
+					"if": "choice/hold+print_weiss",
+					"text": "The proof never left Prague. The statement repeats the tenth line, down to the space before WEISS."
+				},
+				{
+					"if": "choice/hold+!print_weiss",
+					"text": "Hana opens the sealed packet in front of you. Someone has been practising the signature on the inside of the envelope."
+				},
+				{
+					"if": "choice/print+print_weiss",
 					"text": "The substitute used the tenth line, word for word."
 				},
 				{
-					"if": "!print_out",
-					"text": "Your copy leaves no record of anyone clocking out."
+					"if": "choice/print+!automatic/roll+!print_out",
+					"text": "You left the fourth card off the copy. Nobody at the station could have seen the word OUT."
 				}
 			],
 			"desk": {
@@ -1197,12 +1253,13 @@
 						"title": "Service monitor",
 						"text": "The porter controls the only return line."
 					},
-					"objective": "Look for the service hatch in Otto’s copy of the floor plan."
+					"objective": "Look for the service hatch in Otto’s copy of the floor plan.",
+					"local": "Lotte set aside a line for Otto. The other receiver went back on its hook."
 				},
 				{
 					"id": "reroute",
 					"label": "Recall the fourth witness",
-					"detail": "Use the signed card to change the closing route. A sealed copy becomes public or a public copy returns to the ward.",
+					"detail": "Change the credit and route the picture the other way. A public copy returns to the ward. A ward copy goes on air.",
 					"next": [
 						{
 							"if": "choice/tv",
@@ -1257,7 +1314,7 @@
 				},
 				{
 					"if": "verified_name",
-					"text": "In the margin Irena has signed for the missing six minutes herself."
+					"text": "Irena’s own account is tucked inside the fourth card. Her signature in green runs up the edge of the paper."
 				},
 				{
 					"if": "!open/aut",
@@ -1283,7 +1340,8 @@
 					"label": "Freeze the picture",
 					"detail": "Keep every remaining station on its present circuit. Lodge a sealed 2055 edition in the archive.",
 					"next": "badge",
-					"delay": 0
+					"delay": 0,
+					"local": "Mara held the last frame. A local copy went into the production file."
 				}
 			]
 		},
@@ -1311,7 +1369,7 @@
 				},
 				{
 					"if": "verified_sound",
-					"text": "You can hear the woman take the weight of the machine before anyone in Berlin has let go."
+					"text": "While she takes the weight of the machine, somebody on the Berlin side is still holding on."
 				},
 				{
 					"if": "crossed",
@@ -1333,9 +1391,10 @@
 				{
 					"id": "follow",
 					"label": "Follow the woman",
-					"detail": "Leave the ward door closed. Return the other cassette to the porter’s side of the story.",
+					"detail": "Keep the ward door closed. Give Otto the cassette the woman is carrying.",
 					"next": "original",
-					"delay": 0
+					"delay": 0,
+					"local": "The porter followed the woman. He left the other machine switched off."
 				}
 			],
 			"tape": "ns_ward"
@@ -1433,15 +1492,15 @@
 			"add": [
 				{
 					"if": "verified_sound",
-					"text": "Otto will take the answering knocks with him."
+					"text": "Otto takes the answering knocks with him. A breath between them catches in the same place as his."
 				},
 				{
 					"if": "!verified_sound+badge",
-					"text": "The porter pockets a copy of the badge."
+					"text": "The porter pockets a copy of the badge. His thumbnail catches on the last S of WEISS."
 				},
 				{
 					"if": "!verified_sound+!badge",
-					"text": "Otto takes the brass key off its hook."
+					"text": "Otto takes the brass key off its hook. A chip of white tile falls out of the teeth."
 				}
 			],
 			"afterword": [
@@ -1472,7 +1531,7 @@
 					"line": "B04 stays shut behind the woman.",
 					"miss": "",
 					"requires": "closed",
-					"hint": "Mark B04 in the Berlin inventory."
+					"hint": "Watch the bank of drawers as the woman sits up in Berlin."
 				},
 				{
 					"file": "porter",
@@ -1483,7 +1542,7 @@
 				{
 					"file": "cover",
 					"name": "02:13",
-					"line": "Mara gave her number to a man who was due on Thursday.",
+					"line": "Mara put her number on Otto’s card to cover his Thursday.",
 					"miss": "The office can check who was due in that room. It needs evidence about the drawer."
 				},
 				{
@@ -1492,7 +1551,7 @@
 					"line": "Somebody in B04 is looking into the lens.",
 					"miss": "",
 					"requires": "face",
-					"hint": "Mark the second face in the Vienna dub."
+					"hint": "In Vienna, look behind her shoulder at five seconds."
 				}
 			],
 			"answer": [
@@ -1528,8 +1587,8 @@
 			"region_id": "deu",
 			"title": "A voice after sign-off",
 			"text": "Otto listens twice to the line from the missing programme. ‘Irena used to ask me to go the long way to work so we wouldn’t have to pass the wall with the photographs.’ He says two women left the room for good.",
-			"question": "Which two accounts identify a woman who spoke in the studio after clocking out?",
-			"hint": "Look for the employee who punched OUT and the name on the stray letter.",
+			"question": "Which two papers put a voice in the studio after its owner had gone home?",
+			"hint": "Read the name on the statement. Look for a note inside the timecard.",
 			"items": [
 				{
 					"file": "step",
@@ -1540,15 +1599,15 @@
 				{
 					"file": "closure",
 					"name": "The substitute",
-					"line": "Irena Hrubá signed a statement for the missing six minutes.",
+					"line": "Irena Hrubá’s name appears on the statement covering six missing minutes.",
 					"miss": "",
 					"requires": "impossible",
-					"hint": "Mark the note from the missing programme."
+					"hint": "Read the last line on the substitute’s statement."
 				},
 				{
 					"file": "phone",
 					"name": "An unsent message",
-					"line": "The nurse wants an early morning cup of tea.",
+					"line": "Mara’s father always turned her cup round.",
 					"miss": "Mara wrote to her father. He never received that message."
 				},
 				{
@@ -1557,14 +1616,14 @@
 					"line": "Irena was already outside. Someone inside was trying her voice.",
 					"miss": "",
 					"requires": "verified_name",
-					"hint": "Mark the fourth timecard from Prague and the substitute’s note first."
+					"hint": "Inside the fourth card. Mark that card and the credit on the statement to open it."
 				}
 			],
 			"answer": [
 				1,
 				3
 			],
-			"resolved": "The substitute signed in after she left the building. The fourth card has been punched through twice at exactly the same place.",
+			"resolved": "Irena heard somebody rehearsing her voice from the other side of the door. The station credited her for a statement she couldn’t have read.",
 			"sealed": {
 				"label": "Address a letter to Irena",
 				"detail": "Send it to the home address under the carbon. No station copy.",

@@ -31,7 +31,7 @@
 					"id": "gap",
 					"title": "Eleven seconds",
 					"text": "A faint blue line where the message starts.",
-					"finding": "The owner has given permission from here to the end. This includes one strike of the bell."
+					"finding": "Solange permits one airing from this mark to the end. There’s one strike of the bell in it."
 				}
 			]
 		},
@@ -63,21 +63,24 @@
 					"text": "What should have been the end of the message is at the head of the tape.",
 					"finding": "The excerpt in the two bookings would play the name and the workshop sound."
 				}
-			]
+			],
+			"follow": "The booking sheet is in. How many seconds did the two relay stations want?"
 		},
 		"closed": {
 			"title": "No return signal",
 			"source": "Exchange desk",
 			"region_id": "rwa",
 			"stamp": "Relay tray",
-			"text": "The last paper copy is dated last month. A bell has been drawn next to a blank line on the Sunday schedule."
+			"text": "The last paper copy is dated last month. A bell has been drawn next to a blank line on the Sunday schedule.",
+			"follow": "Only last month’s page arrived. Look at Sunday’s empty slot."
 		},
 		"stale": {
 			"title": "Blank page",
 			"source": "Exchange desk",
 			"region_id": "rwa",
 			"stamp": "Expired bookings",
-			"text": "The Sunday page has been taken away to calculate the hours due to the night staff."
+			"text": "The Sunday page has been taken away to calculate the hours due to the night staff.",
+			"follow": "The Sunday page went to payroll. Solange still has the watch."
 		},
 		"track": {
 			"title": "A finish line",
@@ -92,21 +95,24 @@
 					"text": "The score sheet is filed under running club equipment.",
 					"finding": "The first heat was for the runners. The second was for the people who held the watches."
 				}
-			]
+			],
+			"follow": "The club sent its record of wins. Check for scratches on the watch."
 		},
 		"rain": {
 			"title": "The equipment shed",
 			"source": "Groundskeeper",
 			"region_id": "uga",
 			"stamp": "Telephone message",
-			"text": "You will have to give me some time. They’ve locked up for the season. I can give you a description of the shoes."
+			"text": "You will have to give me some time. They’ve locked up for the season. I can give you a description of the shoes.",
+			"follow": "The shed is locked. The secretary remembers a pair of shoes."
 		},
 		"next": {
 			"title": "Next season",
 			"source": "Groundskeeper",
 			"region_id": "uga",
 			"stamp": "Equipment desk",
-			"text": "The previous list went home with the old secretary. Would you like a place at the next meet?"
+			"text": "The previous list went home with the old secretary. Would you like a place at the next meet?",
+			"follow": "The old secretary took the list home. The club sent an invitation instead."
 		},
 		"invoice": {
 			"title": "The price of eleven seconds",
@@ -338,7 +344,8 @@
 					"service": {
 						"title": "Programme withdrawn",
 						"text": "A private copy goes back to the speaker."
-					}
+					},
+					"local": "Claudine returned the tape to Solange. All three bookings were cancelled."
 				}
 			],
 			"default": 1
@@ -348,7 +355,7 @@
 			"source": "Claudine Mbuyi",
 			"region_id": "cod",
 			"stamp": "Sunday   /   Studio B",
-			"text": "‘I don’t know what you marked that paper for,’ says Solange. ‘It’s a good job somebody here can read my writing.’ A woman in a good jacket has come in with a description of the watch. She works in the next studio.",
+			"text": "Solange flattens the paper under her hand. ‘It’s a good job somebody here can read my writing.’ While Claudine’s still looking at the switch, a visitor in a good jacket comes in from the sports studio. She’s brought a description of the watch.",
 			"add": [
 				{
 					"if": "file/invoice",
@@ -375,7 +382,8 @@
 						"title": "A private studio",
 						"text": "An hour of studio time has been put aside for a visitor."
 					},
-					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+					"objective": "Trace the marks on the watch to a race meeting in Kampala.",
+					"local": "Claudine invited Solange to try the chair with the microphones off."
 				},
 				{
 					"id": "club",
@@ -398,7 +406,7 @@
 			"text": [
 				{
 					"if": "voice_air",
-					"value": "The woman who came to claim the watch heard Solange’s voice through a wall. ‘I’d sooner like to know why she’s kept it running all this time.’"
+					"value": "A woman from the sports studio heard Solange through the wall. She can describe the watch down to the scratch on the back. ‘I’d like to know why she’s kept it running all this time.’"
 				},
 				"The station gave the empty slot to a woman who reports on athletics. She has a stopwatch like that. She’d like to see the one we’ve got."
 			],
@@ -428,7 +436,8 @@
 						"title": "A private studio",
 						"text": "An hour of studio time has been put aside for a visitor."
 					},
-					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+					"objective": "Trace the marks on the watch to a race meeting in Kampala.",
+					"local": "Claudine kept the studio open for Solange after the programme."
 				},
 				{
 					"id": "club",
@@ -475,7 +484,8 @@
 						"title": "A private studio",
 						"text": "An hour of studio time has been put aside for a visitor."
 					},
-					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+					"objective": "Trace the marks on the watch to a race meeting in Kampala.",
+					"local": "Claudine gave Solange a turn at the desk, off air."
 				},
 				{
 					"id": "club",
@@ -495,7 +505,7 @@
 			"source": "Claudine Mbuyi",
 			"region_id": "cod",
 			"stamp": "Programme rehearsal",
-			"text": "The woman who won a race wants to run it again from one end of the station to the other. People will be able to hear her coming all along the corridor. Solange has oiled her watch. The visitor will allow the race to go out live.",
+			"text": "The woman from the sports studio wants to run her winning race again, down the corridor from one end of the station to the other. She’ll let the microphones follow her. Solange has oiled the watch.",
 			"add": [
 				{
 					"if": "choice/club",
@@ -552,7 +562,8 @@
 							"file": "notice"
 						}
 					],
-					"objective": "Keep the end of the corridor free for the live programme."
+					"objective": "Keep the end of the corridor free for the live programme.",
+					"local": "Claudine gave the runner the watch and asked the listeners to time her."
 				},
 				{
 					"id": "keeper",
@@ -607,7 +618,8 @@
 					"label": "Hold the line open",
 					"detail": "Leave the time signal to the next programme.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Solange kept the line open past the time signal."
 				},
 				{
 					"id": "stop",
@@ -645,7 +657,8 @@
 					"label": "Offer it to the repairer",
 					"detail": "She’ll need a key and a contract of her own.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Claudine offered the chair to the woman who repairs watches."
 				},
 				{
 					"id": "rotate",
@@ -671,7 +684,7 @@
 			"after_days": 93,
 			"add": [
 				{
-					"if": "!finish",
+					"if": "!finish+!automatic/button",
 					"text": "The listeners miss the sound of the door. Everyone in the room applauds."
 				}
 			]
@@ -705,7 +718,7 @@
 			"after_days": 93,
 			"add": [
 				{
-					"if": "overruled",
+					"if": "overruled+choice/local",
 					"text": "There’s a new paragraph in the contract. The last signature on every release must be hers."
 				},
 				{
@@ -744,7 +757,7 @@
 			"region_id": "cod",
 			"title": "The time signal",
 			"text": "The scheduler tells us that the two relay stations bought a harmless bell to mark the hour. The local programme was never meant to go out twice.",
-			"question": "Which two originals put a name in the signal they bought?",
+			"question": "Did the two relay stations really book a bell?",
 			"hint": "Compare the time of the cut on the signed release with the start position on the relay copy.",
 			"items": [
 				{
@@ -753,7 +766,7 @@
 					"line": "The appeal begins eleven seconds into the take, after her name.",
 					"miss": "",
 					"requires": "gap",
-					"hint": "Mark the blue line on the release."
+					"hint": "Find the point where Solange allows the audience in."
 				},
 				{
 					"file": "monitor",
@@ -773,14 +786,14 @@
 					"line": "Other stations booked eleven seconds from zero.",
 					"miss": "",
 					"requires": "split",
-					"hint": "Find the excerpt on the relay plan."
+					"hint": "Check where the relay player starts counting."
 				}
 			],
 			"answer": [
 				0,
 				3
 			],
-			"resolved": "The bookings were for the first eleven seconds, the name and the sound of the shop. Cancelling them kept her identity off the air.",
+			"resolved": "The relays were booked from zero to eleven seconds. They would have played her name and the sound of her shop, stopping just as the appeal began.",
 			"sealed": {
 				"label": "Give her the invoice",
 				"detail": "Let her take it up with the programme manager.",

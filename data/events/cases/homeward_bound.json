@@ -92,7 +92,7 @@
 			"stamp": "Brest   /   14 MAR 1919   /   08:17",
 			"form": "video",
 			"tape": "hb_bag",
-			"text": "The sack is still laced. Luc slips his knife under the string on the inspection packet. Three addresses. His mother would know that hand anywhere.",
+			"text": "The red sack is still laced. Luc puts the blade under the string on the inspection packet. Three forwarding addresses. His mother would know that hand anywhere.",
 			"captions": [
 				{
 					"at": 0,
@@ -160,21 +160,24 @@
 			"text": "A Canadian regiment took the wrong bag aboard. I cut the tag off with my nail scissors. On the back you’ll find the number of the cook who came back for it.",
 			"facts": [
 				"tag"
-			]
+			],
+			"follow": "Dover returned the sack tag. Look for a number on the back."
 		},
 		"porter": {
 			"title": "Blue pencil",
 			"source": "Kent messenger",
 			"region_id": "gbr",
 			"stamp": "Dover   /   Return",
-			"text": "A porter rescued the loose ends of a docket in the confusion. Just the words Ship’s cook, Halifax in blue pencil."
+			"text": "A porter rescued the loose ends of a docket in the confusion. Just the words Ship’s cook, Halifax in blue pencil.",
+			"follow": "A porter saved one corner. Read the two words before Halifax."
 		},
 		"fire": {
 			"title": "Proof burned",
 			"source": "Post Office",
 			"region_id": "gbr",
 			"stamp": "Dover   /   Return",
-			"text": "Sack tags have been burned at the end of the quarter, by order of the head office."
+			"text": "Sack tags have been burned at the end of the quarter, by order of the head office.",
+			"follow": "The office burned the tags. Luc still has the letter with the scorched corner."
 		},
 		"cook": {
 			"title": "The mess deck",
@@ -189,21 +192,24 @@
 					"text": "The cook sealed his letter with a child’s ring.",
 					"finding": "The letter M in the wax is upside down. Turn over the seal and the paper underneath comes away."
 				}
-			]
+			],
+			"follow": "The cook has written from Halifax. Who were the forty men writing for?"
 		},
 		"marks": {
 			"title": "Slop chest",
 			"source": "Ship’s purser",
 			"region_id": "can",
 			"stamp": "Forwarded account",
-			"text": "They say the mess wrote letters for the boys left behind. The cook left his own in the chest when the agent’s office shut."
+			"text": "They say the mess wrote letters for the boys left behind. The cook left his own in the chest when the agent’s office shut.",
+			"follow": "A letter stayed behind in the cook’s chest. Who was it meant for?"
 		},
 		"sailed": {
 			"title": "Outward bound",
 			"source": "Port clerk",
 			"region_id": "can",
 			"stamp": "Expired ticket",
-			"text": "The crew signed for another voyage. Their letters reached the quay ahead of this enquiry."
+			"text": "The crew signed for another voyage. Their letters reached the quay ahead of this enquiry.",
+			"follow": "The ship has sailed again. The men’s letters reached the quay first."
 		},
 		"confession": {
 			"title": "A ring for the dough",
@@ -237,7 +243,7 @@
 					"if": "sailor_ring",
 					"value": "A sailor knocked on a cabin door with the heavy end of the ring."
 				},
-				"The sack went back into store. The key will be handed over at dawn."
+				"The clerk put the enclosures back with the tally. For the first time in years the safe smells of bread."
 			]
 		},
 		"train": {
@@ -245,7 +251,7 @@
 			"source": "Luc Moreau",
 			"region_id": "fra",
 			"stamp": "Contents of a reply",
-			"text": "One chit for railway fare, any station. A little tooth mark in the corner. The reverse is blank.",
+			"text": "One chit for a railway fare, good at any station. A little tooth mark in the corner. The other side looks blank. There’s something under the wax.",
 			"marks": [
 				{
 					"id": "sealwax",
@@ -302,7 +308,7 @@
 			"source": "Luc Moreau",
 			"region_id": "fra",
 			"stamp": "Brest   /   The morning tide",
-			"text": "Forty men come down the gangplank. Each man hands Luc a letter for his mother. Forty identical signatures. He keeps the one with a little scorched corner. The postman says Luc brought it ashore last winter.",
+			"text": "Forty men came ashore at Brest and each handed in a letter for Luc’s mother. The sack is sealed. In a separate inspection packet the clerk has found three forwarding addresses, all in Luc’s hand.\n\nThe envelope with the scorched corner came ashore last winter. Luc remembers posting it.",
 			"act": "I    /    RED SACK",
 			"window": 12,
 			"files": [
@@ -325,7 +331,7 @@
 				{
 					"id": "read",
 					"label": "Let Luc read them",
-					"detail": "Open the forty envelopes. The enclosures go on to your chosen addresses.",
+					"detail": "Break the mail seal and let Luc read all forty letters. Send the loose pieces to the addresses you choose.",
 					"next": "berth",
 					"delay": 49,
 					"leads": [
@@ -341,7 +347,8 @@
 					"service": {
 						"title": "Opened at the quay",
 						"text": "Forty letters put aside for inspection."
-					}
+					},
+					"local": "Luc read the bundle as it came off the ship, without sorting the enclosures."
 				},
 				{
 					"id": "quay",
@@ -365,7 +372,8 @@
 					}
 				}
 			],
-			"tape": "hb_bag"
+			"tape": "hb_bag",
+			"objective": "Sort the loose enclosures. The red sack can still go back aboard unopened."
 		},
 		"berth": {
 			"title": "A penny for the crossing",
@@ -437,7 +445,8 @@
 					"service": {
 						"title": "One penny paid",
 						"text": "The ferry has entered the boy in the passenger list."
-					}
+					},
+					"local": "Mrs Crane put a penny in the till and sent the cook a receipt."
 				},
 				{
 					"id": "send",
@@ -500,7 +509,7 @@
 			"source": "Luc Moreau",
 			"region_id": "fra",
 			"stamp": "Brest   /   Arrival ledger",
-			"text": "My mother has written to all forty men. She invites us to supper. The postman gives me a chair to sit down on. It’s very small and there’s a strap to hold me in.",
+			"text": "My mother has written forty replies. She’s invited all of us to supper. The postman gives me a chair to sit down on. It’s very small and there’s a strap to hold me in.",
 			"act": "III    /    A CHANGE OF HAND",
 			"files": [
 				"price"
@@ -543,7 +552,8 @@
 							"file": "supper"
 						}
 					],
-					"objective": "Wait for the girl who used to eat the burnt bread."
+					"objective": "Wait for the girl who used to eat the burnt bread.",
+					"local": "Luc honoured the arrangement for the forty men."
 				},
 				{
 					"id": "exchange",
@@ -574,7 +584,7 @@
 			"source": "Luc Moreau",
 			"region_id": "fra",
 			"stamp": "Brest   /   Inside the bakery",
-			"text": "One letter describes an apprenticeship. Another describes a wedding. Each is a different story in which a different Luc came home. Mother has laid the best tablecloth over the long table.",
+			"text": "One letter describes an apprenticeship. Another describes a wedding. In every one of them a different Luc came home. Mother has put her best cloth on the long table.",
 			"act": "IV    /    THE GUEST LIST",
 			"files": [
 				"supper"
@@ -586,7 +596,8 @@
 					"label": "Send the wedding letter",
 					"detail": "Save a place for Agnès beside him.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Luc put the wedding letter on top of the pile."
 				},
 				{
 					"id": "everyone",
@@ -614,7 +625,8 @@
 					"label": "Trade sacks",
 					"detail": "Bring down the replies and keep the first one.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Luc took the mailbag offered to him and gave his own in exchange."
 				},
 				{
 					"id": "wave",
@@ -632,7 +644,7 @@
 			"stamp": "Brest   /   Post paid",
 			"text": "Mme Moreau asks when she’ll meet her daughter-in-law. Agnès puts her hand into the flour bin and pulls it out wearing a white glove. Luc buttons it for her. They both know the way to the church.",
 			"effect": "One place at the table for a son who has come home. One for his bride.",
-			"afterword": "Luc asks his mother who signed his certificate as witness. ‘Your wife, of course.’ The loop of the g is still wet.",
+			"afterword": "Luc asks about the signature on his birth certificate. ‘Your wife was the witness, of course.’ The loop in Agnès is still wet.",
 			"service": {
 				"title": "Wedding bells",
 				"text": "One place at the table for a son who has come home. One for his bride."
@@ -644,7 +656,7 @@
 			"source": "Luc Moreau",
 			"region_id": "fra",
 			"stamp": "Brest   /   Post paid",
-			"text": "Mme Moreau borrows two trestle tables. Forty men arrive with a loaf apiece. Every man takes his cap off at the door. Every man leaves the burnt end on his plate. She is very brave about it.",
+			"text": "Mme Moreau borrows two trestle tables. Forty men arrive with a loaf apiece. Forty caps come off at the door. When she clears the plates she finds the same burnt corner left on every one.",
 			"effect": "All forty letters marked delivered by a single hand.",
 			"afterword": "On the seating plan, in the smallest possible writing, a note beside the head of the table. ‘Save for the boy.’",
 			"service": {
@@ -697,7 +709,7 @@
 			"region_id": "fra",
 			"title": "A penny and a loaf",
 			"text": "Mme Moreau says the child’s railway chit was once part of the wrapping on a loaf of wedding bread. ‘Ask any baker. That hard brown edge comes only from the oven.’",
-			"question": "Which two papers were sealed before a child changed hands?",
+			"question": "What connects the baker’s seal on the letters with the smallest passenger’s fare?",
 			"hint": "Look for the wax on a railway ticket and a letter read aloud.",
 			"items": [
 				{
@@ -706,7 +718,7 @@
 					"line": "The edge of the letter is scorched. A tiny M pressed into the wax.",
 					"miss": "",
 					"requires": "oven",
-					"hint": "Mark the scorched paper in Luc’s account or the seal on the Dover letter in the film."
+					"hint": "Look at the burnt corner in Luc’s account or the wax on the Dover envelope in the film."
 				},
 				{
 					"file": "receipt",
@@ -720,7 +732,7 @@
 					"line": "A thumbprint and a child’s foot beneath the wax on the chit.",
 					"miss": "",
 					"requires": "sealwax",
-					"hint": "Mark the endorsement on the railway ticket."
+					"hint": "There’s a mark under the wax on the railway ticket."
 				},
 				{
 					"file": "torn",
@@ -733,7 +745,7 @@
 				0,
 				2
 			],
-			"resolved": "The crumb fits the corner missing from the fare chit. On its underside, in his father’s hand, Luc finds his weight at birth.",
+			"resolved": "The black crumb fits the corner missing from the fare chit. Beneath the little M, in his father’s hand, Luc finds his weight at birth.",
 			"sealed": {
 				"label": "Let her keep the chit",
 				"detail": "Fold it back into the wrapping and send it to the bakery.",

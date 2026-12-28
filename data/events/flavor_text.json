@@ -192,7 +192,7 @@
     "night_shift_alt": "The night desk at a Berlin hospital reports one person taken ill. The porter’s bell has been ringing upstairs since the change of shift.",
     "greenland_zero": "One illness reported in Nuuk. The harbour office kept a clerk back to answer calls. By midnight she had filled the back of the tide table.",
     "east_asian_drift": "One person taken ill at a Shanghai station. The clerk has put a stool beside the gate for whoever comes to collect them.",
-    "madagascar_spores": "The docks at Toamasina report one absence through illness. A replacement clocked in under the old number to keep the hours on the books.",
+    "madagascar_spores": "One illness reported on the docks at Toamasina. The pier watch has put a rain gauge beside a row of sealed containers.",
     "silent_passengers": "One person has fallen ill in arrivals at São Paulo. Staff are keeping a luggage belt running for a bag nobody has claimed.",
     "layover": "The transfer desk at Dubai reports one passenger taken ill. Staff have been told to keep a seat free on the London service.",
     "homeward_bound": "One case of fever is reported at Brest. The men of the transport have asked that their letters go on ahead of them.",
@@ -1241,7 +1241,7 @@
         "Three hundred days have gone by without a diagnosis. The office of health applies for a smaller grant."
       ],
       "e2019": [
-        "Health officials congratulate themselves on a quiet year. Nobody tells them."
+        "Three hundred days in, the panel is still congratulating the health desk on a quiet year."
       ],
       "modern": [
         "Three hundred days in, the public risk meter still reads normal. A technician has been sent to check the bulb."
@@ -1255,7 +1255,7 @@
         "Office absences hit a record high. Managers blame the weather, the football and a long weekend."
       ],
       "modern": [
-        "Fitness trackers show the whole planet sleeping badly. Tech firms launch a sleep feature."
+        "An app has written to millions of people about their poor sleep. The alerts went out at three in the morning."
       ]
     },
     "all_ports": {
@@ -1274,7 +1274,7 @@
         "Every airport on Earth has closed. Airlines start selling flights to nowhere, with a meal."
       ],
       "modern": [
-        "Every airport is closed. Frequent flyers lose their status and, briefly, the will to live."
+        "Every airport has closed. A frequent flyer app asks people to rate the view from home."
       ]
     },
     "half_dead": {
@@ -1306,7 +1306,7 @@
     },
     "conspiracy": {
       "modern": [
-        "A podcast calling {strain} an invention has been caught splicing two different interviews together. The correction has twelve views."
+        "A podcast claiming {strain} was invented has spliced together two unrelated interviews. The correction has twelve views."
       ]
     },
     "nickname_merch": {
@@ -1342,7 +1342,7 @@
     },
     "experts": {
       "e2019": [
-        "An expert who warned about this in 2015 is booked on every channel. She says 'I told you so' 41 times."
+        "A guest booked by three rival stations has changed jackets for each interview. We apologise for counting the panel as three experts."
       ]
     }
   },
@@ -1372,195 +1372,238 @@
     "named": {
       "grl": {
         "now": [
-          "a hunter near Qaanaaq who left a pot on for his sons"
+          "a hunter near Qaanaaq who left a pot on for his sons",
+          "a woman in Nuuk who kept her kitchen light on for the postman"
         ],
         "e1919": [
-          "a seal hunter on the ice near Thule"
+          "a seal hunter on the ice near Thule",
+          "a woman at Godthaab who kept a lamp lit for the boat"
         ]
       },
       "isl": {
         "any": [
-          "a sheep farmer in a turf house in the Westfjords"
+          "a sheep farmer in a turf house in the Westfjords",
+          "a librarian in Reykjavík who had gone back for his daughter’s atlas"
         ]
       },
       "dnk": {
         "any": [
-          "a lighthouse keeper on the Faroe Islands"
+          "a lighthouse keeper on the Faroe Islands",
+          "a keeper in the Faroes who put a second cup on the tray out of habit"
         ]
       },
       "nor": {
         "now": [
-          "a weather station keeper on Svalbard"
+          "a weather station keeper on Svalbard",
+          "a sailmaker in Bergen with a length of red thread between his teeth"
         ],
         "e1919": [
-          "a coal miner on Spitsbergen"
+          "a coal miner on Spitsbergen",
+          "a sailmaker in Bergen who had kept one good sail for the school boat"
         ]
       },
       "chn": {
         "now": [
-          "a train conductor in China who had kept a seat for his daughter"
+          "a train conductor in China who had kept a seat for his daughter",
+          "a ticket clerk in Shanghai who packed a second pair of chopsticks for lunch"
         ],
         "e1919": [
-          "a bookbinder in Sichuan who left his bench swept and his lamp trimmed"
+          "a bookbinder in Sichuan who left his bench swept and his lamp trimmed",
+          "a ticket clerk in Shanghai who packed a second pair of chopsticks for lunch"
         ]
       },
       "tib": {
         "e1919": [
-          "a copyist in Tibet who was three pages from finishing his book"
+          "a copyist in Tibet who was three pages from finishing his book",
+          "a messenger in Tibet taking a letter back to its sender"
         ]
       },
       "btn": {
         "any": [
-          "a monk in a cliffside monastery in Bhutan"
+          "a monk in a cliffside monastery in Bhutan",
+          "a boy in Bhutan who had saved the window seat for his brother"
         ]
       },
       "npl": {
         "now": [
-          "a Sherpa sheltering in a hut near Everest Base Camp"
+          "a Sherpa sheltering in a hut near Everest Base Camp",
+          "a tailor in Nepal finishing the last sleeve of a wedding coat"
         ],
         "e1919": [
-          "a yak herder in a high valley in Nepal"
+          "a yak herder in a high valley in Nepal",
+          "a tailor in Nepal finishing the last sleeve of a wedding coat"
         ]
       },
       "nzl": {
         "any": [
-          "a sheep farmer on the Chatham Islands"
+          "a sheep farmer on the Chatham Islands",
+          "a cook in Wellington keeping the soup warm for the harbour watch"
         ]
       },
       "aus": {
         "now": [
-          "a station hand on a cattle station the size of Belgium"
+          "a station hand on a cattle station the size of Belgium",
+          "a railway porter in Australia who could tell the time by the shade on the platform"
         ],
         "e1919": [
-          "a drover on a cattle station in the Outback"
+          "a drover on a cattle station in the Outback",
+          "a railway porter in Australia who could tell the time by the shade on the platform"
         ]
       },
       "usa": {
         "now": [
-          "a prepper in a bunker in Montana, who would like it known that he was right"
+          "a woman in Montana with the key to an empty school on a string round her neck",
+          "a clerk in Kansas who had kept the notice of his own retirement"
         ],
         "e1919": [
-          "a trapper in the Alaska Territory"
+          "a trapper in the Alaska Territory",
+          "a clerk in Kansas who had kept the notice of his own retirement"
         ]
       },
       "can": {
         "any": [
-          "a trapper in a cabin in the Yukon"
+          "a trapper in a cabin in the Yukon",
+          "a woman in Winnipeg mending a hole in the pocket where her son kept his fare"
         ]
       },
       "rus": {
         "now": [
-          "a meteorologist at a weather station in Siberia"
+          "a meteorologist at a weather station in Siberia",
+          "a railway worker in Siberia carrying a kettle of tea down the train"
         ],
         "e1919": [
-          "a reindeer herder in Siberia"
+          "a reindeer herder in Siberia",
+          "a railway worker carrying a kettle of tea through a train in Siberia"
         ]
       },
       "gbr": {
         "now": [
-          "a lighthouse keeper on Shetland"
+          "a lighthouse keeper on Shetland",
+          "a London operator who stayed on the line until she heard a door close"
         ],
         "e1919": [
-          "a crofter on St Kilda"
+          "a crofter on St Kilda",
+          "a London telephone operator who stayed at her post until the bell stopped"
         ]
       },
       "irl": {
         "any": [
-          "a fisherman on the Aran Islands"
+          "a fisherman on the Aran Islands",
+          "a woman in Dublin who could name every child in the school photograph"
         ]
       },
       "che": {
         "now": [
-          "a banker locked in a vault in Zurich"
+          "a banker locked in a vault in Zurich",
+          "a watch repairer in Zurich who had saved one tiny screw in a saucer"
         ],
         "e1919": [
-          "a goatherd in a hut high in the Alps"
+          "a goatherd in a hut high in the Alps",
+          "a watch repairer in Zurich who had saved one tiny screw in a saucer"
         ]
       },
       "mng": {
         "any": [
-          "a herder in a ger on the steppe"
+          "a herder in a ger on the steppe",
+          "a rider in Mongolia taking a borrowed saddle back to its owner"
         ]
       },
       "pac": {
         "any": [
-          "a fisherman on an atoll in the Pacific"
+          "a fisherman on an atoll in the Pacific",
+          "a carpenter on a Pacific island making a cradle from the boards of a boat"
         ]
       },
       "cbn": {
         "any": [
-          "a hermit on a cay in the Caribbean"
+          "a hermit on a cay in the Caribbean",
+          "a baker on a Caribbean island keeping the first loaf for a neighbour"
         ]
       },
       "mdg": {
         "now": [
-          "a lemur researcher deep in the rainforest of Madagascar"
+          "a lemur researcher deep in the rainforest of Madagascar",
+          "a clerk in Toamasina who had set her daughter’s boots out to dry"
         ],
         "e1919": [
-          "a vanilla grower in the hills of Madagascar"
+          "a vanilla grower in the hills of Madagascar",
+          "a clerk in Toamasina who had set her daughter’s boots out to dry"
         ]
       },
       "arg": {
         "any": [
-          "a sheep farmer in Patagonia"
+          "a sheep farmer in Patagonia",
+          "a man in Buenos Aires who had walked across town to feed his sister’s cat"
         ]
       },
       "chl": {
         "any": [
-          "a fisherman in Tierra del Fuego"
+          "a fisherman in Tierra del Fuego",
+          "a seamstress in Chile turning the cuffs of a sailor’s shirt"
         ]
       },
       "bra": {
         "any": [
-          "a rubber tapper deep in the Amazon"
+          "a rubber tapper deep in the Amazon",
+          "a teacher in Brazil collecting pencils at the end of a lesson"
         ]
       },
       "per": {
         "any": [
-          "a llama herder high in the Andes"
+          "a llama herder high in the Andes",
+          "a woman in Lima who had sewn her address inside each of her children’s coats"
         ]
       },
       "sau": {
         "now": [
-          "a surveyor in the Empty Quarter whose next message was due at noon"
+          "a surveyor in the Empty Quarter whose next message was due at noon",
+          "a driver in Saudi Arabia who knew all the words to his passenger’s song"
         ]
       },
       "nej": {
         "e1919": [
-          "a man leading three camels back to his brother in Nejd"
+          "a man leading three camels back to his brother in Nejd",
+          "a messenger in Nejd who had carried his own invitation to supper"
         ]
       },
       "egy": {
         "any": [
-          "a monk in a desert monastery in Sinai"
+          "a monk in a desert monastery in Sinai",
+          "a baker in Cairo who had put an extra loaf in the basket for the boy next door"
         ]
       },
       "grc": {
         "any": [
-          "a monk on Mount Athos"
+          "a monk on Mount Athos",
+          "a woman in Athens with two tickets for a show that never opened"
         ]
       },
       "ind": {
         "now": [
-          "a schoolmaster in Ladakh with a pocket full of coloured chalk"
+          "a schoolmaster in Ladakh with a pocket full of coloured chalk",
+          "a bookseller in Chennai saving a volume for a regular customer"
         ],
         "e1919": [
-          "a tea planter in the hills above Darjeeling"
+          "a tea planter in the hills above Darjeeling",
+          "a schoolteacher in Patna who had stitched covers for all her pupils’ books"
         ]
       },
       "jpn": {
         "any": [
-          "a pearl diver on a far island of Japan"
+          "a pearl diver on a far island of Japan",
+          "a porter in Osaka who had drawn a little map on the back of a ticket"
         ]
       },
       "new": {
         "e1919": [
-          "a cod fisherman in an outport in Newfoundland"
+          "a cod fisherman in an outport in Newfoundland",
+          "a woman in Newfoundland who had promised to put a lamp in her kitchen window"
         ]
       },
       "kaz": {
         "any": [
-          "a herder on the Kazakh steppe"
+          "a herder on the Kazakh steppe",
+          "a saddler on the Kazakh steppe who always left room on the bench for his apprentice"
         ]
       }
     },
@@ -1571,7 +1614,8 @@
           "a radio operator in {country} who carried on reading out the weather"
         ],
         "e1919": [
-          "a postman in {country} with a pair of letters sewn inside his coat"
+          "a postman in {country} with a pair of letters sewn inside his coat",
+          "a telegraph clerk in {country} warming the key between two shifts"
         ]
       },
       "island": {
@@ -1583,51 +1627,60 @@
       "arid": {
         "any": [
           "a mechanic in {country} mending a pump for a neighbour",
-          "a woman in {country} who kept a pitcher in the shade for callers"
+          "a woman in {country} who kept a pitcher in the shade for callers",
+          "a postman in {country} who timed his round to the moving shade"
         ]
       },
       "tropical": {
         "now": [
           "a caretaker in {country} who opened the school gates at seven as usual",
-          "a driver in {country} who parked his bus in the shade before he slept"
+          "a driver in {country} who parked his bus in the shade before he slept",
+          "a tailor in {country} chalking a new length on a school dress"
         ],
         "e1919": [
-          "a letter writer in {country} with a small table in the shade of a shop"
+          "a letter writer in {country} with a small table in the shade of a shop",
+          "a dock clerk in {country} whose trousers were still rolled up from the crossing"
         ]
       },
       "rich": {
         "now": [
-          "a billionaire in a bunker under his estate in {country}, who had paid a great deal for exactly this",
+          "a woman in {country} stepping out of a lift with a birthday cake in both hands",
           "a night watchman in {country} who had signed for the bank keys"
         ],
         "e1919": [
-          "a clerk in {country} who went in on Sunday to make the books come out even"
+          "a clerk in {country} who went in on Sunday to make the books come out even",
+          "a lamplighter in {country} who knew which window to look up at on the way home"
         ]
       },
       "poor": {
         "any": [
           "a seamstress in {country} who had put a little money away",
-          "a man in {country} who repaired shoes while the owners waited"
+          "a man in {country} who repaired shoes while the owners waited",
+          "a teacher in {country} writing the next day’s date on the board"
         ]
       },
       "coast": {
         "any": [
           "a lamp keeper on the coast of {country}",
-          "a widow in {country} who had let a room to a sailor and kept his place set"
+          "a widow in {country} who had let a room to a sailor and kept his place set",
+          "a fisherman in {country} with a promise to mend the gate when he came in"
         ]
       },
       "default": {
         "e1919": [
           "a compositor in {country} who had just set the date of the next edition",
-          "a teacher in {country} who had kept all her pupils' exercise books"
+          "a teacher in {country} who had kept all her pupils' exercise books",
+          "a child in {country} who had been trusted to carry the post in from the gate"
         ],
         "e2019": [
           "a runner in {country} who came in at the usual time to open up the studio",
-          "a bus driver in {country} who had asked for the afternoon off"
+          "a bus driver in {country} who had asked for the afternoon off",
+          "a student in {country} standing in the doorway to get a better signal"
         ],
         "modern": [
           "a night clerk in {country} who had just clocked out",
-          "someone in {country} whose phone was set to wake them at seven"
+          "someone in {country} whose phone was set to wake them at seven",
+          "a parent in {country} who had set a timer to take a cake out of the oven"
         ]
       }
     }
@@ -1899,7 +1952,7 @@
         "Dear Father, they have put up notices in {city} about spitting. Nobody reads them. All well here. Your daughter.",
         "My dear wife, a few men in the yard at {city} have gone down with a chill. The foreman has put it down to damp. Kisses to the children.",
         "Dear Ma, the school in {city} sent six children home with fevers today. I have opened all the windows. Love from your daughter at the school.",
-        "Dear Brother, the doctor in {city} says there is a new sort of grippe about. He says it the way doctors say most things. Write soon.",
+        "Dear Brother, the doctor at {city} posted a notice in his own hand. Half the street came to ask the chemist what it said.",
         "Dearest Mother, the papers in {country} say there is no cause for alarm, which is how I know there is. Your son.",
         "Aunt, none of the family came to eat with us on Sunday. I salted the rest and sent word to ask how they are.",
         "Dear Sis, a stranger took ill in our lodging house in {city}. The landlady has given him the best room and the bill to match.",
@@ -1909,7 +1962,7 @@
         "Dear Mother, the price of camphor in {city} has doubled in a week. I have bought some anyway. Your loving daughter.",
         "Dear Uncle, the market in {city} is quieter than usual and the stallholders have taken to gauze. Trade is fair. Your nephew.",
         "Dearest, two girls who worked beside me in {city} have gone home sick. I am well and working double. All my love.",
-        "Dear Mother, the doctors in {city} have started going door to door. They look tired already. Your son."
+        "Dear Mother, the doctor in {city} goes from door to door with a boy to knock for him. The boy has borrowed our little stool."
       ],
       "mid": [
         "Dear Mother, the girls here in {city} have gone home. I have taken their sewing. Send no more money till you hear from me.",
@@ -1919,7 +1972,7 @@
         "Mother, I saw a man lift his gauze to spit and put it back with great care. How are you all at home?",
         "Dear Brother, a boy has come round twice this morning asking for strong men. Your last letter is here in my pocket.",
         "Dear Ma, the doctor in {city} left a list of his calls with us. It is written on both sides of your last letter.",
-        "Dear Father, the doctor came to our street in {city} twice this week. He looks worse than his patients. Your daughter.",
+        "Dear Father, we take the washing in at noon now. The doctor uses our line to find the turning for his afternoon calls.",
         "Dearest, my leave has been refused. Write again to the old address. A man goes down there on Fridays.",
         "Dear Mother, the shops in {city} serve through the window now. Bread is dear and onions are dearer. Your son.",
         "Aunt, do you still have the long table? They have asked us for anything a man might lie on.",
@@ -1932,13 +1985,13 @@
         "Dear Mother, I am the only one left at the lodging house in {city}. I have written to all the others' families. Your son.",
         "Dear Father, I am digging graves in {city}. I have paid off what we owe the grocer and I am ashamed to tell you how soon.",
         "My dear wife, if this letter reaches you, know that {city} has been very hard. Kiss the children for me. Your loving husband.",
-        "Dear Sister, the hospital in {city} has no more beds, no more nurses and no more doctors. I am still here. Pray for us.",
+        "Dear Sister, I came off duty at {city} to find my bed occupied. I have slept a little in a chair with my shoes in my lap.",
         "Dear Mother, there is no bread in {city} and nobody to bake it. We eat what the farmers leave at the gate. Your daughter.",
         "Dear Brother, I cannot find a soul going your way from {city}. I have left this with a man who says he will try.",
         "Dear Ma, I tried to set down the names of our dead. There is a blank between the baker and the boy. Who lived there?",
         "Dear Aunt, our street in {city} has black crepe on every second door. We put ours up today. Love to all who are left.",
         "Dear Father, the doctor in {city} died on Thursday. His wife has taken over his rounds. She is braver than any of us.",
-        "Dear Mother, the post office in {city} closes tomorrow. This may be the last you hear from me for a while. Your loving son.",
+        "Dear Mother, the post office closes tomorrow. I paid for this letter and one coming back. The man took half the money.",
         "Dearest, I have buried our neighbours in {city} and fed their dog. The dog and I are well. Come home if you can.",
         "Uncle, I have brought the neighbour's youngest home with me. His mother left a note in the lining of his coat.",
         "Dear Sis, I have nursed the whole street in {city} and caught nothing. I do not understand it, and I am too tired to ask.",
@@ -1946,7 +1999,7 @@
         "Dear Mother, the orphanage in {city} is full, so I have taken in two children. They are good children. Your daughter."
       ],
       "cure": [
-        "Mother, the serum came to {city} in a case with straw round the bottles. I kept some for the doll's bed.",
+        "Mother, the serum came to {city} in a case with straw round the bottles. I kept a handful of the straw for the doll’s bed.",
         "Dear Father, the doctor at {city} has given me leave to go out again. I went as far as our old house and back.",
         "My dear wife, I am well. You can tell the children. I have written it on the envelope too.",
         "Dear Sister, the ward in {city} has empty beds for the first time in months. I sat down today. Love to all.",
@@ -1958,22 +2011,22 @@
         "Dear Father, the children are back at school in {city}. The neighbours have begun to complain about the noise.",
         "Dearest, your mother has come to see the baby. She brought her own cup. She is laughing at me for writing this.",
         "Uncle, a man called this morning to ask what I wanted for my cart. I should be glad of work before I sell it.",
-        "Dear Mother, the masks are off in {city}. People have forgotten what their neighbours look like. Your son.",
+        "Dear Mother, the man who carried my parcels all winter took off his mask today. He has the grandest moustache.",
         "Dear Sis, the board of health in {city} has taken the placards off the doors. Ours left a pale square in the paint. Your brother.",
         "Dear Mother, they say {city} is through the worst. I will believe it when bread is cheap again. Your loving son."
       ]
     },
     "e2019": {
       "early": [
-        "Hi Mum, all fine in {city}. A few people at work off sick, but you know what offices are like. Love you x",
+        "Hi Mum. Boss in {city} had me go round putting coats on the empty chairs before the visitors came in. I had to lend him mine x",
         "Dad they’re taking names at reception here in {city}. Wrote yours under emergency contact. Pick up if a funny number rings x",
         "Sis, my boss in {city} told us all to wash our hands, then shook mine. Will call Sunday",
         "Hey Mum, bought one of those tiny bottles in {city}. Took me five minutes to get the cap off. Rang reception for help x",
         "Babe, the news in {country} says it's nothing. My manager says it's nothing. That's two nothings. Home by 7",
         "Mum, school sent a letter home about coughing into elbows. The kids think it's hilarious. All good here x",
-        "Dad, the ward in {city} has had three of these odd fever cases. Probably nothing. Don't tell Mum x",
+        "Dad, I’m on the late shift in {city} again. If you tape the match for me don’t tell me the score this time x",
         "Hi love, the conference in {city} is still going ahead. Lots of handshakes. Back Thursday x",
-        "Bro, half my team in {city} is off with something. More overtime for me. Drinks on me Friday",
+        "Bro they’ve given me the keys at work. I’m the only one in this morning. Any idea what to do about an alarm?",
         "Mum, the hotel in {city} has put sanitiser in the lift. Feels very serious. Having a lovely time x",
         "Gran, yes I'm wearing a scarf. No, a scarf doesn't stop germs. Yes, I'll wear it anyway. Love you",
         "Dad, someone next to me coughed the whole way to {city}. I felt bad so I offered him your mints. Get more please x",
@@ -1983,15 +2036,15 @@
       ],
       "mid": [
         "Mum, they've closed the schools in {city}. The kids are bouncing off the walls. Send wine x",
-        "Dad, I'm doing 14-hour shifts at the hospital in {city}. Please stay in. Please actually stay in",
+        "Dad I’ve put your number in the ward phone under TAXI. It’s the only way the night staff will let me call for a lift x",
         "Sis, the shelves in {city} are empty. I queued an hour for flour. I don't even bake",
         "Love, can't get home from {city} again. They're saying maybe next week. Miss you so much x",
         "Mum, work in {city} sent everyone home with laptops. My office is the ironing board now x",
-        "Dad, two people on my street in {city} have gone into hospital. The ambulances don't use their sirens any more",
+        "Two ambulances on our street today Dad. Driver asked me to move the little blue car. Nobody’s seen the owner",
         "Gran, the home says no visitors. I'll wave at your window on Sunday. Wear the blue cardigan x",
         "Bro, the restaurant's shut and {city} is dead. Doing deliveries now. Tips are good. People are scared",
         "Mum, they clap for the nurses every night in {city}. I'm one of the nurses. I'm too tired to clap back x",
-        "Dad, intensive care in {city} is full. Not being dramatic. Wash your hands. Love you",
+        "Sis I borrowed somebody’s shoes for work. Came out of the ward in {city} and mine had gone up to the next floor",
         "Hey it's me. Going to ring again from a borrowed phone. Don’t send it to voicemail this time",
         "Mum, I've been furloughed. Spent the day watching the news in {country} and eating cereal x",
         "Sis, my neighbour in {city} leaves shopping on the old folks' doorsteps. I've started doing it too",
@@ -1999,18 +2052,18 @@
         "Mum, can you check on Dad? He's not answering. Everything's closed here in {city}. Ring me x"
       ],
       "late": [
-        "Mum, there's no one left on my ward in {city} who was there at the start. I'm still here. Love you",
+        "Mum it’s just me from the old ward in {city}. I called a new girl by your name twice today x",
         "Dad, the power keeps going off in {city}. Phone on 4%. If you don't hear from me, I'm fine. I promise",
         "Sis, you know the hall in {city} where we used to have parties? They’re keeping the bodies in there now",
         "Love, I buried the neighbours in their garden. There was nobody else to do it. Please come home",
         "Mum, the army is handing out food in {city}. Tins, mostly. I'm OK. Are you OK? Reply please",
         "Bro, nobody's coming for me. Walking from {city}. Call me when you see the missed call",
-        "Dad, the news in {country} has been a test card since Tuesday. Is anyone still out there? x",
+        "Dad that test card on the bedroom telly has been there since Tuesday. Is it the same on yours?",
         "Gran, I hope someone reads this to you. I love you. I'm sorry I couldn't come",
         "Mum, the hospital in {city} has shut its doors. The sign says 'No beds. No staff. Sorry'. I'm still at home",
         "Love, my phone's full of messages nobody answers. Yours is the one I keep checking. Please",
         "Sis, the shops in {city} have been emptied. I swapped my watch for a bag of rice. Best deal I ever made",
-        "Dad, I'm the only one left in our office in {city}. I don't know why I keep coming in. Habit, I suppose",
+        "Dad I’m on my own in the office in {city}. Kept picking up the other phones just in case it was you",
         "Mum, I just got your voicemail from last week. Ring me. Please ring me",
         "Hey, trying again. {city} is very quiet now. You can hear the birds. Mum would have liked that",
         "Love, the kids are asleep. They think it's a long holiday. I'm letting them think it x"
@@ -2027,26 +2080,26 @@
         "Mum, I'm cured, he's cured, and the dog never had it. We're OK. We're actually OK x",
         "Love, I'm coming home. Don't tidy, I don't care. Leave the light on in the hall x",
         "Sis I’ve forgotten my locker number. First day back and security wants to see a uniform that's in the locker",
-        "Mum, have you had the Cure yet? Go today. Don't wait for the queue to go down. Love you",
+        "Mum I’m coming through {city} on Thursday. Is it still all right to leave the kids with you while I go in for my appointment? x",
         "Dad, they're clapping for the scientists now in {city}. I joined in. Felt good to clap for something",
         "Hey, {city} feels normal for about an hour a day now. Then you remember. It's getting better though x",
-        "Mum, back at the office in {city}. My plant died. Honestly, fair enough x"
+        "First day back Mum. They’ve given me my desk again. Somebody finished my crossword in ink x"
       ]
     },
     "modern": {
       "early": [
-        "Third person on my team in {city} off sick this week. The wastewater dashboard says 'elevated'. Cool cool cool.",
+        "Third person on my team in {city} off this week. They’re paying me to pick up the laptops. My job used to be payroll.",
         "Delivery shift in {city} done. Half my orders were cough medicine. Make of that what you will.",
         "My mum in {city} keeps sending me voice notes about the new bug. Mum, I'm a nurse. I know.",
         "The new camera in the office in {city} thinks I look tired. It thinks the same thing about a picture of the chairman.",
-        "Home test negative. Fever positive. Going to work anyway, because rent is also positive.",
+        "Manager wants a photo of my thermometer. I’ve spent ten minutes trying to get my face and the number in focus at the same time.",
         "'Mystery cough' trending in {city} for the second day. Me, pretending not to have one for the second day.",
-        "The pharmacy in {city} is out of fever meds. Not panicking. Just posting about it.",
+        "My pharmacy in {city} has a queue ticket machine now. I got 001. The woman in front got 999. We’re trying to be civil.",
         "My smartwatch says my resting heart rate is up. My smartwatch has also been watching the news.",
         "School in {city} sent an email about handwashing. My son replied-all with a skull.",
         "The office in {city} has brought back the hand gel stations. Feels like a period drama.",
         "Grandad in {city} says he's seen worse. He says that about everything. Still nice to hear.",
-        "My delivery app in {city} has brought back the 'contactless' button. It's the same button. It just says contactless again.",
+        "Did a contactless delivery in {city}. Had to go back and ring because I’d left the bag right outside an outward opening door.",
         "My flatmate in {city} says it's just a cold. He's said that four times. He's been in bed four days.",
         "The health agency in {country} says the risk is low. My group chat says otherwise. My group chat is usually wrong. Usually.",
         "The clinic in {city} is quieter than I expected. Everyone's asking a chatbot about their symptoms instead."
@@ -2057,16 +2110,16 @@
         "Delivery rider in {city}. Every door I knock on, someone coughs behind it. Tips are up, though.",
         "Mum's in hospital in {city}. They won't let me in. I'm in the car park waving at the third floor.",
         "The supermarket in {city} is one in, one out. Saw two men fight over the last thermometer.",
-        "Laid off today. Spent the afternoon refreshing the case map for {country}. It's very red.",
+        "Laid off today. Two hours later they rang to ask if I knew how to change the office voicemail. I do.",
         "Our building in {city} has a group chat now. It's nine-tenths 'does anyone have paracetamol'.",
         "Grandad left his camera on after the call. Forty people in the family heard what he thinks of the forty people in the family.",
         "My mate's a paramedic in {city}. He hasn't slept in two days. Stay home, honestly.",
         "My ticket out of {city} has been cancelled for the third time. They want to know how easy it was to get here.",
-        "Our street in {city} claps every night at eight. Fewer of us clapping every week.",
+        "Somebody on our street in {city} missed the eight o’clock applause. Came out at nine with two saucepan lids. We did it again.",
         "School's online again. My daughter's teacher coughs through every call. We don't mention it.",
-        "Influencers in {city} are posting their 'immune routines'. My nan's routine is staying alive. Guess which is working.",
+        "My nan in {city} is renting out her spare freezer by the shelf. Apparently I’m on a waiting list.",
         "That clip of the engineers at the workshop in {city}? It's my old gang. First time I've seen my boss out on the floor.",
-        "Working from my car outside Dad's care home in {city}. Best wifi in town. Worst view."
+        "Working from my car outside Dad’s care home in {city}. Best Wi-Fi in town. He’s just sent me the new password on a sheet of A4."
       ],
       "late": [
         "The power's on two hours a day in {city}. I'm using one of them to say I'm still here.",
@@ -2074,8 +2127,8 @@
         "Nobody left on my floor in {city} but me and the robot vacuum. It keeps bumping into the door.",
         "Buried Dad in the garden in {city}. My neighbour brought a spoon out to mark the spot. Still there.",
         "The feeds are all black squares now. I scroll them anyway. It feels like being in a room with people.",
-        "If anyone in {city} needs water, I have some. Not much. Message me, if messages still work.",
-        "The delivery app in {city} still sends me offers. Nobody to deliver. Nobody to order.",
+        "I’ve got a little water to spare in {city}. My old address is still on the group page. I’m two doors down now.",
+        "The delivery app asked me to rate a shop that’s been boarded up for weeks. All the latest reviews are messages for the owner.",
         "Last generator in the building just died. Writing this on 3%. If this reaches anybody, the dog is called Biscuit. Feed him.",
         "My last contact in {city} just went offline. If you see this, reply. Anyone.",
         "The government account in {country} hasn't posted for a week. Starting to think the admin's gone too.",
@@ -2083,23 +2136,23 @@
         "A dog walked the whole length of the main street in {city}. I filmed it. Nobody left to send it to.",
         "My smartwatch keeps telling me to stand up and move. I'm the only one left on the street who can.",
         "The group chat had 64 people in it. It has four now. We still say good morning every day.",
-        "Still posting. Not sure who for. Habit, I suppose. Hello, if you're out there."
+        "I left the family chat open overnight. Somebody sent a full stop at 3.12. I’ve been trying to find out who."
       ],
       "cure": [
-        "Got the Cure today in {city}. The queue went round three blocks. Strangers were sharing snacks. Crying a bit.",
+        "Queued for the Cure in {city} today. By the time we got to the entrance I knew the woman ahead of me well enough to hold her baby.",
         "My boss in {city} wants a photo of me feeling better. Sent him one from 2018.",
         "Hugged Mum in {city} for the first time in ages. She says I need a haircut. All is well.",
         "Back on the ward in {city}. Discharged six people today. Six. Going to sleep for a week.",
         "The café on my corner in {city} reopened. The owner gave everyone a free coffee and cried in the back.",
         "Kids are back at school in {city}. The house is so quiet. Please give them back.",
-        "Cured. Tired. Alive. Going outside.",
+        "Told the group I was well enough to go outside. Somebody’s already downstairs.",
         "The case map for {country} is going green. Never thought I'd love a map this much.",
         "Back on deliveries in {city}. People are tipping in hugs now. I'd prefer money, but OK.",
         "Our street in {city} had a party. Half the faces I didn't know. Half the faces I knew weren't there.",
-        "Back in the office in {city}. My plant is dead. My password has expired. Life is good.",
+        "First day back in {city}. There’s a real oak tree growing out of the coffee tin on my desk. Somebody’s been watering it.",
         "Turned my reminders back on. One from Dad says to take the washing in. The sheet's still out.",
         "Booked a holiday. Cancelled it. Booked it again. Just to feel it.",
-        "The gym in {city} is packed. It'll be empty again by Friday. Normal is back.",
+        "The corner gym is open again. They’ve given me a locker with somebody’s wedding shoes in it. Both my trainers are still here.",
         "The scientists who made the Cure are trending in {country}. First nice comments I've seen online in years."
       ]
     }
@@ -2530,7 +2583,7 @@
     }
   },
   "epilogue": {
-    "note": "The history-book excerpt on the results screen (SimFlavor.epilogue): text by outcome (win = extinction, cure, burnout) and era, a book title and a citation. Vars: press, Press, strain, origin, Origin, city, adj, days, span ('seven months'), dead ('1.2 billion'), dead_pct, survivors, cure_pct, cure_day, year (when it was written), end_year (when it ended), cure_line (one sentence on the Cure), notable (one event from the log, a phrase that ends its sentence); after a win also last (the last human), last_place, last_city. title is filled first, then used in cite.",
+    "note": "The results screen chooses an era and outcome. The toll line uses the final count, including zero and one. A completed case may leave an anonymous local detail alongside the public record.",
     "win": {
       "text": {
         "e1919": [
@@ -2540,13 +2593,13 @@
         ],
         "e2019": [
           "{Press} began in {origin} and took {span} to reach the last of us, in {last_place}. {cure_line} The few who wrote anything down in the final months blamed {notable}.",
-          "Every expert had warned about a pandemic. None of them had warned about {press}. It came out of {city}, killed {dead} people in {span}, and the last of the lights went out in {last_place}.",
+          "The final bulletin from {last_city} ran for a minute and a half. After {span} the number of deaths from {press} stood at {dead}. The camera stayed on an empty chair.",
           "This account was found on a laptop in {last_city}, its battery nearly flat. It covers {span}, {dead} deaths and one long argument about {notable}. {cure_line}"
         ],
         "modern": [
-          "{Press} began in {origin} and was trending within the hour. It took {span} to reach the last of us, in {last_place}. {cure_line}",
-          "Nobody was left to write the history of {press}, so the servers wrote it themselves: {span}, {dead} deaths and one turning point, {notable}. {cure_line}",
-          "The feeds kept posting for months after the last of us was gone. Their final trending topic was {press}, out of {city}, which in {span} did what nothing else ever had: it got everyone offline."
+          "The first report of {press} came from {origin}. The last came from {last_place}, {span} later. {cure_line}",
+          "A server left on automatic compiled the history of {press}. It lists {dead} deaths in {span} and gives a full chapter to {notable}. {cure_line}",
+          "The last account to mention {press} belonged to a weather station in {last_place}. For {span} it had carried the running total. Then it went back to the wind and rain."
         ]
       },
       "titles": {
@@ -2584,36 +2637,36 @@
     "cure": {
       "text": {
         "e1919": [
-          "{Press} came out of {origin} in the first year of the peace and was beaten {span} later by a serum and a great deal of carbolic. It killed {dead} people. {cure_line} The survivors remembered {notable}.",
-          "Few now remember {press}, though it killed {dead} people in {span}. {cure_line} The old people of {city} still talk about {notable}.",
-          "In the end {press} became a footnote to the war, though a heavy one: {dead} dead, {dead_pct} per cent of mankind. {cure_line} Historians still argue about {notable}."
+          "The first entry for {press} came from {origin}. The last came {span} later. {toll} {cure_line} The editor kept the correspondence about {notable}.",
+          "It took {span} to close the register for {press}. {toll} {cure_line} At the first public reading in {city} there were questions about {notable}.",
+          "The ledger for {press} covers {span}. {toll} {cure_line} A second volume was needed for the papers concerning {notable}."
         ],
         "e2019": [
-          "{Press} began in {origin} and was beaten after {span}, at a cost of {dead} lives. {cure_line} Most histories now agree the turning point was {notable}.",
-          "The world got lucky with {press}, though it did not feel like it at the time: {dead} dead in {span}. {cure_line} There is still an inquiry sitting into {notable}.",
-          "For {span}, {press} was the only story. It killed {dead} people, {dead_pct}% of humanity. {cure_line} The documentaries all start with {notable}."
+          "From the first report in {origin} to the final count, {press} occupied the news for {span}. {toll} {cure_line} The inquiry opened with {notable}.",
+          "The desk in {city} covered {press} for {span}. {toll} {cure_line} The studio kept every hour of footage from the debate about {notable}.",
+          "The last bulletin on {press} ran for nine seconds. The coverage lasted {span}. {toll} {cure_line} A later documentary opens with {notable}."
         ],
         "modern": [
-          "{Press} began in {origin} and was beaten in {span}, at a cost of {dead} lives. {cure_line} The inquiry has now published four interim reports on {notable}.",
-          "Most people under twenty have never heard of {press}, which killed {dead} in {span}. {cure_line} Their parents still won't talk about {notable}.",
-          "{Press} lasted {span} and killed {dead}. {cure_line} A streaming documentary has been made about {notable}. Almost nobody who lived through it has watched it."
+          "The file on {press} begins in {origin} and covers {span}. {toll} {cure_line} The inquiry published four interim reports on {notable}.",
+          "The public record of {press} spans {span}. {toll} {cure_line} The most downloaded page of the report still concerns {notable}.",
+          "The last update on {press} appeared after {span}. {toll} {cure_line} Someone made a documentary about {notable}. Its first review came from a person in the opening shot."
         ]
       },
       "titles": {
         "e1919": [
-          "The Long Winter: A History of {press}",
-          "Serum and Steam: The Defeat of {press}",
-          "The {adj} Fever of {end_year}"
+          "The Long Return",
+          "The Serum Ledger",
+          "{Press} in {end_year}"
         ],
         "e2019": [
-          "{Press}: How the World Beat a Pandemic",
-          "Nobody Was Ready: The Story of {press}",
-          "The Year the World Stopped"
+          "The Last Bulletin",
+          "The {city} Tapes",
+          "A Record of {press}"
         ],
         "modern": [
-          "{Press}: The Inside Story",
-          "Thread: How the Internet Survived {press}",
-          "The Long Scroll"
+          "The {city} Archive",
+          "Life After {press}",
+          "The Last Page of the Feed"
         ]
       },
       "cite": {
@@ -2654,19 +2707,19 @@
       },
       "titles": {
         "e1919": [
-          "The Fever That Burned Out",
-          "{Press}: A Mercy of Sorts",
-          "Fire Without Fuel: The Strange End of {press}"
+          "The Closing Ledger",
+          "A Register of {press}",
+          "The Last Return from {city}"
         ],
         "e2019": [
-          "Burnout: The Strange End of {press}",
-          "Too Fast to Spread",
-          "The Plague That Ran Out of Road"
+          "The Last Return from {city}",
+          "The Closing Bulletin",
+          "{Press} in the Archive"
         ],
         "modern": [
-          "Burnout",
-          "{Press}: The Outbreak That Ran Out",
-          "Peak and Crash: {Press} in Data"
+          "The Last Update",
+          "The {city} Record",
+          "{Press} in Figures"
         ]
       },
       "cite": {
@@ -2693,7 +2746,7 @@
           "The Cure was {cure_pct}% complete when the last lab went dark."
         ],
         "modern": [
-          "The Cure was {cure_pct}% done. The progress bar is still up on the last lab's website."
+          "The last update on the Cure still reads {cure_pct}%."
         ]
       },
       "win_never": {
@@ -2709,24 +2762,24 @@
       },
       "win_unseen": {
         "e1919": [
-          "No physician ever named the disease. Most of its victims thought they had the grippe."
+          "There is no diagnosis in the official returns."
         ],
         "e2019": [
-          "No health agency ever identified it. Most of its victims thought they had a cold."
+          "It never appeared on the list of confirmed outbreaks."
         ],
         "modern": [
-          "No sequencing lab ever flagged it. Most of its victims thought they had a cold."
+          "The official register never gave it a name."
         ]
       },
       "cure": {
         "e1919": [
-          "The serum went out on day {cure_day}, by rail and steamer."
+          "The first consignment of serum went out on day {cure_day}."
         ],
         "e2019": [
-          "The Cure went out on day {cure_day}, carried on the same planes that had carried the disease."
+          "The release of the Cure made the evening bulletin on day {cure_day}."
         ],
         "modern": [
-          "The Cure shipped on day {cure_day}, from factories built after the last pandemic."
+          "The release notice for the Cure is dated day {cure_day}."
         ]
       },
       "burn_started": {
@@ -2807,10 +2860,10 @@
       },
       "official": {
         "e1919": [
-          "the disappearance of {official}"
+          "the last notice from the health office in {country}"
         ],
         "now": [
-          "the resignation of {official}"
+          "the final health briefing in {country}"
         ]
       },
       "ports": {
@@ -2818,15 +2871,15 @@
           "the closing of the last harbour on day {day}"
         ],
         "now": [
-          "the day the last port closed, day {day}"
+          "the closure of the last port on day {day}"
         ]
       },
       "air": {
         "e2019": [
-          "the grounding of the last airliner on day {day}"
+          "the closure of the last airport on day {day}"
         ],
         "modern": [
-          "the day the last flight landed, day {day}"
+          "the closure of the last airport on day {day}"
         ]
       },
       "unseen": {
@@ -2858,22 +2911,64 @@
       },
       "mobilised": {
         "e1919": [
-          "the late rush to pay for a serum on day {day}"
+          "the first international subscription on day {day}"
         ],
         "now": [
-          "the day the whole world finally paid for a Cure, day {day}"
+          "the international funding announcement on day {day}"
         ]
       },
       "default": {
         "e1919": [
-          "the speed of it",
-          "how ordinary it seemed at the start"
+          "the first notice in the morning paper",
+          "the opening entry in the register"
         ],
         "now": [
-          "how quiet it was at the start",
-          "the speed of it"
+          "the first bulletin",
+          "the first call to the newsroom"
         ]
       }
+    },
+    "local": {
+      "night_shift": "The Berlin rota leaves a line for a person who worked the same Thursday twice.",
+      "night_shift/blackout": "On the Berlin studio plan three tiny paper squares cover the places where the screens went dark.",
+      "night_shift/loop": "The Berlin rota has nine spaces under the heading NEXT SHIFT. A porter drew in a tenth.",
+      "night_shift/badge": "The Berlin listings office kept a single frame in a sleeve marked FOR THE MORNING EDITION.",
+      "night_shift/original": "At the bottom of the Berlin equipment list the porter has added one kettle and a pair of cups.",
+      "night_shift_alt": "Among the Berlin repair bills is a charge for a Sunday call placed from both ends of the line.",
+      "greenland_zero": "The ferry office at Nuuk kept a child’s ticket in the chart drawer. The tide mark runs through both holes.",
+      "east_asian_drift": "A street missing from the Shanghai timetable survives on the reverse of a ticket in the station collection.",
+      "madagascar_spores": "The port archive at Toamasina holds a recording of rain. At every listening someone in the room knocks back.",
+      "silent_passengers": "The São Paulo claim book includes a small school photograph. The white space beside it is still taking signatures.",
+      "layover": "A clerk in Dubai kept two Sunday passes stapled together. On each one the same little corner is missing.",
+      "homeward_bound": "Forty letters in the Brest collection are signed in the same hand. There is flour in the wax.",
+      "the_slow_fold": "The London directory for that year lists a street visible only when the book is almost shut.",
+      "hist_funston": "In the Kansas homecoming edition a broken letter E appears on the last two lines.",
+      "hist_east": "The Smolensk booking office saved a permit with red thread in the fold. It has room for one fare and two signatures.",
+      "hist_ganges": "The price of a crossing at Patna was entered in the margin. The clerk gave the whole page to the height of a child.",
+      "hist_harbin": "The Harbin picture desk filed a street view under two years. One print still smells of tailor’s chalk.",
+      "hist_river": "The Boma shipping book has a line for carriage and a line for a chair. The chair cost more.",
+      "hist_wuhan": "On the Wuhan desk map, a return journey is drawn in blue pencil. The paper folds up into a bus.",
+      "hist_kivu": "The Goma studio log gives the time to a tenth of a second. Next to it somebody drew a running shoe.",
+      "hist_clerk": "Two Chennai library receipts are bound into this account. One thumbprint goes right through them.",
+      "hist_fair": "On the wall at the Madison fair office, a photograph of seven people has room for one more face.",
+      "hist_moderator": "An old poster in the Bukavu box office has two small holes where a ticket price used to be.",
+      "service_e1919": "The last line from Fleet Street was set twice. You can read the second impression by lamplight.",
+      "service_e2019": "The studio collection includes a list of callers on a striped kitchen pad. Someone has finished the crossword.",
+      "service_modern": "In the last frame of a lunchtime broadcast somebody has circled a blue lead on the floor."
+    },
+    "local_close": {
+      "e1919": [
+        "The last return on {press} came after {span}. {toll} {cure_line} {local}",
+        "The record of {press} begins in {origin} and runs for {span}. {toll} {cure_line} {local}"
+      ],
+      "e2019": [
+        "The newsroom covered {press} for {span}. {toll} {cure_line} {local}",
+        "The first reports of {press} came from {origin}. The last came {span} later. {toll} {cure_line} {local}"
+      ],
+      "modern": [
+        "The last update on {press} went out after {span}. {toll} {cure_line} {local}",
+        "The file on {press} covers {span}, beginning in {origin}. {toll} {cure_line} {local}"
+      ]
     }
   },
   "broadcast": {

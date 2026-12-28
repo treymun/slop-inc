@@ -267,7 +267,14 @@ static func choose(e: SimEngine, index: int, auto: bool = false) -> Dictionary:
 	var title := str(option.label)
 	var effect := str(option.detail)
 	if auto:
-		effect = ("Observed local decision. " if s.observer else "Deadline passed. Local decision. ") + effect
+		# The desk is a working copy until the player submits it. Local
+		# witnesses cannot release its contents or accept workshop rewards.
+		var local := File.variant_text(st, option.get("local", ""))
+		if s.id == "community":
+			local = "The local account stands. No reward or contract was taken."
+		if local.is_empty():
+			local = "The decision was left to %s." % node.source
+		effect = ("Observed local decision. " if s.observer else "Deadline passed. ") + local
 	var row := {
 		"id":node.id, "kind":node.kind, "title":node.title, "text":node.text, "source":node.source,
 		"thread":node.thread, "stamp":node.stamp, "tape":node.tape, "choice":title,
@@ -286,6 +293,7 @@ static func choose(e: SimEngine, index: int, auto: bool = false) -> Dictionary:
 		s.answered += 1
 	else:
 		s.abstentions += 1
+		File.flag(st, ["automatic/" + str(node.id)], cause)
 	s.cause = cause
 	s.last_auto = auto
 	s.visits += 1
@@ -302,6 +310,8 @@ static func choose(e: SimEngine, index: int, auto: bool = false) -> Dictionary:
 	s.next = File.variant_text(st, option.get("next", ""))
 	s.due = st.get_day() + int(option.delay)
 	s.objective = File.variant_text(st, option.get("objective", option.detail))
+	if auto and not option.has("objective"):
+		s.objective = effect
 	var entry := File.latest(st, node.id)
 	_unlock(e)
 	_open(e)
@@ -354,8 +364,19 @@ static func day(e: SimEngine) -> void:
 		s.echo_due = -1
 
 
+static func _sentence(line: String) -> String:
+	var clean := line.strip_edges()
+	if clean.is_empty() or clean.right(1) in [".", "?", "!", "…", "’", "”"]:
+		return clean
+	return clean + "."
+
+
 static func close(e: SimEngine, outcome: String) -> void:
 	var st := e.state
+	# The six-year calendar stop shares a result code with deployment.
+	# Only a real recovery can reopen the local office or bring a family home.
+	if outcome == "defeat_countermeasure" and not st.research_deployed and st.get_day() >= 2200:
+		outcome = "unfinished"
 	var s: Dictionary = st.flavor.story
 	var book := File.archive(st)
 	var cause := int(s.cause)
@@ -368,9 +389,10 @@ static func close(e: SimEngine, outcome: String) -> void:
 			if row.kind in ["decision", "world", "evidence", "hearing"]:
 				last = row
 		if not last.is_empty():
-			interrupted += "\n\n%s  /  %s. %s" % [last.stamp, last.title, last.choice if last.choice != "" else last.text]
+			var filed := str(last.choice if last.choice != "" else last.text)
+			interrupted += "\n\n%s  /  %s\n%s" % [last.stamp, last.title, _sentence(filed)]
 		if not s.pending.is_empty():
-			interrupted += "\n\nUnanswered — " + str(s.pending.title) + "."
+			interrupted += "\n\nUnanswered — " + _sentence(str(s.pending.title))
 		if not s.jobs.is_empty():
 			interrupted += " Undelivered copies remain in the outgoing tray."
 		var item := {"id":"cut", "kind":"ending", "source":s.thread, "title":s.ending,

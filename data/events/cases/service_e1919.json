@@ -52,21 +52,24 @@
 			"text": "When I read the names aloud the apprentice answered twice. Once in his own voice, once in the voice of the boy who used to take our telegrams.",
 			"facts": [
 				"second"
-			]
+			],
+			"follow": "The Paris apprentice answered twice. Whose voice did he use the second time?"
 		},
 		"dark": {
 			"title": "Rain on the plate",
 			"source": "Marcel Prévost",
 			"region_id": "fra",
 			"stamp": "Paris   /   Carbon",
-			"text": "The wire has failed. No legible name on the carbon. A little impression of a cycle bell in the corner."
+			"text": "The wire has failed. No legible name on the carbon. A little impression of a cycle bell in the corner.",
+			"follow": "Rain took the names off the carbon. Look at the imprint in the corner."
 		},
 		"missed": {
 			"title": "Dispersed",
 			"source": "Foreman",
 			"region_id": "fra",
 			"stamp": "Paris   /   Closing time",
-			"text": "The names have all gone back into the cases of type. The apprentice has gone home and taken his bicycle."
+			"text": "The names have all gone back into the cases of type. The apprentice has gone home and taken his bicycle.",
+			"follow": "The type has been put away. The apprentice took his bicycle home."
 		},
 		"lamp": {
 			"title": "Letter from the coast",
@@ -123,7 +126,7 @@
 			"source": "Ida Ross",
 			"region_id": "gbr",
 			"stamp": "Telegram   /   Evening edition",
-			"text": "One length of paper left. The register on Ida’s table shows how far the story has gone. Countries reached, {reach}. The names alone would fill a page.",
+			"text": "Ida has one length of paper left for the evening wire. In the margin of her register she’s kept a tally of countries reached so far. Today’s figure is {reach}. Under it she’s written the names of the men still at work.",
 			"act": "I    /    ON ACCOUNT",
 			"files": [
 				"wire"
@@ -180,7 +183,8 @@
 						"text": "The printers are issuing a roll call with the evening paper. Copies can be read without charge at the newspaper office.",
 						"region_id": "gbr",
 						"source": "Fleet Street"
-					}
+					},
+					"local": "Ida sent the roll to the printers. The spare copy stayed on her desk."
 				},
 				{
 					"id": "code",
@@ -220,7 +224,7 @@
 			"add": [
 				{
 					"if": "second+sum",
-					"text": "Between the last two flashes the apprentice’s name is printed for the second time."
+					"text": "Between the last two flashes Ida picks out a name she’s already set once. The apprentice’s."
 				},
 				{
 					"if": "!open/fra",
@@ -243,7 +247,8 @@
 						},
 						"c"
 					],
-					"delay": 0
+					"delay": 0,
+					"local": "Ida reserved a column for the lamp at Dover."
 				},
 				{
 					"id": "blank",

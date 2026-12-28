@@ -6,7 +6,7 @@
 	"cut": "The service wheels left two parallel marks in the wax. They end in front of a door painted on the wall.",
 	"silence": "The last call never cleared. A quiet scrape of china on a saucer repeats on the exchange every seven days.",
 	"recovered": "The new porter was issued a television with a service label warning him to unplug it before answering the telephone.",
-	"remaining": "They took the trolley apart. The missing wheel went back to the allotment in a box of hinges.",
+	"remaining": "The ward found a parcel in the box of spare wheels. The address on it was a row of allotments. There’s no number, just a careful drawing of a tomato plant.",
 	"secrets": [
 		{
 			"if": "kitchen_key+tile",
@@ -178,9 +178,10 @@
 					"id": "son",
 					"title": "The boy",
 					"text": "On the guarantee, O. Kern, apprentice.",
-					"finding": "Otto fitted the first receiver before the hospital stood here."
+					"finding": "The name on the old job sheet is O. Kern. Otto can’t remember a street here before the hospital."
 				}
-			]
+			],
+			"follow": "Ada remembers a second telephone. Who was meant to finish the job?"
 		},
 		"ledger": {
 			"title": "The maker’s book",
@@ -190,14 +191,16 @@
 			"text": "The Gdańsk shop has closed its counter. A sales ledger gives a Berlin address. In the column for replacement parts someone has written ‘son’.",
 			"facts": [
 				"old_address"
-			]
+			],
+			"follow": "Only the sales ledger came through. What did the shop list under parts?"
 		},
 		"boat": {
 			"title": "Missed the collection",
 			"source": "Appliance shop",
 			"region_id": "pol",
 			"stamp": "Unclaimed",
-			"text": "The warranty was put out with a box of old receipts. One of the labels has worked its way into the kitchen recorder."
+			"text": "The warranty was put out with a box of old receipts. One of the labels has worked its way into the kitchen recorder.",
+			"follow": "The guarantee is gone. The kitchen recorder caught one label."
 		},
 		"tile": {
 			"title": "Under the wheel",
@@ -212,21 +215,24 @@
 					"text": "KITCHEN on the back of the tile.",
 					"finding": "The keyhole under the plate is worn smooth."
 				}
-			]
+			],
+			"follow": "A key turned up under the trolley. Read the little plate beside it."
 		},
 		"crack": {
 			"title": "A line in the dust",
 			"source": "Fitter’s report",
 			"region_id": "deu",
 			"stamp": "Retrieved from stores",
-			"text": "The crew couldn’t get back in. An old floor plan has a labelled square under the television. Its edges are almost round."
+			"text": "The crew couldn’t get back in. An old floor plan has a labelled square under the television. Its edges are almost round.",
+			"follow": "The fitter sent an old plan. Look under the television."
 		},
 		"sealed": {
 			"title": "Floor resealed",
 			"source": "Planning office",
 			"region_id": "deu",
 			"stamp": "Works order",
-			"text": "The room has had a second coat of wax. The trolley must have stood there throughout. Two small circles of bare tile remain."
+			"text": "The room has had a second coat of wax. The trolley must have stood there throughout. Two small circles of bare tile remain.",
+			"follow": "Fresh wax covered the marks. Two bare circles show where the wheels stood."
 		},
 		"flat": {
 			"title": "A room inside a room",
@@ -320,7 +326,7 @@
 			"source": "Otto Kern",
 			"region_id": "deu",
 			"stamp": "Berlin   /   Other side of the door",
-			"text": "This time Mara turns off her phone. Otto’s pushing the old television along the corridor when the screen lights up. He recognises a kitchen he once worked in. On the screen, two cups of tea are going cold.",
+			"text": "This time Mara puts her phone away without posting the tape. Otto is pushing the service television along the ward when it comes on by itself. His old kitchen. Two cups of tea going cold. The telephone on the wall begins to ring.",
 			"act": "I    /    THE SERVICE CALL",
 			"files": [
 				"slip",
@@ -366,7 +372,8 @@
 					"service": {
 						"title": "Ward number",
 						"text": "The telephone in the passage belongs to Otto."
-					}
+					},
+					"local": "Otto gave the caller the number on the ward door. Neither line was patched through."
 				},
 				{
 					"id": "steam",
@@ -397,7 +404,7 @@
 			"source": "Mara Weiss",
 			"region_id": "deu",
 			"stamp": "Service desk   /   Incoming",
-			"text": "Otto’s been taking Mara’s early shifts for a fortnight. Mara dials his number to thank him. A telephone starts ringing in the pocket of her uniform.",
+			"text": "Otto’s been taking Mara’s early shifts for a fortnight. She borrows the desk phone to thank him. Halfway through his number the phone in her own pocket starts to ring.",
 			"act": "II    /    THE LINEMAN",
 			"files": [
 				"call",
@@ -454,7 +461,8 @@
 					"service": {
 						"title": "Telephone held",
 						"text": "The fitter keeps the passage open."
-					}
+					},
+					"local": "Mara kept the connection in Berlin. The return slip went back unsigned."
 				},
 				{
 					"id": "bill",
@@ -518,7 +526,8 @@
 							"days": 17,
 							"file": "caller"
 						}
-					]
+					],
+					"local": "Otto kept the first appointment in his book."
 				},
 				{
 					"id": "reverse",
@@ -549,7 +558,7 @@
 			"source": "Mara Weiss",
 			"region_id": "deu",
 			"stamp": "Sunday   /   Staff entrance",
-			"text": "Otto has one foot in the ward, one in the flat. His daughter is singing somewhere behind him. He has to let go of the receiver to clap.",
+			"text": "One of Otto’s shoes is on the ward tiles and one is on the kitchen lino. His daughter comes to the end of her solo. He has to let go of the receiver to clap.",
 			"act": "IV    /    THE SECOND VERSE",
 			"files": [
 				"caller",
@@ -562,7 +571,8 @@
 					"label": "Give him the phone",
 					"detail": "The ward will recognise him under Mara’s number.",
 					"next": "swap",
-					"delay": 0
+					"delay": 0,
+					"local": "Mara passed him the receiver before the ringing woke anybody."
 				},
 				{
 					"id": "cover",
@@ -617,7 +627,7 @@
 			"source": "Otto Kern",
 			"region_id": "deu",
 			"stamp": "Return authorised   /   06:00",
-			"text": "There is a warm circle on the glass where the cup used to be. Mara takes the television home anyway. Between them they manage the stairs in two goes.",
+			"text": "A warm circle on the glass where the cup used to be. Mara takes the television home anyway. She and Otto make two trips up the stairs. They go back the second time for the kitchen chair.",
 			"effect": "Mara takes the television. The ward retains the trolley.",
 			"service": {
 				"title": "Service trolley",
@@ -643,7 +653,8 @@
 					"label": "Reach through",
 					"detail": "Set up a second place in the flat. Both calls will ring there.",
 					"next": "cup",
-					"delay": 0
+					"delay": 0,
+					"local": "Mara took the handle on the far side of the glass."
 				},
 				{
 					"id": "unplug",
@@ -664,8 +675,8 @@
 			"region_id": "deu",
 			"title": "One minute left",
 			"text": "The fitter tells Otto the call could never have been answered on Sunday. ‘You were with me in the basement all day. Besides, nobody could have paid for it.’",
-			"question": "Which two exhibits show that both the answer and the payment came early?",
-			"hint": "Read back the first call. Compare it with the account, not the address.",
+			"question": "How could Sunday’s call have been answered and paid for before Otto dialled?",
+			"hint": "Compare Otto’s first answer with the balance on the Sunday account.",
 			"items": [
 				{
 					"file": "call",
@@ -673,7 +684,7 @@
 					"line": "Otto’s answer had already reached the line before he spoke.",
 					"miss": "",
 					"requires": "voice_match",
-					"hint": "Mark the early answer on Otto’s call."
+					"hint": "Listen to Otto’s account. Who spoke first?"
 				},
 				{
 					"file": "kettle",

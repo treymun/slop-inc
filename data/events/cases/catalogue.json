@@ -72,7 +72,7 @@
 		"witness": "Ane Lund",
 		"item": "Ferry manifest",
 		"interaction": "Plot a rescue",
-		"desc": "The ferry receives two calls for help in Ane’s voice. She can see both lights from the bridge. There’s one boat left to send.",
+		"desc": "Ane hears her own voice on the ferry radio. Two lights are calling for help. She has one boat to send.",
 		"era": "modern",
 		"tape": "gr_berth"
 	},
@@ -97,7 +97,7 @@
 		"witness": "Lin Qiao",
 		"item": "Line 0 transfer",
 		"interaction": "Set a junction",
-		"desc": "A traveller presents a ticket punched in 1998. To get him home, Lin will have to reopen the station his father helped close.",
+		"desc": "A passenger asks Lin for a stop that disappeared in 1998. He knows how her father used to hold the ticket punch.",
 		"era": "modern",
 		"tape": "ea_window"
 	},
@@ -149,7 +149,7 @@
 		"witness": "Bia Lima",
 		"item": "Yellow carry-on",
 		"interaction": "Match a claim",
-		"desc": "A suitcase goes round the belt twice. In the time it takes to make a circuit its owner ages sixty years. She’s asking for Bia.",
+		"desc": "Between two turns of the luggage belt a face in a photograph ages sixty years. The phone on the suitcase is ringing.",
 		"era": "modern",
 		"tape": "br_claim"
 	},
@@ -201,7 +201,7 @@
 		"witness": "Luc Moreau",
 		"item": "Mail sack",
 		"interaction": "Sort the letters",
-		"desc": "Every man on the troopship has written to the same woman. Luc knows her address, and his own handwriting, on all the envelopes.",
+		"desc": "Forty men arrive in Brest with forty letters for Luc’s mother. Luc recognises the signature at the foot of every one.",
 		"era": "e1919",
 		"tape": "hb_bag"
 	},
@@ -252,7 +252,7 @@
 		"witness": "Elsie Hall",
 		"item": "Compositor’s proof",
 		"interaction": "Correct a roll",
-		"desc": "The homecoming list has one more name than the foreman has letters. Elsie’s brother is on the last line.",
+		"desc": "The printer has one line left for tomorrow’s homecoming list and two passengers named E. Hall. One is Elsie’s brother.",
 		"era": "e1919",
 		"tape": "",
 		"history": "A Kansas print shop has kept its 1918 proofs. By the following spring, a long-promised homecoming edition is due."
@@ -367,7 +367,7 @@
 		"witness": "Nsona Kiala",
 		"item": "Copyist’s notebook",
 		"interaction": "Choose a custodian",
-		"desc": "A singer can hear the words the copyist left out. Nsona has one afternoon to get her account back before a packet leaves.",
+		"desc": "Nsona has until the afternoon packet leaves to return a singer’s notebook. The copyist has left out the answer to one question.",
 		"era": "e1919",
 		"tape": "",
 		"history": "A book of oral accounts changes hands in the colonial period. The people who spoke are absent from its title page."

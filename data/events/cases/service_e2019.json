@@ -57,21 +57,24 @@
 					"text": "One window on the second floor is coloured red.",
 					"finding": "The camera light is visible from the window of Room 14."
 				}
-			]
+			],
+			"follow": "The control room returned a picture. Who arrived in time for the drawing?"
 		},
 		"audio": {
 			"title": "Sound only",
 			"source": "Kit Hall",
 			"region_id": "usa",
 			"stamp": "Control room   /   Audio return",
-			"text": "No picture on the return loop. The backup sound has a child singing an advertising jingle. Each time it starts, she sings it a little faster."
+			"text": "No picture on the return loop. The backup sound has a child singing an advertising jingle. Each time it starts, she sings it a little faster.",
+			"follow": "The circuit carried sound alone. Listen to the changing speed of the jingle."
 		},
 		"erased": {
 			"title": "Reused",
 			"source": "Tape clerk",
 			"region_id": "usa",
 			"stamp": "Control room   /   End of retention",
-			"text": "The copy was recorded over by a gardening programme. At the very end there are two seconds of floor manager."
+			"text": "A gardening programme went over the recording. For two seconds at the end, the floor manager can be seen watering a plant.",
+			"follow": "A garden programme went over the tape. Two seconds survived at the end."
 		},
 		"caller": {
 			"title": "No charge for this call",
@@ -104,7 +107,7 @@
 			"source": "Rae Cole",
 			"region_id": "gbr",
 			"stamp": "Cable 7   /   A viewer on hold",
-			"text": "The autocue dies in the middle of a sentence. Rae’s floor manager has two feeds. One is a map showing the countries reached so far, {reach}. The other is a telephone call recorded in a care home.",
+			"text": "The autocue dies in the middle of a sentence. Rae’s floor manager can put a map up while she finds her place. The tally in the corner stands at {reach}. Or he can bring in a caller from a care home.",
 			"act": "I    /    LOCAL CABLE",
 			"files": [
 				"call"
@@ -149,7 +152,8 @@
 					"service": {
 						"title": "Network delay",
 						"text": "One original, one overseas return."
-					}
+					},
+					"local": "Rae put the map on screen. The caller stayed off air."
 				},
 				{
 					"id": "viewer",
@@ -182,7 +186,7 @@
 			"source": "Rae Cole",
 			"region_id": "usa",
 			"stamp": "Control room   /   Day of transmission",
-			"text": "The feed cuts to an empty studio on day {day}. Rae is still in it. In the silence she can hear someone on the other end turning a page. She asks the floor manager to stay with her.",
+			"text": "On day {day} the monitor shows an empty studio. Rae looks up at the camera. She’s sitting right in front of it. In the silence she can hear someone on the line turning a page.",
 			"act": "II    /    BREAK IN PICTURE",
 			"files": [
 				"caller",
@@ -199,7 +203,7 @@
 					"text": "An audience can be heard twice, thirty seconds apart."
 				},
 				{
-					"if": "absence",
+					"if": "choice/viewer+absence",
 					"text": "The feed from the home is a recording kept at the station."
 				}
 			],
@@ -215,7 +219,8 @@
 						},
 						"c"
 					],
-					"delay": 0
+					"delay": 0,
+					"local": "Rae took the rest of the slot herself."
 				},
 				{
 					"id": "credits",
@@ -281,7 +286,7 @@
 			"stamp": "Transmission log   /   18:30",
 			"text": "The final credit reads ‘Everybody in Room 14’. The picture returns to a row of armchairs facing away from the camera. On every chair a cup of lukewarm tea.",
 			"effect": "The last half minute of the slot goes to the callers.",
-			"afterword": "In an empty cup the studio secretary finds a small piece of paper. ‘For the lady who stayed on the line.’",
+			"afterword": "When the set is cleared, the studio secretary finds a little slip under a saucer. ‘For the lady who stayed on the line.’",
 			"service": {
 				"title": "Quiet on the floor",
 				"text": "The last half minute of the slot goes to the callers."

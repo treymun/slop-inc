@@ -156,6 +156,10 @@ static func _claim(out: Dictionary) -> void:
 	_cycle(out, 1, ["Photo  /  Bia", "Photo  /  Cida", "Photo  /  Hold"])
 	_cycle(out, 2, ["Phone  /  Bia", "Phone  /  Cida", "Phone  /  Hold"])
 	var key := "friend" if a[1] == 1 else "self"
+	if a[1] == 2:
+		out.flags.append("photo_held")
+	if a[0] == 2:
+		out.flags.append("tag_held")
 	if a[2] == 2:
 		key = "unclaimed"
 	elif a == [0, 1, 0]:
@@ -173,6 +177,8 @@ static func _calendar(out: Dictionary) -> void:
 	_cycle(out, 0, ["Flight  /  10", "Flight  /  17", "Flight  /  24"])
 	_cycle(out, 1, ["Call  /  10", "Call  /  17", "Call  /  24"])
 	var gap := int(a[1]) - int(a[0])
+	if absi(gap) == 2:
+		out.flags.append("fortnight")
 	var agreement := "Call and arrival on the same Sunday. Gran will have company."
 	var code := "same_day"
 	if gap < 0:
@@ -282,6 +288,8 @@ static func _spelling(out: Dictionary) -> void:
 	var names := ["Koval","Kowal","the office"]
 	if a[2]:
 		out.flags.append("joint")
+	if int(a[0]) == 2 and int(a[1]) == 2:
+		out.flags.append("both_held")
 	var summary := "Wool to %s. Tin to %s. " % [names[int(a[0])],names[int(a[1])]]
 	if held:
 		_result(out,"in_store",summary + "The office will ask for proof.")

@@ -63,21 +63,24 @@
 					"text": "Seven lines in the child’s column.",
 					"finding": "The last stroke comes to the exact height of the wooden rail."
 				}
-			]
+			],
+			"follow": "Patna returned the ledger. What’s in the widest column?"
 		},
 		"tin": {
 			"title": "A tin in the shade",
 			"source": "Landing office",
 			"region_id": "ind",
 			"stamp": "Duplicate",
-			"text": "The office is closed. Somebody has drawn seven lines with a wet thumb on the lid of the trunk."
+			"text": "The office is closed. Somebody has drawn seven lines with a wet thumb on the lid of the trunk.",
+			"follow": "The office is shut. Count the marks on the lid of the trunk."
 		},
 		"water": {
 			"title": "The high shelf",
 			"source": "Bina",
 			"region_id": "ind",
 			"stamp": "Time expired",
-			"text": "Water got in through the bottom of the trunk last year. When I tried to turn a page today I brought the whole book up in one piece."
+			"text": "Water got in through the bottom of the trunk last year. When I tried to turn a page today I brought the whole book up in one piece.",
+			"follow": "Floodwater stuck the pages together. Look for another measure at the landing."
 		},
 		"font": {
 			"title": "A printer’s puzzle",
@@ -87,21 +90,24 @@
 			"text": "The hook beside the figure isn’t a quotation mark. Somebody filled a broken piece of type with a scrap of paper. We found the same tooth on an old freight bill.",
 			"facts": [
 				"hook"
-			]
+			],
+			"follow": "Colombo found a second impression. See where the type broke."
 		},
 		"press": {
 			"title": "Hand sample",
 			"source": "Printing office",
 			"region_id": "lka",
 			"stamp": "Duplicated in pencil",
-			"text": "A messenger has rubbed the letters through a sheet of paper. Between the E and the full stop there is room enough for a thumb."
+			"text": "A messenger has rubbed the letters through a sheet of paper. Between the E and the full stop there is room enough for a thumb.",
+			"follow": "The messenger brought a rubbing. How much room is left for the missing mark?"
 		},
 		"pulp": {
 			"title": "Type returned",
 			"source": "Printing office",
 			"region_id": "lka",
 			"stamp": "Sold for scrap",
-			"text": "A parcel of damaged letters went to a stationer. The string it was tied with has been put to use at the landing."
+			"text": "A parcel of damaged letters went to a stationer. The string it was tied with has been put to use at the landing.",
+			"follow": "The printer sold the broken type. Only the parcel string reached the landing."
 		},
 		"child": {
 			"title": "One paying passenger",
@@ -138,6 +144,10 @@
 			"region_id": "ind",
 			"stamp": "City return",
 			"text": [
+				{
+					"if": "choice/margin",
+					"value": "Bina turned the proof face down and kept the ledger on top of it. At the landing a boy is still asking how much his sister ought to pay."
+				},
 				{
 					"if": "exception+limit",
 					"value": "The page carries the exception for a child. The compositor has left a little boat in the margin."
@@ -279,7 +289,8 @@
 						"title": "At the landing",
 						"text": "Only a working proof is available. The old price stands."
 					},
-					"objective": "Check the original columns at the Patna landing."
+					"objective": "Check the original columns at the Patna landing.",
+					"local": "Meera returned the page to Bina and asked the paper to hold the notice."
 				},
 				{
 					"id": "print",
@@ -338,8 +349,12 @@
 					"text": "Seven old cuts in the paint, all but the last below her hand."
 				},
 				{
-					"if": "!limit+choice/print",
+					"if": "choice/print+exception+!limit",
 					"text": "The offer in the paper came out without the condition about her height."
+				},
+				{
+					"if": "choice/print+!exception",
+					"text": "The printed notice says nothing about a child’s fare. Sumi’s brought the copy with her father’s handwriting."
 				}
 			],
 			"choices": [
@@ -358,7 +373,8 @@
 							"file": "oath"
 						}
 					],
-					"objective": "Find the hook in the Colombo printer’s specimen book."
+					"objective": "Find the hook in the Colombo printer’s specimen book.",
+					"local": "Sumi put the letter in her father’s mail."
 				},
 				{
 					"id": "quay",
@@ -384,7 +400,7 @@
 			"source": "Hari",
 			"region_id": "ind",
 			"stamp": "Middle of the river",
-			"text": "When there is a full load the boy at the other end puts a board down to keep our feet dry. It’s a good four inches deep. She knows when the board’s coming and still she measures herself.",
+			"text": "When the boat’s full the boy at the other end puts a board down to keep our feet dry. It’s a good four inches thick. My daughter knows when that board’s coming. She measures herself before and after, just in case.",
 			"act": "III    /    RIVER RETURN",
 			"files": [
 				"oath"
@@ -407,7 +423,8 @@
 						"title": "Morning crossing",
 						"text": "The girl retains the only spare ticket."
 					},
-					"objective": "Wait for the day she rings the bell on her own."
+					"objective": "Wait for the day she rings the bell on her own.",
+					"local": "Hari gave the extra copy to his daughter."
 				},
 				{
 					"id": "publish",
@@ -446,7 +463,8 @@
 					"detail": "Let her take the correction to her father.",
 					"next": "daughter",
 					"delay": 82,
-					"objective": "Wait for the evening crossing."
+					"objective": "Wait for the evening crossing.",
+					"local": "Meera let Sumi carry the correction home."
 				},
 				{
 					"id": "paper",
@@ -491,7 +509,8 @@
 					"label": "One passenger",
 					"detail": "Let her pay the grown-up fare.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Sumi put her fare on the counter."
 				},
 				{
 					"id": "job",
@@ -520,7 +539,8 @@
 					"label": "Print the figures",
 					"detail": "Let a measurement settle the fare.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Meera gave the compositor the column with the figures."
 				},
 				{
 					"id": "words",
@@ -546,8 +566,8 @@
 			"after_days": 85,
 			"add": [
 				{
-					"if": "both",
-					"text": "The duplicate carries the mark of the man and the small hand over it."
+					"if": "file/second_hand",
+					"text": "Hari opens the ledger at the page she signed. In the column for her height he writes PAID."
 				}
 			]
 		},
@@ -566,8 +586,8 @@
 			"after_days": 85,
 			"add": [
 				{
-					"if": "both",
-					"text": "The duplicate carries the mark of the man and the small hand over it."
+					"if": "file/price",
+					"text": "On the rail beside the bell there’s a thin strip of bare wood. She’s grown past the last cut."
 				}
 			]
 		},
@@ -587,7 +607,7 @@
 			"add": [
 				{
 					"if": "both",
-					"text": "The duplicate carries the mark of the man and the small hand over it."
+					"text": "In one copy the clerk has printed their two signatures one above the other. Sumi can only reach the lower one."
 				}
 			]
 		},
@@ -607,7 +627,7 @@
 			"add": [
 				{
 					"if": "both",
-					"text": "The duplicate carries the mark of the man and the small hand over it."
+					"text": "The editor asks whose words these are. The girl shows him the two signatures, then puts her finger on her own."
 				}
 			]
 		}
@@ -621,7 +641,7 @@
 			"region_id": "ind",
 			"title": "Six inches short",
 			"text": "The editor says that if Sumi could ring the bell she could easily reach the rail and should have been paying all year.",
-			"question": "Which records show the difference between being lifted and standing on her own?",
+			"question": "Could Sumi have rung the bell before she was tall enough to pay?",
 			"hint": "Read how the boatman helped. Look at the height of the bell.",
 			"items": [
 				{
@@ -641,7 +661,7 @@
 					"line": "The bell hangs six inches above the rail. Sumi had to climb.",
 					"miss": "",
 					"requires": "girl",
-					"hint": "Check how Sumi reached the bell in Hari’s account."
+					"hint": "In Hari’s account, where did Sumi put her feet?"
 				},
 				{
 					"file": "printed",
@@ -654,7 +674,7 @@
 				1,
 				2
 			],
-			"resolved": "The girl stood on the seat and Hari lifted her the rest of the way. She could ring for him long before she could reach the rail on her own.",
+			"resolved": "The bell hangs six inches above the rail. Sumi stood on the seat and Hari lifted her the rest of the way. She could ring for him long before she owed a fare.",
 			"sealed": {
 				"label": "Give Hari his receipt",
 				"detail": "Settle the sum in his own ledger. Leave the girl’s name out of town.",

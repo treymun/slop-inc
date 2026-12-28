@@ -184,7 +184,16 @@ static func day(e: SimEngine) -> void:
 	if not s.absence.is_empty():
 		return
 	if mail.until >= 0 and st.tick >= mail.until:
-		File.flag(st, ["mail/" + str(mail.invitation) + "/unsent"], mail.from)
+		# Keep the unanswered envelope in Post. It records the deadline,
+		# never a reply by the player or a sign of life from the family.
+		var key := str(mail.invitation)
+		var book := _book(st)
+		var slip: Dictionary = book.questions[key].unanswered
+		var filed := File.add(e, {"id":"unsent_" + key, "kind":"letter", "automatic":true,
+			"source":book.subject, "region_id":book.region_id, "title":slip.title, "text":slip.text,
+			"stamp":"No reply by " + File.stamp(st, mail.until)}, mail.from)
+		mail.requested = filed
+		File.flag(st, ["mail/" + key + "/unsent"], filed)
 		mail.question = {}
 		mail.invitation = ""
 		mail.until = -1

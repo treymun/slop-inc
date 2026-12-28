@@ -3,7 +3,8 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/test_cases.gd
 ## Calendar fixtures advance the actual letter, courier and filing clocks
 ## without iterating the whole world. Add -- natural for the live map or
-## -- branches for every reachable sequence of authored choices.
+## -- branches for every reachable sequence of authored choices, or
+## -- full to carry selected live campaigns through the final register.
 const Story := preload("res://src/sim/StoryCampaign.gd")
 const Catalogue := preload("res://src/sim/CaseCatalogue.gd")
 const Arc := preload("res://src/sim/CaseArc.gd")
@@ -19,6 +20,7 @@ var total := 0
 var failed := 0
 var context := ""
 var natural := false
+var through_closing := false
 var visited := {}
 var endings := {}
 var proofs := {}
@@ -57,6 +59,9 @@ func read_pages(e: SimEngine, pattern: int) -> void:
 	for task in Routes.leads(st):
 		verify(st.regions.has(task.region_id) and task.remaining > 0,"lead region and dates")
 		verify(Story.investigate(e,task.region_id),"request " + task.id)
+		if s.pending.is_empty() and s.facts["lead/" + task.id] == s.cause:
+			var order := File.latest(st,"ask_" + task.id)
+			verify(s.objective == order.text and order.text.contains(File.stamp(st,order.due_tick)),"dated assignment in transit")
 		verify(not Routes.request(e,task.region_id,task.id),"duplicate request")
 	if not Post.invitation(st).is_empty():
 		verify(Post.reply(e,pattern % 2),"answer invitation")
@@ -177,7 +182,7 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 			var date_note := File.latest(st,"dates")
 			verify(not date_note.is_empty() and date_note.text.contains("fictional"),"alternate calendar")
 	var previous := -1
-	for day in 700:
+	for day in (10000 if through_closing else 700):
 		if st.status != "ongoing":
 			break
 		if attended and previous != s.history.size():
@@ -206,7 +211,7 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 				verify(Story.decide(e,index),"choose " + choice)
 				if attended:
 					read_pages(e,pattern)
-		if s.completed and s.echo_due < 0 and s.pending.is_empty() and s.jobs.is_empty():
+		if not through_closing and s.completed and s.echo_due < 0 and s.pending.is_empty() and s.jobs.is_empty():
 			break
 		if natural:
 			for j in 6:
@@ -250,6 +255,19 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 		verify(not released.contains(s.thread) or (row.id == "silent_passengers" and key == "names" and s.facts.has("name")),"consent on wire " + key)
 	if row.id == "night_shift" and not observing:
 		check_night(st)
+	if through_closing:
+		verify(st.status != "ongoing" and s.pending.is_empty(),"world reached its own conclusion")
+		verify(s.has("closing") and File.latest(st,"last_" + s.ending_id).tick == st.tick,"case closed with world")
+		verify(File.latest(st,"letter_end").get("absent",false) == not s.absence.is_empty(),"family closure")
+		var excerpt := SimFlavor.epilogue(st,e.data)
+		verify(not excerpt.text.is_empty() and not excerpt.text.contains("{"),"complete closing register")
+		if st.status == "defeat_countermeasure" and st.research_deployed:
+			var imprints: Dictionary = e.data.flavor.epilogue.local
+			var key := str(s.volume) + "/" + str(s.ending_id)
+			verify(excerpt.text.contains(imprints.get(key,imprints[s.volume])),"local detail survived")
+			verify(not excerpt.text.contains(s.thread),"private correspondent stays private")
+		verify(SimFlavor.epilogue(st,e.data) == excerpt,"same edition on reread")
+		print(st.status,"   ",excerpt.text,"   ",excerpt.cite)
 	if st.status == "ongoing":
 		var before: int = s.history.size()
 		Arc.close(e,["victory","defeat_countermeasure","burnout"][pattern % 3])
@@ -283,10 +301,19 @@ func household(id: String, reply: int) -> void:
 	verify(not s.last_contact.is_empty(),"retained conversation")
 	if reply < 0:
 		verify(not s.absence.is_empty() and s.post.agenda.is_empty(),"unanswered deadline")
+		for key in ["invite","wait"]:
+			var slip := File.latest(st,"unsent_" + key)
+			verify(slip.get("automatic",false) and slip.get("visibility") == "private","private unanswered envelope")
+			if not slip.is_empty():
+				verify(slip.caused_by == File.latest(st,"letter_" + key).event_id,"original question retained")
+				verify(slip.tick == File.latest(st,"letter_" + key).tick + 21*6,"three Sundays")
+				verify(s.facts["mail/" + key + "/unsent"] == slip.event_id,"explanation retained")
+		verify(s.post.sent.is_empty() and s.last_contact.event_id == File.latest(st,"letter_return").event_id,"no reply invented")
 		var gone: Dictionary = s.absence
 		Post.close(e,"defeat_countermeasure")
 		verify(s.postscript_home.absent and s.absence == gone,"no invented homecoming")
 	else:
+		verify(File.latest(st,"unsent_invite").is_empty() and File.latest(st,"unsent_wait").is_empty(),"no spurious missed reply")
 		verify(s.absence.is_empty() and s.letters >= 14,"three years at home")
 		verify(not File.latest(st,"letter_anniversary").is_empty(),"anniversary")
 		verify(s.post.sent.size() == 2,"both opportunities")
@@ -335,6 +362,21 @@ func register(id: String) -> void:
 				verify(text.contains("no recorded deaths"),"zero deaths")
 			elif deaths == 1:
 				verify(text.contains("One death"),"one death")
+	st.status = "defeat_countermeasure"
+	st.research_deployed = true
+	st.tick = 6
+	for seed_value in 12:
+		st.initial_seed = seed_value
+		for deaths in [0,1,11]:
+			st.global_collapsed = float(deaths)
+			var page := SimFlavor.epilogue(st,e.data)
+			verify(not page.text.contains("1 days") and not page.text.contains("{"),"time and variables " + page.text)
+			var expected := "no recorded deaths" if deaths == 0 else ("One death" if deaths == 1 else "11 deaths")
+			verify(page.text.contains(expected),"accurate final count")
+	st.research_deployed = false
+	st.tick = 2200*6
+	var unfinished := SimFlavor.epilogue(st,e.data)
+	verify(unfinished.cite.contains("unfinished") and not unfinished.text.contains("release"),"calendar stop is not a release")
 
 
 func interrupted() -> void:
@@ -348,6 +390,10 @@ func interrupted() -> void:
 	verify(not s.completed and not s.earned and s.ending_id == "cut","no credit for cut run")
 	verify(s.pending.is_empty() and s.jobs.is_empty() and s.leads.is_empty(),"cancel outstanding work")
 	verify(File.latest(st,"cut").text.contains("Undelivered"),"identify the missing paper")
+	var question := start(Catalogue.listing("hist_east"))
+	Arc.close(question,"victory")
+	var cut := str(File.latest(question.state,"cut").text)
+	verify(cut.ends_with("Who is Nina?") and not cut.contains("?."),"punctuation on interrupted questions")
 	for path in ["tv","ward"]:
 		e = start(Catalogue.listing("night_shift"))
 		st = e.state
@@ -444,12 +490,152 @@ func missed_deadline(id: String) -> void:
 	Story.day(e)
 	var receipt := File.latest(st,"start")
 	verify(receipt.get("automatic",false) and receipt.choice_id == intended,"local filing")
+	verify(not receipt.effect.contains("your ") and File.matches(st,"automatic/start"),"no claim for unsubmitted work")
 	verify(s.answered == 0 and s.abstentions == 1 and s.desk_log.is_empty(),"no player credit or release")
 	for task in Routes.leads(st):
 		st.tick = int(task.deadline_tick)
 		verify(not Routes.request(e,task.region_id,task.id),"enquiry window")
 		Story.day(e)
 		verify(File.matches(st,"missed/"+task.id),"expired request archived")
+		if s.pending.is_empty() and s.facts["lead/" + task.id] == s.cause:
+			var source: Dictionary = File.archive(st)
+			var missed: String = source.leads[task.id].missed
+			verify(s.objective == source.documents[missed].follow and s.objective != task.clue,"expired task replaced")
+
+
+func objectives(row: Dictionary) -> void:
+	context = row.id + " / reading copy"
+	var e := start(row)
+	var st := e.state
+	var s: Dictionary = st.flavor.story
+	var book := File.archive(st)
+	verify(e.data.flavor.epilogue.local.has(s.volume),"edition has its own local record")
+	for lead in book.leads.values():
+		for field in ["file","dark","missed","via"]:
+			if lead.has(field):
+				verify(not book.documents[lead[field]].get("follow","").is_empty(),"receipt reading " + field)
+	while s.pending.is_empty() and st.get_day() < 90:
+		st.tick += 6
+		Story.day(e)
+	verify(Story.decide(e,0),"opening")
+	var leads := Routes.leads(st)
+	if leads.is_empty():
+		return
+	var task: Dictionary = leads.front()
+	verify(Story.investigate(e,task.region_id),"first enquiry")
+	st.tick = int(File.latest(st,"ask_" + task.id).due_tick)
+	Story.day(e)
+	var paper: String = book.leads[task.id].file
+	verify(s.objective == book.documents[paper].follow,"read the delivered page")
+	for node in book.nodes.values():
+		if node.has("choices"):
+			verify(node.choices[node.get("default",0)].has("local"),"witness response at deadline")
+
+
+func late_copy() -> void:
+	context = "Funston / late copy"
+	var e := start(Catalogue.listing("hist_funston"))
+	var st := e.state
+	var s: Dictionary = st.flavor.story
+	verify(Story.decide(e,0),"authorize printing")
+	st.tick = 33*6
+	Story.day(e)
+	verify(Story.investigate(e,"fra"),"late request")
+	st.tick = 36*6
+	Story.day(e)
+	verify(Story.decide(e,0),"second assignment")
+	var next: String = s.objective
+	st.tick = 51*6
+	Story.day(e)
+	verify(File.matches(st,"landed/brest") and next == s.objective,"older page cannot overwrite newer task")
+
+
+func handover() -> void:
+	context = "Night Shift / lost paper"
+	for sealed in [false,true]:
+		var e := start(Catalogue.listing("night_shift"))
+		var st := e.state
+		var s: Dictionary = st.flavor.story
+		for day in 120:
+			if not s.pending.is_empty():
+				if s.pending.id == "roll":
+					verify(s.pending.text.contains("shredder"),"no signed Prague receipt invented")
+					verify(Desk.operate(st,"1") and Desk.operate(st,"2"),"omit fourth and keep tenth")
+				if s.pending.id == "dead_air":
+					verify(s.pending.text.contains("proof never left") == sealed,"private proof stays in the room")
+					verify(s.pending.text.contains("left the fourth card") != sealed,"public receipt reflects the edit")
+					break
+				verify(Story.decide(e,1 if sealed and s.pending.id == "roll" else 0),"advance without mail")
+			st.tick += 6
+			Story.day(e)
+		verify(s.pending.get("id") == "dead_air","reach interruption")
+
+
+## Check the actual return page for every small arrangement, including
+## adjacent settings that lead to the same branch in the main story.
+func receipts(id: String) -> void:
+	var e := start(Catalogue.listing(id))
+	var opening := var_to_bytes(e.state.to_dict())
+	var count := {"layover":9,"silent_passengers":27,"hist_east":18,"hist_wuhan":12,"night_shift":16}
+	for index in count[id]:
+		context = id + " / desk " + str(index)
+		e.load_state(SimState.from_dict(bytes_to_var(opening)))
+		var st := e.state
+		var s: Dictionary = st.flavor.story
+		var setting := [index%3,(index/3)%3,index/9]
+		var paper := ""
+		var choice := 0
+		match id:
+			"layover":
+				setting.resize(2)
+				paper = "visits"
+			"silent_passengers":
+				paper = "rack"
+			"hist_east":
+				paper = "match"
+			"hist_wuhan":
+				setting = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,1,0],[2,0,1]][index%6]
+				choice = index/6
+				paper = "report"
+			"night_shift":
+				setting = [index & 1,(index >> 1) & 1,(index >> 2) & 1,(index >> 3) & 1]
+				paper = "tv_cut"
+		s.table.state = setting
+		verify(Story.decide(e,choice),"file arrangement")
+		st.tick = (12 if id == "silent_passengers" else 9)*6
+		Story.day(e)
+		var receipt := File.latest(st,paper)
+		verify(not receipt.is_empty(),"receipt delivered")
+		if receipt.is_empty():
+			continue
+		var body: String = receipt.text
+		match id:
+			"layover":
+				var gap := absi(int(setting[1])-int(setting[0]))
+				verify((body.contains("fortnight") or body.contains("Two whole Sundays")) == (gap == 2),"two-week gap")
+				verify(body.contains("at once") == (gap == 0),"same-day booking")
+			"silent_passengers":
+				verify(body.contains("loose tag") == (setting[0] == 2),"held tag")
+				verify(not body.contains("public"),"no public label before approval")
+				if setting[1] == 2:
+					verify(not body.contains("Cida has") and not body.contains("Bia’s name"),"held photograph")
+			"hist_east":
+				verify(body.contains("parcels stayed on the rack") == (setting[0] == 2 and setting[1] == 2),"held parcels")
+				if setting[2] == 0 and setting[0] != setting[1] and 2 not in setting:
+					verify(body.contains("kept the tin") or body.contains("stay in the office"),"single fare")
+			"hist_wuhan":
+				verify(s.wires.has("bus") == (choice == 0),"no transmission from private desk")
+				if choice == 0:
+					var report := Record.get_event(st,s.wires.bus)
+					verify(report.text.contains("search for a young passenger has ended") == (setting[2] == 2),"last slip on wire")
+					var returned := body.contains("safe return") or body.contains("crossed the boy")
+					verify(returned == (setting[2] == 2),"receipt follows final slip")
+				else:
+					verify(receipt.source == "Room phone" and receipt.title == "A telephone reply","private byline")
+			"night_shift":
+				verify(body.contains("blank leader") == (index == 0),"blank copy")
+				verify(body.contains("sound ends") == (index != 0 and setting[2] == 0),"excluded audio")
+				verify(body.contains("stills of the badge") == (setting[3] == 1),"badge receipt")
 
 
 ## Fork a fresh serialized state for each offered action. Both comparison
@@ -519,6 +705,16 @@ func branches() -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.has("full"):
+		natural = true
+		through_closing = true
+		for trial in [["night_shift","00000",0],["night_shift","10011",1],["night_shift_alt","0111",2],
+				["layover","0101",1],["hist_kivu","0000",0],["homeward_bound","1000",3]]:
+			route(Catalogue.listing(trial[0]),trial[1],trial[2])
+			await process_frame
+		print("WORLD ENDINGS   CHECKS ",total,"   FAILURES ",failed)
+		quit(1 if failed else 0)
+		return
 	if args.has("branches"):
 		await branches()
 		return
@@ -569,6 +765,12 @@ func run() -> void:
 		verify(proofs.size() == 40,"all public and private comparisons")
 	interrupted()
 	read_only()
+	late_copy()
+	handover()
+	for id in ["layover","silent_passengers","hist_east","hist_wuhan","night_shift"]:
+		receipts(id)
+	for row in rows:
+		objectives(row)
 	editions("silent_passengers","names",["bia lima","86","third row"])
 	editions("homeward_bound","notice",["child","wedding","moreau"])
 	for id in ["night_shift","hist_kivu","hist_clerk","hist_fair","hist_funston"]:

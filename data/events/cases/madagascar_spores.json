@@ -149,21 +149,24 @@
 					"text": "A ship with a flower on her funnel.",
 					"finding": "The lighthouse log gives Violette no arrival hour. Only the time of a first knock."
 				}
-			]
+			],
+			"follow": "Read the lamp keeper’s strip. Who filled the gap in the pattern?"
 		},
 		"light_out": {
 			"title": "The lamp is dark",
 			"source": "Lantern room",
 			"region_id": "lka",
 			"stamp": "No current",
-			"text": "Part of the message was taken down in pencil after the lamp failed. A ship’s name beginning with V."
+			"text": "Part of the message was taken down in pencil after the lamp failed. A ship’s name beginning with V.",
+			"follow": "The lamp failed mid-message. Only the first letter of the ship’s name came through."
 		},
 		"ship_lost": {
 			"title": "A missed turn",
 			"source": "Lantern room",
 			"region_id": "lka",
 			"stamp": "Watch closed",
-			"text": "The keeper handed in the unused timing strip at the end of her watch. A scrap too wet to read came back in the post."
+			"text": "The keeper handed in the unused timing strip at the end of her watch. A scrap too wet to read came back in the post.",
+			"follow": "The paper arrived sodden. Vola’s recorder still has the original rhythm."
 		},
 		"glass": {
 			"title": "The other side",
@@ -184,21 +187,24 @@
 					"text": "The daughter reverses the rhythm.",
 					"finding": "The reply goes on beats one, four and five. The ship will turn towards a family call."
 				}
-			]
+			],
+			"follow": "Cape Town sent the other half. Which beats were the daughter’s?"
 		},
 		"counter": {
 			"title": "The counter glass",
 			"source": "Harbour post",
 			"region_id": "zaf",
 			"stamp": "Lock on the door",
-			"text": "Two circles have been cut into the glass counter. Vola can tell they were made with the rim of a very small cup."
+			"text": "Two circles have been cut into the glass counter. Vola can tell they were made with the rim of a very small cup.",
+			"follow": "The shop has two rings on the counter. Look at the size of the cup that left them."
 		},
 		"parcel": {
 			"title": "Broken in transit",
 			"source": "Harbour post",
 			"region_id": "zaf",
 			"stamp": "Claim refused",
-			"text": "The parcel arrived after collection. A message in the packing straw asks for a glass to be returned unbroken."
+			"text": "The parcel arrived after collection. A message in the packing straw asks for a glass to be returned unbroken.",
+			"follow": "The reply missed the boat. There’s a note tucked into the packing straw."
 		},
 		"vessel": {
 			"title": "Hill chart",
@@ -300,7 +306,7 @@
 			"source": "Vola Rakoto",
 			"region_id": "mdg",
 			"stamp": "Toamasina   /   Late shift",
-			"text": "At the end of the pier a locked container is full of rain. The men are standing clear of the door. Vola recognises two of the sounds on her daughter’s recorder. She made them.",
+			"text": "At the end of the pier the rain is coming down hard inside a padlocked container. Vola borrows her daughter’s recorder and puts it against the steel. She can account for two of the knocks on the tape.",
 			"act": "I    /    THE WALL",
 			"files": [
 				"hand",
@@ -339,7 +345,8 @@
 					"service": {
 						"title": "Pier 6",
 						"text": "Open inspection. The watch has the only timing strip."
-					}
+					},
+					"local": "Vola opened the door. The pier watch kept the sound as it came off the recorder."
 				},
 				{
 					"id": "tape",
@@ -362,7 +369,7 @@
 					}
 				}
 			],
-			"objective": "Send the timing strip to Colombo. Listen for a ship’s name.",
+			"objective": "Listen to the five beats at the door. Tap out the pattern you want the watch to send.",
 			"tape": "md_hold"
 		},
 		"lamp": {
@@ -402,7 +409,8 @@
 							"days": 19,
 							"file": "second"
 						}
-					]
+					],
+					"local": "Vola handed the machine back to her daughter."
 				},
 				{
 					"id": "weather",
@@ -434,7 +442,7 @@
 			"source": "Leah Jacobs",
 			"region_id": "zaf",
 			"stamp": "Glass counter   /   Return line",
-			"text": "A sailor’s trick. Turn a drinking glass heel up and tap the rim. Somewhere in the harbour another glass will break on the same note.",
+			"text": "Leah writes from her father’s glass shop in Cape Town. ‘Stand a glass on its rim. Tap the base. Dad used to say that somewhere in the harbour another glass would break on that note.’",
 			"act": "III    /    THE ANSWER",
 			"files": [
 				"second"
@@ -455,7 +463,7 @@
 			"add": [
 				{
 					"if": "father",
-					"text": "Leah marks beats one, four and five. The silent beats belong to the ship."
+					"text": "Leah puts a mark at one, four and five. ‘This is my half. Leave the gap for the ship.’"
 				},
 				{
 					"if": "!glass_house",
@@ -480,7 +488,8 @@
 							"days": 27,
 							"file": "last"
 						}
-					]
+					],
+					"local": "Leah gave the signal from the place where Vola first heard the rain."
 				},
 				{
 					"id": "move",
@@ -523,7 +532,8 @@
 					"label": "Walk uphill",
 					"detail": "Leave the door open to the people behind her.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Vola went up the hill and left the door open behind her."
 				},
 				{
 					"id": "lock",
@@ -551,7 +561,8 @@
 					"label": "Play it on the pier",
 					"detail": "Call the sailors’ names in the order they left.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Vola read the ships’ names in the order they left."
 				},
 				{
 					"id": "reverse",
@@ -578,7 +589,7 @@
 			"add": [
 				{
 					"if": "music",
-					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+					"text": "In Cape Town Leah says the ship’s name into the gap. The same name comes back in two children’s voices."
 				},
 				{
 					"if": "reply/hush",
@@ -602,7 +613,7 @@
 			"add": [
 				{
 					"if": "music",
-					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+					"text": "Leah tries the ship’s name in the gap. A yellow lace comes sliding out under the locker door."
 				},
 				{
 					"if": "reply/hush",
@@ -626,7 +637,7 @@
 			"add": [
 				{
 					"if": "music",
-					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+					"text": "Leah says Violette into the space between the knocks. The sailor leaves the second glass out for her."
 				},
 				{
 					"if": "reply/hush",
@@ -650,7 +661,7 @@
 			"add": [
 				{
 					"if": "music",
-					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+					"text": "Leah waits for Violette to pass. In its wake, two taps on the underside of the pier."
 				},
 				{
 					"if": "reply/hush",
@@ -668,7 +679,7 @@
 			"region_id": "mdg",
 			"title": "Cargo carried free",
 			"text": "The tally clerk has entered one hundred square metres of forest and one item of luggage. He says the knock was ordinary timber settling against the side. Vola wants him to listen to what fits between the knocks.",
-			"question": "Which two sources give a duration and a name for the silence?",
+			"question": "What belongs in the silence between the first two knocks and the answer?",
 			"hint": "Compare the gap on the microphone with the lamp keeper’s strip.",
 			"items": [
 				{
@@ -677,7 +688,7 @@
 					"line": "A sailor called his ship Violette. He left room for a name.",
 					"miss": "",
 					"requires": "vessel_name",
-					"hint": "Mark the vessel on the lamp keeper’s strip."
+					"hint": "Look for the word the sailor spoke into the glass."
 				},
 				{
 					"file": "hand",
@@ -697,7 +708,7 @@
 					"line": "Between the knocks a space just long enough to say a ship’s name.",
 					"miss": "",
 					"requires": "long_pause",
-					"hint": "Mark the rests on the microphone strip or the first answer on the quay recording."
+					"hint": "Find the gap on the timing strip or watch for the answer in the quay film."
 				}
 			],
 			"answer": [

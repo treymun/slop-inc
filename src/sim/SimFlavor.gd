@@ -1257,15 +1257,34 @@ static func epilogue(st: SimState, d: SimData) -> Dictionary:
 	var outcome: String = "win" if st.status == "victory" else ("cure" if st.status == "defeat_countermeasure" else "burnout")
 	var blk: Dictionary = ep.get(outcome, {})
 	var v: Dictionary = _epilogue_vars(st, d, eid, outcome)
-	var tpl: String = pick(_lines_for(blk.get("text", {}), eid), st, "ep_text")
-	if outcome == "burnout":
+	# Two paths through a named start share a seed. Let the closing edition
+	# reflect the file that survived, without quoting private correspondence.
+	var story: Dictionary = st.flavor.get("story", {})
+	var volume := str(story.get("volume", ""))
+	var salt := ""
+	var local := ""
+	if story.get("completed", false) and ep.get("local", {}).has(volume):
+		var key := volume + "/" + str(story.ending_id)
+		salt = "|" + key
+		local = str(ep.local.get(key, ep.local[volume]))
+	var tpl: String = pick(_lines_for(blk.get("text", {}), eid), st, "ep_text" + salt)
+	var unfinished := outcome == "cure" and not st.research_deployed and st.get_day() >= 2200
+	if unfinished:
+		tpl = "The record of {press} closes after {span}. {toll} {cure_line} There were still reports coming in from the field."
+		v["cure_line"] = _closed_research(st, eid, v)
+	elif outcome == "burnout":
 		tpl = _last_register(st, eid)
 		v["cure_line"] = _closed_research(st, eid, v)
+	elif outcome == "cure" and not local.is_empty():
+		tpl = pick(_lines_for(ep.get("local_close", {}), eid), st, "local_close" + salt)
+		v["local"] = local
 	elif st.global_collapsed < 1.5:
 		tpl = _no_dead(tpl, st.global_collapsed >= 0.5)
 	var body: String = fill(fill(tpl, v), v)
-	v["title"] = fill(pick(_lines_for(blk.get("titles", {}), eid), st, "ep_title"), v)
-	var cite: String = fill(pick(_lines_for(blk.get("cite", {}), eid), st, "ep_cite"), v)
+	v["title"] = fill(pick(_lines_for(blk.get("titles", {}), eid), st, "ep_title" + salt), v)
+	var cite: String = fill(pick(_lines_for(blk.get("cite", {}), eid), st, "ep_cite" + salt), v)
+	if unfinished:
+		cite = "From the unfinished register of %s (%d)" % [v.city, v.end_year]
 	return {"text": body.strip_edges(), "cite": cite.strip_edges()}
 
 
@@ -1334,6 +1353,10 @@ static func _epilogue_vars(st: SimState, d: SimData, eid: String, outcome: Strin
 		"survivors": _count_words(st.global_unexposed + st.global_recovered), "cure_pct": int(floor(st.research_progress)),
 		"cure_day": int(f.get("cure_day", days)),
 		"year": start_y + days / 365 + 6 + roll(st, "ep_year") % 22, "end_year": int(st.date_parts(d.balance).year)}
+	var deaths := roundi(st.global_collapsed)
+	v["toll"] = "The final count was %s deaths." % v.dead
+	if deaths < 2:
+		v.toll = "There were no recorded deaths." if deaths == 0 else "One death was recorded."
 	# who died last, after an extinction
 	if outcome == "win":
 		var lh: Dictionary = last_human(st, d)
@@ -1369,15 +1392,20 @@ static func _notable(st: SimState, d: SimData, eid: String) -> String:
 		cands.append(["lab_fell", {"country": d.news_name(str(f["cure_lead_fell"]))}])
 	if f.has("first_fall"):
 		cands.append(["first_fall", {"country": d.news_name(str(f["first_fall"])), "day": int(f.get("first_fall_day", 0))}])
-	if int((f.get("official", {}) as Dictionary).get("stage", 0)) >= 4 and not st.research_deployed:
-		cands.append(["official", {"official": str(_official_of(st, d).get("full", "the health minister")), "country": d.news_name(st.starting_region_id)}])
+	# A desk can close without an announcement. Silence alone does not
+	# establish a resignation or even that the office issued a bulletin.
+	var office: Dictionary = f.get("official", {})
+	if int(office.get("stage", 0)) >= 4 and office.has("last") and not st.research_deployed:
+		cands.append(["official", {"country": d.news_name(st.starting_region_id)}])
 	if f.has("ports_shut_day"):
 		cands.append(["ports", {"day": int(f["ports_shut_day"])}])
 	if f.has("air_shut_day") and eid != "e1919":
 		cands.append(["air", {"day": int(f["air_shut_day"])}])
 	var disc_t: int = int(st.milestones_triggered.get("discovered_tick", -1))
-	if disc_t < 0 or disc_t / 6 >= 300:
-		cands.append(["unseen", {"day": disc_t / 6 if disc_t >= 0 else st.get_day()}])
+	# No discovery timestamp is not proof that an entire long campaign
+	# went unnoticed. Keep this retrospective for a recorded late discovery.
+	if disc_t / 6 >= 300:
+		cands.append(["unseen", {"day": disc_t / 6}])
 	if f.has("reach_all_day"):
 		cands.append(["reach_all", {"day": int(f["reach_all_day"])}])
 	if st.milestones_triggered.has("global_anarchy"):
@@ -1404,6 +1432,8 @@ static func _num_word(n: int) -> String:
 
 ## "212 days", "seven months", "a year and five months", "two years".
 static func _span_words(days: int) -> String:
+	if days == 1:
+		return "one day"
 	if days < 45:
 		return "%d days" % days
 	var months: int = int(round(float(days) / 30.44))

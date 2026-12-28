@@ -62,21 +62,24 @@
 					"text": "Two clocks in one window.",
 					"finding": "The six o’clock shadow falls on a door hinged on the left. That door belongs to another exposure."
 				}
-			]
+			],
+			"follow": "The year is missing from the old edition. Look at the clocks in the two windows."
 		},
 		"grey": {
 			"title": "Newsprint on glass",
 			"source": "Picture exchange",
 			"region_id": "rus",
 			"stamp": "Office closed",
-			"text": "The date stamp has transferred to the glass. It makes sense if you hold it up to the light with your eyes shut halfway."
+			"text": "The date stamp has transferred to the glass. It makes sense if you hold it up to the light with your eyes shut halfway.",
+			"follow": "A date came off on the glass. Hold the plate up to the light."
 		},
 		"melt": {
 			"title": "Expired clipping",
 			"source": "Picture exchange",
 			"region_id": "rus",
 			"stamp": "Thaw",
-			"text": "The clerk kept the cuttings in a box against a window. In the spring they came out as a single block of paper."
+			"text": "The clerk kept the cuttings in a box against a window. In the spring they came out as a single block of paper.",
+			"follow": "The winter cuttings stuck together. Gao Wen remembers the sitting."
 		},
 		"book": {
 			"title": "On account",
@@ -91,21 +94,24 @@
 					"text": "The same coat, year after year.",
 					"finding": "The customer’s name is Sun. So is the name on the plate envelope."
 				}
-			]
+			],
+			"follow": "The shop sent a list of alterations. How did the hem move each year?"
 		},
 		"wrap": {
 			"title": "Wrapping paper",
 			"source": "Shop counter",
 			"region_id": "chn",
 			"stamp": "Shop closed",
-			"text": "Someone has mended the tear on the back with a strip of typewritten paper from an old account. One name on it. Sun."
+			"text": "Someone has mended the tear on the back with a strip of typewritten paper from an old account. One name on it. Sun.",
+			"follow": "The account came back as wrapping paper. Read the name on the patch."
 		},
 		"cloth": {
 			"title": "Account settled",
 			"source": "Shop counter",
 			"region_id": "chn",
 			"stamp": "End of the month",
-			"text": "The shop will let a notebook go when the final sum is settled. The customer has already been and taken it."
+			"text": "The shop will let a notebook go when the final sum is settled. The customer has already been and taken it.",
+			"follow": "The customer settled the account and took the book home. The glass is still here."
 		},
 		"extra": {
 			"title": "A second exposure",
@@ -128,10 +134,14 @@
 			"stamp": "Strips drying over the sink",
 			"text": [
 				{
+					"if": "automatic/start",
+					"value": "The plates went into the rack as the boy brought them. The first photograph is still waiting for a date."
+				},
+				{
 					"if": "chronology",
 					"value": "Negative, clipping, order. The prints have dried in the right order. There are two sets of feet on the street in the middle one."
 				},
-				"In the order you left, the paper covers the bottom of the street. One pair of feet sticks out."
+				"The edge of a page covers the bottom of the street on the drying rack. One pair of feet sticks out."
 			]
 		},
 		"reply": {
@@ -265,7 +275,8 @@
 						"title": "A return to the street",
 						"text": "An undated photograph of the shopping district is reproduced today by permission of a sitter. The premises have been omitted.",
 						"region_id": "chn"
-					}
+					},
+					"local": "Sun Yue cut the shop sign out of the picture. The editor ran it without a date."
 				},
 				{
 					"id": "hold",
@@ -350,7 +361,8 @@
 							"file": "reply"
 						}
 					],
-					"objective": "Ask for the book of alterations at the Harbin shop."
+					"objective": "Ask for the book of alterations at the Harbin shop.",
+					"local": "Gao Wen kept the original ticket for the coat."
 				},
 				{
 					"id": "lock",
@@ -376,7 +388,7 @@
 			"source": "Sun Yue",
 			"region_id": "chn",
 			"stamp": "Darkroom   /   Under a red lamp",
-			"text": "The knife blade catches on something soft. A little piece of cloth has been used as a hinge. At one end the glass is almost warm enough to soften the glue. The boy holds the lamp still.",
+			"text": "The knife blade catches on something soft. A strip of cloth joins the plates like a hinge. The boy from the shop holds the lamp steady. One corner of the glass is already warm enough to soften the glue.",
 			"act": "III    /    TWO SITTERS",
 			"files": [
 				"reply",
@@ -404,7 +416,8 @@
 						"title": "Picture desk",
 						"text": "Two envelopes. One to be collected after dark."
 					},
-					"objective": "Wait for the other sitter’s print to dry."
+					"objective": "Wait for the other sitter’s print to dry.",
+					"local": "Sun Yue separated the plates. Each woman took one."
 				},
 				{
 					"id": "keep",
@@ -446,7 +459,8 @@
 					"label": "Publish the empty coat",
 					"detail": "Let both women keep their faces.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Sun Yue sent the picture of the empty coat to the editor."
 				},
 				{
 					"id": "faces",
@@ -474,7 +488,8 @@
 					"label": "Towards the passage",
 					"detail": "Look for the second shop.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Gao Wen turned the lamp towards the passage."
 				},
 				{
 					"id": "out",
@@ -501,7 +516,7 @@
 			"add": [
 				{
 					"if": "brass",
-					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+					"text": "The boy delivers two brass hinges with the coat. He’s stamped the date of a sitting on each one."
 				}
 			]
 		},
@@ -521,7 +536,7 @@
 			"add": [
 				{
 					"if": "brass",
-					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+					"text": "Between their shoulders the photographer has kept the little brass hinge with both dates on it."
 				}
 			]
 		},
@@ -540,8 +555,8 @@
 			"after_days": 169,
 			"add": [
 				{
-					"if": "brass",
-					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+					"if": "file/fabric",
+					"text": "Sun Yue feels for the old photograph in the pocket. Through the shop glass she can see Gao Wen doing the same thing."
 				}
 			]
 		},
@@ -560,8 +575,8 @@
 			"after_days": 169,
 			"add": [
 				{
-					"if": "brass",
-					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+					"if": "file/extra",
+					"text": "At closing time the hand from next door reaches through the gap in the glass and draws the blind."
 				}
 			]
 		}
@@ -575,7 +590,7 @@
 			"region_id": "chn",
 			"title": "Which side opened?",
 			"text": "The picture editor thinks the whole street was printed backwards. Gao Wen believes the upper floor has been laid over a second day’s work.",
-			"question": "Which two records put the same door on opposite hinges at different hours?",
+			"question": "How can the same doorway open two ways without anyone reversing the photograph?",
 			"hint": "Check the paint on the hinge against the second clock in the window.",
 			"items": [
 				{

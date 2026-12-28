@@ -57,21 +57,24 @@
 					"text": "The little light comes on three times.",
 					"finding": "The third ring means someone has arrived with bread."
 				}
-			]
+			],
+			"follow": "The early clip is in. Follow the blue lead under the door."
 		},
 		"shadow": {
 			"title": "A copy in the cloud",
 			"source": "Front door",
 			"region_id": "gbr",
 			"stamp": "A partial upload",
-			"text": "The doorbell is offline. There’s a thumbnail of a dog’s nose where the visitor’s name should be."
+			"text": "The doorbell is offline. There’s a thumbnail of a dog’s nose where the visitor’s name should be.",
+			"follow": "The bell went offline. Look at the thumbnail in the visitors’ list."
 		},
 		"full": {
 			"title": "Full memory",
 			"source": "Front door",
 			"region_id": "gbr",
 			"stamp": "No free space",
-			"text": "The last clip has been replaced with a recording of somebody standing at the gate working out how to pay for more storage."
+			"text": "The last clip has been replaced with a recording of somebody standing at the gate working out how to pay for more storage.",
+			"follow": "The old clip has been replaced. The new one explains why."
 		},
 		"fan": {
 			"title": "New follower",
@@ -172,7 +175,8 @@
 						"text": "A lunch programme briefly switched to a second camera. The owner of a dog seen on the return feed is asked to get in touch.",
 						"region_id": "usa",
 						"source": "Lunchtime desk"
-					}
+					},
+					"local": "Jo switched to the second camera before the first picture had cleared."
 				},
 				{
 					"id": "still",
@@ -202,7 +206,7 @@
 			"source": "Jo Vega",
 			"region_id": "gbr",
 			"stamp": "Jo’s stream   /   Archived clips",
-			"text": "Jo stopped posting in the middle of a sentence. Now, on day {day}, her account sent a voice message. It was addressed to the camera at a front gate in Britain.",
+			"text": "Jo stopped posting in the middle of a sentence. Today, on day {day}, her account sent a voice message. It was addressed to a doorbell camera at a front gate in Britain.",
 			"act": "II    /    SENT FROM THE OTHER SIDE",
 			"files": [
 				"fan",
@@ -220,7 +224,7 @@
 				},
 				{
 					"if": "absence",
-					"text": "The last picture from the front gate was taken before the bell went quiet."
+					"text": "The last picture from the gate was saved before the bell went quiet. Check the date before you answer."
 				}
 			],
 			"choices": [
@@ -235,7 +239,8 @@
 						},
 						"c"
 					],
-					"delay": 0
+					"delay": 0,
+					"local": "Jo turned up the sound for the last ring."
 				},
 				{
 					"id": "reply",

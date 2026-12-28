@@ -85,7 +85,7 @@
 			"stamp": "Shanghai   /   14 MAR 2026   /   05:41",
 			"form": "video",
 			"tape": "ea_window",
-			"text": "The first camera faces the train. The second looks down into the ticket dish. The platform clock and the fare agree to the minute. They’re twenty-eight years apart.",
+			"text": "First the destination board, then the dish on Lin’s counter. The train and the ticket agree on the date, twenty-eight years before Lin’s shift began.",
 			"captions": [
 				{
 					"at": 0,
@@ -153,21 +153,24 @@
 			],
 			"facts": [
 				"osaka"
-			]
+			],
+			"follow": "The other half has arrived. Which edge fits Lin’s ticket?"
 		},
 		"carbon": {
 			"title": "A torn receipt",
 			"source": "Transfer window",
 			"region_id": "jpn",
 			"stamp": "Osaka   /   Last issue",
-			"text": "The window was closed when the enquiry arrived. A pencilled rectangle survives behind the carbon. Its edge is torn."
+			"text": "The window was closed when the enquiry arrived. A pencilled rectangle survives behind the carbon. Its edge is torn.",
+			"follow": "The transfer tore at the edge. Look at the outline left on the carbon."
 		},
 		"fare_lost": {
 			"title": "A ticket left in the bowl",
 			"source": "Transfer office",
 			"region_id": "jpn",
 			"stamp": "Account closed",
-			"text": "The machine has cleared yesterday’s slips. A small blue thread has caught in the slot."
+			"text": "The machine has cleared yesterday’s slips. A small blue thread has caught in the slot.",
+			"follow": "The machine cleared the slips. Keep the blue thread for the next train."
 		},
 		"fare": {
 			"title": "Last punch",
@@ -185,21 +188,24 @@
 			],
 			"facts": [
 				"paid"
-			]
+			],
+			"follow": "Eight pages came out of the collection box. Hold the holes up to the light."
 		},
 		"rub": {
 			"title": "Pencil rubbing",
 			"source": "Barrier room",
 			"region_id": "chn",
 			"stamp": "Gate locked",
-			"text": "The notice has gone, apart from the brass tacks. You can see LIN rubbed into the wood between them."
+			"text": "The notice has gone, apart from the brass tacks. You can see LIN rubbed into the wood between them.",
+			"follow": "The notice is gone. Read the wood between the tacks."
 		},
 		"sold": {
 			"title": "Goods removed",
 			"source": "Station inspector",
 			"region_id": "chn",
 			"stamp": "Unclaimed effects",
-			"text": "Two clocks and a barrier went out as scrap. Inside the faster clock, an apprentice’s cap."
+			"text": "Two clocks and a barrier went out as scrap. Inside the faster clock, an apprentice’s cap.",
+			"follow": "The barrier went for scrap. Someone found an apprentice’s cap inside a clock."
 		},
 		"reverse": {
 			"title": "Half a day’s pay",
@@ -225,6 +231,10 @@
 			"stamp": "After the points",
 			"text": [
 				{
+					"if": "automatic/start",
+					"value": "The driverless train took the last set of points on its own. Lin watched her booth slide past her window twice."
+				},
+				{
 					"if": "shutters",
 					"value": "The train stopped by the row of tailors. For three minutes a woman held a blue coat against the glass."
 				},
@@ -236,7 +246,7 @@
 			],
 			"add": [
 				{
-					"if": "!stub",
+					"if": "!stub+!automatic/start",
 					"text": "A punch was heard inside the barrier as the transfer disappeared."
 				}
 			]
@@ -247,6 +257,10 @@
 			"region_id": "chn",
 			"stamp": "Line 0   /   Unsigned",
 			"text": [
+				{
+					"if": "automatic/sheet",
+					"value": "Bao put the sheet between two panes of glass. At the back of the booth you can still see the overtime column."
+				},
 				{
 					"if": "retired",
 					"value": "The second impression gives Lin’s father a paid shift after his retirement. He has signed it with his left hand."
@@ -298,7 +312,7 @@
 			"source": "Lin Qiao",
 			"region_id": "chn",
 			"stamp": "Shanghai   /   05:41",
-			"text": "A train without a driver pulls in. Its destination board shows a date in 1998. The first passenger wants a street demolished that year. His ticket is still good.",
+			"text": "The first passenger on a driverless train asks Lin for a street pulled down in 1998. Outside the booth the destination board is showing that morning’s date. The punch in Lin’s hand still fits the holes in his ticket.",
 			"act": "I    /    OLD POINTS",
 			"window": 14,
 			"files": [
@@ -336,7 +350,8 @@
 					"service": {
 						"title": "Line 0",
 						"text": "The booth is closed while Lin is on the train."
-					}
+					},
+					"local": "Bao took the booth. Lin got on the train before the points could be changed."
 				},
 				{
 					"id": "print",
@@ -359,7 +374,7 @@
 					}
 				}
 			],
-			"objective": "Request the other half of the fare from Osaka. Compare the ticket with the punch.",
+			"objective": "Choose the stop for Line 0. Decide whether to keep the other half of the fare.",
 			"tape": "ea_window"
 		},
 		"sheet": {
@@ -425,7 +440,8 @@
 							"days": 13,
 							"file": "proof"
 						}
-					]
+					],
+					"local": "Bao filed both sides of the sheet at the barrier."
 				},
 				{
 					"id": "post",
@@ -470,7 +486,7 @@
 					"text": "Both sets of doors now open into the same booking hall."
 				},
 				{
-					"if": "!new_start",
+					"if": "!new_start+!automatic/sheet",
 					"text": "Her place in the booth is blank on the revised sheet."
 				}
 			],
@@ -492,7 +508,8 @@
 							"days": 32,
 							"file": "bicycle"
 						}
-					]
+					],
+					"local": "Lin kept the first shift she was given."
 				},
 				{
 					"id": "trade",
@@ -535,7 +552,8 @@
 					"label": "Take the seat",
 					"detail": "Leave the boy to finish his first shift.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Lin took her seat and left the boy in the cab."
 				},
 				{
 					"id": "cord",
@@ -563,7 +581,8 @@
 					"label": "Print a second copy",
 					"detail": "Send a personal apology to every name on the sheet.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Bao ran the list through the printer again, one apology to a page."
 				},
 				{
 					"id": "cancel",
@@ -580,17 +599,17 @@
 			"region_id": "chn",
 			"stamp": "Final service",
 			"text": "Lin wakes in the depot. An apprentice leans over her, offering the lunch box with both hands. It’s her father on his first day at work.",
-			"effect": "Two retirements reversed. The depot admits apprentices.",
+			"effect": "The depot has an apprentice and a new name on the lunch rota.",
 			"afterword": "He has put two pairs of chopsticks in the box. For the first time they will both have a lunch break at 05:46.",
 			"service": {
 				"title": "End of the line",
-				"text": "Two retirements reversed. The depot admits apprentices."
+				"text": "The depot has an apprentice and a new name on the lunch rota."
 			},
 			"after_days": 102,
 			"add": [
 				{
 					"if": "found_father",
-					"text": "There is a hole through the ticket where the two shifts meet."
+					"text": "On the hours sheet there’s a gap between the two shifts now. He’s written BREAK beside both names."
 				}
 			]
 		},
@@ -610,7 +629,7 @@
 			"add": [
 				{
 					"if": "found_father",
-					"text": "There is a hole through the ticket where the two shifts meet."
+					"text": "The tailor folds the transfer along the line where the two shifts meet. It’s the length of Lin’s sleeve."
 				}
 			]
 		},
@@ -630,7 +649,7 @@
 			"add": [
 				{
 					"if": "found_father",
-					"text": "There is a hole through the ticket where the two shifts meet."
+					"text": "The printer has struck 05:46 twice on the line where his shift gives way to hers."
 				}
 			]
 		},
@@ -650,7 +669,7 @@
 			"add": [
 				{
 					"if": "found_father",
-					"text": "There is a hole through the ticket where the two shifts meet."
+					"text": "The tyres leave a pair of tracks on the paper. They meet at 05:46."
 				}
 			]
 		}
@@ -664,8 +683,8 @@
 			"region_id": "chn",
 			"title": "Where was the coat left?",
 			"text": "Lin’s father always took his coat off to work. They’ve looked in both waiting rooms and in his old locker. Lin asks Bao to try the place he used to take it for mending.",
-			"question": "Which two papers connect the unclaimed bicycle with the missing stop?",
-			"hint": "Check the dispatcher's diagram. Where did Lin see a coat drying?",
+			"question": "What puts the bicycle outside the tailors on the missing street?",
+			"hint": "Open the dispatcher’s diagram. Where did Lin see a coat drying?",
 			"items": [
 				{
 					"file": "bicycle",

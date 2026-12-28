@@ -63,21 +63,24 @@
 					"text": "Only the depot has that sound.",
 					"finding": "The boy’s mother called from inside the depot, on the other side of the glass."
 				}
-			]
+			],
+			"follow": "The depot sent the gate log. Where did the mechanic put the speaker?"
 		},
 		"tag": {
 			"title": "A tag on the gate",
 			"source": "Dispatch office",
 			"region_id": "chn",
 			"stamp": "Retained copy",
-			"text": "The repair shop is closed. A maintenance tag has been left on the gate, signed by somebody who makes doorbells."
+			"text": "The repair shop is closed. A maintenance tag has been left on the gate, signed by somebody who makes doorbells.",
+			"follow": "The gate still has its maintenance tag. What did the signatory make?"
 		},
 		"returned": {
 			"title": "Keys taken back",
 			"source": "Dispatch office",
 			"region_id": "chn",
 			"stamp": "End of the shift",
-			"text": "The board for this vehicle has been cleaned with a wet sponge. The hook above it carries a little paper wheel."
+			"text": "The board for this vehicle has been cleaned with a wet sponge. The hook above it carries a little paper wheel.",
+			"follow": "The dispatch board was wiped clean. A little wheel hangs above it."
 		},
 		"run": {
 			"title": "One sheet short",
@@ -92,21 +95,24 @@
 					"text": "There’s a fold you can’t see on the copy.",
 					"finding": "The fold inside the wheel is the part with the missing stop."
 				}
-			]
+			],
+			"follow": "The print shop sent both halves. Fold the circles under the bus."
 		},
 		"proof": {
 			"title": "Smudged proof",
 			"source": "Printing office",
 			"region_id": "kor",
 			"stamp": "Duplicate from stores",
-			"text": "No answer on the return circuit. A test sheet in the bin has a dotted line running right across a row of houses."
+			"text": "No answer on the return circuit. A test sheet in the bin has a dotted line running right across a row of houses.",
+			"follow": "The test sheet is all that’s left. Trace the dotted line through the houses."
 		},
 		"stock": {
 			"title": "Another print run",
 			"source": "Printing office",
 			"region_id": "kor",
 			"stamp": "Past the reprint window",
-			"text": "Yesterday we made tickets. Today it’s the little numbers you take at the counter so nobody has to stand in line."
+			"text": "Yesterday we made tickets. Today it’s the little numbers you take at the counter so nobody has to stand in line.",
+			"follow": "The printers have moved on to queue numbers. Keep the boy’s own drawing."
 		},
 		"park": {
 			"title": "Outside the gate",
@@ -123,10 +129,28 @@
 			"text": "I had to get my glasses. He’d put another little drawing of me inside the wheel, standing at the stop where I used to wait. I’m wearing last year’s coat."
 		},
 		"report": {
-			"title": "What went out",
-			"source": "Channel desk",
+			"title": [
+				{
+					"if": "choice/desk",
+					"value": "A telephone reply"
+				},
+				"What went out"
+			],
+			"source": [
+				{
+					"if": "choice/desk",
+					"value": "Room phone"
+				},
+				"Channel desk"
+			],
 			"region_id": "chn",
-			"stamp": "A viewer’s copy",
+			"stamp": [
+				{
+					"if": "choice/desk",
+					"value": "Help desk   /   Private line"
+				},
+				"A viewer’s copy"
+			],
 			"text": [
 				{
 					"if": "choice/desk",
@@ -136,7 +160,15 @@
 					"if": "chronology",
 					"value": "The television announcement ended with the boy’s safe return. The next bulletin was about a bus that had failed to reach its terminus."
 				},
-				"The announcer read the messages in the order they reached the studio. Three different people went out to the stop to look for the boy."
+				{
+					"if": "last_found",
+					"value": "The announcer read the sighting at the stop before the call for help. At the last message she took a pencil and crossed the boy’s name off the list."
+				},
+				{
+					"if": "first_found",
+					"value": "The first words on air were ‘With me now.’ Two more messages came in. By the end of the bulletin three people had gone to the stop to look for him."
+				},
+				"The presenter read the three slips and went back to the middle one. She asked the producer which message she ought to believe."
 			]
 		},
 		"voice": {
@@ -220,7 +252,7 @@
 			"source": "Qin Le",
 			"region_id": "chn",
 			"stamp": "Wuhan   /   Thursday, 14 March 2019",
-			"text": "At a neighbourhood help desk Qin Le takes three calls from a mother looking for her little boy. The room phone keeps each caller in a queue. The last call gets to television first. A bus has failed to come back to the depot.",
+			"text": "At the neighbourhood help desk, Qin Le has three messages from a mother looking for her little boy. A bus is overdue at the depot. While Qin’s taking down the first message, the television in the waiting room starts playing the last one.",
 			"act": "I    /    A DIFFERENT MARCH",
 			"window": 6,
 			"files": [
@@ -285,7 +317,8 @@
 						"region_id": "chn",
 						"source": "Channel desk"
 					},
-					"objective": "Check the gate at the Wuhan depot. Listen for a chime."
+					"objective": "Check the gate at the Wuhan depot. Listen for a chime.",
+					"local": "Qin Le sent an anonymous report. The calls stayed in the order the newsroom received them."
 				},
 				{
 					"id": "desk",
@@ -328,8 +361,12 @@
 					"text": "The loop starts by the old stop outside the depot."
 				},
 				{
-					"if": "choice/tv+!last_found",
+					"if": "choice/tv+!last_found+!automatic/start",
 					"text": "The station has agreed to take his description of the bus in place of a correction."
+				},
+				{
+					"if": "automatic/start",
+					"text": "Three messages, left in the order they came in. At the desk they’re still arguing about which one the mother meant them to hear first."
 				}
 			],
 			"desk": {
@@ -364,7 +401,8 @@
 						"title": "After-hours telephone",
 						"text": "The Thursday call goes on the room account."
 					},
-					"objective": "Request the picture ticket from the print run in Seoul."
+					"objective": "Request the picture ticket from the print run in Seoul.",
+					"local": "Qin read the list of stops to the boy and left the switchboard alone."
 				},
 				{
 					"id": "copy",
@@ -384,7 +422,7 @@
 			"source": "Auntie Zhou",
 			"region_id": "chn",
 			"stamp": "Statement made to the desk",
-			"text": "The first person in the queue has one foot on the lowest step. The last person’s touching the roof of the building. My goodness, that little boy’s learned to draw. He’s given every one of us a shadow.",
+			"text": "The first person in the queue has a foot on the bottom step. The last one’s touching the roof. That boy’s gone and drawn a shadow for every one of us. See mine, there? It’s got hold of my shopping bag.",
 			"act": "III    /    ONE SPARE SEAT",
 			"files": [
 				"voice",
@@ -441,7 +479,8 @@
 							"file": "drawing"
 						}
 					],
-					"objective": "Wait for the arrival board to move."
+					"objective": "Wait for the arrival board to move.",
+					"local": "Auntie Zhou saved a place by the kerb."
 				},
 				{
 					"id": "map",
@@ -513,7 +552,8 @@
 					"label": "Ask for her ticket",
 					"detail": "Let her ride on the unprinted side.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Qin asked to see the back of the ticket."
 				},
 				{
 					"id": "join",
@@ -529,7 +569,7 @@
 			"source": "Auntie Zhou",
 			"region_id": "chn",
 			"stamp": "At the top of the building",
-			"text": "I get up here and there it is, folded in two at the middle, all the upstairs windows lit. A voice inside asks who’s waiting at the next stop. I know what I’d say if the office wasn’t listening.",
+			"text": "I reach the roof and there’s the bus, folded in two at the middle, all the upstairs windows lit. Someone inside asks who’s waiting at the next stop. I know what I’d say if the office wasn’t listening.",
 			"act": "IV    /    ROOF LEVEL",
 			"files": [
 				"drawing"
@@ -547,7 +587,8 @@
 					"label": "Take down the last name",
 					"detail": "Keep the room phone connected.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Auntie Zhou stayed on the room phone to give the last name."
 				},
 				{
 					"id": "dance",
@@ -642,7 +683,7 @@
 			"region_id": "chn",
 			"title": "Who was on the bus?",
 			"text": "The television desk is about to run a story about a passenger ringing the help desk from the missing bus. Qin remembers the door chime but not the sound of the engine.",
-			"question": "Which two accounts put that call inside the depot instead?",
+			"question": "Where was the caller standing when the mechanical bird sounded?",
 			"hint": "Check the opening of the first message against the mechanic’s gate log.",
 			"items": [
 				{
@@ -657,7 +698,7 @@
 					"line": "The chime was taken off the bus and mounted inside the depot.",
 					"miss": "",
 					"requires": "bird",
-					"hint": "Mark the speaker on the mechanic’s return."
+					"hint": "Where did the mechanic leave the speaker?"
 				},
 				{
 					"file": "queue",
@@ -665,7 +706,7 @@
 					"line": "The mother’s voice is almost lost under a mechanical bird.",
 					"miss": "",
 					"requires": "reply",
-					"hint": "Find the three notes on the first message."
+					"hint": "Listen to what comes before the voice on the first call."
 				},
 				{
 					"file": "report",
@@ -678,7 +719,7 @@
 				1,
 				2
 			],
-			"resolved": "The mother was inside the depot, at the office window. The door chime came from a speaker on the gate. No passenger spoke from the bus.",
+			"resolved": "The speaker had been taken off the bus and hung over the depot gate. The call puts the mother close to that gate. It tells us nothing about where the missing bus went.",
 			"sealed": {
 				"label": "Let the mother know",
 				"detail": "Pass her the recording. Leave the public story on hold.",
@@ -693,7 +734,7 @@
 				"wire": {
 					"id": "ask_speaker",
 					"title": "A call from the depot",
-					"text": "A telephone call attributed to a passenger in transit came from the depot. The desk has corrected the record.",
+					"text": "The chime on a call attributed to a passenger in transit came from the depot. The desk has withdrawn the description of the caller.",
 					"region_id": "chn",
 					"source": "Neighbourhood desk"
 				}

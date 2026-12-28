@@ -58,21 +58,24 @@
 					"text": "The groove is deep enough to print on two sheets at once.",
 					"finding": "The mark belongs to a parcel clamp. Nobody signed for the interview."
 				}
-			]
+			],
+			"follow": "The bindery described the screw. Look for the mark it leaves in the paper."
 		},
 		"receipt": {
 			"title": "Order held over",
 			"source": "Library bindery",
 			"region_id": "lka",
 			"stamp": "Copy from the counter",
-			"text": "We can find an invoice for two brass plates. No drawing has come through. It takes a firm grip to turn one of these."
+			"text": "We can find an invoice for two brass plates. No drawing has come through. It takes a firm grip to turn one of these.",
+			"follow": "The invoice lists two plates. The drawing failed to come through."
 		},
 		"short": {
 			"title": "Account settled",
 			"source": "Library bindery",
 			"region_id": "lka",
 			"stamp": "Supplies ledger",
-			"text": "We’ll start another book in the new year. Those of you still holding clamps, please keep them until then."
+			"text": "We’ll start another book in the new year. Those of you still holding clamps, please keep them until then.",
+			"follow": "The bindery closed its book for the year. Anita still has both receipts."
 		},
 		"list": {
 			"title": "Voices of the passengers",
@@ -87,21 +90,24 @@
 					"text": "Running numbers, in red pencil.",
 					"finding": "One book contains the odd lines. The other holds the even ones."
 				}
-			]
+			],
+			"follow": "Dhaka sent the two entries. Read the opening words of each copy."
 		},
 		"lost": {
 			"title": "A folded card",
 			"source": "Exchange librarian",
 			"region_id": "bgd",
 			"stamp": "Returned by post",
-			"text": "We can send one corner of the listing. Somebody folded the card into an aeroplane to settle a bet."
+			"text": "We can send one corner of the listing. Somebody folded the card into an aeroplane to settle a bet.",
+			"follow": "Only a folded corner of the index arrived. Look at the creases."
 		},
 		"due": {
 			"title": "Columns of letters",
 			"source": "Exchange librarian",
 			"region_id": "bgd",
 			"stamp": "Index closed",
-			"text": "Both entries are under M. We have moved on to N and can’t take corrections again this season."
+			"text": "Both entries are under M. We have moved on to N and can’t take corrections again this season.",
+			"follow": "The exchange has moved on to the next letter. Both books stayed under M."
 		},
 		"blank": {
 			"title": "A blank column",
@@ -211,7 +217,7 @@
 			"source": "Anita Raj",
 			"region_id": "ind",
 			"stamp": "Chennai    /    14 March 2019",
-			"text": "A bus conductor wants a pocket edition of a book he made ten years ago. Two libraries have put in a claim for the only original. Anita has until the mobile library goes out to sort the receipts. The entries show the time each parcel left its stop.",
+			"text": "Ten years ago a bus conductor gave Anita an interview. He wants a copy small enough for his pocket. Two libraries claim to have the only original, and both have the receipt to prove it. Anita has until the van goes out to put the parcels in order.",
 			"act": "I    /    OUT AND BACK",
 			"files": [
 				"dates",
@@ -270,7 +276,8 @@
 						"text": "The reading room will accept returns on behalf of the mobile library while a parcel is traced.",
 						"region_id": "ind",
 						"source": "Lending desk"
-					}
+					},
+					"local": "Anita kept the van at the library. The parcels stayed in their original order."
 				},
 				{
 					"id": "hall",
@@ -329,7 +336,8 @@
 							"file": "cover"
 						}
 					],
-					"objective": "Find the two entries in the Dhaka index."
+					"objective": "Find the two entries in the Dhaka index.",
+					"local": "Anita had the pages sewn into one volume."
 				},
 				{
 					"id": "ticket",
@@ -384,7 +392,8 @@
 							"file": "cover"
 						}
 					],
-					"objective": "Find the two entries in the Dhaka index."
+					"objective": "Find the two entries in the Dhaka index.",
+					"local": "Anita sent the loose pages to be bound together."
 				},
 				{
 					"id": "ticket",
@@ -463,7 +472,8 @@
 					"detail": "Take a proof copy on the last bus in.",
 					"next": "evening",
 					"delay": 72,
-					"objective": "Watch the seats on the left and the right."
+					"objective": "Watch the seats on the left and the right.",
+					"local": "Anita took the proof on the last bus."
 				},
 				{
 					"id": "shelf",
@@ -506,7 +516,7 @@
 				},
 				{
 					"if": "choice/free",
-					"text": "I’ve got a front row of borrowers with the book in their laps. The last vote is where to send the five rupees now that it belongs to me again."
+					"text": "They’ve given me my money back for the trip. A busload of readers, a book on every lap, and no agreement yet on who should get the five rupees."
 				},
 				{
 					"if": "move",
@@ -536,7 +546,8 @@
 						"Put his name on one account and close it."
 					],
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Velu handed the money to the librarian."
 				},
 				{
 					"id": "ride",
@@ -574,7 +585,8 @@
 					"label": "File a second title",
 					"detail": "Put the children’s version in the catalogue.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Anita made a second entry for the children’s edition."
 				},
 				{
 					"id": "pocket",
@@ -592,7 +604,7 @@
 			"stamp": "Chennai   /   Entries closed",
 			"text": "Velu signs at the very bottom of the page. The clerk stamps the receipt. On the way out he asks if he can take the book home again. It’ll be due back on the same day next month.",
 			"effect": "The first copy in ten years is lent out on an ordinary reader’s card.",
-			"afterword": "He’s a day late again. This time it’s on the news that the bus was late, so the library accepts it.",
+			"afterword": "The next month Velu turns up a day late. Somebody’s kept the bulletin about the bus delay so he won’t have to pay twice.",
 			"service": {
 				"title": "Paid in full",
 				"text": "The first copy in ten years is lent out on an ordinary reader’s card."
@@ -667,7 +679,7 @@
 			"region_id": "ind",
 			"title": "A man in two libraries",
 			"text": "Velu was on his rounds in the city when the receipts were marked. The clerk says he signed both in person and will have to pay the fine twice.",
-			"question": "Which two things show that even one signature is too many?",
+			"question": "Could one clamp have made both of those thumbprints?",
 			"hint": "One mark is the impression of another. Find the device that put them there.",
 			"items": [
 				{
@@ -703,7 +715,7 @@
 				2,
 				3
 			],
-			"resolved": "The clamp left its own mark through both sheets at once. The receipts prove the parcel was closed. Neither one bears a borrower’s signature.",
+			"resolved": "Press the two sheets together and the screw hole lines up. The mark shows the parcel was closed. Neither library can produce the conductor’s signature.",
 			"sealed": {
 				"label": "Send Velu a carbon copy",
 				"detail": "Give him the proof to carry in his bag.",

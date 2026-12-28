@@ -4,7 +4,7 @@
 	"objective": "Make a billboard from an old contact sheet. Seven visitors want you to cut out a piece of it and send it home.",
 	"interruption": "At the edge of the frame",
 	"cut": "The last envelope never got an address. Ruth put it inside the camera bag in case she met somebody at the bus stop who looked like the photograph.",
-	"silence": "The fairground wheel was still in the picture. A man had climbed to the top to take down the lights. The tiny shape swung there on a length of white cord.",
+	"silence": "The fairground wheel was still in the picture. The man who took the last of the lights down had missed one. High above the bench a single bulb turned slowly on its cord.",
 	"recovered": "Someone has taken the old bench off the scrap truck. On the back it says NEXT in seven different hands.",
 	"remaining": "A couple came by the office looking for the fair. They’d followed the signs from the highway. Ruth gave them the key to the back gate.",
 	"documents": {
@@ -58,21 +58,24 @@
 					"text": "The shape in the little square is a person standing behind a camera.",
 					"finding": "The last button carries a portrait of the photographer."
 				}
-			]
+			],
+			"follow": "The operator counted out seven buttons. What went into the last one?"
 		},
 		"van": {
 			"title": "Closed for the season",
 			"source": "Co-op secretary",
 			"region_id": "can",
 			"stamp": "A card from the road",
-			"text": "The truck made it to the next fair. Nobody’s seen the people from the booth since. Check with the man who changes the film."
+			"text": "The truck made it to the next fair. Nobody’s seen the people from the booth since. Check with the man who changes the film.",
+			"follow": "The booth moved on. The man who changes the film may know where it went."
 		},
 		"grounds": {
 			"title": "New attraction",
 			"source": "Co-op secretary",
 			"region_id": "can",
 			"stamp": "An answer from the grounds",
-			"text": "The old photo booth is a space to try on shoes now. There’s a surprisingly good mirror at the back."
+			"text": "The old photo booth is a space to try on shoes now. There’s a surprisingly good mirror at the back.",
+			"follow": "The booth became a fitting room. The mirror stayed behind."
 		},
 		"hem": {
 			"title": "The buttonhole",
@@ -87,21 +90,24 @@
 					"text": "A pencil tracing of a small hidden portrait.",
 					"finding": "The pin holds a picture inside the pocket. Another woman in an identical jacket, with the same name card."
 				}
-			]
+			],
+			"follow": "The shop found the order. Look for a pinhole inside the pocket."
 		},
 		"counter": {
 			"title": "Ticket under the door",
 			"source": "Dee, alterations",
 			"region_id": "usa",
 			"stamp": "After hours",
-			"text": "The lights were out at the counter. A paper ticket came back out under the door. It was cut to the size of a photograph."
+			"text": "The lights were out at the counter. A paper ticket came back out under the door. It was cut to the size of a photograph.",
+			"follow": "Only a paper ticket came under the door. What would fit over it?"
 		},
 		"out": {
 			"title": "The old season",
 			"source": "Dee, alterations",
 			"region_id": "usa",
 			"stamp": "Next year’s credit",
-			"text": "Sorry, we’ve let the jackets out again. We can offer you a credit towards a second pocket."
+			"text": "Sorry, we’ve let the jackets out again. We can offer you a credit towards a second pocket.",
+			"follow": "The jackets went out on hire again. The shop offered a second pocket."
 		},
 		"eighth": {
 			"title": "The eighth face",
@@ -284,7 +290,8 @@
 					"service": {
 						"title": "Advert on hold",
 						"text": "A painted proof awaits permission."
-					}
+					},
+					"local": "Ruth took the whole proof to the judges. Nothing went up on the highway."
 				}
 			],
 			"default": 1
@@ -331,7 +338,8 @@
 						"title": "New direction sign",
 						"text": "An arrow to the gate takes the place of the picture."
 					},
-					"objective": "Ask a Madison alterations shop about the lining."
+					"objective": "Ask a Madison alterations shop about the lining.",
+					"local": "Ruth asked the painter to add directions to the gate."
 				},
 				{
 					"id": "porch",
@@ -357,6 +365,10 @@
 			"stamp": "A private viewing",
 			"text": [
 				{
+					"if": "automatic/start",
+					"value": "Ruth put the whole thing on my kitchen table. I had to stand up to see the other end of the bench. We asked her to keep it here while we talked."
+				},
+				{
 					"if": "empty_bench",
 					"value": "There’s a lovely space for my name on it now that my face has gone. I think I’ll leave it that way."
 				},
@@ -364,7 +376,7 @@
 					"if": "masked",
 					"value": "My name is so big you have to turn your head to read it. I tell the others I’m happy with the J."
 				},
-				"It’s a nice picture, honey. I’ll take mine home in a second. You’ll have to do something about that billboard."
+				"It’s a nice picture, honey. I’ll take mine home in a second. Now how do we make sure it stays off the highway?"
 			],
 			"add": [
 				{
@@ -392,7 +404,8 @@
 						"title": "Opening hours",
 						"text": "Saturday and Sunday. No names on the board."
 					},
-					"objective": "Ask the alterations shop in Madison about June’s pocket."
+					"objective": "Ask the alterations shop in Madison about June’s pocket.",
+					"local": "June pinned up the hours when people could collect their pictures."
 				},
 				{
 					"id": "porch",
@@ -416,11 +429,11 @@
 			"source": "Ruth Lee",
 			"region_id": "usa",
 			"stamp": "Early entries    /    Deliveries",
-			"text": "Six old buttons and one square of mirror glass. Ruth has to decide what should go in the little parcels. June leaves a key to her front gate and waves from the car. She’s going to miss opening day.",
+			"text": "Six little portraits and one square of mirror glass. Ruth has seven envelopes to fill. June leaves a key to her front gate and waves from the car. She’s going to miss opening day.",
 			"add": [
 				{
 					"if": "choice/walkin",
-					"text": "She’s already picked up her piece of the photograph."
+					"text": "June’s already collected her own piece of the photograph. There’s a neat gap where her face was."
 				},
 				{
 					"if": "file/mother",
@@ -467,7 +480,8 @@
 					"detail": "Take June’s place on the judging panel.",
 					"next": "pie",
 					"delay": 81,
-					"objective": "Find somewhere for the camera while Ruth works."
+					"objective": "Find somewhere for the camera while Ruth works.",
+					"local": "Ruth took June’s jacket and a place on the panel."
 				},
 				{
 					"id": "camera",
@@ -520,7 +534,8 @@
 					"label": "Pick the lemon",
 					"detail": "Ask for the recipe to send to June.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "Ruth asked for a copy of the lemon recipe."
 				},
 				{
 					"id": "split",
@@ -536,7 +551,7 @@
 			"source": "Ruth Lee",
 			"region_id": "usa",
 			"stamp": "Fairground   /   The last turn",
-			"text": "The wheel stops with Ruth’s feet at the top of the sky. From here she can see right into the front pocket of a jacket laid out on an empty seat.",
+			"text": "The wheel stops a hundred feet above the fair. Through her long lens Ruth can see into the pocket of a jacket laid across an empty seat.",
 			"add": [
 				{
 					"if": "cards",
@@ -566,7 +581,8 @@
 					"label": "Give June her empty seat",
 					"detail": "Expose one square of film. Post it to her afterwards.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "Ruth posted the view from the wheel to June."
 				},
 				{
 					"id": "herself",
@@ -669,7 +685,7 @@
 			"region_id": "usa",
 			"title": "A volunteer out front",
 			"text": "Every judge was supposed to get a button with a portrait. June says hers didn’t look anything like her. She’s been going through a drawer to find a better one.",
-			"question": "Which two pieces explain why her portrait changes when you look at it?",
+			"question": "Whose face did June take home in her button?",
 			"hint": "Check the shape of the light on her jacket against the last batch of buttons.",
 			"items": [
 				{
@@ -705,7 +721,7 @@
 				1,
 				3
 			],
-			"resolved": "June got a mirror in her button. The moment Ruth released the shutter it held the photographer’s face. It’s the only portrait in the row for which no one thought to ask.",
+			"resolved": "By the time Ruth opened the shutter the mirror in June’s button held the photographer’s face. The others are all wearing pictures taken at the booth.",
 			"sealed": {
 				"label": "Make a print for Ruth",
 				"detail": "Mark the eighth portrait private.",

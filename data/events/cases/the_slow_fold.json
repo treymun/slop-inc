@@ -160,21 +160,24 @@
 			"text": "I drew that canal in a third-floor room overlooking a yard full of paper. One morning the yard was gone. I’ve had a view of the water ever since.",
 			"facts": [
 				"canal"
-			]
+			],
+			"follow": "Roos has written from Amsterdam. What used to be outside the window?"
 		},
 		"price": {
 			"title": "Limited edition",
 			"source": "Bookshop",
 			"region_id": "nld",
 			"stamp": "Amsterdam   /   Copy slip",
-			"text": "Nobody answers at the studio. A pencil note on the mount says the paper was made at a mill in Sweden."
+			"text": "Nobody answers at the studio. A pencil note on the mount says the paper was made at a mill in Sweden.",
+			"follow": "The studio is shut. Look for the mill’s address on the mount."
 		},
 		"gone": {
 			"title": "At auction",
 			"source": "Bookshop",
 			"region_id": "nld",
 			"stamp": "Amsterdam   /   Delivery expired",
-			"text": "The drawing has been bought by a hotel. The new owner has pasted it over a window on the ground floor."
+			"text": "The drawing has been bought by a hotel. The new owner has pasted it over a window on the ground floor.",
+			"follow": "A hotel bought the drawing. There’s still a street on June’s map."
 		},
 		"stamp": {
 			"title": "The mill’s last sheet",
@@ -189,21 +192,24 @@
 					"text": "Somebody is working at a long table.",
 					"finding": "A woman folding a map. There’s a silver bracelet on her wrist just like June’s."
 				}
-			]
+			],
+			"follow": "The last sheet is here. Hold it up to the sun to see the joins."
 		},
 		"cuts": {
 			"title": "Offcuts",
 			"source": "Paper merchant",
 			"region_id": "swe",
 			"stamp": "Duplicate samples",
-			"text": "The mill office has gone dark. Three small scraps in an envelope fit together to make a perfectly ordinary house."
+			"text": "The mill office has gone dark. Three small scraps in an envelope fit together to make a perfectly ordinary house.",
+			"follow": "The mill sent three scraps. What shape do they make together?"
 		},
 		"closed": {
 			"title": "Spring cleaning",
 			"source": "Paper merchant",
 			"region_id": "swe",
 			"stamp": "Collection expired",
-			"text": "The old mill housing is being cleared. A single square of paint behind the door is the colour of an egg."
+			"text": "The old mill housing is being cleared. A single square of paint behind the door is the colour of an egg.",
+			"follow": "The mill has been cleared. A square of paint shows where the sheet used to hang."
 		},
 		"bill": {
 			"title": "Shared service",
@@ -318,7 +324,7 @@
 			"source": "June Bell",
 			"region_id": "gbr",
 			"stamp": "London   /   A street atlas",
-			"text": "June folds a London map. When she opens it there’s a street in the crease between page 46 and page 47. A woman has written every house number in a tight slanting hand. The first is a number June used to know by heart.",
+			"text": "A street has appeared in the fold between pages 46 and 47 of June’s London atlas. Someone has written the house numbers in a tight slanting hand. June knows that hand. She used to copy her sums from it.",
 			"act": "I    /    RETIRE THIS LINE",
 			"window": 14,
 			"files": [
@@ -357,7 +363,8 @@
 					"service": {
 						"title": "Subscriber request",
 						"text": "The operator has taken a booking on 407."
-					}
+					},
+					"local": "June dialled the first number on the sheet. She left the old creases in place."
 				},
 				{
 					"id": "fold",
@@ -381,7 +388,8 @@
 					}
 				}
 			],
-			"tape": "sf_proof"
+			"tape": "sf_proof",
+			"objective": "Try both folds under the map room lamp. Check which one gives the house a connection."
 		},
 		"exchange": {
 			"title": "The house next door",
@@ -440,7 +448,8 @@
 							"file": "proof"
 						}
 					],
-					"objective": "Ask the foreman what he sees in the last sheet."
+					"objective": "Ask the foreman what he sees in the last sheet.",
+					"local": "June sent the sheet to the foreman and kept the call private."
 				},
 				{
 					"id": "ring",
@@ -473,7 +482,7 @@
 			"source": "Roos Blom",
 			"region_id": "nld",
 			"stamp": "Amsterdam   /   Studio copy",
-			"text": "The first map was drawn on a sheet of Swedish paper just thick enough to stop the ink coming through. At the end of a week it was wet all round the edges. Roos has sent June a dry one.",
+			"text": "Roos drew the first map on Swedish paper, just thick enough to stop the ink coming through. A week later it was wet all round the edges. She’s sent June a dry sheet.",
 			"act": "II    /    HIGH WATER",
 			"files": [
 				"router",
@@ -534,7 +543,8 @@
 							"file": "proof"
 						}
 					],
-					"objective": "Collect the last sheet from the mill in Sweden."
+					"objective": "Collect the last sheet from the mill in Sweden.",
+					"local": "Roos sent the original sheet back to the mill."
 				},
 				{
 					"id": "chart",
@@ -600,7 +610,8 @@
 						"right"
 					],
 					"delay": 67,
-					"objective": "Stay on the line until the tide turns."
+					"objective": "Stay on the line until the tide turns.",
+					"local": "June kept the number on its present line."
 				},
 				{
 					"id": "share",
@@ -643,7 +654,8 @@
 					"label": "Turn the dial",
 					"detail": "Give London a few minutes’ peace.",
 					"next": "a",
-					"delay": 0
+					"delay": 0,
+					"local": "June turned the little wheel one notch."
 				},
 				{
 					"id": "sorry",
@@ -671,7 +683,8 @@
 					"label": "Make one last fold",
 					"detail": "Bring the boat close enough to touch.",
 					"next": "c",
-					"delay": 0
+					"delay": 0,
+					"local": "June folded the map once more."
 				},
 				{
 					"id": "flat",
@@ -724,7 +737,7 @@
 			"stamp": "London   /   Notice of disconnection",
 			"text": "The tide comes up to the skirting. June takes the girl off the boat and stands her in the palm of her hand to dry. The girl says, ‘You’re taller than me now.’ June puts the little boat in the sink.",
 			"effect": "The coastguard marks a safe landing on the first floor of a block of flats.",
-			"afterword": "The worker tips the paper very gently. A boat sails out of the crease, a little smaller than the first.",
+			"afterword": "June puts the little boat in the sink. In the watermark a woman tips the paper very gently. A boat sails out of the crease, a little smaller than the first.",
 			"service": {
 				"title": "At the water’s edge",
 				"text": "The coastguard marks a safe landing on the first floor of a block of flats."
@@ -755,7 +768,7 @@
 			"region_id": "gbr",
 			"title": "The thickness of the paper",
 			"text": "The engineer measured the distance between June’s telephone and the other end of the line. He writes eleven miles in the test book. June’s arm is long enough to reach the corner of the street through the gap in the plaster.",
-			"question": "Which two complaints travel through a single wall without using the telephone?",
+			"question": "Which two reports put the callers on opposite sides of the same wall?",
 			"hint": "The two ends must each report something heard or received through the wall.",
 			"items": [
 				{
@@ -787,14 +800,14 @@
 					"line": "June can hear the other telephone ring from her flat.",
 					"miss": "",
 					"requires": "double",
-					"hint": "Mark the two rings on June’s original complaint."
+					"hint": "How many rings did June hear when she placed the call?"
 				}
 			],
 			"answer": [
 				1,
 				3
 			],
-			"resolved": "The engineer turns the slip over. Hold the numbers up to the light and the words MILES OF WIRE come out backwards. There is a separate box for the thickness of the paper.",
+			"resolved": "The exchange clerk rules through MILES OF WIRE on the repair slip. June hears each stroke through the plaster. He has added a space for the thickness of the paper.",
 			"sealed": {
 				"label": "Write to Helen",
 				"detail": "Pass a message through the wall. No charge to the account.",

@@ -42,7 +42,11 @@
 						"text": "Noor said the spare is under the green pot. Bread on top. Pip will try to take it.",
 						"effect": "Let Sadie in on the arrangements. She can bring a note by hand."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "Sunday delivery unclaimed",
+					"text": "No one sent Mum a gate code or asked Sadie to take the bags in. The slot closed at the end of the round."
+				}
 			},
 			"wait": {
 				"text": "Noor’s late. Someone needs to be at that gate on Sunday.",
@@ -59,34 +63,38 @@
 						"text": "Blue lead on the nail. Take Pip round the long way if Noor’s late.",
 						"effect": "Sadie can bring him home even if the camera cuts out."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "The camera stayed on",
+					"text": "The reminder is still in drafts. There’s no one down to meet Noor or take Pip round the block."
+				}
 			}
 		},
 		"lines": {
-			"first": "Mum, your dog’s figured out the doorbell. Watch the third clip. Sound on.",
-			"habit": "He rang it twice for me and once for the postman. I’ve been standing here with the bread to see what he does for three.",
+			"first": "Mum, look what Pip’s worked out. He puts both paws on the gate and rings the doorbell with his nose. Third clip. Sound on.",
+			"habit": "He rang it twice for me and once for the postman. I’ve been standing out here with the bread to see how many rings I’m worth today.",
 			"invite": "Mum’s doing the stairs very slowly now. I’ve got work on Sunday. Who can get her bags through the gate?",
 			"direct": "Your bus number worked! He got the heels of the loaf and left the middle for us. Mum reckons he thinks he’s being generous.",
 			"forward": "I’ve put it all away for your mum. A long line of teeth in the butter. I suspect the gentleman with his feet on my good skirt.",
 			"unsent": "Left the bags at the gate. You can hear the bell really clearly from the bus stop. I counted nine.",
 			"other": "You’ll have to show me the camera. He’s begun to associate those two little notes with getting fed, and I’m nearly out of biscuits.",
 			"wait": "Covering for the woman on tills. Ask Mum to wait up for me? I’m going to try to get a red bike from the hire stand.",
-			"arrange_direct": "Got the reminder. I’ll look for the porch light first. If you see someone wobbling on a red bike, that’s me.",
+			"arrange_direct": "I’ve put your reminder on my phone. Ask Mum to leave the porch light on. If you see someone wobbling on a red bike, that’ll be me.",
 			"arrange_forward": "Lead’s fine. I’ve got him practising waiting by the kerb. Would you believe he can tell a hire bike from a regular one?",
 			"arrange_unsent": "I cycled past the house on my way to work. The kitchen window was open. Does anyone know if Mum went out?",
-			"miss_direct": "I saved the ring. Came out to find a wheel against the fence, still going round. I’m taking my coat and looking for her.",
+			"miss_direct": "Sadie here, number 8. I saved the ring. Came out to find a wheel against the fence, still going round. I’m getting my coat and going to look for Noor.",
 			"miss_forward": "Dog marched me straight down to the stop. Noor’s bike is lying across the pavement. He wants to go on to the supermarket.",
 			"check": "That would be me. Nearly took my knee off on the kerb. By the time I walked home the dog had already reported me missing.",
 			"long": "Mum’s put a tiny woollen cosy on the doorbell. Now it sounds like someone sneezing in a library.",
 			"dark_long": "Two lines from Noor in with the shopping. The doorbell’s in the kitchen drawer now. Pip waits with his head on the handle.",
-			"year": "The app says a year ago today we had a visitor. I’ve watched Pip press that button fourteen times now.",
+			"year": "The app’s put last year’s clip next to today’s. All that white round his nose. When did he get that?",
 			"second": "Someone took the empty flat. No furniture yet. One sausage dog in a jumper and an excellent understanding of our doorbell.",
 			"parcel": "With love from number 8. This is his old lead. Please mend the blue loop before you use it. He won’t go out in the new one.",
 			"postmark": "We took the button down a couple of inches. He can’t quite get his feet up like he used to.",
 			"dark_postmark": "Noor lowered the bell so he could reach it. There’s no power of course. Her mum answers it anyway.",
 			"anniversary": "The third clip came up again. The hand in the bottom corner is Mum’s. She was feeding him a bit each time. She taught him.",
 			"silent": "The address book kept suggesting a Sunday delivery. In the box for special instructions, someone had typed ‘Please ring twice’.",
-			"early": "Noor’s first saved clip is still there, a blur of dog and a shopping bag torn open at the heel of a loaf.",
+			"early": "Noor’s first saved clip ends with a close view of Pip’s nose. In the kitchen window Mum is getting up to let him in.",
 			"reopen": "The first morning the shop opened again, the woman from tills rode up on a red bicycle. The bell rang before she reached the gate.",
 			"home": "The porch camera went up again. For a whole Sunday there was nobody at the door. Everyone was in the garden."
 		}
@@ -114,7 +122,7 @@
 			"miss": "Sunday, no signature",
 			"check": "The good scissors",
 			"long": "Pudding basin",
-			"year": "Out of season",
+			"year": "Under R",
 			"second": "Visitors’ badges",
 			"parcel": "A very small parcel",
 			"postmark": "Dictated at the desk",
@@ -136,7 +144,11 @@
 						"text": "Please let Eli up even if he’s late. She’ll be in the chair nearest the window.",
 						"effect": "Val can take a message upstairs if the line goes."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "A badge left at reception",
+					"text": "The desk shut at four. Nobody collected Eli’s visitor badge. He’ll have to try the window."
+				}
 			},
 			"wait": {
 				"text": "Visiting hours have changed. How will Gran know Eli came?",
@@ -153,7 +165,11 @@
 						"text": "Put it on the back of the chair. She’ll understand.",
 						"effect": "Val will carry the visit upstairs when nobody else can."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "No arrangement for room twelve",
+					"text": "Visiting hours are over. There’s no call in the book and Val hasn’t been asked to take the scarf upstairs."
+				}
 			}
 		},
 		"lines": {
@@ -163,18 +179,18 @@
 			"invite": "The desk closes at four now. I can’t get there till half past. Where can they leave the badge?",
 			"direct": "I came in to two slices of cake. One for me and one balancing on top of a plastic badge in Gran’s saucer.",
 			"forward": "He came in at half past. I took a slice in with me and she made me go back for two more. The plate says Happy Retirement, if you’re wondering.",
-			"unsent": "I waved up from the car park. I think she saw. Someone waved a saucer out of the window.",
+			"unsent": "Got there at half past. I could see my badge through the glass. I waved up from the car park. Someone waved a saucer out of the window.",
 			"other": "If you bring another cake, hide the price. Your gran’s polishing the ten pence pieces in her purse to pay you back.",
 			"wait": "Gran, they’ve moved you upstairs. Visiting finishes while I’m still at work. If you see a scarf on the end of a broom, that’s me.",
 			"arrange_direct": "Eli, make it ten rings. The first six will be me telling the telly to be quiet.",
 			"arrange_forward": "I’ve put the scarf over my arm so I don’t forget. I keep reaching to hang it on the coat rack.",
 			"arrange_unsent": "Eli here. That was the wrong window. Very nice lady, though. I’ve come back down to the desk.",
-			"miss_direct": "Val here. I took the phone up myself. Rang ten times, just like you said. The cardigan was gone from the chair.",
+			"miss_direct": "Val here. I took the phone up myself. Rang ten times, just like you said. Her chair was empty. I’ll try the kitchens.",
 			"miss_forward": "No luck with the chair. I can’t see your gran anywhere. I’m going to try the kitchens next.",
 			"check": "The sewing circle was back on, love. I’ve shortened your scarf by four inches. You were trailing it in the gravy.",
 			"long": "Gran sent me home with a pudding basin. There’s another one inside. Getting nervous now.",
 			"dark_long": "She’s wrapped the pudding basin in the scarf for you. I had to promise to get a receipt.",
-			"year": "Eli here. I know it’s warm. I wore the scarf anyway. You can see me from the end of the road.",
+			"year": "Eli here. They’ve put me in the visitors’ book under ‘red scarf’ again. Nobody here knows my surname any more. x",
 			"second": "We’ve been through every badge in the box. Gran says she’s only keeping the one from my first visit.",
 			"parcel": "She asked me to post the four inches back to you. There’s a little row of buttons on it now.",
 			"postmark": "Eli, I’ve got a date on Sunday. Scrub the visit from your diary. Well, pencil it out. He may be dull.",
@@ -229,7 +245,11 @@
 						"text": "Keep the chit beside your watch, old man. Show it to the treasurer on Sundays.",
 						"effect": "Fernand can carry a letter when the wire is out."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "One chair still owing",
+					"text": "The subscription book closed on Sunday with Rose’s receipt still in the envelope. The treasurer will collect at the bandstand."
+				}
 			},
 			"wait": {
 				"text": "They have returned a letter addressed to Rose. Where will the next one find her?",
@@ -246,7 +266,11 @@
 						"text": "The lady walking beside you is Rose. Please deliver this with my affection.",
 						"effect": "Fernand will carry the message past the closed office."
 					}
-				]
+				],
+				"unanswered": {
+					"title": "The Sunday post has gone",
+					"text": "No telegram for the kiosk. Fernand has gone out on his round without an address for Rose."
+				}
 			}
 		},
 		"lines": {
@@ -254,24 +278,24 @@
 			"habit": "The band still plays on Sundays. I bring a chair for the cornet and sit in it myself. Someone must play the rests.",
 			"invite": "Now the treasurer wants the price of a seat! I told him a rest costs exactly the same to play as a note. Would you kindly send him a receipt?",
 			"direct": "The telegram did splendidly. I pinned it to the back of the chair. Now I am free to clap.",
-			"forward": "Madame, my watch is four minutes slow. I showed your receipt at five minutes past three. The band had waited for me.",
+			"forward": "Dear Émile, my watch is four minutes slow. I showed your receipt at five minutes past three. The whole band had waited for me. Fernand.",
 			"unsent": "I stood through the overture and paid for the second half. I can manage it once a month.",
-			"other": "Dear sir, I have been asked to learn the march. Whistling will do, they tell me. I have an excellent lane on my round for practice.",
+			"other": "Sir, they have asked me to learn the march. Whistling will do, they tell me. I have an excellent lane on my round for practice.",
 			"wait": "My dear, the postman has begun returning letters. Yesterday I put on my good walking shoes and went with him.",
 			"arrange_direct": "The kiosk man has pulled up the blind. I can see a heap of telegrams with my name on top of the pile.",
 			"arrange_forward": "Sir, she laughed to read your instructions. I was permitted to hold her arm as far as the alley.",
-			"arrange_unsent": "I told the kiosk my address is wherever he last saw Fernand. He says this is no way to conduct a business.",
+			"arrange_unsent": "I told the man at the kiosk my address is wherever he last saw Fernand. He says this is no way to conduct a business.",
 			"miss_direct": "I found your wire pinned up at the kiosk. There was nobody in the chair. I shall walk my round a second time.",
 			"miss_forward": "A wet Sunday. The band packed away early. I called for Madame twice this afternoon. I shall try the laundry.",
 			"check": "Fernand found me at the laundry keeping time with a flat iron. You will have to play very fast when you get home.",
 			"long": "For your cornet, a packet of that orange polish you like. They charge more for the peel than the fruit these days.",
 			"dark_long": "I enclose the polish at Madame’s request. I carried it dry in the lining of my cap. Forgive the crease.",
-			"year": "A whole year of keeping your chair. It is quite comfortable now. I have made you a little cushion out of the tails.",
-			"second": "They put a growing boy in your jacket for the fête. By the time I got it back one cuff was up at his elbow.",
+			"year": "All this time keeping your chair. It is quite comfortable now. I have made a little cushion out of the tails of your jacket.",
+			"second": "They put a growing boy in your jacket for the fête. He played your cornet. By the time I got the jacket back one cuff was up at his elbow.",
 			"parcel": "With Madame’s compliments, three brass buttons. She asks you to reply before she is obliged to take the coat to pieces altogether.",
 			"postmark": "The band plays indoors in winter. No need to bring a chair. I have told them you will be standing for the solo.",
 			"dark_postmark": "The former kiosk is full of music now. I carried your chair in myself. Madame sends her love.",
-			"anniversary": "Three seasons we have had the boy on cornet. You will have to play together. He already has the jacket.",
+			"anniversary": "It is three years since I first took your chair into the square. The boy on cornet has learned your solo. You will have to play it together.",
 			"silent": "The treasurer’s book lists one oddly precise expense. For taking the empty chair to the square and bringing it home again, two sous.",
 			"early": "The first sheet was folded round a sample of wool, exactly the colour of the old dinner jacket.",
 			"reopen": "A wire came through from Émile. Home on Sunday, would the band kindly begin again from the top.",
