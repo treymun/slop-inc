@@ -79,7 +79,42 @@
  "sy_sneezing": {
   "no": 9,
   "date": "MAY 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A sapper ducks into a sleeve. The second time, it is everyone behind the camera ducking at a rumble from the far side.",
+   "dye": "sepia",
+   "wear": 1.17,
+   "grab": 89,
+   "duration": 4.5,
+   "rate": 18,
+   "seed": 52362,
+   "revision": 8,
+   "origin": "hall",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.13,
+   "splice_strength": 1.28,
+   "grab_at": 2.933333
+  },
+  "seconds": 4.5,
+  "source8": "No. 4 traverse, cable detail",
+  "receipt8": "The photographer was told to keep the post in frame. When they unrolled the wire the next morning they found his cap still on it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Rain on wire. A muffled sneeze.]"
+   },
+   {
+    "at": 1.666667,
+    "text": "[He sniffs and lowers his sleeve.]"
+   },
+   {
+    "at": 2.722222,
+    "text": "[Blast to the left. Earth hits canvas.]"
+   }
+  ]
  },
  "sy_sweating": {
   "no": 10,
@@ -94,7 +129,53 @@
  "sy_paranoia": {
   "no": 12,
   "date": "JUN 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A sentry works back along the trench, turning at a far latch. The observer checks the opening and almost loses him.",
+   "dye": "night",
+   "wear": 1.04,
+   "burn": 171,
+   "grab": 162,
+   "duration": 5.83333,
+   "rate": 18,
+   "seed": 41195,
+   "revision": 8,
+   "printing_light": "sentry",
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.5,
+   "splice_strength": 1.64,
+   "grab_at": 5.366667,
+   "burn_at": 5.666667
+  },
+  "seconds": 5.833333,
+  "source8": "West traverse, second watch",
+  "receipt8": "I had him walk out twice so that I could see who came up behind him. On both occasions I was looking the wrong way.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Boots on wet boards.]"
+   },
+   {
+    "at": 0.944444,
+    "text": "[A flare. A gate bangs.]"
+   },
+   {
+    "at": 2.0,
+    "text": "[Faster steps cross behind.]"
+   },
+   {
+    "at": 3.222222,
+    "text": "[Latch drops. Cloth rustles.]"
+   },
+   {
+    "at": 4.611111,
+    "text": "[A scramble. A heavy knock.]"
+   }
+  ]
  },
  "sy_seizures": {
   "no": 13,

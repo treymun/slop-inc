@@ -141,7 +141,48 @@
  "sy_seizures": {
   "no": 13,
   "date": "MAR 19 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A visitor backs away as her arm strikes a packet cart, then loses sight of her face for the first beat of the fall.",
+   "strain": 135,
+   "wear": 0.89,
+   "grab": 144,
+   "duration": 5.66667,
+   "rate": 30,
+   "seed": 56411,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 4.466667,
+   "counter": 1625,
+   "clock_date": "MAR 19 1997",
+   "clock_start": "10:14:37 AM",
+   "pickup": 1.07,
+   "kick_at": 4.766667
+  },
+  "seconds": 5.666667,
+  "source8": "Visitors' phone, Wards 1–6",
+  "receipt8": "Twice I got through to the right ward. The third time I held the receiver out so they could hear how close we were.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A regular high squeak.]"
+   },
+   {
+    "at": 1.1,
+    "text": "[Breath whistles between teeth.]"
+   },
+   {
+    "at": 2.533333,
+    "text": "[Shoes drag. An arm clips the cart.]"
+   },
+   {
+    "at": 3.766667,
+    "text": "[Knees hit tile. A metal lid rattles.]"
+   }
+  ]
  },
  "sy_hypersens": {
   "no": 14,
@@ -200,7 +241,50 @@
  "sy_tumours": {
   "no": 17,
   "date": "MAR 25 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Seated at the other end of the north wing, the witness notices how the cloth lifts and catches beneath her jaw when she tries to steady it.",
+   "wear": 0.89,
+   "strain": 76,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 42951,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.5,
+   "counter": 1750,
+   "clock_date": "MAR 25 1997",
+   "clock_start": "4:18:33 PM",
+   "pickup": 0.65
+  },
+  "seconds": 6.0,
+  "source8": "North wing, chair by the phone",
+  "receipt8": "I asked if she wanted me to pick up the phone. She held the dressing against her ear as though she could hear someone inside it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[The receiver knocks against plastic.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[Wheels in the hall.]"
+   },
+   {
+    "at": 2.566667,
+    "text": "[She struggles for breath.]"
+   },
+   {
+    "at": 3.566667,
+    "text": "[Fingers brush the dressing.]"
+   },
+   {
+    "at": 4.733333,
+    "text": "[A gasp. A chair creaks.]"
+   }
+  ]
  },
  "sy_fever": {
   "no": 18,
@@ -210,7 +294,49 @@
  "sy_pulm_fibrosis": {
   "no": 19,
   "date": "MAR 28 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The porter pulls his trolley sideways to let her through and follows the sound of her breathing along the rails.",
+   "wear": 0.79,
+   "strain": 91,
+   "grab": 165,
+   "duration": 5.66667,
+   "rate": 30,
+   "seed": 54439,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "grab_at": 5.466667,
+   "strain_at": 3.0,
+   "counter": 518,
+   "clock_date": "MAR 28 1997",
+   "clock_start": "12:40:26 PM",
+   "pickup": 0.76,
+   "unravel_at": 5.126667
+  },
+  "seconds": 5.666667,
+  "source8": "Porter, radiology corridor",
+  "receipt8": "By the time she reached the windows I had pulled the chair out of the way. She said she had been trying to catch up with it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A wheel squeaks.]"
+   },
+   {
+    "at": 1.1,
+    "text": "[A cough. Quick footsteps.]"
+   },
+   {
+    "at": 2.866667,
+    "text": "[Rubber skids. Cloth pulls.]"
+   },
+   {
+    "at": 4.333333,
+    "text": "[A gasp. A clip hits the wall.]"
+   }
+  ]
  },
  "sy_pulm_oedema": {
   "no": 20,
