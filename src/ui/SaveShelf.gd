@@ -5,6 +5,8 @@ extends "res://src/ui/EditionSheet.gd"
 signal workshop
 signal campaign
 signal stories
+const Office := preload("res://src/sim/CivicOffice.gd")
+const Story := preload("res://src/sim/StoryCampaign.gd")
 var current_id := ""
 var completed := false
 var direct := false
@@ -21,6 +23,7 @@ var _summary: Array
 var _problems: Array
 var _name_box: HBoxContainer
 var _active: Button
+var _other := 0
 
 
 func _ready() -> void:
@@ -38,9 +41,11 @@ func _index(feedback := "") -> void:
 	_name_box=null
 	caption("Campaign library","SAVED WORLDS     /     LOCAL ARCHIVE")
 	P.clear(_host)
-	var live:=GameState.library.list_runs(false)
-	var finished:=GameState.library.list_runs(true)
-	_problems=GameState.library.list_problems()
+	var library:=GameState.library.catalogue()
+	var live: Array=library.live
+	var finished: Array=library.finished
+	_problems=library.problems
+	_other=live.size() if completed else finished.size()
 	if _problems.is_empty():
 		_repair=false
 	_summary=_problems if _repair else (finished if completed else live)
@@ -111,9 +116,9 @@ func _rows(focus: bool) -> void:
 	var search:=_query.strip_edges().to_lower()
 	var ordered:=_summary.duplicate()
 	if _order==1:
-		ordered.sort_custom(func(a:Dictionary,b:Dictionary):return _title(a).naturalnocasecmp_to(_title(b))<0)
+		ordered.sort_custom(func(a:Dictionary,b:Dictionary):return _title(a.get("summary",a)).naturalnocasecmp_to(_title(b.get("summary",b)))<0)
 	elif _order==2:
-		ordered.sort_custom(func(a:Dictionary,b:Dictionary):return int(a.get("day",0))>int(b.get("day",0)))
+		ordered.sort_custom(func(a:Dictionary,b:Dictionary):return int(a.get("summary",a).get("day",0))>int(b.get("summary",b).get("day",0)))
 	var keeper: Button=_active
 	var count:=0
 	for item in ordered:
@@ -172,16 +177,26 @@ func _rows(focus: bool) -> void:
 			keeper=primary
 	if count==0:
 		var body:=P.col(P.margin(_items,4,44),12,true)
-		P.text(body,"No matching campaigns" if search!="" else ("No finished worlds yet" if completed else "Your first file begins in play"),"head",23,P.color("type"))
-		var hint:="Change the search text to find another world." if search!="" else ("Finished worlds preserve each route, broadcast and decision you can return to." if completed else "Each campaign has its own file. The tutorial stays separate. You can leave a world and start another without losing it.")
+		var title:="No finished worlds yet" if completed else ("No campaigns in progress" if _other>0 else "Your first file begins in play")
+		var hint:="Each campaign has its own save. Start a second world whenever you like. The tutorial stays separate."
+		if completed:
+			hint="Finish a campaign to revisit its map, read the last edition and compare your decisions."
+		elif _other>0:
+			hint="Your previous worlds are safe under Finished. Revisit one to choose a turning point and play a different outcome."
+		if search!="":
+			title="No matching campaigns"
+			hint="Try a title, year, file number or case ending."
+		P.text(body,title,"head",23,P.color("type"))
 		P.text(body,hint,"body",18,P.color("muted"),"",true)
 		if search!="":
 			P.button(body,"Clear search",_tab.bind("Recovery" if _repair else ("Finished" if completed else "In progress")),"quiet").size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		else:
 			var links:=P.row(body,10)
+			if _other>0:
+				P.button(links,"View open campaigns" if completed else "Revisit finished worlds",_tab.bind("In progress" if completed else "Finished"),"main")
 			P.button(links,"New campaign",func():
 				close()
-				campaign.emit(),"main")
+				campaign.emit(),"main" if _other==0 else "quiet")
 			P.button(links,"Browse stories",func():
 				close()
 				stories.emit())
@@ -227,20 +242,13 @@ func _open(id: String) -> void:
 	var stack:=P.col(_scroll,11,true)
 	if read.get("recovered",false):
 		P.text(stack,"The last save was interrupted. This is the most recent working copy.","strong",17,P.CALLOUT,"",true)
-	var waiting:Dictionary=st.flavor.get("story",{}).get("pending",{})
-	var office:=preload("res://src/sim/CivicOffice.gd").brief(st)
-	for request in [waiting,office]:
-		if request.is_empty() or str(request.get("title","")).is_empty():
-			continue
-		P.text(stack,"AWAITING A REPLY    /    "+str(request.title).to_upper(),"label",14,P.CALLOUT,"",true)
-		P.text(stack,str(request.get("text","")),"body",17,P.color("type"),"",true)
-		P.rule(stack,P.color("line"))
+	_requests(stack,st)
 	for event in GameState.library.recap(st):
 		var block:=P.col(stack,5)
 		P.text(block,"DAY %d    /    %s"%[int(event.get("day",0)),str(event.get("title","Dispatch")).to_upper()],"label",13,P.color("soft"),"",true)
 		P.text(block,str(event.get("text","")),"body",17,P.color("type"),"",true)
 		if str(event.get("choice",""))!="":
-			P.text(block,"Your decision   /   "+str(event.choice),"strong",16,P.CALLOUT,"",true)
+			P.text(block,"Decision   /   "+str(event.choice),"strong",16,P.CALLOUT,"",true)
 	if not stack.get_child_count():
 		P.text(stack,"The first dispatches have yet to arrive.","body",17,P.color("muted"))
 	var actions:=P.row(_host,12)
@@ -249,6 +257,27 @@ func _open(id: String) -> void:
 	var play:=P.button(actions,"Resume campaign",GameState.continue_run.bind(read),"main")
 	play.grab_focus()
 	_lay.call_deferred()
+
+
+func _requests(stack: VBoxContainer, st: SimState) -> void:
+	var observer:=Office.observing(st) or Story.observing(st) or bool(st.flavor.get("archive",{}).get("config",{}).get("observer",false))
+	if observer:
+		P.text(stack,"OBSERVING    /    Local desks make the decisions. This world stays out of your career totals.","strong",16,P.CALLOUT,"",true)
+	var requests:=[Story.pending(st),Office.brief(st)]
+	requests.sort_custom(func(a:Dictionary,b:Dictionary):return int(a.get("deadline_tick",0x7fffffff))<int(b.get("deadline_tick",0x7fffffff)))
+	for request in requests:
+		if request.is_empty() or str(request.get("title","")).is_empty():
+			continue
+		var heading:="LOCAL DECISION" if observer else "AWAITING A REPLY"
+		var due:=int(request.get("deadline_tick",-1))
+		if request.get("kind","")=="ending":
+			heading="CLOSING ACCOUNT"
+		elif due>=st.tick:
+			heading=("LOCAL DECISION    /    " if observer else "REPLY BY    /    ")+st.get_date_string(SimData.get_shared().balance,due/6)
+		P.text(stack,heading+"    /    "+str(request.title).to_upper(),"label",14,P.CALLOUT,"",true)
+		if not observer:
+			P.text(stack,str(request.get("text","")),"body",17,P.color("type"),"",true)
+		P.rule(stack,P.color("line"))
 
 
 func _rename(id: String, label: String, parent: VBoxContainer) -> void:

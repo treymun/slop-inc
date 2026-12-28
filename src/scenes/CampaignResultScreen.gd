@@ -160,8 +160,8 @@ func _build_ui() -> void:
 	details.tooltip_text=details.text+"\n"+sim_state.end_reason
 	var score := P.col(head,1)
 	score.alignment=BoxContainer.ALIGNMENT_CENTER
-	P.text(score,"SCORE    /    %d OF 5" % int(sim_state.final_rating),"label",14,_color("soft"),era)
-	P.text(score,FormatUtil.format_commas(float(sim_state.final_score)),"number",31,_color("type"),era).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	P.text(score,"RATING    %d OF 5" % int(sim_state.final_rating),"label",14,_color("soft"),era).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	P.text(score,FormatUtil.format_commas(float(sim_state.final_score))+" pts","number",31,_color("type"),era).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	P.rule(root,_color("line"))
 	var body := P.row(root,18)
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL

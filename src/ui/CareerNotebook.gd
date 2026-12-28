@@ -1,6 +1,7 @@
 extends Control
 
 signal closed
+signal choose(destination: String)
 
 const P := preload("res://src/ui/Print.gd")
 const Finish := preload("res://src/ui/ArchiveFinish.gd")
@@ -171,26 +172,54 @@ func _stat(parent: Control, name: String, number: int):
 	P.text(box,name,"strong",15,_rubric,"",true)
 
 
+func _begin(destination: String):
+	close()
+	choose.emit(destination)
+
+
+func _first_file():
+	_section("First entry")
+	P.text(_leaf,"What would you like to keep?","head",25,_ink,"",true)
+	_note("Each world gets its own file. Even a defeat leaves a record you can revisit.")
+	var routes := [
+		["tutorial","Tutorial","Learn the controls","Play at your own pace in a separate save. Pause the clock to inspect a country."],
+		["setup","New campaign","Collect a signed receipt","Choose Crews in District services (Service office in 1919). Authorize a home shift, then finish the campaign to keep the receipt here."],
+		["stories","Scenarios","Follow a witness","Try Night Shift. Read a transcript or pause a recording to mark a detail. Decide what the public gets to hear."]
+	]
+	for route in routes:
+		P.rule(_leaf,Color(_ink,.31))
+		var row := P.row(_leaf,18,true)
+		var words := P.col(row,3,true)
+		P.text(words,route[2],"head",20,_ink,"",true)
+		P.text(words,route[3],"body",16,_ink,"",true)
+		var link := P.button(row,route[1],_begin.bind(route[0]),"paper",_era)
+		link.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		link.custom_minimum_size.x=164
+	P.rule(_leaf,Color(_ink,.31))
+	_section("After the first campaign")
+	_note("The Campaign library keeps your map, the decisions you faced and the newspaper archive. Branch from a saved decision to try another answer.")
+
+
 func _record():
 	var total := int(_career.get("campaigns_completed",0))
+	if total==0:
+		_first_file()
+		return
 	var top := P.row(_leaf,12,true)
 	_stat(top,"Completed",total)
 	_stat(top,"Victories",int(_career.get("victories",0)))
 	_stat(top,"Defeats",int(_career.get("defeats",0)))
 	_stat(top,"Best score",int(_career.get("best_score",0)))
 	P.rule(_leaf,Color(_ink,.5))
-	if total==0:
-		_note("Finish your first world to put a date in the register. You can still read earlier discoveries in the other sections.")
-	else:
-		_section("By edition")
-		for era in ERA:
-			var played := int(_career.get("played_by_era",{}).get(era,0))
-			var wins := int(_career.get("victories_by_era",{}).get(era,0))
-			var entry := P.row(_leaf,12,true)
-			P.text(entry,ERA[era],"head",20,_ink,"",true)
-			P.text(entry,"%d completed" % played,"body",16,_ink,"",true)
-			P.text(entry,"%d won" % wins,"number",15,_rubric if wins>0 else Color(_ink,.8))
-			P.rule(_leaf,Color(_ink,.22))
+	_section("By edition")
+	for era in ERA:
+		var played := int(_career.get("played_by_era",{}).get(era,0))
+		var wins := int(_career.get("victories_by_era",{}).get(era,0))
+		var entry := P.row(_leaf,12,true)
+		P.text(entry,ERA[era],"head",20,_ink,"",true)
+		P.text(entry,"%d completed" % played,"body",16,_ink,"",true)
+		P.text(entry,"%d won" % wins,"number",15,_rubric if wins>0 else Color(_ink,.8))
+		P.rule(_leaf,Color(_ink,.22))
 	var count: Dictionary=_achieved.get("counts",{})
 	_section("Field work   /   recorded since 8.0")
 	var field := P.row(_leaf,12,true)
@@ -251,7 +280,7 @@ func _cases():
 func _services():
 	var cards: Dictionary=_achieved.get("districts",{})
 	_section("First signed delivery   /   %d of %d districts" % [cards.size(),Routes.book().size()])
-	_note("In Field services, authorize a shift at home or send a team abroad. Its first signed account stays here after you finish that campaign.")
+	_note("Open District services (Service office in 1919). Choose Crews and authorize a shift at home or abroad. Its first signed account stays here after you finish that campaign.")
 	for id in Routes.book():
 		var region: Dictionary=Routes.book()[id]
 		var card: Dictionary=cards.get(id,{})
@@ -264,7 +293,7 @@ func _services():
 
 func _unlocks():
 	_section("Recovered drafts")
-	_note("Open these additional starting stories under Create & Share. Edit a copy, change its terms or play the recovered version as written.")
+	_note("Open these stories in Scenarios under Scenario workshop. Edit a copy, change its terms or play the recovered version as written.")
 	for id in Ledger.SAMPLES:
 		var known := Ledger.unlocked(_career,id)
 		var sample: Array=Ledger.SAMPLES[id]
