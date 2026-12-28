@@ -189,6 +189,27 @@ def direct(s,scene,actors,n):
         kit.dress(b,"steel",watch=False,tilt=-7+3*i,webbing=True,collar=.447)
         staff(b,n,i)
     walking(w,n,5,(.049,.043,.039),"wide",False,.14)
+    for ob in bpy.context.scene.objects:
+        if ob.name.startswith("Officer's cap"):
+            ob.scale=(1.037,1.076,1.017)
+            ob.location.y-=.004
+        elif ob.name.startswith("Helmet balance"):
+            ob.scale=(1.031,1.094,1.021)
+            ob.location.y-=.003
+    # Tuck the lace under the dark lapel. Let the ivory notch follow
+    # it and bring the top layer out along its pressed fold.
+    for ob in list(w["root"].children):
+        if ob.name.startswith(("French seam","Lace")):
+            for v in ob.data.vertices:
+                fall=min(1.,max(.0,(1.358-v.co.z)/.027))
+                v.co.x*=1.-.219*fall
+                v.co.y*=1.-.234*fall
+        elif ob.name.startswith("Stand"):
+            ob.hide_render=True
+        elif ob.name.startswith(("Notch","Lapel")):
+            for v in ob.data.vertices:
+                lift=max(.0,min(1.,(v.co.z-1.292)/.039))
+                v.co.y-=.0031*lift
     halfstaff(w,n)
     traffic(374,4.,41.)
     vista(7.,41.,True)

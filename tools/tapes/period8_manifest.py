@@ -270,6 +270,8 @@ def cut(s,scene,actors,n):
             ("wide","cloche","boater","wide","cloche")[j],
             [(.373,.171,.044),(.155,.076,.011),(.437,.286,.063),(.237,.114,.041),False][j],
             (.239,.179,.151,.193,.184)[j])
+        if j<4:
+            principal(actors[name],j,scene,n)
     outfit(actors["extra4"],"boater",.106,3)
     traffic(723,4,43)
     bank_front(-7,5.971,3.821,-1)
@@ -301,4 +303,103 @@ def cut(s,scene,actors,n):
 
 
 ROLL={"hi_suffrage":(prepare,cut)}
+
+def support(rings,feet,margin):
+    """Let each calf push out a broad fold of the cloth. In the
+    march past, one toe rises nearly as high as the opposite calf.
+    A circle about the ankle misses both the toe and its leading shin.
+    Work on each side of the hem separately. Spread each displacement
+    across neighbouring rows to retain the weight of the cloth."""
+    import numpy as np
+    before=rings.copy()
+    for i,row in enumerate(rings):
+        h=row[:,2].mean()
+        if h>.817:
+            continue
+        q=np.clip((.827-h)/.477,.0,1.)
+        row[:,0]+=(row[:,0]-row[:,0].mean())*.126*q
+        # The angle at the knee travels faster than the interpolated
+        # fabric. Fit a generous envelope, including the surrounding rows.
+        p=feet[np.abs(feet[:,2]-h)<.109]
+        if not len(p):
+            continue
+        cy=row[:,1].mean()
+        cx=row[:,0].mean()
+        for sign in (-1.,1.):
+            use=(row[:,1]-cy)*sign>0.
+            if use.sum()<3:
+                continue
+            xx,yy=(row[use,0]-cx),(row[use,1]-cy)*sign
+            order=np.argsort(xx)
+            px=p[:,0]-cx
+            dy=(p[:,1]-cy)*sign-np.interp(px,xx[order],yy[order])
+            peak=dy+margin
+            active=peak>0.
+            if not active.any():
+                continue
+            apart=np.abs(xx[:,None]-px[None,active])
+            q=np.max(peak[active]*(np.clip(1.09-6.3*apart**2-.39*apart,0.,1.)),axis=1)
+            row[use,1]+=sign*q*np.clip(yy/.118,.0,1.)
+    d=rings-before
+    d[1:-1]= .093*d[:-2]+.814*d[1:-1]+.093*d[2:]
+    rings[:]=before+d
+
+
+def principal(a,j,scene,n):
+    import numpy as np
+    skirt=bpy.data.objects["Pleated skirt"+(".%03d"%j if j else "")]
+    graph=bpy.context.evaluated_depsgraph_get()
+    def shoes(m):
+        ob=m.evaluated_get(graph)
+        coords=np.empty(len(ob.data.vertices)*3,dtype=np.float32)
+        ob.data.vertices.foreach_get("co",coords)
+        matrix=np.array(ob.matrix_world)
+        return coords.reshape(-1,3) @ matrix[:3,:3].T+matrix[:3,3]
+    keys=skirt.data.shape_keys
+    for i,k in enumerate(keys.key_blocks):
+        f=min(n,i*5+1)
+        if f>71:
+            break
+        samples=[]
+        for u in range(max(1,f-3),f+4):
+            scene.frame_set(u)
+            # Evaluate motion relative to the centre of the pleats.
+            shift=a["bp"]["Hips"][f-1]-a["bp"]["Hips"][u-1]
+            samples.extend(shoes(m)+np.array(shift) for m in a["meshes"]
+                    if m.type=="MESH" and len(m.data.vertices))
+        feet=np.concatenate(samples)
+        vals=np.empty(len(k.data)*3,dtype=np.float32)
+        k.data.foreach_get("co",vals)
+        support(vals.reshape(-1,48,3),feet,.046)
+        k.data.foreach_set("co",vals)
+    # The root moves continuously under the pleats, so interpolate the
+    # position linearly as well as gathering and relaxing the folds.
+    for curve in L._fcurves(keys.animation_data.action):
+        for p in curve.keyframe_points:
+            if p.co.x<66:
+                p.interpolation="LINEAR"
+
+
+def ranks():
+    import numpy as np
+    # In the long shot the following ranks are instanced walking cycles.
+    # Drape their dresses across the same moving envelope as the leads.
+    for ob in bpy.context.scene.objects:
+        if not ob.name.startswith("In the ranks"):
+            continue
+        poses=[]
+        for k in ob.data.shape_keys.key_blocks:
+            vals=np.empty(len(k.data)*3,dtype=np.float32)
+            k.data.foreach_get("co",vals)
+            poses.append(vals.reshape(-1,3)[:308])
+        for i,k in enumerate(ob.data.shape_keys.key_blocks):
+            vals=np.empty(len(k.data)*3,dtype=np.float32)
+            k.data.foreach_get("co",vals)
+            p=vals.reshape(-1,3)
+            # Two shoes, stockings and shins, then the ten rings from
+            # hem to waist and a second two-ring strip of braid.
+            cloth=p[308:508].reshape(10,20,3)
+            support(cloth,np.vstack([poses[(i+j)%len(poses)] for j in (-1,0,1)]),.061)
+            p[508:548]=cloth[1:3].reshape(-1,3)
+            k.data.foreach_set("co",vals)
 

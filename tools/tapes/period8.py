@@ -499,6 +499,15 @@ def direct(tid, spec, scene, actors, n):
 
 
 def postcast(tid, spec, scene, actors, n):
+    if tid=="ab_lab":
+        from period8_vigil import squeeze
+        squeeze(actors["patient"])
+    if tid=="ev_discovered":
+        from period8_vigil import close_hand
+        close_hand(actors["patient"],"Right",[
+             [(0,0,0),(0,0,0),(1,2,0)],[(0,-1,0),(-1,-4,-1),(-4,-9,-2)],
+             [(0,1,0),(1,3,0),(2,5,-1)],[(0,3,0),(-2,7,-2),(-4,13,-4)],
+             [(0,5,0),(-1,10,-1),(-6,19,-4)]],[(1,1.),(n,1.)])
     if tid=="sy_pneumonia":
         from period8_gutter import comb
         comb(actors["patient"])
@@ -508,7 +517,7 @@ def postcast(tid, spec, scene, actors, n):
         for a in actors.values():
             band(a)
         cold(actors['patient'])
-    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema","ab_drug","sy_immune_supp"):
+    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema","ab_drug","sy_immune_supp","ab_lab","ev_discovered","ev_research"):
         from period8_billet import band
         for a in actors.values():
             band(a)
@@ -553,12 +562,15 @@ def postcast(tid, spec, scene, actors, n):
     if tid in ("sy_fever","sy_skin_lesions","sy_rash","tx_insect"):
         from period8_billet import band
         band(actors["patient"])
-    if tid in ("tx_water","sy_paralysis","sy_haem_shock","sy_seizures","sy_cysts","sy_organ_failure","sy_pulm_fibrosis","sy_systemic_inf","ab_risen"):
+    if tid in ("tx_water","sy_paralysis","sy_haem_shock","sy_seizures","sy_insanity","sy_cysts","sy_organ_failure","sy_pulm_fibrosis","sy_systemic_inf","ab_risen"):
         from period8_stave import nape
         nape(actors["patient"])
     if tid in ("hi_suffrage","hi_peace_day"):
         from period8_assembly import line
         line(n,tid=="hi_peace_day")
+        if tid=="hi_suffrage":
+            from period8_manifest import ranks
+            ranks()
     elif tid == 'ab_prion':
         from period8_enamel import taper
         taper(actors["patient"])

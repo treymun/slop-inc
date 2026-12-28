@@ -129,7 +129,7 @@ def legpart(ob,f,a,b,w):
         ob.keyframe_insert(field,frame=f)
 
 
-def run(path,look,size,n,seed,alt=False):
+def run(path,look,size,n,seed,alt=False,grip=None):
     """path=(f,(x,y,floor,yaw)), look=(f,(pitch,tilt,turn)).
     The catch at the front of a step uses the next planted position,
     relative to the advancing body. Returns world nose and eye tracks.
@@ -155,6 +155,10 @@ def run(path,look,size,n,seed,alt=False):
     prop(L.ball("Soft belly",.028,(.0,.01,.034),tip,3,(.924,2.41,.746)),shell)
     head,sniff,ears,whiskers=face(core,tones,seed)
     limbs=legs(core,tones)
+    if grip is not None:
+        grip['root']=head
+        grip['scale']=size
+        grip['tones']=tones
     tail=rope("Tail",[(0.,0.,0.) for i in range(21)],rose,.0061*size)
     points=tail.data.splines[0].points
     tail.data.bevel_resolution=2
@@ -192,6 +196,8 @@ def run(path,look,size,n,seed,alt=False):
         key(sniff,f,(.0,-.059-.00187*sin(f*2.13+seed),-.01+.0013*cos(f*2.1+seed)))
         r=Euler(tuple(map(radians,pose))).to_matrix()
         nose[f]=loc+m@(at+r@V((.0,-.062,-.011)))*size
+        if grip is not None:
+            grip[f]=(loc+m@at*size,m@r)
         eye[f]=loc+m@(at+r@V((.0,-.026,.007)))*size
         for i,ear in enumerate(ears):
             d=-1 if i==0 else 1

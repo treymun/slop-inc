@@ -108,6 +108,15 @@ def direct(s,scene,actors,n):
     from period8_pulley import seated
     turn(c,n,[26,51,76,101,126,151])
     stance(a,c,n)
+    # A turned-down collar, clear of both sides of the jaw as
+    # the porter passes. Tuck the high point of each strap into the seam.
+    for ob in a["root"].children:
+        if ob.name.startswith("Neckband"):
+            for v in ob.data.vertices:
+                v.co.z-=max(.0,v.co.z-1.36)*.611
+        if ob.name.startswith("Braces"):
+            for v in ob.data.vertices:
+                v.co.z-=max(.0,v.co.z-1.369)*.571
     seated(a,n)
     W.wipe()
     o=warrant(a,n)
@@ -149,8 +158,11 @@ def warrant(a,n):
     row("Third Class     •     1 Adult",.0,-.031,.0087,black,False)
     row("OCT 1919                 K  2091",.0,-.043,.007,black,False)
     row("CANCELLED",.0,-.006,.019,red,True,-11.,.00113)
-    box("Rule",(.123,.00093,.00031),(.0,.029,.00044),black,ticket,edge=.0)
-    box("Rule",(.123,.00073,.00034),(.0,.048,.00044),black,ticket,edge=.0)
+    # A straight line must relax with the same curvature as the
+    # sheet. Subdivide at the finest turn of the paper, including ink.
+    for y in (.029,.048):
+        skin("Rule",[[((i-64)*.00096,y+.00043*j,.00039)
+                  for i in range(129)] for j in (-1,1)],black,ticket)
     steps=[(1,.0),(136,.0),(139,.079),(141,.313),(143,.743),(146,.944),
         (149,.991),(151,.974),(155,.994),(160,.999),(178,.998)]
     def roll(x,y,z,t):

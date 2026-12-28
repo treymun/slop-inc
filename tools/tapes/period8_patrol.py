@@ -318,6 +318,12 @@ import period8_slit
 ROLL.update(period8_slit.ROLL)
 import period8_counterfoil
 ROLL.update(period8_counterfoil.ROLL)
+import period8_vigil
+ROLL.update(period8_vigil.ROLL)
+import period8_entry
+ROLL.update(period8_entry.ROLL)
+import period8_receipt
+ROLL.update(period8_receipt.ROLL)
 import period8_manifest
 import period8_parade
 ROLL.update(period8_manifest.ROLL)

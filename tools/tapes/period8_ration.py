@@ -1,5 +1,6 @@
 """Three unexpected diners in a pool of lamplight. May, 1919."""
 from period8_tools import *
+from mathutils import Euler
 import period8_brown as brown
 import period8_tunic as kit
 from period8_traverse import trench,slit,conduit,board_sign,S
@@ -127,7 +128,8 @@ def sack(x,y):
         prop(rod("Sewn",(side*.066,-.003,.043),(side*.071,-.004,.035),.002,lint),ticket)
 
 
-def supper(n,muzzle):
+def supper(n,muzzle,grip):
+    jaw(grip,n)
     paper=layered("Brown paper",(.147,.091,.031),(.436,.287,.145),16,.017,.837)
     bread=layered("Hard bread",(.227,.117,.041),(.513,.317,.114),61,.03,.814)
     toast=L.mat("Browned",(.1,.042,.009),rough=.911)
@@ -142,17 +144,22 @@ def supper(n,muzzle):
         for j in range(2):
             prop(L.ball("Dimple",.0013,(-.014+.014*i,-.007+.014*j,.00441),toast,1,(1.,1.,.417)),biscuit)
     take=104
-    origin=muzzle[take]+V((.004,-.016,-.005))
+    # The top tooth and the return of the lower jaw share a notch
+    # on the near edge of the biscuit. Let it rock about that notch.
+    def grip_point(f):
+        pos,axis=grip[f]
+        return pos+axis@(V((.0,-.061,-.024))*grip["scale"])
+    start=V((-.005,.0157,.0))
+    origin=grip_point(take)-Matrix.Rotation(radians(5.),3,"Z")@start
     origin.z=.062
     for f in range(take,n+1):
         d=f-take
-        pos=muzzle[f]+V((.009,-.016,-.009))
-        if f>125:
-            pos.x+=.011
-            pos.y+=.013
-        pos.z=max(.063,pos.z)
         k=min(1.,d/6.)
-        key(biscuit,f,origin.lerp(pos,k),(9*k+k*7*sin(d*.471),k*19*cos(d*.217),5+d*1.05))
+        turn=value([(104,5.),(124,26.),(130,61.),(136,69.),(143,71.),
+                 (152,95.),(161,103.)],f)
+        tilt=(9*k+k*7*sin(d*.471),k*19*cos(d*.217),turn)
+        pos=grip_point(f)-Euler(tuple(map(radians,tilt))).to_matrix()@start
+        key(biscuit,f,origin.lerp(pos,min(1.,d/2.)),tilt)
         q=muzzle[min(f,120)]-muzzle[take]
         q.z=.0
         key(wrapper,f,origin+V((-.023,-.014,-.012))+q*(.681+.132*damp(f,120,8,6)),
@@ -194,6 +201,7 @@ def direct(s,scene,actors,n):
          (36,(-21.,-2.,4.)),(42,(-26.,-13.,-6.)),(48,(-13.,11.,-8.)),(56,(6.,7.,57.))],
         1.08,n,63,True)
     # Number two tears at a corner, then scuttles past the sack.
+    grip={}
     muzzle,eye=brown.run([(1,(-.319,2.017,.051,2.)),(51,(-.221,1.156,.051,16.)),
            (62,(-.16,.673,.051,6.)),(71,(-.132,.276,.051,11.)),
            (79,(-.109,.182,.051,18.)),(89,(-.097,.169,.051,34.)),
@@ -203,10 +211,10 @@ def direct(s,scene,actors,n):
            (143,(.119,.196,.051,89.)),(149,(.298,.224,.051,112.)),
            (154,(.416,.327,.052,121.)),(165,(.832,.573,.044,111.))],
         [(1,(9.,5.,-11.)),(67,(4.,1.,11.)),(75,(16.,-6.,6.)),(81,(6.,-7.,8.)),
-         (87,(-11.,4.,-17.)),(92,(6.,7.,8.)),(101,(24.,3.,-6.)),(105,(26.,4.,-7.)),
-         (110,(18.,8.,-10.)),(114,(2.,4.,-13.)),(119,(11.,1.,-14.)),(129,(-9.,3.,16.)),
-         (141,(3.,-6.,1.)),(149,(7.,3.,4.)),(161,(6.,0.,1.))],1.18,n,79)
-    supper(n,muzzle)
+         (87,(-11.,4.,-17.)),(92,(4.,7.,8.)),(101,(12.,3.,-6.)),(105,(12.,4.,-7.)),
+         (110,(7.,8.,-10.)),(114,(-3.,4.,-13.)),(119,(3.,1.,-14.)),(129,(-12.,3.,16.)),
+         (141,(-2.,-6.,1.)),(149,(-1.,3.,4.)),(161,(-3.,0.,1.))],1.18,n,79,grip=grip)
+    supper(n,muzzle,grip)
     # Number three hesitates behind the paper then makes a dash under
     # the step with eyes fixed on the departing biscuit.
     brown.run([(1,(.148,2.457,.051,-16.)),(67,(.119,1.792,.051,-19.)),
@@ -246,4 +254,35 @@ def direct(s,scene,actors,n):
 
 
 ROLL={"tx_rodent":(prepare,direct)}
+
+def jaw(grip,n):
+    """The edge goes under the two upper incisors. The jaw opens while
+    sniffing and closes against the bottom face as he draws it back."""
+    head=grip["root"]
+    fur,felt,pale,rose,pink,wet=grip["tones"]
+    enamel=layered("Ivory",(.321,.162,.031),(.796,.599,.236),33,.006,.394)
+    chin=prop(pivot("Lower jaw",(.0,-.028,-.011)),head)
+    sections=[(.003,-.001,.009,.007),(-.004,-.004,.012,.009),
+        (-.013,-.007,.011,.008),(-.023,-.012,.009,.006),
+        (-.031,-.017,.0067,.0043),(-.035,-.018,.0057,.0031),(-.036,-.018,.0011,.0014)]
+    rows=[[(x*cos(t),y,z+r*sin(t)) for t in (j*tau/24 for j in range(24))]
+              for y,z,x,r in sections]
+    hair=skin("Mandible",rows,felt,chin,True)
+    rim=skin("Lower lip",rows[-4:],rose,chin,True)
+    for v in rim.data.vertices:
+        v.co.x*=1.047
+        v.co.z-=.0001
+    for side in (-1,1):
+        for upper in (True,False):
+            if upper:
+                tooth=[(-.056,-.013),(-.061,-.017),(-.062,-.0197),(-.061,-.0213)]
+            else:
+                tooth=[(-.028,-.018),(-.031,-.017),(-.033,-.016),(-.033,-.0157)]
+            h=skin("Incisor",[[(side*.00141+x0*cos(t),y+.00132*sin(t),z)
+                 for t in (j*tau/18 for j in range(18))]
+                 for (y,z),x0 in zip(tooth,(.00141,.00139,.00126,.0011))],enamel,head if upper else chin,True)
+    for f in range(1,n+1):
+        k=value([(1,-16.),(92,-17.),(96,-6.),(100,4.),(102,-.9),
+                 (103,-2.1),(104,1.),(106,-.4),(113,.4),(122,-.3),(131,.6),(152,.0)],f)
+        key(chin,f,angles=(k,.0,.0))
 

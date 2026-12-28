@@ -65,14 +65,19 @@ def prepare(s):
          [124,[-.179,-.218,.724],1.],[137,[-.197,-.287,.679],1.],[150,[-.204,-.294,.641],1.]])
     s["reach"]=[dict(bone="RightForeArm",pole=(-1.09,.091,.314),pole_angle=-48.,keys=right),
       dict(bone="LeftForeArm",pole=(.89,.151,.691),pole_angle=-136.,keys=[
-           [1,[.171,-.186,.699],1.],[16,[.196,-.235,.641],1.],
-           [24,[.267,-.163,.593],1.],[32,[.303,-.053,.591],1.],
+           [1,[.171,-.186,.707],1.],[7,[.183,-.211,.697],1.],
+           [14,[.194,-.231,.664],1.],[17,[.217,-.229,.672],1.],
+           [22,[.307,-.183,.726],1.],[26,[.361,-.13,.697],1.],
+           [32,[.342,-.053,.591],1.],
            [35,[.314,-.037,.554],1.],[41,[.317,-.047,.569],1.],
            [52,[.316,-.047,.566],1.],[71,[.314,-.041,.569],1.],
            [80,[.314,-.041,.568],1.],[87,[.314,-.035,.554],1.],[92,[.312,-.034,.549],1.],
            [101,[.314,-.036,.563],1.],[108,[.317,-.039,.571],1.],
            [125,[.317,-.044,.568],1.],[136,[.317,-.044,.555],1.],
            [148,[.321,-.049,.555],1.]])]
+    for f,p,_ in s['reach'][1]['keys']:
+        if f>=35:
+            p[0]+=.034
     directions(s,"A veranda above the railway. He pulls the bell, waits for an answer and looks past the operator. Only a train goes by.",
         [(1,"steam recedes on the embankment"),(13,"a sharp breath and cloth flutter"),
           (35,"palm knocks a bed rail"),(61,"takes a wooden pull"),
@@ -104,6 +109,33 @@ def direct(s,scene,actors,n):
     a=actors["patient"]
     hand(a)
     seated(a,n)
+    # Extend the dark serge of the waist into the actual breeches.
+    # The stretched skin of the original trousers was sandy khaki.
+    material=bpy.data.objects["Waist"].data.materials[0]
+    arm=a["arm"]
+    for ob in a['meshes']:
+        if ob.type!="MESH":
+            continue
+        mesh=ob.data
+        mesh.materials.append(material)
+        matrix=Matrix.Scale(arm.matrix_local.to_scale().x,4) @ arm.matrix_world.inverted() @ ob.matrix_world
+        for p in mesh.polygons:
+            if (matrix@p.center).z>.376:
+                p.material_index=len(mesh.materials)-1
+    waist=bpy.data.objects["Waist"]
+    for key0 in list(waist.data.shape_keys.key_blocks)[1:]:
+        for v in key0.data[:144]:
+            v.co.y+=.061
+            v.co.z-=.016
+    # Set the shoulders in a little from the military tunic silhouette.
+    for o in a["root"].children:
+        if not o.name.startswith("Soft serge"):
+            continue
+        for i,v in enumerate(o.data.vertices):
+            k=i//32
+            t=max(.0,min(1.,(11.-k)/7.))
+            v.co.z-=.019*t
+            v.co.x*=1.-.051*t
     W.wipe()
     W.cot(.0,SEAT_Y,TOP,"12",support="wood")
     frame(scene,n,a)
