@@ -139,6 +139,9 @@ def transfer(source, cfg):
         if mode in ('phone','stream'):
             force = np.exp(-((t-cfg.get('flare_at',-18)-.14)/.16)**2)
             signal *= 1.-.06*force
+    if 'mute_at' in cfg:
+        # Silence includes the transport. The deck has disconnected its output.
+        signal *= np.clip((cfg['mute_at']-t)/.009,0.,1.)
     # Guard against overmodulation without bringing quiet scenes up to the peaks.
     signal *= min(1., REFERENCE/max(1.e-8,float(np.max(np.abs(signal)))))
     fade = min(n//2, 430)

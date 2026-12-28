@@ -217,6 +217,9 @@ def editing(cfg, meta, spec):
     if cuts:
         cfg.setdefault('restarts',[at(i) for i in cuts])
     if medium=='vhs':
+        if tid=='ev_extinction':
+            # The empty breakfast ends with a blue field, then a muted deck.
+            cfg.setdefault('mute_at',cfg.get('loss_at',at(184)))
         if tid in NOTES:
             cfg.setdefault('thread_map',thread_map(tid))
         cfg.setdefault('pickup',round(min(1.20,.15+.54*tape_grade**2+.20*damage),2))

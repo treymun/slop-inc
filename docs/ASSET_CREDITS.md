@@ -1,5 +1,11 @@
 # Slop Inc • asset credits
 
+## 8.1 recordings
+
+The archive uses the same CC0 MakeHuman sources as the 8.0 production. The sets, costumes, fictional characters and events are staged in Blender. The two archive shelves contain alternate-history scenes, including fictional reconstructions set around real public events. No news, press or eyewitness footage was used.
+
+The new sound effects and additional voices include original synthetic material made with OpenAI Sound. Among the recordings are the clerk outside the office, the returning visitor at the hospital, arrivals on the apron, the public address system, the abandoned stadium and the fire under the kitchen window. The filing cards and descriptive captions are written for the finished action. The lab scripts under `tools/tapes` combine isolated performances with synthesised sounds, room reflections and effects tied to the recording device. The 1919 projector and its accompanying sound are a dramatic presentation.
+
 ## 8.0 production
 
 The cast uses selected [MakeHuman core data](https://static.makehumancommunity.org/about/license.html) from [MPFB](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data) and the [MakeHuman system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Thanks to the MakeHuman team and contributing artists. See the [MPFB core asset FAQ](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) for the distinction between data and software. The CC0 mesh, targets, weights, eyes, brows, teeth, hair and surface maps are production inputs. The add-on is unnecessary. The Blender scripts use the data to build original fictional adult performers in costume. The Windows package contains their finished recordings. The original archive and working files stay out of the game. Pinned downloads and checksums are in `tools/tapes/get_cast8.py` and `cast8_inputs.json`.

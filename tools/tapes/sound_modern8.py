@@ -110,6 +110,9 @@ def perform(m):
     import sound_modern8_service as dispatch
     if m.tid in dispatch.cues:
         return dispatch.cues[m.tid](m)
+    import sound_modern8_outage as outages
+    if m.tid in outages.cues:
+        return outages.cues[m.tid](m)
     scenes[m.tid](m)
 
 
