@@ -7,7 +7,24 @@
  "sy_coughing": {
   "no": 2,
   "date": "APR 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "The field operator peers through the entrance to a signal bay, backing off when the alarm sounds.",
+   "dye": "gas",
+   "wear": 1.13,
+   "edge_flare": 0.78,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 14586,
+   "revision": 8,
+   "origin": "office",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.32
+  },
+  "seconds": 5.0
  },
  "sy_rash": {
   "no": 3,
@@ -285,7 +302,24 @@
    "ab_par_hook_1",
    "ab_par_hook_2",
    "ab_par_hive"
-  ]
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A locked survey camera watches three men lose their individual rhythms under the measuring wires.",
+   "dye": "rose",
+   "wear": 0.93,
+   "edge_flare": 0.41,
+   "duration": 6.66667,
+   "rate": 18,
+   "seed": 32819,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 0.94
+  },
+  "seconds": 6.666667
  },
  "ab_prion": {
   "no": 43,
@@ -407,7 +441,31 @@
    "ab_rev_hunger_2",
    "ab_rev_frenzy",
    "ab_rev_carrier_bite"
-  ]
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A dispatch cameraman finds a torn cuff snagged in the binding and cuts across the bay as a follower emerges.",
+   "cuts": [
+    122
+   ],
+   "dye": "night",
+   "splice_strength": 1.38,
+   "wear": 1.12,
+   "grab": 170,
+   "duration": 7.0,
+   "rate": 18,
+   "seed": 725,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    73
+   ],
+   "edge_flare": 1.15,
+   "grab_at": 5.633333
+  },
+  "seconds": 7.0
  },
  "ab_horde": {
   "no": 60,
@@ -432,7 +490,26 @@
   "no": 62,
   "date": "JUN 1919",
   "music": "newsreel",
-  "label": "VERSAILLES"
+  "label": "VERSAILLES",
+  "scan8": {
+   "medium": "film",
+   "note": "Pool camera at press rail. Cut in on wet ink, then back to the flash and the witness.",
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 55994,
+   "revision": 8,
+   "dye": "sepia",
+   "joins": [
+    31,
+    79
+   ],
+   "press_at": [
+    4.533333333333333,
+    4.933333333333334
+   ],
+   "print_date": "1919-06-28"
+  },
+  "seconds": 6.0
  },
  "hi_peace_day": {
   "no": 63,

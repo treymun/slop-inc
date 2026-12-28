@@ -12,7 +12,26 @@
  "sy_rash": {
   "no": 3,
   "date": "MAR 4 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A relative films over her left shoulder, trying to catch what she first saw in the damp mirror.",
+   "strain": 77,
+   "wear": 1.08,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 9928,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.533333,
+   "counter": 469,
+   "clock_date": "MAR 04 1997",
+   "clock_start": "8:03:17 PM",
+   "pickup": 0.51
+  },
+  "seconds": 5.0
  },
  "sy_insomnia": {
   "no": 4,
@@ -57,7 +76,31 @@
  "sy_paranoia": {
   "no": 12,
   "date": "MAR 18 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A night porter aims through a partly open wire-glass door and ducks behind it a moment too late.",
+   "strain": 147,
+   "grab": 160,
+   "loss": 168,
+   "wear": 1.18,
+   "duration": 5.83333,
+   "rate": 30,
+   "seed": 30105,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "grab_at": 5.3,
+   "strain_at": 4.866667,
+   "loss_at": 5.566667,
+   "counter": 232,
+   "clock_date": "MAR 18 1997",
+   "clock_start": "11:58:02 PM",
+   "pickup": 1.0,
+   "unravel_at": 4.96
+  },
+  "seconds": 5.833333
  },
  "sy_seizures": {
   "no": 13,
@@ -77,7 +120,26 @@
  "sy_haemophilia": {
   "no": 16,
   "date": "MAR 23 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A relative moves around the vanity in the early light and catches her trying to hide the stain from the lens.",
+   "wear": 0.96,
+   "strain": 62,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 20329,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.033333,
+   "counter": 2010,
+   "clock_date": "MAR 23 1997",
+   "clock_start": "7:31:09 AM",
+   "pickup": 0.49
+  },
+  "seconds": 5.0
  },
  "sy_tumours": {
   "no": 17,
@@ -446,7 +508,18 @@
   "no": 62,
   "date": "APR 15 '19",
   "music": "archive",
-  "label": "NOTRE-DAME"
+  "label": "NOTRE-DAME",
+  "scan8": {
+   "medium": "phone",
+   "note": "Witness behind another phone. The sensor meters for its screen, loses the burning roof, then finds the spire. No tape counter.",
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 60708,
+   "revision": 8,
+   "flare_at": 2.533333333333333,
+   "handset_at": 1.1666666666666667
+  },
+  "seconds": 5.0
  },
  "hi_redsky": {
   "no": 63,
