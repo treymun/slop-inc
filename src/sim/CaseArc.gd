@@ -373,10 +373,6 @@ static func _sentence(line: String) -> String:
 
 static func close(e: SimEngine, outcome: String) -> void:
 	var st := e.state
-	# The six-year calendar stop shares a result code with deployment.
-	# Only a real recovery can reopen the local office or bring a family home.
-	if outcome == "defeat_countermeasure" and not st.research_deployed and st.get_day() >= 2200:
-		outcome = "unfinished"
 	var s: Dictionary = st.flavor.story
 	var book := File.archive(st)
 	var cause := int(s.cause)

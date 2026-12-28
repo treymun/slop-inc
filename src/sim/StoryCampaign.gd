@@ -409,7 +409,7 @@ static func conclude(e: SimEngine, outcome: String) -> void:
 		Cases.close(e, outcome)
 		return
 	var s: Dictionary = e.state.flavor["story"]
-	if int(s["letters"]) > 0:
+	if int(s["letters"]) > 0 and outcome != "unfinished":
 		_letter(e, "lost" if outcome == "victory" else ("return" if outcome == "defeat_countermeasure" else "home"))
 	if s["ending"] == "" and s["id"] != "world":
 		s["ending"] = "Transmission interrupted"

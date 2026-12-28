@@ -205,10 +205,19 @@ static func on_discovered(e: SimEngine) -> void:
 	st.flavor["nick_due"] = st.tick + 6 * (3 + roll(st, "nick_due") % 3)
 
 
+## The safety stop shares a result code with an ordinary recovery. The
+## engine tests recovery first, even on the last day of the calendar.
+## This also works for saved runs, without matching a translated reason.
+static func unfinished_register(st: SimState) -> bool:
+	if st.status != "defeat_countermeasure" or st.get_day() < 2200:
+		return false
+	return not st.research_deployed or st.global_active >= 0.5 or st.global_risen >= 0.5 or not st.arrivals.is_empty()
+
+
 static func on_conclude(e: SimEngine, outcome: String) -> void:
 	var st: SimState = e.state
 	if st.flavor.has("story"):
-		Stories.conclude(e, outcome)
+		Stories.conclude(e, "unfinished" if unfinished_register(st) else outcome)
 	if outcome == "victory":
 		st.flavor["last_human"] = _compute_last_human(st, e.data)
 
@@ -1268,16 +1277,20 @@ static func epilogue(st: SimState, d: SimData) -> Dictionary:
 		salt = "|" + key
 		local = str(ep.local.get(key, ep.local[volume]))
 	var tpl: String = pick(_lines_for(blk.get("text", {}), eid), st, "ep_text" + salt)
-	var unfinished := outcome == "cure" and not st.research_deployed and st.get_day() >= 2200
+	var unfinished := unfinished_register(st)
 	if unfinished:
 		tpl = "The record of {press} closes after {span}. {toll} {cure_line} There were still reports coming in from the field."
+		if roundi(st.global_collapsed) > 1:
+			v["toll"] = "The returns to date list {dead} deaths."
 		v["cure_line"] = _closed_research(st, eid, v)
+	elif outcome in ["cure", "burnout"] and not local.is_empty():
+		tpl = pick(_lines_for(ep.get("local_close", {}), eid), st, "local_close" + salt)
+		v["local"] = local
+		if outcome == "burnout":
+			v["cure_line"] = _closed_research(st, eid, v)
 	elif outcome == "burnout":
 		tpl = _last_register(st, eid)
 		v["cure_line"] = _closed_research(st, eid, v)
-	elif outcome == "cure" and not local.is_empty():
-		tpl = pick(_lines_for(ep.get("local_close", {}), eid), st, "local_close" + salt)
-		v["local"] = local
 	elif st.global_collapsed < 1.5:
 		tpl = _no_dead(tpl, st.global_collapsed >= 0.5)
 	var body: String = fill(fill(tpl, v), v)

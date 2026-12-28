@@ -223,7 +223,7 @@ static func close(e: SimEngine, result: String) -> void:
 		_leave(e, d.no_line)
 	var gone: bool = not s.absence.is_empty()
 	var last: String = "silent" if gone else ("reopen" if result == "defeat_countermeasure" else "home")
-	if not gone and not mail.kept:
+	if not gone and (not mail.kept or result == "unfinished"):
 		last = "early"
 	var text := str(d.lines[last])
 	if gone and mail.last_tick >= 0:

@@ -261,7 +261,7 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 		verify(File.latest(st,"letter_end").get("absent",false) == not s.absence.is_empty(),"family closure")
 		var excerpt := SimFlavor.epilogue(st,e.data)
 		verify(not excerpt.text.is_empty() and not excerpt.text.contains("{"),"complete closing register")
-		if st.status == "defeat_countermeasure" and st.research_deployed:
+		if st.status == "defeat_countermeasure" and not SimFlavor.unfinished_register(st):
 			var imprints: Dictionary = e.data.flavor.epilogue.local
 			var key := str(s.volume) + "/" + str(s.ending_id)
 			verify(excerpt.text.contains(imprints.get(key,imprints[s.volume])),"local detail survived")
@@ -272,6 +272,13 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 		var before: int = s.history.size()
 		Arc.close(e,["victory","defeat_countermeasure","burnout"][pattern % 3])
 		verify(s.history.size() > before and s.pending.is_empty(),"closing voice")
+		if not natural and s.completed:
+			st.status = "defeat_burnout"
+			var page := SimFlavor.epilogue(st,e.data)
+			var local: Dictionary = e.data.flavor.epilogue.local
+			var binding := str(s.volume) + "/" + str(s.ending_id)
+			verify(page.text.contains(local.get(binding,local[s.volume])),"local detail after burnout")
+			verify(not page.text.contains("{") and not page.text.contains(s.thread),"anonymous local witness")
 	print(context, "   ",s.ending_id,"   day ",st.get_day(),"   ",s.history.size()," filings")
 
 
@@ -349,6 +356,8 @@ func register(id: String) -> void:
 	context = "long run / " + id
 	var e := start(Catalogue.listing(id))
 	var st := e.state
+	st.tick = 6
+	Post.day(e)
 	st.tick = 251*6
 	st.status = "defeat_burnout"
 	for deaths in [0,1,14]:
@@ -377,6 +386,26 @@ func register(id: String) -> void:
 	st.tick = 2200*6
 	var unfinished := SimFlavor.epilogue(st,e.data)
 	verify(unfinished.cite.contains("unfinished") and not unfinished.text.contains("release"),"calendar stop is not a release")
+	st.research_deployed = true
+	st.flavor["cure_day"] = 2199
+	st.global_active = 0.0
+	st.global_risen = 0.0
+	st.arrivals.clear()
+	verify(not SimFlavor.unfinished_register(st),"genuine recovery on the last day")
+	st.arrivals.append({})
+	verify(SimFlavor.unfinished_register(st),"unresolved arrival")
+	st.arrivals.clear()
+	st.global_risen = 5.0
+	verify(SimFlavor.unfinished_register(st),"unresolved night shift")
+	st.global_risen = 0.0
+	st.global_active = 3.0
+	unfinished = SimFlavor.epilogue(st,e.data)
+	verify(unfinished.cite.contains("unfinished") and unfinished.text.contains("2199"),"a release alone does not close the register")
+	verify(not unfinished.text.contains("{") and unfinished.text.contains("11 deaths"),"incomplete returns")
+	st.flavor.story.post.kept = true
+	SimFlavor.on_conclude(e,st.status)
+	var early: String = File.source("correspondents")[st.era_id].lines.early
+	verify(st.flavor.story.postscript_home.text == early,"no invented homecoming at calendar stop")
 
 
 func interrupted() -> void:
