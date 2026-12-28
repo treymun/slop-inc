@@ -71,6 +71,8 @@ def prepare(tid,s):
              gripL=[(1,.23),(41,.41),(58,.12),(72,.37),(83,.19),(96,.14),(114,.36)])
         pose(s,"Head","z",[(1,-11),(23,-18),(47,13),(68,8),(88,9),(94,-9),(103,-23),(119,-17)])
         pose(s,"Head","x",[(1,2),(23,-11),(47,-2),(58,6),(71,1),(83,-13),(104,-3)])
+        pose(s,"RightUpLeg","x",[(1,0),(109,0),(114,1.176),(123,.726),(130,.892),(169,.821)])
+        pose(s,"LeftUpLeg","x",[(1,0),(107,0),(111,1.437),(114,1.843),(123,1.27),(130,1.516),(169,1.469)])
         mark(s,[(1,(-.939,-1.763,1.289),(.348,-.421,1.105)),(27,(-.69,-1.619,1.31),(.342,-.41,1.316)),
              (52,(-.581,-1.511,1.376),(.336,-.423,1.369)),(68,(-.349,-1.485,1.198),(.31,-.513,.842)),
              (79,(-.084,-1.425,1.091),(.499,-.38,.49)),(96,(.182,-1.289,1.295),(.492,.093,.401)),
@@ -169,9 +171,56 @@ def spoon(a):
         key(stain,"scale",[(1,(0,0,0)),(start,(0,0,0)),(169,(r.uniform(.5,1.21),r.uniform(.4,1.),.009))])
 
 
+def settle(scene,a,n):
+    """The hips strike first. Then the right elbow, palm, opposite elbow
+    and the outside of the left cuff. Each hand comes to rest in the
+    plane of the lino. Allow one small bounce beyond the initial impact.
+    """
+    from modern8_watch import align
+    from modern8_contact import plant
+    hold=scene.frame_current
+    shifts={}
+    for f in range(88,n+1):
+        scene.frame_set(f)
+        shifts[f]=a["root"].delta_location.z
+    scene.frame_set(hold)
+    for side,sign in (("Right",-1),("Left",1)):
+        lead=[];guides=[]
+        strike=99 if sign<0 else 102
+        for f in range(88,n+1):
+            j=f-1
+            k=f-strike
+            impact=H.keyed([(-11,.0),(-7,.087),(-3,.39),(0,1.)],k)
+            offset=shifts[f]
+            s,e,w=(a["bp"][side+h][j] for h in ("Arm","ForeArm","Hand"))
+            rise=H.keyed([(-1,.0),(0,.0),(3,.039),(6,.003),(8,.01),(11,.0)],k)
+            h=.109+.46*rise-offset
+            z=.048+rise-offset
+            upper=sqrt(max(.001,(s-e).length**2-(s.z-h)**2))
+            lower=sqrt(max(.001,(e-w).length**2-(h-z)**2))
+            dr=H.keyed([(-3,.0),(2,.043),(6,.091),(13,.127),(21,.157)],k)
+            theta=pi+.21+dr if sign<0 else -.39-dr
+            axis=V((cos(theta),sin(theta),.0))
+            reach=upper+lower-(.017 if sign<0 else .038)
+            elbow=(reach**2+upper**2-lower**2)/(2.*reach)
+            wrist=s+axis*reach+U*(z-s.z)
+            across=V((-axis.y,axis.x,.0))*sign
+            point=s+axis*elbow+across*sqrt(max(.0,upper**2-elbow**2))+U*(h-s.z)
+            lead.append((f,wrist,impact))
+            guides.append((f,point))
+        plant(a,side,lead,guides,88)
+        def bend(f):
+            t=H.keyed([(-5,.0),(0,.31),(5,.071),(12,.0)],f-strike)
+            d=a["bp"][side+"Hand"][f-1]-a["bp"][side+"ForeArm"][f-1]
+            return Quaternion(U,atan2(d.y,d.x))@Quaternion((.0,1.,.0),.293-t*.51)@Quaternion(
+                (1.,.0,.0),pi+.849+t if sign<0 else -.943+t)
+        align(a,side,bend,[(1,.0),(89,.0),(strike-4,.33),(strike,1.)])
+
+
 def postcast(tid,s,scene,actors,n):
     if tid=="sy_haem_shock":
         spoon(actors["patient"])
+        settle(scene,actors["patient"],n)
     elif tid=="sy_sweating":
         droplets(actors["patient"])
     else:

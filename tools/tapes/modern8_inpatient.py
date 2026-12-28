@@ -18,8 +18,7 @@ def prepare(tid,s):
         s["scan8"].update(cuts=[46,91,136],strain=46,grab=91,pickup=.713,wear=1.035)
         act(s,12,"still",[(1,.23),(36,.53),(69,.29),(122,.57),(142,.33),(174,.38)],
             outfit="ward",cut="ponytail01",standing=True,tight_collar=True,blink=[],lids=[(1,1.),(180,1.)],
-            gripR=[(1,.27),(45,.27),(46,.31),(90,.31),(91,.29),(135,.29),(136,.48),(180,.44)],
-            gripL=[(1,.19),(45,.19),(46,.32),(90,.29),(91,.14),(135,.14),(136,.28),(180,.28)])
+            gripR=[(1,.168)],gripL=[(1,.169)])
         pose(s,"Head","z",[(1,13),(45,13),(46,-14),(90,-14),(91,-1),(135,-1),(136,-24),(180,-24)])
         pose(s,"Head","x",[(1,4),(45,3),(46,1),(90,2),(91,11),(135,12),(136,5),(180,3)])
         pose(s,"LeftHand","z",[(1,-3),(45,-3),(46,-9),(90,-9),(91,6),(135,6),(136,-14),(180,-14)])
@@ -220,8 +219,9 @@ def visits(scene,n):
         x,y,z=.097*cos(t),.076*sin(t),.342+.042*cos(2*t)
         root=empty("8 Cut blossom",(.031*cos(t),.021*sin(t),.142))
         root.parent=vase
-        wire("8 Flower stem",[(0,0,0),(x*.19,y*.32,.076),(x,y,z-.142)],.0024,olive,root)
+        wire("8 Flower stem",[(0,0,0),(x*.19,y*.32,.076),(x,y,z-.142)],.0043,olive,root)
         centre=(x,y,z-.142)
+        sphere("8 Calyx",(x,y+.003,z-.152),.0142,olive,(.83,.749,1.),root)
         sphere("8 Disc",centre,.011,seed,(1.,1.,.81),root)
         for p in range(12):
             u=p*tau/12
@@ -328,12 +328,110 @@ def transfusion(scene,a,n):
         [(x*.18+p*.82)+V((.094,-.129,-.026)) for x,p in zip(angles,end)],rise,end],dark,.0041)
 
 
+def rest_hands(a,n):
+    from modern8_contact import plant
+    # Across the waist, with the band and cable moving with the pulse.
+    for side,pos,elbow in (("Right",(-.146,1.191,.878),(-.338,1.259,.736)),
+                           ("Left",(.154,1.12,.919),(.286,1.249,.73))):
+        wrist=a["bp"][side+"Hand"]
+        lift=.45 if side=="Right" else .023
+        keys=[(i+1,V(pos)+V((.0,.0,lift*(p.z-wrist[0].z))),1.)for i,p in enumerate(wrist)]
+        plant(a,side,keys,[(1,elbow),(n,elbow)])
+
+
+def ease(a):
+    import cast_geo8 as G
+    import cast8 as C
+    from modern8_watch import align
+    bases={}
+    for side,yaw,pitch,twist in (("Right",-.366,-.371,-.118),("Left",-2.29,-.244,pi-.07)):
+        bases[side]=align(a,side,lambda f:Quaternion(U,yaw)@Quaternion((.0,1.,.0),pitch)
+                         @Quaternion((1.,.0,.0),twist))
+        # Adduct the fingers only beyond the first knuckle.
+        wrist=C.rest(a,side+"Hand")
+        frame=Matrix(G.basis(wrist-C.rest(a,side+"ForeArm"),np.array((0,-1.,.13))))
+        for obj in bpy.context.scene.objects:
+            if obj.parent!=a["arm"] or "Fingers" not in obj.name or side not in obj.name:continue
+            for block in obj.data.shape_keys.key_blocks:
+                for p in block.data:
+                    xyz=frame.transposed()@(p.co*a["scale"]-V(wrist))
+                    t=max(.0,min(1.,(xyz.x-.059)/.108))
+                    xyz.y*=1.-.306*t*t*(3.-2.*t)
+                    p.co=(frame@xyz+V(wrist))/a["scale"]
+            obj.data.update()
+    return bases
+
+
+def bolster(scene,a,bases):
+    """Fit the folded towels to the elbows. Ease each line of knuckles
+    over the gown, preserving the volume of the fingertips."""
+    from mathutils.bvhtree import BVHTree
+    scene.frame_set(51)
+    graph=bpy.context.evaluated_depsgraph_get()
+    verts,faces=[],[]
+    children=[o for o in scene.objects if not o.hide_render and o.type=="MESH"]
+    for piece in children:
+        if not piece.name.startswith(("Ward blouse","Hem binding","Creased trousers","Inpatient quilt")):continue
+        obj=piece.evaluated_get(graph)
+        off=len(verts)
+        verts.extend(obj.matrix_world@v.co for v in obj.data.vertices)
+        faces.extend(tuple(t+off for t in p.vertices) for p in obj.data.polygons)
+    tree=BVHTree.FromPolygons(verts,faces)
+    for side in ("Right","Left"):
+        hand=next(o for o in children if o.name.startswith("Fingers") and side in o.name)
+        elbow=a["bp"][side+"ForeArm"][50]
+        top=1.
+        for piece in children:
+            if piece.parent!=a["arm"] or "Portrait" in piece.name:continue
+            obj=piece.evaluated_get(graph)
+            for v in obj.data.vertices:
+                p=obj.matrix_world@v.co
+                if (p-elbow).length<.082:top=min(top,p.z)
+        for piece in children:
+            if piece.name.startswith(("8 Fold.","8 Terry","8 Fold")) and abs(piece.location.x-elbow.x)<.141:
+                piece.location.z+=top-.695
+        # Rigid world transform of the palm. Change rest-space heights only
+        # in the plane of the knuckles, never squash the upper skin surface.
+        arm=a["arm"]
+        bone=arm.pose.bones[side+"Hand"]
+        world=arm.matrix_world@bone.matrix@bone.bone.matrix_local.inverted()
+        palm=hand.evaluated_get(graph)
+        basis=bases[side][50].inverted()
+        points=[palm.matrix_world@v.co for v in palm.data.vertices]
+        anchors={}
+        for p in points:
+            x,y,_=basis@p
+            if x<.037:continue
+            hit=tree.ray_cast(V((p.x,p.y,1.217)),-U,.491)[0]
+            if hit is None:continue
+            cell=round(x/.024),round(y/.016)
+            clearance=p.z-hit.z
+            if cell not in anchors or anchors[cell][2]>clearance:
+                anchors[cell]=(x,y,clearance)
+        offsets=[]
+        continue
+        up=world.to_3x3().inverted()@U
+        for p in points[:len(hand.data.vertices)]:
+            x,y,_=basis@p
+            if x<.042:
+                offsets.append(V((0.,0.,0.)))
+                continue
+            clear=min(z+1.09*abs(y-y1)+.721*abs(x-x1) for x1,y1,z in anchors.values())
+            t=min(1.,(x-.042)/.081)
+            offsets.append(-up*min(max(-.003,clear*.927-.0127),.053)*t*t*(3.-2.*t))
+        for block in hand.data.shape_keys.key_blocks:
+            for p,offset in zip(block.data,offsets):
+                p.co+=offset
+        hand.data.update()
+
+
 def direct(tid,s,scene,actors,n):
     a=actors["patient"]
     bed=bed_frame(s["set_opts"],seat=False,foot=False)
     hide("dm_suction_tube","iv_line")
     if tid=="sy_coma":
         visits(scene,n)
+        rest_hands(a,n)
         biometric(a,0.)
         hide("dm_callcord","dm_callpendant")
         scene.objects["8 Feather tick"].location.z+=.026
@@ -392,7 +490,9 @@ def postcast(tid,s,scene,actors,n):
             obj.hide_render=True
     if tid=="sy_coma":
         print_gown(a,"smoke","cross")
+        bases=ease(a)
         quilt(scene,a,bed,(.109,.14,.171),[(1,.1),(35,.84),(75,.21),(108,.81),(153,.24),(174,.63)],-.096)
+        bolster(scene,a,bases)
     elif tid=="sy_pneumonia":
         print_gown(a,"marsh","dots")
         quilt(scene,a,bed,(.229,.253,.239),[(1,.26),(29,.94),(61,.13),(76,.85),(119,.21),(131,.93),(165,.11)],.013)

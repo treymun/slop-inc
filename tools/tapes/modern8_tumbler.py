@@ -5,7 +5,7 @@ from modern8_house import *
 def prepare(tid,s):
     s.pop("props",None)
     s.update(light_scale=.367,ambient_scale=.151,pose_add=[],pos=[-.136,1.114,0])
-    s["set_opts"].update(light_e=14.,card=[-.518,1.721,1.061,66])
+    s["set_opts"].update(light_e=14.,card=[-.518,1.721,1.086,66])
     slate(s,"vhs","The kitchen tap is already running. The camcorder finds the notice too late and follows the glass all the way down to the floor.",
           [(1,"tap stream and a hollow glass"),(18,"tap resonance rises"),(47,"water close to the rim"),
            (56,"metallic knock in pipe"),(64,"one drop"),(86,"rim brushes teeth"),(99,"gulp"),
@@ -42,9 +42,27 @@ def direct(tid,s,scene,actors,n):
     exposure(scene,[(1,-.52),(46,-.41),(84,-.647),(122,-.531),(144,-.19),(162,.21)])
     hide("sink","dm_washup","jug","boil_notice2","dm_rack","dm_plate")
     metal=steel()
-    # Bent metal tab hooked on the back lip of the steel bowl.
-    wire("8 Notice holder",[(-.536,1.783,.934),(-.531,1.739,.95),
-         (-.522,1.702,.935),(-.557,1.722,1.076)],.0027,metal)
+    # A spring-backed recipe clip with a wide plate over the counter,
+    # standing on two rails on the back left corner of the drainer.
+    stand=M("8 Clip",(.027,.051,.059),metal=.481,rough=.417)
+    card=bpy.data.objects["boil_card"]
+    mount=empty("8 Frame",card.location.copy())
+    mount.rotation_euler=card.rotation_euler.copy()
+    box("8 Back",(.204,.263,.003),(.0,.0,-.002),stand,.001,parent=mount)
+    box("8 Ledge",(.214,.009,.022),(.0,-.131,.002),metal,.002,parent=mount)
+    for sign in (-1.,1.):
+        x=.089*sign
+        wire("8 Spring",[(x,.09,-.006),(x,.129,-.005),(x,.135,-.003),
+             (x,.135,.003),(x,.128,.003),(x,.113,.001)],.0021,metal,mount)
+        box("8 Keeper",(.014,.017,.004),(x,-.122,.006),stand,.001,parent=mount)
+        sphere("8 Rivet",(x,-.124,.009),.0021,metal,parent=mount)
+    for x in (-.63,-.482):
+        box("8 Foot",(.041,.073,.011),(x,1.818,.932),stand,.003)
+        box("8 End",(.019,.023,.013),(x,1.817,.943),metal,.003)
+    wire("8 Support",[(-.63,1.829,.946),(-.631,1.681,.946),
+         (-.56,1.646,.946),(-.519,1.663,.946),(-.49,1.751,.946),(-.479,1.817,.946)],
+         .008,stand)
+    wire("8 Brace",[(-.603,1.77,.941),(-.551,1.789,1.034),(-.543,1.752,1.131)],.0041,metal)
     # The sink and work surface must form an actual bowl.
     for name in ["counter","cab_low"]:
         old=bpy.data.objects[name]
@@ -164,6 +182,15 @@ def shards(p):
 
 def postcast(tid,s,scene,actors,n):
     a=actors["patient"]
+    collar_fit(a,-.005)
+    # Raise the folded liner around the two sides where the neck rotates.
+    # Five millimetres is enough to cover the doubled seam in the close-up.
+    for piece in scene.objects:
+        if piece.name.startswith("8 Stand") and piece.parent==a["arm"] and piece.type=="MESH":
+            for vert in piece.data.vertices:
+                x,y,z=vert.co*a["scale"]
+                vert.co.z+=.005*min(1.,abs(x)/.061)*min(1.,max(0.,(z-1.436)/.043))/a["scale"]
+            piece.data.update()
     hand=glove_space(a)
     # Grip is fitted along the sloping track between thumb and finger pads.
     # The right wrist and glass rim are driven by a single set of world marks.
@@ -207,6 +234,16 @@ def postcast(tid,s,scene,actors,n):
     # One release, two knocks. The point of first contact is the leading
     # corner of the thick bottom, where the first chips break away.
     start=matrices[-1].translation
+    # The hand opens away from the falling rim. The old IK keys pulled
+    # it back through the glass on the very next exposure.
+    release=reach.location.copy()
+    for f,delta in ((140,(.041,-.033,.016)),(141,(.074,-.071,.031)),
+                    (142,(.096,-.116,.051)),(143,(.117,-.167,.064)),
+                    (144,(.138,-.187,.089)),(145,(.129,-.192,.106)),
+                    (146,(.104,-.183,.139)),(147,(.086,-.129,.139)),
+                    (148,(.044,-.083,.091)),(149,(.0,.0,.04))):
+        reach.location=release+V(delta)
+        reach.keyframe_insert("location",frame=f)
     for k in range(1,15):
         p=start+V((.019*k,-.0244*k,.0015*k-.00545*k*k))
         rot=Quaternion((.89,.35,.25),.249+.203*k)
@@ -224,17 +261,22 @@ def postcast(tid,s,scene,actors,n):
         z=min((arm.matrix_world@arm.pose.bones[side+"Foot"].head).z for side in ("Left","Right"))
         shifts.append((f,(0,-.269*H.keyed([(138,0.),(148,1.),(180,1.)],f),.119-z)))
     key(root,"delta_location",shifts)
-    # Use the evaluated cloth and sole bounding boxes once the knees fold.
+    # Evaluate real surface contact at each step and the knee landing.
+    import numpy as np
     corrected=[]
-    for f in range(148,n+1):
+    for f in range(139,n+1):
         scene.frame_set(f)
         deps=bpy.context.evaluated_depsgraph_get()
         low=1.
         for piece in a["meshes"]:
             skin=piece.evaluated_get(deps)
-            low=min(low,min((skin.matrix_world@V(c)).z for c in skin.bound_box))
+            local=np.empty(len(skin.data.vertices)*3,dtype="f")
+            skin.data.vertices.foreach_get("co",local)
+            row=skin.matrix_world[2]
+            h=np.sum(local.reshape((-1,3))*np.asarray(row[:3]),axis=1)+row[3]
+            low=min(low,float(np.min(h)))
         offset=root.delta_location.copy()
-        offset.z+=(.001-low)*H.keyed([(148,.0),(154,1.)],f)
+        offset.z+=(.001-low)*H.keyed([(139,.0),(145,1.)],f)
         corrected.append((f,offset))
     key(root,"delta_location",corrected)
 

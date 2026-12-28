@@ -322,6 +322,19 @@ def postcast(tid,s,scene,actors,n):
     collar_fit(a,-.005)
     exposed_wrist(a,"Left")
     exposed_wrist(a,"Right")
+    # The actor twists while bending over the case. Blend each dart across
+    # a longer run of cloth to avoid a hard horizontal crease at the chest.
+    import numpy as np
+    for piece in scene.objects:
+        if piece.parent!=a["arm"] or piece.type!="MESH":continue
+        if [g.name for g in piece.vertex_groups]!=["Hips","Spine02","Spine01","Spine"]:continue
+        for v in piece.data.vertices:
+            z=v.co.z*a["scale"]
+            if z<1.017:continue
+            mode=np.interp(z,[1.013,1.114,1.227,1.359],[0.,1.,2.,3.])
+            weights=[exp(-((i-mode)/.927)**2) for i in range(4)]
+            for i,g in enumerate(piece.vertex_groups):
+                g.add([v.index],weights[i]/sum(weights),"REPLACE")
     luggage(a)
     cough(a,[(26,.574),(54,.921),(62,.679),(94,.937)],density=84,seed=491)
 

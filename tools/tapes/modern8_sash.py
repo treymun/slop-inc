@@ -17,7 +17,7 @@ def prepare(tid,s):
         (154,"debris rattles the window"),(160,"camera wrenched backwards"),
         (166,"heavy knock and plant falls"),(172,"curtain drags across recorder")])
     s.update(fx={},props={},ambient_scale=.124,light_scale=.467,
-         set_opts=dict(crowd=True,burning=(-1.941,.531),burning_yaw=71,
+         set_opts=dict(crowd=True,burning=(-1.941,.531),burning_yaw=71,bin=(-4.713,-1.267),
          cars=[(-9.4,-2.15,0,(.12,.18,.23)),(-5.1,2.12,180,(.47,.42,.36)),
                (13.5,2.2,180,(.39,.08,.047)),(-16.,2.2,180,(.24,.31,.17))],
          beacon_e=833.,sodium_e=1597.,beacon_period=17,facade_emit=.081))
@@ -73,7 +73,7 @@ def prepare(tid,s):
 
 def sill():
     hide("ev_curt","ev_plant","ev_leaf","ev_shopq","ev_binsmoke","ev_smoke","ev_carsmoke",
-       "ev_carfire_hi","ev_ember2","ev_paper")
+       "ev_carfire","ev_binfire","ev_ember2","ev_paper")
     dust=M("8 Sash",(.381,.354,.266),rough=.816)
     painted=M("8 Landlord",(.261,.143,.091),rough=.569)
     dark=rubber()
@@ -171,10 +171,91 @@ def shutter():
 
 
 
+def combustion(name,p,w,d,h,count,seed):
+    """Curled sheets of flame, rising out of the wreck rather than
+    facing the lens. Ascending eddies curl up the edges and detach."""
+    m,g,out=H.node_mat("8 "+name,"BLENDED")
+    m.use_backface_culling=True
+    new=g.nodes.new
+    link=g.links.new
+    opt=lambda kind,a,b:H.math_node(g,kind,a,b)
+    src=new("ShaderNodeTexCoord").outputs["Generated"]
+    age=new("ShaderNodeSeparateXYZ")
+    link(src,age.inputs[0])
+    offset=new("ShaderNodeCombineXYZ")
+    for j,k in enumerate((-.021,.013,-.065)):
+        link(H.time_node(g,k),offset.inputs[j])
+    plus=new("ShaderNodeVectorMath")
+    plus.operation="ADD"
+    link(src,plus.inputs[0])
+    link(offset.outputs[0],plus.inputs[1])
+    scaled=new("ShaderNodeVectorMath")
+    scaled.operation="MULTIPLY"
+    link(plus.outputs[0],scaled.inputs[0])
+    scaled.inputs[1].default_value=(5.3,4.1,2.47)
+    gas=new("ShaderNodeTexNoise")
+    link(scaled.outputs[0],gas.inputs[0])
+    for slot,val in (("Scale",1.),("Roughness",.562),("Detail",3.),("Distortion",.411)):
+        gas.inputs[slot].default_value=val
+    t=opt("SUBTRACT",gas.outputs[0],opt("MULTIPLY",age.outputs[2],.461))
+    color=H.ramp_node(g,t,[(.07,(.083,.001,.001)),(.229,(.389,.039,.001)),(.31,(.731,.146,.001)),
+         (.353,(1.,.263,.007)),(.431,(1.,.417,.031)),(.53,(1.,.687,.146))])
+    emission=new("ShaderNodeEmission")
+    link(color.outputs[0],emission.inputs[0])
+    emission.inputs[1].default_value=3.146
+    mix=new("ShaderNodeMixShader")
+    link(opt("MULTIPLY",opt("SUBTRACT",t,.201),4.87),mix.inputs[0])
+    link(new("ShaderNodeBsdfTransparent").outputs[0],mix.inputs[1])
+    link(emission.outputs[0],mix.inputs[2])
+    link(mix.outputs[0],out.inputs["Surface"])
+    rng=Random(seed)
+    points=[]
+    faces=[]
+    for i in range(count):
+        x,y=rng.uniform(-.5,.5)*w,rng.uniform(-.5,.5)*d
+        r=rng.uniform(.048,.114)*w
+        lift=rng.uniform(.44,1.21)
+        base=len(points)
+        for j in range(12):
+            z=j/11.
+            for k in range(9):
+                t=k*tau/9
+                s=r*(1.-.871*z)*rng.uniform(.86,1.113)
+                points.append((x+s*cos(t)+w*(.231*z*z+.064*cos(.58*j+i)),
+                    y+s*sin(t)+d*.137*sin(i+.66*j),z*h*lift+rng.uniform(-.031,.031)*h))
+                if j:
+                    q=base+9*(j-1)
+                    a=q+k
+                    b=q+(k+1)%9
+                    faces.append((a,b,b+9,a+9))
+    torch=H.mesh_from("8 "+name,points,faces,m,True)
+    H.no_shadow(torch)
+    torch.location=p
+    # Deform the tongue itself, separately from the rising fuel pattern.
+    # A long eddy pulls each tip out before a shorter tongue succeeds it.
+    import numpy as np
+    base=np.asarray(points,dtype="f")
+    age=np.maximum(.0,base[:,2]/h)
+    phase=np.floor(np.arange(len(points))/108)*.719
+    torch.shape_key_add(name="Still")
+    for f in range(4,184,3):
+        k=torch.shape_key_add(name=str(f),from_mix=False)
+        warm=base.copy()
+        warm[:,0]+=.159*w*age*np.cos(phase+.27*f-6.1*age)
+        warm[:,1]+=.121*d*age*np.sin(.467*phase+.319*f-8.47*age)
+        warm[:,2]+=.161*h*age*np.cos(2.619*phase+.47*f)
+        k.data.foreach_set("co",warm.ravel())
+        key(k,"value",[(f-3,.0),(f,1.),(f+3,.0)])
+    H._interp(torch.data.shape_keys,"LINEAR")
+
+
 def direct(tid,s,scene,actors,n):
     from modern8_bridge import soot
     sill()
     shutter()
+    combustion("Bonnet",(-2.853,.921,.481),1.357,1.041,3.714,28,149)
+    combustion("Seats",(-1.73,.534,.347),1.81,1.247,3.074,24,276)
+    combustion("Bin",(-4.685,-1.251,.037),.781,.364,1.476,16,199)
     H.volume_range(15.,2.,"4",45)
     scene.eevee.use_volume_custom_range=True
     soot("Riot",(-1.94,.54,.894),6.881,8.4,.714,1.216,heat=2.417,rate=.023,density=2.21)
@@ -211,7 +292,9 @@ def direct(tid,s,scene,actors,n):
     bounce((3.951,.471,.846),(3.741,2.761,.196),(1.,.247,.029),[(1,.0),(130,.0),
         (131,469.),(136,397.),(143,97.),(151,177.),(162,61.)],.717,True)
     bounce((-.31,-5.998,8.281),(.32,-5.33,8.045),(.71,.381,.133),
-          [(1,.431),(154,.471),(165,1.09),(178,.31)],.374)
+            [(1,7.31),(154,8.471),(165,9.09),(178,7.31)],.374)
+    bounce((.494,-5.847,9.038),(.343,-5.387,7.976),(.367,.583,.911),
+            [(1,14.1),(153,11.7),(165,21.1),(172,9.773),(179,15.071)],.411)
     bounce((1.449,1.619,4.331),(2.45,3.81,1.143),(.39,.641,.89),54.,1.536,True)
     exposure(scene,[(1,.116),(9,.048),(22,-.61),(47,-.681),(76,-.311),(94,.038),
       (123,-.157),(135,-.587),(144,-.614),(154,-.344),(165,.01),(172,.471),(180,.531)])

@@ -99,14 +99,20 @@ def soot(name,base,h,width,wind,phase,heat=1.,rate=.005,density=1.):
 
 
 def evening(scene):
+    hide("ev_skyline","ev_sky_l","ev_sky_r")
+    H.sky_world([(.0,(.592,.181,.063)),(.042,(.474,.123,.061)),
+            (.117,(.296,.093,.079)),(.161,(.237,.091,.13)),
+            (.371,(.036,.052,.147)),(.91,(.014,.024,.071))],
+            light=(.267,.281,.417),light_strength=.116,glow_dir=(-.647,1.,.011),
+            glow_col=(1.,.363,.069),glow_pow=27.,glow_strength=.412,ground=(.042,.023,.013))
     H.volume_range(353.,19.,"4",53)
     scene.eevee.use_volume_custom_range=True
     scene.eevee.volumetric_sample_distribution=.537
     scene.eevee.use_volumetric_shadows=True
     scene.eevee.volumetric_shadow_samples=4
-    soot("South tower",(-36.,278.,4.7),73.,89.,.417,1.26,density=1.871)
-    soot("Mill",(48.,303.,7.1),89.,112.,.47,2.3,density=1.773)
-    soot("Hangar",(87.,238.,1.9),59.,74.,.6,.34,density=1.541)
+    soot("South tower",(-36.,278.,4.7),68.,61.,.336,1.26,density=1.43)
+    soot("Mill",(48.,303.,7.1),119.,172.,.617,2.3,density=1.23)
+    soot("Hangar",(87.,238.,1.9),37.,87.,.76,.34,density=.76,heat=2.717)
     soot("Tyres",(10.,30.,.73),10.,10.,.541,3.13,heat=1.37,rate=.0113,density=1.88)
     yellow=M("8 Amber",(.771,.434,.233),emit=(1.,.413,.146),emit_strength=2.73)
     metal=M("8 Steel",(.094,.083,.069),metal=.571,rough=.481)
@@ -114,6 +120,70 @@ def evening(scene):
     blind=M("8 Glass",(.078,.11,.149),rough=.227,spec=.63)
     plate=M("8 Dusk",(.044,.047,.061),emit=(.077,.051,.049),emit_strength=.411,rough=.613)
     rng=Random(891)
+    # Three storeys on the frontage road. Most of the balcony lights
+    # have been cut, except a run of rooms on the lobby circuit.
+    salmon=M("8 Pebbledash",(.294,.182,.126),rough=.862)
+    tile=M("8 Fascia",(.342,.027,.024),rough=.391)
+    blue=M("8 Unit six",(.024,.061,.087),emit=(.061,.183,.277),emit_strength=.74)
+    glow(blue,[(1,.491),(6,.247),(9,1.246),(14,.211),(33,1.411),(51,.147)])
+    for storey in range(3):
+        z=storey*2.94
+        box("8 Motor court",(10.41,41.49,2.94),(-32.6,44.,z+1.47),salmon,.0)
+        box("8 Walk",(13.48,42.1,.164),(-31.54,44.,z+.071),paint,.0)
+        box("8 Border",(.149,42.1,.243),(-24.739,44.,z+.061),tile,.0)
+        box("8 Rail",(.061,42.11,.066),(-24.907,44.,z+1.293),metal,.0)
+        for j in range(10):
+            y=25.17+4.14*j
+            box("8 Door",(.113,.94,2.1),(-27.34,y+1.,z+1.189),blind,.0)
+            fill=blue if (storey,j)==(1,3) else yellow if (storey,j) in ((1,6),(0,3),(0,5),(1,8)) else blind
+            box("8 Unit",(.124,1.841,1.179),(-27.341,y-.647,z+1.533),fill,.0)
+            box("8 Room",(.161,.127,1.223),(-27.322,y-.359,z+1.53),paint,.0)
+            box("8 Louvres",(.463,1.196,.448),(-27.17,y-.313,z+.472),paint,.0)
+            box("8 Column",(.166,.193,2.96),(-24.957,y-1.911,z+1.47),paint,.0)
+        if storey:
+            for j in range(5):
+                box("8 Street glass",(1.342,.181,1.291),(-36.+1.913*j,23.231,z+1.48),blind,.0)
+    for i in range(5):
+        box("8 Front window",(1.127,.137,1.71),(-36.+1.913*i,23.214,1.417),
+            yellow if i<2 else blind,.0)
+    box("8 Hood",(13.733,42.86,.377),(-31.64,44.,9.014),tile,.0)
+    for x in (-34.,-30.,-25.97):
+        for y in (31.,36.,43.,56.3):
+            box("8 Air",(.891,1.342,.781),(x,y,9.502),blind,.0)
+    bounce((-24.17,38.,7.61),(-27.414,37.137,3.678),(1.,.386,.174),1787.,2.141)
+    bounce((-23.617,27.849,4.83),(-28.417,33.941,3.747),(.181,.46,.979),971.,3.451)
+    for k,(x,y) in enumerate([(-65.,18.),(-84.,33.),(-103.,71.),(-109.,93.),(-67.,97.),
+             (-34.,106.),(-21.,146.),(32.,131.),(50.,86.),(31.,51.),(52.,37.)]):
+        h=rng.uniform(5.,14.)
+        box("8 Shed",(14.,24.,h),(x,y,h*.5),plate,.0)
+        box("8 Cap",(14.7,24.9,.961),(x,y,h),blind,.0)
+        for u in range(4):
+            box("8 Bay",(2.661,.132,3.741),(x-4.5+3.*u,y-12.,1.871),paint,.0)
+            box("8 Exit",(.633,.181,.169),(x-4.5+3.*u,y-12.,3.914),yellow if (k+u)%7==0 else metal,.0)
+        if k%3==0:
+            rod("8 Hopper",(x+2.,y-5.,h),(x+2.,y-5.,h+4.617),2.912,paint)
+            rod("8 Hopper",(x+2.,y-5.,h+4.616),(x+2.,y-5.,h+5.777),3.043,plate,14,.3)
+    for i in (-1,1):
+        for j in range(7):
+            x,y=16.31*i,9.+24.*j
+            rod("8 Post",(x,y,.0),(x,y,6.87),.121,metal,9,.073)
+            rod("8 Beam",(x-1.,y,6.67),(x+1.,y,6.67),.103,metal,7)
+            for u in (-.861,.864):
+                wire("8 Power",[(x+u,y+6.*k,6.7-.731*sin(k*pi*.25))for k in range(5)],.024,metal)
+    rng.seed(891)
+    # The outbound lanes fall behind a low hill of roofs, a final run
+    # of small sodium lamps going up into the distant part of town.
+    far=M("8 Far shore",(.093,.053,.071),rough=.821,emit=(.096,.049,.046),emit_strength=.47)
+    prng=Random(347)
+    for i in range(37):
+        x=(i-18)*6.7
+        h=prng.uniform(5.,19.)+6.*cos(i*.793)
+        h=max(4.847,h)
+        y=prng.uniform(373.,426.)
+        box("8 House",(8.41,9.,h),(x,y,h*.5),far,.0)
+        if i%3:
+            for j in range(3):
+                box("8 Dot",(.614,.14,.49),(x+1.3*j-2.71,y-4.683,h-2.1),yellow,.0)
     for k in range(23):
         side=1 if k%2 else -1
         x=(22.+rng.random()*96.)*side

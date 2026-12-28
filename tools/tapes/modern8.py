@@ -2,6 +2,16 @@
 from importlib import import_module
 
 FAMILIES = {
+    "columns": ("hi_luxor",),
+    "terrace": ("hi_eclipse",),
+    "bowl": ("hi_losangeles",),
+    "pitch": ("hi_kickoff",),
+    "parade": ("hi_250",),
+    "causeway": ("hi_liftoff",),
+    "inlet": ("hi_redsky",),
+    "dredge": ("hi_suez",),
+    "flight": ("hi_mars",),
+    "eht": ("hi_blackhole",),
     "last": ("ev_extinction",),
     "sash": ("ev_anarchy",),
     "bridge": ("ev_half_dead",),

@@ -29,7 +29,7 @@ def prepare(tid,s):
          (152,.447,-.226),(163,.134,-.027),(169,-.121,.024),(179,.034,-.073)],
         blink=[31,65,99,129,144,154,171],cut="bob02",outfit="cardigan",dye=4,
         gripL=[(1,.374),(114,.34),(132,.293),(149,.203),(157,.26),(172,.273)],
-        gripR=[(1,.496),(115,.511),(138,.714),(163,.541),(179,.478)])
+        gripR=[(1,.314),(115,.319),(138,.393),(163,.347),(179,.308)])
     pose(s,"Head","x",[(1,-19),(82,-21),(116,-26),(128,-27),(148,-23),(161,-33),(178,-22)])
     pose(s,"Head","y",[(1,6),(82,2),(116,-13),(134,-21),(143,-17),(161,-26),(179,-21)])
     pose(s,"Spine02","x",[(1,-3),(106,-5),(129,2),(148,8),(172,11),(180,13)])
@@ -157,23 +157,33 @@ def huddle():
     for y in (.244,1.082):
         box("8 Cushion",(.672,.831,.177),(.762,y,.393),upholstery,.061)
         box("8 Squab",(.223,.822,.684),(1.14,y,.686),upholstery,.087,(0,13,0))
+        # Follow the padded, tilted front rather than projecting straight
+        # runs through the bevel. Return each end inside the seam.
+        def seam(u,v,sink):
+            return V((1.14,y,.686))+Quaternion((0.,1.,.0),radians(13))@V((-.112+sink,u,v))
         for j in range(7):
-            z=.516+j*.076
-            x=1.036+.224*(z-.699)
             for k in (-1,1):
-                wire("8 Horizontal",[(x-.006,y+i*.127,z+k*.004) for i in range(-3,4)],.002,raised)
+                z=-.231+j*.076+k*.003
+                wire("8 Horizontal",[seam(i*.036,z,max(.0,abs(i)-9.)**2*.013)
+                  for i in range(-10,11)],.0016,raised,smooth=False)
         for j in range(4):
-            v=y-.086+(j-1)*.155
-            wire("8 Vertical",[(.983+.019*i,v,.498+.079*i) for i in range(7)],.0024,raised)
+            v=-.229+j*.154
+            wire("8 Vertical",[seam(v,.028*i,max(.0,abs(i)-9.)**2*.019)
+              for i in range(-10,11)],.0017,raised,smooth=False)
     for y in (-.267,1.651):
         box("8 Armrest",(.829,.237,.521),(.783,y,.42),upholstery,.092)
     def shawl(u,v):
         # Across both knees, under the remote, down to the carpet.
-        x=.434+.026*sin(u*11.71+v*8.24)+max(0.,v-.57)*.76
-        y=.551+.607*u+.041*sin(5.*v+u*4.36)
-        z=.096+.451*min(1.,v/.61)+.024*sin(u*11.+v*3.)+.016*cos(u*33.-v*4.)
-        z-=.017*min(1.,max(0.,(v-.716)/.23))+.197*(1.-u)**9+.13*u**8
-        x-=.038*cos(23*u+v*7)*(1.-v)
+        x=H.keyed([(0,.193),(.363,.284),(.573,.334),(.659,.402),
+              (.913,.791),(1.,.976)],v)
+        x+=.014*sin(19*u+v*6)+.021*cos(33*u+v*4)*(1.-v)+.017*sin(9*u)
+        y=.509+.683*u+.021*sin(5.*v+u*4.36)
+        z=H.keyed([(0,.041),(.463,.469),(.637,.563),(.756,.566),
+             (.892,.579),(.955,.502),(1.,.399)],v)
+        fold=exp(-((u-.31)/.134)**2)+.84*exp(-((u-.661)/.14)**2)
+        z+=.013*sin(u*29.+v*5.)+.006*cos(u*49.-v*3.)+.043*fold*min(1.,2*v)
+        z-=(.139*(1.-u)**9+.121*u**8)*min(1.,v*2.)
+        z+=.119*max(.0,1.-v/.47)*((1.-u)**9+u**8)
         return x,y,z
     profile("Blanket",green,shawl,81,44,None,.003)
     for i in range(8):
@@ -226,6 +236,9 @@ def postcast(tid,s,scene,actors,n):
     a=actors["patient"]
     presenter=actors["extra0"]
     collar_fit(a,.102)
+    # The lower body is covered entirely by the jointed knee blanket.
+    # Suppress the original rigid skirt, which cuts through both cushions.
+    for m in a["meshes"]:m.hide_render=True
     collar_fit(presenter,-.005)
     scale=.761
     tiny=empty("8 Miniature",(-2.081,.297,-.253))
@@ -233,18 +246,21 @@ def postcast(tid,s,scene,actors,n):
     presenter["root"].parent=tiny
     # Tuck the remote into her other hand. The blue and amber buttons can
     # be seen on the way around the table rather than in the final close-up.
-    path=[(1,(.658,1.016,.673),1.),(82,(.632,1.043,.666),1.),
-          (128,(.643,.997,.664),1.),(179,(.673,1.031,.654),1.)]
+    path=[(1,(.658,1.016,.748),1.),(82,(.632,1.043,.749),1.),
+          (128,(.643,.997,.764),1.),(179,(.673,1.031,.754),1.)]
     plant(a,"Right",path,[(1,(.827,1.118,.666)),(141,(.758,1.081,.681))])
     remote=empty("8 Remote")
-    fasten(remote,glove_space(a),(.084,.017,-.033))
+    # Inclined between the bent thumb and fingers. Check clearance in
+    # the full range of the grip, including its brief squeeze.
+    roll=Matrix.Rotation(.324,4,"X")@Matrix.Rotation(.586,4,"Y")@Matrix.Rotation(-.022,4,"Z")
+    fasten(remote,glove_space(a),(.0897,.011,-.0492),roll)
     ink=M("8 Bakelite",(.012,.014,.015),rough=.412)
     keys=M("8 Grey keys",(.261,.283,.267),rough=.826)
     amber=M("8 Ochre",(.441,.293,.044),rough=.697)
-    box("8 Wand",(.057,.196,.027),(.0,.0,.0),ink,.009,parent=remote)
+    box("8 Wand",(.043,.184,.019),(.0,.0,.0),ink,.004,parent=remote)
     for i in range(3):
         for j in range(3):
-            box("8 Key",(.012,.009,.008),(-.017+.017*i,.046+j*.021,.016),
+            box("8 Key",(.009,.009,.005),(-.013+.013*i,.049+j*.016,.011),
                 amber if j==2 else keys,.002,parent=remote)
     wrist=[]
     guides=[]
@@ -260,7 +276,7 @@ def postcast(tid,s,scene,actors,n):
         p=target-palm@V((.081,0.,0.))
         p.x-=.164*sin(pi*amount)
         p.z-=.061*(1.-amount)
-        rest=V(H.keyed([(1,(.682,.624,.695)),(129,(.632,.621,.681))],f))
+        rest=V(H.keyed([(1,(.656,.561,.704)),(129,(.612,.548,.697))],f))
         wrist.append((f,tuple(rest.lerp(p,amount)),1.))
         guides.append((f,(.713,.607,.728)))
         reaches.append(palm)

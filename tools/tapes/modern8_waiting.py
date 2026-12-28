@@ -362,16 +362,35 @@ def drink_counter(scene):
 
 def blow(a,actors):
     cough(a,[(21,1.052),(32,.624),(37,.91)],(.576,.684,.721),112,.379,404)
+    # Hold the handkerchief up against the nose through both spasms.
+    # The source hand reached behind the cheek as the head ducked.
+    from modern8_contact import plant
+    from modern8_watch import align
+    N=nose(a)
+    path=[]
+    frames=skin_frames(a,"Head")
+    for i,m in enumerate(frames):
+        f=i+1
+        t=H.keyed([(1,.0),(13,.0),(18,.42),(21,1.),(51,1.),(58,.89),(68,.0)],f)
+        distance=H.keyed([(1,.113),(21,.064),(26,.057),(31,.069),(37,.059),(53,.064),(67,.193)],f)
+        path.append((f,m@(N+V((-.096,-distance,-.046))),t))
+    plant(a,"Right",path,[(1,(.624,.829,1.11)),(21,(.641,.812,1.317)),
+                       (37,(.629,.85,1.23)),(59,(.643,.761,1.07)),(87,(.687,.879,1.219))])
+    inherited=glove_space(a)
+    def angle(f):
+        pressed=frames[f-1].to_quaternion()@Quaternion((.0,1.,.0),-.094)@Quaternion((1.,.0,.0),1.607)
+        t=H.keyed([(1,.0),(13,.0),(18,.63),(21,1.),(56,1.),(68,.0)],f)
+        return inherited[f-1].to_quaternion().slerp(pressed,t)
+    hand=align(a,"Right",angle)
     # One sheet folded under fingers. Points flex separately at each punch.
-    hand=glove_space(a)
     fold=empty("8 Thin tissue")
-    fasten(fold,hand,(.107,.039,-.049))
+    fasten(fold,hand,(.106,.029,-.052))
     fibre=M("8 Thin paper",(.663,.685,.616),rough=.819)
     for j in range(2):
         def tissue(u,v):
-            width=(.124-.031*v)
-            depth=.0048*sin(u*23+.84*j)*cos(v*6.)+.007*sin(7.*u+j)+.076*u**6
-            return ((v-.41)*.131-.012*j,(u-.45)*width+.007*sin(17*u)*v,depth-.003*j)
+            width=(.162-.017*v)
+            depth=.0048*sin(u*23+.84*j)*cos(v*6.)+.007*sin(7.*u+j)+.04*u**6+.063*(1.-u)**4
+            return ((v-.376)*.164-.012*j,(u-.487)*width+.007*sin(17*u)*v,depth-.003*j)
         profile("Tissue",fibre,tissue,26,16,fold,.00052)
     key(fold,"scale",[(1,(.81,1.,1.)),(15,(1.,1.,1.)),(27,(.74,.87,1.)),
         (42,(.717,.87,1.)),(71,(1.,1.,1.)),(98,(.92,.81,1.)),(131,(.733,.87,1.))])

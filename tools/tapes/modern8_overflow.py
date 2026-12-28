@@ -219,12 +219,12 @@ def clean_linen(a,n):
     key(linen,"location",[(i+1,p) for i,(p,q) in enumerate(centers)])
     key(linen,"rotation_euler",[(i+1,q.to_euler())for i,(p,q)in enumerate(centers)])
     for side,sign in (("Right",-1.),("Left",1.)):
-        path=[(i+1,tuple(p+q@V((sign*.211,.079,-.104))),1.)for i,(p,q) in enumerate(centers)]
+        path=[(i+1,tuple(p+q@V((sign*.211,.079,-.086))),1.)for i,(p,q) in enumerate(centers)]
         guides=[(i+1,tuple(p+q@V((sign*.287,.303,-.058))))for i,(p,q) in enumerate(centers)]
         plant(a,side,path,guides)
         def hold(f):
             q=centers[f-1][1]
-            return q@Quaternion(U,-1.57-.24*sign)@Quaternion((1.,.0,.0),1.57+sign*.542)
+            return q@Quaternion(U,-1.57-.24*sign)@Quaternion((1.,.0,.0),1.57+sign*.542)@Quaternion(U,-sign*.17)
         align(a,side,hold)
 
 
@@ -258,9 +258,52 @@ def postcast(tid,s,scene,actors,n):
     collar_fit(caller)
     collar_fit(second)
     collar_fit(actors["extra2"],-.005)
+    for m in orderly["meshes"]:
+        m.hide_render=True
+    slacks=W.cloth("8 Slacks",(.047,.092,.109),(.07,.133,.173))
+    border=W.cloth("8 Turn-up",(.036,.051,.092))
+    shoes=W.solid("8 Shoe",(.061,.043,.038),.51)
+    sole=W.solid("8 Grip",(.013,.017,.019))
+    for side in ("Left","Right"):
+        W.trousers(orderly,side,slacks,border,shoes,sole)
+    for m in scene.objects:
+        if m.parent!=orderly["arm"] or not m.name.startswith(("Gusset sleeve","Arm badge","Armhole welt")): continue
+        for p in m.data.vertices:
+            scale=orderly["scale"]
+            w=min(1.,max(0.,(p.co.z*scale-1.214)/.155))
+            p.co.z-=.018*w/scale
+            p.co.x*=1.-.069*w
+        m.data.update()
+    seated=actors["extra2"]
+    plant(seated,"Left",[(1,(.789,-.719,.601),1.),(25,(.771,-.714,.596),1.),
+        (44,(.759,-.718,.577),1.),(48,(.767,-.723,.566),1.),(57,(.777,-.721,.579),1.),
+        (73,(.789,-.719,.601),1.)],[(1,(1.022,-.783,.631)),(73,(1.022,-.783,.631))])
+    align(seated,"Left",lambda f: Quaternion(U,2.617)@Quaternion((.0,1.,.0),.277)@Quaternion((1.,.0,.0),2.938))
     print_gown(caller,"marsh","dots")
     print_gown(second,"pearl","cross")
+    pre=set(scene.objects)
     clean_linen(orderly,n)
+    # The fitted ankle boots have a flatter sole than her old footwear.
+    # Track both heels and toes, translating the whole blanket carry with
+    # the root, including the elbow guides and both constrained wrists.
+    soles=[m for m in orderly["arm"].children if m.name.startswith("Rubber sole")]
+    height=[]
+    for j in range(n):
+        scene.frame_set(j+1)
+        contacts=[]
+        for m in soles:
+            bone=orderly["arm"].pose.bones[m.vertex_groups[0].name]
+            p=orderly["arm"].matrix_world@bone.matrix@bone.bone.matrix_local.inverted()
+            contacts.append(min((p@v.co).z for v in m.data.vertices[:40]))
+        height.append(min(contacts))
+    ride=empty("8 Soles")
+    orderly["root"].parent=ride
+    for m in set(scene.objects)-pre:
+        if m!=ride and not m.parent:m.parent=ride
+    for j,z in enumerate(height):
+        smooth=.134*height[max(0,j-1)]+.732*z+.134*height[min(j+1,n-1)]
+        ride.location.z=.001-smooth
+        ride.keyframe_insert("location",frame=j+1,index=2)
     path=[(1,(-.643,.972,1.124),.2),(57,(-.627,.971,1.071),.416),
        (69,(-.561,1.19,1.087),.83),(77,(-.434,1.356,1.164),1.),
        (86,(-.317,1.46,1.334),1.),(91,(-.349,1.483,1.288),1.),

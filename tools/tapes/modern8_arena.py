@@ -21,7 +21,7 @@ def prepare(tid,s):
     b=s["extras"][0]
     for actor in (s,b):
         for k in ("coat","suit","gloves","boots","hood","reach"):actor.pop(k,None)
-    b.update(pos=(-3.4,8.924,.0),yaw=176)
+    b.update(pos=(-3.48,8.638,.0),yaw=140)
     act(s,6,"weak",[(1,.091),(45,.143),(72,.278),(99,.217),(108,.361),
       (132,.214),(141,.794),(151,.423),(169,.272),(180,.321)],
       [(1,.046,-.367),(67,-.391,-.491),(108,.143,-.541),(143,-.271,-.171),(166,.441,-.481)],
@@ -81,7 +81,7 @@ def tarps():
             ry=rng.uniform(.895,1.028)
             h=rng.uniform(.203,.269)
             x0=-9.681+1.368*i+rng.uniform(-.164,.164)
-            y0=1.647+2.854*j+rng.uniform(-.109,.094)
+            y0=1.647+2.854*j+(.183 if j==1 else .0)+rng.uniform(-.091,.067)
             angle=rng.uniform(-.073,.094)
             def ground(x,y,z):
                 return x0+x*cos(angle)-y*sin(angle),y0+y*cos(angle)+x*sin(angle),z
@@ -127,6 +127,9 @@ def tarps():
 
 def rink():
     tarps()
+    for ob in bpy.context.scene.objects:
+        if ob.name.startswith(("ev_mort_sign","ev_ad_far")):
+            ob.rotation_euler.z=.0
     silver=steel()
     rail=M("8 Paint",(.057,.069,.081),rough=.376,metal=.317)
     amber=M("8 Caution",(.561,.217,.016),rough=.361)
@@ -196,7 +199,17 @@ def postcast(tid,s,scene,actors,n):
     from modern8_watch import align
     a=actors["patient"]
     collar_fit(a,-.005)
-    collar_fit(actors["extra0"],.102)
+    second=actors["extra0"]
+    collar_fit(second,.102)
+    for m in second["meshes"]:
+        m.hide_render=True
+    slacks=W.cloth("8 Slacks",(.032,.059,.083),(.046,.074,.089))
+    border=W.cloth("8 Turn-up",(.018,.026,.041))
+    shoes=W.solid("8 Shoe",(.021,.028,.031),.42)
+    sole=W.solid("8 Grip",(.012,.014,.016))
+    for side in ("Left","Right"):
+        W.trousers(second,side,slacks,border,shoes,sole)
+    old=set(scene.objects)
     white=cotton("Cloth",True)
     rubber_m=rubber()
     trim=M("8 Trim",(.569,.119,.02),rough=.511)
@@ -247,4 +260,34 @@ def postcast(tid,s,scene,actors,n):
     box("8 File",(.221,.29,.012),(.0,.0,.0),rubber_m,.007,parent=chart)
     box("8 Intake",(.212,.277,.008),(.0,.004,.007),white,.003,parent=chart)
     box("8 Staple",(.11,.041,.007),(.016,.11,.014),steel(),.003,parent=chart)
+    # Floor the shoe with the lower active contact. The lamp's hinge,
+    # hand constraints, head covering and clipboard must move with him.
+    attached=set(scene.objects)-old
+    for actor in (a,second):
+        import numpy as np
+        items=[m for m in actor["meshes"] if not m.hide_render]
+        if actor is second:
+            items=[m for m in actor["arm"].children if m.name.startswith("Rubber sole")]
+        height=[]
+        for j in range(n):
+            scene.frame_set(j+1)
+            graph=bpy.context.evaluated_depsgraph_get()
+            floor=[]
+            for ob in items:
+                mesh=ob.evaluated_get(graph)
+                points=np.empty(len(mesh.data.vertices)*3,dtype="f")
+                mesh.data.vertices.foreach_get("co",points)
+                row=mesh.matrix_world[2]
+                depth=np.sum(points.reshape((-1,3))*np.array(row[:3]),axis=1)+row[3]
+                floor.append(depth.min())
+            height.append(min(floor))
+        ride=empty("8 Ice")
+        actor["root"].parent=ride
+        if actor is a:
+            for ob in attached:
+                if not ob.parent:ob.parent=ride
+        for j,h in enumerate(height):
+            avg=.121*height[max(0,j-1)]+.758*h+.121*height[min(j+1,n-1)]
+            ride.location.z=.001-avg
+            ride.keyframe_insert("location",index=2,frame=j+1)
 
