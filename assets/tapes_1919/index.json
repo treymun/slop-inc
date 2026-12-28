@@ -303,6 +303,43 @@
   "for": [
    "ab_cold_1",
    "ab_cold_2"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "Winter line patrol. A loose shutter drives snow through the gap. One man turns at the noise, too cold to move.",
+   "dye": "night",
+   "wear": 1.12,
+   "edge_flare": 0.46,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 45517,
+   "revision": 8,
+   "origin": "cold",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.35
+  },
+  "seconds": 5.0,
+  "source8": "Line patrol, winter watch",
+  "receipt8": "He said he was waiting for the man who had lent him the scarf. Nobody at the next post had seen him come through.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind. Teeth chatter.]"
+   },
+   {
+    "at": 1.388889,
+    "text": "[Breath under wool.]"
+   },
+   {
+    "at": 2.611111,
+    "text": "[A shutter bangs. Snow falls.]"
+   },
+   {
+    "at": 3.722222,
+    "text": "[A breath. Boots on ice.]"
+   }
   ]
  },
  "ab_heat": {
@@ -485,7 +522,52 @@
   "no": 55,
   "date": "JUL 1919",
   "music": "trench_dread",
-  "label": "LAST PORT"
+  "label": "LAST PORT",
+  "scan8": {
+   "medium": "film",
+   "note": "The assistant keeper films through the working lens, then sights a steamer off the rocks. When the cabin lights go out he turns the camera back into the lantern room.",
+   "cuts": [
+    59,
+    111
+   ],
+   "wear": 0.853,
+   "dye": "night",
+   "edge_flare": 0.78,
+   "splice_strength": 0.823,
+   "duration": 5.5,
+   "rate": 18,
+   "seed": 15659,
+   "revision": 8,
+   "origin": "office",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    35,
+    66
+   ],
+   "dark_stock": true
+  },
+  "seconds": 5.5,
+  "source8": "Assistant keeper, outer light",
+  "receipt8": "At dusk I could still count the cabin windows. The keeper put the number down in the log where the name of the ship ought to go.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Clockwork. A cough.]"
+   },
+   {
+    "at": 1.888889,
+    "text": "[Wind over the gallery.]"
+   },
+   {
+    "at": 3.111111,
+    "text": "[A ship sounds its horn.]"
+   },
+   {
+    "at": 4.388889,
+    "text": "[Bell. A faint reply.]"
+   }
+  ]
  },
  "ev_cure_half": {
   "no": 56,
