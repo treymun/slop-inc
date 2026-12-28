@@ -18,6 +18,18 @@ var _face: Font
 var _px := 0
 
 
+## A case recording travels with its host story. Only an open reader,
+## a playing monitor or an unlocked archive entry may ask for the text.
+static func case_track(volume: String, tid: String) -> Array:
+	if volume.is_empty():
+		return []
+	var pages: Dictionary = preload("res://src/sim/CaseFile.gd").source(volume).get("documents", {})
+	for page in pages.values():
+		if page.get("tape", "") == tid and page.has("captions"):
+			return page.captions.duplicate(true)
+	return []
+
+
 static func line_at(row: Dictionary, at: float) -> String:
 	var lines = row.get("captions",[])
 	if not lines is Array:

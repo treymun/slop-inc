@@ -90,11 +90,7 @@ static func describe(item: Dictionary, for_playback := false) -> Dictionary:
 			rec.source = ""
 		return rec
 	if not book.is_empty() and rec.captions.is_empty():
-		var pages: Dictionary = preload("res://src/sim/CaseFile.gd").source(book).get("documents", {})
-		for page in pages.values():
-			if page.get("tape", "") == id and page.has("captions"):
-				rec.captions = page.captions.duplicate(true)
-				break
+		rec.captions = preload("res://src/ui/RecordingCaption.gd").case_track(book,id)
 	return rec
 
 

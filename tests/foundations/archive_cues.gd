@@ -120,6 +120,22 @@ func campaign():
 	await wait_frames()
 	check(not deck._photo.visible and deck._vp.self_modulate.a==1.,"return to video")
 	check(deck._vp.paused and deck._sound_line.text.contains("rings again"),"resume at the same cue")
+	gs.settings.recording_stills=true
+	gs.apply_changes(["recording_stills"])
+	for filmed in [false,true]:
+		var index=lib.index_entries(filmed)
+		for id in index:
+			if not index[id].has("case8"):continue
+			deck.show_tape(id,"Listening test",int(filmed))
+			deck.seek_transport(0.)
+			await wait_frames()
+			check(deck._sound_line.visible and not deck._sound_line.text.is_empty(),"case sound cue "+id)
+			check(deck._screen_rect().encloses(deck._sound_line.get_rect()),"small monitor "+id)
+			check(not index[id].has("captions"),"case text stays separate "+id)
+			var unopened:Dictionary=bench.describe({"id":id,"film":filmed})
+			check(unopened.captions.is_empty(),"no leak into a sealed case "+id)
+	gs.settings.recording_stills=false
+	gs.apply_changes(["recording_stills"])
 	deck.hide_tape(true)
 	check(not deck._sound_line.visible and not deck._photo.visible,"caption hidden on power off")
 	deck.queue_free()

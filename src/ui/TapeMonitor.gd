@@ -533,7 +533,11 @@ func _sync_captions() -> void:
 
 
 func _begin_programme(key: String, info: Dictionary, film: bool) -> void:
-	_sound_line.load_track({} if external_captions else info,_medium)
+	var track_info:Dictionary = {} if external_captions else info
+	if track_info.has("case8") and not track_info.has("captions"):
+		track_info = track_info.duplicate()
+		track_info.captions = preload("res://src/ui/RecordingCaption.gd").case_track(str(info.case8),key.trim_prefix("film:"))
+	_sound_line.load_track(track_info,_medium)
 	_t = 0.0
 	_mat.set_shader_parameter("cue_time", _t)
 	_slate_left = 0.0
