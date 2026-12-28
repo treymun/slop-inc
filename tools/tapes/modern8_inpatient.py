@@ -331,8 +331,8 @@ def transfusion(scene,a,n):
 def rest_hands(a,n):
     from modern8_contact import plant
     # Across the waist, with the band and cable moving with the pulse.
-    for side,pos,elbow in (("Right",(-.146,1.191,.878),(-.338,1.259,.736)),
-                           ("Left",(.154,1.12,.919),(.286,1.249,.73))):
+    for side,pos,elbow in (("Right",(-.146,1.191,.8863),(-.338,1.259,.736)),
+                           ("Left",(.154,1.12,.92134),(.286,1.249,.73))):
         wrist=a["bp"][side+"Hand"]
         lift=.45 if side=="Right" else .023
         keys=[(i+1,V(pos)+V((.0,.0,lift*(p.z-wrist[0].z))),1.)for i,p in enumerate(wrist)]
@@ -343,9 +343,14 @@ def ease(a):
     import cast_geo8 as G
     import cast8 as C
     from modern8_watch import align
-    bases={}
-    for side,yaw,pitch,twist in (("Right",-.366,-.371,-.118),("Left",-2.29,-.244,pi-.07)):
-        bases[side]=align(a,side,lambda f:Quaternion(U,yaw)@Quaternion((.0,1.,.0),pitch)
+    # Fit on the quilt using one palm orientation plus a modest
+    # extension of the thumbs and relaxed bend over the first knuckle.
+    # Right fingertips follow the hollow between the ribs and the sheet.
+    for side,yaw,pitch,twist,spread,bend,shear in (
+            ("Right",-.64819,-.513635,.0263,.35792,-.1542,-.1209),
+            ("Left",-2.13044,-.29531,pi-.40231,.28841,-.15535,.10683)):
+        sign=1. if side=="Right" else -1.
+        align(a,side,lambda f:Quaternion(U,yaw)@Quaternion((.0,1.,.0),pitch)
                          @Quaternion((1.,.0,.0),twist))
         # Adduct the fingers only beyond the first knuckle.
         wrist=C.rest(a,side+"Hand")
@@ -357,28 +362,25 @@ def ease(a):
                     xyz=frame.transposed()@(p.co*a["scale"]-V(wrist))
                     t=max(.0,min(1.,(xyz.x-.059)/.108))
                     xyz.y*=1.-.306*t*t*(3.-2.*t)
+                    if side=="Left":
+                        # Bring the two outside fingers closer to the middle;
+                        # preserve the width of the fingertip pads.
+                        blend=max(.0,min(1.,(xyz.x-.091)/.057))
+                        xyz.y-=blend*max(-.008,min(.007,.226*(xyz.y+.008)))
+                        xyz.z+=.0047*max(.0,min(1.,(xyz.x-.131)/.037))**2*exp(-((xyz.y+.006)/.011)**2)
+                    t=max(.0,min(1.,(xyz.y-.016)/.024))*max(.0,min(1.,(xyz.x-.022)/.048))
+                    xyz=Quaternion((1.,.0,.0),spread*t*sign)@xyz
+                    xyz.z+=sign*max(0.,xyz.x-.086)*(bend+shear*xyz.y*25.)
                     p.co=(frame@xyz+V(wrist))/a["scale"]
             obj.data.update()
-    return bases
 
 
-def bolster(scene,a,bases):
-    """Fit the folded towels to the elbows. Ease each line of knuckles
-    over the gown, preserving the volume of the fingertips."""
-    from mathutils.bvhtree import BVHTree
+def bolster(scene,a):
+    """Fold the towels to support the elbows."""
     scene.frame_set(51)
     graph=bpy.context.evaluated_depsgraph_get()
-    verts,faces=[],[]
     children=[o for o in scene.objects if not o.hide_render and o.type=="MESH"]
-    for piece in children:
-        if not piece.name.startswith(("Ward blouse","Hem binding","Creased trousers","Inpatient quilt")):continue
-        obj=piece.evaluated_get(graph)
-        off=len(verts)
-        verts.extend(obj.matrix_world@v.co for v in obj.data.vertices)
-        faces.extend(tuple(t+off for t in p.vertices) for p in obj.data.polygons)
-    tree=BVHTree.FromPolygons(verts,faces)
     for side in ("Right","Left"):
-        hand=next(o for o in children if o.name.startswith("Fingers") and side in o.name)
         elbow=a["bp"][side+"ForeArm"][50]
         top=1.
         for piece in children:
@@ -390,39 +392,6 @@ def bolster(scene,a,bases):
         for piece in children:
             if piece.name.startswith(("8 Fold.","8 Terry","8 Fold")) and abs(piece.location.x-elbow.x)<.141:
                 piece.location.z+=top-.695
-        # Rigid world transform of the palm. Change rest-space heights only
-        # in the plane of the knuckles, never squash the upper skin surface.
-        arm=a["arm"]
-        bone=arm.pose.bones[side+"Hand"]
-        world=arm.matrix_world@bone.matrix@bone.bone.matrix_local.inverted()
-        palm=hand.evaluated_get(graph)
-        basis=bases[side][50].inverted()
-        points=[palm.matrix_world@v.co for v in palm.data.vertices]
-        anchors={}
-        for p in points:
-            x,y,_=basis@p
-            if x<.037:continue
-            hit=tree.ray_cast(V((p.x,p.y,1.217)),-U,.491)[0]
-            if hit is None:continue
-            cell=round(x/.024),round(y/.016)
-            clearance=p.z-hit.z
-            if cell not in anchors or anchors[cell][2]>clearance:
-                anchors[cell]=(x,y,clearance)
-        offsets=[]
-        continue
-        up=world.to_3x3().inverted()@U
-        for p in points[:len(hand.data.vertices)]:
-            x,y,_=basis@p
-            if x<.042:
-                offsets.append(V((0.,0.,0.)))
-                continue
-            clear=min(z+1.09*abs(y-y1)+.721*abs(x-x1) for x1,y1,z in anchors.values())
-            t=min(1.,(x-.042)/.081)
-            offsets.append(-up*min(max(-.003,clear*.927-.0127),.053)*t*t*(3.-2.*t))
-        for block in hand.data.shape_keys.key_blocks:
-            for p,offset in zip(block.data,offsets):
-                p.co+=offset
-        hand.data.update()
 
 
 def direct(tid,s,scene,actors,n):
@@ -490,9 +459,9 @@ def postcast(tid,s,scene,actors,n):
             obj.hide_render=True
     if tid=="sy_coma":
         print_gown(a,"smoke","cross")
-        bases=ease(a)
+        ease(a)
         quilt(scene,a,bed,(.109,.14,.171),[(1,.1),(35,.84),(75,.21),(108,.81),(153,.24),(174,.63)],-.096)
-        bolster(scene,a,bases)
+        bolster(scene,a)
     elif tid=="sy_pneumonia":
         print_gown(a,"marsh","dots")
         quilt(scene,a,bed,(.229,.253,.239),[(1,.26),(29,.94),(61,.13),(76,.85),(119,.21),(131,.93),(165,.11)],.013)

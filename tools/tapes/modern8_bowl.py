@@ -25,12 +25,12 @@ def prepare(tid,s):
        (172,"two cracking reports with a muffled tail")])
     o=gallery(s,1)
     o.update(glare_t=1.61,glare_s=.38,amb=.149,stand_emit=.171,sparkle=11.7,sparkle_on=.116,
-             fw_light=1.31e5,fw_w=1.13,smoke_d=.0021,ignite=52,glow=.074,
+             fw_light=1.31e5,fw_w=1.13,smoke_d=.0021,ignite=52,glow=.0,
              uplight=127411.,cauldron_e=1.14e5)
-    s.update(props={},fx={},light_scale=.814,ambient_scale=.269,pos=(4.561,94.153,46.61),yaw=-81.)
+    s.update(props={},fx={},light_scale=.814,ambient_scale=.269,pos=(4.661,94.149,46.61),yaw=-81.)
     s["scan8"].update(packet=99,handset=29,flare=55,wear=.44,pickup=1.17)
     import modern8_costume as clothes
-    clothes.COLOURS["relay"]=((.781,.773,.651),(.447,.361,.166),(.697,.167,.049),None)
+    clothes.COLOURS["relay"]=((.531,.514,.417),(.272,.218,.084),(.697,.167,.049),None)
     act(s,15,"calm",[(1,.34),(12,.177),(21,.546),(32,.349),(44,.487),(57,.821),(92,.39)],
         [(1,-.311,-.267),(17,.031,-.39),(28,.11,-.14),(42,.327,.37),(56,.19,.563),(71,.041,.633)],
         cut="short04",lived=True,shirt="relay",wear=.719,pocket=False,tuck=True,
@@ -149,7 +149,7 @@ def plinth(n):
         for ob in (ball,light):
             key(ob,"location",[(f,tuple(ramp((f-20.)/32.)))for f in range(20,53)])
         key(ball,"hide_render",[(1,True),(19,True),(20,False),(54,True)])
-        intensity(light,[(1,.0),(18,.0),(19,374.),(24,369.),(31,1731.),(41,2149.),(52,3432.),(56,17.)])
+        intensity(light,[(1,.0),(18,.0),(19,52.),(24,133.),(31,1294.),(41,2149.),(52,3432.),(56,17.)])
     for i in range(3):
         node=empty("8 Fountain",(1.31*(i-1),95.8+.41*cos(i*3.),52.967))
         tongue=tongues(node,(.0,.0,-.131),2.573,2.153,11.74-i*2.1,19,17+i*21)
@@ -170,7 +170,7 @@ def plinth(n):
         key(ember,"location",[(f+round(t*l),
             (r*cos(a)*(.411+t)+t*t,96.+r*sin(a)*(.411+t),52.83+h*(1.337*t-.424*t*t)))
             for t in (.0,.25,.5,.75,1.)])
-    bounce((3.873,92.927,47.133),(4.547,94.067,48.049),(.99,.397,.121),71.,.711)
+    bounce((3.873,92.927,47.133),(4.547,94.067,48.049),(.99,.397,.121),21.,.711)
     bounce((5.147,95.614,48.931),(4.541,94.19,47.791),(.271,.531,1.),143.,.893)
     bounce((.0,86.143,47.791),(.0,95.314,49.81),(1.,.411,.143),2417.,4.113)
 
@@ -304,8 +304,8 @@ def direct(tid,s,scene,actors,n):
     focus(scene,[(1,199.683),(23,199.416),(31,194.733),(39,197.143),(51,202.714),
         (76,206.316),(101,173.323),(117,46.37),(128,14.41),(142,3.731),
         (149,4.667),(157,91.67),(174,109.)],7.91)
-    exposure(scene,[(1,.177),(13,.119),(24,-.037),(43,-.227),(51,-.363),
-       (55,.341),(63,-.83),(71,-.416),(88,-.641),(111,-.364),(127,.36),
+    exposure(scene,[(1,-.613),(13,-.481),(24,-.661),(43,-.173),(51,-.33),
+       (55,.141),(63,-.591),(71,-.311),(88,-.497),(111,-.364),(127,.36),
        (148,-.043),(163,-.514),(179,-.413)])
 
 
@@ -315,9 +315,10 @@ def relay(a,n):
     brass=M("8 Brass",(.571,.34,.126),rough=.247,metal=.764)
     white=M("8 White",(.813,.727,.569),rough=.289)
     stem=empty("8 Relay wand")
-    rod("8 Holder",(.0,.0,-.211),(.0,.0,.383),.014,brass,20,.032,stem)
-    for j in range(17):
-        rod("8 Grip",(.0,.0,-.133+.009*j),(.0,.0,-.127+.009*j),.022,white,18,parent=stem)
+    rod("8 Holder",(.0,.0,-.108),(.0,.0,.107),.011,brass,20,.012,stem)
+    rod("8 Shaft",(.0,.0,.102),(.0,.0,.383),.012,brass,20,.032,stem)
+    for j in range(14):
+        rod("8 Grip",(.0,.0,-.093+.009*j),(.0,.0,-.087+.009*j),.013,white,18,parent=stem)
     for i in range(9):
         t=i*tau/9
         blade=wire("8 Leaf",[(r*cos(t+z*2.),r*sin(t+z*2.),z)
@@ -327,32 +328,33 @@ def relay(a,n):
     rod("8 Tip",(.0,.0,.29),(.0,.0,.402),.034,brass,24,.069,stem)
     path=[]
     angles=[]
+    orient=Matrix(((-1.,.0,.0),(.0,.0,1.),(.0,1.,.0))).to_quaternion()@Quaternion(Y,-.735)
+    grip=V((.09,.0,.034))+orient.inverted()@V((-.0003,.007,.0))
+    # The handle meets the space between thumb and first finger on a
+    # diagonal before it passes underneath the little finger.
+    orient=V((-.298,.22,1.)).rotation_difference(U)@orient
     for f in range(1,n+1):
         delta=H.keyed([(1,(.359,-.021,.511)),(8,(.307,-.031,.351)),(15,(.079,-.043,.13)),
           (19,(.0,.0,.0)),(22,(.0,.0,.0)),(27,(.123,.017,.081)),(36,(.296,-.023,.317)),
           (44,(.517,-.054,.61)),(57,(.58,-.081,.933)),(72,(.557,-.047,.971)),
           (95,(.479,-.071,.756)),(149,(.464,-.171,.491)),(178,(.287,-.193,.43))],f)
-        tip=V((3.691,93.941,47.789))+V(delta)
+        tip=V((3.691,93.941,47.891))+V(delta)
         tilt=H.keyed([(1,-.419),(8,-.96),(14,-1.334),(19,-1.643),(22,-1.643),
              (32,-1.121),(42,-.441),(57,-.167),(81,-.271),(121,-.391),(150,-.469)],f)
         q=Quaternion(Y,tilt)
         angles.append(q)
         p=tip-q@V((.0,.0,.396))
-        path.append((f,tuple(p-V((-.079,.027,-.063))),1.))
-    plant(a,"Left",path,[(1,(4.511,93.787,47.771)),(19,(4.377,93.736,47.693)),
-          (34,(4.447,93.767,47.84)),(58,(4.464,93.77,48.223)),(149,(4.49,93.667,47.871))])
-    orient=Matrix(((-1.,.0,.0),(.0,.0,1.),(.0,1.,.0))).to_quaternion()
-    angles_hand=[Quaternion(Y,.461+q.to_euler()[1]*.33)@orient for q in angles]
-    hands=align(a,"Left",lambda f:angles_hand[f-1])
+        path.append((f,tuple(p-(q@orient)@grip),1.))
+    plant(a,"Left",path,[(1,(4.637,93.787,47.771)),(19,(4.44,93.738,47.942)),
+          (34,(4.573,93.767,47.84)),(58,(4.592,93.77,48.223)),(149,(4.64,93.667,47.871))])
+    hands=align(a,"Left",lambda f:angles[f-1]@orient)
     fire=tongues(None,(.0,.0,.0),.114,.14,.421,12,491)
     light=lamp("8 Relay","POINT",(.0,.0,.0),(1.,.481,.091),71.,.146)
     light.data.use_shadow=False
     frames=[]
     for j,m in enumerate(hands):
         q=angles[j]
-        p=m@V((.086,.0,.039))
-        contact=V((3.691,93.941,47.79))-q@V((.0,.0,.396))
-        p=p.lerp(contact,H.keyed([(1,.0),(13,.0),(19,1.),(22,1.),(31,.0)],j+1))
+        p=m@grip
         frames.append(Matrix.Translation(p)@q.to_matrix().to_4x4())
         tip=p+q@V((.0,.0,.399))
         fire.location=tip
@@ -361,7 +363,7 @@ def relay(a,n):
         fire.keyframe_insert("scale",frame=j+1)
         light.location=tip+.113*U
         light.keyframe_insert("location",frame=j+1)
-        light.data.energy=89.+19.*sin(.793*j)
+        light.data.energy=29.+11.*sin(.793*j)
         light.data.keyframe_insert("energy",frame=j+1)
     fasten(stem,frames,(.0,.0,.0))
 

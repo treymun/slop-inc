@@ -183,7 +183,10 @@ def vestibule():
         x=(u-.5)*.474
         z=.561-.221*(1.-v)**7.1-.117*(2.*u-1.)**8
         z+=.0051*sin(34*u+6*v)+.011*cos(9.*u+.431*v)+.0041*sin(71*u-4*v)
-        y=2.589+.469*v-.013*sin(13*u+3*v)
+        seam=1.-max(0.,min(1.,(v-.154)/.137))
+        seam=seam*seam*(3.-2.*seam)
+        z+=.012*seam
+        y=2.589+.469*v-.013*sin(13*u+3*v)-.019*seam
         return (2.24+x,y,z)
     wrap=profile("Lap",scarf,drape,73,42,None,.007)
     wrap.data.materials.append(trim)

@@ -219,8 +219,14 @@ def settle(scene,a,n):
 
 def postcast(tid,s,scene,actors,n):
     if tid=="sy_haem_shock":
+        import wardrobe8 as W
         spoon(actors["patient"])
         settle(scene,actors["patient"],n)
+        # The cuffs ride up when the palms turn out. Let a little of
+        # the same wool lining show above the heel of the hand.
+        rib=W.cloth("8 Lining",(.041,.044,.032),(.115,.123,.083),thread=.0017)
+        for side in ("Left","Right"):
+            W.arm_ring(actors["patient"],side,rib,-.067,.017,.028,.026,"8 Lining")
     elif tid=="sy_sweating":
         droplets(actors["patient"])
     else:

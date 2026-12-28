@@ -125,8 +125,8 @@ def athlete(row,index,n):
         if receive:
             path=V((at([(1,-15.59),(42,-15.59),(58,-14.119),(67,-13.454),(76,-13.284),
                    (84,-13.104),(91,-12.594),(119,-9.713),(150,-6.481)]),
-                   at([(1,.36),(43,.36),(61,.841),(68,.889),(79,.873),(94,.031),(150,-4.73)]),.03))
-            yaw=at([(1,1.287),(43,1.193),(56,1.681),(68,1.591),(79,.876),(109,.637)])
+                   at([(1,.36),(43,.36),(61,.841),(68,.889),(79,1.103),(94,.031),(150,-4.73)]),.03))
+            yaw=at([(1,1.287),(43,1.193),(56,1.681),(68,1.591),(79,1.107),(109,.637)])
             run=blend((f-39)/13.)*(1.-blend((f-53)/10.))+blend((f-81)/13.)
         R=-cos(yaw)*X-sin(yaw)*Y
         F=sin(yaw)*X-cos(yaw)*Y
@@ -164,8 +164,8 @@ def athlete(row,index,n):
         neck=collar+.047*U
         loft([(hips-.081*U,.166,.111,.69),(hips,.183,.137),(hips+.091*U,.171,.119)],shorts,X,Y)
         def centre(t):return hips.lerp(chest,t)
-        loft([(centre(-.023),.169,.126,.714),(centre(-.011),.179,.139,.897),(centre(.041),.177,.137),
-           (centre(.131),.169,.13,.84),(centre(.279),.15,.114,1.04),(centre(.407),.159,.119,.91),
+        loft([(centre(-.093),.183,.143,.714),(centre(-.019),.191,.151,.897),(centre(.041),.192,.152),
+           (centre(.131),.181,.144,.84),(centre(.279),.15,.114,1.04),(centre(.407),.159,.119,.91),
            (centre(.718),.197,.136),(centre(.861),.217,.133,1.04),
            (centre(1.),.203,.117),(collar-.019*U,.161,.103),(collar,.084,.073)],shirt,X,Y)
         loft([(collar-.01*U,.106,.088),(collar+.009*U,.094,.077)],edge,X,Y)
@@ -208,20 +208,32 @@ def athlete(row,index,n):
             loft([(shoulder.lerp(elbow,.576),.077,.085),(shoulder.lerp(elbow,.627),.076,.083)],edge,Y)
             loft([(shoulder.lerp(elbow,.539),.053,.059),(elbow,.053,.052),
                   (elbow.lerp(wrist,.362),.049,.049),(wrist,.033,.03)],skin,X)
-            finish=wrist+(wrist-elbow).normalized()*.113
-            oval(finish.lerp(wrist,.347),.039,.066,.043,skin)
+            direction=(wrist-elbow).normalized()
+            finish=wrist+direction*.116
+            loft([(wrist-.023*direction,.028,.029),(wrist+.021*direction,.039,.031),
+                  (wrist+.084*direction,.042,.041),(finish,.027,.023)],skin,X)
+            if close:
+                oval(wrist+.057*direction-.022*X*side+.024*Y,.017,.029,.019,skin)
             ankle=X*(side*.137)+Y*(.027*side+.286*run*sin(phase)*side)+U*(.089+max(.0,-cos(phase)*side)*run*.356*gait)
             hip=hips+.091*X*side
             if kicker and side<0:
-                j=at([(1,-.113),(25,-.094),(35,-.516),(38,-.337),(40,-.026),(43,.381),
+                j=at([(1,-.113),(25,-.094),(35,-.516),(38,-.371),(40,-.041),(43,.381),
                       (46,.596),(51,.337),(57,.12),(64,-.041)])
                 z=at([(1,.091),(26,.091),(36,.411),(39,.13),(40,.107),(43,.274),(46,.481),
                       (53,.187),(57,.09)])
                 ankle=ankle.lerp(V((-.143,j,z)),1.-run)
             if receive and side>0:
                 touch=blend((f-58)/6.)*(1.-blend((f-82)/6.))
-                j=at([(60,.123),(67,.279),(72,.161),(76,-.189),(79,.137),(82,.364)])
-                ankle=ankle.lerp(V((.226,j,.106)),touch)
+                # Cushion the arriving ball with the toe, let it roll clear
+                # during the backswing and meet it square again on the pass.
+                t=max(.0,min(1.,(f-68)/11.))
+                contact=V((-12.931-.143*sin(t*pi),.671+.037*sin(t*pi),.141))
+                delta=(contact-path)/row["scale"]
+                follow=at([(65,-.016),(68,.0),(71,.026),(73,.078),
+                           (76,.314),(77,.341),(79,.0),(82,-.20)])
+                j=min(.383,delta.dot(F)-.3-follow)
+                x=max(.136,min(.226,delta.dot(R)))
+                ankle=ankle.lerp(V((x,j,.101+.091*max(.0,follow))),touch)
             knee=joint(hip,ankle,.444,.42,Y+.17*side*X)
             shin=knee-ankle
             thigh=hip-knee
@@ -314,13 +326,13 @@ def passback(n):
         pts=[]
         faces=[]
         for i in range(count):
-            x,y=rng.uniform(-4.79,5.691),rng.uniform(-4.6,3.117)
+            x,y=rng.gauss(.0,4.147),rng.gauss(.0,3.027)
             if mat==line:
                 x=rng.uniform(-.061,.061)
             elif abs(x)<.067 or x*x+y*y<.017:continue
             dx=rng.uniform(-.009,.012)
             p=len(pts)
-            pts.extend([(x-.004,y,.03),(x+.008,y,.03),(x+dx,y+.006,.05+rng.uniform(-.009,.009))])
+            pts.extend([(x-.003,y,.03),(x+.006,y,.03),(x+dx,y+.006,.045+rng.uniform(-.006,.006))])
             faces.append((p,p+1,p+2))
         H.mesh_from("8 Turf",pts,faces,mat,True)
     rod("8 Mark",(.0,.0,.031),(.0,.0,.033),.142,line,32)
@@ -339,7 +351,8 @@ def gallery_rows(o,n):
         people.append(spectator((x,y,z),sp["yaw"],
                rng.choice(("jump","jump","phone","clap","cheer","clap","jump","point")),
                rng.randrange(34,53),tilt=-.11))
-    ensemble(people,n,13,4,palette)
+    ensemble(people,n,13,4,palette,individual=True)
+    ends(palette)
     pale=M("8 Lime",(.514,.533,.516),rough=.876)
     concrete=M("8 Beam",(.117,.136,.144),rough=.796)
     metal=M("8 Beam",(.044,.063,.073),metal=.451,rough=.47)
@@ -420,6 +433,7 @@ def gallery_rows(o,n):
 def direct(tid,s,scene,actors,n):
     o=s["set_opts"]
     passback(n)
+    field()
     for j,player in enumerate(o["_players"]):
         athlete(player,j,n)
     gallery_rows(o,n)
@@ -450,7 +464,7 @@ def postcast(tid,s,scene,actors,n):
         plant(a,side,path,guides)
         hand=align(a,side,lambda f:Quaternion((.0,1.,.0),-1.289)@
                     Quaternion((1.,.0,.0),-sgn*1.497))
-        handles.append([m@V((.084,.0,-sgn*.039)) for m in hand])
+        handles.append([m@V((.097,.0,-sgn*.041)) for m in hand])
     green=W.cloth("8 Tricot",(.016,.277,.106),(.067,.381,.171),thread=.004)
     red=W.cloth("8 Hems",(.529,.041,.016),thread=.003)
     pale=cotton("Tassels",True)
@@ -461,9 +475,10 @@ def postcast(tid,s,scene,actors,n):
         slack=max(.0,1.34-(l-r).length)
         s=4.*x*(1.-x)
         fringe=max(0.,abs(x-.5)-.5)
-        p.y+=.076*s*cos(.334*f+v)+.011*sin(34.*u+v)+.22*fringe*sin(2.*v+.417*f)
-        p.z+=.167*(v-.5)-.013*sin(.137*f+u*31.)
-        p.z-=max(0.,s)*slack*(.126+.086*cos(f*.33))+.811*fringe
+        pinch=blend((min(abs(x),abs(1.-x))-.031)*8.613)
+        p.y+=pinch*(.076*s*cos(.334*f+v)+.011*sin(34.*u+v)+.22*fringe*sin(2.*v+.417*f))
+        p.z+=(.034+.133*pinch)*(v-.5)-.013*sin(.137*f+u*31.)*pinch
+        p.z-=pinch*(max(0.,s)*slack*(.126+.086*cos(f*.33))+.811*fringe)
         return p
     fabric=profile("Stands",green,lambda u,v:scarf(u,v,1),68,10,None,.004)
     fabric.data.materials.append(pale)
@@ -481,4 +496,132 @@ def postcast(tid,s,scene,actors,n):
             pt.co=scarf(u/68.,v/10.,min(f,n))
         key(shape,"value",[(f-2,.0),(f,1.),(f+2,.0)])
     H._interp(fabric.data.shape_keys,"LINEAR")
+
+
+def field():
+    """Procedurally chalk the blades in world metres. The original markings
+    alias at the long end of the lens; new arcs and lines share one mask."""
+    mat,nt,out=H.node_mat("8 Kikuyu")
+    node,link=nt.nodes.new,nt.links.new
+    xyz=node("ShaderNodeNewGeometry").outputs["Position"]
+    separate=node("ShaderNodeSeparateXYZ")
+    link(xyz,separate.inputs[0])
+    x,y,_=separate.outputs
+    op=lambda k,a,b=0.:H.math_node(nt,k,a,b)
+    mul=lambda a,b:op("MULTIPLY",a,b)
+    add=lambda a,b:op("ADD",a,b)
+    magnitude=lambda a:op("ABSOLUTE",a)
+    inside=lambda a,b:op("LESS_THAN",a,b)
+    def noise(k):
+        blade=node("ShaderNodeTexNoise")
+        link(xyz,blade.inputs[0])
+        blade.inputs["Scale"].default_value=k
+        blade.inputs["Detail"].default_value=2.67
+        blade.inputs["Roughness"].default_value=.681
+        return add(blade.outputs["Fac"],-.5)
+    cut=noise(23.891)
+    worn=noise(2.413)
+    broad=noise(.447)
+    radius=op("SQRT",add(mul(x,x),mul(y,y)))
+    width=add(.057,mul(cut,.039))
+    mask=op("MAXIMUM",inside(magnitude(x),width),inside(magnitude(add(radius,-9.15)),width))
+    mask=op("MAXIMUM",inside(radius,.174),mask)
+    from_goal=add(52.5,mul(-1.,magnitude(x)))
+    for depth,span in ((16.5,20.16),(5.5,9.16)):
+        side=mul(inside(from_goal,depth),inside(magnitude(add(magnitude(y),-span)),width))
+        end=mul(inside(magnitude(y),span),inside(magnitude(add(from_goal,-depth)),width))
+        mask=op("MAXIMUM",mask,op("MAXIMUM",side,end))
+    end=add(from_goal,-11.)
+    penalty=op("SQRT",add(mul(end,end),mul(y,y)))
+    arc=mul(inside(magnitude(add(penalty,-9.15)),width),inside(16.5,from_goal))
+    mask=op("MAXIMUM",mask,op("MAXIMUM",arc,inside(penalty,.177)))
+    mask=op("MAXIMUM",mask,inside(from_goal,.116))
+    mask=op("MAXIMUM",mask,inside(add(34.,mul(magnitude(y),-1.)),.116))
+    stripe=inside(op("FRACT",mul(x,1./10.5)),.5)
+    cross=inside(op("FRACT",mul(y,1./8.5)),.5)
+    tone=add(add(.389,mul(cut,.85)),add(mul(worn,.421),mul(broad,.311)))
+    tone=add(tone,add(mul(stripe,.137),mul(cross,.047)))
+    turf=H.ramp_node(nt,tone,[(.0,(.011,.049,.009)),(.31,(.034,.152,.019)),
+        (.51,(.061,.239,.027)),(.69,(.117,.337,.044)),(.84,(.201,.349,.071)),(1.,(.296,.41,.101))])
+    line=H.ramp_node(nt,tone,[(.0,(.136,.183,.056)),(.21,(.321,.396,.231)),
+                      (.43,(.616,.687,.499)),(.71,(.811,.824,.713)),(1.,(.973,.951,.874))])
+    mix=node("ShaderNodeMix")
+    mix.data_type="RGBA"
+    link(mask,mix.inputs[0])
+    link(turf.outputs[0],mix.inputs[6])
+    link(line.outputs[0],mix.inputs[7])
+    bs=node("ShaderNodeBsdfPrincipled")
+    bs.inputs["Roughness"].default_value=.826
+    bs.inputs["Specular IOR Level"].default_value=.219
+    link(mix.outputs[2],bs.inputs["Base Color"])
+    link(bs.outputs[0],out.inputs[0])
+    scene=bpy.context.scene
+    scene.objects["ko_pitch"].data.materials[0]=mat
+
+
+def ends(palette):
+    """Keep relative column coordinates across the sweep of each bank.
+    Add animated physical rows at the foot of every stairway, in front of
+    the detail sheet. Their heads pop up at different parts of the move."""
+    shell=bpy.context.scene.objects["st_ko"].data
+    uv=shell.uv_layers[0]
+    for p in shell.polygons:
+        m=shell.materials[p.material_index]
+        if not m.name.startswith("ko_stand"):continue
+        loop=list(p.loop_indices)
+        for a,b in ((0,1),(3,2)):
+            lower,upper=uv.data[loop[a]],uv.data[loop[b]]
+            u=(upper.uv.x+lower.uv.x)*.5
+            lower.uv.x=u
+            upper.uv.x=u
+    r=Random(4121)
+    vs=[]
+    fs=[]
+    colours=[]
+    mode=[]
+    def quad(ids):fs.append(tuple(ids))
+    for j in range(14):
+        y=j*.714
+        h=1.411+j*.469
+        for i in range(-99,100):
+            x=i*.597+.139*sin(j*2.13+i)+.099*sin(i*3.173)
+            if min((x+.0)%10.61,10.61-x%10.61)<.636:continue
+            if r.uniform(.0,1.)<.046:continue
+            p=V((x,H.stand_xy(62.,44.,y,x,side=1),h))
+            color=r.choice(palette)
+            hair=r.choice(((.033,.017,.013),(.109,.073,.034),(.041,.026,.01)))
+            face=r.choice(SKIN)
+            t=r.uniform(.761,1.14)
+            anim=r.randrange(4)
+            start=len(vs)
+            for k,(z,width,depth,col) in enumerate([(.0,.193,.144,color),(.407,.242,.167,color),
+                     (.576,.184,.159,color),(.631,.09,.076,face),
+                     (.757,.103,.119,face),(.841,.08,.091,hair)]):
+                a=len(vs)
+                for dx,dy in ((-1,-1),(1,-1),(1,1),(-1,1)):
+                    vs.append(p+V((dx*width,dy*depth,z*t)))
+                    colours.append((*col,1.))
+                    mode.append((anim,min(1.,z*4),x))
+                if k:
+                    for t1 in range(4):
+                        b=a+(t1+1)%4
+                        quad((a-4+t1,b-4,b,a+t1))
+            quad((a,a+1,a+2,a+3))
+    m=M("8 Ends",(.17,.144,.129),rough=.691)
+    nt=m.node_tree
+    data=nt.nodes.new("ShaderNodeAttribute")
+    data.attribute_name="bank"
+    nt.links.new(data.outputs["Color"],nt.nodes["Principled BSDF"].inputs["Base Color"])
+    spectators=H.mesh_from("8 Distant seats",vs,fs,m,True)
+    attr=spectators.data.color_attributes.new("bank","FLOAT_COLOR","POINT")
+    attr.data.foreach_set("color",np.asarray(colours,dtype="f").ravel())
+    spectators.shape_key_add(name="Seated")
+    for i in range(4):
+        move=spectators.shape_key_add(name="Surge",from_mix=False)
+        xyz=np.asarray(vs,dtype="f")
+        phase,weight,pos=np.asarray(mode).T
+        xyz[:,2]+=(phase==i)*weight*(.421+.12*np.sin(3.471*pos))
+        move.data.foreach_set("co",xyz.ravel())
+        key(move,"value",[(1,.0),(36+3*i,.0),(56+5*i,1.),(72+2*i,.311),(84+4*i,.946),
+                         (99+3*i,.461),(116+4*i,1.),(132+i,.36),(149+2*i,.853)])
 

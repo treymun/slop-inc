@@ -36,11 +36,11 @@ HAIR=[(.032,.016,.012),(.012,.014,.018),(.239,.126,.042),(.161,.091,.054),(.118,
       (.073,.027,.018),(.039,.021,.01),(.419,.387,.316),(.27,.16,.033)]
 
 
-def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112):
+def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,individual=False):
     if not spots:return
     if len(spots)>limit:
         for j in range(0,len(spots),limit):
-            ensemble(spots[j:j+limit],n,seed+j,stride,dress,masked,lit,limit)
+            ensemble(spots[j:j+limit],n,seed+j,stride,dress,masked,lit,limit,individual)
         return
     rng=np.random.default_rng(seed)
     N=len(spots)
@@ -93,6 +93,20 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112):
     claps=(mode=="clap")
     sports=(mode=="jump")
     screens=np.where(phone,lit*np.array([.943,.467,.217]),.039)
+    if individual:
+        # Additional silhouettes only when the audience is close.
+        long=phase<2.71
+        shag=long|(mane<.29)
+        sunhat=(~long)&(mane>.663)
+        crown=np.where(sunhat,1.,.02)
+        flowing=np.where(long,1.,.01)
+        narrow=np.where(long,.911,1.)
+        trw*=narrow
+        size*=np.where(long,.959,1.)
+        hat=np.where(hair<.111,coat+np.array([.186,.149,.133]),gear*2.416)
+        backs=phase2<2.221
+        pack=np.where(backs,1.,.01)
+        sack=color(BOTTOM)*1.629
     fac=8
     angles=tau*np.arange(fac)/fac
     ca,sa=np.cos(angles)[None,:,None],np.sin(angles)[None,:,None]
@@ -170,6 +184,36 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112):
            (at(0,-.016,.074),.093+shag*.009,.107,1.1),
            (at(0,-.018,.117+.016*cap),.069,.072,1.06),
            (at(0,-.009,.134+.023*cap),.009,.021,.88)],hair,side,front)
+        if individual:
+            # Loose lengths, bill, cap seams and a strap across the shoulder.
+            sway=shiftx*.411+np.sin(a)*.017
+            loft([(chest-.161*Y-.137*Z+sway*X,.047*flowing,.013*flowing,.76),
+                (chest-.141*Y-.081*Z+sway*.871*X,.086*flowing,.043*flowing,.89),
+                (top-.111*Y,.107*flowing,.063*flowing),
+                (at(0,-.061,.037),.091*flowing,.077*flowing,1.21)],hair,side,front)
+            loft([(at(0,-.007,.043),.109*crown,.129*crown,.69),
+                (at(0,-.006,.057),.111*crown,.127*crown),
+                (at(0,-.013,.128),.088*crown,.091*crown,1.13),
+                (at(0,-.013,.157),.026*crown,.023*crown,1.31)],hat,side,front)
+            brim=np.where(cap>.51,1.,-1.)*.111
+            loft([(at(0,brim,.039),.091*crown,.088*crown,.49),
+                (at(0,brim,.047),.097*crown,.089*crown,.73)],hat,side,front)
+            loft([(at(0,0,.153),.018*crown,.018*crown,.49),
+                (at(0,0,.171),.012*crown,.013*crown)],hat,side,front)
+            loft([(pelvis-.178*Y+.01*Z,.121*pack,.071*pack,.58),
+                (pelvis-.173*Y+.043*Z,.174*pack,.121*pack,.87),
+                (chest-.184*Y-.059*Z,.15*pack,.132*pack),
+                (chest-.147*Y+.017*Z,.11*pack,.081*pack,1.17)],sack,X,Y)
+            loft([(pelvis-.257*Y+.07*Z,.141*pack,.047*pack),
+                (pelvis-.273*Y+.164*Z,.144*pack,.043*pack),
+                (pelvis-.271*Y+.179*Z,.141*pack,.033*pack,2.14)],sack,X,Y)
+            for sign in (-1,1):
+                pt=chest+.118*sign*X
+                loft([(pt+.092*Y-.103*Z,.033*pack,.016*pack),
+                    (pt+.07*Y+.043*Z,.027*pack,.018*pack),
+                    (pt+.071*Z,.034*pack,.018*pack,1.19),
+                    (pt-.076*Y+.052*Z,.026*pack,.021*pack),
+                    (pt-.183*Y-.061*Z,.029*pack,.017*pack,.83)],sack,X)
         loft([(at(0,.098,-.046),.014,.017),(at(0,.103,-.029),.018,.02),
               (at(0,.096,.012),.007,.009)],skin,side,front)
         if masked:

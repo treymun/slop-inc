@@ -195,12 +195,17 @@ def arm(root,spin,yel,ink,metal,wear,n):
     inner=[(-.18,.03),(-.341,-.211),(-.343,-.57),(-.216,-.799),
            (.312,-.859),(.611,-.821),(.447,-.682),(.0,-.674),
            (-.194,-.611),(-.259,-.477),(-.231,-.186),(.047,.0)]
+    # Teeth toward the machine. The heel of the bucket is on its far side.
+    inner=[(-x,z) for x,z in inner]
     shield("Scoop",inner,1.086,wear,bucket)
     for sig in (-1,1):
         shield("Scoop side",inner[:6]+[(.047,.079)],.051,ink,bucket,sig*.533)
     for i in range(6):
-        shield("Tooth",[(.477,-.844),(.822,-.844),(.621,-.713),(.447,-.713)],.103,metal,
+        shield("Tooth",[(-.477,-.844),(-.822,-.844),(-.621,-.713),(-.447,-.713)],.103,metal,
                bucket,-.466+i*.184)
+    for off in (-.567,.567):
+        for x,z in ((.031,-.039),(.157,-.491),(-.194,-.739)):
+            rod("8 Forged stud",(x,off*.901,z),(x,off,z),.045,metal,parent=bucket)
     # A lowered spoon at the start, then a curl into the cut, one load
     # shaken loose on the swing, tipped out in a forward fan.
     bend=[]
@@ -210,8 +215,8 @@ def arm(root,spin,yel,ink,metal,wear,n):
     for f in range(1,n+1):
         yaw=radians(H.keyed([(1,12.),(39,12.),(48,11.),(61,4.),(77,-32.),(86,-37.),
                          (92,-38.),(103,-31.),(124,6.),(146,14.)],f))
-        scoop=radians(H.keyed([(1,-18),(16,-14),(24,-6),(31,8),(44,68),(54,84),
-                 (69,92),(77,78),(83,28),(90,-31),(96,-39),(116,-17),(149,-4)],f))
+        scoop=radians(H.keyed([(1,-37),(16,-52),(24,-48),(31,-29),(44,23),(54,41),
+                 (69,44),(77,32),(83,-8),(90,-53),(96,-61),(116,-39),(149,-49)],f))
         dx=H.keyed([(1,5.796),(17,6.149),(23,6.281),(36,5.462),(43,4.817),(56,4.631),
                  (68,5.113),(84,5.622),(92,5.876),(106,5.861),(136,6.146)],f)
         clearance=H.keyed([(1,2.041),(17,.541),(23,-.076),(33,-.247),(42,-.114),
@@ -221,7 +226,7 @@ def arm(root,spin,yel,ink,metal,wear,n):
         qb=Quaternion(Y,scoop)
         point=root.location+spin.location+R@(pivot+dx*X)
         low=-100
-        for pt in ((.822,.0,-.844),(.277,.0,-.859),(-.216,.0,-.799),(-.343,.0,-.57)):
+        for pt in ((-.822,.0,-.844),(-.277,.0,-.859),(.216,.0,-.799),(.343,.0,-.57)):
             floor=point+R@qb@V(pt)
             low=max(low,bank(floor.x,floor.y)-floor.z)
         dz=low+clearance
@@ -242,30 +247,48 @@ def arm(root,spin,yel,ink,metal,wear,n):
     cylinders("Curl",spin,gimbal,ink,metal,.069)
     cylinders("Boom",spin,bend,yel,metal)
     cylinders("Swing",spin,shoot,yel,metal)
-    return story
+    return story,bucket
 
 
-def grit(story):
+def grit(story,bucket):
     from modern8_frost import puff
     from mathutils import Euler
     r=Random(358)
-    sand=W.cloth("8 Earth",(.419,.261,.108),(.547,.343,.211),thread=.683)
-    rock=M("8 Dust",(.326,.177,.111),rough=.917)
-    for j in range(131):
-        dumping=j>31
-        frame=r.randint(83,91) if dumping else r.randint(36,61)
+    sand=M("8 Earth",(.376,.217,.091),rough=.921)
+    rock=M("8 Dust",(.241,.136,.064),rough=.917)
+    mound=empty("8 Scoop filled",(.073,.0,-.576))
+    mound.parent=bucket
+    key(mound,"scale",[(1,(.001,)*3),(27,(.001,)*3),(34,(.53,)*3),(43,(1.,)*3),
+        (82,(1.,)*3),(86,(.82,.956,.717)),(92,(.001,)*3)])
+    key(mound,"location",[(1,(.073,.0,-.576)),(82,(.073,.0,-.576)),(89,(-.387,.0,-.627)),
+        (92,(-.578,.0,-.687))])
+    for j in range(47):
+        size=r.uniform(.084,.179)
+        x,y=r.uniform(-.557,-.027),r.uniform(-.384,.384)
+        ob=L.ball("8 Packed",size,(x,y,.058+r.uniform(.0,.22)+x*.25),rock if j%4==2 else sand,1,
+            scale=(1.242,.916,.984))
+        ob.parent=mound
+    for j in range(183):
+        dumping=j>43
+        frame=r.randint(84,92) if dumping else r.randint(26,51)
         anchor,q=story[frame-1]
-        pt=anchor+q@V((r.uniform(.257,.703),r.uniform(-.487,.478),-.724))
-        spd=r.uniform(.127,1.12)
-        v=V((spd,-.724*spd+r.uniform(-.264,.264),r.uniform(-.5,.44)))
-        size=r.uniform(.019,.141) if dumping else r.uniform(.017,.064)
+        edge=r.uniform(-.487,.478) if dumping else r.choice((-.58,.58))
+        pt=anchor+q@V((r.uniform(-.887,-.761) if dumping else r.uniform(-.641,-.206),
+                       edge,r.uniform(-.68,-.539)))
+        spd=r.uniform(.353,1.772)
+        if dumping:
+            v=q@V((-spd,r.uniform(-.44,.44),-.211))
+        else:
+            pt.z=min(pt.z,bank(pt.x,pt.y)+.047)
+            v=V((-spd,1.839*edge,r.uniform(.277,1.621)))
+        size=r.uniform(.019,.112) if dumping else r.uniform(.011,.053)
         shape=L.ball("8 Grit",size,pt,rock if j%7==2 else sand,1,
             scale=(r.uniform(.789,1.446),r.uniform(.736,1.094),r.uniform(.714,1.09)))
         key(shape,"hide_render",[(1,True),(frame-1,True),(frame,False)])
         for i in range(32):
             t=i/30.
             center=pt+v*t-U*4.905*t*t
-            h=bank(center.x,center.y)+size*.316
+            h=bank(center.x,center.y)+size*.348
             center.z=max(h,center.z)
             shape.location=center
             shape.rotation_euler=Euler((2*t+size*37,t*3+spd,7*t))
@@ -275,9 +298,118 @@ def grit(story):
     for f in (25,32,39,46,94,99,103,107):
         # Ground burst from contact of the teeth and from the falling load.
         p,q=story[min(f,86)-1]
-        v=p+q@V((.491,.0,-.817))
+        v=p+q@V((-.715,.0,-.817))
         v.z=bank(v.x,v.y)+.031
-        puff("Sand",v,V((-.961,-.181,.716)),(f,f+14,f+48),1.046,.911)
+        puff("Sand",v,V((-1.368,-.381,.716)),(f,f+14,f+48),1.141,2.537)
+
+
+def beach(ground,story):
+    """Packed trackway, broken shoulder and a changing cut. Substitute a
+    high resolution patch of bank, keeping the outer grid and its metre UVs."""
+    old=bpy.context.scene.objects["sz_bank"]
+    mat=old.data.materials[0]
+    for pt in old.data.vertices:
+        x,y,z=pt.co
+        if 2.<=x<=19. and 16.<y<32.:pt.co.z-=3.
+    def shelf(x,y):
+        dx=abs(x-ground.x)
+        dy=abs(y-ground.y)
+        t=((dx/2.29)**4+(dy/1.913)**4)**.25
+        e=min(1.,max(.0,(2.059-t)/.982))
+        e=e*e*(3.-2.*e)
+        wave=.021*cos(x*7.4+y*14.626)+.017*sin(36.28*x)*sin(37.911*y)
+        wave+=.154*sin(3.11*x+y)*sin(5.61*y-.17*x)+.061*cos(8.32*x-.651*y)
+        waves=wave*min(1.,max(.0,(t-.937)*3.5))*(.18+.82*e)
+        rut=.0
+        if x<ground.x and abs(dy-1.13)<.381:
+            rut=min(1.,max(.0,dx-1.91))*(.024*cos(dx*25.44)-.074)
+        # Sloping shoulders meet the low resolution surface under the ridge.
+        rim=min(x+2.,22.-x,y-14.,34.-y)
+        return (1.-e)*bank(x,y)+e*ground.z+waves+rut-.651*max(.0,1.-rim*.61)
+    def shade(x,y,z):
+        dx=x-ground.x
+        dy=abs(y-ground.y)
+        nearness=(max(.0,abs(dx)-1.691)**2+max(.0,abs(dy-1.131)-.31)**2)
+        angle=.067*sin(3.321*y+.913*x)+.064*cos(.71*y+5.971*x)
+        shade=(.927+angle)*(.993-.641*exp(-nearness/.181))
+        if dx<.0:shade*=1.-.159*exp(-((dy-1.131)/.341)**4)
+        return shade*H.ship_contact_ao("sz",x,y,z)
+    # 70 mm mesh in the portion under the machine. Three successive
+    # key blocks follow the bite, with loose material rolling inwards.
+    sand=H.grid_terrain("8 Loose bank",-2.,22.,14.,34.,.08,shelf,mat,ao_fn=shade)
+    for p in sand.data.polygons:p.use_smooth=True
+    sand.shape_key_add(name="Original bank")
+    fertile=[(i,pt.co.x,pt.co.y)for i,pt in enumerate(sand.data.vertices)
+             if 10.741<pt.co.x<17.25 and 18.113<pt.co.y<27.711]
+    for f,rate,spread in ((26,-.161,.674),(32,-.193,.784),(37,-.13,.831),(93,.139,.691),(99,.176,.697)):
+        p,q=story[min(f,87)-1]
+        aim=p+q@V((-.788,.0,-.774))
+        bite=sand.shape_key_add(name="Tooth bite "+str(f))
+        for i,x,y in fertile:
+            a=(x-aim.x)*.974+(y-aim.y)*.218
+            b=(y-aim.y)*.974-(x-aim.x)*.218
+            d=((a/spread)**2+(b/.571)**4)
+            if d>5.:continue
+            tooth=1.+.149*sin(34.05*b+.483*a)
+            bite.data[i].co.z+=rate*tooth*(1.-.27*d)*exp(-d)
+        key(bite,"value",[(1,.0),(f-3,.0),(f+4,1.),(f+12,.871)])
+    r=Random(348)
+    stone=M("8 Spoil",(.291,.164,.064),rough=.971)
+    flake=M("8 Clay",(.418,.274,.126),rough=.971)
+    for i in range(317):
+        a=r.uniform(-3.27,3.111)
+        d=r.uniform(2.491,3.784)
+        x,y=ground.x+cos(a)*d,ground.y+sin(a)*d*.81
+        z=shelf(x,y)
+        h=r.uniform(.031,.147)
+        ob=L.ball("8 Shale",h,(x,y,z),stone if r.random()<.327 else flake,1,
+                  scale=(1.49,1.117,.826))
+        ob.rotation_euler=(.67*sin(a),.39*cos(a),r.uniform(.0,6.23))
+
+
+def forecastle(hull):
+    """Rails and mooring points tie the small shore crew to ship scale."""
+    data=H._SHIPS["sz"]
+    r=Random(337)
+    grey=M("8 Stanchions",(.391,.416,.381),rough=.546,metal=.413)
+    cream=M("8 White rails",(.765,.755,.694),rough=.831)
+    black=M("8 Chafe",(.021,.021,.024),rough=.764)
+    paint=M("8 Weathered opening",(.037,.04,.049),rough=.934)
+    yellow=M("8 Mark",(.951,.41,.043),rough=.813)
+    side=hull.parent
+    top=data["Dp"]+3.5
+    def shape(d,z,out=.0):
+        x=data["hx"]-d
+        return V((x+data["rake"](x,z),-data["half"](x,z)-out,z))
+    for h in (.471,1.021):
+        wire("8 Guard rail",[shape(1.81*j+.371,top+h,.0) for j in range(22)],.043,cream,side)
+    for j in range(22):
+        d=1.81*j+.371
+        p=shape(d,top,.0)
+        rod("8 Upright",p-U*.421,p+U*1.061,.041,cream,parent=side)
+        if j in (2,3,9,10,15,16):
+            p.y+=1.27
+            rod("8 Bollard",p-U*.52,p+U*1.361,.331,black,parent=side)
+            rod("8 Bollard",p+U*1.199,p+U*1.397,.396,yellow,parent=side)
+    for d in (3.333,7.776,11.719,21.934,26.,29.,33.8):
+        p=shape(d,top-2.05,.16)
+        angle=(shape(d-.02,p.z)-shape(d+.02,p.z)).normalized()
+        normal=angle.cross(U)
+        rod("8 Chock",p-.411*normal,p+.116*normal,.784,grey,parent=side)
+        rod("8 Chock",p+.094*normal,p+.143*normal,.614,black,parent=side)
+        for k in range(5):
+            base=d+r.uniform(-.257,.256)
+            span=r.uniform(.964,3.741)
+            wire("8 Salt",[shape(base,p.z-.451-j*span*.2,.141) for j in range(6)],
+                 r.uniform(.017,.097),paint,side)
+    # Fore lookout, small enough to appreciate the length of the stem.
+    v=shape(5.291,top)
+    v.y+=1.396
+    rod("8 Staff",v-U*.712,v+U*8.031,.103,cream,parent=side)
+    for h in (6.3,7.817):
+        rod("8 Cross",v+U*h-V((.0,1.246,.0)),v+U*h+V((.0,1.246,.0)),.099,cream,parent=side)
+    for d in (1.03,13.1,21.313):
+        rod("8 Guy",v+U*7.817,shape(d,top),.021,grey,parent=side)
 
 
 def bankline(anchor,n):
@@ -312,7 +444,7 @@ def bankline(anchor,n):
 def direct(tid,s,scene,actors,n):
     o=s["set_opts"]
     ground=V(o["_foundation"])
-    ground.z+=.846
+    ground.z+=.497
     root=empty("8 Excavator",ground)
     spin=empty("8 Cab",(.0,.0,1.024))
     spin.parent=root
@@ -320,21 +452,14 @@ def direct(tid,s,scene,actors,n):
     ink=M("8 Charcoal",(.014,.019,.021),rough=.533)
     metal=steel()
     wear=M("8 Wear",(.19,.127,.082),rough=.697,metal=.456)
-    sand=M("8 Gravel",(.56,.397,.234),tex="sand.png",tile=2.1,rough=.863)
     crawler(root,yellow,ink,metal,wear)
     cab(spin,yellow,ink,metal,wear,None,n)
-    story=arm(root,spin,yellow,ink,metal,wear,n)
-    def plateau(u,v):
-        dx,dy=9*(u-.5),7.5*(v-.5)
-        x,y=ground.x+dx,ground.y+dy
-        e=max(abs(dx)-2.116,abs(dy)-1.572,.0)
-        fade=max(.0,1.-e/1.43)
-        z=(bank(x,y)-.176)*(1.-fade)+ground.z*fade
-        z+=.021*sin(97*u+24*v)+.033*sin(14*v)*cos(46*u)
-        return x,y,z
-    profile("Pad",sand,plateau,71,59,None,.24)
-    grit(story)
+    story,bucket=arm(root,spin,yellow,ink,metal,wear,n)
+    beach(ground,story)
+    grit(story,bucket)
     hull=next(m for m in scene.objects if m.name.startswith("ship_hawse_sz-1"))
+    forecastle(hull)
+    H.haze_box("8 Air",(684.,516.,194.),(.0,161.,76.),.0029,(.61,.453,.291),anis=.36)
     bpy.context.view_layer.update()
     bankline(hull.matrix_world.translation,n)
     workers=[]

@@ -14,12 +14,12 @@ def prepare(tid,s):
         (71,"footsteps in sand"),(84,"rattle of a boatswain's chain"),(94,"horn from across jetty"),
         (111,"brief radio squeal"),(123,"wave runs back"),(136,"a crack from trees and another gust")])
     o=gallery(s,1)
-    o.update(water_emit=None,glow=.191,sun=.93,amb=.276,fog=.00107,fog_e=.000151,
-        fire_s=1.94,plume_d=.00141,plume_glow_s=.174,ember_s=.613,n_embers=111,glow_pow=3,
-        n_crowd=81,sun_col=(.931,.046,.011),glow_col=(.816,.041,.008),
-        sky_stops=[(.0,(.471,.026,.009)),(.06,(.303,.021,.003)),
-            (.267,(.133,.011,.007)),(.56,(.031,.006,.007)),(1.,(.01,.003,.006))])
-    s.update(fx={},props={},pos=(.219,-2.191,.0),yaw=227.,ambient_scale=.769,light_scale=.936)
+    o.update(water_emit=None,glow=.381,sun=.93,amb=.276,fog=.00107,fog_e=.000216,
+        fire_s=3.12,plume_d=.00141,plume_glow_s=.214,ember_s=.733,n_embers=133,glow_pow=3,
+        n_crowd=81,sun_col=(.931,.046,.011),glow_col=(.916,.081,.017),
+        sky_stops=[(.0,(2.931,.42,.063)),(.063,(1.437,.152,.012)),(.103,(.62,.061,.014)),
+            (.267,(.169,.011,.007)),(.56,(.031,.006,.007)),(1.,(.01,.003,.006))])
+    s.update(fx={},props={},pos=(.136,-2.214,.0),yaw=227.,ambient_scale=.769,light_scale=.936)
     s["scan8"].update(flare=83,handset=62,wear=.633,pickup=1.163)
     b=s["extras"][0]
     b.update(pos=(-.661,-2.267,.0),yaw=119.)
@@ -33,7 +33,7 @@ def prepare(tid,s):
     pose(s,"Spine","x",[(1,3),(22,7),(27,17),(42,11),(56,3),(69,6)])
     act(b,13,"pain",[(1,.261),(17,.431),(23,.78),(31,.984),(43,.471),(61,.691),(83,.331)],
         [(1,.419,-.477),(14,.311,-.19),(28,-.051,-.344),(52,-.321,.321),(66,-.091,.214)],
-        blink=[9,16,24,28,34,42,53,68],cut="braid01",outfit="zipper",dye=4,
+        blink=[9,16,24,28,34,42,53,68],cut="ponytail01",outfit="zipper",dye=4,
         gripL=[(1,.337),(16,.593),(28,.517),(56,.34),(79,.226)],
         gripR=[(1,.713),(26,.916),(46,.807),(69,.841)])
     pose(b,"Head","x",[(1,13),(18,11),(28,37),(42,16),(57,3),(69,-2)])
@@ -55,7 +55,7 @@ def prepare(tid,s):
        [(1,42),(12,32),(24,34),(46,39),(71,31),(89,36),(109,51),(124,54),(150,61)],.0076,-1.186,119)
 
 
-def tide(name,z,edge,n,warm=True,peaks=None):
+def tide(name,z,edge,n,warm=True,peaks=None,day=False):
     """Broad travelling swells and wind-driven chop. The emissive caustics
     track actual horizontal sight-lines across the water from this camera."""
     import numpy as np
@@ -90,6 +90,9 @@ def tide(name,z,edge,n,warm=True,peaks=None):
     palette=[(.16,(.013,.003,.005)),(.39,(.046,.004,.004)),(.51,(.144,.011,.004)),
            (.61,(.271,.024,.006)),(.729,(.511,.058,.011)),(.891,(1.07,.211,.046))] if warm else [
            (.211,(.001,.003,.006)),(.472,(.006,.011,.017)),(.616,(.011,.023,.048)),(.862,(.163,.192,.273))]
+    if day:
+        palette=[(.16,(.043,.078,.109)),(.396,(.103,.21,.27)),(.561,(.163,.31,.417)),
+                 (.719,(.376,.546,.61)),(.801,(.834,.931,1.11)),(.967,(1.383,1.417,1.71))]
     rgb=H.ramp_node(nt,intensity,palette).outputs[0]
     ray=add(slope,add(mul(broad,.249),mul(chop,.106)))
     bright=mul(7.34,op("POWER",op("MAXIMUM",.0,intensity),4.1))
@@ -190,11 +193,12 @@ def evacuation():
 def inlet(o,n):
     from modern8_bridge import soot
     hide("rs_water")
+    verge()
     blue=[(1,.04)]+[(f+i,v)for f in (4,38,68,92,112,131,145)
             for i,v in ((-1,.066),(0,5.734),(3,4.114),(5,.117))]
     tide("Inlet",-.147,10.,n,True,
         [(12/88,.027,(.127,.467,.987),blue),(-16/69,.012,(1.,.61,.329),1.513),
-         (.361,.126,(1.,.093,.007),.481),(-.219,.217,(1.,.074,.014),.313)])
+         (.361,.126,(1.,.093,.007),.796),(-.219,.217,(1.,.074,.014),.613)])
     soot("Fire front",(-131.,935.,51.),294.,346.,.73,.61,density=.411,heat=.287)
     soot("Crown",(277.,991.,42.),141.,223.,1.17,1.37,density=.541,heat=.391)
     soot("Point",(517.,921.,61.),193.,351.,1.03,.72,density=.421,heat=.341)
@@ -232,7 +236,7 @@ def inlet(o,n):
         sitting=person.get("kind","")=="sit"
         crowd.append(spectator((x,y),person["yaw"],r.choice(["phone","watch","point","watch","watch"]),
            r.randrange(1,115),sitting,tilt=.116))
-    ensemble(crowd,n,18,4,masked=True)
+    ensemble(crowd,n,18,4,masked=True,individual=True)
     bounce((.0,1.361,2.544),(.0,-2.286,1.213),(1.,.067,.017),
          [(1,121.),(24,137.),(47,77.),(57,147.),(73,114.),(81,71.),(116,121.)],1.764)
     bounce((-1.906,-3.027,1.709),(-.413,-2.193,1.37),(1.,.264,.087),22.263,.761)
@@ -262,14 +266,17 @@ def postcast(tid,s,scene,actors,n):
     left=[]
     for j in range(n):
         f=j+1
-        target=b["bp"]["RightArm"][j]+V((.072,-.103,-.101))
-        wait=V((-.091,-2.273,.917))
+        # Pressure follows the sleeve as her right arm turns toward the water.
+        press=H.keyed([(1,-.184),(24,-.144),(28,-.141),(34,-.15),(38,-.149),
+                       (43,-.152),(48,-.162),(52,-.171),(56,-.174),(65,-.176)],f)
+        target=b["bp"]["RightArm"][j]+V((.087,press,-.112))
+        wait=V((-.091,-2.496,.917))
         level=H.keyed([(1,.0),(17,.0),(24,.717),(32,1.),(67,1.),(84,.014)],f)
         left.append((f,tuple(wait.lerp(target,level)),1.))
     plant(a,"Left",left,[(1,(.03,-2.603,.916)),(22,(-.024,-2.61,1.056)),
         (39,(-.089,-2.561,1.171)),(61,(-.091,-2.556,1.174)),(88,(-.063,-2.49,.96))])
-    align(a,"Left",lambda f:Quaternion(U,2.986)@Quaternion((.0,1.,.0),-.276)@
-           Quaternion((1.,.0,.0),1.676),[(1,.0),(16,.0),(25,1.),(62,1.),(83,.0)])
+    align(a,"Left",lambda f:Quaternion(U,3.192)@Quaternion((.0,1.,.0),-.261)@
+           Quaternion((1.,.0,.0),1.399),[(1,.0),(16,.0),(25,1.),(62,1.),(83,.0)])
     plant(a,"Right",[(1,(.311,-1.966,1.159),.287),(47,(.21,-1.92,1.093),.31),
              (57,(.239,-1.638,1.493),1.),(64,(.264,-1.581,1.492),1.),
              (72,(.252,-1.649,1.527),1.),(97,(.327,-1.827,1.106),.112)],
@@ -309,4 +316,41 @@ def postcast(tid,s,scene,actors,n):
              (-.043,.0,.0),(.036,.0,.0),(.083,.053*side,-.074),(.119,.057*side,-.191)],.009,trim,bag)
     box("8 Card",(.112,.006,.061),(.011,-.112,-.254),label,.003,parent=bag)
     print_on("8 Tag","FILES",(.011,-.118,-.254),.024,trim,parent=bag)
+
+
+def verge():
+    """Ragged silhouettes break the ridgeline where the front descends.
+    Use the actual station heights from the bank, including any first-light
+    embers prematurely hidden by the old faceted strip."""
+    r=Random(530)
+    ash=M("8 Ash",(.014,.006,.004),rough=.914)
+    red=M("8 Brush",(.016,.004,.001),emit=(1.,.033,.009),emit_strength=.29)
+    hot=M("8 Ambertips",(.016,.004,.001),emit=(1.,.127,.009),emit_strength=1.17)
+    ridge=bpy.context.scene.objects["rs_hills"]
+    vertices=[v.co.copy()for v in ridge.data.vertices if abs(v.co.y-1100.)<.04 and v.co.z>1.]
+    if len(vertices)<6:return
+    def plant(name,tr,indices,mat):
+        if tr:H.mesh_from("8 "+name,tr,indices,mat)
+    def fire(x):
+        return sin(x*.019)+cos(x*.041)+.4*sin(.231*x)
+    shapes=[([],[])for _ in range(3)]
+    for a,b in zip(vertices,vertices[1:]):
+        if not -877.<a.x<1157.:continue
+        for k in range(23):
+            v=a.lerp(b,k/23.)
+            v.y-=r.uniform(2.,51.)
+            high=r.uniform(5.,17.)+2.71*fire(v.x)
+            bend=r.uniform(-4.,3.)
+            width=r.uniform(1.,3.51)
+            border=0 if r.random()>.16*max(.0,fire(v.x)+.714) else r.choice((1,1,1,2))
+            verts,faces=shapes[border]
+            points=[(-width,-12.),(width,-12.),(width*.23+bend*.49,high*.611),
+                (width+bend,high*.77),(bend+width*.71,high),
+                (bend,high*.94),(bend-width*.581,high*1.041),
+                (bend-width,high*.686),(-width*.23+bend*.49,high*.577)]
+            i=len(verts)
+            verts.extend([v+V((x,.0,z))for x,z in points])
+            faces.append(tuple(range(i,i+len(points))))
+    for pair,mat in zip(shapes,(ash,red,hot)):
+        plant("Burn scars",*pair,mat)
 

@@ -239,7 +239,7 @@ def sneeze(s):
           [(1,.67,.41),(13,-.22,.12),(23,-.11,-.46),(39,.15,-.52),(55,-.57,-.61),
            (74,-.91,-.25),(88,-.56,-.16),(103,.75,-.76),(121,.29,-.85),(132,-.64,-.37)],
           shirt="canvas",cut="short01",footfall=True,dart=True,blink=[5,23,30,39,54,83,101,124],
-          gripR=[(1,.47),(14,.51),(21,.43),(28,.51),(52,.37),(76,.46),(92,.61),(111,.43),(132,.37)],
+          gripR=[(1,.414),(14,.469),(21,.416),(28,.433),(52,.392),(76,.416),(92,.487),(111,.447),(132,.401)],
           gripL=[(1,.24),(17,.26),(33,.16),(54,.31),(94,.16),(112,.22),(134,.36)])
     pose(s,"Head","x",[(1,-3),(11,-7),(25,8),(32,1),(39,6),(54,3),(72,1),(93,7),(115,11),(131,3)])
     pose(s,"Head","y",[(1,21),(14,7),(23,-6),(55,-8),(77,-19),(93,-28),(109,15),(121,13),(135,-17)])
@@ -368,14 +368,24 @@ def blow(a,actors):
     from modern8_watch import align
     N=nose(a)
     path=[]
+    import cast_geo8 as G
+    import numpy as np
+    original,_,_,curls=G.glove(2,False,"Right")
+    # Sweep the paper around the knuckles. Sample both ends of the
+    # squeeze so the index and thumb do not emerge through the folds.
+    xs,ys,zs=np.vstack([curls[0]*(1.-g)+curls[1]*g for g in (.171,.471)]).T
+    def canopy(x,y):
+        return min(-.031,float(np.min(zs+((x-xs)**2+(y-ys)**2)/.049))-.0043)
+    centre=V((.111,.017,canopy(.111,.017)))
     frames=skin_frames(a,"Head")
     for i,m in enumerate(frames):
         f=i+1
         t=H.keyed([(1,.0),(13,.0),(18,.42),(21,1.),(51,1.),(58,.89),(68,.0)],f)
-        distance=H.keyed([(1,.113),(21,.064),(26,.057),(31,.069),(37,.059),(53,.064),(67,.193)],f)
-        path.append((f,m@(N+V((-.096,-distance,-.046))),t))
-    plant(a,"Right",path,[(1,(.624,.829,1.11)),(21,(.641,.812,1.317)),
-                       (37,(.629,.85,1.23)),(59,(.643,.761,1.07)),(87,(.687,.879,1.219))])
+        distance=H.keyed([(1,.113),(18,.056),(19,.041),(21,.019),(26,.008),(31,.021),(37,.01),(53,.017),(67,.193)],f)
+        local=Quaternion((.0,1.,.0),-.094)@Quaternion((1.,.0,.0),1.607)
+        path.append((f,m@(N+V((.0,-distance,-.012))-local@centre),t))
+    plant(a,"Right",path,[(1,(.589,.893,1.081)),(21,(.486,1.011,1.095)),
+                       (37,(.448,1.001,1.113)),(59,(.536,.911,1.061)),(87,(.687,.879,1.219))])
     inherited=glove_space(a)
     def angle(f):
         pressed=frames[f-1].to_quaternion()@Quaternion((.0,1.,.0),-.094)@Quaternion((1.,.0,.0),1.607)
@@ -384,16 +394,19 @@ def blow(a,actors):
     hand=align(a,"Right",angle)
     # One sheet folded under fingers. Points flex separately at each punch.
     fold=empty("8 Thin tissue")
-    fasten(fold,hand,(.106,.029,-.052))
+    fasten(fold,hand,centre)
     fibre=M("8 Thin paper",(.663,.685,.616),rough=.819)
     for j in range(2):
         def tissue(u,v):
-            width=(.162-.017*v)
-            depth=.0048*sin(u*23+.84*j)*cos(v*6.)+.007*sin(7.*u+j)+.04*u**6+.063*(1.-u)**4
-            return ((v-.376)*.164-.012*j,(u-.487)*width+.007*sin(17*u)*v,depth-.003*j)
-        profile("Tissue",fibre,tissue,26,16,fold,.00052)
-    key(fold,"scale",[(1,(.81,1.,1.)),(15,(1.,1.,1.)),(27,(.74,.87,1.)),
-        (42,(.717,.87,1.)),(71,(1.,1.,1.)),(98,(.92,.81,1.)),(131,(.733,.87,1.))])
+            x=centre.x+(v-.406)*.142-.011*j+.0071*sin(u*8.1+v)
+            y=centre.y+(u-.531)*(.153-.017*v)+.005*sin(17.*u+v*3.1)*v
+            corner=.021*(1.-v)**4+.019*u**5+.023*(1.-u)**6
+            z=min(canopy(x,y),-.048+corner+.014*cos(7.31*v+u*3.1))
+            depth=.0026*sin(u*23+.84*j)*cos(v*6.)+.0021*sin(7.*u+j)-.003*j
+            return x-centre.x,y-centre.y,z-centre.z+depth
+        profile("Tissue",fibre,tissue,36,32,fold,.00052)
+    key(fold,"scale",[(1,(.981,1.,1.)),(15,(1.,1.,1.)),(27,(.967,.979,.91)),
+        (42,(.953,.976,.937)),(71,(1.,1.,1.)),(98,(.978,.993,1.)),(131,(.962,.975,.917))])
     visitor=actors["extra0"]
     for ob in visitor["meshes"]:ob.hide_render=True
     skirt=W.cloth("8 Knife pleat",(.034,.029,.041),(.126,.071,.093))

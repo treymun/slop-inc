@@ -2,6 +2,7 @@
 from importlib import import_module
 
 FAMILIES = {
+    "hill": ("hi_apophis",),
     "columns": ("hi_luxor",),
     "terrace": ("hi_eclipse",),
     "bowl": ("hi_losangeles",),

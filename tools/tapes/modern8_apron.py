@@ -327,6 +327,19 @@ def postcast(tid,s,scene,actors,n):
     import numpy as np
     for piece in scene.objects:
         if piece.parent!=a["arm"] or piece.type!="MESH":continue
+        if piece.name.startswith("8 Rolled arm"):
+            # Keep the raised shoulder inside the short sleeve even in
+            # the most extreme foreshortening of the second cough.
+            side="Left" if "Left" in piece.vertex_groups[0].name else "Right"
+            root=a["arm"].data.bones[side+"Arm"].head_local
+            fore=a["arm"].data.bones[side+"ForeArm"].head_local
+            axis=(fore-root).normalized()
+            for v in piece.data.vertices:
+                u=(v.co-root).dot(axis)/(fore-root).length
+                t=max(.0,min(1.,(.292-u)/.133))
+                v.co=v.co.lerp(root.lerp(fore,u),.483*t*t*(3.-2.*t))
+            piece.data.update()
+            continue
         if [g.name for g in piece.vertex_groups]!=["Hips","Spine02","Spine01","Spine"]:continue
         for v in piece.data.vertices:
             z=v.co.z*a["scale"]

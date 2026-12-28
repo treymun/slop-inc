@@ -55,7 +55,7 @@ def prepare(tid,s):
         [(1,-.144,.061),(21,.193,.24),(33,-.283,.518),(51,.178,.456),
           (81,.043,.171),(130,-.099,.512)],blink=[18,28,62,87,135,149],
         shirt="linen",lived=True,wear=.66,tuck=True,cut="short02",
-        gripL=[(1,.445),(17,.557),(24,.474),(33,.609),(74,.511),(121,.491),(138,.62)],
+        gripL=[(1,.554),(17,.557),(24,.551),(33,.563),(74,.568),(121,.551),(138,.562)],
         gripR=[(1,.32),(36,.281),(68,.537),(92,.661),(131,.293)])
     pose(s,"Head","y",[(1,-9),(19,-14),(29,-7),(45,6),(94,-11),(138,4)])
     pose(s,"Head","x",[(1,-4),(16,1),(27,-14),(36,-22),(74,-11),(98,-21),(149,-29)])
@@ -134,6 +134,7 @@ def finder(body,n):
 
 def direct(tid,s,scene,actors,n):
     hide("hb_water")
+    harbour(s["set_opts"],n)
     watchers=[]
     rnd=Random(119)
     for pt in s["set_opts"]["_spots"]:
@@ -145,7 +146,7 @@ def direct(tid,s,scene,actors,n):
     for x,y,mode,at in [(-1.218,-.946,"phone",27),(-2.31,-.74,"jump",93),(-1.76,.254,"clap",14),
           (.762,.164,"watch",32),(1.844,-.119,"cheer",68),(-.081,.027,"watch",67)]:
         watchers.append(spectator((x,y),180+rnd.uniform(-14,14),mode,at,tilt=.31,h=.931))
-    ensemble(watchers,n,13,4)
+    ensemble(watchers,n,13,4,individual=True)
     # Each facing band receives the light from a sector of sky.
     highlights=[]
     for slope in (-.354,-.067,.281):
@@ -198,10 +199,53 @@ def postcast(tid,s,scene,actors,n):
     frames=framing(n)
     phone=finder(empty("8 Glass"),n)
     fasten(phone,frames,(.0,.0,.0))
-    plant(a,"Left",[(i+1,tuple(m@V((-.101,.021,-.081))),1.)for i,m in enumerate(frames)],
+    plant(a,"Left",[(i+1,tuple(m@V((-.12709,-.02519,-.11711))),1.)for i,m in enumerate(frames)],
          [(1,(.081,-2.014,1.311)),(24,(.131,-1.983,1.463)),(36,(.147,-1.96,1.559)),
               (66,(.171,-1.947,1.477)),(96,(.211,-1.993,1.47)),(150,(.124,-1.954,1.581))])
-    # +X goes up, +Y toward the lens, +Z across the camera to the right.
+    # Finger pads catch on the back, thumb presses the lower left bezel.
+    # Roll from the carrier's frame to the plane of the screen.
     axis=Matrix(((.0,.0,1.),(.0,-1.,.0),(1.,.0,.0))).to_quaternion()
-    align(a,"Left",lambda f:frames[f-1].to_quaternion()@axis@Quaternion((.0,1.,.0),.271))
+    roll=Quaternion(U,-1.24894)@Quaternion((.0,1.,.0),-.33579)@Quaternion((1.,.0,.0),-.69547)
+    align(a,"Left",lambda f:frames[f-1].to_quaternion()@roll@axis@Quaternion((.0,1.,.0),.271))
+
+
+def harbour(o,n):
+    """The clip opens on a miniature of topmast lights and signal lines.
+    Resolve the pinpoints into a fleet at anchor, catching the bursts."""
+    scene=bpy.context.scene
+    iron=M("8 Painted jetty",(.037,.067,.079),rough=.44)
+    wood=M("8 Timber",(.096,.076,.047),rough=.81)
+    footlight=M("8 Lamp",(.316,.267,.121),emit=(1.,.64,.26),emit_strength=2.713)
+    halyard=M("8 Halyard",(.189,.19,.171),rough=.63)
+    for i in range(2):
+        rr=scene.objects["hb_pier_rail"+(".001" if i else "")]
+        for j in range(44):
+            x=-63.+126.*j/43
+            rod("8 Pier rail",(x,.0,-1.166),(x,.0,.061),.064,iron,parent=rr)
+            if j%3==2:
+                rod("8 Mooring",(x,.0,-4.161),(x,.0,-.789),.193,wood,parent=rr)
+                rod("8 Bulwark",(x,.0,-.824),(x,.0,-.71),.197,footlight,parent=rr)
+        rod("8 Pier rail",(-63.,.0,-.476),(63.,.0,-.476),.043,iron,parent=rr)
+    for i,(x,y,yaw,L0) in enumerate(o["ships"]):
+        ship=scene.objects["ts_s"+str(i)]
+        sheet=M("8 Storm display",(.503,.541,.416),rough=.89,
+            emit=(.817,.481,.24) if i%3==0 else (.373,.581,.883),emit_strength=.17)
+        glow(sheet,[(f,.081+sum(.281*exp(-(f-at)/9.-abs(x/y-a/b)*1.457)
+                    for at,(a,b,c),col,style,size in ROUNDS if f>=at))for f in range(1,n+1,3)])
+        z=-2.5+.078*L0
+        for k,(mx,h)in enumerate(((.278,.68),(.0,.75),(-.261,.68))):
+            # Small triangular pennants stretched on the inner stays.
+            rise=h*(.44+.17*(1. if k==1 else .0))
+            def billow(u,v):
+                w=u*(1.-v)
+                xx=mx+.232*w+.017
+                yy=-.013-.044*sin(pi*u)*sin(pi*v)-.004*sin(31.*v+u)
+                zz=.114+.08*w+v*rise
+                return L0*xx,L0*yy,L0*zz+z
+            profile("Display",sheet,billow,11,17,ship)
+            for v in (.0,1.):
+                rod("8 Stay",billow(.0,v),(L0*mx,.0,z+L0*(.114+v*rise)),.046,halyard,parent=ship)
+            rod("8 Stay",billow(1.,.0),(L0*(mx+.292),.0,z),.041,halyard,parent=ship)
+            for j in range(-3,4):
+                rod("8 Ladder",(L0*(mx+j*.018),-L0*.078,z),(L0*mx,-L0*.019,z+.313*L0),.041,halyard,parent=ship)
 

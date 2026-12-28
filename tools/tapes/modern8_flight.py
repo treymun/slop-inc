@@ -233,11 +233,44 @@ def headset(left,n):
                (1.281,-1.392,.784),(1.274,-1.317,.813)],black,.0034)
 
 
+def open_hand(actor,side):
+    # Even the most relaxed hand has curled knuckles and an opposed thumb.
+    # Extend each knuckle into the plane of the high five as they reach.
+    import cast_geo8 as geo
+    import cast8 as cast
+    sign=1. if side=="Right" else -1.
+    center=V(cast.rest(actor,side+"Hand"))
+    frame=Matrix(geo.basis(cast.rest(actor,side+"Hand")-cast.rest(actor,side+"ForeArm"),(0.,-1.,.13)))
+    skin=next(o for o in bpy.context.scene.objects
+        if o.parent==actor["arm"] and o.name.startswith("Fingers") and side in o.name)
+    keypose=skin.shape_key_add(name="Touch",from_mix=False)
+    verts=[frame.transposed()@(p.co*actor["scale"]-center) for p in keypose.data]
+    weights=[]
+    neighbours=[[] for p in verts]
+    for edge in skin.data.edges:
+        i,j=edge.vertices
+        neighbours[i].append(j)
+        neighbours[j].append(i)
+    for x,y,z in verts:
+        t=max(0.,min(1.,(y-sign*z-.018)/.034))*max(.0,min(1.,(x-.009)/.036))
+        weights.append(t*max(.0,min(1.,(.129-x)/.032)))
+    for _ in range(8):
+        weights=[.33*w+.67*sum(weights[i] for i in ids)/len(ids) if ids else w
+                 for w,ids in zip(weights,neighbours)]
+    for p,v,stretch in zip(keypose.data,verts,weights):
+        x,y,z=v
+        v=Quaternion((1.,.0,.0),.738*sign*stretch)@v
+        v.z+=sign*(.056*max(.0,min(.068,x-.015))+.203*max(.0,x-.083))
+        p.co=(center+frame@v)/actor["scale"]
+    key(keypose,"value",[(70,.0),(79,.326),(84,.781),(86,1.),(89,1.),(95,.419),(107,.0)])
+
+
 def celebration(a,b,n):
     from modern8_contact import plant
     from modern8_watch import align
     target=V((.662,-2.151,1.559))
     for actor,side,sig in ((a,"Left",1),(b,"Right",-1)):
+        open_hand(actor,side)
         if actor==a:
             route=[(1,(1.141,-2.011,1.159),1.),(11,(1.126,-2.021,1.156),1.),
                 (22,(1.139,-2.039,1.132),1.),(42,(1.163,-2.037,1.148),1.),
@@ -252,7 +285,7 @@ def celebration(a,b,n):
                   (76,(.436,-2.41,1.279))]
         route.extend([(f,tuple(target+V((sig*x,y,z))),w) for f,x,y,z,w in (
             (78,.274,-.103,-.126,1.),(82,.219,-.023,-.078,1.),(85,.112,-.017,-.027,1.),
-            (87,.026,.0,.0,1.),(88,.024,.006,.007,1.),(89,.035,.009,.008,1.),
+            (87,.024,.0,.0,1.),(88,.0236,.006,.007,1.),(89,.035,.009,.008,1.),
             (92,.151,-.026,-.014,1.),(96,.217,-.054,-.099,1.),
             (104,.241,-.126,-.393,.79),(114,.331,.0,-.352,.237),(127,.391,.0,-.489,.0))])
         guides.extend([(f,tuple(target+V((sig*x,y,z))))for f,x,y,z in (

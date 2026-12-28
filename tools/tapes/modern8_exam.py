@@ -104,13 +104,15 @@ def neuro(s):
     pose(s,"Head","z",[(1,-11),(36,11),(46,21),(82,4),(91,-7),(108,6),(151,-22),(163,-17),(177,12),(191,21)])
     # The last heel travels in a separate, slower arc than the wrists.
     # Settle onto both elbows. One brief twitch remains after contact.
-    for bone,axis,bend in [("LeftUpLeg","x",-2.7),("RightUpLeg","x",-8.6),
+    for bone,axis,bend in [("RightUpLeg","x",-8.95),
           ("RightUpLeg","y",19.85),("RightUpLeg","z",-20.15),("RightLeg","x",-52),
-          ("RightLeg","z",-17),("Spine01","x",15),("LeftArm","y",-15),
+          ("RightLeg","z",-33.49),("RightFoot","z",-25.47),
+          ("Spine01","x",15),("LeftArm","y",-15),
           ("RightArm","y",10),("Head","y",8)]:
         late=3 if "Leg" in bone else 0
         pose(s,bone,axis,[(1,0),(178+late,0),(184+late,bend*.48),(191+late,bend),
-                          (195+late,bend*.944),(200,bend)])
+                          (195+late,bend*(.986 if late else .944)),(200,bend)])
+    pose(s,"LeftUpLeg","x",[(1,0),(181,0),(186,-4.1),(189,-3.42),(194,-3.318),(200,-3.37)])
     s["reach"]=[dict(bone="LeftForeArm",keys=[
          [1,[.09,1.241,.899],0.],[75,[-.192,.732,.918],0.],
          [91,[.027,.721,.889],.4],[101,[.162,.75,.935],1.],[109,[.14,.759,.937],1.],

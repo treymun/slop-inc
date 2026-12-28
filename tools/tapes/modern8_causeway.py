@@ -22,15 +22,16 @@ def prepare(tid,s):
        palms=[(-5.116,-1.417,6.237),(-3.117,1.211,5.94),(6.77,-1.62,9.2),(3.167,1.23,7.484)],
        sky_stops=[(.0,(.531,.692,.793)),(.027,(.221,.449,.719)),(.144,(.081,.211,.584)),
            (.34,(.057,.146,.461)),(1.,(.031,.097,.311))],
-       clouds=[(-1001,4831,763,1871),(317,4487,831,1621),(-2933,5711,857,1768),
-              (1889,4429,563,1143),(-276,6073,1701,1866)])
+       clouds=[(-1511,4831,641,1791),(-870,4731,677,1176),(921,4203,831,1794),
+              (-1873,5711,901,2246),(1889,4429,563,1491),(-276,6073,1701,2182),
+              (-1111,5961,643,718),(2246,4211,546,791),(-813,4556,1034,1461)])
     s.update(fx={},props={},light_scale=.938,ambient_scale=.679,pos=(1.007,-4.637,.0),yaw=191.)
     s["scan8"].update(handset=43,flare=74,pickup=1.131,wear=.536)
     act(s,12,"calm",[(1,.171),(18,.22),(26,.694),(31,.347),(51,.467)],
         [(1,-.133,.047),(16,.16,.14),(27,-.336,.13),(37,.071,.317)],
         cut="short04",shirt="linen",lived=True,tuck=True,blink=[18,28,57,69],
-        gripR=[(1,.497),(14,.597),(29,.681),(46,.717)],
-        gripL=[(1,.711),(31,.577),(42,.541),(69,.733)])
+        gripR=[(1,.654),(14,.669),(29,.681),(46,.692)],
+        gripL=[(1,.578),(31,.596),(42,.591),(69,.613)])
     pose(s,"Head","x",[(1,-13),(12,-7),(29,-15),(65,-18),(150,-26)])
     pose(s,"Head","y",[(1,-13),(23,-21),(34,-17),(56,-6),(149,-8)])
     marks=[]
@@ -72,16 +73,22 @@ def glasses(a,n):
         up=H.keyed([(1,.0),(9,.029),(13,.331),(19,.861),(23,1.),(n,1.)],f)
         aim=m@Matrix.Translation(nose(a)+V((.0,-.026,.031))) if f<=1 else m@offset
         if f==1:offset=Matrix.Translation(nose(a)+V((.0,-.026,.031)))
-        ready=Matrix.Translation(V((.92,-4.339,1.281+.031*sin(f*.229))))@Matrix.Rotation(3.281,4,"Z")
-        frames.append(ready.lerp(aim,up))
+        ready=Matrix.Translation(V((.92,-4.272,1.281+.031*sin(f*.229))))@Matrix.Rotation(3.281,4,"Z")
+        near=ready.lerp(aim,up)
+        near.translation+=V((.0,.041*sin(pi*up)-.011*up**7,.0))
+        frames.append(near)
     fasten(unit,frames,(.0,.0,.0))
-    for side,sign in (("Right",1.),("Left",-1.)):
-        pts=[(f,m@V((-.101*sign,.0,-.046)),1.)for f,m in enumerate(frames,1)]
+    # One hand cups the near barrel, the other wraps around the far
+    # adjustment ring. Do not invert the palm with the sight line.
+    for side,sign,hold,turn in (
+        ("Right",1.,(-.08363,-.01197,-.07003),(-1.133,-.236,.574)),
+        ("Left",-1.,(.12454,-.02026,-.02938),(-1.387,-.374,1.262))):
+        pts=[(f,m@V(hold),1.)for f,m in enumerate(frames,1)]
         guides=[(1,(1.061+.21*sign,-4.529,1.081)),(22,(1.019+.31*sign,-4.516,1.247)),
                 (n,(1.017+.28*sign,-4.531,1.214))]
         plant(a,side,pts,guides)
-        align(a,side,lambda f:frames[f-1].to_quaternion()@Quaternion(U,-1.463)@
-             Quaternion((0.,1.,.0),-.27)@Quaternion((1.,.0,.0),-1.479))
+        align(a,side,lambda f:frames[f-1].to_quaternion()@Quaternion(U,turn[0])@
+             Quaternion((0.,1.,.0),turn[1])@Quaternion((1.,.0,.0),turn[2]))
         line=[m@V((-.077*sign,-.077,-.021))for m in frames]
         lead("8 Neckstrap",[line,[p+V((.038*sign,-.048,-.217))for p in line],
           [p+V((.034*sign,-.137,-.311))for p in line],
@@ -160,6 +167,12 @@ def pad(scene,n):
 
 
 def seawall(o,n):
+    from modern8_inlet import tide
+    hide("lo_water","palm_frond_lo")
+    tide("River",-.385,1.827,n,False,[
+        (-.085,.015,(1.,.739,.358),[(1,.016),(34,.063),(53,.471),(79,.733),(97,.116)]),
+        (.191,.074,(.851,.937,1.),.391),(-.297,.153,(.761,.827,.966),.117)],True)
+    palms(o)
     rng=Random(17)
     watchers=[]
     for row in o["_spots"]:
@@ -169,10 +182,10 @@ def seawall(o,n):
         watchers.append(spectator(row["pos"],row["yaw"],
           rng.choice(("phone","clap","point","camera","watch","cheer","watch")),
           rng.randint(24,41),row["kind"]=="sit",tilt=.149))
-    for x,y,style,cue in [(-1.47,-1.35,"camera",19),(-1.94,.771,"watch",16),(-2.41,-2.014,"cheer",27),
-            (-.96,.26,"point",33),(.661,-1.29,"clap",32),(1.011,.411,"phone",3),(-.287,2.11,"phone",31)]:
+    for x,y,style,cue in [(-1.47,-1.35,"camera",12),(-1.94,.771,"watch",16),(-2.41,-2.014,"cheer",27),
+            (-.96,.26,"point",22),(.661,-1.29,"clap",24),(1.011,.411,"phone",3),(-.287,2.11,"phone",27)]:
         watchers.append(spectator((x,y,.136 if y>2 else .0),189+rng.uniform(-14.,14.),style,cue,y>2,tilt=.13))
-    ensemble(watchers,n,56,3)
+    ensemble(watchers,n,56,3,individual=True)
     dark=M("8 Black plastic",(.017,.021,.037))
     grey=M("8 Ivory plastic",(.54,.56,.581))
     orange=M("8 Safety",(.73,.046,.012))
@@ -225,4 +238,47 @@ def postcast(tid,s,scene,actors,n):
     a=actors["patient"]
     collar_fit(a,-.005)
     glasses(a,n)
+
+
+def palms(o):
+    """Serrated fan leaves, veined midribs and scales left on the trunks."""
+    r=Random(719)
+    scene=bpy.context.scene
+    bark=M("8 Fibre",(.161,.097,.043),rough=.964)
+    tan=M("8 Husk",(.396,.296,.153),rough=.927)
+    rib=M("8 Midrib",(.247,.286,.083),rough=.751)
+    leaves=[M("8 Palm",col,rough=.59)for col in ((.091,.184,.053),(.184,.297,.074),
+              (.231,.354,.061),(.041,.119,.034),(.316,.244,.063))]
+    for i,(x,y,h) in enumerate(o["palms"]):
+        base=scene.objects["palm_lo"+str(i)]
+        for j in range(int(h/.18)):
+            t=.18*j
+            rod("8 Bark",(.0,.0,t),(.0,.0,t+.157),.227-t*.049/h,
+                bark if j%3 else tan,12,.254-t*.044/h,base)
+        for j in range(16):
+            a=tau*j/16.+.023*i
+            length=r.uniform(2.77,3.431)
+            fall=r.uniform(.77,2.266)
+            dx=V((cos(a),sin(a),.0))
+            dy=U.cross(dx)
+            def stem(t):
+                return dx*length*t+U*(h+sin(t*pi*.84)*.467-fall*t*t)
+            wire("8 Spine",[stem(w/8.)for w in range(9)],.022,rib,base)
+            verts=[]
+            faces=[]
+            for sign in (-1,1):
+                for l in range(22):
+                    t=.211+.0316*l
+                    w=(.537+.116*sin(15.*t))*sin(pi*(t-.147))**.517
+                    b=dy*sign*w-U*abs(w)*r.uniform(.56,1.45)+dx*.371
+                    p=stem(t)
+                    k=len(verts)
+                    verts.extend([p,stem(t+.03),p+dx*.129+.426*b,p+b,
+                                  p+.436*b,stem(t+.016)+.493*b+.061*U])
+                    faces.extend([(k,k+1,k+2,k+5),(k+5,k+2,k+3),(k+3,k+4,k+5),(k+4,k,k+5)])
+            name="8 Frond"
+            ob=H.mesh_from(name,verts,faces,r.choice(leaves),True)
+            ob.parent=base
+            key(ob,"rotation_euler",[(f,(.0,.0,.018*sin(f*.161+j)+.027*sin(f*.037+i)))
+                                    for f in range(1,181,4)])
 
