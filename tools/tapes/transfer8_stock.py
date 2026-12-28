@@ -144,6 +144,8 @@ def _vhs_marks(image, v, source_frame, counter_start, night, count=0):
 def _digital_marks(image, medium, t, frame, v, camera, tid):
     if medium == 'phone':
         signal.handset(image,tid,frame)
+        if tid=='hi_luxor' and frame>=83:
+            t=(frame-83)/30.
         # Draw an understated, rounded built-in handset counter.
         chip = image[32:77,38:185]
         chip_bg = chip.copy()

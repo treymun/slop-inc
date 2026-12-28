@@ -101,6 +101,8 @@ def place(image,tid,f):
 # The two amateur long-lens observers feather the same rocker in
 # opposite directions. Match the camera's actual focal length curve.
 OPTICS={
+    'hi_eclipse':(24,113,37.,[(1,37),(13,44),(23,51),(38,138),(58,303),(71,331),
+           (82,282),(89,153),(97,54),(109,29),(127,26),(151,31),(172,34),(180,32)]),
     'hi_liftoff':(42,179,31.,[(1,31),(11,32),(22,41),(35,43),(42,51),
          (61,163),(73,254),(94,309),(111,381),(141,433),(148,401),(164,296),(180,279)]),
     'hi_suez':(93,150,23.,[(1,73),(12,79),(42,77),(64,68),(86,64),(96,64),
@@ -110,6 +112,16 @@ OPTICS={
 
 def handset(image,tid,frame):
     f=frame+1
+    if tid=='hi_luxor':
+        # The witness exported two consecutive clips with the phone
+        # clock intact. Real elapsed time jumps by sixteen minutes.
+        label=Key(154,38)
+        label.block(0,0,152,37,(34,26,18),164)
+        label.label(14,25,'12:48 PM' if f<84 else '1:04 PM',PAPER,.72,3)
+        ink,left=label.transfer()
+        area=image[35:73,764:918]
+        area[:]=np.minimum(255.,area*left+ink+.5).astype(np.uint8)
+        return
     if tid not in OPTICS:
         return
     begin,end,normal,knots=OPTICS[tid]
