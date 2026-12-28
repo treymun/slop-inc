@@ -96,3 +96,36 @@ def place(image,tid,f):
     area=image[y:y+ink.shape[0],x:x+ink.shape[1]]
     area[:]=np.minimum(255.,area*remain+ink+.5).astype(np.uint8)
 
+
+
+# The two amateur long-lens observers feather the same rocker in
+# opposite directions. Match the camera's actual focal length curve.
+OPTICS={
+    'hi_liftoff':(42,179,31.,[(1,31),(11,32),(22,41),(35,43),(42,51),
+         (61,163),(73,254),(94,309),(111,381),(141,433),(148,401),(164,296),(180,279)]),
+    'hi_suez':(93,150,23.,[(1,73),(12,79),(42,77),(64,68),(86,64),(96,64),
+          (105,42),(119,25),(135,20),(150,18)])
+}
+
+
+def handset(image,tid,frame):
+    f=frame+1
+    if tid not in OPTICS:
+        return
+    begin,end,normal,knots=OPTICS[tid]
+    strength=min(1.,(f-begin)/4.,(end-f)/7.)
+    if strength<=0.:return
+    positions,values=zip(*knots)
+    power=np.interp(f,positions,values)/normal
+    optic=Key(142,38)
+    optic.block(0,0,141,37,(19,19,18),157)
+    ink=(96,214,245) if tid=='hi_liftoff' else (242,248,248)
+    optic.label(10,26,'%4.1fx'%power,ink,.617,3)
+    progress=(power*normal-min(values))/(max(values)-min(values))
+    for i in range(8):
+        h=10+(i//2)*3
+        optic.block(77+i*7,28-h,4,h,ink if i<progress*8 else (127,125,124))
+    ink,left=optic.transfer()
+    area=image[35:73,775:917]
+    area[:]=np.minimum(255.,area*(1.-strength*(1.-left))+ink*strength+.5).astype(np.uint8)
+

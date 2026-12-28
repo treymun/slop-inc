@@ -139,6 +139,18 @@ def transfer(source, cfg):
         if mode in ('phone','stream'):
             force = np.exp(-((t-cfg.get('flare_at',-18)-.14)/.16)**2)
             signal *= 1.-.06*force
+        if mode=='stream' and cfg.get('packet_sound') and 'packet_at' in cfg:
+            # A lost 20 ms audio packet. Bridge the hole with a held,
+            # fading syllable of the preceding programme, using the
+            # same frame clock as the damaged macroblocks.
+            start=round(RATE*cfg['packet_at'])
+            step=RATE//50
+            if step<=start and start+2*step<=n:
+                previous=signal[:,start-step:start].copy()
+                pos=sample[:step]/step
+                mix=np.minimum(1.,np.minimum(pos,1.-pos)*7.5)
+                signal[:,start:start+step]=signal[:,start:start+step]*(1.-mix)+previous*mix*(1.-pos)*.74
+                signal[:,start+step:start+2*step]*=.66+.34*pos
     if 'mute_at' in cfg:
         # Silence includes the transport. The deck has disconnected its output.
         signal *= np.clip((cfg['mute_at']-t)/.009,0.,1.)

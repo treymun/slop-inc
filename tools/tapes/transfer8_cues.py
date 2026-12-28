@@ -259,6 +259,14 @@ def editing(cfg, meta, spec):
         photons=look_for('flash|sunlight|flame|rocket|flare|ignit|glare|glint')
         choose('flare',photons[0] if photons else None)
         choose('handset',hit)
+    if medium=='stream':
+        # Timed after the landing call, during the sports pan or when
+        # a full press bank fires. The studio inserts survive the fault.
+        loss={'hi_blackhole':98,'hi_mars':119,'hi_kickoff':82,'hi_losangeles':109}
+        if tid in loss:
+            choose('packet',loss[tid])
+            if tid in ('hi_mars','hi_kickoff'):
+                cfg['packet_sound']=True
     if medium in ('stream','cctv') or tape_grade>=.90:
         choose('packet',hit if hit else (cuts[0] if cuts else None))
     if physical.get('signal_loss'):

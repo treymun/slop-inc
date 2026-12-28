@@ -143,7 +143,7 @@ def _vhs_marks(image, v, source_frame, counter_start, night, count=0):
 
 def _digital_marks(image, medium, t, frame, v, camera, tid):
     if medium == 'phone':
-        # Only the elapsed timer survived the witness's screen recording.
+        signal.handset(image,tid,frame)
         # Draw an understated, rounded built-in handset counter.
         chip = image[32:77,38:185]
         chip_bg = chip.copy()
