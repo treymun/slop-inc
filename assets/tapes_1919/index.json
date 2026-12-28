@@ -832,6 +832,56 @@
    "ab_rev_ironbone",
    "ab_rev_embalmed",
    "ab_rev_lazarus"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "The watch left its box on a ledge at the top of the cut steps. Listen for the leather before anything can be seen over the bags.",
+   "cuts": [
+    123
+   ],
+   "dye": "rose",
+   "grab": 177,
+   "burn": 196,
+   "wear": 1.21,
+   "splice_strength": 1.23,
+   "duration": 6.66667,
+   "rate": 18,
+   "seed": 39564,
+   "revision": 8,
+   "origin": "cold",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    73
+   ],
+   "edge_flare": 1.58,
+   "grab_at": 5.866667,
+   "burn_at": 6.5
+  },
+  "seconds": 6.666667,
+  "source8": "Cut steps, west traverse",
+  "receipt8": "I found his left glove in my kit when I got home. Inside, in his own hand, directions from the billet to my front door.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Water drips. Something on the steps.]"
+   },
+   {
+    "at": 1.277778,
+    "text": "[A glove scrapes the sacking.]"
+   },
+   {
+    "at": 2.833333,
+    "text": "[A footfall. Leather creaks.]"
+   },
+   {
+    "at": 4.222222,
+    "text": "[A low, ragged cry.]"
+   },
+   {
+    "at": 5.444444,
+    "text": "[A blow to the camera. Metal clinks.]"
+   }
   ]
  },
  "ab_bite": {
@@ -911,7 +961,56 @@
   "no": 61,
   "date": "JUN 1919",
   "music": "newsreel",
-  "label": "TRANSATLANTIC"
+  "label": "TRANSATLANTIC",
+  "scan8": {
+   "medium": "film",
+   "note": "In a rush of grass and white mist an onlooker salutes a buried biplane. The last man in the seat finds a grip and waves back.",
+   "cuts": [
+    50,
+    101
+   ],
+   "wear": 1.169,
+   "splice_strength": 1.23,
+   "edge_flare": 1.181,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 59470,
+   "revision": 8,
+   "origin": "street",
+   "mode": "normal",
+   "source_edits": 0,
+   "dye": "sepia",
+   "joins": [
+    30,
+    60
+   ],
+   "print_date": "1919-06-15"
+  },
+  "seconds": 6.0,
+  "source8": "Bog edge, second camera",
+  "receipt8": "The papers bought the frame with his hand up. The boy in the long grass took home the strip with the other hand in it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind. A propeller clatters to a stop.]"
+   },
+   {
+    "at": 1.222222,
+    "text": "Man on the ground — Hey!"
+   },
+   {
+    "at": 2.333333,
+    "text": "[Wood creaks. An engine ticks.]"
+   },
+   {
+    "at": 3.555556,
+    "text": "[A sleeve flaps. A sharp breath.]"
+   },
+   {
+    "at": 4.555556,
+    "text": "Pilot — Hey!"
+   }
+  ]
  },
  "hi_versailles": {
   "no": 62,
