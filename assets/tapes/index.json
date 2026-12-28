@@ -139,7 +139,54 @@
  "sy_sweating": {
   "no": 10,
   "date": "MAR 14 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The refrigerator motor wakes up and she turns toward it. A thin line of moisture on her temple catches the kitchen window.",
+   "strain": 51,
+   "grab": 109,
+   "pickup": 0.913,
+   "wear": 1.16,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 4374,
+   "revision": 8,
+   "origin": "kitchen",
+   "mode": "heat",
+   "source_edits": 0,
+   "strain_at": 1.666667,
+   "counter": 1131,
+   "clock_date": "MAR 14 1997",
+   "clock_start": "1:37:29 PM",
+   "thread_map": [
+    0.088,
+    0.13,
+    0.049,
+    0.114
+   ],
+   "kick_at": 3.6
+  },
+  "seconds": 5.0,
+  "source8": "Kitchen, lunch break",
+  "receipt8": "Mum went upstairs for the thermometer. My sister and I stood in the kitchen waiting for the refrigerator to kick in so she could take another breath.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A rustle. Breath through teeth.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[A click. The fridge motor starts.]"
+   },
+   {
+    "at": 2.566667,
+    "text": "[A deep breath. A swallow.]"
+   },
+   {
+    "at": 3.833333,
+    "text": "[Cloth rubs. The motor rattles.]"
+   }
+  ]
  },
  "sy_skin_lesions": {
   "no": 11,
@@ -283,13 +330,13 @@
    "counter": 2010,
    "clock_date": "MAR 23 1997",
    "clock_start": "7:31:09 AM",
-   "pickup": 0.49,
    "thread_map": [
     0.04,
     0.473,
     0.064,
     0.125
-   ]
+   ],
+   "pickup": 0.49
   },
   "seconds": 5.0,
   "source8": "Family camera, washstand",
@@ -574,7 +621,65 @@
  "sy_coma": {
   "no": 29,
   "date": "APR 15 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A family makes the same journey for forty-one days. Four starts of a borrowed recorder, with the same white flowers by her pillow.",
+   "cuts": [
+    46,
+    91,
+    136
+   ],
+   "strain": 46,
+   "grab": 91,
+   "pickup": 0.713,
+   "wear": 1.035,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 48195,
+   "revision": 8,
+   "printing_light": "bedside",
+   "origin": "ward",
+   "mode": "coma",
+   "source_edits": 0,
+   "strain_at": 1.5,
+   "counter": 1680,
+   "clock_date": "APR 15 1997",
+   "clock_start": "4:00:00 AM",
+   "restarts": [
+    1.5,
+    3.0,
+    4.5
+   ],
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ],
+   "kick_at": 3.0
+  },
+  "seconds": 6.0,
+  "source8": "Borrowed camera, four visits",
+  "receipt8": "At first I brought fresh flowers on Tuesdays. Then I stopped in case she woke up and wanted to know how long we had been there.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A low hum. Steps behind a curtain.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[Tape restarts. A ticking clock.]"
+   },
+   {
+    "at": 2.966667,
+    "text": "[Another start. A faint click and sigh.]"
+   },
+   {
+    "at": 4.5,
+    "text": "[A fan. A distant alarm.]"
+   }
+  ]
  },
  "sy_organ_failure": {
   "no": 30,
@@ -870,7 +975,55 @@
    "ab_par_hook_2",
    "ab_par_hive"
   ],
-  "label": "WARD 9"
+  "label": "WARD 9",
+  "scan8": {
+   "medium": "cctv",
+   "note": "A wall-mounted camera watching the north wing sees three patients turn together when the call box on the right sounds.",
+   "camera": "N9-C",
+   "wear": 1.13,
+   "pickup": 0.74,
+   "strain": 112,
+   "duration": 6.66667,
+   "rate": 30,
+   "seed": 45591,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.7,
+   "counter": 2730,
+   "clock_date": "MAY 09 1997",
+   "clock_start": "3:03:03 AM"
+  },
+  "seconds": 6.666667,
+  "source8": "North wing, call box",
+  "receipt8": "The technician ran the signal into the empty ward. Halfway through the second test he looked up from the meter and tilted his head too.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A ballast hums. A clock ticks.]"
+   },
+   {
+    "at": 1.1,
+    "text": "[Relays click. The call box rings.]"
+   },
+   {
+    "at": 2.033333,
+    "text": "[Three breaths. Shoes scuff together.]"
+   },
+   {
+    "at": 3.6,
+    "text": "[A click on the left. A shared breath.]"
+   },
+   {
+    "at": 4.633333,
+    "text": "[Shoes scrape. The light sputters.]"
+   },
+   {
+    "at": 5.766667,
+    "text": "[One last click.]"
+   }
+  ]
  },
  "ab_prion": {
   "no": 43,
@@ -944,7 +1097,54 @@
   "date": "MAY 14 '97",
   "music": "bulletin",
   "label": "CANCELLED",
-  "clock": "11:47:30 PM"
+  "clock": "11:47:30 PM",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Terminal B is closed. The departure board loses all six flights. She turns to the parked plane, then lowers the unused ticket into her lap.",
+   "pickup": 0.843,
+   "wear": 1.088,
+   "grab": 119,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 29712,
+   "revision": 8,
+   "origin": "terminal",
+   "mode": "normal",
+   "source_edits": 0,
+   "counter": 993,
+   "thread_map": [
+    0.786,
+    -0.33,
+    0.031,
+    0.217
+   ],
+   "kick_at": 3.933333
+  },
+  "seconds": 6.0,
+  "source8": "Terminal B, London gate",
+  "receipt8": "My mother kept her half of ticket 742 folded into her passport. For years the ink stamped the page opposite, backwards, in the space for a visa.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A chime over the concourse.]"
+   },
+   {
+    "at": 1.033333,
+    "text": "[The first row of flaps clatters.]"
+   },
+   {
+    "at": 2.333333,
+    "text": "[More rows turn. A steel shutter rolls.]"
+   },
+   {
+    "at": 3.6,
+    "text": "[A slam. Jet noise behind the glass.]"
+   },
+   {
+    "at": 4.8,
+    "text": "[Paper crinkles. A sigh in the rain.]"
+   }
+  ]
  },
  "ev_research": {
   "no": 47,
