@@ -185,6 +185,17 @@ func _run() -> void:
 	st.event_log = [raw, FLASH, LETTER]
 	st.flavor = {"footage": {"ev_research": LEAD, "ev_lockdown": FLASH}}
 	desk.open_report(st, raw)
+	_check(desk._reader_index==0 and desk._library._loading.is_empty(),"Paper opens before either portrait upload")
+	desk.dismiss()
+	_check(desk._library.era=="" and desk._library._loading.is_empty(),"Early close cancels portrait staging")
+	desk.open_report(st, raw)
+	# Advance the reader as if the map had stalled. Its loading budget
+	# cannot dispatch both presenters on the first expensive frame.
+	for frame in 7: desk._process(.24)
+	_check(desk._reader_index==1 and desk._library._loading.size()==1, "Stage one presenter at a time")
+	desk.dismiss()
+	_check(desk._library.era=="" and desk._library._loading.is_empty(),"Release the incomplete cast")
+	desk.open_report(st, raw)
 	await process_frame
 	desk._monitor.seek_transport(1.61,true)
 	desk._frozen=true

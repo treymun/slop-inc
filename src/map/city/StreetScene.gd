@@ -26,7 +26,7 @@ var scene_active := false
 var clock_hands := []
 var lanterns := []
 var signs := []
-static var _grain: Texture2D
+const GRAIN := preload("res://assets/map/street_grain.res")
 
 
 func build(address: Dictionary, high: int, view: Dictionary, scenery: Streets = null) -> void:
@@ -37,14 +37,7 @@ func build(address: Dictionary, high: int, view: Dictionary, scenery: Streets = 
 	level=high
 	name="Street"
 	material.shader=SURFACE
-	if not _grain:
-		var noise:=FastNoiseLite.new()
-		noise.seed=80441
-		noise.frequency=.041
-		var map:=noise.get_seamless_image(256,256,false,false,.19)
-		map.generate_mipmaps()
-		_grain=ImageTexture.create_from_image(map)
-	material.set_shader_parameter("grain_tex",_grain)
+	material.set_shader_parameter("grain_tex",GRAIN)
 	sky.shader = preload("res://assets/shaders/street_sky.gdshader")
 	sky.set_shader_parameter("grain_tex",material.get_shader_parameter("grain_tex"))
 	var env:=WorldEnvironment.new()

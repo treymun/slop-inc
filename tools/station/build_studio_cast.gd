@@ -30,7 +30,8 @@ func _texture(desc: Dictionary) -> PortableCompressedTexture2D:
 	image.generate_mipmaps()
 	var map := PortableCompressedTexture2D.new()
 	map.keep_compressed_buffer = true
-	map.create_from_image(image, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, false, .947)
+	# Keep the 2K portrait and all mip levels resident in BC7 on Windows.
+	map.create_from_image(image, PortableCompressedTexture2D.COMPRESSION_MODE_BPTC)
 	map.resource_name = desc.kind
 	return map
 

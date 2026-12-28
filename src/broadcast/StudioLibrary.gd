@@ -8,14 +8,22 @@ var _loading: Dictionary = {}
 var _models: Dictionary = {}
 
 
-func warm(id: String) -> void:
+func warm(id: String, immediate := true) -> void:
 	if era==id: return
 	clear()
 	era = id
-	for who in DESKS.get(id,[]):
-		var path := ROOT + str(who) + ".scn"
-		if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:
-			_loading[who] = path
+	if immediate:
+		for i in 2: prepare(i)
+
+
+func prepare(index: int) -> void:
+	var names: Array = DESKS.get(era,[])
+	if index >= names.size(): return
+	var who := str(names[index])
+	if _loading.has(who) or _models.has(who): return
+	var path := ROOT + who + ".scn"
+	if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:
+		_loading[who] = path
 
 
 func model(who: String) -> PackedScene:

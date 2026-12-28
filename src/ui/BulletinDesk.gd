@@ -45,6 +45,8 @@ var _read_time:=0.
 var _prior:Control
 var _snapshot:={}
 var _height_wait:=0
+var _reader_delay:=.0
+var _reader_index:=2
 var _restore_y:=-1
 var _frozen:=false
 var _menu:=PanelContainer.new()
@@ -132,7 +134,11 @@ func open_report(state:SimState,selected:Dictionary={}) -> void:
 	_all=Edition.reports(state)
 	_guide=Clock.guide(state)
 	_frame.prepare(state.era_id,_guide)
-	_library.warm(state.era_id)
+	_library.warm(state.era_id,false)
+	# Give type, the street and the opening animation their own frames.
+	# Uploading two complete sets of portrait maps here can stall both.
+	_reader_delay=.31
+	_reader_index=2 if _guide.get("closed",false) else 0
 	_history.clear()
 	_region=""
 	var target:=Edition.locate(_all,selected)
@@ -586,7 +592,13 @@ func _process(delta:float) -> void:
 	if _street.visible and not _frame.old:
 		_read_time+=delta
 		_street.expose(_read_time)
-	if _restore_y<0 and (not _street.visible or _frame.calm or _frame.old):set_process(false)
+	if _reader_index<2:
+		_reader_delay-=minf(.05,delta)
+		if _reader_delay<=0.:
+			_library.prepare(_reader_index)
+			_reader_index+=1
+			_reader_delay=.34
+	if _reader_index==2 and _restore_y<0 and (not _street.visible or _frame.calm or _frame.old):set_process(false)
 
 
 func _input(ev:InputEvent) -> void:
