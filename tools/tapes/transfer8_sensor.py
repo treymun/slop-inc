@@ -27,7 +27,8 @@ def time_of_day(v,frame,count=0):
         h,m,s=visit_clock[visit]
         return stamp.replace(hour=h,minute=m,second=s)+dt.timedelta(
             days=(0,7,19,41)[visit],seconds=(frame-visit*count//4)//30)
-    cuts=sum(int(jump) for f,jump in v.get('cuts',[]) if frame>=int(f))
+    # The slate calls the first exposed field 1. The converter starts at 0.
+    cuts=sum(int(jump) for f,jump in v.get('cuts',[]) if frame+1>=int(f))
     return stamp+dt.timedelta(seconds=frame//30+cuts)
 
 
@@ -54,7 +55,7 @@ def restart(y,cfg,f,t,rng):
     # marks move only within the bottom of the field, below the imprint.
     times=cfg.get('restarts')
     if not times:return
-    since=min((t-a for a in times if t>=a),default=5.)
+    since=min((t-a for a in times if t+.000001>=a),default=5.)
     if since<.17:
         off=1.-since/.17
         dst=y[-44:-9]

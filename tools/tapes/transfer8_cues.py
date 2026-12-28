@@ -210,7 +210,7 @@ def editing(cfg, meta, spec):
         cfg.setdefault('clock_start',physical.get('time','9:00:00 AM'))
     # The V6 clock advances at recording time, including the overnight
     # camera stops. Campaign clocks are added independently in the player.
-    stop_frames=[int(x[0])+1 for x in physical.get('cuts',[])]
+    stop_frames=[int(x[0]) for x in physical.get('cuts',[])]
     cuts=sorted(set(cuts+stop_frames))
     if mode=='coma' and not cuts:
         cuts=[round(meta['frames']*i/4)+1 for i in [1,2,3]]
