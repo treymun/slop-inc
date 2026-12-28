@@ -568,11 +568,14 @@ func _save_autosave() -> bool:
 	return _check_save(result)
 
 
+func save_for_exit() -> Dictionary:
+	if not _booted or not _launched or _ending or engine.state.status!="ongoing":return {"ok":true}
+	return {"ok":_save_autosave(),"error":_issue}
+
+
 func _notification(what:int) -> void:
 	if not _booted or not _launched or _ending:return
-	if what==NOTIFICATION_WM_CLOSE_REQUEST:
-		_save_autosave()
-	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and GameState.settings.get("pause_unfocused",false):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and GameState.settings.get("pause_unfocused",false):
 		_set_speed(0)
 
 

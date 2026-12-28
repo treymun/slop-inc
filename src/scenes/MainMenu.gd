@@ -186,7 +186,7 @@ func _show_credits_modal() -> void:
 
 
 func _quit() -> void:
-	get_tree().quit()
+	GameState.request_quit()
 
 func _on_tutorial_pressed() -> void:
 	AudioManager.play_sfx("ui_click")

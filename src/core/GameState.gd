@@ -100,7 +100,17 @@ var viewing_archive: bool = false
 var archive_error: String = ""
 
 
+const ExitController:=preload("res://src/core/ExitController.gd")
+var _exit:ExitController
+
+
+func request_quit() -> void:
+	_exit.request()
+
+
 func _ready() -> void:
+	_exit=ExitController.new()
+	add_child(_exit)
 	# The web build renders 2D without HDR (project.godot hdr_2d.web); shaders then skip their sRGB-to-linear step.
 	# Ask the window, not ProjectSettings.get_setting: that returns the base value, without the .web override.
 	if not get_tree().root.use_hdr_2d:

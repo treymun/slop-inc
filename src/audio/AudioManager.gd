@@ -2,6 +2,7 @@ extends Node
 
 ## Music, sound effects, the era soundscape under the map, and announcer voice. Silent in headless test runs.
 
+var _stopping:=false
 var _music_player: AudioStreamPlayer
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_cache: Dictionary = {}
@@ -120,6 +121,7 @@ func _ready() -> void:
 
 
 func apply_volumes() -> void:
+	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _music_player == null:
 		return
 	if _duck_tween != null and _duck_tween.is_valid():
@@ -160,6 +162,7 @@ func apply_volumes() -> void:
 ## Announcer line from assets/audio/voice/. Lines queue instead of talking over each other,
 ## and the music dips while the announcer speaks.
 func play_voice(line: String) -> void:
+	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _voice_player == null:
 		return
 	if not bool(GameState.settings.get("announcer", true)):
@@ -178,6 +181,7 @@ func play_voice(line: String) -> void:
 
 
 func _on_voice_finished() -> void:
+	if _stopping:return
 	# A queued line can become unavailable if the player switches off the
 	# announcer mid-sentence. Always release the mix at the end of the queue.
 	while not _voice_queue.is_empty():
@@ -287,6 +291,7 @@ func _setup_music_bus() -> void:
 
 ## Turn the 1919 gramophone sound on or off (bus filters plus surface crackle under the music).
 func set_gramophone(on: bool) -> void:
+	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _music_bus < 0:
 		return
 	_gramophone = on
@@ -313,6 +318,7 @@ func _gramophone_gain() -> void:
 
 
 func play_music(track_name: String) -> void:
+	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _music_player == null:
 		return
 	# gameplay tracks bring the era soundscape in under them; any other track (the menus) takes it away
@@ -352,6 +358,7 @@ func play_sfx_pitched(sfx_name: String, pitch: float) -> void:
 
 
 func _play_sfx(sfx_name: String, pitch: float) -> void:
+	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _sfx_players.is_empty():
 		return
 	if sfx_name.ends_with("_stinger"):   # the campaign is over: the world goes quiet under the verdict
@@ -502,6 +509,7 @@ func _in_game_scene() -> bool:
 
 
 func _ambience_start() -> void:
+	if _stopping:return
 	if _amb_player == null or not _ambience_enabled():
 		return
 	var era: String = SimData.get_shared().era_id
@@ -630,3 +638,12 @@ func _load_stream(base_path: String, cache: Dictionary) -> AudioStream:
 				cache[base_path] = res
 				return res as AudioStream
 	return null
+
+func begin_shutdown() -> void:
+	_stopping=true
+	set_process(false)
+	_amb_on=false
+	_voice_queue.clear()
+	if _amb_timer:_amb_timer.stop()
+	for transition in [_duck_tween,_amb_tween,_amb_duck_tween]:
+		if transition:transition.kill()
