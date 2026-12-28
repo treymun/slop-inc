@@ -1,6 +1,8 @@
 extends TextureRect
 ## A single, isolated optical stage. Each model is one batched mesh.
 
+signal mode_changed(photo:bool)
+
 const OPTICS = preload("res://assets/shaders/specimen.gdshader")
 const PALETTE = {
 	"bacteria": ["bd6426","ffdc93"], "virus": ["be1d41","ffafa7"],
@@ -33,10 +35,10 @@ func _ready() -> void:
 
 func _make_stage() -> void:
 	_scope = SubViewport.new()
-	_scope.size = Vector2i(512,512)
+	_scope.size = Vector2i(512,512) if GameState.settings.get("graphics_quality","high")!="low" else Vector2i(352,352)
 	_scope.transparent_bg = true
 	_scope.own_world_3d = true
-	_scope.msaa_3d = Viewport.MSAA_2X
+	_scope.msaa_3d = Viewport.MSAA_2X if _scope.size.x>=512 else Viewport.MSAA_DISABLED
 	_scope.handle_input_locally = false
 	add_child(_scope)
 	_camera = Camera3D.new()
@@ -54,11 +56,13 @@ func display(slide: Texture2D, activity: float = 0.0) -> void:
 		_lens.set_shader_parameter("activity", activity)
 		_redraw_still()
 	if slide == _still: return
+	if _photo:mode_changed.emit(false)
 	_still = slide
 	var key := slide.resource_path.get_file().get_basename().trim_prefix("specimen_") if slide else ""
 	if not PALETTE.has(key) or DisplayServer.get_name() == "headless":
 		_photo = true
 		_sync()
+		mode_changed.emit(true)
 		return
 	if not _scope: _make_stage()
 	_reset()
@@ -110,17 +114,29 @@ func _reset() -> void:
 	_mesh.rotation = Vector3.ZERO
 	_photo = false
 
+func show_slide(photo:bool) -> void:
+	if not _scope:return
+	_photo=photo
+	_sync()
+	mode_changed.emit(photo)
+
+
+func reset_angle() -> void:
+	if not _scope:return
+	_reset()
+	_sync()
+	mode_changed.emit(false)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not _scope: return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			_photo = not _photo
-			_sync()
+			show_slide(not _photo)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_drag = event.pressed
 			if event.double_click:
-				_reset()
-				_sync()
+				reset_angle()
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			_camera.size = clampf(_camera.size * (.89 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12),1.4,4.8)
 			_redraw_still()
