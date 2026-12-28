@@ -429,3 +429,33 @@ def underchin(a):
     tree.links.new(read.outputs["Fac"],mix.inputs[0])
     tree.links.new(src,mix.inputs[1])
     tree.links.new(mix.outputs[0],dest)
+def inner(a,summer=False,low=.0):
+    """Close the inner turn of the scarf around the shirt neckband. The
+    outer wool stays on the chest, the second turn goes with the nape."""
+    from period8_serge import sew
+    wool=layered("Drill" if summer else "Shepherd",
+        (.19,.133,.073) if summer else (.047,.035,.021),
+        (.47,.36,.19) if summer else (.209,.153,.093),23,.009,.771,.0,.107)
+    tape=layered("Tape",(.067,.041,.029),(.247,.176,.134),16,.004,.763)
+    profile=[(.071,.073,1.337),(.097,.109,1.368),(.102,.111,1.391),
+             (.098,.109,1.399),(.096,.101,1.403),(.091,.092,1.411),
+             (.087,.093,1.419),(.087,.089,1.423),(.083,.086,1.427),
+             (.082,.097,1.437),(.079,.096,1.441),(.077,.091,1.446),
+             (.064,.071,1.451),(.059,.064,1.444),(.047,.057,1.419)]
+    rows=[]
+    for i,(rx,ry,z) in enumerate(profile):
+        row=[]
+        for j in range(73):
+            t=tau*j/73
+            wave=.0023*cos(7*t+i*.34)+.0015*sin(13.*t-.17*i)
+            rise=.009*sin(t)+.009*cos(t)+.0021*sin(7*t+.3*i)
+            row.append((-.004+(rx+wave)*cos(t),-.031+(ry+wave)*sin(t),
+                   z+rise+.008*sin(t)-.0073*max(.0,-sin(t))
+                     -low*(.718-.381*sin(t))*min(1.,i/5.)))
+        rows.append(row)
+    ob=sew(a,"Under the scarf",rows,wool,True,
+            [("Spine",1.367-.47*low),("neck",1.431-1.31*low),("Head",1.512-1.98*low)],.0014)
+    ob.data.materials.append(tape)
+    for face in ob.data.polygons:
+        face.material_index=int(face.index//73 in (4,11))
+    return ob

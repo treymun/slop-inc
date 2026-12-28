@@ -76,7 +76,18 @@ def prepare(s):
 def direct(s,scene,actors,n):
     a=actors["patient"]
     oak,iron,web=boxroom(s,n,607)
-    kit.dress(a,"cap",False,False,brace=True,collar=.801,tilt=-3)
+    s["collar_bone"]="Spine"
+    kit.dress(a,"cap",True,False,brace=True,collar=.833,tilt=-3)
+    from period8_runner import knit,inner
+    knit(a)
+    inner(a)
+    # The tuck rides higher on his coat when he bends to the beam.
+    for name in ("Crossed end","Purl.003"):
+        if name in scene.objects:
+            tuck=scene.objects[name]
+            tuck.location.y=.009
+            tuck.location.z=.023
+            tuck.scale=(.97,1.,.831)
     cap=next(ob for ob in scene.objects if ob.name.startswith("Officer's cap"))
     cap.scale=(1.041,1.116,1.011)
     cap.location.y-=.011
@@ -106,7 +117,7 @@ def ruin(n,oak,iron):
     rot=layered("Black wall",(.014,.021,.013),(.169,.149,.073),23,.04,.769)
     mud=layered("Ochre crack",(.029,.023,.019),(.076,.044,.027),7,.017,.803)
     leached=layered("Rain stain",(.051,.039,.019),(.231,.173,.117),17,.029,.648)
-    flake=layered("Crumb",(.267,.217,.141),(.652,.543,.331),11,.016,.893)
+    flake=layered("Crumb",(.121,.097,.061),(.353,.291,.171),11,.016,.893)
     rng=random.Random(8835)
     wall=pivot("No. 6",(-.441,WALL,1.081))
     box("Wash", (1.627,.037,1.373),(.0,.019,.0),lime,wall,edge=.0051)
@@ -141,7 +152,7 @@ def ruin(n,oak,iron):
         if x>-.076 and z<.612:
             continue
         k=30+j%5
-        chip=prop(L.ball("Falling scale",rng.uniform(.007,.027),(.0,.0,.0),flake,1),wall)
+        chip=prop(L.ball("Falling scale",rng.uniform(.005,.019),(.0,.0,.0),flake,1),wall)
         p=V((x,-.002,z))
         dr=V((rng.uniform(-.55,.651),rng.uniform(-1.491,-.609),rng.uniform(.017,.919)))
         for i in range(-1,23):
@@ -197,7 +208,7 @@ def painter(n,oak,iron):
         tip[f]=line.location+.955*ray
     # Pin is attached to the same block of packing timber as the bowl.
     box("Packing case",(.467,.456,.675),(-.041,.693,.338),oak,edge=.011)
-    box("Tongue",(.043,.047,.379),(.069,.701,.841),oak,edge=.004)
+    box("Tongue",(.043,.047,.424),(.0669,.701,.8635),oak,edge=.004)
     for z in (.681,.731,.961):
         L.cyl("Nail",.009,.011,(.051,.701,z),iron,9,(0,90,0))
     bowl=pivot("Catch",(-.136,.762,.677))
@@ -243,15 +254,16 @@ def expose(a,n,scene,tip):
                     (79,(-1.451,1.304,1.529)),(90,(-1.409,1.233,1.414))],f)
             return c,focus(hp,tip[f]+V((.0,.0,.257)),.253),37,-.611,hp
         if f<153:
-            c=value([(91,(-.181,1.679,1.016)),(98,(-.167,1.673,1.046)),
+            c=value([(91,(-.172,1.679,1.039)),(98,(-.155,1.673,1.086)),
               (122,(-.121,1.659,1.291)),(142,(-.073,1.636,1.419)),(152,(-.019,1.611,1.461))],f)
-            q=hp+V((.033,.091,.073))
-            return c,focus(q,hand,value([(91,.907),(99,.911),(119,.173),(149,.047)],f)),41,1.671,focus(q,hand,
+            q=hp+V((.036,.111,.066))
+            hand=hand+V((.014,.013,.061))
+            return c,focus(q,hand,value([(91,.939),(99,.937),(119,.143),(149,.041)],f)),37,1.671,focus(q,hand,
                value([(91,1.),(99,.968),(113,.073),(148,.011)],f))
-        c=value([(153,(-.416,.13,1.086)),(164,(-.391,.227,1.057)),(185,(-.336,.286,.981))],f)
-        aim=value([(153,(-.141,.746,.973)),(165,(-.124,.753,.831)),
-               (175,(-.057,.714,.857)),(187,(.017,.699,.911))],f)
-        return c,aim,57,-1.16,aim
+        c=value([(153,(-.416,.13,1.086)),(164,(-.377,.161,.981)),(185,(-.329,.171,.934))],f)
+        aim=value([(153,(-.141,.746,.973)),(165,(-.124,.753,.897)),
+               (175,(-.057,.714,.946)),(187,(.023,.699,1.016))],f)
+        return c,aim,51,-1.16,aim
     operate(scene,n,operator,3.971,.541)
 
 

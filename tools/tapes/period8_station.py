@@ -192,7 +192,12 @@ def _prepare_heat(s):
 
 def _heat(s,scene,actors,n):
     a=actors['patient']
-    kit.dress(a,False,True,True,brace=True)
+    from period8_runner import knit,inner
+    s['collar_bone']='Spine'
+    s['acting']['tight_collar']=False
+    kit.dress(a,False,True,True,brace=True,collar=.693)
+    knit(a,True)
+    inner(a,True,.019)
     # Deflect the glare with the back of the fingers. The carrier turns
     # his wrist deliberately before the brim crosses his line of sight.
     palm(a,"Right",[(29,0.,(.59,-.12,.77),(.23,.91,-.11)),

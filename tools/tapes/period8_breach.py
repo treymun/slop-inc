@@ -81,13 +81,14 @@ def ladder(x,y,top,yaw):
 
 def _horde(s,scene,actors,n):
     a=actors['patient']
-    from period8_runner import knit
+    from period8_runner import knit,inner
     for j,man in enumerate((a,actors["extra0"],actors["extra1"],actors["extra2"])):
         man["spec"]["acting"]["tight_collar"]=False
         man["spec"]["collar_bone"]="Spine"
         kit.dress(man,[False,"steel","cap","steel"][j],True,
                   j==0,[-4,-5,-2,6][j],brace=j in (0,2),collar=.681)
         knit(man,j%2==0)
+        inner(man,low=.043 if j==0 else .011)
     for ob in scene.objects:
         if ob.name.partition(".")[0] in ("Field muffler","Upright collar"):
             ob.hide_render=True

@@ -338,7 +338,7 @@ def cushion(root,n,depth=.094,strain=None):
     return surface
 
 
-def bedroll(root,n,left=.013,top=.326,colour=(.214,.187,.131),breath=None,contact=None):
+def bedroll(root,n,left=.013,top=.326,colour=(.214,.187,.131),breath=None,contact=None,bulk=.0):
     """Wool follows the chest and the knees. Optional contact supplies
     x, y and z of a point on the upper surface in bed coordinates.
     """
@@ -364,6 +364,7 @@ def bedroll(root,n,left=.013,top=.326,colour=(.214,.187,.131),breath=None,contac
             level-=.076*abs(v)**2
             level+=.014*cos(17*v-8*x)+.0091*sin(31*x+8*v)+.0039*sin(39*v+17*x)
             level+=.023*exp(-((u-.027)/.026)**2)
+            level+=bulk*exp(-((x-.171)/.193)**2-(s/.26)**4)
             drop=abs(v)**5
             z=level-(level+.271)*drop-.093*u**27
             if contact:
@@ -402,11 +403,15 @@ def sister(a,n,tone=(.173,.234,.304)):
     from period8_serge import sew
     from period8_bridgecoat import clear as trim
     trim(a,.367)
+    old=set(bpy.context.scene.objects)
     cloth,facing=shirt(a,tone,False)
+    for ob in set(bpy.context.scene.objects)-old:
+        if ob.name.partition(".")[0] in ("Button stand","Neckband","Fastener"):
+            ob.hide_render=True
     linen=tint("Blue white cotton",(.377,.371,.309),(.819,.813,.713),.009,.826)
     shade=tint("Double hem",(.217,.223,.224),(.679,.667,.614),.012,.777)
     trim0=tint("Dark thread",(.014,.033,.041),(.093,.123,.166),.009,.764)
-    w=[("Hips",.953),("Spine02",1.061),("Spine01",1.161),("Spine",1.311),("neck",1.401)]
+    w=[("Hips",.941),("Spine02",1.047),("Spine01",1.184),("Spine",1.307),("neck",1.398)]
     def panelled(name,rows,mat,closed=False,edge=.003):
         return sew(a,name,rows,mat,closed,w,edge)
     # Gather the pleats below the band. The full skirt is counterweighted
@@ -433,9 +438,9 @@ def sister(a,n,tone=(.173,.234,.304)):
           for z,x,y in ((.967,.231,.187),(.996,.234,.183),(1.019,.22,.172),
               (1.049,.201,.171),(1.061,.197,.171))],shade,True)
     # Fitted square bib over the button stand, then straps to shoulder.
-    front=[(1.004,.171,.169,.541),(1.069,.184,.164,.517),
-            (1.117,.183,.171,.577),(1.201,.197,.18,.646),
-            (1.241,.202,.177,.722),(1.295,.202,.167,.744)]
+    front=[(1.004,.199,.184,.653),(1.069,.207,.177,.663),
+            (1.117,.217,.177,.671),(1.201,.226,.181,.697),
+            (1.241,.227,.18,.704),(1.299,.223,.17,.731),(1.321,.221,.161,.743)]
     def bib(z,x,y,r,q):
         return (-.004+x*sin(r*q),-.017-y*cos(r*q)-.013*(1.-q*q)+
                 .003*sin(11*q+3*z),z+.007*q*q)
@@ -445,11 +450,10 @@ def sister(a,n,tone=(.173,.234,.304)):
         for data in front:
             rows.append([V(bib(*data,side*(.951+.173*j/8)))+V((.0,-.003,.0))
                     for j in range(9)])
-        anchor=rows[-1][0]
         for j in range(1,22):
             t=j*pi/21
-            rows.append([(.14*side+side*(.011+.039*k/8.)-.003,-.017-.157*cos(t),
-                   1.296+.101*sin(t)-.014*sin(t)*k/8.) for k in range(9)])
+            rows.append([(.122*side+side*(.006+.044*k/8.)-.003,-.013-.137*cos(t),
+                   1.32+.089*sin(t)-.013*sin(t)*k/8.) for k in range(9)])
         panelled("Strap",rows,linen)
     # Plum-coloured laundry mark hand-stitched near the pocket.
     for x in (-.139,-.108):
@@ -458,9 +462,16 @@ def sister(a,n,tone=(.173,.234,.304)):
     # Standing collar. White edge, oxblood badge and central brass stud.
     panelled("Lawn collar",[[(-.004+rx*sin(t),-.011-ry*cos(t),z-.017*cos(t))
                    for t in (j*tau/64. for j in range(64))]
-              for rx,ry,z in ((.127,.129,1.346),(.111,.123,1.378),(.099,.11,1.403),
-                              (.093,.103,1.433),(.081,.087,1.443),(.071,.081,1.429))],linen,True)
-    medallion=bind(a,"Spine","Badge",(-.004,-.166,1.337))
+              for rx,ry,z in ((.127,.113,1.346),(.116,.123,1.37),(.097,.106,1.397),
+                              (.084,.097,1.427),(.083,.091,1.435),(.071,.083,1.436),(.043,.047,1.421))],linen,True)
+    for sign in (-1.,1.):
+        rows=[]
+        for z,half,rx,ry in ((1.314,.21,.171,.182),(1.345,.63,.168,.162),
+             (1.374,1.04,.134,.14),(1.391,1.43,.097,.117),(1.42,1.53,.093,.104)):
+            rows.append([(-.004+sign*rx*sin(t),-.023-ry*cos(t),z+.014*sin(t))
+                       for t in (.07+half*j/19 for j in range(20))])
+        panelled("Badge collar",rows,linen)
+    medallion=bind(a,"Spine","Badge",(-.004,-.193,1.33))
     prop(L.cyl("Rim",.017,.005,(.0,.0,.0),brass(),31,(90.,.0,.0)),medallion)
     prop(L.cyl("Enamel",.013,.006,(.0,-.001,.0),trim0,31,(90.,.0,.0)),medallion)
     prop(L.cyl("Centre",.006,.007,(.0,-.003,.0),linen,26,(90.,.0,.0)),medallion)
@@ -475,7 +486,7 @@ def veil(a,n,linen,shade):
         x,y,z=p
         return x+.002*cos(9*t),y+.0019*cos(4*t),z-.024*sin(t)*(1.-i/8.)+.005*cos(2*t)
     rings("Veil",[(.095,.111,.039),(.097,.119,.048),(.097,.117,.077),
-             (.094,.11,.096),(.078,.097,.114),(.051,.071,.126),(.003,.01,.131)],
+             (.096,.118,.113),(.081,.106,.134),(.055,.077,.149),(.001,.001,.155)],
              linen,head,64,fold)
     rings("Turned lawn",[(.096,.114,.039),(.099,.119,.042),(.102,.123,.063),
           (.099,.121,.066)],shade,head,64,fold)
@@ -510,5 +521,20 @@ def veil(a,n,linen,shade):
     for f in range(1,n+1,3):
         waves.value=.57*sin(.084*f)+.39*cos(.141*f)
         waves.keyframe_insert("value",frame=f)
+    # Keep the edge down when she turns. In the middle of the veil the
+    # loose pleats slip further behind her shoulders, clearing the cap.
+    rest=a["arm"].data.bones["Head"].matrix_local.inverted()
+    for j in range(3):
+        sag=gauze.shape_key_add(name="Gravity")
+        sag.slider_min=-1.
+        for i,p in enumerate(sag.data):
+            v=(i//73)/24.
+            p.co[j]+=.288*v**1.73
+        for f in range(1,n+1,2):
+            rot=(a["mats"]["Head"][f-1]@rest).to_quaternion()
+            axis=rot.inverted()@V((.0,.0,-1.))
+            fall=max(.0,min(1.,.62-1.03*axis.y-.17*abs(axis.x)))
+            sag.value=axis[j]*(.20+.47*fall+.039*sin(f*.143))
+            sag.keyframe_insert("value",frame=f)
     gauze.modifiers.new("Turn","SOLIDIFY").thickness=.0029
 

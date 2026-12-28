@@ -304,6 +304,16 @@ import period8_night
 ROLL.update(period8_night.ROLL)
 import period8_sister
 ROLL.update(period8_sister.ROLL)
+import period8_boots
+ROLL.update(period8_boots.ROLL)
+import period8_gutter
+ROLL.update(period8_gutter.ROLL)
+import period8_pigeon
+ROLL.update(period8_pigeon.ROLL)
+import period8_signal
+ROLL.update(period8_signal.ROLL)
+import period8_pulley
+ROLL.update(period8_pulley.ROLL)
 import period8_manifest
 import period8_parade
 ROLL.update(period8_manifest.ROLL)

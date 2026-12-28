@@ -194,7 +194,7 @@ def draught(s):
     actor(lying,14,"gasp",[(1,.117),(41,.147),(104,.291),(112,.66),
          (116,.891),(123,.217),(133,.86),(143,.17)],
         [(1,.0,.0),(92,.09,.19),(109,.41,.47),(125,.67,.417),(143,.13,-.471)],
-        [112,133],cut="short04",hat=False,tight_collar=False,
+        [112,133],cut="short01",hat=False,tight_collar=False,
         lids=[(1,1.),(97,1.),(103,.783),(109,.136),(118,.714),(124,.291),(137,.671),(149,.311)])
     bend(lying,pose("Head","y",(1,-9),(31,-14),(81,-17),(104,-31),(112,-24),
           (119,-16),(128,-37),(135,-31),(148,-4)))
@@ -316,7 +316,9 @@ def wind(s,scene,actors,n):
             (-1.117,-.421,.004,.347,.381,14),(.697,1.33,.006,1.21,.74,.0)],.71)
     panel((1.607,.693,1.69),(.317,.141,1.071),58.,.461,(.493,.674,1.))
     panel((-1.619,-.307,1.673),(-.317,.627,1.341),27.,.711,(.581,.719,1.))
-    panel((-.671,1.361,1.071),(.361,1.377,.619),5.,.361,(.976,.714,.457))
+    panel((-.671,1.361,1.071),(.361,1.377,.619),3.9,.491,(.94,.781,.601))
+    key_power(panel((.439,.933,.687),(.24,1.341,.729),.0,.381,(.471,.677,.919),False),
+         [(1,.0),(101,.0),(106,1.37),(121,.97),(137,.0)])
     panel((-.447,-1.41,1.313),(-1.117,-.417,.99),11.,.416,(.931,.716,.49))
     panel((-1.664,-1.27,1.354),(-1.109,-.481,.99),3.3,.271,(.617,.839,1.))
     lamp(n,iron)
@@ -350,4 +352,23 @@ def wind(s,scene,actors,n):
 
 
 ROLL={"tx_air":(draught,wind)}
+def reclined(a):
+    """The jaw hinges back on the pillow. Keep the throat diffuse and
+    the volume even through the junction of the collar and the chin."""
+    portrait=next(o for o in a["arm"].children if o.name.startswith("Portrait"))
+    group=portrait.vertex_groups.new(name="Throat")
+    for v in portrait.data.vertices:
+        x,y,z=v.co*a["scale"]
+        t=max(.0,min(1.,(1.496-z)/.026,(y+.163)/.061))
+        if t>.0:
+            group.add([v.index],t,"REPLACE")
+    relax=portrait.modifiers.new("Collar","SMOOTH")
+    relax.vertex_group=group.name
+    relax.factor=.684
+    relax.iterations=8
+    for node in portrait.active_material.node_tree.nodes:
+        if node.type=="MIX_RGB" and node.blend_type=="MULTIPLY" and node.inputs[0].links and \
+           node.inputs[0].links[0].from_node.type=="ATTRIBUTE" and \
+           node.inputs[0].links[0].from_node.attribute_name=="Chin":
+            node.inputs[2].default_value=(.714,.647,.627,1.)
 
