@@ -20,23 +20,33 @@ def groove(m, f, full_until, stop, db, pan):
     continuous=m.noise(len(t)/SR,167,4391)
     # The tip travels over three visible marks of differing widths.
     fixed*=p.grain(m,np.arange(size)/SR,.018,.68)
-    for pos,w in [(.379,.016),(.423,.003),(.669,.009)]:
+    for pos,w in [(.379,.009),(.423,.003),(.669,.007)]:
         start=int(pos*size); n=round(w*SR)
         fixed[start:start+n]+=m.noise(w,216,5220)*np.exp(-np.arange(n)/n*3.17)*5.4
     y=np.interp(frac*size,np.arange(size),fixed)
     hiss=continuous*(.32+.22*np.sin(TAU*frac+.45)**2)
     y=band((y+hiss)*drive**.389,85,4846)
-    m.add(f,edge(y,.014,.153),db,pan,.23)
+    # We only hear the whole arm up close. Camera lands on the white
+    # label as the spring begins to let go, with one turn left.
+    approach=p.level(t,[(1,-9),(57,-8),(96,-5),(118,-3),(123,0),(162,-1),(171,-4)])
+    m.add(f,edge(y*approach,.014,.153),db-2.,pan,.23)
     # The spindle leans on a dry washer once per revolution.
     bump=scale(band(y,129,423))
     shape=np.exp(-((frac-.43)/.068)**2)
     z=np.sin(TAU*revolutions*47.52)*shape*.76+shape*bump*.76
-    m.add(f,edge(z*drive**.57,.094,.283),db-6.,pan,.27)
+    m.add(f,edge(z*drive**.57*approach,.094,.283),db-9.,pan,.27)
     # The concentric scoring of the brake pad can be heard under the dust.
     rasp=m.noise(t.size/SR,281,1965)
     r=np.interp(revolutions*(SR*60./78.),np.arange(len(rasp)),rasp)
     pull=np.clip((t-free)*1.2,0.,1.)*drive**.42
-    m.add(f,edge(r*pull,.021,.19),db-4.,pan,.11)
+    m.add(f,edge(r*pull,.021,.19),db-12.,pan,.11)
+    # Whisker of a steel tip skating the paper. Slow enough to hear a
+    # few individual fibres. The oak under the spring twists slightly.
+    fibres=m.noise(t.size/SR,1139,4132)*p.grain(m,t,.004,.91)
+    whisper=np.interp(revolutions*(SR*60./78.),np.arange(len(fibres)),fibres)
+    m.add(f,edge(whisper*pull,.019,.135),db-11.,pan,.16)
+    p.creak(m,full_until+13.,.531,db-9.,pan-.17,157,101,grain_rate=.021,
+            colour=831,send=.32)
     p.pick(m,"crank",stop-11.,db-7.,pan,2.255,.26,.251,.697,.23,113,1627)
     p.pick(m,"lock",stop,db-1.,pan,.285,.192,.223,.691,.34,94,2842)
     p.hit(m,stop+.43,"panel",db-5.,pan,.98,sharp=.31,send=.29)
@@ -44,24 +54,22 @@ def groove(m, f, full_until, stop, db, pan):
 
 def ev_extinction(m):
     from sound_archive8_stores import skitter
-    # The record slows down. The projection shutter keeps going.
-    p.booth(m,-21.,.937,-.39,[(177,-20.),(184,-16.)],lamp=-29.,
-            focus=[(1,-1),(67,-6),(123,-5),(163,-4),(175,0),(182,-1),(188,-9)])
+    # The record slows down. The projection shutter almost disappears.
+    p.booth(m,-22.,.937,-.39,[(179,-24.)],lamp=-31.,
+            focus=[(1,-1),(67,-6),(123,-6),(163,-9),(175,-9),(182,-12),(188,-16)])
     p.air(m,-23.,-.23,[(1,0),(34,-2),(71,-5),(96,-7),(127,-4),(170,-5),(190,-9)],
           top=335,wash=1133)
-    groove(m,1,68,176,-13.,.37)
+    groove(m,1,121,176,-13.,.37)
     p.paper(m,21,-17.,.04,.747,fold=1)
     p.pick(m,"envelope",27,-16.,.02,1.455,.31,.363,.65,.33,151,3639)
     skitter(m,64,91,-15.,[-.47,-.16,.28],1.14,send=.29)
     p.cloth(m,81,.47,-21.,.28,"sand",fold=.56)
     p.hit(m,101,"frame",-18.,.25,.91,damp=.63)
-    p.paper(m,121,-14.,.24,.79,fold=0)
-    p.cloth(m,125,.51,-17.,.23,"linen",fold=.473)
-    p.cloth(m,141,.44,-19.,.29,"linen",fold=.374)
-    p.pick(m,"case",184,-16.,-.31,.185,.139,.25,.914,.24,183,3138)
+    p.paper(m,106,-19.,.24,.79,fold=0)
+    p.cloth(m,112,.38,-22.,.23,"linen",fold=.473)
     m.space(.58,.016,.38,2619)
     # Strip out of the guides, leaving the room behind the image.
-    m.track*=p.level(m.clock,[(1,0),(180,0),(183,-17),(184,-1),(186,-8),(190,-18)])[:,None]
+    m.track*=p.level(m.clock,[(1,0),(177,0),(179,-7),(181,-19),(184,-32),(190,-41)])[:,None]
 
 
 def line_bell(m, begin, end, db, pan):
@@ -107,19 +115,21 @@ def pencil(m, begin, stop, db, start_pan, finish_pan):
 
 
 def ev_collapse(m):
-    # Match the sounder's press and release separately to the visible key.
-    # Nothing spells out an additional message, and there is no reply.
-    p.booth(m,-22.,1.019,-.38,focus=[(1,-1),(45,-3),(118,0),(134,-1),(171,-3),(185,-5)],lamp=-30.)
-    p.air(m,-25.,-.31,[(1,-2),(45,0),(84,-3),(112,-7),(131,-5),(167,-4),(185,-6)],top=225,wash=914)
-    line_bell(m,6,52,-17.,-.42)
+    # A complete CQ, then C and the first contact of another Q.
+    # The return is missing. Leave room after the last click.
+    p.booth(m,-23.,1.019,-.38,focus=[(1,-1),(45,-3),(118,0),(134,-2),
+            (144,-7),(151,-14),(165,-15),(181,-12),(185,-14)],lamp=-31.)
+    p.air(m,-25.,-.31,[(1,-2),(45,0),(84,-3),(112,-7),(131,-5),(144,-9),
+          (158,-17),(181,-15)],top=225,wash=914)
+    line_bell(m,6,52,-19.,-.48)
     p.cloth(m,25,.47,-19.,.39,"wool")
     p.pick(m,"passingsteps",42,-16.,.38,6.61,.171,.234,.891,.55,97,1946)
     taps=[(52,58),(60,62),(64,70),(72,74),(82,88),(90,96),(98,100),(102,108),
-          (122,128),(130,132),(134,140),(142,144),(152,158),(160,166),(168,170),(172,178)]
+          (122,128),(130,132),(134,140),(142,144)]
     for f,up in taps:
         travel=(f-52)/120.
         az=.41-.29*travel
-        depth=-17.+travel*3.
+        depth=-17.+travel*2.+m.rng.uniform(-.7,.6)
         p.hit(m,f,"frame",depth,az,1.134,damp=.33,sharp=.68,send=.34)
         p.hit(m,f+.19,"brass",depth-1.5,az,.941,damp=.52,sharp=.47,send=.31)
         p.pick(m,"dial",up,depth,az,.205,.035,.073,1.107,.24,180,4618)
@@ -127,9 +137,10 @@ def ev_collapse(m):
     p.pick(m,"writing",75,-23.,-.05,2.775,.194,.384,.596,.14,147,1942)
     p.hit(m,111,"plank",-16.,-.19,1.038,damp=.52,sharp=.28)
     p.cloth(m,114,.527,-17.,-.35,"wool")
-    p.pick(m,"envelope",151,-21.,.14,1.455,.212,.32,.73,.19,151,2873)
-    pencil(m,172,182,-14.,.13,-.16)
-    m.space(.67,.013,.48,3207)
+    p.hit(m,166,"frame",-16.,.11,1.134,damp=.32,sharp=.67,send=.54)
+    p.hit(m,166.12,"brass",-19.,.11,.941,damp=.32,sharp=.64,send=.63)
+    p.hit(m,166.17,"click",-15.,.12,1.071,damp=.42,sharp=.67,send=.67)
+    m.space(.736,.019,.48,3207)
 
 
 def ev_first_death(m):
@@ -176,6 +187,20 @@ def toll(m,f,db,pan,tone,life,send):
     m.add(f+7.29,edge(y,.052,.24),db-8.3,-.89*pan,send*.54)
 
 
+def mantle(m,db,pan):
+    # The gas line breathes with each gust. One brief spit of soot in the
+    # glass, above the echo from the distant end of the street.
+    t=m.clock
+    pressure=p.level(t,[(1,-5),(29,-2),(43,-6),(68,-1),(81,0),(97,-7),
+                         (109,-9),(124,-2),(143,0),(156,-2),(169,-1)])
+    jet=m.noise(m.duration,339,4773)*p.grain(m,t,.054,.51)
+    jet+=.54*m.noise(m.duration,541,1077)
+    outer=m.noise(m.duration,1121,1776)*p.grain(m,t,.008,.68)
+    m.add(1,edge((jet+outer*.64)*pressure,.132,.088),db,pan,.37)
+    p.arc(m,143,.31,db+2.5,pan,857,2973,27,send=.38,shade=.43)
+    p.hit(m,149,"rail",db-4.,pan,.87,damp=.23,sharp=.36,send=.47)
+
+
 def ev_half_dead(m):
     # Wind turns the street notice over before the operator can finish
     # reading it. The only answer from the empty street is the echo.
@@ -200,6 +225,7 @@ def ev_half_dead(m):
     p.spill(m,114,.863,56,-20.,.34,241,1765,material="grit",width=.49,send=.52)
     p.pick(m,"hinge",142,-21.,-.57,.705,.417,.281,.539,.69,93,1523)
     p.hit(m,151,"panel",-20.,-.62,.762,damp=1.56,sharp=.28,send=.86)
+    mantle(m,-24.,-.19)
     m.space(1.367,.051,.57,2228)
 
 

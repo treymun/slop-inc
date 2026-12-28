@@ -15,6 +15,16 @@ def pick(m, name, frame, db, pan, mark, before, after, pitch=1., send=.34, low=6
     m.fx(name, frame, db, pan, start, mark+after, pitch, mark-start, send, low, high)
 
 
+def capsule(m, name, frame, db, pan, mark, before, after, pitch=1., send=.34, low=68, high=5200, *, channel):
+    """Keep one capsule when the two sides of a close take fight in mono.
+    The pan and room are still calculated from the camera's position.
+    """
+    start=max(0.,mark-before)
+    sound=take(name)[round(start*SR):round((mark+after)*SR),channel]
+    body=band(sound,low,high)
+    m.add(frame,edge(speed(body,pitch),.003,.028),db,pan,send,(mark-start)/pitch)
+
+
 def level(t, points):
     f, db = np.asarray(points).T
     return gain(np.interp(t, (f-1)/30., db))

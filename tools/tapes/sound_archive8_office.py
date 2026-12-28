@@ -82,31 +82,50 @@ def ev_research(m):
     m.space(.795,.016,.51,3598)
 
 
+def prayerbook(m,first,last,db,pan):
+    """Thumb along a sheaf of thin pages. The old cover yields once."""
+    span=(last-first)/30.
+    t=secs(span)
+    time=.026
+    pressure=np.zeros_like(t)
+    while time<span:
+        w=m.rng.uniform(.0015,.0047)*(1.+.39*time/span)
+        strength=m.rng.uniform(.37,1.)*(.67+.33*np.sin(np.pi*time/span))
+        pressure+=strength*np.exp(-((t-time)/w)**2)
+        time+=m.rng.uniform(.006,.023)*(.64+time/span)**1.26
+    leaves=m.noise(span,711,4190)*.71+m.noise(span,206,1463)
+    m.add(first,edge(leaves*pressure,.03,.074),db,pan,.29)
+    p.pick(m,"envelope",first,db-2.,pan,1.9,.086,.292,1.137,.41,276,4190)
+    p.pick(m,"leather",last,db,pan,.345,.135,.194,.796,.48,154,2613)
+    p.hit(m,last+.41,"hide",db-2.,pan-.03,1.141,damp=.61,sharp=.21,send=.44)
+    p.hit(m,last+.71,"frame",db-3.,pan-.02,1.164,damp=.74,sharp=.25,send=.52)
+
+
 def ev_hospitals(m):
     # Behind the limestone pier the direct sounds are occluded. The last
-    # sound is the token tapping on the bed, close enough to hear it twice.
+    # object in the aisle is a small prayer book on the cot rail.
     p.hall(m,1,m.duration,-24.,.25,10.56,tone=.916,bounds=(141,1075),send=.82,
            focus=[(1,-2),(51,0),(80,-4),(119,-2),(138,-7),(149,-5)])
-    p.pick(m,"croak",17,-16.,-.42,1.195,.192,.387,.897,.84,175,1416)
+    p.pick(m,"croak",17,-14.,-.42,1.195,.192,.387,.897,.84,175,1416)
     p.pick(m,"wearyworker",38,-17.,.43,5.18,.185,.263,.824,.73,118,1971)
-    p.pick(m,"throat",62,-18.,.61,.47,.261,.292,.813,.83,157,1964)
+    p.pick(m,"throat",62,-16.,.61,.47,.261,.292,.813,.83,157,1964)
     p.pick(m,"hack",90,-14.,-.36,1.895,.158,.239,1.043,.81,175,2470)
-    p.pick(m,"chair",96,-18.,-.53,1.245,.31,.25,.69,.73,73,1857)
-    p.pick(m,"catch",124,-19.,.54,.265,.142,.223,.953,.78,119,1917)
+    p.pick(m,"chair",96,-15.,-.53,1.245,.31,.25,.69,.73,73,1857)
+    p.capsule(m,"catch",124,-22.,.54,.265,.142,.223,.953,.78,119,1917,channel=1)
     # Long reflection from high empty space, then the listener's own steps.
     m.space(2.74,.087,.78,2050)
     m.send.fill(0.)
     for f,pan,hit,k,db in [(15,-.03,1.15,.69,-15.),(40,.13,1.63,.793,-14.),
             (57,-.11,2.27,.861,-13.),(82,.07,3.35,.873,-13.),
             (99,-.04,4.515,.901,-15.),(123,.15,5.555,.795,-17.),(141,-.03,6.61,.763,-18.)]:
-        p.pick(m,"passingsteps",f,db,pan,hit,.189,.394,k,.67,89,3098)
-        p.hit(m,f+.23,"stone",db-2.,pan,.654,damp=.83,sharp=.47,send=.84)
+        p.pick(m,"passingsteps",f,db-2.,pan,hit,.189,.394,k,.54,89,3098)
+        p.hit(m,f+.23,"stone",db-6.,pan,.654,damp=.83,sharp=.47,send=.67)
     p.cloth(m,29,.447,-18.,-.23,"wool",send=.38)
     p.cloth(m,70,.47,-16.,-.27,"linen",send=.21)
-    p.pick(m,"twill",105,-16.,-.28,.185,.135,.466,.863,.33)
-    p.pick(m,"keychain",111,-14.,-.31,2.59,.112,.204,1.238,.47,293,4320)
-    p.hit(m,111.42,"rail",-14.,-.34,.837,damp=.74,sharp=.49,send=.51)
-    p.hit(m,117,"brass",-17.,-.33,.75,damp=.69,sharp=.23,send=.62)
+    p.creak(m,94,.521,-18.,-.48,241,329,grain_rate=.014,send=.67)
+    p.pick(m,"twill",105,-18.,-.28,.185,.135,.366,.927,.33)
+    prayerbook(m,108,122,-13.,-.26)
+    p.hit(m,123.42,"rail",-20.,-.34,.837,damp=.54,sharp=.32,send=.51)
     m.space(2.048,.052,.679,3141)
     opening=p.level(m.clock,[(1,-10),(27,-8),(39,-2),(52,0),(117,-1),(145,0)])[:,None]
     m.track=m.track*opening+.48*band(m.track,101,751)*(1.-opening)

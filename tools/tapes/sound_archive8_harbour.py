@@ -87,6 +87,27 @@ def ev_all_infected(m):
     m.space(.79,.014,.49,3210)
 
 
+def hanging_lamp(m,db,pan,period=6.2,phase=.35,lag=7):
+    # Oil and glass moving with a short delay behind the ship. The
+    # small brass pin on the bail complains just before each reversal.
+    t=m.clock
+    angle=TAU*(t-lag/30.)/period+phase
+    roll=np.sin(angle)
+    jet=m.noise(m.duration,341,3491)*p.grain(m,t,.037,.51)
+    jet+=.79*m.noise(m.duration,181,479)*p.grain(m,t,.007,.68)
+    light=(.47+.53*np.maximum(0.,-roll)**1.7)*jet
+    steering=np.clip(pan+.471*roll,-.83,.83)
+    image=light[:,None]*np.sqrt(np.array([1.-steering,1.+steering]).T)
+    m.add(1,edge(image,.053,.128),db,0.,.22)
+    reversals=np.where(np.cos(angle[1:])*np.cos(angle[:-1])<0.)[0]
+    for i in reversals:
+        f=1.+i*30./SR
+        x=steering[i]
+        p.creak(m,f-3.51,.164,-23.,x,671,529,grain_rate=.011,send=.39,colour=2143)
+        p.hit(m,f+.14,"rail",-23.,x,.956,damp=.34,sharp=.31,send=.33)
+        p.hit(m,f+1.17,"brass",-26.,x,.779,damp=.19,sharp=.21,send=.29)
+
+
 def ev_spread(m):
     # The deck goes over as one, the slings take up independently. Water
     # reaches the plates below us a fraction before the frame groans.
@@ -122,7 +143,22 @@ def ev_spread(m):
     p.hit(m,119,"panel",-14.,.35,.716,damp=1.54,sharp=.11,send=.58)
     p.pick(m,"winded",131,-18.,-.22,3.27,.286,.257,.917,.26)
     p.pick(m,"croak",143,-13.,-.23,1.195,.15,.213,1.113,.37,175,2429)
+    hanging_lamp(m,-24.,-.19)
     m.space(.877,.029,.52,2341)
+
+
+def taut(m,loose,snap,db,from_pan,to_pan):
+    # The links follow each other as the slack comes out. The sound
+    # travels towards the catch and dies when all of the weight is on it.
+    for i in range(9):
+        u=i/8.
+        f=loose+(snap-loose)*(1.-(1.-u)**1.67)
+        pan=from_pan+(to_pan-from_pan)*u
+        gauge=1.19+.117*(i%2)+m.rng.uniform(-.05,.05)
+        p.hit(m,f,"rail",db-6.+5.*u,pan,gauge,damp=.343-.173*u,sharp=.53,send=.43)
+        p.hit(m,f+.137,"click",db-8.+6.*u,pan,1.12+.349*u,damp=.917,sharp=.37,send=.33)
+    p.string(m,snap,.246,db-5.,to_pan,124,49,send=.51)
+    p.hit(m,snap+.09,"rail",db-.5,to_pan,.814,damp=.478,sharp=.37,send=.49)
 
 
 def ev_lockdown(m):
@@ -147,7 +183,8 @@ def ev_lockdown(m):
     p.hit(m,91,"panel",-12.,.37,.921,damp=.89,sharp=.54,send=.61)
     p.pick(m,"slam",91,-14.,.33,.375,.158,.392,.724,.52,73,1718)
     p.hit(m,91.43,"rail",-18.,.36,.811,damp=1.33,sharp=.41,send=.46)
-    p.pick(m,"chain",94,-12.,.31,.46,.148,.568,.931,.36)
+    p.pick(m,"chain",94,-13.,.31,.46,.148,.568,.931,.36)
+    taut(m,88,101,-16.,.41,.22)
     p.pick(m,"coat",107,-15.,.08,2.54,.315,.299,.949,.26)
     p.pick(m,"leather",119,-13.,.34,.345,.21,.449,.822,.24)
     p.hit(m,120,"rail",-17.,.33,.81,damp=.29,sharp=.17)

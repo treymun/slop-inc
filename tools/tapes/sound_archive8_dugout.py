@@ -380,10 +380,10 @@ def tx_air(m):
     p.pick(m,"keychain",9,-16.,-.12,4.45,.13,.179,.829,.41,241,3864)
     p.hit(m,9.27,"rail",-22.,-.13,.874,damp=.38,sharp=.23,send=.37)
     # A man beside the lamp. His second effort now comes from the far wall.
-    p.pick(m,"catch",16,-10.,.34,.265,.11,.34,.909,.27,157,3421)
+    p.capsule(m,"catch",16,-14.,.34,.265,.11,.34,.909,.27,157,3421,channel=1)
     p.pick(m,"sleeve",21,-20.,.41,.095,.087,.241,1.018,.42,251,2876)
     p.creak(m,31,.257,-18.,.01,242,169,grain_rate=.021,send=.34)
-    p.pick(m,"catch",41,-20.,.55,2.145,.144,.366,.877,.69,163,1662)
+    p.capsule(m,"catch",41,-22.,.55,2.145,.144,.366,.877,.69,163,1662,channel=1)
     # Cloth right against the mouth for the second one.
     p.pick(m,"sleeve",46,-15.,-.07,1.035,.158,.259,.946,.13,216,3617)
     p.pick(m,"hack",49,-13.,-.06,1.03,.209,.256,1.096,.21,174,2814)
