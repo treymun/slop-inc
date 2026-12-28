@@ -1,7 +1,10 @@
 {
   "film/ab_bite": {"indices": [19, 60, 103], "hash": "d5b115b915eca8e6579603362f473b2d110bb6aed65be8618147fbe327853cdc", "image": "3a2dff397fbf6e6e8ecf3c151a3e702cf5cae9a4c94eac8d601233c97b6dd7a4"},
   "film/ab_cold": {"indices": [14, 43, 74], "hash": "7f3d9f15f71178409cdb4283671cd80bf55b0d7ce0d7a9d6ca19cef188279184", "image": "5cd26afd2cce2df5f6ba7e937f4d9dbe0ade764c5f543f631d4d2443c9ed7947"},
+  "film/ab_heat": {"indices": [15, 46, 79], "hash": "be1bc50a9062c15c6c77e5e7092b6ee5fe319d5abf67d0b3bb59795bcef6735d", "image": "b7110f642a4b12f7e04bad563b1f650abc57749c289d8731cf936111870fc0b8"},
   "film/ab_hive": {"indices": [19, 57, 99], "hash": "87ff158f03c3d918b7cbf8185a43af48ed958274ecfbfa3dbe348d790a59e37d", "image": "2c8e438f1c5282d18ce9d4885cce153c89360244fec7f13b238a58e4297fe06f"},
+  "film/ab_horde": {"indices": [19, 57, 99], "hash": "254e6a13b392c8f9716a2b784f74d9fa65eebddb329bdaa598a90a31caeaf5c6", "image": "b5ad819701fdabc8db6faf32cb3eded43178097f4564b33e0f273b01c5607cd2"},
+  "film/ab_prion": {"indices": [17, 51, 88], "hash": "e33b13312a4beafc1f5b1399fe1b8cc95736e03671ff69069e611e53490a7a5e", "image": "613ef69fabeb945632cb1929c60ee4ca39ae127d8ec36dc85aac02d471a87e49"},
   "film/ab_risen": {"indices": [19, 57, 99], "hash": "76b0f59de7ee992efd5df11157c893013098836d74001f7e2baeb27228e2d29c", "image": "4b64a40700da86ff8f9a2ea2e12ce571f845281f0cb002b21cb5375d4368b5ff"},
   "film/ev_all_infected": {"indices": [15, 47, 84], "hash": "078d7a722eecc4685fdc7ae0138c16eef5abbf50cde64aeb95881223f2bb6257", "image": "97bdce89e21172e7d79458e23268150956a07e8b01c6157b7009575ba400b67d"},
   "film/hb_bag": {"indices": [25, 74, 134], "hash": "3cd1dc3d512d4c1f963757937a9caca7862c6457bea6336833292f909f03f9e4", "image": "49b75a8ec2d7feb49f503bdd4c6b0ead98d02ce54a1153ef7a7af85811ff6b27"},
@@ -24,6 +27,7 @@
   "vhs/ab_risen": {"indices": [41, 123, 218], "hash": "1953b59863c2895843eaf050a7bc663262d6bf0884fd6cd2d780169dd9b3578d", "image": "8af932dcc920bea65c8df661ffc7b6363bdc680b5a3d2c595fc4ea83f6e01a4b"},
   "vhs/br_claim": {"indices": [44, 122, 233], "hash": "965f1a1c3b318668039203e6b9c7d6fff5ebdb1a3a5dd5a6e2bbe3d9f3a9b058", "image": "80a02f25a7aad8b49dd01194d87574199fa55992094b73b9216595743a524a4e"},
   "vhs/ea_window": {"indices": [38, 114, 198], "hash": "09dd5013e472904a237948ea6fab342eda630d62bf3fbef0df3274103c575011", "image": "5ab750e96980b04568948e2e4db8c482bc79d204e69fdef7efa630a1232fd856"},
+  "vhs/ev_cure": {"indices": [36, 86, 149], "hash": "7ba830fcc7122135e298719adef12ade7baddbe237523b4d24eca62dcc1dc0af", "image": "67e874c7b32f6e2298eed853cdff5c76ea489a15c4d346e6a6edb2fd59146011"},
   "vhs/ev_discovered": {"indices": [28, 86, 156], "hash": "f790f32f10430d80f94d4c7166a1b730098e2305d576f87a6a3c5a71ebe6f965", "image": "0b2e036356b0893afb0648ed1ef26b6d81aea38a799f33f66c7ef0451b405cfa"},
   "vhs/ev_lockdown": {"indices": [29, 86, 157], "hash": "8dcef005e7128ca13f47b7db2418916abf6fa6cb41f84d1fc83d2d9d09b1f868", "image": "b45c68e6a32ee51d1c7f4d8cd184a0ba61d939c1dce609ab7ef1cb89379c00e6"},
   "vhs/gr_berth": {"indices": [40, 117, 203], "hash": "53c3e12e654530a010293237b50bb0cd145a6f145895568838f46f8df56c8f1f", "image": "0efe4e8f8ec95bf11f12f88bddf25a97f526b2f9c6264a5b19bedc4c16b18297"},
