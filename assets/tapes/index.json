@@ -591,7 +591,56 @@
  "sy_insanity": {
   "no": 23,
   "date": "APR 3 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Returning for her bag after the late shift, a colleague gets a look at the water bill he has covered in red marker.",
+   "strain": 64,
+   "wear": 1.169,
+   "pickup": 0.713,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 29741,
+   "revision": 8,
+   "origin": "office",
+   "mode": "insanity",
+   "source_edits": 0,
+   "strain_at": 2.1,
+   "counter": 2809,
+   "clock_date": "APR 03 1997",
+   "clock_start": "2:56:19 AM",
+   "thread_map": [
+    0.111,
+    -0.38,
+    0.085,
+    0.241
+   ]
+  },
+  "seconds": 6.0,
+  "source8": "The water account",
+  "receipt8": "I found my bag under his desk. Every pocket was full of paper cups. He'd written each of our names on the bottom of one.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "WOMAN: I came for my bag."
+   },
+   {
+    "at": 1.433333,
+    "text": "[A cry. A chair hits the file drawer.]"
+   },
+   {
+    "at": 2.5,
+    "text": "[A gasp. The desk light ticks.]"
+   },
+   {
+    "at": 4.1,
+    "text": "[Paper tears at one pin.]"
+   },
+   {
+    "at": 5.033333,
+    "text": "[A stifled laugh. A breath close by.]"
+   }
+  ]
  },
  "sy_paralysis": {
   "no": 24,

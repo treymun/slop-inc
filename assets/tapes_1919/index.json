@@ -547,6 +547,54 @@
    "tr_rodent_1",
    "tr_rodent_2",
    "tr_zoonosis"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "One rat follows the edge of the seat towards a sleeping man's cuff. At floor level a bolder animal gets a piece of hard biscuit off a wrapper, while a third waits in the shadows.",
+   "cuts": [
+    57,
+    125
+   ],
+   "dye": "amber",
+   "wear": 0.913,
+   "edge_flare": 0.517,
+   "duration": 5.5,
+   "rate": 18,
+   "seed": 39010,
+   "revision": 8,
+   "origin": "loft",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    34,
+    75
+   ],
+   "splice_strength": 1.54
+  },
+  "seconds": 5.5,
+  "source8": "Supper, third sitting",
+  "receipt8": "We put a dent in the biscuit tin every time one went missing. After a week we couldn't get the lid off.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Tiny footfalls. A man snores.]"
+   },
+   {
+    "at": 1.222222,
+    "text": "[Sniffing at a sleeve. Cloth rustles.]"
+   },
+   {
+    "at": 2.111111,
+    "text": "[A squeak. Glass knocks on a hook.]"
+   },
+   {
+    "at": 3.277778,
+    "text": "[A crunch. Paper drags across the boards.]"
+   },
+   {
+    "at": 4.388889,
+    "text": "[He snorts. Claws scramble away.]"
+   }
   ]
  },
  "tx_insect": {
@@ -1248,7 +1296,56 @@
   "no": 63,
   "date": "JUL 1919",
   "music": "newsreel",
-  "label": "PEACE DAY"
+  "label": "PEACE DAY",
+  "scan8": {
+   "medium": "film",
+   "note": "A balcony camera sees the whole Peace procession. On the pavement an arm with a black band goes still. The view across the road finds the woman who saw him.",
+   "cuts": [
+    53,
+    115
+   ],
+   "wear": 0.779,
+   "dye": "sepia",
+   "edge_flare": 0.634,
+   "duration": 5.5,
+   "rate": 18,
+   "seed": 12349,
+   "revision": 8,
+   "origin": "street",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    31,
+    69
+   ],
+   "print_date": "1919-07-19",
+   "splice_strength": 0.92
+  },
+  "seconds": 5.5,
+  "source8": "Her place at the rail",
+  "receipt8": "Mother showed me where to stand. When our father passed he touched his medals. He had promised to wave if his brother was coming home.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A brass band in the distance. Boots in step.]"
+   },
+   {
+    "at": 1.222222,
+    "text": "[Bunting flaps. A drum rolls nearby.]"
+   },
+   {
+    "at": 2.555556,
+    "text": "[Medals rattle, then fall still.]"
+   },
+   {
+    "at": 3.444444,
+    "text": "[Two heavy steps. A flag snaps in the wind.]"
+   },
+   {
+    "at": 4.611111,
+    "text": "[She draws breath. The drums fade.]"
+   }
+  ]
  },
  "hi_prohibition": {
   "no": 64,
@@ -1311,7 +1408,56 @@
   "no": 65,
   "date": "AUG 1920",
   "music": "newsreel",
-  "label": "THE VOTE"
+  "label": "THE VOTE",
+  "scan8": {
+   "medium": "film",
+   "note": "A campaign filmer at the kerb abandons the view up the column for a handbill and stays with the woman who receives it.",
+   "cuts": [
+    64,
+    119
+   ],
+   "wear": 0.773,
+   "dye": "amber",
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 28053,
+   "revision": 8,
+   "origin": "street",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    38,
+    71
+   ],
+   "print_date": "1920-08-26",
+   "edge_flare": 0.53,
+   "splice_strength": 0.79
+  },
+  "seconds": 6.0,
+  "source8": "The woman on the kerb",
+  "receipt8": "My grandmother is the one outside the bank. She kept that handbill in the drawer with her gloves. I still have it, folded twice.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Heels strike the street in pairs.]"
+   },
+   {
+    "at": 1.166667,
+    "text": "[Voices rise. A woman calls out.]"
+   },
+   {
+    "at": 2.444444,
+    "text": "[Paper crackles between two hands.]"
+   },
+   {
+    "at": 3.833333,
+    "text": "[A coat brushes past. Voices recede.]"
+   },
+   {
+    "at": 4.777778,
+    "text": "[A breath. The paper folds again.]"
+   }
+  ]
  },
  "hi_wireless": {
   "no": 66,
