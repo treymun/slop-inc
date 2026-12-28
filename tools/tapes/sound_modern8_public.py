@@ -92,9 +92,6 @@ def sy_internal_haem(m):
     m.space(.391,.013,.387,2611)
 
 
-
-
-
 def sy_vomiting(m):
     m.fx("coatqueue",1,-19.,-.44,1.728,7.845,.98,.336,.677,161,2103)
     m.add(1,m.noise(m.duration,109,581),-28.,.329,.41)

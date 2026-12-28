@@ -84,9 +84,6 @@ def ev_all_infected(m):
     m.space(.36,.011,.416,2749)
 
 
-
-
-
 def dial_chime(m,f,pan,db):
     u=secs(.174)
     motor=np.sin(u*TAU*23.13)
@@ -216,9 +213,6 @@ def ev_graves(m):
     m.fx("throat",146.52,-22.,-.492,.127,.939,.868,.346,.694,196,1121)
     m.fx("throat",173,-24.,-.293,.127,.931,.853,.346,.915,137,905)
     m.space(1.644,.054,.781,2266)
-
-
-
 
 
 def ev_anarchy(m):

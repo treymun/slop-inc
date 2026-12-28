@@ -73,9 +73,6 @@ def tx_rodent(m):
     m.space(.494,.012,.552,3227)
 
 
-
-
-
 def tx_barn(m):
     # Cage has two different weld pitches. Strike the upper three
     # and the lower two, then let it ring when the latch comes off.
@@ -156,9 +153,6 @@ def ab_lab(m):
     env=np.interp(30.*t+110.,[110.,119.,129.,140.,147.,159.,168.,176.,185.],[.14,1.,.73,.14,.22,1.,.97,.54,.16])
     m.add(110,edge(lamp*env,.04,.104),-28.,-.426,.463)
     m.space(.491,.013,.548,3264)
-
-
-
 
 
 def ab_spore(m):

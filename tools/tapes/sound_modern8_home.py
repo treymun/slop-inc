@@ -89,9 +89,6 @@ def sy_haem_shock(m):
     m.space(.393,.014,.503,3521)
 
 
-
-
-
 def filling(m,at,stop,db,pan,pitch,room):
     # The air above rising water in the glass has a shrinking volume.
     # Raise the pitch and let a little spray out around the rim.
@@ -155,9 +152,6 @@ def tx_water(m):
     m.space(.468,.013,.527,3867)
 
 
-
-
-
 def sy_hypersens(m):
     t=m.clock
     m.add(1,m.noise(m.duration,53,436)+m.noise(m.duration,138,2883)*.273,-27.6,.31,.373)
@@ -215,9 +209,6 @@ def ab_heat(m):
     m.fx("sleeve",122,-15.,.17,.283,1.194,.773,.322,.19)
     m.fx("shudder",143,-12.,-.423,2.098,3.303,1.022,.367,.382)
     m.space(.384,.012,.424,2956)
-
-
-
 
 
 def crt(m,points,db,pan,hz):

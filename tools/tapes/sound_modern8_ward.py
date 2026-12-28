@@ -228,7 +228,6 @@ def sy_cysts(m):
     m.space(.39,.012,.413,3428)
 
 
-
 def sy_skin_lesions(m):
     t=m.clock
     # The answer signal comes past the bend in the corridor. One cot
@@ -277,9 +276,6 @@ def sy_abscesses(m):
         m.modal(f,191.+27.*k,.062,-23.+k,a,.093,(1.,1.57,4.796),.163)
     m.fx("shiver",137,-13.,-.076,.312,1.396,.866,.57,.336)
     m.space(.342,.012,.473,3831)
-
-
-
 
 
 def ab_prion(m):

@@ -102,9 +102,6 @@ def tx_insect(m):
     m.space(.352,.012,.474,2912)
 
 
-
-
-
 def sy_necrosis(m):
     t=m.clock
     r=m.noise(m.duration,56,513)+.267*m.noise(m.duration,830,3704)

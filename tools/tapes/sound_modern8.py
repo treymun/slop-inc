@@ -113,8 +113,10 @@ def perform(m):
     import sound_modern8_outage as outages
     if m.tid in outages.cues:
         return outages.cues[m.tid](m)
+    import sound_modern8_history as events
+    if m.tid in events.cues:
+        return events.cues[m.tid](m)
     scenes[m.tid](m)
-
 
 
 def pulse(m,at,d,hz,level,pan,attack=.003,release=.03,send=.24):
