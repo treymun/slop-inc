@@ -175,6 +175,32 @@ static func match_pair(letter:Dictionary) -> Dictionary:
 	return {"a":a,"b":b,"at":when,"margin":letter.margin}
 
 
+# Pull only the marked frame out of the print file. The short header is
+# followed by little-endian byte positions and one JPEG per accepted frame.
+static func photograph(letter:Dictionary,pair:Dictionary,side:int) -> Dictionary:
+	if not filed(letter) or pair.is_empty() or side not in [0,1]:return {}
+	var row:Dictionary=pair.a if side==0 else pair.b
+	var fps:=int(row.rate)
+	var clock:=replay_position(letter,pair)+float(row.offset)
+	var frame:=floori(clock*fps+.001)
+	var path:="res://assets/letters/proofs/%s_%d.bin"%[letter.id,side]
+	var f:=FileAccess.open(path,FileAccess.READ)
+	if not f or f.get_length()<24:return {}
+	if f.get_buffer(4).get_string_from_ascii()!="SLP8" or f.get_32()!=fps:return {}
+	var index:=frame-f.get_32()
+	var count:=f.get_32()
+	if count>64 or index<0 or index>=count:return {}
+	f.seek(16+4*index)
+	var first:=f.get_32()
+	var end:=f.get_32()
+	if first<16+4*(count+1) or first>=end or end>f.get_length() or end-first>=262144:return {}
+	f.seek(first)
+	var image:=Image.new()
+	if image.load_jpg_from_buffer(f.get_buffer(end-first))!=OK:return {}
+	if image.get_size()!=Vector2i(288,216):return {}
+	return {"print":ImageTexture.create_from_image(image),"local":frame,"fps":fps}
+
+
 static func file(letter:Dictionary, time:float, active:=0) -> bool:
 	if not is_finite(time) or time<0.:return false
 	var pair:=match_pair(letter)

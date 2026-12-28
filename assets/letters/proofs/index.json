@@ -1,0 +1,114 @@
+{
+  "pipes_0": {
+    "source": "tape:sy_sweating",
+    "rate": 30,
+    "centre": 45,
+    "radius": 16,
+    "negative": "f020dd172a7fcf72a6814512547df128fade405d1f9e99318ba285c3c1d369a1",
+    "image": "2c02e56d6b5895b43d0a42217d88e56d40bb8f7cfe29107f2d56a64d1f76637b"
+  },
+  "pipes_1": {
+    "source": "tape:tx_water",
+    "rate": 30,
+    "centre": 55,
+    "radius": 16,
+    "negative": "a056392fce9aa6a5fa2af18b580910e2974f7d0bb85f0df20704435dc4a8ea5a",
+    "image": "6d1cee1b71adf3f82bc0b22d3dcd3d47a7ba870fa8f5bdf9a53c26f9043cf431"
+  },
+  "cup_0": {
+    "source": "film:sy_sweating",
+    "rate": 18,
+    "centre": 17,
+    "radius": 11,
+    "negative": "755db1285bdc02e0525cd10255f16de56f79209350e06c0c232476a2875c5e0c",
+    "image": "ae41dbce4d72a39c70ef584093a794a4f6e1f13bd8751483ceadddf5c5d2364c"
+  },
+  "cup_1": {
+    "source": "film:sy_sneezing",
+    "rate": 18,
+    "centre": 49,
+    "radius": 11,
+    "negative": "608161a03179ac2c5ac43c8e075ad06f967c3afd97cfb90f34771b4a7d374b58",
+    "image": "6562b4fc86b96f183b4acccc3f9fce638b8529d4f3a519f84a20efb1e3c6382a"
+  },
+  "latch_0": {
+    "source": "tape:sy_paranoia",
+    "rate": 30,
+    "centre": 58,
+    "radius": 16,
+    "negative": "409f44e788655534b1b52ce56bdf8c4244aa0df1ae1ddfb768b1afaacde7dd9e",
+    "image": "faeed405932de581ff00d2d609a6e0493908a803d043c98b483f32bf5bbf07ac"
+  },
+  "latch_1": {
+    "source": "film:sy_paranoia",
+    "rate": 18,
+    "centre": 58,
+    "radius": 10,
+    "negative": "65775cd2bd8d36c5864fc90a87e481096ee9c7b1d31e48909e283e2f4ce87cfb",
+    "image": "cb42ce1af07e057cee5cc64e2f1316e6013c613ebca2d7c875f632010a18ffb4"
+  },
+  "turn_0": {
+    "source": "film:ab_hive",
+    "rate": 18,
+    "centre": 27,
+    "radius": 12,
+    "negative": "87ff158f03c3d918b7cbf8185a43af48ed958274ecfbfa3dbe348d790a59e37d",
+    "image": "c9645b68c6e91e14e946891eb3c5bd7201f1b15414db691b41e02d965d6fd160"
+  },
+  "turn_1": {
+    "source": "tape:ab_hive",
+    "rate": 30,
+    "centre": 56,
+    "radius": 19,
+    "negative": "a25f318a7221d3ff5fc695af29133712c4af1dc4b2d06cbecb4a09871aac12f7",
+    "image": "09288ffbfb512b2c36f9ca650c02c6ceac4f5f286effb6a72ed6727d8279d40c"
+  },
+  "wire_0": {
+    "source": "tape:ev_discovered",
+    "rate": 30,
+    "centre": 107,
+    "radius": 19,
+    "negative": "f790f32f10430d80f94d4c7166a1b730098e2305d576f87a6a3c5a71ebe6f965",
+    "image": "fc8c82c1d9e727779ea782b5fba97b56694323291f8f5a44530b6ed7f46fc50a"
+  },
+  "wire_1": {
+    "source": "film:hi_wireless",
+    "rate": 18,
+    "centre": 40,
+    "radius": 12,
+    "negative": "0a4d3d6ba5f845a54e2a0cea90b47fc9826dfdcdf2d52fb12c338e777ff57d36",
+    "image": "bb1dc8d937de04dfa5f089811c92f0330474c3fdc31728266aed470216fdd331"
+  },
+  "bell_0": {
+    "source": "tape:ab_risen",
+    "rate": 30,
+    "centre": 148,
+    "radius": 20,
+    "negative": "1953b59863c2895843eaf050a7bc663262d6bf0884fd6cd2d780169dd9b3578d",
+    "image": "7a78d4ad7df169dee177059315a1d371ee14e25d6f3fcda3d7cfb0b391daa465"
+  },
+  "bell_1": {
+    "source": "film:ev_all_infected",
+    "rate": 18,
+    "centre": 79,
+    "radius": 13,
+    "negative": "078d7a722eecc4685fdc7ae0138c16eef5abbf50cde64aeb95881223f2bb6257",
+    "image": "c72d01253c2914010b41b51b7fedbe339f7940db9914aa5adffe2465e3fd12ba"
+  },
+  "face_0": {
+    "source": "tape:ns_relay",
+    "rate": 30,
+    "centre": 145,
+    "radius": 22,
+    "negative": "8d8b2510c16c825ccd0c6f1772d7ecdd9631dbbe3c5e506a0c8f9d6b2d98c378",
+    "image": "ed2fc89adbca58588804e58d7c3e73e394ae7696d00a7359439223fa67e2893e"
+  },
+  "face_1": {
+    "source": "tape:ns_berlin",
+    "rate": 30,
+    "centre": 145,
+    "radius": 22,
+    "negative": "e6490b5fcd4e377b35db7dce2ef32654c53156336206975c2b5beaea2d012a5a",
+    "image": "89156493b1d94d358b877293baebda005eab925a6d9fa50574ae1b5239210bb8"
+  }
+}

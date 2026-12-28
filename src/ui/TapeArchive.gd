@@ -409,7 +409,7 @@ func _show_2055() -> void:
 
 func close() -> void:
 	if is_queued_for_deletion():return
-	AudioManager.play_sfx("ui_close")
+	Notes.desk("file")
 	_bench.clear()
 	hide()
 	if is_instance_valid(_restore) and _restore.is_visible_in_tree(): _restore.grab_focus()
@@ -458,7 +458,7 @@ func _input(event: InputEvent) -> void:
 
 func _select_tab(which: int) -> void:
 	if _tab==which:return
-	AudioManager.play_sfx("ui_click")
+	Notes.desk("index")
 	_tab=which
 	_film=which==1
 	_search.clear()
@@ -541,7 +541,7 @@ func _play(key: String) -> void:
 	if _tiles.has(_now):
 		_tiles[_now].chosen=false
 		_tiles[_now].queue_redraw()
-	AudioManager.play_sfx("ui_click")
+	Notes.desk("spool" if source.film else "deck")
 	var already := not _candidate.is_empty() and Bench.archive_key(source)==Bench.archive_key(_candidate)
 	_candidate=source
 	_now=key
@@ -633,6 +633,7 @@ func _caption(at: float) -> void:
 
 func _pin() -> void:
 	if _candidate.is_empty():return
+	Notes.desk("clip")
 	Notes.toggle_pin(_candidate)
 	_refresh_card()
 	if _tab==3: _rebuild(true)
@@ -653,6 +654,7 @@ func _pair() -> void:
 		_cancel_pair()
 		return
 	if _candidate.is_empty():return
+	Notes.desk("clip")
 	_pending_pair=_candidate.duplicate()
 	_bench.pause()
 	_pair_button()
@@ -690,6 +692,7 @@ func _return_to_preview() -> void:
 
 
 func _locked(card: Tile) -> void:
+	Notes.desk("index")
 	var item:=card.row
 	var msg:=_recovery(item)
 	if _candidate.is_empty():

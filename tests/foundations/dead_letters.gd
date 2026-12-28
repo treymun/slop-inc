@@ -39,6 +39,7 @@ func mail(i:int):
 	check(not post.file(letter,0.),"no filing sealed "+id)
 	bag._read_aloud()
 	check(not bag._listen.visible and not bag._line.stream,"no reading under seal "+id)
+	check(not bag._page._eyes[0].visible and not bag._page._eyes[1].visible and post.photograph(letter,{},0).is_empty(),"no proof "+id)
 	bag._clue()
 	check(bag._page._body.text.contains(post.ROUTES[letter.a[0]]) and bag._page._body.text.contains(post.ROUTES[letter.b[0]]),"two route hints "+id)
 	bag._clue()
@@ -97,6 +98,27 @@ func mail(i:int):
 	check(bag._enclosure.disabled==(i+1<post.ENCLOSURE),"enclosure lock "+id)
 	check(post.file(letter,pair.at),"second answer "+id)
 	check(absf(at-post.replay_position(letter,pair))<.0001,"first answer kept "+id)
+	# Both prints are taken from the held pair, including the reference
+	# clock that did not supply the player's audio at the time.
+	for probe in [-pair.margin,0.,pair.margin,at-pair.at]:
+		game.career.viewing_shelf.letters[id].at=pair.at+probe
+		for side in 2:
+			var image:Dictionary=post.photograph(letter,pair,side)
+			var row=pair.a if side==0 else pair.b
+			var expected=floori((pair.at+probe+row.offset)*row.rate+.001)
+			check(image.get("local",-1)==expected and image.get("fps",0)==row.rate,"photo time "+id)
+			check(image.get("print") is Texture2D and image["print"].get_size()==Vector2(288,216),"proof "+id)
+	game.career.viewing_shelf.letters[id].at=at
+	for side in 2:
+		check(bag._page._eyes[side].visible and bag._page._photos[side].texture is ImageTexture,"attached "+id)
+		bag._play(side)
+		await settle()
+		var at_print=bag._inspector
+		check(at_print.bench.active==side and at_print.bench.paused and at_print.bench.split,"held from print "+id)
+		check(absf(at_print.bench.at-at)<.0001,"time from print "+id)
+		at_print.dismiss()
+		await settle()
+		check(post.replay_source(letter)==listening,"saved ear from print "+id)
 	bag._play()
 	await settle()
 	deck=bag._inspector
@@ -162,6 +184,9 @@ func run():
 	check(not post.count_filed() and not post.count_waiting(),"empty profile")
 	bag._watch()
 	check(bag._packet==null,"enclosure protected")
+	for fx in ["satchel","fold","margin","unseal","pencil","spool","deck","index","clip","file"]:
+		var f:AudioStream=load("res://assets/audio/sfx/desk_%s.wav"%fx)
+		check(f and f.get_length()>.1 and f.get_length()<.9,"desk prop "+fx)
 	for i in post.LETTERS.size():await mail(i)
 	check(game.career.viewing_shelf.marks==personal,"personal marks unchanged")
 	check(game.career.tapes_seen.size()==14,"no extra discoveries")

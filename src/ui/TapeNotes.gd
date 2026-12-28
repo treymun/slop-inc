@@ -26,6 +26,14 @@ static func set_pref(key: String, value: Variant) -> void:
 	_store(shelf)
 
 
+# Desk props share the ordinary Effects control. Nothing from either
+# machine should intrude on a silent inspection.
+static func desk(cue:String) -> void:
+	if bool(get_pref("muted",false)):return
+	if cue in ["spool","deck"] and not GameState.settings.get("tape_sound",true):return
+	AudioManager.play_sfx("desk_"+cue,.08 if cue=="fold" else .026)
+
+
 static func seen(source: Dictionary) -> bool:
 	return bool(GameState.career.get("tapes_seen",{}).get(Bench.archive_key(source),false))
 

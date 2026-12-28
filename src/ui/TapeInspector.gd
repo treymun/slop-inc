@@ -289,6 +289,7 @@ func mark_frame() -> void:
 	if _selected.get("title","") == "":
 		_selected.title = "Marked frame"
 	if not _options.get("transient",false):
+		Notes.desk("pencil")
 		Notes.set_mark(row,bench.at+float(row.offset),true)
 	_refresh_marks()
 	_announce("Marked    %s    %s" % [UI.stamp(bench.at,bench.rate),str(_selected.title)])
@@ -416,6 +417,7 @@ func _show_sheet() -> void:
 	_sheet_focus = get_viewport().gui_get_focus_owner()
 	_log_was_playing = not bench.paused
 	bench.pause()
+	Notes.desk("fold")
 	_drawer.show()
 	_holder.hide()
 	bench.hide()
@@ -509,6 +511,7 @@ func _inspect_point(point: Dictionary) -> void:
 
 func _remove(point: Dictionary) -> void:
 	var row := bench.sources[bench.active]
+	Notes.desk("margin")
 	Notes.set_mark(row,float(point.at)+float(row.offset),false)
 	_selected = {}
 	_refresh_marks()

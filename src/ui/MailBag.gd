@@ -38,6 +38,7 @@ var _top:=0.
 var _tray:=Rect2()
 var _solved:=false
 var _packet:Control
+var _eye:=-1
 
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func _ready() -> void:
 		_names.append(UI.label(b,Post.LETTERS[i].title,20,UI.BODY))
 		_states.append(UI.label(b,"",13,UI.NUMBER))
 	add_child(_page)
+	_page.inspect.connect(_play)
 	resized.connect(_fit)
 	var choice:=-1
 	for i in Post.LETTERS.size():
@@ -85,11 +87,14 @@ func _ready() -> void:
 				break
 	_pick(maxi(0,choice))
 	_keys[_current].grab_focus()
+	Post.Notes.desk("satchel")
 
 
 func _pick(index:int) -> void:
 	_silence()
-	if _current!=index:_clues=false
+	if _current!=index:
+		if _current!=-1:Post.Notes.desk("fold")
+		_clues=false
 	_current=index
 	var opened:=Post.count_filed()
 	_count.text="%d of %d opened     /     %d ready to compare"%[opened,Post.LETTERS.size(),Post.count_waiting()]
@@ -134,7 +139,7 @@ func _pick(index:int) -> void:
 	elif _available:
 		_note.text="Choose Mark or press B at the same moment. Use Notes to follow the sounds."
 	_fit()
-	UI.tab_cycle(_keys+[_compare,_route,_hint,_listen,_enclosure,_close])
+	UI.tab_cycle(_keys+_page._eyes+[_compare,_route,_hint,_listen,_enclosure,_close])
 	queue_redraw()
 
 
@@ -160,7 +165,7 @@ func _reading_key() -> void:
 	elif Post.Notes.get_pref("muted",false) or not GameState.settings.get("tape_sound",true):
 		_note.text="Tape sound is off. Listen plays just the voice reading."
 	else:
-		_note.text="Replay starts with both copies held at your mark."
+		_note.text="Select a print or press 1 or 2 to inspect your mark."
 
 
 func _clock_line() -> void:
@@ -231,11 +236,12 @@ func _offer() -> void:
 
 func _clue() -> void:
 	if _complete:return
+	Post.Notes.desk("margin")
 	_clues=not _clues
 	_pick(_current)
 
 
-func _play() -> void:
+func _play(eye:=-1) -> void:
 	if is_instance_valid(_inspector) or not _available:return
 	var letter:Dictionary=Post.LETTERS[_current]
 	var pair:=Post.match_pair(letter)
@@ -243,13 +249,15 @@ func _play() -> void:
 		_note.text="One copy could not be threaded. Return to the archive to check it."
 		return
 	_silence()
+	_eye=eye
 	_solved=false
+	Post.Notes.desk("spool" if pair.a.film else "deck")
 	_inspector=Inspector.new()
 	add_child(_inspector)
 	_inspector.closed.connect(_back)
 	_inspector.marked.connect(_test)
 	var options:={"title":letter.clue,"transient":true,"score":false,"paused":_complete,
-		"at":Post.replay_position(letter,pair),"restore_pair":_complete,"active":Post.replay_source(letter)}
+		"at":Post.replay_position(letter,pair),"restore_pair":_complete,"active":_eye if _eye>=0 else Post.replay_source(letter)}
 	_inspector.open_recording(pair.a,pair.b,options)
 	if _complete:
 		_inspector._announce("Held at your original mark. Press Space to play from here.")
@@ -266,6 +274,7 @@ func _test(_host:String,_source:String,_mark:String,at:float) -> void:
 		return
 	var pair:=Post.match_pair(letter)
 	if pair.is_empty():return
+	Post.Notes.desk("pencil")
 	_inspector.reply_to_mark("Too early. Move forward and mark again." if at<pair.at else "Too late. Step back and mark again.")
 
 
@@ -274,8 +283,10 @@ func _back() -> void:
 	_pick(_current)
 	if _solved:
 		_page.opened()
-		AudioManager.play_sfx("ui_click")
-	_compare.grab_focus()
+		Post.Notes.desk("unseal")
+	if _eye>=0 and _page._eyes[_eye].visible:_page._eyes[_eye].grab_focus()
+	else:_compare.grab_focus()
+	_eye=-1
 
 
 func _watch() -> void:
@@ -362,10 +373,14 @@ func _input(event:InputEvent) -> void:
 			KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
 				_pick(posmod(_current+(-1 if event.keycode==KEY_BRACKETLEFT else 1),_keys.size()))
 				_keys[_current].grab_focus()
+			KEY_1, KEY_2:
+				if _complete:_play(0 if event.keycode==KEY_1 else 1)
 			KEY_L:_read_aloud()
 			KEY_M:_silence()
 			KEY_SPACE:
 				if _listen.has_focus():_read_aloud()
+				elif _page._eyes[0].has_focus():_play(0)
+				elif _page._eyes[1].has_focus():_play(1)
 				else:_play()
 			_:return
 	else:return

@@ -1,11 +1,13 @@
 extends Control
 ## A typed envelope, two pinned positive prints and an unfolded incoming letter.
+signal inspect(side:int)
 const Post:=preload("res://src/ui/DeadLetters.gd")
 const Stock:=preload("res://src/ui/ArchiveFinish.gd")
 const UI:=preload("res://src/ui/TapeUI.gd")
 const RED:=Color("822e20")
 const BLUE:=Color("214046")
 
+var _eyes:Array[Button]=[]
 var _ref:Array[Label]=[]
 var _photos:Array[TextureRect]=[]
 var _letter:Dictionary
@@ -48,6 +50,16 @@ func _ready() -> void:
 		var title:=UI.label(self,"",18,UI.BODY,BLUE)
 		title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		_ref.append(title)
+		var eye:=Button.new()
+		eye.flat=true
+		eye.mouse_default_cursor_shape=CURSOR_POINTING_HAND
+		for state in ["normal","hover","pressed","focus"]:
+			eye.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+		eye.pressed.connect(inspect.emit.bind(j))
+		for sig:Signal in [eye.mouse_entered,eye.mouse_exited,eye.focus_entered,eye.focus_exited]:
+			sig.connect(queue_redraw)
+		add_child(eye)
+		_eyes.append(eye)
 	resized.connect(_fit)
 
 
@@ -62,17 +74,29 @@ func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
 	_file.text="VALE    /    "+str(letter.date)
 	_seal.text="DELIVERED" if solved else ("ENCLOSED" if available else "UNCLAIMED")
 	_seal.add_theme_color_override("font_color",BLUE if solved else RED)
+	var pair:=Post.match_pair(letter) if solved else {}
 	for i in 2:
 		var row:=Post.address(letter.a if i==0 else letter.b)
+		var eye:=_eyes[i]
+		eye.visible=solved and not pair.is_empty()
+		eye.disabled=not eye.visible
 		var code:="A" if i==0 else "B"
-		_photos[i].texture=null
 		if row.sealed:
+			_photos[i].texture=null
 			_ref[i].text="%s     /     %s"%[code,row.ref]
 			_ref[i].tooltip_text="Still sealed"
 			continue
-		var jpg:="res://assets/tape_thumbs/"+("film/" if row.film else "vhs/")+str(row.id)+".jpg"
-		if ResourceLoader.exists(jpg):_photos[i].texture=load(jpg)
-		_ref[i].text="%s    /    %03d    %s"%[code,row.no,row.title]
+		var picture:=Post.photograph(letter,pair,i) if solved else {}
+		if picture.is_empty():
+			var jpg:="res://assets/tape_thumbs/"+("film/" if row.film else "vhs/")+str(row.id)+".jpg"
+			_photos[i].texture=load(jpg) if ResourceLoader.exists(jpg) else null
+			_ref[i].text="%s    /    %03d    %s"%[code,row.no,row.title]
+		else:
+			_photos[i].texture=picture["print"]
+			var label:=UI.stamp(float(picture.local)/picture.fps,picture.fps).right(5)
+			_ref[i].text="%s   /   %s     %sf"%[code,row.title,label]
+			eye.accessibility_name="Inspect %s at your mark. %d frames per second."%[row.title,picture.fps]
+			eye.tooltip_text="Replay %s at your mark    /    %d fps    /    %d"%[row.title,picture.fps,i+1]
 		_ref[i].tooltip_text=row.title
 	_question.visible=not solved
 	_signature.visible=solved
@@ -136,6 +160,7 @@ func _fit() -> void:
 	for j in 2:
 		var x:=_inset+(j+.5)*content*.5
 		UI.position(_photos[j],x-pw*.5,top,pw,photo_h)
+		UI.position(_eyes[j],x-pw*.5-7.,top-7.,pw+14.,photo_h+14.)
 		var space:=content*.5-8.
 		var fs:=18
 		while fs>13 and UI.BODY.get_string_size(_ref[j].text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>space:fs-=1
@@ -173,7 +198,11 @@ func _draw() -> void:
 	for j in 2:
 		var print_image:=_photos[j]
 		var photo:=print_image.get_rect()
-		draw_rect(photo.grow(8.),Color(Stock.INK,.27))
+		var eye:=_eyes[j]
+		var focus:=eye.visible and (eye.has_focus() or eye.is_hovered())
+		draw_rect(Rect2(photo.position+Vector2(2.,4.),photo.size).grow(8.),Color(Stock.INK,.16))
+		if focus:draw_rect(photo.grow(11.),Stock.OXIDE)
+		draw_rect(photo.grow(8.),Color(Stock.INK,.32))
 		draw_rect(photo.grow(7.),Color("f7f2e3"))
 		draw_rect(photo.grow(1.),Stock.INK)
 		for d in [-1,1]:
