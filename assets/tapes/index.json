@@ -1186,7 +1186,54 @@
   "date": "OCT 21 '97",
   "music": "bulletin",
   "label": "VACCINE",
-  "clock": "10:20:37 AM"
+  "clock": "10:20:37 AM",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The next patient has left their camcorder on over a seat back, first watching the queue indicator then catching the man's relief.",
+   "wear": 0.74,
+   "grab": 38,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 19267,
+   "revision": 8,
+   "origin": "hall",
+   "mode": "normal",
+   "source_edits": 0,
+   "counter": 1570,
+   "thread_map": [
+    0.591,
+    0.62,
+    0.039,
+    0.137
+   ],
+   "pickup": 0.47,
+   "kick_at": 1.233333
+  },
+  "seconds": 6.0,
+  "source8": "Assembly hall, seat 215",
+  "receipt8": "You can see Mum's number on the seat in front. She asked me to keep the camera running. She wanted to know whether the man before her smiled.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Murmuring in a crowded hall.]"
+   },
+   {
+    "at": 0.866667,
+    "text": "[The number changes with a chime.]"
+   },
+   {
+    "at": 2.2,
+    "text": "[Paper crackles. A quick breath.]"
+   },
+   {
+    "at": 3.933333,
+    "text": "[A chair leg slides.]"
+   },
+   {
+    "at": 4.833333,
+    "text": "[He breathes out. A latch closes.]"
+   }
+  ]
  },
  "ev_extinction": {
   "no": 53,

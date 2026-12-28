@@ -587,6 +587,43 @@
   "for": [
    "ab_heat_1",
    "ab_heat_2"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "A desert dispatch camera steps into the mouth of a torn shelter and compensates late for the white sky.",
+   "dye": "sepia",
+   "wear": 1.06,
+   "edge_flare": 1.16,
+   "duration": 5.33333,
+   "rate": 18,
+   "seed": 56627,
+   "revision": 8,
+   "origin": "home",
+   "mode": "heat",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.25
+  },
+  "seconds": 5.333333,
+  "source8": "Shaded end of the boards",
+  "receipt8": "They made a map of the shade at noon and put it in the orders for the day. By the time he got here the last patch was under the tripod.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Canvas flaps. A boot hits wood.]"
+   },
+   {
+    "at": 1.555556,
+    "text": "[A sleeve brushes up. A fly buzzes.]"
+   },
+   {
+    "at": 2.722222,
+    "text": "[A brass clip rings. Sand scuffs.]"
+   },
+   {
+    "at": 3.888889,
+    "text": "[Fabric pulls tight. A gasping breath.]"
+   }
   ]
  },
  "ab_lab": {
@@ -687,6 +724,52 @@
   "for": [
    "ab_pri_fold_1",
    "ab_pri_fold_2"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "The ration camera follows the cup as the bearer loses his grip. A cut finds his sleeve in the washing.",
+   "cuts": [
+    116
+   ],
+   "wear": 0.98,
+   "dye": "sepia",
+   "duration": 5.88889,
+   "rate": 18,
+   "seed": 55134,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    69
+   ],
+   "edge_flare": 1.25,
+   "splice_strength": 1.39
+  },
+  "seconds": 5.888889,
+  "source8": "Ration detail, wash day",
+  "receipt8": "They washed the cup and put it back on his hook. The next morning it was on the boards again, exactly where he dropped it.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind over the boards.]"
+   },
+   {
+    "at": 0.944444,
+    "text": "[Tea sloshes back and forth.]"
+   },
+   {
+    "at": 2.111111,
+    "text": "[A cup rattles. More sloshing.]"
+   },
+   {
+    "at": 3.277778,
+    "text": "[The cup skips and rolls across wood.]"
+   },
+   {
+    "at": 4.222222,
+    "text": "[Two knocks on a hanging tin.]"
+   }
   ]
  },
  "ev_spread": {
@@ -955,6 +1038,60 @@
    "ab_rev_ghost_ships",
    "ab_rev_silent",
    "ab_rev_dead_tide"
+  ],
+  "scan8": {
+   "medium": "film",
+   "note": "First a view over the split gate, then the ground among the boots. The operator ducks under a ladder to see what hits the latch.",
+   "dye": "rose",
+   "cuts": [
+    84,
+    112
+   ],
+   "wear": 1.047,
+   "grab": 193,
+   "splice_strength": 1.03,
+   "duration": 6.66667,
+   "rate": 18,
+   "seed": 51341,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    50,
+    67
+   ],
+   "edge_flare": 1.6,
+   "grab_at": 6.4
+  },
+  "seconds": 6.666667,
+  "source8": "The gate by the ladder",
+  "receipt8": "The carpenter put the bolt on this side so the men could let themselves in. You can see the trouble with that as soon as the camera gets down low.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind in the boards. One heavy boot.]"
+   },
+   {
+    "at": 1.0,
+    "text": "[More boots answer. A strained call.]"
+   },
+   {
+    "at": 2.777778,
+    "text": "[A boot kicks a tin. Wood cracks.]"
+   },
+   {
+    "at": 3.944444,
+    "text": "[The ladder creaks. Someone pants.]"
+   },
+   {
+    "at": 5.0,
+    "text": "[A bolt slides loose.]"
+   },
+   {
+    "at": 6.0,
+    "text": "[A hand hits wood. The gate gives.]"
+   }
   ]
  },
  "hi_transatlantic": {
