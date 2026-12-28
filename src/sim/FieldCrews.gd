@@ -77,7 +77,7 @@ static func _dispatch(st: SimState, o: Dictionary) -> Array:
 	var local := Routes.trip(st, o, o.home)
 	var days := int(trip.days) * 2 + 22
 	var send := Routes.alternative("away", "Send to " + str(o.away_city),
-		"%s carry %s from %s. The %s can receive a witness." % [o.team, sheet.cargo, o.home_city, sheet.away[3].to_lower()],
+		"Send %s with %s from %s. The %s can receive a witness." % [o.team, sheet.cargo, o.home_city, sheet.away[3].to_lower()],
 		"One authorization for about %d days. The source desk loses its crew." % days,
 		"Negotiate a longer stay for a guarantee or call them back once they arrive.", trip, authorise(st, o, "away"))
 	var stay := Routes.alternative("home", "Staff " + str(o.home_city),

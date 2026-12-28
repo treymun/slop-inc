@@ -6,8 +6,8 @@ extends RefCounted
 ##   "e1919"  THE WAR OFFICE   umber leather and brass, Old Standard serif, Oswald (Alternate Gothic) labels,
 ##                             typewriter figures, square corners, double-ruled panels with grain
 ##   "e2019"  BREAKING NEWS    broadcast navy glass, SNN red, slanted bars and buttons, Oswald throughout
-##   "modern" CRISIS OPS       cold obsidian-slate instrumentation, Barlow + IBM Plex Mono, machined 2-3px edges,
-##                             hairline steel framing, arterial crimson accents, zero rounded SaaS pills
+##   "modern" CRISIS OPS       dark return desk, Inter and IBM Plex Mono,
+##                             pale sage rules and signal orange accents.
 ## Amber stays DNA and cyan stays the Cure in every skin; only their tone shifts.
 
 static var skin: String = ""
@@ -37,39 +37,39 @@ static var CUT: int = 10
 
 const PALETTES := {
 	"modern": {
-		"BG_DEEP": Color(0.032, 0.037, 0.046, 1.0), "PANEL": Color(0.062, 0.072, 0.088, 0.94),
-		"PANEL_SOLID": Color(0.068, 0.079, 0.097, 0.985), "PANEL_ALT": Color(0.096, 0.110, 0.135, 0.97),
-		"PANEL_WELL": Color(0.042, 0.049, 0.062, 0.96), "BONE": Color(0.935, 0.928, 0.905, 1.0),
+		"BG_DEEP": Color("0b1011"), "PANEL": Color("141e1ff9"),
+		"PANEL_SOLID": Color("141e1f"), "PANEL_ALT": Color("202d2cfb"),
+		"PANEL_WELL": Color("101718"), "BONE": Color(0.935, 0.928, 0.905, 1.0),
 		"BORDER": Color(0.760, 0.830, 0.920, 0.13), "BORDER_BRIGHT": Color(0.800, 0.870, 0.960, 0.30),
 		"HAIRLINE": Color(0.760, 0.830, 0.920, 0.09),
-		"TEXT": Color(0.925, 0.922, 0.910, 1.0), "TEXT_MUTED": Color(0.565, 0.610, 0.665, 1.0),
-		"CRIMSON": Color(0.780, 0.135, 0.165, 1.0), "CRIMSON_HOT": Color(0.930, 0.250, 0.230, 1.0),
-		"AMBER": Color(0.945, 0.670, 0.220, 1.0), "CYAN": Color(0.260, 0.785, 0.920, 1.0),
-		"EMERALD": Color(0.280, 0.790, 0.510, 1.0), "VIOLET": Color(0.680, 0.530, 0.960, 1.0),
+		"TEXT": Color("f6f1e4"), "TEXT_MUTED": Color("b1bcb5"),
+		"CRIMSON": Color("b73623"), "CRIMSON_HOT": Color("ff7255"),
+		"AMBER": Color(0.945, 0.670, 0.220, 1.0), "CYAN": Color("88d7ea"),
+		"EMERALD": Color("9ed5b8"), "VIOLET": Color(0.680, 0.530, 0.960, 1.0),
 		"BACK_CENTER": Color(0.062, 0.072, 0.090, 1.0), "BACK_EDGE": Color(0.018, 0.022, 0.029, 1.0), "RULES": 0.0,
 	},
 	"e2019": {
-		"BG_DEEP": Color(0.030, 0.040, 0.070, 1.0), "PANEL": Color(0.055, 0.075, 0.125, 0.94),
-		"PANEL_SOLID": Color(0.062, 0.084, 0.138, 0.98), "PANEL_ALT": Color(0.095, 0.125, 0.195, 0.97),
-		"PANEL_WELL": Color(0.035, 0.050, 0.090, 0.96), "BONE": Color(0.975, 0.975, 0.985, 1.0),
+		"BG_DEEP": Color("070f1e"), "PANEL": Color("101e38fa"),
+		"PANEL_SOLID": Color("101e38"), "PANEL_ALT": Color("193258"),
+		"PANEL_WELL": Color("0a1429"), "BONE": Color(0.975, 0.975, 0.985, 1.0),
 		"BORDER": Color(0.55, 0.66, 0.88, 0.16), "BORDER_BRIGHT": Color(0.66, 0.76, 0.96, 0.40),
 		"HAIRLINE": Color(0.60, 0.70, 0.92, 0.12),
-		"TEXT": Color(0.945, 0.955, 0.985, 1.0), "TEXT_MUTED": Color(0.560, 0.625, 0.740, 1.0),
-		"CRIMSON": Color(0.840, 0.090, 0.120, 1.0), "CRIMSON_HOT": Color(1.000, 0.270, 0.260, 1.0),
-		"AMBER": Color(1.000, 0.760, 0.200, 1.0), "CYAN": Color(0.330, 0.760, 1.000, 1.0),
-		"EMERALD": Color(0.300, 0.860, 0.500, 1.0), "VIOLET": Color(0.690, 0.560, 1.000, 1.0),
+		"TEXT": Color("ffffff"), "TEXT_MUTED": Color("b2c1d9"),
+		"CRIMSON": Color("bb2233"), "CRIMSON_HOT": Color("ff635d"),
+		"AMBER": Color(1.000, 0.760, 0.200, 1.0), "CYAN": Color("78ccff"),
+		"EMERALD": Color("75de9d"), "VIOLET": Color(0.690, 0.560, 1.000, 1.0),
 		"BACK_CENTER": Color(0.060, 0.085, 0.150, 1.0), "BACK_EDGE": Color(0.015, 0.022, 0.045, 1.0), "RULES": 0.0,
 	},
 	"e1919": {
-		"BG_DEEP": Color(0.055, 0.045, 0.034, 1.0), "PANEL": Color(0.125, 0.104, 0.078, 0.95),
-		"PANEL_SOLID": Color(0.135, 0.113, 0.085, 0.985), "PANEL_ALT": Color(0.178, 0.150, 0.112, 0.97),
-		"PANEL_WELL": Color(0.088, 0.073, 0.054, 0.96), "BONE": Color(0.935, 0.885, 0.770, 1.0),
+		"BG_DEEP": Color("15130f"), "PANEL": Color("25201afa"),
+		"PANEL_SOLID": Color("25201a"), "PANEL_ALT": Color("372f23"),
+		"PANEL_WELL": Color("1b1913"), "BONE": Color(0.935, 0.885, 0.770, 1.0),
 		"BORDER": Color(0.760, 0.610, 0.370, 0.30), "BORDER_BRIGHT": Color(0.820, 0.670, 0.410, 0.62),
 		"HAIRLINE": Color(0.760, 0.610, 0.370, 0.20),
-		"TEXT": Color(0.925, 0.875, 0.765, 1.0), "TEXT_MUTED": Color(0.660, 0.590, 0.470, 1.0),
-		"CRIMSON": Color(0.640, 0.150, 0.110, 1.0), "CRIMSON_HOT": Color(0.940, 0.400, 0.280, 1.0),
-		"AMBER": Color(0.880, 0.680, 0.300, 1.0), "CYAN": Color(0.420, 0.700, 0.720, 1.0),
-		"EMERALD": Color(0.560, 0.700, 0.420, 1.0), "VIOLET": Color(0.660, 0.540, 0.740, 1.0),
+		"TEXT": Color("faedcf"), "TEXT_MUTED": Color("d1c3a6"),
+		"CRIMSON": Color("8d291d"), "CRIMSON_HOT": Color("ffa780"),
+		"AMBER": Color(0.880, 0.680, 0.300, 1.0), "CYAN": Color("9dd4d6"),
+		"EMERALD": Color("bad087"), "VIOLET": Color(0.660, 0.540, 0.740, 1.0),
 		"BACK_CENTER": Color(0.105, 0.085, 0.062, 1.0), "BACK_EDGE": Color(0.030, 0.024, 0.018, 1.0), "RULES": 0.03,
 	},
 }
@@ -78,14 +78,14 @@ const PALETTES := {
 # word space px (Barlow's bold caps sit so close that "PATIENT ZERO" read as one word)]
 const FONTS := {
 	"modern": {
-		"display": ["Barlow-SemiBold.ttf", 0, 0, 0, 2], "display_bold": ["Barlow-Bold.ttf", 0, 0, 0, 3],
-		"caps": ["Barlow-SemiBold.ttf", 0, 1, 0], "body": ["Barlow-Regular.ttf", 0, 0, 0],
-		"body_semi": ["Barlow-SemiBold.ttf", 0, 0, 0], "mono": ["IBMPlexMono-SemiBold.ttf", 0, 0, 0],
+		"display": ["Inter-Variable.ttf", 620, 0, 0, 1], "display_bold": ["Inter-Variable.ttf", 730, 0, 0, 1],
+		"caps": ["Barlow-SemiBold.ttf", 0, 1, 0], "body": ["Inter-Variable.ttf", 450, 0, 1],
+		"body_semi": ["Inter-Variable.ttf", 625, 0, 1], "mono": ["IBMPlexMono-SemiBold.ttf", 0, 0, 0],
 	},
 	"e2019": {
 		"display": ["Oswald-Variable.ttf", 500, 0, 3], "display_bold": ["Oswald-Variable.ttf", 680, 0, 3],
-		"caps": ["Oswald-Variable.ttf", 520, 1, 2], "body": ["Barlow-Regular.ttf", 0, 0, 0],
-		"body_semi": ["Barlow-SemiBold.ttf", 0, 0, 0], "mono": ["IBMPlexMono-Medium.ttf", 0, 0, 0],
+		"caps": ["Oswald-Variable.ttf", 520, 1, 2], "body": ["Inter-Variable.ttf", 450, 0, 1],
+		"body_semi": ["Inter-Variable.ttf", 625, 0, 1], "mono": ["IBMPlexMono-Medium.ttf", 0, 0, 0],
 	},
 	"e1919": {
 		"display": ["OldStandard-Bold.ttf", 0, 0, 1], "display_bold": ["OldStandard-Bold.ttf", 0, 0, 1],
@@ -489,10 +489,10 @@ static func add_button_feel(b: BaseButton) -> void:
 		t.parallel().tween_property(b, "self_modulate", target_mod, 0.09)
 	b.mouse_entered.connect(func():
 		if not b.disabled:
-			tw_to.call(1.025, 1.07))
+			tw_to.call(1.008, 1.055))
 	b.mouse_exited.connect(func(): tw_to.call(1.0, 1.0))
-	b.button_down.connect(func(): tw_to.call(0.965, 0.92))
-	b.button_up.connect(func(): tw_to.call(1.025 if b.is_hovered() else 1.0, 1.07 if b.is_hovered() else 1.0))
+	b.button_down.connect(func(): tw_to.call(0.991, 0.91))
+	b.button_up.connect(func(): tw_to.call(1.008 if b.is_hovered() else 1.0, 1.055 if b.is_hovered() else 1.0))
 
 
 ## Soft entrance for overlays and modals: fade up from 0 and settle from 98.5% scale.
