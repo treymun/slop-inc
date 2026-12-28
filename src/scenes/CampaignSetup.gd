@@ -146,6 +146,7 @@ func _build(turn:=false) -> void:
 	_go.tooltip_text="Ctrl + Enter   Continue to the map"
 	refresh()
 	if turn or had_focus:_edition_buttons[selected_era].grab_focus()
+	else:_go.grab_focus()
 	if turn and not GameState.settings.get("reduced_motion",false):
 		bench.modulate.a=.32
 		bench.create_tween().tween_property(bench,"modulate:a",1.,.18)
@@ -194,14 +195,23 @@ func refresh() -> void:
 	_go.disabled=not form.valid_seed()
 
 
+# Control + Enter must also work while a focused choice would consume
+# the ordinary Enter key. The campaign still validates name and seed.
+func _input(event:InputEvent) -> void:
+	if _posted or GameState._fading or not is_visible_in_tree():return
+	var shortcut:bool=event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER]
+	var pad:bool=event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_START
+	if shortcut or pad:
+		get_viewport().set_input_as_handled()
+		_on_proceed_pressed()
+
+
 func _unhandled_input(event:InputEvent) -> void:
 	if _posted:return
 	if event.is_action_pressed("ui_cancel"):
 		if form.genes:form.show_genes(false)
 		elif slides.notes:slides.show_notes(false)
 		else:_leave()
-	elif event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode==KEY_ENTER:
-		_on_proceed_pressed()
 	elif event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed and not event.alt_pressed:
 		if get_viewport().gui_get_focus_owner() is LineEdit:return
 		if event.keycode>=KEY_1 and event.keycode<=KEY_6:

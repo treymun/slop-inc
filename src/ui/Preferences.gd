@@ -20,6 +20,7 @@ const GUIDE:=[
 	["5","Stop at the next major event. Hold Shift for a limit of one week."],
 	["Tab","World figures, countries, news and economy"],
 	["F1","Field guide and campaign details"],
+	["Ctrl + Enter","Advance from setup or confirm the selected country"],
 	["Arrows / WASD","Pan the map. Drag to move or turn it. Scroll to zoom."],
 	["Pointer","Move over a token for full credit"],
 	["E","Alternate key to open and close evolution"],
@@ -37,7 +38,7 @@ const PAD:=[
 	["Right stick","Wake and move the pointer. Hold A to drag and press X for right click."],
 	["LB / RB","Scroll or zoom while the pointer is on. View returns to button navigation."],
 	["D-pad","Return to navigation, then move focus. A selects and B backs out."],
-	["Start","Open the campaign menu from the map"],
+	["Start","Continue from campaign setup, or open the menu from the map"],
 	["Evolution","Without the pointer, use LB and RB to change branch. A evolves, X removes, Y opens the recording and View opens the index."]
 ]
 

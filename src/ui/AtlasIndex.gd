@@ -65,6 +65,9 @@ func _ready() -> void:
 		shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_prepare()
 	panel=P.panel(self,P.color("stock"),19,15)
+	panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
+	panel.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	panel.minimum_size_changed.connect(_frame,CONNECT_DEFERRED)
 	panel.add_theme_stylebox_override("panel",_framing())
 	var c:=P.col(panel,9,true)
 	var top:=P.row(c,4)
@@ -85,6 +88,7 @@ func _ready() -> void:
 	_context=P.text(c,"","strong",15,P.CALLOUT,_era,true)
 	confirm=P.button(c,"",_go,"main",_era,17)
 	confirm.custom_minimum_size.y=44
+	confirm.tooltip_text="Ctrl + Enter   Start in the selected country" if origin else "Ctrl + Enter   Open the selected place"
 	confirm.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_quick=P.row(c,6)
 	for entry in [["deu","Berlin"],["grl","Greenland"],["egy","Egypt"]]:
@@ -127,7 +131,7 @@ func _ready() -> void:
 	if not data.region_by_id.has(current):current="egy" if data.region_by_id.has("egy") else data.regions[0].id
 	pick(current,false)
 	if not origin:search.grab_focus.call_deferred()
-	else:back.grab_focus.call_deferred()
+	else:confirm.grab_focus.call_deferred()
 	ThemeFactory.pop_in(panel,.18)
 	_armed=true
 
@@ -209,10 +213,7 @@ func _filter() -> void:
 func _fit() -> void:
 	_limited=size.y<795.
 	var short:=size.y<732.
-	var gap:=10. if _limited else 18.
-	var width:=minf(507.,maxf(423.,size.x*.3))
-	panel.size=Vector2(width,size.y-gap*2.)
-	panel.position=Vector2(size.x-gap-width,gap)
+	_frame()
 	_city.custom_minimum_size.y=107 if short else (137 if _limited else clampf(size.y*.205,155.,261.))
 	_quick.visible=origin and not short
 	_help.visible=not _limited
@@ -220,7 +221,19 @@ func _fit() -> void:
 	_name.add_theme_font_size_override("font_size",20 if _limited else 25)
 	_primary.text=("FIRST REPORT" if origin else "ATLAS")+"     /     "+str(data.era_start_year(_era) if origin or state==null else state.date_parts(data.balance).year)
 	_city.show_thumbnail(true)
-	panel.size.y=size.y-gap*2.
+	_frame()
+
+
+# A wrapped heading can report its unwrapped height while the columns
+# are first being laid out. Retain the margins as the label settles.
+func _frame() -> void:
+	if not is_instance_valid(panel) or not is_inside_tree():return
+	var gap:=10. if _limited else 18.
+	var width:=minf(507.,maxf(423.,size.x*.3))
+	panel.offset_left=-gap-width
+	panel.offset_right=-gap
+	panel.offset_top=gap
+	panel.offset_bottom=-gap
 
 
 func _submit(_q:String) -> void:
@@ -308,7 +321,17 @@ func _gui_input(event:InputEvent) -> void:
 
 
 func _input(event:InputEvent) -> void:
-	if not is_visible_in_tree() or not _armed:return
+	if not is_visible_in_tree() or not _armed or GameState._fading:return
+	if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+		if search.has_focus() and not search.text.is_empty():
+			if _matched.is_empty():return
+			if _matched.size()>1 or _matched[0].id!=current:
+				get_viewport().set_input_as_handled()
+				_submit(search.text)
+				return
+		get_viewport().set_input_as_handled()
+		_go()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if search.has_focus() and search.text!="":
