@@ -2503,17 +2503,15 @@ func _step_milestones_and_news() -> void:
 				hum = hum_p
 		if not hum.is_empty() and rng.chance(0.18):
 			var txt: String = str(rng.pick(hum))
-			_add_news("ambient", "NEWS", _fresh_line(hum, txt), "")
+			SimFlavor.ambient(self, hum, txt, phase, true)
 		elif not pool.is_empty():
 			var idx: int = rng.range_int(0, pool.size() - 1)
 			if idx == state.last_news_index:
 				idx = (idx + 1) % pool.size()
 			state.last_news_index = idx
-			_add_news("ambient", "NEWS", _fresh_line(pool, str(pool[idx])), "")
+			SimFlavor.ambient(self, pool, str(pool[idx]), phase)
 
 
-## The picked line, or the next one in its pool that hasn't run in the recent news: filler headlines never
-## repeat within the last ~12 stories. No extra RNG draws, so runs stay deterministic.
 ## Revenant headlines: the first body to get up, the risen passing a million, the dead outnumbering the living
 ## somewhere, and armies clearing streets. Once a day; no RNG (the country with the most risen is named).
 func _step_risen_news() -> void:
@@ -2558,24 +2556,6 @@ func _step_risen_news() -> void:
 		if best != "":
 			state.milestones_triggered["risen_purge"] = state.tick
 			_add_news("response", "STREETS CLEARED", _fmt_template("risen_purge", {"region": data.news_name(best)}), best)
-
-
-func _fresh_line(pool: Array, picked: String) -> String:
-	var recent: Dictionary = {}
-	for i in range(state.event_log.size() - 1, maxi(-1, state.event_log.size() - 40), -1):
-		var ev: Dictionary = state.event_log[i]
-		if str(ev.get("kind", "")) == "ambient":
-			recent[str(ev.get("text", ""))] = true
-			if recent.size() >= 12:
-				break
-	if not recent.has(picked) or pool.size() <= 1:
-		return picked
-	var start: int = maxi(0, pool.find(picked))
-	for k in range(1, pool.size()):
-		var cand: String = str(pool[(start + k) % pool.size()])
-		if not recent.has(cand):
-			return cand
-	return picked
 
 
 ## Which filler pool fits the world right now: "" before the disease is known, then crisis, grim (a tenth of

@@ -27,7 +27,10 @@ func _test() -> void:
 				var engine := SimEngine.new(data)
 				var config := {"story_id": id, "starting_region_id": "deu", "seed": 8973, "archetype_id": "revenant" if id.begins_with("night_shift") else "bacteria"}
 				engine.start_new_campaign(config)
-				check(engine.state.flavor.pz.contains(Story.book().campaigns[id].thread), id + " generic opening")
+				var witness: String = Story.book().campaigns[id].thread
+				var first: Dictionary = engine.state.event_log[0]
+				check(Story.pending(engine.state).get("thread") == witness, id + " missing private introduction")
+				check(first.get("tag") == "pz" and first.text == engine.state.flavor.pz and not first.text.contains(witness), id + " public introduction")
 				var prior := engine.state.rng_state
 				check(Story.decide(engine, left), id + " opening")
 				check(engine.state.rng_state == prior, "Opening spent RNG")

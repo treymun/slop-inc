@@ -15,6 +15,8 @@ extends RefCounted
 
 const VERSION: int = 2
 const Stories = preload("res://src/sim/StoryCampaign.gd")
+const Cases = preload("res://src/sim/CaseCatalogue.gd")
+const Wire = preload("res://src/sim/CivicWire.gd")
 const QUIET_TICKS: int = 6        # at least a day between flavour lines
 const JOKE_GAP_TICKS: int = 48    # eight days between situational jokes
 const SWAP_PCT: int = 45          # share of later headlines that use the press nickname instead of the strain name
@@ -142,13 +144,22 @@ static func open_campaign(e: SimEngine, story_id: String = "") -> void:
 	st.press_name = ""
 	st.flavor = {"v": VERSION, "official": {"stage": 0}}
 	var line: String = patient_zero_line(e)
-	if story_id != "" and not st.is_tutorial:
-		var data: Dictionary = Stories.book().get("campaigns", {}).get(story_id, {})
-		line = str(data.get("opening", line))
+	var city: String = str(place(e.data, st.starting_region_id)[0])
+	# The case introduction is private. The day-zero edition can be read
+	# before consent, and survives any later amendment to the witness file.
+	var leads: Dictionary = e.data.flavor.get("case_leads", {})
+	if not st.is_tutorial and leads.has(story_id):
+		var filing := Cases.listing(story_id)
+		var cfg: Dictionary = filing.get("cfg", {})
+		if cfg.get("era") == st.era_id and cfg.get("starting_region_id") == st.starting_region_id:
+			city = str(filing.locality)
+			line = str(leads[story_id])
+	st.flavor["origin_city"] = city
 	if line != "":
 		st.flavor["pz"] = line   # kept here too: the news log only holds the last 140 stories
 		e._add_news("milestone", "PATIENT ZERO", line, st.starting_region_id)
 		st.event_log.back()["tag"] = "pz"
+		st.event_log.back()["city"] = city
 
 
 ## Saves from before flavour: give them the state a campaign of that age would have, without replaying
@@ -214,6 +225,7 @@ static func step(e: SimEngine) -> void:
 		if st.tick >= 18 or (not o.is_empty() and float(o["active"]) + float(o["collapsed"]) >= 12.0):
 			f["cluster"] = st.tick
 			e._add_news("milestone", "FIRST CLUSTER", e._fmt_template("first_hotspot", {"region": e.data.news_name(st.starting_region_id)}), st.starting_region_id)
+			if f.has("origin_city"): st.event_log.back()["city"] = f.origin_city
 			f["quiet"] = st.tick + QUIET_TICKS
 	if f.has("nick_due") and not f.has("nick_said") and st.tick >= int(f["nick_due"]) and st.tick >= int(f.get("quiet", 0)):
 		_announce_press(e)
@@ -234,6 +246,53 @@ static func step(e: SimEngine) -> void:
 			_step_adverts(e)
 		5:
 			_step_tracking(e)
+
+
+## Editorial choice only. The host keeps its existing draw and schedule.
+## An occasional regional filing replaces an ordinary short. A filing
+## never takes the place of a joke or a scheduled campaign announcement.
+static func ambient(e: SimEngine, pool: Array, picked: String, phase: String, humour := false):
+	var st := e.state
+	var draw := roll(st, "circular|%d" % st.tick)
+	if not humour and draw % 100 < 52:
+		var notice := Wire.compose(st, e.data.news_templates.get("service_notes", {}), draw >> 7)
+		if not notice.is_empty():
+			e.post_report(notice)
+			Wire.remember(st, notice)
+			return
+	var key := ("humour/" if humour else "news/") + phase
+	e._add_news("ambient", "NEWS", fresh(st, key, pool, picked), "")
+
+
+## A small index card for each edition and mood is saved with the world.
+## Keep using the simulation's first choice where possible, then rotate
+## through unread items. On the first draw after a cycle, avoid the last
+## few stories. This also covers older saves without index cards.
+static func fresh(st: SimState, key: String, pool: Array, picked: String) -> String:
+	if pool.size() < 2: return picked
+	var cards: Dictionary = st.flavor.get("editions", {})
+	var used: Array = cards.get(key, [])
+	if used.size() >= pool.size(): used = []
+	var recent := {}
+	for i in range(st.event_log.size() - 1, -1, -1):
+		var item: Dictionary = st.event_log[i]
+		if item.get("kind") != "ambient": continue
+		recent[str(item.get("text", ""))] = true
+		if recent.size() >= 8: break
+	var start := maxi(0, pool.find(picked))
+	var next := -1
+	for i in pool.size():
+		var index := (start + i) % pool.size()
+		if _has_int(used, index): continue
+		if next < 0: next = index
+		if not recent.has(pool[index]):
+			next = index
+			break
+	if next < 0: return picked
+	used.append(next)
+	cards[key] = used
+	st.flavor["editions"] = cards
+	return str(pool[next])
 
 
 # ------------------------------------------------------------------------------------------ the almanac
@@ -309,19 +368,23 @@ static func patient_zero_line(e: SimEngine) -> String:
 	var st: SimState = e.state
 	var rid: String = st.starting_region_id
 	var pz: Dictionary = d.flavor.get("patient_zero", {})
-	var era_block: Dictionary = pz.get(d.era_id, pz.get("modern", {}))
-	var named: Array = era_lines((pz.get("named", {}) as Dictionary).get(rid, {}), d)
-	var by_trait: Array = []
-	for t in region_traits(d, rid):
-		by_trait += era_block.get(t, [])
-	var pool: Array = era_block.get("any", [])
-	var r: int = roll(st, "pz") % 100
-	if not named.is_empty() and r < 55:
-		pool = named
-	elif not by_trait.is_empty() and r < 85:
-		pool = by_trait
-	var t: String = pick(pool, st, "pz_line")
-	return fill(t, _vars(e, rid)) if t != "" else ""
+	# The address is the reporting city. A national port or an island
+	# border says nothing about the street outside the newspaper office.
+	# A locality file pairs its street setting with one unique dispatch.
+	var pool: Dictionary = pz.get(d.era_id, {})
+	var book: Dictionary = pz.get("local_e1919" if _old(d) else "local_now", {})
+	var beat: Array = book.get(rid, [])
+	var salt := "pz|%s|%s" % [d.era_id, rid]
+	var r := roll(st, salt) % 100
+	var t := ""
+	if beat.size() == 2:
+		if r < 27:
+			t = str(beat[1])
+		elif r < 64:
+			t = pick(pool.get(beat[0], []), st, salt + "|street")
+	if t.is_empty():
+		t = pick(pool.get("any", []), st, salt + "|desk")
+	return fill(t, _vars(e, rid))
 
 
 # ----------------------------------------------------------------------------------------- the press
@@ -346,7 +409,8 @@ static func make_press_name(e: SimEngine) -> String:
 	var pat: String = pick(pats, st, "nick_pattern")
 	if pat == "":
 		pat = "the {city} {noun}"
-	return pat.replace("{city}", str(pl[0])).replace("{adj}", str(pl[1])).replace("{noun}", noun)
+	var city := str(st.flavor.get("origin_city", pl[0])).get_slice(",", 0)
+	return pat.replace("{city}", city).replace("{adj}", str(pl[1])).replace("{noun}", noun)
 
 
 static func hashtag(press: String) -> String:
@@ -368,9 +432,11 @@ static func _announce_press(e: SimEngine) -> void:
 	if t == "":
 		return
 	var v: Dictionary = _vars(e, st.starting_region_id)
+	v["city"] = st.flavor.get("origin_city", v.city)
 	v["hashtag"] = hashtag(st.press_name)
 	e._add_news("milestone", "NAMED BY THE PRESS", fill(t, v), st.starting_region_id)
 	st.event_log.back()["tag"] = "press"
+	st.event_log.back()["city"] = v.city
 
 
 ## Called by SimEngine._add_news for every headline: once the press has named the disease, some later
@@ -384,7 +450,7 @@ static func press_text(e: SimEngine, kind: String, title: String, text: String) 
 		f["reopen_n"] = int(f.get("reopen_n", 0)) + 1
 	if st.press_name == "" or not f.has("nick_said") or st.strain_name.length() < 3:
 		return text
-	if kind in ["outcome", "mutation", "ability", "combo", "advert", "letter"]:
+	if title == "NAMED BY THE PRESS" or kind in ["outcome", "mutation", "ability", "combo", "advert", "letter"]:
 		return text
 	if roll(st, "swap|%d|%s" % [st.tick, title]) % 100 >= SWAP_PCT:
 		return text
@@ -445,6 +511,12 @@ static func _name_group(d: SimData, rid: String) -> String:
 	return grp
 
 
+static func _working_desk(st: SimState, rid: String) -> bool:
+	var rs: Dictionary = st.regions.get(rid, {})
+	return not rs.is_empty() and not rs.get("collapsed_announced", false) \
+		and int(rs.get("govt_stage", 0)) < 7 and float(rs["collapsed"]) < 0.5 * maxf(1.0, float(rs["pop"]))
+
+
 static func _step_official(e: SimEngine) -> void:
 	var st: SimState = e.state
 	var f: Dictionary = st.flavor
@@ -465,8 +537,10 @@ static func _step_official(e: SimEngine) -> void:
 	var tot: float = maxf(1.0, st.total_pop)
 	var dead_r: float = st.global_collapsed / tot
 	var aff_r: float = (st.global_active + st.global_collapsed) / tot
-	var o_pop: float = maxf(1.0, float(ors["pop"]))
-	var o_fallen: bool = int(ors.get("govt_stage", 0)) >= 7 or float(ors["collapsed"]) / o_pop >= 0.5
+	# A missing office cannot come back to claim credit or open a briefing.
+	if not _working_desk(st, st.starting_region_id):
+		o["stage"] = 4
+		return
 	var key: String = ""
 	match stage:
 		0:
@@ -481,12 +555,12 @@ static func _step_official(e: SimEngine) -> void:
 		2:
 			if st.research_deployed:
 				key = "credit"
-			elif st.tick >= last + 60 and (aff_r >= 0.02 or dead_r >= 0.005 or int(ors.get("govt_stage", 0)) >= 3 or st.regions_reached >= 25 or o_fallen):
+			elif st.tick >= last + 60 and (aff_r >= 0.02 or dead_r >= 0.005 or int(ors.get("govt_stage", 0)) >= 3 or st.regions_reached >= 25):
 				key = "home"
 		3:
 			if st.research_deployed:
 				key = "credit"
-			elif st.tick >= last + 60 and (dead_r >= 0.08 or o_fallen):
+			elif st.tick >= last + 60 and dead_r >= 0.08:
 				key = "gone"
 	if key == "":
 		return
@@ -547,21 +621,19 @@ static func _step_scientist(e: SimEngine) -> void:
 		s = {"stage": 0, "n": 0}
 		f["sci"] = s
 	var rid: String = str(s.get("rid", ""))
-	if rid != "" and not st.research_deployed:
-		var rs: Dictionary = st.regions.get(rid, {})
-		if rs.is_empty() or int(rs.get("govt_stage", 0)) >= 7 or float(rs["collapsed"]) / maxf(1.0, float(rs["pop"])) >= 0.5:
-			_say_scientist(e, s, "quiet", rid)
-			s["rid"] = ""
-			s["intro"] = false
-			s["n"] = int(s.get("n", 0)) + 1
-			s.erase("due")
-			# the old "lead lab has gone dark" joke would only say it again
-			var fired: Dictionary = f.get("jokes", {})
-			fired["cure_stall"] = st.get_day()
-			f["jokes"] = fired
-			return
 	var stage: int = int(s.get("stage", 0))
 	if stage >= SCI_STAGES.size():
+		return
+	if rid != "" and not _working_desk(st, rid):
+		_say_scientist(e, s, "quiet", rid)
+		s["rid"] = ""
+		s["intro"] = false
+		s["n"] = int(s.get("n", 0)) + 1
+		s.erase("due")
+		# the old "lead lab has gone dark" joke would only say it again
+		var fired: Dictionary = f.get("jokes", {})
+		fired["cure_stall"] = st.get_day()
+		f["jokes"] = fired
 		return
 	# the furthest stage reached now (a quick Cure can pass two at once: only the latest is quoted)
 	var reach: int = -1
@@ -582,12 +654,16 @@ static func _step_scientist(e: SimEngine) -> void:
 			return
 		# the first lab is the one the CURE MOBILIZED headline named; a successor works wherever the Cure is led now
 		rid = str(f.get("sci_rid", "")) if int(s.get("n", 0)) == 0 else ""
-		if rid == "" or not st.regions.has(rid):
+		if not _working_desk(st, rid):
 			rid = str(f.get("cure_lead", ""))
-		if rid == "" and not st.research_top_contributors.is_empty():
-			rid = str(st.research_top_contributors[0]["region_id"])
-		if rid == "" or not st.regions.has(rid):
-			return
+		if not _working_desk(st, rid):
+			rid = ""
+			for contributor in st.research_top_contributors:
+				var candidate := str(contributor.region_id)
+				if _working_desk(st, candidate):
+					rid = candidate
+					break
+		if rid.is_empty(): return
 		s["rid"] = rid
 	_say_scientist(e, s, str(SCI_STAGES[reach]), rid)
 	s["stage"] = reach + 1
@@ -601,7 +677,7 @@ static func _say_scientist(e: SimEngine, s: Dictionary, key: String, rid: String
 	var sd: Dictionary = stages.get(key, {})
 	var lines: Array = era_lines(sd, d)
 	# a successor's first words say whose work they are taking over
-	if n > 0 and not bool(s.get("intro", false)) and key != "quiet":
+	if n > 0 and not bool(s.get("intro", false)) and key not in ["quiet", "ready"]:
 		var succ: Array = era_lines(stages.get("successor", {}), d)
 		if not succ.is_empty():
 			lines = succ
@@ -620,7 +696,10 @@ static func _say_scientist(e: SimEngine, s: Dictionary, key: String, rid: String
 	t = fill(t.replace("{who}", str(who["who"])), v)
 	if key == "quiet":
 		s["prev_rid"] = rid
-	e._add_news("research", str(sd.get("title", "FROM THE LAB")), t, rid)
+	var title := str(sd.get("title", "FROM THE LAB"))
+	if _old(d) and key == "started": title = "THE SERUM COMMITTEE"
+	e._add_news("research", title, t, rid)
+	st.event_log.back()["city"] = v.city
 	st.event_log.back()["tag"] = "scientist"
 
 
@@ -674,11 +753,11 @@ static func _step_adverts(e: SimEngine) -> void:
 static func _letter_stage(st: SimState, rid: String) -> String:
 	var rs: Dictionary = st.regions[rid]
 	var pop: float = maxf(1.0, float(rs["pop"]))
-	var dead: float = float(rs["collapsed"]) / pop
+	var dead: float = (float(rs["collapsed"]) + float(rs.get("risen", 0.0))) / pop
 	var g: int = int(rs.get("govt_stage", 0))
 	if st.research_deployed and (bool(rs.get("recovered_announced", false)) or (float(rs["recovered"]) > 0.0 and dead < 0.5)):
 		return "cure"
-	if dead >= 0.15 or g >= 7 or st.global_collapsed / maxf(1.0, st.total_pop) >= 0.4:
+	if dead >= 0.15 or (dead >= 0.01 and (g >= 7 or st.global_collapsed / maxf(1.0, st.total_pop) >= 0.4)):
 		return "late"
 	if dead >= 0.004 or g >= 3 or float(rs["active"]) / pop >= 0.10:
 		return "mid"
@@ -706,8 +785,15 @@ static func _step_letters(e: SimEngine) -> void:
 		var rid: String = str(r_def["id"])
 		var rs: Dictionary = st.regions[rid]
 		var alive: float = float(rs["unexposed"]) + float(rs["active"]) + float(rs["recovered"])
-		if rid == last or alive < 500.0 or float(rs["active"]) + float(rs["collapsed"]) < 50.0:
+		var affected := float(rs["active"]) + float(rs["collapsed"]) + float(rs.get("risen", 0))
+		if st.research_deployed: affected += float(rs["recovered"])
+		if rid == last or alive < 500.0 or affected < 50.0 or rs.get("collapsed_announced", false):
 			continue
+		# Don't receive new post from a location that has been cut off.
+		var site: Dictionary = st.civic.get("sites", {}).get(rid, {})
+		if not site.is_empty():
+			var station := e.Record.station(st, site.station_id)
+			if not station.get("on_air", false) or not station.get("outside_live", true): continue
 		var w: float = sqrt(maxf(1.0, float(rs["pop"])))
 		cands.append(rid)
 		weights.append(w)
@@ -749,6 +835,7 @@ static func _step_letters(e: SimEngine) -> void:
 	var title: String = str((lt.get("titles", {}) as Dictionary).get(d.era_id, "A LETTER HOME"))
 	e._add_news("letter", title, fill(str(pool[idx]), _vars(e, rid_w)), rid_w)
 	st.event_log.back()["tag"] = "letter"
+	if "{city}" in pool[idx]: st.event_log.back()["city"] = place(d, rid_w)[0]
 
 
 # -------------------------------------------------------------------------------------- border lines
@@ -780,11 +867,10 @@ static func world_event_text(e: SimEngine, ev: Dictionary) -> String:
 		return str(ev.get("desc", ""))
 	var host: String = str(ev.get("region_id", ""))
 	var hn: String = e.data.news_name(host) if host != "" else ""
-	if host == "":
-		# no host country: only the wordings that do not name one
-		var plain: Array = lines.filter(func(l): return not ("{host}" in str(l) or "{Host}" in str(l) or "{city}" in str(l)))
-		if not plain.is_empty():
-			lines = plain
+	if host.is_empty() or not e.data.region_by_id.has(host):
+		lines = lines.filter(func(l): return not ("{host}" in str(l) or "{Host}" in str(l) or "{city}" in str(l)))
+		if lines.is_empty():
+			return str(ev.get("desc", ""))
 	var days: int = maxi(1, (int(ev.get("end_tick", e.state.tick)) - e.state.tick) / 6)
 	var v: Dictionary = {"strain": e.state.strain_name, "host": hn, "Host": _cap(hn), "days": days,
 		"city": str(place(e.data, host)[0]) if host != "" else ""}
@@ -861,7 +947,7 @@ static func _joke(e: SimEngine, id: String, jk: Dictionary) -> Dictionary:
 				ok = rid != "" and st.research_mobilized and not st.research_deployed and st.research_progress < 95.0
 			"first_cured":
 				rid = str(f.get("first_cured", ""))
-				ok = rid != ""
+				ok = _working_desk(st, rid) and bool(st.regions[rid].get("recovered_announced", false))
 			"origin_fallen":
 				rid = st.starting_region_id
 				ok = bool(st.regions.get(rid, {}).get("collapsed_announced", false))
@@ -870,9 +956,9 @@ static func _joke(e: SimEngine, id: String, jk: Dictionary) -> Dictionary:
 			"silent_majority":
 				ok = not st.research_discovered and st.global_active >= tot * 0.4
 			"all_ports":
-				ok = f.has("ports_shut_day")
+				ok = f.has("ports_shut_day") and not d.regions.any(func(h): return h.has_sea_hub and st.regions[h.id].sea_open)
 			"all_airports":
-				ok = f.has("air_shut_day")
+				ok = f.has("air_shut_day") and not d.regions.any(func(h): return h.has_air_hub and st.regions[h.id].air_open)
 			"half_dead":
 				ok = st.global_collapsed >= tot * 0.5
 			"cure_close":
@@ -1172,12 +1258,45 @@ static func epilogue(st: SimState, d: SimData) -> Dictionary:
 	var blk: Dictionary = ep.get(outcome, {})
 	var v: Dictionary = _epilogue_vars(st, d, eid, outcome)
 	var tpl: String = pick(_lines_for(blk.get("text", {}), eid), st, "ep_text")
-	if st.global_collapsed < 1.5:
+	if outcome == "burnout":
+		tpl = _last_register(st, eid)
+		v["cure_line"] = _closed_research(st, eid, v)
+	elif st.global_collapsed < 1.5:
 		tpl = _no_dead(tpl, st.global_collapsed >= 0.5)
 	var body: String = fill(fill(tpl, v), v)
 	v["title"] = fill(pick(_lines_for(blk.get("titles", {}), eid), st, "ep_title"), v)
 	var cite: String = fill(pick(_lines_for(blk.get("cite", {}), eid), st, "ep_cite"), v)
 	return {"text": body.strip_edges(), "cite": cite.strip_edges()}
+
+
+## A final count cannot establish why the last case ended, who survived
+## it or how long an institution took to respond. Keep the account local.
+static func _last_register(st: SimState, era: String) -> String:
+	var deaths := roundi(st.global_collapsed)
+	if deaths < 2:
+		var line := "There were no recorded deaths." if deaths == 0 else "One death was recorded."
+		match era:
+			"e1919":
+				return "The ledger for {press} covers {span}, beginning in {origin}. " + line + " {cure_line} The clerk used the last page to try out a new pen."
+			"e2019":
+				return "The last bulletin on {press} ran for nine seconds. The story had lasted {span}. " + line + " {cure_line}"
+			_:
+				return "The final update on {press} came after {span}. " + line + " {cure_line} A copy of the first message from {origin} is still pinned above it."
+	match era:
+		"e1919":
+			return "The final return on {press} was filed after {span}. The clerk ruled a line beneath the count of {dead} deaths. {cure_line}"
+		"e2019":
+			return "The newsroom kept both dates on the caption strip. Between the first report from {origin} and the last one, {span} had passed. {dead} people died. {cure_line}"
+		_:
+			return "The last entry in the file on {press} gives a count of {dead} deaths over {span}. {cure_line} Below it the reader is invited to turn on notifications."
+
+
+static func _closed_research(st: SimState, era: String, values: Dictionary) -> String:
+	if st.research_deployed:
+		return "A release was logged on day %d." % int(values.cure_day)
+	if st.research_mobilized:
+		return "The laboratory return stood at %d per cent." % int(values.cure_pct) if era == "e1919" else "Work on the Cure stood at %d%%." % int(values.cure_pct)
+	return "No work on a serum was commissioned." if era == "e1919" else "The Cure programme never opened."
 
 
 ## A plague that killed nobody (a harmless strain the Cure caught) must not read "killed 0 people":
@@ -1210,11 +1329,11 @@ static func _epilogue_vars(st: SimState, d: SimData, eid: String, outcome: Strin
 	var origin: String = d.news_name(rid)
 	var start_y: int = st.start_year if st.start_year > 0 else 2026
 	var v: Dictionary = {"press": press, "Press": _cap(press), "strain": st.strain_name, "origin": origin, "Origin": _cap(origin),
-		"city": str(pl[0]), "adj": str(pl[1]), "days": days, "span": _span_words(days),
+		"city": str(st.flavor.get("origin_city", pl[0])), "adj": str(pl[1]), "days": days, "span": _span_words(days),
 		"dead": _count_words(st.global_collapsed), "dead_pct": int(round(st.global_collapsed / tot * 100.0)),
 		"survivors": _count_words(st.global_unexposed + st.global_recovered), "cure_pct": int(floor(st.research_progress)),
 		"cure_day": int(f.get("cure_day", days)),
-		"year": start_y + days / 365 + 6 + roll(st, "ep_year") % 22, "end_year": start_y + (days + 74) / 365}
+		"year": start_y + days / 365 + 6 + roll(st, "ep_year") % 22, "end_year": int(st.date_parts(d.balance).year)}
 	# who died last, after an extinction
 	if outcome == "win":
 		var lh: Dictionary = last_human(st, d)
