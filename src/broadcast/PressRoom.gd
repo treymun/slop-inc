@@ -49,7 +49,7 @@ func compose() -> void:
 	block(0,TABLE-.114,.753,2.47,.012,.04,GILT,METAL)
 	block(.027,TABLE-.001,.347,.667,.002,.391,GILT,METAL)
 	block(.027,TABLE,.347,.656,.003,.379,Color("2e3f35"))
-	notes(Vector3(.069,TABLE+.002,.318),-.231,13)
+	notes(Vector3(.069,TABLE+.002,.38),-.176,13)
 	notes(Vector3(.408,TABLE+.002,.488),.19,11)
 	mug(Vector3(-.384,TABLE,.435),CREAM,VERDE)
 	lamp()
@@ -61,7 +61,7 @@ func receiver() -> void:
 	at(Vector3(-.242,TABLE,.313),-.18)
 	for i in 3:
 		post(0,0,i*.006,(i+1)*.006,.061-.006*i,HIDE if i!=2 else GILT,METAL,28)
-	post(0,0,.018,.186,.009,GILT,METAL,16)
+	post(0,0,.018,.191,.009,GILT,METAL,16)
 	post(0,0,.045,.09,.014,HIDE,METAL,12)
 	for i in 6:post(0,0,.027+.023*i,.031+.023*i,.012,GILT,METAL,12)
 	loop(Vector3(0,.255,0),Vector3(.066,0,0),Vector3(0,.066,0),.0055,GILT)
@@ -114,6 +114,18 @@ func projector() -> void:
 		roll(c+Vector3(0,0,.012),.133,.004,HIDE,METAL,36)
 		roll(c+Vector3(0,0,.019),.022,.029,GILT,METAL,18)
 		roll(c+Vector3(0,0,.039),.009,.018,CARBON,METAL,12)
+	# Thread the projector. Two short loops go around the paired
+	# rollers at the gate between the feed and take-up spools.
+	var feed := [Vector3(.125,.049,-.018),Vector3(.161,-.043,-.018),Vector3(.118,-.092,-.018),
+		Vector3(.119,-.157,-.018),Vector3(.186,-.221,-.018),Vector3(.242,-.211,-.018)]
+	for i in range(1,feed.size()):
+		var v: Vector3 = feed[i]-feed[i-1]
+		var mid: Vector3 = (feed[i]+feed[i-1])*.5
+		box(mid,Vector3(v.length(),.002,.032),Color("4c3521"),0,.5,Basis(Vector3.BACK,atan2(v.y,v.x)))
+		if i in [1,3,4]:
+			roll(feed[i],.019,.056,HIDE,METAL,16)
+			roll(feed[i]+Vector3(0,0,.029),.009,.009,GILT,METAL,12)
+			block(feed[i].x-.037,feed[i].y,-.043,.083,.024,.032,Color("383334"),METAL)
 	meter(Vector3(.015,-.396,.058),.154,.097,GILT)
 	tube(Vector3(.106,-.226,-.011),Vector3(.241,-.226,-.011),.046,GILT,METAL,18)
 	block(.274,-.462,.041,.185,.073,.198,OAK,ASPHALT)

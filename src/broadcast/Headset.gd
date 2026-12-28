@@ -15,10 +15,22 @@ const CUTS := {
 func fit(who: String, bone: Node3D, eye: Vector3) -> void:
 	var eyes: MeshInstance3D = bone.get_node("iris")
 	var wet := eyes.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-	wet.metallic_specular = .315
-	wet.albedo_color = Color("bdb8b2") if who in ["cole","ellis"] else Color("d2c7bc")
-	wet.roughness = .396
+	wet.metallic_specular = .404
+	wet.albedo_color = Color("c5bab9") if who in ["cole","ellis","hart"] else Color("dbd0c5")
+	wet.roughness = .318
 	eyes.material_override = wet
+	# The white key and the return monitor both shine directly into
+	# the mouth. Keep the interior in shadow and soften the lash fringe.
+	var tongue: MeshInstance3D = bone.get_node("tongue")
+	var mouth := tongue.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+	mouth.albedo_color *= Color("9f8d88")
+	mouth.roughness = .782
+	tongue.material_override = mouth
+	var lashes: MeshInstance3D = bone.get_node("lashes")
+	var edge := lashes.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+	edge.alpha_scissor_threshold = .373 if who in ["hart","bell","ellis"] else .342
+	edge.albedo_color = Color("917065") if who == "bell" else Color("6c5141")
+	lashes.material_override = edge
 	for i in 2:
 		var part: MeshInstance3D = bone.get_node("hair" if i == 0 else "brow")
 		var surface := ShaderMaterial.new()
@@ -70,11 +82,12 @@ func monitor_headphones(single := false) -> void:
 	var band := Color("2f3739")
 	var pad := Color("202428")
 	if not single:
-		loop(Vector3(0,.024,-.009),Vector3(.098,.0,.0),Vector3(.0,.153,-.002),.013,band,METAL,28,.0,PI)
-		loop(Vector3(0,.029,-.009),Vector3(.097,.0,.0),Vector3(.0,.15,-.002),.004,GILT,METAL,24,.0,PI)
+		loop(Vector3(0,.024,-.009),Vector3(.096,.0,.0),Vector3(.0,.139,-.002),.013,band,METAL,32,.0,PI)
+		loop(Vector3(0,.027,-.009),Vector3(.096,.0,.0),Vector3(.0,.141,-.002),.0038,GILT,METAL,32,.0,PI)
+		loop(Vector3(0,.019,-.009),Vector3(.089,.0,.0),Vector3(.0,.138,-.002),.017,pad,0,25,.74,PI-1.48)
 	for signum in [-1.,1.]:
 		if single and signum<0.:continue
-		var ear := Vector3(.078*signum,.011,-.008)
+		var ear := Vector3((.066 if single else .073)*signum,.011,-.008)
 		var out := Vector3.RIGHT*float(signum)
 		var scale := .511 if single else 1.0
 		tube(ear,ear+out*.022,.042*scale,pad,0,28)
@@ -96,7 +109,14 @@ func earrings() -> void:
 
 func earpiece() -> void:
 	var point := Vector3(-.079,.009,-.009)
-	roll(point,.009,.019,Color("724e3e"),METAL,12)
-	for i in 19:
-		var h := i*.003
-		loop(point+Vector3(.0,-.022-h,-.014-h*.22),Vector3(.005,0,0),Vector3(0,.0,.005),.0011,Color("988071"),GLASS,7)
+	roll(point,.009,.019,Color("724e3e"),0,12)
+	# One continuous quiet lead from the ear to the back of his collar.
+	# Separate metallic rings used to catch a distracting white reflection.
+	var line := PackedVector3Array([point,point+Vector3(-.004,-.009,-.014)])
+	for i in 86:
+		var h := i/85.
+		var center := point+Vector3(-.004+.02*h*h,-.016-.057*h,-.017-.018*h)
+		line.append(center+.0039*Vector3(cos(h*TAU*11.),0,sin(h*TAU*11.)))
+	line.append(Vector3(-.052,-.078,-.043))
+	line.append(Vector3(-.024,-.177,-.043))
+	cable(line,.00187,Color("60463a"))

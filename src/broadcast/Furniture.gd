@@ -56,12 +56,17 @@ func library() -> void:
 func notes(pos: Vector3, angle: float, copies := 6) -> void:
 	var old := basis
 	basis = old * Transform3D(Basis(UP,angle),pos)
-	block(0,.0009,0,.268,.003,.197,HIDE,ASPHALT)
+	# All three tables share the same hand rest height. Keep the
+	# thickness of the packet below the fingertips, regardless of count.
+	var top := TABLE+.006-pos.y
+	block(0,top*.28,0,.268,top*.56,.197,HIDE,ASPHALT)
+	var leaf := top*.44/copies
 	for i in copies:
 		var rot := angle*.02 + real(-.082,.067)
-		box(Vector3(-.012,.0035+.001*i,.001),Vector3(.251,.0009,.171),dye(CREAM,.09),PAINT,.5,Basis(UP,rot))
-	var a := Vector3(-.069,.005+.001*copies,-.037)
-	var b := a+Vector3(.112,.0,.074)
+		box(Vector3(-.012,top-(copies-i-.5)*leaf,.001),Vector3(.251,leaf,.171),dye(CREAM,.09),PAINT,.5,Basis(UP,rot))
+	# Lay the pencil on the far edge, clear of the hand on the page.
+	var a := Vector3(-.069,top+.00352,.078)
+	var b := a+Vector3(.118,.0,.002)
 	tube(a,b,.0036,CARBON,METAL,9)
 	tube(a,a.lerp(b,.08),.0039,GILT,METAL,9)
 	tube(b,b+(b-a)*.086,.0037,GILT,METAL,9,.00027)

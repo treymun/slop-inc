@@ -39,10 +39,10 @@ void fragment(){
 		rough = .37 + .2*age;
 	} else if (medium == 2) {
 		// Smoked glass. Emissive soft boxes reflect in the rim.
-		rough = .308;
+		rough = coord.y < -.29 ? .426 : .313;
 		metal = .33;
 		float fresnel = pow(1.-clamp(dot(NORMAL,VIEW),.0,1.),4.);
-		output_light = (color+.02) * (.29 + .51*fresnel);
+		output_light = (color+.02) * (.29 + .51*fresnel) * (.33+.67*light);
 	} else if (medium == 3 || medium == 6) {
 		float power = light * (medium==6 ? .29 : 1.);
 		output_light = color * (1.46+UV2.y)*power;
@@ -81,14 +81,19 @@ void fragment(){
 		// Printers' galleys and sheets laid out in columns.
 		float line = floor(UV.y*37.);
 		vec2 cell = fract(UV*vec2(3.,37.));
-		float indent = .61+.345*salt(vec2(line,1.));
+		float indent = .61+.345*salt(vec2(line,floor(UV.x*3.)));
+		// Soften thin horizontal rules in a raking lens instead of moiré.
+		float fade = 1.-smoothstep(.18,.78,fwidth(UV.y)*37.);
 		float mask = step(.08,cell.x)*step(cell.x,indent)*step(cell.y,.53);
 		mask *= step(.04,UV.y)*step(UV.y,.9);
-		color *= 1.-mask*.58;
+		float column = step(.052,cell.x)*step(cell.x,.916)*step(.067,UV.y)*step(UV.y,.882);
+		float banner = step(.878,UV.y)*step(UV.y,.922)*step(.026,UV.x)*step(UV.x,.92);
+		color *= 1.-mix(.42*column,mask,fade)*.61;
+		color *= 1.-banner*.48;
 	}
 	ALBEDO = color*(.98+grain);
 	ROUGHNESS = rough;
 	METALLIC = metal;
-	SPECULAR = medium == 2 ? .167 : .456;
+	SPECULAR = medium == 2 ? .107 : .437;
 	EMISSION = output_light;
 }

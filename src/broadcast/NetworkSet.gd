@@ -30,7 +30,7 @@ func compose() -> void:
 	wall()
 	table()
 	chair(INK,STEEL,-.118)
-	notes(Vector3(.049,TABLE+.003,.359),.15,5)
+	notes(Vector3(.049,TABLE+.003,.359),.08,5)
 	screen(Vector3(-.322,TABLE+.006,.346),.15)
 	microphone()
 	at(Vector3.ZERO)

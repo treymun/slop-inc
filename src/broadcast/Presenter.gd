@@ -10,7 +10,7 @@ const SHIRTS := {
 	"morgan":["1d3252","809495",3],
 }
 const COMPLEXION := {
-	"park":"e4cec2", "ellis":"e8d5c9", "bell":"ebd6c8", "hart":"e1ddd3",
+	"park":"d6c1b8", "ellis":"dfd0c6", "bell":"ebd6c8", "hart":"e1ddd3",
 	"morgan":"e1c8bb", "cole":"fff0e6"
 }
 const NAMES := {
@@ -19,7 +19,7 @@ const NAMES := {
 }
 const BEATS := ["Part","Round","Wide","Press","Stress"]
 const GLANCE := {
-	"hart": [1.85, .35, -.16, 1.04], "bell": [2.61, .47, .04, .81],
+	"hart": [1.85, .35, -.091, 1.04], "bell": [2.61, .47, .04, .81],
 	"park":[3.74, .46, .13, .96], "cole":[1.51, .35, -.07, .87],
 	"ellis":[2.17, .67, -.21, 1.16], "morgan":[1.56, .55, .18, 1.05]
 }
@@ -64,7 +64,7 @@ func dress(speaker: String) -> void:
 	_neck = skin.mesh.surface_get_material(0).duplicate() as ShaderMaterial
 	_neck.set_shader_parameter("warmth",Color(COMPLEXION[_name]))
 	if _name == "cole":
-		_neck.set_shader_parameter("fill", .219)
+		_neck.set_shader_parameter("fill", .243)
 	if _name in ["park","ellis"]:
 		_neck.set_shader_parameter("hem", .169 if _name=="park" else .187)
 		_neck.set_shader_parameter("underlay", Color("e9dbbc") if _name=="park" else Color("151f24"))
@@ -112,7 +112,7 @@ func play(t: float, spoken: String, sample_time: float, camera: Vector3, fatigue
 	var clock := t * pitch + start
 	var at := fposmod(clock, 8.37)
 	var pause := float(action[0])
-	var drift := sin(.84*clock) * .013 + sin(1.48*clock) * .014
+	var drift := sin(.84*clock) * .014 + sin(1.48*clock) * .017
 	var blink := _pulse(at, pause, .028, .094) + _pulse(at, pause+3.38, .009, .082)
 	var glance := _pulse(at, pause+.062, action[1], .12)
 	var turn_page := _pulse(at, pause+.58, .178, .47)
@@ -126,8 +126,8 @@ func play(t: float, spoken: String, sample_time: float, camera: Vector3, fatigue
 	else:
 		glance *= incidental
 		copy *= incidental
-	var breath := sin(clock*1.87) + sin(.57*clock)*.35
-	var cue := (.16 if reading else .72) * turn_page
+	var breath := sin(clock*1.73) + sin(.57*clock)*.35
+	var cue := (.32 if reading else .72) * turn_page
 	if _name in ["ellis","morgan"]:
 		cue += _pulse(at, pause+2.42,.23,.382) * .66
 	_voice.Cue = clampf((.922*cue+.068*stress) * incidental,.0,1.)
@@ -136,21 +136,28 @@ func play(t: float, spoken: String, sample_time: float, camera: Vector3, fatigue
 	var eyeline := camera - _eye
 	var x := atan2(eyeline.x,eyeline.z)
 	var y := -atan2(eyeline.y,eyeline.z)
-	var down := .051 * fatigue + (.026 if reading else -.039)
+	var down := .049 * fatigue + (.004 if reading else -.026)
 	var aim_x := x + drift*incidental + glance_x*copy*.78
 	var aim_y := y + down + .143*copy + incidental*(.021*breath + .032*tone + .015*sin(5.63*clock))
-	var tilt := (.32*drift + .014*breath + .008*tone)*incidental - .075*_angle
+	# The eye finds a new line of copy just before the chin follows.
+	var beat := _pulse(at,pause+1.29,.035,.183) * incidental
+	aim_y += .047 * beat
+	var tilt := (.43*drift + .017*breath + .011*tone + .016*beat)*incidental - .075*_angle
 	# Keep the jacket facing the table while the chin addresses the lens.
 	var turn := _angle * .46 + x * .08
 	_body.rotation = Vector3(.0048*breath*incidental + .006*fatigue, turn, -.004 * breath * incidental)
-	_body.position = Vector3(.003*breath, .001*breath - .003*fatigue, .005*breath) * incidental
+	# Let the shoulders move while paper contact stays steady. The
+	# resting hand is 35 cm in front of the spine.
+	var rest_y := -.3968
+	var drift_y := rest_y - (_body.basis * Vector3(.078,-.397,.35)).y
+	_body.position = Vector3(.0027*breath*incidental, drift_y, .004*breath*incidental)
 	_head.rotation = Vector3(aim_y-_body.rotation.x, aim_x-turn, tilt)
 	_neck.set_shader_parameter("head",_head.basis)
-	_voice.LookX = clampf((x-aim_x + glance*glance_x + drift*.25)/.33,-.69,.69)
-	_voice.LookY = clampf((y-aim_y + (.25 if reading else .35)*glance + .054 * float(reading))/.33,-.41,.84)
+	_voice.LookX = clampf((x-aim_x + glance*glance_x + drift*.24)/.33,-.69,.69)
+	_voice.LookY = clampf((y-aim_y + (.25 if reading else .35)*glance + .031 * float(reading))/.33,-.41,.84)
 	_voice.Lift = (.09 + tone*.19 + .077*sin(clock*2.1))*(1.-copy)
-	_voice.Read = .062 + copy*.49 + fatigue*.24
-	_voice.Worry = fatigue*.52 + (.12 if reading else .19) + drift*3.3
+	_voice.Read = .024 + copy*.49 + fatigue*.203
+	_voice.Worry = fatigue*.42 + (.092 if reading else .108) + drift*3.4 + .19*stress
 	_voice.Blink = clampf(blink + .104*copy,.0,1.)
 	_voice.Press = float(_voice.get("Press", .0))*.46
 	for j in _parts.size():

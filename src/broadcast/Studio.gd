@@ -82,7 +82,7 @@ func _environment(high: bool) -> void:
 		lens.dof_blur_far_enabled = true
 		lens.dof_blur_far_distance = 1.82
 		lens.dof_blur_far_transition = 1.6
-		lens.dof_blur_amount = .023 if era == "e2019" else .049
+		lens.dof_blur_amount = .033 if era == "e2019" else .049
 		camera.attributes = lens
 
 
@@ -152,8 +152,8 @@ func _press_room() -> void:
 	clapper = _install(striker)
 	clapper.position = Press.WIRE+Vector3(.068,.026,.011)
 	_light(Vector3(-.58,.367,.646),Color("ffdfab"),.84,2.05,Vector3(.017,-.036,.0),true)
-	_light(Vector3(.391,-.01,.537),Color("f7c8a1"),.133,1.15)
-	_light(Vector3(.354,.324,-.387),Color("98c3d1"),.83,1.22)
+	_light(Vector3(.391,-.01,.537),Color("f7c8a1"),.102,1.15)
+	_light(Vector3(.354,.324,-.387),Color("98c3d1"),.992,1.22)
 	_light(Vector3(-.447,-.135,.236),Color("ffae5e"),.112,.481)
 	_light(Vector3(-.378,.103,-1.251),Color("ffbe76"),.83,1.52)
 	lenses = [
@@ -180,14 +180,14 @@ func _news_switch() -> void:
 	paint.set_shader_parameter("surface",AIR)
 	earth.material_override = paint
 	add_child(earth)
-	_light(Vector3(-.561,.373,.892),Color("ffeadd"),1.06,2.03, Vector3(0,-.14,.032),true)
-	_light(Vector3(.823,.146,.462),Color("e2eeff"),.519,1.66)
+	_light(Vector3(-.567,.412,.874),Color("ffeadd"),.967,2.03, Vector3(0,-.14,.032),true)
+	_light(Vector3(.823,.146,.462),Color("e2eeff"),.422,1.66)
 	_light(Vector3(.384,.473,-.431),Color("93bbff"),.865,1.25)
 	_light(Vector3(-.186,.043,-.769),Color("5a84fc"),1.44,1.34)
 	_light(Vector3(-.287,-.311,.511),Color("89b3ff"),.145,.611)
 	lenses = [
 		[Vector3(.0,-.017,1.721),Vector3(-.012,-.105,.0),22.82],
-		[Vector3(.182,.026,1.531),Vector3(-.076,-.086,.033),23.57],
+		[Vector3(.071,.022,1.591),Vector3(.016,-.093,.033),23.45],
 		[Vector3(.277,.316,1.721),Vector3(.0,-.18,.0),30.58]
 	]
 
@@ -203,8 +203,8 @@ func _stream() -> void:
 	_light(Vector3(-.758,.06,-.637),Color("3ecbc5"),.498,1.01)
 	lenses = [
 		[Vector3(.122,.061,1.082),Vector3(.017,-.102,.017),31.038],
-		[Vector3(-.299,.093,1.19),Vector3(.084,-.134,.0),35.71],
-		[Vector3(.432,.254,1.303),Vector3(-.023,-.161,.046),35.064]
+		[Vector3(-.267,.081,1.168),Vector3(.064,-.106,.0),33.76],
+		[Vector3(.408,.255,1.328),Vector3(-.023,-.166,.046),35.064]
 	]
 
 
@@ -239,8 +239,13 @@ func _power(p: float) -> void:
 	for signpost in _neon:
 		signpost.visible = p > .26
 	for l in _lights:
-		l[0].light_energy = l[1] * p
-	room.set_shader_parameter("light",p)
+		# Compensate the studio key for the relief presenter. Keep the
+		# monitor wall and the globe on the independent programme supply.
+		var gain := 1.
+		if reader.visible and reader._name == "cole":
+			gain = 1.76 if l[0] is SpotLight3D else 1.26
+		l[0].light_energy = l[1] * p * gain
+	room.set_shader_parameter("light",p * (.614 if era == "e2019" else 1.))
 	if earth:
 		earth.material_override.set_shader_parameter("power",p)
 	_lights_on = p
@@ -283,8 +288,12 @@ func expose(clock: float, key: String, audio: float, away: bool) -> void:
 	var move := sin(t*.19 + _phase*.72)*motion
 	var dolly := .043 if _camera_id != 2 else .094
 	camera.position = _pose + Vector3(.019*move,sin(.32*t)*.004,-dolly*move)
-	camera.look_at(_towards)
-	camera.fov = _angle
+	# Leave room for the full station ident in the narrow inset beside
+	# a recording. Re-evaluate after enlarging or restoring the picture.
+	var port := get_viewport() as SubViewport
+	var inset := era == "e2019" and _camera_id != 2 and port and port.size.x*4 < port.size.y*5
+	camera.look_at(_towards + (Vector3(-.132,-.042,0) if inset else Vector3.ZERO))
+	camera.fov = _angle * (1.196 if inset else 1.)
 	camera.rotation.z = -.014 if era == "modern" else .0
 	reader.play(clock,key,audio,camera.position,1.-_received,away,not _moving,_phase)
 	room.set_shader_parameter("time",t)

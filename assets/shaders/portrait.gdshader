@@ -23,14 +23,20 @@ void fragment(){
 	vec3 source = texture(skin, UV).rgb;
 	vec3 tone = source * warmth * COLOR.rgb;
 	float shine = clamp(dot(NORMAL,VIEW),0.0,1.0);
+	// Let the lower face fall gently into the bounce. The near-flat
+	// albedo scan otherwise lights lip and neck as much as the forehead.
+	float side = smoothstep(.042,.083,abs(rest.x));
+	float jaw = 1.-smoothstep(-.096,.003,rest.y);
+	float face = smoothstep(-.183,-.066,rest.y);
+	tone *= 1. - (side*.118 + jaw*.115)*face;
 	float edge = -rest.y - hem + rest.x*rest.x*7.;
 	if (hem>0. && rest.z<.16 && abs(rest.x)<.079) {
 		vec3 cloth = underlay * (1.0-.25*smoothstep(.003,.004,edge)+.024*sin(rest.x*950.0));
 		tone = mix(tone,cloth*COLOR.rgb,smoothstep(-.0005,.001,edge));
 	}
 	ALBEDO = tone;
-	SPECULAR = 0.223;
-	ROUGHNESS = 0.546 + shine * .106;
+	SPECULAR = .234;
+	ROUGHNESS = .529 + shine * .072;
 	RIM = .033;
 	RIM_TINT = .62;
 	EMISSION = tone * vec3(1.,.65,.56) * fill;
