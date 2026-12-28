@@ -70,10 +70,14 @@ func expose(seconds: float, cue: String, audio: float, away: bool, force := fals
 	var rate := 18.0 if edition=="e1919" or _steady else (30. if _full else 24.)
 	if not force and floorf(seconds*rate) == floorf(_clock*rate): return
 	_clock = seconds
-	lens.set_shader_parameter("elapsed",seconds)
-	lens.set_shader_parameter("noise_time",.0 if _calm else seconds)
+	project(seconds)
 	studio.expose(seconds,cue,audio,away)
 	port.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func project(seconds: float) -> void:
+	lens.set_shader_parameter("elapsed",seconds)
+	lens.set_shader_parameter("noise_time",.0 if _calm else seconds)
 
 
 func shut() -> void:

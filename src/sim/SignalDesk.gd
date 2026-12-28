@@ -149,7 +149,7 @@ static func context(item: Dictionary, era: String) -> String:
 	return ""
 
 
-static func chat(item: Dictionary, index: int) -> Array:
+static func _reply(item: Dictionary, index: int) -> Array:
 	var date := str(item.stamp)
 	var source := _short(item.source, 32)
 	var stamp := "Day %d" % item.day
@@ -185,3 +185,48 @@ static func chat(item: Dictionary, index: int) -> Array:
 		2: return [["lea", "Is this the whole story?"], ["snn.verify", "It’s the filing we have for %s." % date], ["sol.n", "I’ll look in the archive."]]
 		_: return [["sunny_17", "Was this sent in writing?"], ["snn.verify", "We’re reading the filed report."], ["arlo", "Leaving captions on."]]
 
+
+## Deterministic replies to the filing. No extra simulation rolls, live
+## witnesses or claims about the situation beyond the public record.
+static func chat(item: Dictionary, index: int) -> Array:
+	var choices: Array = [_reply(item,index)]
+	var edition := str(item.stamp)
+	var desk := _short(item.source,27)
+	var city := _short(item.city,24)
+	var original := str(item.related.get("stamp",""))
+	var later := int(item.published_tick) > int(item.occurred_tick)
+	if item.returning:
+		choices.append([["alix","I thought I’d skipped something."],["snn.verify","Picking up the report from %s." % desk],["lea","There it is."]])
+	elif item.relation == "corrects":
+		choices.append([["tom.22","Mum printed the first one for the shop."],["snn.verify","The %s report has a correction." % original],["tom.22","Ringing her now."]])
+	elif item.relation=="disputes" or item.reliability in ["unverified","unconfirmed","rumour","disputed"]:
+		choices.append([["inkjar","Who else has checked this?"],["kai.wav","I’m taking my copy down for a bit."],["snn.verify","Treat this account with caution."]])
+	elif not item.interview.is_empty():
+		choices.append([["cedar","Turned the sound up for that one."],["sol.n","I miss hearing actual people."],["snn.verify","The answer was recorded in %s." % item.interview.city]])
+	elif item.kind=="advert":
+		choices.append([["lin","Found this between two updates."],["snn.verify","This space carried advertising."],["moss.mov","Strange what you remember."]])
+	elif item.notice_kind!="" or item.relation=="service":
+		choices.append([["lea","Does the date stay if I share it?"],["snn.verify","Keep the heading with it. Filed %s." % edition],["lea","Thanks. Doing a paper copy too."]])
+		choices.append([["arlo","Can someone read out the source?"],["snn.verify",desk+" • day %d" % item.day],["arlo","Got it down."]])
+	elif item.urgent:
+		choices.append([["room12","Give me a minute. I need the date."],["snn.verify",edition+" • "+desk],["fern","I’ve pinned this for the night shift."]])
+		choices.append([["alix","I’ve never seen that many messages at once."],["lin","Leave the top line up."],["snn.verify","You can pause and read the bulletin."]])
+	elif item.kind=="letter":
+		choices.append([["snailmail","My brother always signs off twice."],["lea","I used to throw the envelopes away."],["snailmail","I even keep the stamps now."]])
+		choices.append([["fern","Can we have that again?"],["sol.n","The whole letter’s in the bulletin desk."],["fern","I’m going to copy it by hand."]])
+	elif item.tape!="":
+		choices.append([["alf","Wait. Go back a few seconds."],["lin","Try the picture archive."],["alf","I had my hand over the screen."]])
+		choices.append([["rainfall","Is that the original date in the corner?"],["snn.verify","We can date the post to %s." % edition],["sunny_17","I’m writing that on the sleeve."]])
+	elif later:
+		choices.append([["casey","That took a while to reach us."],["snn.verify","It came in before it went public."],["anita.3","I’ll put both in my notes."]])
+	else:
+		choices.append([["joan","Did I miss the name?"],["lin","%s. Here, I copied it." % desk],["joan","Thanks. I’m on a tiny screen."]])
+		choices.append([["sol.n","I put a calendar next to the screen."],["kai.wav","What’s the date on this one?"],["sol.n",edition]])
+		choices.append([["red.cup","Anyone else on the late shift?"],["fern","Still here. Reading along."],["red.cup","I thought my chat had frozen."]])
+		choices.append([["lea","Can you put the headline up again?"],["snn.verify",_short(item.headline,61)],["lea","Got it, thank you."]])
+		if city!="":
+			choices.append([["kiwi","Which desk picked this up?"],["snn.verify","The filing is marked %s." % city],["kiwi","I used to get their weekend edition."]])
+	if not item.get("signal_now",{}).is_empty() and not item.signal_now.on_air:
+		choices.append([["lowlight","Is that desk still there?"],["snn.verify","We have the filing. The station is off air."],["moss.mov","Leave their name up a bit longer."]])
+	var n := absi(hash(str(item.id)+"/"+str(item.published_tick)+"/"+str(item.returning))) % choices.size()
+	return choices[n]

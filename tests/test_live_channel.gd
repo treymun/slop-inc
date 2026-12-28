@@ -85,6 +85,34 @@ func _run() -> void:
 			await process_frame
 		if has_audio:
 			_check(tv._presenter.stream_paused, "Voice stays paused over multiple frames")
+		_check(not tv._large and not tv._sheet.visible and tv._window.visible, "Start with a normal, uncovered film")
+		var pos:float=tv._elapsed
+		await _press(KEY_G)
+		_check(tv._sheet.visible and tv._paused and tv._monitor._vp.paused,"Programme guide holds both clocks")
+		await _press(KEY_PAGEUP)
+		_check(tv._sheet._day==7 and tv._guide.tick==48,"Browsing the prior day does not change the station")
+		await _press(KEY_ESCAPE)
+		_check(not tv._sheet.visible and tv._paused and tv._elapsed==pos,"Guide preserves a viewer pause")
+		await _press(KEY_F)
+		_check(tv._large and not tv._studio.visible and tv._window.visible, "Enlarge the complete film without its portrait insert")
+		tv._toggle_play()
+		await _press(KEY_G)
+		var held:float=tv._elapsed
+		await process_frame
+		_check(tv._elapsed==held,"Programme time suspended while browsing")
+		await _press(KEY_G)
+		_check(not tv._paused and not tv._sheet.visible, "Guide returns to a playing report")
+		await _press(KEY_BRACKETLEFT)
+		_check(tv._guide.tick==47 and tv._large and tv._scheduled,"Previous edition retains magnification")
+		for clip in tv._lineup:
+			_check(clip.published_tick<=47,"No future filing in an older edition")
+		await _press(KEY_HOME)
+		_check(tv._guide.tick==48 and tv._scheduled and tv._large,"Home follows the active edition")
+		tv.dismiss()
+		_check(not tv._sheet.visible and tv._library==null and tv._still._job==-1,"Release the guide, library and street worker")
+		tv.open_channel(st,LEAD)
+		_check(not tv._large and tv._studio.visible and tv._buttons.guide.visible, "Reopening clears the enlarged view")
+		tv._toggle_play()
 		var frozen: float = tv._elapsed
 		tv._process(5.0)
 		_check(tv._monitor._vp.paused and tv._elapsed == frozen, "Pause both footage and captions")
@@ -126,7 +154,7 @@ func _run() -> void:
 			_check(tv._presenter.playing, "Earlier edition plays the correct presenter")
 		tv.dismiss()
 		_check(st.to_dict() == original, "Airing reports cannot modify the world")
-	_check(_closed == 6, "Return to the desk exactly once per visit")
+	_check(_closed == 9, "Return to the desk exactly once per visit")
 	st.event_log.clear()
 	st.flavor = {}
 	tv.open_channel(st)
@@ -157,6 +185,11 @@ func _run() -> void:
 	st.event_log = [raw, FLASH, LETTER]
 	st.flavor = {"footage": {"ev_research": LEAD, "ev_lockdown": FLASH}}
 	desk.open_report(st, raw)
+	await process_frame
+	desk._monitor.seek_transport(1.61,true)
+	desk._frozen=true
+	var previous_stream:VideoStream=desk._monitor._vp.stream
+	var hold:float=desk._monitor.transport_time()
 	await _press(KEY_W)
 	_check(desk.visible and desk._channel.visible and not desk._frame.visible, "W opens the channel over the desk")
 	_check(desk._channel._monitor.visible and not desk._monitor.visible, "Original wire resolves its separately filed film")
@@ -168,9 +201,53 @@ func _run() -> void:
 	_check(desk._channel._index == 1 and desk._current == 0, "Skip only affects the channel")
 	await _press(KEY_ESCAPE)
 	_check(desk.visible and desk._frame.visible and not desk._channel.visible, "Escape returns to the same article")
+	_check(hold>1. and desk._monitor._vp.stream==previous_stream and desk._monitor._vp.paused and desk._monitor.transport_time()==hold,"Return to the exact held frame")
 	_check(not desk._channel._spare._vp.is_playing(), "Closing during a flash stops the held frame")
 	await _press(KEY_ESCAPE)
 	_check(not desk.visible, "Second Escape leaves the desk")
+	# Never admit a caller's private or not-yet-received item into an edition.
+	var old=LETTER.duplicate()
+	var newer=LETTER.duplicate()
+	old.event_id=71
+	old.title="Night train"
+	newer.event_id=72
+	newer.title="Revised timetable"
+	newer.kind="correction"
+	newer.corrects=71
+	newer.tick=44
+	newer.day=7
+	var withheld=LETTER.duplicate()
+	withheld.visibility="private"
+	withheld.title="Private key"
+	var future=LETTER.duplicate()
+	future.tick=61
+	future.title="Tomorrow"
+	st.event_log=[raw,old,newer,withheld,future]
+	st.flavor={}
+	var journal:=st.to_dict().duplicate(true)
+	desk.open_report(st,withheld)
+	_check(desk._all.size()==3 and desk._file.headline==newer.title, "Only public stories can appear on the desk")
+	_check(desk._buttons.compare.visible and desk._comparison.item.title==old.title,"Correction links the earlier copy")
+	await _press(KEY_R)
+	_check(desk._file.headline==old.title and not desk._buttons.history.disabled,"Read original filed text")
+	await _press(KEY_BACKSPACE)
+	_check(desk._file.headline==newer.title,"Back restores correction")
+	await _press(KEY_2)
+	_check(desk._current==-1 and not desk._monitor.visible and desk._watch.disabled,"Empty film section")
+	await _press(KEY_3)
+	_check(desk._rows.size()==1 and desk._selected().event_id==71,"Correspondence section")
+	await _press(KEY_4)
+	_check(desk._rows.size()==1 and desk._selected().event_id==72,"Update section")
+	await _press(KEY_5)
+	_check(desk._rows.size()==3,"Regional edition")
+	await _press(KEY_T)
+	_check(desk._channel._scheduled and desk._channel._sheet.visible and desk._channel._paused, "Desk schedule opens on guide")
+	await _press(KEY_ESCAPE)
+	await _press(KEY_ESCAPE)
+	_check(desk._frame.visible and desk._current==2 and desk._filter_by=="local","Return from programme preserves selection")
+	desk.dismiss()
+	_check(desk._library.era=="" and desk._street._job==-1,"Desk releases cast and street")
+	_check(st.to_dict()==journal,"Comparisons and browsing cannot mutate the journal")
 	desk.queue_free()
 	await process_frame
 	if not _failed:

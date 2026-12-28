@@ -1,351 +1,395 @@
-extends Control
-
-## The channel has three sets. The picture stays 4:3 in each one, including
-## inside the phone. Static type and decoration need only redraw once a second
-## or when a message appears. Captions and transport run on the overlay.
-const PAPER := Color("efe3c7")
-const INK := Color("281e18")
-const SEAL := Color("8a261e")
-const COBALT := Color("11294c")
-const NAVY := Color("07182e")
-const RED := Color("cc1734")
-const ICE := Color("a8d5ff")
-const MINT := Color("62f4ca")
-const NIGHT := Color("0c111d")
-const LILAC := Color("c1b4ff")
-const WHITE := Color("ffffff")
-const MUTED := Color("b4c0d9")
-const CENTER := HORIZONTAL_ALIGNMENT_CENTER
-const RIGHT := HORIZONTAL_ALIGNMENT_RIGHT
-const WRAP := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-
-var screen: Rect2
-var era: String
-var _accent: Color
-var _story := {}
+extends "res://src/broadcast/AirInk.gd"
+## The desk, picture and caption rail share a single safe area. A reel
+## always keeps its complete 4:3 window. News graphics live outside it.
+const FULL := Rect2(0,0,1600,814)
+const PICTURE := Rect2(32,89,1016,571.5)
+const TAPE := Rect2(32,89,762,571.5)
+const INSET := Rect2(810,89,238,214)
+const PANEL := Rect2(1066,89,502,571.5)
+const BAR := Rect2(32,672,1536,94)
+const SCRUB := Rect2(32,810,1536,5)
+const RIM := Color("c4a87a")
+const INTRO := ["intro","schedule","recording","rewind","lead","return","flash","interview","reading","close","alert","correction"]
+var screen := PICTURE
+var host_rect := PICTURE
+var guide: Dictionary = {}
+var story: Dictionary = {}
+var focus_picture := false
+var field := ""
+var tape := false
+var _now := ""
 var _next := ""
-var _order := ""
+var _count := ""
+var _stamp := ""
+var _seconds := -1
+var _responses := 0
 var _clock := ""
+var _paused := false
+var _ended := false
 var _state := ""
-var _chat_count := 0
+var _feed := ""
 var _caption := ""
-var _balanced := ""
-var _bold: Font
-var _body: Font
-var _semi: Font
-var _caps: Font
-var _mono: Font
+var _speaker := ""
+var _role := ""
+var _signal := 1.
+var _armed := false
 
 
-func setup(id: String, buttons: Dictionary) -> void:
-	era = id
-	_bold = ThemeFactory.font_display_bold()
-	_body = ThemeFactory.font_body()
-	_semi = ThemeFactory.font_body_semi()
-	_caps = ThemeFactory.font_caps()
-	_mono = ThemeFactory.font_mono()
-	var base := Color("242e46")
-	var corners := 4
-	var text := WHITE
-	match era:
-		"e1919":
-			screen = Rect2(78, 128, 800, 600)
-			_accent = SEAL
-			base = Color("e2d1b0")
-			text = INK
-			corners = 1
-		"e2019":
-			screen = Rect2(40, 111, 816, 612)
-			_accent = Color("ff4a63")
-			base = Color("153660")
-		_:
-			screen = Rect2(62, 119, 648, 486)
-			_accent = MINT
-			corners = 25
-	for key in buttons:
-		var button: Button = buttons[key]
-		var fill := base
-		if key == "play":
-			fill = SEAL if era == "e1919" else (RED if era == "e2019" else MINT)
-		var ink := text if key != "play" else (NIGHT if era == "modern" else WHITE)
-		button.add_theme_font_override("font", _caps)
-		button.add_theme_font_size_override("font_size", 19)
-		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-			var bg := fill
-			match state:
-				"hover": bg = fill.lerp(text, 0.12)
-				"pressed": bg = fill.darkened(0.16)
-				"focus": bg = Color.TRANSPARENT
-				"disabled": bg.a = 0.52
-			var style := StyleBoxFlat.new()
-			style.bg_color = bg
-			style.set_corner_radius_all(corners)
-			style.border_color = text if state == "focus" else Color(text, 0.26)
-			style.set_border_width_all(2 if state == "focus" else 1)
-			button.add_theme_stylebox_override(state, style)
-			var name_override := "font_color" if state == "normal" else "font_%s_color" % state
-			button.add_theme_color_override(name_override, Color(ink, 0.56) if state == "disabled" else ink)
+func setup(id:String, buttons:Dictionary) -> void:
+	tune(id)
+	for k in buttons:
+		P.action(buttons[k],"main" if k=="play" else ("paper" if k=="guide" and old else "quiet"),era,21 if big else 19)
+	_seconds = -1
 
 
-func present(story: Dictionary, index: int, stories: Array) -> void:
-	_story = story
+func present(item:Dictionary, index:int, stories:Array, history:Dictionary) -> void:
+	story = item
+	guide = history
+	_next = str(stories[index+1].strap) if stories.size()>index+1 else ""
+	if item.get("cut",false): _next = "Awaiting the wire" if old else "Programme in progress"
+	_count = "%02d / %02d" % [index+1,stories.size()]
+	_now = str(guide.now.title)
+	_stamp = "%s    %s" % [guide.now.stamp,guide.now.time]
+	_feed = "%s    %s" % [item.stamp,item.time]
+	_seconds = -1
+	_responses = 0
+	_signal = item.signal.get("quality",1.) if item.archive else guide.quality
+	if item.role=="signoff": _signal=.0
+	_speaker = ""
+	_role = ""
+	field = ""
 	_caption = ""
-	_order = "%02d / %02d" % [index + 1, stories.size()]
-	_chat_count = 0
-	_next = "End of edition"
-	if index + 1 < stories.size():
-		var following: Dictionary = stories[index + 1]
-		_next = ("Returning to   " if following.returning else "") + str(following.title)
-		if following.interrupt:
-			_next = "The wire is open"
+	tape = item.tape!=""
+	framing(focus_picture)
+
+
+func framing(large:bool) -> void:
+	focus_picture = large
+	if large:
+		screen = Rect2(308,0,984,738) if tape else Rect2(144,0,1312,738)
+		host_rect = screen
+	else:
+		screen = TAPE if tape else PICTURE
+		host_rect = INSET if tape else PICTURE
 	queue_redraw()
 
 
-func update_clock(seconds: float, length: float, paused: bool, ended: bool) -> void:
-	if ended:
-		seconds = ceil(length)
-	var new_time := "%d:%02d / %d:%02d" % [int(seconds / 60), int(seconds) % 60, int(ceil(length)) / 60, int(ceil(length)) % 60]
-	var new_state := "END" if ended else ("PAUSED" if paused else "PLAY")
-	var count := 1 + int(seconds >= minf(2.0, length * 0.28)) + int(seconds >= minf(4.3, length * 0.65))
-	if _clock == new_time and _state == new_state and count == _chat_count:
-		return
-	_state = new_state
-	_clock = new_time
-	_chat_count = count
+func update_clock(seconds:float, length:float, paused:bool, ended:bool) -> void:
+	var n := int(seconds)
+	var show := 0
+	if not story.chat.is_empty():
+		show = clampi(1+floori(seconds/maxf(.95,length*.235)),1,story.chat.size())
+	if _seconds==n and _responses==show and _paused==paused and _ended==ended: return
+	_responses = show
+	_seconds = n
+	_clock = "%s  /  %s" % [clock_string(seconds),clock_string(ceilf(length))]
+	_paused = paused
+	_ended = ended
+	_state = "END OF ITEM" if ended else ("HOLD" if paused else ("REPLAY" if not guide.live else ("RUNNING" if old else "PLAYING")))
 	queue_redraw()
 
 
-func _box(rect: Rect2, color: Color, radius: int) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(radius)
-	draw_style_box(style, rect)
-
-
-func _text(value: String, rect: Rect2, font: Font, pts: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	while pts > 17 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, pts).x > rect.size.x:
-		pts -= 1
-	var y := rect.get_center().y + (font.get_ascent(pts) - font.get_descent(pts)) * 0.5
-	draw_string(font, Vector2(rect.position.x, y), value, align, rect.size.x, pts, color)
-
-
-func _paragraph(value: String, rect: Rect2, font: Font, pts: int, ink: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> float:
-	if value == "":
-		return 0.0
-	var height := font.get_multiline_string_size(value, align, rect.size.x, pts, -1, WRAP).y
-	while pts > 22 and height > rect.size.y:
-		pts -= 1
-		height = font.get_multiline_string_size(value, align, rect.size.x, pts, -1, WRAP).y
-	var lines := maxi(1, int(rect.size.y / font.get_height(pts)))
-	draw_multiline_string(font, rect.position + Vector2(0, font.get_ascent(pts)), value, align, rect.size.x, pts, lines, ink, WRAP)
-	return minf(rect.size.y, height)
-
-
-func _copy() -> String:
-	var message: String = _story.body
-	if message.to_upper() == _story.title.to_upper():
-		message = ""
-	if _story.choice != "":
-		message += "\nDecision   /   %s" % _story.choice
-	return message.strip_edges()
+func cue(card:Dictionary, location:String, recorded:bool) -> void:
+	var next_role := str(card.role)
+	var next_speaker := str(card.get("speaker",""))
+	if next_role in INTRO and next_speaker=="": next_speaker=story.host
+	if next_role==_role and next_speaker==_speaker and field==location and _armed==recorded:return
+	_role=next_role
+	_speaker=next_speaker
+	field=location
+	_armed=recorded
+	queue_redraw()
 
 
 func _draw() -> void:
-	if _story.is_empty():
+	draw_rect(Rect2(Vector2.ZERO,size),ground)
+	if story.is_empty(): return
+	if focus_picture:
+		draw_rect(FULL,BLACK)
 		return
-	match era:
-		"e1919": _gazette()
-		"e2019": _world_report()
-		_: _phone()
-	_text(_clock, Rect2(1111, 828, 210, 50), _mono, 21, INK if era == "e1919" else WHITE, CENTER)
+	if old:
+		draw_rect(Rect2(0,0,size.x,809),paper)
+		for i in 179:
+			draw_rect(Rect2(0,i*4.5,1600,1),Color(ink,.014))
+		_gazette()
+	elif cable:
+		draw_rect(Rect2(0,0,size.x,80),NAVY)
+		_snn()
+	else:
+		_stream()
+	if tape:_reader()
+	_copy()
+	_under()
+
+
+func _status() -> String:
+	if guide.closed:
+		return ("OFF AIR" if guide.silent else "CLOSED") if story.role=="signoff" else "REPLAY"
+	if not guide.live:return "ARCHIVE"
+	if story.role=="standby":return "STANDBY"
+	if _paused:return "PAUSED"
+	return "EDITION" if old else "ON AIR"
 
 
 func _gazette() -> void:
-	draw_rect(Rect2(0, 0, 1600, 900), PAPER)
-	draw_rect(Rect2(0, 0, 1600, 8), INK)
-	for y in [94, 99, 754, 759]:
-		draw_rect(Rect2(40, y, 1520, 2), INK)
-	_text("THE OVERSEAS DESK", Rect2(42, 23, 380, 50), _caps, 24, INK)
-	_text("The Slop Gazette", Rect2(430, 15, 740, 74), _bold, 66, INK, CENTER)
-	_text(_story.stamp, Rect2(1180, 24, 375, 50), _mono, 28, INK, RIGHT)
-	draw_rect(Rect2(40, 116, 876, 624), Color("1a1610"))
-	for i in 19:
-		for x in [51, 888]:
-			_box(Rect2(x, 128 + i * 32, 17, 18), PAPER.darkened(0.13), 3)
-	draw_rect(Rect2(941, 116, 2, 624), INK)
-	var banner := "THE MOVING PICTURE"
-	if _story.archive:
-		banner = "FROM OUR FILES"
-	elif _story.urgent:
-		banner = "TELEGRAM   /   URGENT"
-	elif _story.returning:
-		banner = "RESUMING THE REEL"
-	elif _story.kind == "advert":
-		banner = "ADVERTISEMENT"
-	elif _story.kind == "letter":
-		banner = "CORRESPONDENCE"
-	_text(banner, Rect2(969, 124, 579, 40), _caps, 27, SEAL, CENTER)
-	_text("REEL   %s" % _order, Rect2(977, 172, 565, 34), _mono, 22, INK, CENTER)
-	draw_rect(Rect2(972, 215, 578, 1), INK)
-	var h := _paragraph(_story.title, Rect2(974, 244, 570, 168), _bold, 46, INK, CENTER)
-	var y := 268.0 + h
-	var copy := _copy()
-	if _story.urgent:
-		copy = EraStyle.telegram(copy)
-	_paragraph(copy, Rect2(976, y, 570, 608 - y), _mono if _story.urgent else _body, 28 if _story.urgent else 31, INK)
-	draw_rect(Rect2(972, 626, 578, 1), INK)
-	_text("%s    /    DAY %d" % [_story.source.to_upper(), _story.day], Rect2(974, 643, 570, 35), _caps, 21, SEAL)
-	_text("Edited by %s" % _story.host, Rect2(974, 681, 570, 44), _body, 30, INK)
-	_text("NEXT ON THE WIRE", Rect2(44, 765, 251, 35), _caps, 19, SEAL)
-	_text(_next, Rect2(310, 765, 1036, 35), _body, 26, INK)
-	_text(_state, Rect2(1350, 765, 203, 35), _caps, 21, SEAL, RIGHT)
+	for y in [8,75,79]:
+		draw_rect(Rect2(32,y,1536,1 if y!=75 else 3),ink)
+	single(self,"The Gazette",Rect2(34,14,342,60),"title",55,ink)
+	draw_rect(Rect2(366,19,2,46),ink)
+	single(self,"No. %03d   /   %s" % [guide.day+1,_now],Rect2(389,15,497,58),"head",32,ink)
+	tag(self,_status(),Rect2(923,23,143,37),P.RUBY,MILK,"type",20)
+	single(self,_stamp,Rect2(1086,18,304,49),"type",23,ink,RIGHT)
+	draw_rect(Rect2(32,89,1016,571.5).grow(3),ink,false,2.)
 
 
-func _world_report() -> void:
-	draw_rect(Rect2(0, 0, 1600, 900), NAVY)
-	draw_rect(Rect2(0, 0, 1600, 733), COBALT)
-	draw_rect(Rect2(0, 0, 1600, 92), Color("193f70"))
-	# The arcs and oblique bars are the channel's station ident.
-	for radius in range(402, 700, 27):
-		draw_arc(Vector2(1540, 140), radius, 1.63, 4.0, 68, Color("ffffff0b"), 2.0, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(220, 0), Vector2(180, 92), Vector2(0, 92)]), RED)
-	_text("SNN", Rect2(26, 0, 143, 82), _bold, 64, WHITE, CENTER)
-	_text("WORLD REPORT", Rect2(238, 1, 442, 83), _caps, 44, WHITE)
-	_text("EDITION   %s" % _order, Rect2(758, 13, 330, 59), _caps, 23, ICE, RIGHT)
-	_text(_story.stamp, Rect2(1114, 12, 442, 59), _mono, 31, WHITE, RIGHT)
-	draw_rect(screen.grow(3), Color("7eaad0"))
-	var banner := "WORLD DESK"
-	if _story.archive:
-		banner = "EARLIER"
-	elif _story.urgent:
-		banner = "BREAKING NEWS"
-	elif _story.returning:
-		banner = "BACK TO OUR REPORT"
-	elif _story.kind == "advert":
-		banner = "ADVERTISEMENT"
-	elif _story.kind == "letter":
-		banner = "LETTERS TO SNN"
-	draw_rect(Rect2(894, 111, 666, 67), RED if _story.urgent else Color("235b92"))
-	_text(banner, Rect2(917, 107, 410, 66), _bold, 31, WHITE)
-	_text("DAY %d" % _story.day, Rect2(1345, 111, 193, 67), _mono, 22, WHITE, RIGHT)
-	var height := _paragraph(_story.title.to_upper(), Rect2(894, 199, 659, 200), _bold, 57, WHITE)
-	var y := 226.0 + height
-	draw_rect(Rect2(894, y - 7, 77, 5), RED if _story.urgent else ICE)
-	_paragraph(_copy(), Rect2(894, y + 14, 659, 583 - y), _body, 32, Color("e3eefa"))
-	draw_rect(Rect2(894, 614, 666, 109), WHITE)
-	draw_rect(Rect2(894, 614, 10, 109), RED)
-	_text(_story.host.to_upper(), Rect2(930, 616, 602, 58), _bold, 37, NAVY)
-	_text(_story.source.to_upper(), Rect2(932, 675, 450, 35), _caps, 21, COBALT)
-	_text(_state, Rect2(1398, 672, 140, 38), _caps, 21, RED, RIGHT)
-	draw_rect(Rect2(40, 742, 174, 48), RED)
-	_text("NEWSWIRE", Rect2(42, 739, 170, 48), _caps, 24, WHITE, CENTER)
+func _snn() -> void:
+	var red := Rect2(32,11,120,57)
+	tag(self,"SNN",red,CARMINE,Color.WHITE,"title",41)
+	single(self,"WORLD REPORT",Rect2(169,6,269,63),"head",37,type)
+	draw_rect(Rect2(428,16,2,45),rule)
+	single(self,_now.to_upper() if _now!="World Report" else "MORNING EDITION",Rect2(455,7,450,62),"label",25,soft)
+	tag(self,_status(),Rect2(923,21,143,37),CARMINE if guide.live and not _paused else rule,Color.WHITE,"label",20)
+	single(self,_stamp,Rect2(1086,14,304,51),"number",23,type,RIGHT)
+	draw_rect(Rect2(0,77,size.x,3),Color("2462a4"))
 
 
-func _phone() -> void:
-	draw_rect(Rect2(0, 0, 1600, 900), NIGHT)
-	draw_circle(Vector2(310, 292), 490, Color("121f31"))
-	_box(Rect2(42, 12, 688, 783), Color("46516c"), 53)
-	_box(Rect2(45, 15, 682, 777), Color("080b12"), 49)
-	_box(Rect2(57, 25, 658, 753), Color("151c29"), 43)
-	_box(Rect2(315, 25, 142, 21), Color("080b12"), 11)
-	draw_circle(Vector2(114, 78), 29, MINT)
-	_text("S", Rect2(86, 49, 56, 56), _bold, 35, NIGHT, CENTER)
-	_text(_story.host, Rect2(161, 43, 344, 43), _bold, 30, WHITE)
-	_text("@snn.live", Rect2(161, 79, 344, 26), _body, 20, MUTED)
-	_box(Rect2(551, 55, 130, 45), RED, 13)
-	draw_circle(Vector2(575, 78), 5, WHITE)
-	_text("LIVE" if _state == "PLAY" else _state, Rect2(578, 53, 96, 46), _caps, 23, WHITE, CENTER)
-	_box(Rect2(284, 754, 204, 6), Color("ced5e5"), 3)
-	var headline := "SNN LIVE"
-	if _story.archive:
-		headline = "EARLIER POST"
-	elif _story.urgent:
-		headline = "BREAKING UPDATE"
-	elif _story.returning:
-		headline = "BACK TO THE FEED"
-	elif _story.kind == "advert":
-		headline = "ADVERTISEMENT"
-	var ink := Color("ff7b8d") if _story.urgent else MINT
-	draw_circle(Vector2(797, 66), 8, ink)
-	_text(headline, Rect2(823, 42, 464, 48), _caps, 27, ink)
-	_text(_story.stamp, Rect2(1250, 42, 302, 48), _mono, 24, WHITE, RIGHT)
-	var h := _paragraph(_story.title, Rect2(790, 107, 764, 137), _bold, 55, WHITE)
-	_paragraph(_copy(), Rect2(790, 126 + h, 764, 211 - h), _body, 29, Color("dfe5f3"))
-	_text(_story.source.to_upper(), Rect2(790, 344, 764, 29), _caps, 19, MUTED)
-	draw_rect(Rect2(790, 386, 760, 1), Color("3b4961"))
-	_text("STREAM CHAT", Rect2(790, 394, 354, 51), _caps, 22, MINT)
-	_text("DAY %d    /    %s" % [_story.day, _order], Rect2(1172, 394, 378, 51), _mono, 20, MUTED, RIGHT)
-	for i in mini(_chat_count, _story.chat.size()):
-		var pair: Array = _story.chat[i]
-		var y := 453 + 115 * i
-		var tint: Color = [LILAC, MINT, Color("ffbc8e")][i]
-		if i == 1:
-			_box(Rect2(777, y - 5, 789, 109), Color("132f34"), 15)
-		draw_circle(Vector2(822, y + 35), 29, tint)
-		_text(str(pair[0]).left(1).to_upper(), Rect2(793, y + 5, 58, 58), _bold, 30, NIGHT, CENTER)
-		_text(pair[0] + ("    •    DESK REPLY" if i == 1 else ""), Rect2(876, y + 2, 661, 30), _semi, 22, tint)
-		_paragraph(pair[1], Rect2(876, y + 34, 661, 66), _body, 25, WHITE)
+func _stream() -> void:
+	for i in 5:
+		var h := [19.,36.,48.,26.,15.][i] as float
+		draw_rect(Rect2(33.+10.*i,40.-h*.5,6,h),key if i<3 else soft)
+	single(self,"SNN",Rect2(97,6,143,67),"title",47,type)
+	single(self,"/",Rect2(226,12,32,55),"body",35,rule)
+	single(self,_now,Rect2(273,11,490,56),"title",34,type)
+	var x := 872.
+	for i in 5:
+		var h := 5.+4.*i
+		draw_rect(Rect2(x+8.*i,52.-h,5,h),MINT if float(i)<_signal*5. else rule)
+	tag(self,_status(),Rect2(923,21,143,37),P.color("action",era) if guide.live and not _paused else rule,type,"label",20)
+	single(self,_stamp,Rect2(1086,14,304,51),"number",22,type,RIGHT)
+	draw_rect(Rect2(32,76,1536,2),rule)
+
+func _reader() -> void:
+	var face := ink if old else type
+	var notes := Color("554731") if old else faint
+	if not old:
+		draw_rect(Rect2(810,306,238,354),stock)
+	else:
+		draw_rect(Rect2(810,305,238,2),ink)
+		draw_rect(Rect2(810,658,238,2),ink)
+	var left := 826.
+	single(self,"PRESENTER" if not old else "NARRATED BY",Rect2(left,322,206,28),"label",18,notes)
+	single(self,story.host,Rect2(left,355,206,47),"title",32,face)
+	draw_rect(Rect2(left,414,206,1),Color(face,.32))
+	single(self,"NEWSREEL" if old else "RECORDING",Rect2(left,432,206,34),"label",19,P.RUBY if old else soft)
+	single(self,"Day %d  %s" % [int(story.day),story.time],Rect2(left,476,206,35),"number",22,face)
+	var timing := "Report date and recording date can differ."
+	if old: timing="The reel may predate this report."
+	multi(self,timing,Rect2(left,529,206,105),"body",22,17,notes)
 
 
-## A cue should break near its centre instead of leaving a single word on
-## the last line. Shape it once per cue and keep that break while paused.
-func _shape_caption(text: String, width: float) -> String:
-	if _caption == text:
-		return _balanced
-	_caption = text
-	_balanced = text
-	var total := _semi.get_string_size(text, CENTER, -1, 28).x
-	if total > width and total < width * 2.0:
-		var best := total
-		for i in text.length():
-			if text[i] != " ":
-				continue
-			var left := _semi.get_string_size(text.left(i), CENTER, -1, 28).x
-			var right := _semi.get_string_size(text.substr(i + 1), CENTER, -1, 28).x
-			if maxf(left, right) <= width and absf(left - right) < best:
-				best = absf(left - right)
-				_balanced = text.left(i) + "\n" + text.substr(i + 1)
-	return _balanced
+func _copy() -> void:
+	var panel := PANEL
+	var left := panel.position.x+21.
+	var col := panel.size.x-42.
+	var b := Color("432e22") if old else faint
+	var tag_tone := P.RUBY if old else (key if story.urgent else soft)
+	var text_tone := ink if old else type
+	if old:
+		draw_rect(Rect2(1066,89,502,2),ink)
+		draw_rect(Rect2(1066,657,502,3),ink)
+		draw_rect(Rect2(1066,651,502,1),ink)
+	else:
+		draw_rect(panel,stock)
+		draw_rect(Rect2(1066,89,502,3),key if story.urgent else rule)
+	single(self,str(story.strap).to_upper(),Rect2(left,108,col-113,30),"label",21,tag_tone)
+	single(self,_count,Rect2(left+col-113,108,113,30),"number",19,b,RIGHT)
+	var h := multi(self,story.headline,Rect2(left,149,col,136),"title",42 if not old else 43,28,text_tone)
+	var cy := 164.+h
+	single(self,story.source,Rect2(left,cy,col,34),"strong",24,text_tone)
+	single(self,_feed,Rect2(left,cy+39,col,25),"number",18,b)
+	cy+=79.
+	draw_rect(Rect2(left,cy,col,1),Color(text_tone,.34))
+	cy+=16.
+	if not story.chat.is_empty():
+		_chat(cy)
+		return
+	var foot := 640.
+	if story.disclaimer!="" and not tape:
+		foot -= 40.
+		single(self,story.disclaimer,Rect2(left,foot,col,37),"strong",20,tag_tone)
+	if not story.related.is_empty() and foot-cy>156.:
+		var link := str({"corrects":"CORRECTS", "disputes":"OTHER ACCOUNT", "caused_by":"EARLIER DECISION",
+			"service":"EARLIER NOTICE","case":"SAME FILE", "bureau":"FROM THIS OFFICE"}.get(story.relation,"EARLIER REPORT"))
+		foot-=100.
+		draw_rect(Rect2(left,foot,col,1),Color(text_tone,.31))
+		single(self,"%s    /    DAY %d" % [link,story.related.day],Rect2(left,foot+8,col,29),"label",17,tag_tone)
+		multi(self,story.related.headline,Rect2(left,foot+41,col,56),"strong",21,18,text_tone)
+	elif story.station_id!="" and not story.signal.is_empty() and foot-cy>180.:
+		foot-=57.
+		_relay(left,foot,col,text_tone)
+	var copy := str(story.body).strip_edges()
+	if copy.is_empty() or copy.to_lower()==str(story.headline).to_lower():
+		copy = _context()
+	if foot>cy+34:
+		multi(self,copy,Rect2(left,cy,col,foot-cy-5),"body",27 if old else 25,20,text_tone)
 
 
-func paint_overlay(layer: Control, elapsed: float, total: float, caption: String) -> void:
-	# A one-beat interruption card leaves the actual footage and its captions
-	# visible. The static alternative keeps the same hierarchy with no wipe.
-	var still: bool = GameState.settings.get("reduced_motion", false) or GameState.settings.get("reduce_flashing", false)
-	var picture_type := "ILLUSTRATION" if _story.tape == "" else ("NEWSREEL" if era == "e1919" else "RECORDED")
+func _relay(left:float,top:float,w:float,fg:Color) -> void:
+	var s: Dictionary = story.signal
+	var newer: Dictionary = story.signal_now
+	var state := str(s.status).to_upper()
+	if guide.live and not newer.is_empty() and newer.status!=s.status:
+		state+="   /   NOW "+str(newer.status).to_upper()
+	single(self,"%s   ·   %s" % [s.city,state],Rect2(left,top,w,36),"label",18,fg)
+	for k in 12:
+		var x := left+k*w/12.
+		draw_rect(Rect2(x,top+41,w/12.-5,5),fg if k<s.quality*12 else Color(fg,.19))
+
+
+func _context() -> String:
+	if story.kind=="decision" and story.choice!="": return story.choice
+	if not story.interview.is_empty():return story.interview.question
+	if story.role in ["signoff","standby"]:return ""
+	if not guide.live:return "From the surviving edition of %s." % guide.now.stamp
+	return guide.now.deck
+
+
+func _chat(top:float) -> void:
+	var left := PANEL.position.x+21
+	var w := PANEL.size.x-42.
+	single(self,"CHAT",Rect2(left,top-5,154,26),"label",18,soft)
+	single(self,"ON AIR" if _role=="answer" else "PUBLIC REPLIES",Rect2(left+w-208.,top-5,208,26),"label",16,faint,RIGHT)
+	top += 30.
+	var line := (650.-top)/3.
+	if _responses<3:
+		var mark_y := top + _responses*line+15.
+		for i in 3:
+			draw_circle(Vector2(left+4.+i*13.,mark_y),3.4,Color(faint,.54))
+	for n in _responses:
+		var pair: Array = story.chat[n]
+		var y := top+n*line
+		var mark := MINT if pair[0]=="snn.verify" else (Color("ffa886") if n==0 else Color("ccccff"))
+		draw_rect(Rect2(left,y+6.,4,line-13.),Color(mark,.74))
+		single(self,pair[0],Rect2(left+15,y,w-18,24),"number",18,mark)
+		multi(self,pair[1],Rect2(left+15,y+25.,w-17,line-26.),"body",21,16,type)
+
+
+func _under() -> void:
+	var muted := ink if old else faint
+	var label := "NEXT" if not old else "NEXT ITEM"
+	var coming := _next
+	if _next=="" and not guide.next.is_empty() and guide.live:
+		label = "NEXT EDITION" if old else "UP NEXT"
+		coming = "%s   %s" % [guide.next.time,guide.next.title]
+	if coming=="": label = "END OF FILE"
+	if cable:
+		tag(self,"NEWSWIRE",Rect2(32,771,165,33),CARMINE,Color.WHITE,"label",18)
+	else:
+		single(self,label,Rect2(34,768,172,37),"label",18,P.RUBY if old else soft)
+		single(self,coming,Rect2(217,767,855,38),"strong",21,muted)
+	single(self,_state,Rect2(1120,768,196,36),"label",18,muted,RIGHT)
+	single(self,_clock,Rect2(1326,768,240,36),"number",21,muted,RIGHT)
+
+func _nameplate(layer:Control,seconds:float) -> void:
+	if story.role in ["standby","signoff"] or tape:return
 	var frame := screen
-	var badge := Color("130f0cde") if era == "e1919" else Color("061225df")
-	var label := Rect2(frame.position + Vector2(17, 16), Vector2(205, 40))
-	if era != "e1919" and _story.tape != "":
-		label.position.x = frame.get_center().x - label.size.x * 0.5
-	layer.draw_rect(label, badge)
-	layer.draw_string(_caps, label.position + Vector2(0, 27), picture_type, CENTER, label.size.x, 19, WHITE)
-	if _story.interrupt and elapsed < 2.4:
-		var t := 1.0 if still else clampf(minf(elapsed / 0.22, (2.4 - elapsed) / 0.25), 0.0, 1.0)
-		var title: String = {"e1919": "URGENT TELEGRAM", "e2019": "BREAKING NEWS", "modern": "JUST IN"}.get(era, "JUST IN")
-		var panel := Rect2(frame.position.x, frame.get_center().y - 53, frame.size.x, 106)
-		layer.draw_rect(Rect2(panel.position, Vector2(panel.size.x * t, panel.size.y)), SEAL if era == "e1919" else RED)
-		if t > 0.96:
-			layer.draw_string(_bold, panel.position + Vector2(0, 70), title, CENTER, panel.size.x, 50, WHITE)
-	if caption != "":
-		# Leave the camcorder date in view beside the cable captions.
-		if era == "e2019" and _story.tape != "":
-			frame.position.x += 263
-			frame.size.x -= 263
-		var width := frame.size.x - 62.0
-		caption = _shape_caption(caption, width)
-		var pts := 28
-		var height := _semi.get_multiline_string_size(caption, CENTER, width, pts, -1, WRAP).y
-		while height > 112 and pts > 20:
-			pts -= 1
-			height = _semi.get_multiline_string_size(caption, CENTER, width, pts, -1, WRAP).y
-		var top := frame.end.y - height - 30.0
-		if era == "modern":
-			top = frame.end.y + (130.0 - height) * 0.5
-		else:
-			layer.draw_rect(Rect2(frame.position.x + 13, top - 10, frame.size.x - 26, height + 20), Color("030508df"))
-		layer.draw_multiline_string(_semi, Vector2(frame.position.x + 31, top + _semi.get_ascent(pts)), caption, CENTER, width, pts, 4, WHITE, WRAP)
-	elif era == "modern":
-		layer.draw_string(_caps, Vector2(89, 680), _state + "     /     CC OFF", CENTER, 594, 23, MUTED)
-	layer.draw_rect(Rect2(40, 804, 1520, 5), Color("dbc6a3") if era == "e1919" else Color("364458"))
-	layer.draw_rect(Rect2(40, 804, 1520.0 * elapsed / maxf(total, 0.1), 5), _accent)
+	var label := str(story.host)
+	var title := str(guide.network)
+	var header := "PRESENTER"
+	if old: header="GAZETTE OFFICE"
+	if field!="":
+		label = field
+		title = "City model   /   "+str(story.stamp)
+		header = "ILLUSTRATION"
+	elif _role=="answer" and not story.interview.is_empty():
+		label = story.interview.speaker
+		title = story.interview.position
+		header = "RECORDED"
+	elif _role not in INTRO and _role!="question":
+		label = story.source
+		header = story.strap.to_upper()
+		title = _feed
+	elif not guide.live:
+		header="FROM THE FILE"
+	if _role=="answer" and not story.interview.is_empty():
+		label = story.interview.speaker
+		title = story.interview.position+"   /   "+story.interview.city
+		header = "RECORDED ANSWER"
+	var entered := .0 if calm else 1.-smoothstep(.0,.49,seconds)
+	var y := frame.end.y-106. + 16.*entered
+	var x := frame.position.x+24.
+	if old:
+		var r := Rect2(x,y-2.,411,88.)
+		layer.draw_rect(r,Color("1c160ff0"))
+		layer.draw_rect(r.grow(-4),RIM,false,1.5)
+		layer.draw_rect(r.grow(-7),Color(RIM,.57),false,1.)
+		single(layer,label,Rect2(x+16,y+7,379,43),"head",32,MILK,CENTER)
+		single(layer,title,Rect2(x+16,y+49,379,28),"type",18,soft,CENTER)
+	elif cable:
+		var bright := CARMINE if story.urgent else Color("18539d")
+		var ribbon := 425.-114.*entered
+		layer.draw_rect(Rect2(x,y,ribbon,84),Color("f8fcfffa"))
+		layer.draw_rect(Rect2(x,y,9,84),bright)
+		single(layer,label,Rect2(x+24,y+2,ribbon-34.,43),"title",32,NAVY)
+		single(layer,title,Rect2(x+24,y+48,ribbon-34.,28),"strong",18,NAVY)
+		tag(layer,header,Rect2(x,y-33,271,33),bright,Color.WHITE,"label",17)
+	else:
+		var width := clampf(P.font("strong",era).get_string_size(label,LEFT,-1,28).x+74.,391.,504.)
+		layer.draw_rect(Rect2(x,y,width,84),Color("080e10ed"))
+		layer.draw_rect(Rect2(x,y,5,84),key if story.urgent else MINT)
+		single(layer,label,Rect2(x+18,y+6,width-30.,37),"strong",29,type)
+		single(layer,title,Rect2(x+18,y+43,width-30.,32),"number",17,faint)
+	if focus_picture and field!="" and _role=="answer":
+		tag(layer,"CITY MODEL",Rect2(frame.end.x-192.,19.,168.,32.),Color("080e10f2"),MILK)
+	if field!="" and _role=="answer" and not focus_picture:
+		tag(layer,field.to_upper()+"   /   MODEL",Rect2(frame.end.x-294,frame.position.y+15,276,34),Color("0b1014e8"),MILK)
+
+
+func _caption_bar(layer:Control,caption:String) -> void:
+	var bar := BAR if not focus_picture else Rect2(0,738,1600,72)
+	var high := Color("2d231b") if old else (Color("112c51") if cable else Color("162223"))
+	layer.draw_rect(bar,high)
+	var who := _speaker
+	var heading := "IN THE STUDIO"
+	match _role:
+		"answer":
+			heading="ON THE RECORD"
+		"notice":
+			heading="PUBLIC NOTICE"
+		"signoff","standby":
+			heading="SERVICE"
+			who=guide.network
+		"question":
+			heading="QUESTION"
+		"context","caption","choice","effect","archive","source":
+			heading="AS FILED"
+			who=story.source
+	if old and heading=="IN THE STUDIO":heading="NARRATOR"
+	if not guide.live and heading=="IN THE STUDIO":heading="ARCHIVE"
+	if not _armed and heading in ["IN THE STUDIO","NARRATOR"]:heading="TRANSCRIPT"
+	if caption=="":
+		var note := str(story.strap)+"    /    "+str(story.headline)
+		single(layer,note,bar.grow_individual(-56.,0,-56.,0),"strong",24,type,CENTER)
+		return
+	var x := bar.position.x+22.
+	var y := bar.get_center().y
+	single(layer,heading,Rect2(x,y-32.,247.,28.),"label",17,soft)
+	single(layer,who,Rect2(x,y-7.,247.,38.),"strong",25,type)
+	layer.draw_rect(Rect2(x+266.,y-27.,2.,54.),Color(type,.36))
+	var shape := Rect2(x+289.,bar.position.y+3.,bar.size.x-340.,bar.size.y-6.)
+	multi(layer,caption,shape,"strong",32 if big else 29,20,type,true)
+
+
+func paint_overlay(layer:Control,elapsed:float,total:float,caption:String) -> void:
+	_nameplate(layer,elapsed)
+	if story.interrupt and elapsed<2.08 and not tape:
+		var text := "URGENT TELEGRAM" if old else ("BREAKING NEWS" if cable else "JUST IN")
+		var pos := screen.position+Vector2(0,17)
+		var w := 326. if calm else 326.*smoothstep(.0,.217,elapsed)
+		if w>0.:
+			layer.draw_rect(Rect2(pos.x,pos.y,w,47),P.RUBY if old else CARMINE)
+			if w>315.:single(layer,text,Rect2(pos.x,pos.y,326,47),"label",24,MILK,CENTER)
+	_caption_bar(layer,caption)
+	layer.draw_rect(SCRUB,rule)
+	layer.draw_rect(Rect2(SCRUB.position,Vector2(SCRUB.size.x * elapsed / maxf(total,.1),5)),key)
+
