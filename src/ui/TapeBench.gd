@@ -71,6 +71,7 @@ static func describe(item: Dictionary, for_playback := false) -> Dictionary:
 		"title":str(info.get("title8", info.get("label", fallback))),
 		"stamp":str(GameState.career.get("tape_dates", {}).get(archive_key(item), "")),
 		"source":str(info.get("source8", "")), "date":str(info.get("date", "")),
+		"receipt":str(info.get("receipt8","")),
 		"seconds":float(scan.get("duration", info.get("seconds", 0.0))),
 		"rate":int(scan.get("rate", 18 if film else 30)),
 		"offset":0.0, "captions":info.get("captions", []), "case_id":info.get("case8","")
@@ -81,13 +82,34 @@ static func describe(item: Dictionary, for_playback := false) -> Dictionary:
 	# read the paper copy. A locked sleeve never loads a transcript.
 	var book := str(info.get("case8", ""))
 	var readable := for_playback or bool(GameState.career.get("tapes_seen", {}).get(archive_key(item),false))
-	if readable and not book.is_empty() and rec.captions.is_empty():
+	if not readable:
+		rec.captions = []
+		rec.receipt = ""
+		if book.is_empty():
+			rec.source = ""
+		return rec
+	if not book.is_empty() and rec.captions.is_empty():
 		var pages: Dictionary = preload("res://src/sim/CaseFile.gd").source(book).get("documents", {})
 		for page in pages.values():
 			if page.get("tape", "") == id and page.has("captions"):
 				rec.captions = page.captions.duplicate(true)
 				break
 	return rec
+
+
+## Both the small player and the inspection screen follow the selected
+## reel. A mark in the common timeline can refer to a different local time.
+static func caption_at(row: Dictionary, at: float) -> String:
+	var lines = row.get("captions",[])
+	if not lines is Array:
+		return ""
+	var time := at + float(row.get("offset",0.))
+	for n in lines.size():
+		var entry: Dictionary = lines[n]
+		var next := float(lines[n+1].at) if n+1<lines.size() else float(row.seconds)
+		if time+.0001>=float(entry.at) and time<float(entry.get("until",next))-.0001:
+			return str(entry.get("text",""))
+	return ""
 
 
 func load_sources(a: Dictionary, b := {}, options := {}) -> bool:

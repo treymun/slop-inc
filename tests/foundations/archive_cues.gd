@@ -1,0 +1,138 @@
+extends SceneTree
+
+## A fresh shelf never exposes the sound or handling notes on sealed reels.
+## The same input frames must survive the 18 Hz and 30 Hz transports.
+const Lab := preload("res://tests/foundations/Lab.gd")
+var bench
+var lib
+var gs
+var checks := 0
+var failures := 0
+var published := 0
+var entries := 0
+var original := 0
+
+
+func _initialize():
+	if not Lab.isolated():
+		quit(9)
+		return
+	run.call_deferred()
+
+
+func check(ok: bool, title: String):
+	checks+=1
+	if not ok:
+		failures+=1
+		print("FAIL ",title)
+
+
+func wait_frames():
+	for i in 3:
+		await process_frame
+
+
+func metadata():
+	var observed: Dictionary={}
+	var notes: Dictionary={}
+	for film in [true,false]:
+		var index=lib.index_entries(film)
+		for tid in index:
+			var meta: Dictionary=index[tid]
+			if meta.has("case8"):continue
+			original+=1
+			var item:={"id":tid,"film":film}
+			var key: String=bench.archive_key(item)
+			var locked: Dictionary=bench.describe(item)
+			check(locked.receipt=="" and locked.captions.is_empty() and locked.source=="","sealed "+key)
+			if not meta.has("scan8"):continue
+			published+=1
+			var row: Dictionary=bench.describe(item,true)
+			check(not row.source.is_empty() and row.receipt.length()>=20 and row.captions.size()>=2,"source, note and cues "+key)
+			check(not notes.has(row.receipt),"new field note "+key)
+			notes[row.receipt]=true
+			var prev:=-1.
+			for line in row.captions:
+				entries+=1
+				var sec:=float(line.at)
+				var pos:=sec*int(row.rate)
+				check(sec>prev and sec<row.seconds,"monotonic "+key)
+				check(absf(roundf(pos)-pos)<.001,"on projection frame "+key)
+				check(bench.caption_at(row,sec)==line.text and line.text.length()<=52,"active cue "+key)
+				prev=sec
+			if key in ["tape:sy_rash","tape:ab_risen","tape:sy_paranoia","film:ab_bite","film:sy_haemophilia"]:
+				observed[key]=true
+	check(original==139 and observed.size()==5,"both source catalogues")
+	check(bench.caption_at({"captions":[{"at":1.,"until":2.,"text":"tap"}],"offset":.4,"seconds":3.},.7)=="tap","offset into recording")
+	check(bench.caption_at({"captions":[{"at":1.,"until":2.,"text":"tap"}],"offset":.4,"seconds":3.},1.6)=="","half-open end")
+	gs.career.tapes_seen=observed
+
+
+func run():
+	gs=root.get_node("GameState")
+	gs.career["tapes_seen"]={}
+	gs.career["viewing_shelf"]={}
+	bench=load("res://src/ui/TapeBench.gd")
+	lib=load("res://src/ui/TapeMonitor.gd")
+	metadata()
+	var archive=load("res://src/ui/TapeArchive.gd").new()
+	root.add_child(archive)
+	await wait_frames()
+	archive._search.text="Paris"
+	archive._rebuild(true)
+	check(archive._found.is_empty(),"sealed place never shows in results")
+	archive._search.text="Berlin 058 rings again"
+	archive._rebuild(true)
+	await wait_frames()
+	check(archive._found==["ab_risen"] and archive._start.text.begins_with("Hold"),"exact search by source, number and caption")
+	if "ab_risen" in archive._found:
+		archive._first()
+		await wait_frames()
+		check(archive._bench.paused and archive._bench.frame_index()==148,"film head on bell")
+		check(archive._cc.visible and archive._readout.text.contains("rings again"),"captions on preview")
+		archive._cc.pressed.emit()
+		check(not archive._readout.text.contains("rings again"),"hide captions")
+		archive._inspect()
+		await wait_frames()
+		var inspector=archive._inspector
+		check(not inspector._captions_on and not inspector._subtitle.visible,"inspector respects preview preference")
+		inspector._toggle_cc()
+		inspector._show_sheet()
+		await wait_frames()
+		check(inspector._items.get_child_count()>=9,"receipt, source and jump list")
+		var buttons=inspector._items.find_children("*","Button",true,false)
+		check(buttons.size()==6,"one button per cue")
+		if buttons.size()==6:
+			buttons[2].pressed.emit()
+			await wait_frames()
+			check(inspector.bench.frame_index()==91 and inspector._subtitle.text.contains("grunt"),"transcript jump")
+		inspector.dismiss()
+		await wait_frames()
+		check(archive._bench.paused and archive._readout.text.contains("grunt"),"preview after jump")
+		archive._inspect({"id":"ab_bite","film":true})
+		await wait_frames()
+		inspector=archive._inspector
+		inspector.bench.choose(1,true)
+		inspector.bench.seek(3.9,true)
+		check(inspector._subtitle.text.contains("boot"),"second deck subtitles")
+		inspector.bench.choose(0,true)
+		check(inspector._subtitle.text.contains("grunt"),"first deck subtitles")
+		inspector._show_sheet()
+		check(inspector._items.find_children("*","Button",true,false).size()==5,"unreachable caption omitted from paired timeline")
+		inspector.dismiss()
+		await wait_frames()
+		archive._search.text="Morgue"
+		archive._rebuild(true)
+		archive._play("ab_risen")
+		check(not archive._bench.paused and archive._bench.at<.1,"normal title search restarts at beginning")
+	archive._select_tab(1)
+	archive._search.text="059 boot"
+	archive._rebuild(true)
+	archive._first()
+	await wait_frames()
+	check(archive._bench.paused and archive._bench.rate==18 and archive._readout.text.contains("boot"),"film search in its own timebase")
+	archive.close()
+	await wait_frames()
+	check(gs.career.tapes_seen.size()==5,"catalogue did not unlock any other source")
+	print("Archive cue sheets ",published,"/",original,", ",entries," positions, ",checks," checks, failures ",failures)
+	quit(1 if failures else 0)

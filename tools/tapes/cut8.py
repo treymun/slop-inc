@@ -1,10 +1,10 @@
 """Develop, audition and assemble the approved prints.
 
 From project root:
-    python tools/tapes/cut8.py proof ../v8/exposures/fresh03/vhs/ab_risen
-    python tools/tapes/cut8.py print ../v8/exposures/fresh03/vhs/ab_risen
-    python tools/tapes/cut8.py check ../v8/prints/fresh03/vhs/ab_risen.json
-    python tools/tapes/cut8.py install ../v8/prints/fresh03/vhs/ab_risen.json
+    python tools/tapes/cut8.py proof ../v8/exposures/window4/vhs/ab_risen
+    python tools/tapes/cut8.py print ../v8/exposures/window4/vhs/ab_risen
+    python tools/tapes/cut8.py check ../v8/prints/window4/vhs/ab_risen.json
+    python tools/tapes/cut8.py install ../v8/prints/window4/vhs/ab_risen.json
 Use a new negative directory per take. No input paths are resolved from
 the network and no installation happens as a side effect of a transfer.
 """
@@ -137,6 +137,9 @@ def install(receipts):
         record=groups[path][tid]
         record["scan8"]=d["scan8"]
         record["seconds"]=d["seconds"]
+        if not record.get("case8"):
+            from recording_notes8 import fields
+            record.update(fields(era,tid,d["scan8"]))
         records.append((r,ASSETS/stock/(tid+".ogv"),ASSETS/"tape_thumbs"/era/(tid+".jpg")))
     for r,m,t in records:
         atomic_copy(r.with_suffix(".ogv"),m)

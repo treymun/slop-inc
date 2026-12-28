@@ -51,6 +51,10 @@ var _unload: Button
 var _save: Button
 var _compare: Button
 var _readout: Label
+var _cc: Button
+var _show_cc := true
+var _readout_until := 0
+const HELP := "Space  Play    , .  Step    F  Inspect    [ ]  Browse"
 var _separator: ColorRect
 var _subline: ColorRect
 var _left_bg: ColorRect
@@ -105,7 +109,8 @@ func _ready() -> void:
 
 
 func _build_catalogue() -> void:
-	_search.placeholder_text = "Find a recovered title or number"
+	_search.placeholder_text = "Find title, number or sound"
+	_search.tooltip_text = "Search recovered titles, sources and captions. Select a sound to hold its frame."
 	_search.clear_button_enabled = true
 	_search.add_theme_font_override("font",UI.BODY)
 	_search.add_theme_font_size_override("font_size",15)
@@ -148,6 +153,11 @@ func _build_monitor() -> void:
 	_wells=[_previous,_next,_save,_compare,_unload]
 	_readout=UI.label(self,"",14,UI.BODY,UI.SUB)
 	_readout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_readout.mouse_filter=Control.MOUSE_FILTER_PASS
+	_cc=Switch.build(self,"CC",_toggle_captions,"Captions    C")
+	_cc.hide()
+	_bench.ticked.connect(_caption)
+	_bench.reached_end.connect(_caption.bind(-1.))
 	_idle=PanelContainer.new()
 	_idle.add_theme_stylebox_override("panel",UI.plate(Color("141c23"),UI.LINE,6,18))
 	add_child(_idle)
@@ -219,8 +229,10 @@ func _fit_width() -> void:
 	var key_h:=33.
 	var data_y:=footer-key_h-24.
 	var deck_h:=92.
-	UI.position(_screen_title,left,y,body_w,26.)
-	UI.position(_screen_data,left,y+26.,body_w,19.)
+	var heading_w:=body_w-(58. if _cc.visible else 0.)
+	UI.position(_screen_title,left,y,heading_w,26.)
+	UI.position(_screen_data,left,y+26.,heading_w,19.)
+	UI.position(_cc,left+body_w-48.,y+5.,48.,35.)
 	_leader.custom_minimum_size.y=clampf((h-360.)*.53,96.,236.)
 	_screen=Rect2(left,y+51.,body_w,data_y-deck_h-y-60.)
 	_bench.position=_screen.position
@@ -343,6 +355,8 @@ func _input(event: InputEvent) -> void:
 		_scroller.scroll_vertical+=amount if event.is_action_pressed("ui_page_down") else -amount
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
 		_step(-1 if event.keycode==KEY_BRACKETLEFT else 1)
+	elif _cc.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
+		_toggle_captions()
 	elif _deck.visible and _deck.shortcut(event):
 		pass
 	else:
@@ -443,14 +457,16 @@ func _play(key: String) -> void:
 	card.queue_redraw()
 	_scroller.ensure_control_visible(card)
 	_ensure_playing_visible.call_deferred(key)
+	var hit:=_lookup(source)
 	if already:
 		_bench.seek(0.,false)
 	elif not _bench.load_sources(source,{},{"premiere":true,"muted":Notes.get_pref("muted",false),"loop":Notes.get_pref("loop",false)}):
 		_eject()
 		_guide.text="The source could not be opened. Choose another recording."
 		return
+	if hit.has("at"):
+		_bench.seek(float(hit.at),true)
 	_set_panel(true)
-	_refresh_card()
 	_order()
 
 
@@ -479,7 +495,12 @@ func _refresh_card() -> void:
 	if not caption.is_empty():flags.append(caption)
 	if not marks.is_empty():flags.append("%d MARKS"%marks.size())
 	_screen_data.text="    •    ".join(flags)
-	_readout.text="Space   Play      •      , .   Step      •      F   Inspect      •      [ ]   Browse"
+	_readout_until=0
+	_cc.visible=not item.get("captions",[]).is_empty()
+	_show_cc=bool(Notes.get_pref("cc",true))
+	_update_cc()
+	_caption(_bench.at)
+	_fit_width()
 	_screen_data.add_theme_color_override("font_color",UI.accent(item.medium))
 	for card: Tile in _tiles.values():
 		if Bench.archive_key(card.row)==Bench.archive_key(item):
@@ -487,6 +508,35 @@ func _refresh_card() -> void:
 			card.marked=not marks.is_empty()
 			card.queue_redraw()
 	_pair_button()
+
+
+func _toggle_captions() -> void:
+	if not _cc.visible:return
+	_show_cc=not _show_cc
+	Notes.set_pref("cc",_show_cc)
+	_update_cc()
+	_readout_until=0
+	_caption(_bench.at)
+
+
+func _update_cc() -> void:
+	_cc.face(_film,_show_cc)
+	_cc.accessibility_name="Captions on" if _show_cc else "Captions off"
+	_cc.tooltip_text=("Hide sound captions" if _show_cc else "Show sound captions")+"    C"
+
+
+func _caption(at: float) -> void:
+	if not _pending_pair.is_empty() or _candidate.is_empty() or Time.get_ticks_msec()<_readout_until:
+		return
+	var line:=""
+	if _show_cc and at>=0. and not _bench.ended and not _player.intertitle_active():
+		line=Bench.caption_at(_candidate,at)
+	var help:=HELP if _readout.size.x>=383. else "Space  Play    F  Inspect    [ ]  Browse"
+	var content:=line if not line.is_empty() else help
+	if _readout.text==content:return
+	_readout.text=content
+	_readout.tooltip_text=help if line.is_empty() else line+"    /    F  Inspect"
+	_readout.add_theme_color_override("font_color",UI.SUB if line.is_empty() else UI.BONE)
 
 
 func _pin() -> void:
@@ -561,7 +611,9 @@ func _locked(card: Tile) -> void:
 			_start.text="Show first recovery"
 			_start.tooltip_text="Return to the first recovered title on this shelf"
 	else:
+		_readout_until=Time.get_ticks_msec()+3600
 		_readout.text=msg
+		_readout.tooltip_text=msg
 
 
 func _recovery(item: Dictionary) -> String:
@@ -580,6 +632,7 @@ func _set_panel(playing: bool) -> void:
 	_idle.visible=not playing
 	_deck.visible=playing
 	_readout.visible=playing
+	_cc.visible=playing and not _candidate.get("captions",[]).is_empty()
 	for button in _wells:
 		button.visible=playing
 	_previous.disabled=_found.size()<2
@@ -614,13 +667,18 @@ func _set_panel(playing: bool) -> void:
 			_start.text="Clear search"
 			_start.tooltip_text="Show the collection again"
 			_idle_title.text="No matching titles"
-			_guide.text="Search recovered footage by name, source or catalogue number."
+			_guide.text="Search recovered footage by title, source, number or sound."
 	else:
 		var item: Dictionary=_tiles[_found.front()].row
 		_leader.set_card(item,_film)
 		_idle_title.text=str(item.title)
 		_guide.text="Select a recovered recording or start here. Inspect any frame, save a mark or compare two sources."
 		_start.text="Play this film" if item.film else "Play this recording"
+		var hit:=_lookup(item)
+		if hit.has("at"):
+			_guide.text=str(hit.text)
+			_start.text="Hold at "+UI.stamp(float(hit.at),float(item.rate))
+			_start.tooltip_text="Open this recording at the matching sound"
 	_start.face(_film,true)
 	_idle_title.add_theme_color_override("font_color",_tint)
 
@@ -656,14 +714,29 @@ func _all_rows() -> Array[Dictionary]:
 	return records
 
 
-func _matches(item: Dictionary,got: bool) -> bool:
-	var needle:=_search.text.strip_edges().to_lower()
-	if not got and (_found_only or not needle.is_empty()):return false
-	if needle.is_empty(): return true
+# A catalogue hit still plays from the beginning. Additional words can
+# identify a single cue, even when the same sound appears in other copies.
+func _lookup(item: Dictionary) -> Dictionary:
 	var target:=("%s  %03d  %s  %s  %s  %s" % [item.title,item.no,item.stamp,item.date,item.source,UI.stock(item.medium)]).to_lower()
-	for word in needle.split(" ",false):
-		if not word in target:return false
-	return true
+	var needed:=PackedStringArray()
+	for word in _search.text.strip_edges().to_lower().split(" ",false):
+		if not word in target:needed.append(word)
+	if needed.is_empty():return {"shelf":true}
+	for line in item.get("captions",[]):
+		var detail:=str(line.get("text","")).to_lower()
+		var found:=true
+		for word in needed:
+			if not word in detail:
+				found=false
+				break
+		if found:return line
+	return {}
+
+
+func _matches(item: Dictionary,got: bool) -> bool:
+	var empty:=_search.text.strip_edges().is_empty()
+	if not got:return not _found_only and empty
+	return empty or not _lookup(item).is_empty()
 
 
 func _add_section(section: String, rows: Array, count:int, total:int) -> void:
@@ -787,6 +860,7 @@ func _order() -> void:
 	links.append_array(_tabs)
 	links.append_array([_sealed,_close,_search,_filter])
 	if _deck.visible:
+		if _cc.visible:links.append(_cc)
 		links.append_array(_deck.focus_list())
 		links.append_array(_wells)
 	elif _start.visible:links.append(_start)

@@ -12,6 +12,7 @@ const UI := preload("res://src/ui/TapeUI.gd")
 const Bench := preload("res://src/ui/TapeBench.gd")
 const Controls := preload("res://src/ui/TapeControls.gd")
 const Notes := preload("res://src/ui/TapeNotes.gd")
+const Receipt := preload("res://src/ui/ArchiveReceipt.gd")
 
 var bench := Bench.new()
 var controls := Controls.new()
@@ -44,7 +45,6 @@ var _options := {}
 var _dismissed := false
 var _failure := false
 var _holder: Control
-var _subtitle_end := -1.0
 var _message_until := 0
 
 
@@ -62,7 +62,7 @@ func _ready() -> void:
 	_owner = UI.label(_holder, "", 13, UI.NUMBER, UI.SUB)
 	_close = UI.button(_holder, "Close", dismiss, "Return    Esc")
 	_full = UI.button(_holder, "Enlarge", _enlarge, "View the whole picture    F")
-	_log = UI.button(_holder, "Notes", _show_sheet, "Frame marks and text transcript    N")
+	_log = UI.button(_holder, "Notes", _show_sheet, "Recording notes, marks and transcript    N")
 	_captions = UI.button(_holder, "CC", _toggle_cc, "Toggle captions    C")
 	for i in 3:
 		var text := ["A", "B", "Both"][i] as String
@@ -135,6 +135,7 @@ func _source(i: int) -> void:
 
 
 func _source_changed(_slot: int) -> void:
+	_selected = {}
 	_select_context()
 	_refresh_marks()
 	_update_caption(bench.at)
@@ -179,7 +180,7 @@ func _select_context() -> void:
 func _refresh_status() -> void:
 	if bench.sources.is_empty(): return
 	if not _selected.is_empty():
-		_status.text = "Replay    %s    %s" % [UI.stamp(float(_selected.at),bench.rate),str(_selected.get("title","Marked frame"))]
+		_status.text = "Replay    %s    %s" % [UI.stamp(float(_selected.at),bench.rate),str(_selected.get("title",_selected.get("text","Marked frame")))]
 	elif bench.sources.size()==2:
 		_status.text = "Synchronized    /    Listening to %s" % ("A" if bench.active==0 else "B")
 	else:
@@ -225,16 +226,7 @@ func _update_caption(at: float) -> void:
 	if bench.sources.is_empty() or not _captions_on:
 		_subtitle.text = ""
 		return
-	var row := bench.sources[bench.active]
-	var lines := _lines(row)
-	var time := at+float(row.offset)
-	for n in lines.size():
-		var entry: Dictionary = lines[n]
-		var next := float(lines[n+1].at) if n+1<lines.size() else float(row.seconds)
-		if time+.0001 >= float(entry.at) and time < float(entry.get("until",next))-.0001:
-			_subtitle.text = str(entry.get("text",""))
-			return
-	_subtitle.text = ""
+	_subtitle.text = Bench.caption_at(bench.sources[bench.active],at)
 
 
 func _refresh_marks() -> void:
@@ -360,9 +352,15 @@ func _fit() -> void:
 	UI.position(bench,0,top,w,bottom-top-caption_h)
 	UI.position(_subtitle,left,bottom-caption_h,cw,caption_h)
 	_subtitle.visible = caption_h>0.
-	if _drawer:
-		var sw := minf(740.,w-28.)
-		UI.position(_drawer,(w-sw)*.5,18.,sw,h-36.)
+	_fit_sheet()
+
+
+func _fit_sheet() -> void:
+	if not _drawer or not _drawer.visible: return
+	var sw := minf(885.,size.x-28.)
+	var content := _items.get_combined_minimum_size().y + 91.
+	var sh := minf(clampf(content,220.,732.),size.y-36.)
+	UI.position(_drawer,(size.x-sw)*.5,(size.y-sh)*.5,sw,sh)
 
 
 func _build_sheet() -> void:
@@ -374,7 +372,7 @@ func _build_sheet() -> void:
 	_drawer.add_child(v)
 	var bar := HBoxContainer.new()
 	v.add_child(bar)
-	var title := UI.label(bar,"Marks and transcript",23,UI.HEAD)
+	var title := UI.label(bar,"Recording notes",23,UI.HEAD)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list_close = UI.button(bar,"Back",_close_sheet,"Return to the viewing table    Esc")
 	_list_close.custom_minimum_size = Vector2(82,32)
@@ -387,6 +385,7 @@ func _build_sheet() -> void:
 	_items.size_flags_horizontal = SIZE_EXPAND_FILL
 	_items.add_theme_constant_override("separation",7)
 	_scroll.add_child(_items)
+	_items.minimum_size_changed.connect(_fit_sheet,CONNECT_DEFERRED)
 	_drawer.hide()
 
 
@@ -402,6 +401,7 @@ func _show_sheet() -> void:
 	_subtitle.hide()
 	controls.hide()
 	_fill_sheet()
+	_fit_sheet()
 	_list_close.grab_focus()
 
 
@@ -410,14 +410,40 @@ func _fill_sheet() -> void:
 		_items.remove_child(child)
 		child.queue_free()
 	var buttons := [_list_close]
+	var source := bench.sources[bench.active]
+	var receipt := str(source.get("receipt",""))
+	if not receipt.is_empty():
+		var slip:=Receipt.new()
+		slip.configure(source)
+		_items.add_child(slip)
+		var info:="%d FPS    /    %s    /    %s" % [int(source.rate),UI.stamp(source.seconds,source.rate),"B" if bench.active==1 else "A"]
+		if bench.sources.size()==1:info=info.trim_suffix("    /    A")
+		var stats:=UI.label(_items,info,14,UI.NUMBER,UI.SUB)
+		stats.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	if not _marks.is_empty():
+		UI.label(_items,"Marks",18,UI.HEAD,UI.GOLD)
 	for point in _marks:
 		_sheet_item(point,buttons)
-	var rows := _lines(bench.sources[bench.active])
+	var rows := _lines(source)
 	if not rows.is_empty():
-		var txt := "Transcript    /    " + str(bench.sources[bench.active].title)
-		UI.label(_items,txt,17,UI.BODY,UI.GOLD)
-		for line in rows:
-			_sheet_item({"at":float(line.at)-float(bench.sources[bench.active].offset),"text":str(line.get("text",""))},buttons)
+		var txt := "Transcript    /    " + str(source.title) if receipt.is_empty() else "Sound log"
+		var bar:=HBoxContainer.new()
+		_items.add_child(bar)
+		UI.label(bar,txt,19,UI.HEAD,UI.GOLD).size_flags_horizontal=SIZE_EXPAND_FILL
+		UI.label(bar,"Choose a time to hold that frame",15,UI.BODY,UI.SUB).custom_minimum_size.x=228.
+		for n in rows.size():
+			var line: Dictionary = rows[n]
+			var at := float(line.at)-float(source.offset)
+			var next := float(rows[n+1].at) if n+1<rows.size() else float(source.seconds)
+			var stop := float(line.get("until",next))-float(source.offset)
+			# Only offer times reachable by both decks. A slower second
+			# reel may begin between frames on the master timeline.
+			if stop<=bench.start or at>bench.last()+.0001:
+				continue
+			var held := bench.to_time(ceili((at-bench.start)*bench.rate-.001))
+			if held+.0001<stop:
+				var active:=bench.at>=held-.0001 and bench.at<stop-.0001
+				_sheet_item({"at":held,"text":str(line.get("text","")),"active":active},buttons)
 	if _items.get_child_count()==0:
 		_sheet_item({"at":bench.at,"text":"Use Mark to save a frame. Choose its time here to return to it."},buttons)
 	_scroll.scroll_vertical = 0
@@ -429,14 +455,18 @@ func _sheet_item(point: Dictionary, buttons: Array) -> void:
 	row.add_theme_constant_override("separation",10)
 	_items.add_child(row)
 	var jump := UI.button(row,UI.stamp(float(point.at),bench.rate),_inspect_point.bind(point),"Hold this moment")
-	jump.custom_minimum_size = Vector2(103.,35.)
+	jump.custom_minimum_size = Vector2(119.,39.)
+	jump.add_theme_font_override("font",UI.NUMBER)
+	if point.get("active",false):
+		UI.style(jump,true,UI.accent(bench.sources[bench.active].medium))
 	jump.size_flags_vertical = SIZE_SHRINK_CENTER
 	buttons.append(jump)
 	var text := str(point.get("title",""))
 	var note := str(point.get("text",""))
 	if not note.is_empty():
 		text += ("\n" if not text.is_empty() else "")+note
-	var l := UI.label(row,text,16)
+	jump.accessibility_name=jump.text+", "+text
+	var l := UI.label(row,text,17,UI.BODY,UI.BONE if point.get("active",false) else UI.SUB)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.clip_text = false
 	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -462,6 +492,7 @@ func _remove(point: Dictionary) -> void:
 	_selected = {}
 	_refresh_marks()
 	_fill_sheet()
+	_fit_sheet()
 	_list_close.grab_focus()
 
 
