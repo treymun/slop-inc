@@ -1,0 +1,658 @@
+{
+	"title": "Night Shift · Tape 02",
+	"thread": "Otto Kern",
+	"objective": "Make one call from each side of the door. See who keeps the promise.",
+	"interruption": "The trolley in the passage",
+	"cut": "The service wheels left two parallel marks in the wax. They end in front of a door painted on the wall.",
+	"silence": "The last call never cleared. A quiet scrape of china on a saucer repeats on the exchange every seven days.",
+	"recovered": "The new porter was issued a television with a service label warning him to unplug it before answering the telephone.",
+	"remaining": "They took the trolley apart. The missing wheel went back to the allotment in a box of hinges.",
+	"secrets": [
+		{
+			"if": "kitchen_key+tile",
+			"cause": "tile",
+			"id": "flat"
+		},
+		{
+			"if": "crossed+voice_match",
+			"cause": "voice_match",
+			"id": "duet"
+		}
+	],
+	"leads": {
+		"gdansk": {
+			"title": "Trace the kettle",
+			"region_id": "pol",
+			"source": "Ada Weiss",
+			"clue": "Send the maker’s number to Ada in Gdańsk.",
+			"days": 8,
+			"window": 27,
+			"file": "maker",
+			"dark": "ledger",
+			"missed": "boat"
+		},
+		"ward": {
+			"title": "Lift the tile",
+			"region_id": "deu",
+			"source": "Jan, hospital fitter",
+			"clue": "Ask the Berlin fitter to look under the near wheel.",
+			"days": 10,
+			"window": 32,
+			"file": "tile",
+			"dark": "crack",
+			"missed": "sealed",
+			"shield": "choice/hold",
+			"via": "tile"
+		}
+	},
+	"documents": {
+		"slip": {
+			"title": "Found with the television",
+			"source": "Stores, Berlin",
+			"region_id": "deu",
+			"stamp": "Trolley 04   /   Effects",
+			"text": [
+				{
+					"if": "carried/reply",
+					"value": "A strip of sound tape. Two taps. A breath before the second pair. Otto knows that breath. It’s the noise he makes when he gets his weight under something."
+				},
+				{
+					"if": "carried/badge",
+					"value": "A badge with a gouge across the last S of WEISS. The records office issues the number on the back whenever it runs out of names."
+				},
+				"A brass key on a bit of green string. Otto turns the key over and over. There is a shallow dent where it has been used to lever up a tile."
+			],
+			"marks": [
+				{
+					"id": "remnant",
+					"title": "The return label",
+					"text": "The back is stamped RECEIVED BEFORE DESPATCH.",
+					"finding": "The machine keeps issuing receipts to someone on the other side."
+				}
+			]
+		},
+		"kettle": {
+			"title": "Kitchen, sound only",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Domestic cassette   /   Reverse track",
+			"text": "A kettle nearly boiling. The guest’s cup, turned towards a left hand. A key tapped twice against the handle in place of a spoon.",
+			"audio": "case_mara_late",
+			"transcript": "If you’ve found this one, love, you’ve already posted the first one.",
+			"marks": [
+				{
+					"id": "kitchen_key",
+					"title": "Two touches",
+					"text": "A key takes the place of a spoon.",
+					"finding": "There is a second kitchen key. It rings the same way as the service key."
+				}
+			]
+		},
+		"call": {
+			"title": "Otto’s first call",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"stamp": "Service phone   /   Line test",
+			"text": "He’s asked for the receiver to be cleaned. There is sugar in the holes.",
+			"audio": "case_otto_sunday",
+			"transcript": "She picked up before I dialled. Asked me if I was still coming round on Sunday. Of course I said yes.",
+			"marks": [
+				{
+					"id": "voice_match",
+					"title": "Who answers?",
+					"text": "A woman knows he’s coming on Sunday.",
+					"finding": "The line has carried the last part of his answer before the first word."
+				}
+			]
+		},
+		"maker": {
+			"title": "Ada’s guarantee",
+			"source": "Ada Weiss",
+			"region_id": "pol",
+			"stamp": "Gdańsk   /   Household papers",
+			"text": "My sister bought that kettle for her Berlin flat. She kept a cup by the door for change. A boy came to put in a second telephone. He said he’d be back on Sunday to finish the job.",
+			"facts": [
+				"old_address"
+			],
+			"marks": [
+				{
+					"id": "son",
+					"title": "The boy",
+					"text": "On the guarantee, O. Kern, apprentice.",
+					"finding": "Otto fitted the first receiver before the hospital stood here."
+				}
+			]
+		},
+		"ledger": {
+			"title": "The maker’s book",
+			"source": "Appliance shop",
+			"region_id": "pol",
+			"stamp": "Duplicate   /   Gdańsk",
+			"text": "The Gdańsk shop has closed its counter. A sales ledger gives a Berlin address. In the column for replacement parts someone has written ‘son’.",
+			"facts": [
+				"old_address"
+			]
+		},
+		"boat": {
+			"title": "Missed the collection",
+			"source": "Appliance shop",
+			"region_id": "pol",
+			"stamp": "Unclaimed",
+			"text": "The warranty was put out with a box of old receipts. One of the labels has worked its way into the kitchen recorder."
+		},
+		"tile": {
+			"title": "Under the wheel",
+			"source": "Jan, hospital fitter",
+			"region_id": "deu",
+			"stamp": "Fitter’s sketch",
+			"text": "The tile lifted so easily I nearly lost a nail. There’s a key and a little plate saying KITCHEN. Can’t be from this building. We never had a kitchen on this floor.",
+			"marks": [
+				{
+					"id": "tile",
+					"title": "The broken edge",
+					"text": "KITCHEN on the back of the tile.",
+					"finding": "The keyhole under the plate is worn smooth."
+				}
+			]
+		},
+		"crack": {
+			"title": "A line in the dust",
+			"source": "Fitter’s report",
+			"region_id": "deu",
+			"stamp": "Retrieved from stores",
+			"text": "The crew couldn’t get back in. An old floor plan has a labelled square under the television. Its edges are almost round."
+		},
+		"sealed": {
+			"title": "Floor resealed",
+			"source": "Planning office",
+			"region_id": "deu",
+			"stamp": "Works order",
+			"text": "The room has had a second coat of wax. The trolley must have stood there throughout. Two small circles of bare tile remain."
+		},
+		"flat": {
+			"title": "A room inside a room",
+			"source": "House register",
+			"region_id": "deu",
+			"stamp": "Suppressed address",
+			"text": "Two addresses under one roof. The night ward was built around the kitchen. The cupboard door is a service hatch with a handle on both sides.",
+			"facts": [
+				"found_flat"
+			]
+		},
+		"duet": {
+			"title": "Both hands occupied",
+			"source": "Exchange engineer",
+			"region_id": "deu",
+			"stamp": "Two channels   /   Unmixed",
+			"text": "The second voice in the room is young Otto. At the end of the call a little girl asks him to do the low part again. Together they begin the first verse.",
+			"facts": [
+				"child"
+			]
+		},
+		"echo": {
+			"title": "The Sunday that got through",
+			"source": "Switchboard log",
+			"region_id": "deu",
+			"stamp": "Manually connected",
+			"text": [
+				{
+					"if": "crossed",
+					"value": "The same person lifted both receivers. The ice in one glass settled twice."
+				},
+				"One end rang for six minutes. A polite woman left a recipe for taking sugar out of a telephone."
+			],
+			"add": [
+				{
+					"if": "carried/reply",
+					"text": "The lost answer now ends in a very clear ‘Dad?’"
+				}
+			]
+		},
+		"bill": {
+			"title": "One domestic call",
+			"source": "Berlin accounts",
+			"region_id": "deu",
+			"stamp": "Itemised statement",
+			"text": "An account closed thirty years ago has paid for Sunday in advance. The balance remaining is one minute.",
+			"add": [
+				{
+					"if": "day",
+					"text": "Beside the appointment someone has written ‘Ring the bell twice’. "
+				}
+			]
+		},
+		"caller": {
+			"title": "About that visit",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Slip of paper by the telephone",
+			"text": [
+				{
+					"if": "choice/reverse",
+					"value": "The boy who fitted the telephone came in for a cup of tea. Now there’s an old man at the door with an identical toolbox."
+				},
+				"When I lifted the phone I could hear somebody waiting very patiently for me to sit down. I waited too. It was almost nice."
+			]
+		},
+		"read_sunday_sealed": {
+			"title": "In the basement",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"stamp": "Second reading   /   Sunday",
+			"text": "Otto didn’t waste a second on hello. He told his daughter to stop practising and open the door. A woman picked up the telephone and read him the last sentence back in her own voice. It was the first time he’d heard his daughter sound that old.",
+			"facts": [
+				"second/sunday"
+			]
+		},
+		"read_sunday_appeal": {
+			"title": "A queue around the block",
+			"source": "Exchange fitter",
+			"region_id": "deu",
+			"stamp": "Second reading   /   Sunday",
+			"text": "The fitter lets each caller say one word. At the end of sixty seconds a little girl walks down the line asking who it was said ‘Daddy’. Every hand goes up.",
+			"facts": [
+				"second/sunday"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "No upload",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"stamp": "Berlin   /   Other side of the door",
+			"text": "This time Mara turns off her phone. Otto’s pushing the old television along the corridor when the screen lights up. He recognises a kitchen he once worked in. There is a cup of tea on each side of the set.",
+			"act": "I    /    THE SERVICE CALL",
+			"files": [
+				"slip",
+				"kettle"
+			],
+			"window": 12,
+			"question": "What gets through first?",
+			"desk": {
+				"mode": "switch",
+				"name": "Trolley switch",
+				"hint": "Route the service telephone and the doorbell. A shared socket carries both endings of the call.",
+				"initial": [
+					0,
+					1
+				],
+				"sources": [
+					"Phone",
+					"Bell"
+				],
+				"targets": [
+					"Ward",
+					"Kitchen",
+					"Hall"
+				]
+			},
+			"choices": [
+				{
+					"id": "knock",
+					"label": "Answer the door",
+					"detail": "Give Otto the ward number. He will call from this side of the door.",
+					"next": "phone",
+					"delay": 42,
+					"leads": [
+						"gdansk"
+					],
+					"post": [
+						{
+							"days": 12,
+							"file": "echo"
+						}
+					],
+					"service": {
+						"title": "Ward number",
+						"text": "The telephone in the passage belongs to Otto."
+					}
+				},
+				{
+					"id": "steam",
+					"label": "Wait for the whistle",
+					"detail": "Leave the first call to the person in the kitchen. Mara stays by the set.",
+					"next": "phone",
+					"delay": 42,
+					"leads": [
+						"gdansk"
+					],
+					"post": [
+						{
+							"days": 12,
+							"file": "echo"
+						}
+					],
+					"service": {
+						"title": "Kitchen number",
+						"text": "The ward extension rings in the flat."
+					}
+				}
+			],
+			"objective": "Connect the calls. A label on the kettle gives you a Polish address."
+		},
+		"phone": {
+			"title": "Someone still owes a visit",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Service desk   /   Incoming",
+			"text": "Otto’s been taking Mara’s early shifts for a fortnight. Mara dials his number to thank him. A telephone starts ringing in the pocket of her uniform.",
+			"act": "II    /    THE LINEMAN",
+			"files": [
+				"call",
+				"echo"
+			],
+			"question": "Where does the return call go?",
+			"add": [
+				{
+					"if": "son",
+					"text": "She finds an apprentice’s certificate folded into the lining. It belongs to Otto. The photograph shows him older than he is now."
+				},
+				{
+					"if": "old_address",
+					"text": "The first two digits are the number of Ada’s sister’s flat."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Visitor’s slip",
+				"hint": "Choose what to pass under the door.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "full_name",
+						"label": "Name",
+						"text": "O. KERN"
+					},
+					{
+						"id": "day",
+						"label": "Visit",
+						"text": "SUNDAY  06:00"
+					},
+					{
+						"id": "job",
+						"label": "Job",
+						"text": "FINISH SECOND PHONE"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "hold",
+					"label": "Keep the call in Berlin",
+					"detail": "Otto can ask a fitter to mind the trolley. The original connection stays open.",
+					"next": "room",
+					"delay": 68,
+					"leads": [
+						"ward"
+					],
+					"service": {
+						"title": "Telephone held",
+						"text": "The fitter keeps the passage open."
+					}
+				},
+				{
+					"id": "bill",
+					"label": "Reverse the charges",
+					"detail": "Put the call on the domestic account. The fitter has one chance to get through.",
+					"next": "room",
+					"delay": 68,
+					"leads": [
+						"ward"
+					],
+					"post": [
+						{
+							"days": 18,
+							"file": "bill"
+						}
+					]
+				}
+			],
+			"objective": "Locate the room shown on the screen. The loose floor tile is underneath the trolley."
+		},
+		"room": {
+			"title": "On the other side",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"stamp": "Under the service hatch",
+			"text": "Someone has set down a cup and left it to cool. Steam is running back into the spout. On this side of the glass, the skin of milk in Otto’s tea has started to wrinkle.",
+			"act": "III    /    TWO SUNDAYS",
+			"files": [
+				"kettle"
+			],
+			"question": "Who keeps this Sunday?",
+			"add": [
+				{
+					"if": "job",
+					"text": "The return slip reads WORK COMPLETE, in the neat round hand of a schoolgirl."
+				},
+				{
+					"if": "found_flat",
+					"text": "The door under the worktop has opened. Otto puts his hand on the inside handle."
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Keep the original promise",
+					"detail": "Leave the first recipient on the line.",
+					"next": [
+						{
+							"if": "choice/knock",
+							"value": "porter"
+						},
+						"kettle"
+					],
+					"delay": 51,
+					"post": [
+						{
+							"days": 17,
+							"file": "caller"
+						}
+					]
+				},
+				{
+					"id": "reverse",
+					"label": "Exchange the appointments",
+					"detail": "Switch who answers. The other person must wait a week.",
+					"next": [
+						{
+							"if": "choice/knock",
+							"value": "kettle"
+						},
+						"porter"
+					],
+					"delay": 51,
+					"requires": "found_flat|child|old_address+remnant",
+					"reason": "Link the two keys, join the voices or match the label with Ada’s address.",
+					"post": [
+						{
+							"days": 17,
+							"file": "caller"
+						}
+					]
+				}
+			],
+			"objective": "Turn the room over to the person who kept the first call."
+		},
+		"porter": {
+			"title": "A borrowed name",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Sunday   /   Staff entrance",
+			"text": "Otto has one foot in the ward, one in the flat. His daughter is singing somewhere behind him. He has to let go of the receiver to clap.",
+			"act": "IV    /    THE SECOND VERSE",
+			"files": [
+				"caller",
+				"call"
+			],
+			"question": "Finish the visit?",
+			"choices": [
+				{
+					"id": "answer",
+					"label": "Give him the phone",
+					"detail": "The ward will recognise him under Mara’s number.",
+					"next": "swap",
+					"delay": 0
+				},
+				{
+					"id": "cover",
+					"label": "Take his shift",
+					"detail": "Leave the receiver on the ward. Let him hear the rest of the song.",
+					"next": "relief",
+					"delay": 0
+				}
+			]
+		},
+		"kettle": {
+			"title": "A second cup",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Sunday   /   Kitchen",
+			"text": "From inside the set a hand turns one of the handles towards Mara. Her own reflection has turned away to get something from the fridge.",
+			"act": "IV    /    THE FIRST SIP",
+			"files": [
+				"caller",
+				"kettle"
+			],
+			"question": "Take the cup?",
+			"choices": [
+				{
+					"id": "reach",
+					"label": "Reach through",
+					"detail": "Set up a second place in the flat. Both calls will ring there.",
+					"next": "cup",
+					"delay": 0
+				},
+				{
+					"id": "unplug",
+					"label": "Unplug the set",
+					"detail": "Release the ward extension. Mara can keep the monitor.",
+					"next": "glass",
+					"delay": 0
+				}
+			]
+		},
+		"swap": {
+			"title": "The wrong number",
+			"source": "Exchange ticket",
+			"region_id": "deu",
+			"stamp": "Call cleared   /   06:00",
+			"text": "Otto answers in perfect imitation of Mara. He tells Gran he’ll visit on Sunday. With his free hand he holds the phone up high enough for the child at the other end to hear herself sing.",
+			"effect": "Mara’s number now belongs to the porter.",
+			"service": {
+				"title": "Subscriber 417",
+				"text": "Otto signs for the second line."
+			},
+			"afterword": "A bill comes addressed to two people. Every Sunday for the next year is already paid for."
+		},
+		"relief": {
+			"title": "A clean handover",
+			"source": "Ward log",
+			"region_id": "deu",
+			"stamp": "Visitor out   /   06:00",
+			"text": "At six Mara leaves by the staff exit. On the other side of town her reflection clocks in. Otto claps until his palms sting.",
+			"effect": "The night shift passed to the figure in the window.",
+			"service": {
+				"title": "Staff entrance",
+				"text": "The mirror signs the morning sheet."
+			},
+			"afterword": "The porter’s daughter pins two free admission tickets to the rota. On the back of one she has drawn a pair of hands."
+		},
+		"cup": {
+			"title": "Kitchen for two",
+			"source": "Household account",
+			"region_id": "deu",
+			"stamp": "Two settings   /   06:00",
+			"text": "A second Mara sits opposite, much older. She asks where they keep the sugar. They both point at the same cupboard. It opens from the other side.",
+			"effect": "The flat keeps both extensions.",
+			"service": {
+				"title": "Kitchen extension",
+				"text": "Two subscribers, both confirmed at home."
+			},
+			"afterword": "The cupboard holds a smaller television set. In the room on its screen, someone with white hair has just put a fresh spoon in a third cup."
+		},
+		"glass": {
+			"title": "Cold tea",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"stamp": "Return authorised   /   06:00",
+			"text": "There is a warm circle on the glass where the cup used to be. Mara takes the television home anyway. Between them they manage the stairs in two goes.",
+			"effect": "Mara takes the television. The ward retains the trolley.",
+			"service": {
+				"title": "Service trolley",
+				"text": "Empty. Borrower signed on behalf of both occupants."
+			},
+			"afterword": "Otto finds the missing wheel under the service telephone. It smells faintly of burnt sugar."
+		}
+	},
+	"checks": [
+		{
+			"id": "sunday",
+			"if": "file/bill",
+			"tab": "Sunday",
+			"source": "Otto Kern",
+			"region_id": "deu",
+			"title": "One minute left",
+			"text": "The fitter tells Otto the call could never have been answered on Sunday. ‘You were with me in the basement all day. Besides, nobody could have paid for it.’",
+			"question": "Which two exhibits show that both the answer and the payment came early?",
+			"hint": "Read back the first call. Compare it with the account, not the address.",
+			"items": [
+				{
+					"file": "call",
+					"name": "The first answer",
+					"line": "Otto’s answer had already reached the line before he spoke.",
+					"miss": "",
+					"requires": "voice_match",
+					"hint": "Mark the early answer on Otto’s call."
+				},
+				{
+					"file": "kettle",
+					"name": "The sound of metal",
+					"line": "A key instead of a spoon, two taps against the cup.",
+					"miss": "A busy kitchen, perhaps. The taps give neither a time nor a charge."
+				},
+				{
+					"file": "bill",
+					"name": "One domestic call",
+					"line": "A closed account had paid for Sunday in advance."
+				},
+				{
+					"file": "slip",
+					"name": "A keepsake",
+					"line": "Otto brought something along with the television.",
+					"miss": "The keepsake crossed a threshold. The fitter asked for the time and cost of the call."
+				}
+			],
+			"answer": [
+				0,
+				2
+			],
+			"resolved": "The call lasted exactly as long as the balance remaining on the account. The fitter hands Otto a telephone with no dial.",
+			"sealed": {
+				"label": "Spend the minute",
+				"detail": "Keep the call private. No charge will appear on the ward’s account.",
+				"days": 26,
+				"file": "read_sunday_sealed"
+			},
+			"appeal": {
+				"label": "Advertise a free minute",
+				"detail": "Offer the unspent credit in a public notice. Give the exchange a single line.",
+				"days": 13,
+				"file": "read_sunday_appeal",
+				"wire": {
+					"id": "ask_sunday",
+					"title": "One minute of credit",
+					"text": "A donation to the exchange will cover a minute of domestic calls on Sunday. Ask for the basement line.",
+					"region_id": "deu",
+					"source": "Exchange fitter"
+				}
+			}
+		}
+	]
+}
+

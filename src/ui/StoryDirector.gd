@@ -3,9 +3,14 @@ extends Control
 ## The saved model drives each frame. The director only pauses the map, presents a
 ## choice and records the player's action, without advancing the simulation clock.
 signal changed
+signal closed
 signal focus_region(region_id: String)
 
 const Story = preload("res://src/sim/StoryCampaign.gd")
+const Reader := preload("res://src/ui/CaseReader.gd")
+var _presented := 0
+var _reader: Control
+var _table: Control
 var _engine: SimEngine
 var _player: TapeMonitor
 var _panel: PanelContainer
@@ -73,8 +78,54 @@ func poll() -> void:
 	if visible or not _available() or _engine.state.status != "ongoing":
 		return
 	var node: Dictionary = Story.pending(_engine.state)
-	if not node.is_empty():
-		_show_node(node)
+	if node.is_empty() or Story.observing(_engine.state):
+		return
+	if Story.Cases.File.active(_engine.state):
+		if int(node.event_id) != _presented:
+			_open_case(node)
+		return
+	_show_node(node)
+
+
+func _open_case(node: Dictionary) -> void:
+	var event := int(node.get("event_id", 0))
+	if event != 0 and event != _presented and not Story.observing(_engine.state):
+		_presented = event
+		_checkpoint_ok = true
+		if node.kind == "ending":
+			_catalogue()
+		else:
+			var point := GameState.checkpoint(_engine.state, "Before " + str(node.title))
+			_checkpoint_ok = bool(point.get("ok", false))
+	_mode = "case"
+	_last_focus = get_viewport().gui_get_focus_owner()
+	_panel.get_parent().hide()
+	var reader := Reader.new()
+	_reader = reader
+	add_child(reader)
+	reader.changed.connect(changed.emit)
+	reader.located.connect(focus_region.emit)
+	reader.closed.connect(_case_closed)
+	show()
+	reader.start(_engine, _checkpoint_ok)
+	AudioManager.duck_for_dialog(self)
+
+
+func _case_closed() -> void:
+	if is_instance_valid(_reader):
+		_reader.hide()
+		_reader.queue_free()
+	_reader = null
+	hide()
+	_panel.get_parent().show()
+	_mode = ""
+	if is_instance_valid(_last_focus) and _last_focus.is_visible_in_tree():
+		_last_focus.grab_focus()
+	var next: Dictionary = Story.pending(_engine.state)
+	if not next.is_empty() and int(next.get("event_id", 0)) != _presented and not Story.observing(_engine.state):
+		_open_case(next)
+		return
+	closed.emit()
 
 
 func _show_node(node: Dictionary) -> void:
@@ -93,14 +144,26 @@ func _show_node(node: Dictionary) -> void:
 
 func _catalogue() -> void:
 	var story: Dictionary = _engine.state.flavor.story
-	if story.id == "community":
+	if story.id == "community" or not story.get("earned",true):
 		return
 	var records: Dictionary = GameState.career.get("story_endings", {})
 	var key := str(story.id) + "/" + str(story.ending_id)
-	if not records.has(key):
+	var altered := not records.has(key)
+	if story.get("edition", 0) == 8 and key == "night_shift/original":
+		GameState.career["tape02"] = story.get("tape02", "key")
+		altered = true
+	if story.get("edition", 0) == 8 and key == "night_shift/badge":
+		var cut := "Original retained."
+		for receipt in story.desk_log:
+			if receipt.mode == "cut":
+				cut = str(receipt.reading)
+		GameState.career["proof2055"] = {"cut":cut,"stamp":_engine.state.get_date_string(_engine.data.balance)}
+		altered = true
+	if altered:
 		records[key] = str(story.ending)
 		GameState.career["story_endings"] = records
-		GameState.save_profile()
+		var status := GameState.save_profile()
+		_checkpoint_ok = status.get("ok", false)
 
 
 func _clear() -> void:
@@ -116,14 +179,14 @@ func _clear() -> void:
 
 
 func _resize() -> void:
-	if visible and not _layout_queued:
+	if visible and _mode != "case" and not _layout_queued:
 		_layout_queued = true
 		_reflow.call_deferred()
 
 
 func _reflow() -> void:
 	_layout_queued = false
-	if not visible or not is_inside_tree():
+	if not visible or _mode == "case" or not is_inside_tree():
 		return
 	var focus: int = _buttons.find(get_viewport().gui_get_focus_owner())
 	var pos := _scroll.scroll_vertical
@@ -149,6 +212,8 @@ func _render() -> void:
 	_panel.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(ThemeFactory.COL_PANEL_SOLID, Color(_accent, 0.4), 2, 1, 24, 20))
 	if journal:
 		_build_journal()
+	elif _mode == "reel":
+		_build_sealed(w)
 	else:
 		_build_frame(w)
 	if is_instance_valid(_first):
@@ -353,12 +418,13 @@ func _close() -> void:
 	_clear()
 	if is_instance_valid(_last_focus) and _last_focus.is_visible_in_tree():
 		_last_focus.grab_focus()
+	closed.emit()
 	if was_reel:
 		queue_free()
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or _mode == "case" or is_instance_valid(_table):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -386,6 +452,9 @@ func _input(event: InputEvent) -> void:
 
 func open_journal() -> void:
 	if not _available() or visible:
+		return
+	if Story.Cases.File.active(_engine.state):
+		_open_case(Story.pending(_engine.state))
 		return
 	_mode = "journal"
 	_render()
@@ -462,18 +531,62 @@ static func show_reel(parent: Control) -> void:
 
 
 func _play_cut() -> void:
+	var receipt: Dictionary = GameState.career.get("proof2055", {})
+	var outgoing := str(receipt.get("cut", "The old edition has no surviving edit sheet."))
 	var cuts := [
-		{"title": "Good morning, Berlin", "stamp": "14 Mar 2055   /   05:59:01", "tape": "ab_bite",
-			"text": "A voice on the studio talkback asks Mara to take off the badge. She leaves it on. “I need her to know it’s me.”"},
-		{"title": "Twenty-nine years of delay", "stamp": "14 Mar 2055   /   05:59:42", "tape": "ab_horde",
-			"text": "Camera 04 cuts into the bulletin. The woman with the second cassette looks straight into the lens. Mara mouths the next line with her."},
-		{"title": "The missing minute", "stamp": "14 Mar 2055   /   06:00:00", "tape": "ev_extinction",
-			"text": "“Put the kettle on.” A kitchen fills the screen. The producer writes one instruction on the case. Return to Berlin, choose hospital CCTV, then follow the woman."}
+		{"title":"Before the cameras", "stamp":"05:58", "source":"Berlin   /   Ward B",
+			"text":"A runner collects the night rota from a security guard. Two lines, one number. On the back is a drawing of a folding chair and the word THURSDAY.", "note":"The brass key is on the wall. A second copy will carry it out of the room.", "at":0.60},
+		{"title":"Good morning, Berlin", "stamp":"06:00", "source":"Vienna   /   Return line",
+			"text":"Mara Weiss takes her seat at the news desk. The producer asks her to hide the badge. She lifts her hand instead. ‘I need her to know it’s me.’", "note":"Your outgoing copy    /    " + outgoing, "at":9.52},
+		{"title":"The missing minute", "stamp":"06:06", "source":"Berlin   /   Talkback",
+			"text":"There is a long pause while the presenter listens. She turns to the empty chair beside her. ‘Put the kettle on, love.’\n\nThe desk microphone picks up two knocks. The producer stops the clock.", "note":"Inside the sleeve    /    Over at the ward, a woman walks against the rewind. She’s carrying the rest of this story.", "at":8.05}
 	]
 	_node = cuts[_reel_index]
 	_render()
 
 
+func _build_sealed(w: float) -> void:
+	var print_kit := preload("res://src/ui/Print.gd")
+	var heading := _row(_box)
+	_label(heading, "SEALED REEL    /    14 MARCH 2055", 16, print_kit.VERDIGRIS, "mono")
+	_label(heading, "PROOF    %02d / 03" % (_reel_index+1), 14, print_kit.PORCELAIN, "mono").horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var dock: Control = _row(_box,18) if w >= 720 else _column(_box)
+	var strip := _column(dock,10)
+	var id := "ab_risen" if _reel_index == 0 else "ns_relay"
+	var still := TextureRect.new()
+	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	still.texture = load("res://assets/tape_thumbs/vhs/%s.jpg" % id)
+	still.custom_minimum_size = Vector2(0,minf(263,w*.33))
+	strip.add_child(still)
+	_label(strip, "REFERENCE IMAGE    /    15 MAY 1997",13,print_kit.VERDIGRIS,"mono")
+	_button(strip,"Compare source recordings",_compare_sealed)
+	var tray := print_kit.panel(dock,print_kit.PORCELAIN,18,16)
+	tray.size_flags_horizontal = SIZE_EXPAND_FILL
+	var sheet := _column(tray,12)
+	print_kit.text(sheet,_node.stamp + "    /    " + _node.source,"number",14,print_kit.RUBY,"modern",true)
+	print_kit.rule(sheet,print_kit.RUBY)
+	print_kit.text(sheet,_node.title,"title",27,print_kit.INK,"modern",true)
+	print_kit.text(sheet,_node.text,"body",17,print_kit.INK,"modern",true)
+	print_kit.text(sheet,_node.note,"strong",15,print_kit.RUBY,"modern",true)
+	_first = _button(_box, "TURN THE PAGE" if _reel_index < 2 else "RETURN TO ARCHIVE", _next_cut, true)
+
+
+func _compare_sealed() -> void:
+	if is_instance_valid(_table):
+		return
+	var records: Dictionary = Story.Cases.File.source("night_shift").documents
+	var sources := []
+	for id in ["inventory", "relay"]:
+		var page: Dictionary = records[id]
+		sources.append({"id":page.tape, "source":page.source, "title":page.title, "captions":page.captions})
+	var deck := preload("res://src/ui/TapeInspector.gd").new()
+	_table = deck
+	add_child(deck)
+	deck.closed.connect(func(): _table = null)
+	deck.open_recording(sources[0], sources[1], {
+		"title":"2055 proof   /   Source comparison", "paused":true, "split":true, "at":float(_node.at)
+	})
 func _next_cut() -> void:
 	_reel_index += 1
 	if _reel_index >= 3:

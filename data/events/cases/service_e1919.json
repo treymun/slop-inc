@@ -1,0 +1,307 @@
+{
+	"title": "The evening wire",
+	"thread": "Ida Ross",
+	"start": 67,
+	"objective": "Read the private post. A compositor on Fleet Street will need help with the evening wire.",
+	"interruption": "Hold the page",
+	"cut": "A piece of type has fallen out of the forme. The space it left was just wide enough for one name.",
+	"silence": "Over the water a lamp shines steadily. There is nobody to lower the shutter.",
+	"recovered": "The press has gone back to printing wedding notices, including one for a young woman who can read in the dark.",
+	"remaining": "Every evening somebody on the coast at Dover counts the seconds between flashes and writes the total on the margin.",
+	"leads": {
+		"paris": {
+			"title": "Check the other proof",
+			"region_id": "fra",
+			"source": "Marcel Prévost",
+			"clue": "Ask the Paris composing room for a second impression.",
+			"days": 12,
+			"window": 35,
+			"file": "carbon",
+			"dark": "dark",
+			"missed": "missed",
+			"via": "carbon",
+			"shield": "choice/code"
+		}
+	},
+	"documents": {
+		"wire": {
+			"title": "Good for one message",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "Fleet Street   /   Printer’s copy",
+			"text": "Ida is paid by the line. The last line has to go out before the telegraph boy leaves, as he has the only bicycle.",
+			"labels": [
+				"1    AT WORK     FIVE",
+				"2    AT SEA          TWO",
+				"3    ONE              AWAY"
+			],
+			"marks": [
+				{
+					"id": "sum",
+					"title": "A pencil total",
+					"text": "The foreman made it nine.",
+					"finding": "One extra person signed at the bottom of the proof. The ink crosses the fold."
+				}
+			]
+		},
+		"carbon": {
+			"title": "An extra man",
+			"source": "Marcel Prévost",
+			"region_id": "fra",
+			"stamp": "Paris   /   Second impression",
+			"text": "When I read the names aloud the apprentice answered twice. Once in his own voice, once in the voice of the boy who used to take our telegrams.",
+			"facts": [
+				"second"
+			]
+		},
+		"dark": {
+			"title": "Rain on the plate",
+			"source": "Marcel Prévost",
+			"region_id": "fra",
+			"stamp": "Paris   /   Carbon",
+			"text": "The wire has failed. No legible name on the carbon. A little impression of a cycle bell in the corner."
+		},
+		"missed": {
+			"title": "Dispersed",
+			"source": "Foreman",
+			"region_id": "fra",
+			"stamp": "Paris   /   Closing time",
+			"text": "The names have all gone back into the cases of type. The apprentice has gone home and taken his bicycle."
+		},
+		"lamp": {
+			"title": "Letter from the coast",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "Private   /   In pencil",
+			"text": [
+				{
+					"if": "choice/roll",
+					"value": "On every tram somebody has a magnifying glass out. They stop at the last line and pass it to the man opposite."
+				},
+				"A retired signalman answered by return. The call sign is the one we gave him when he was a boy."
+			]
+		},
+		"extra": {
+			"title": "A line that set itself",
+			"source": "Marcel Prévost",
+			"region_id": "fra",
+			"stamp": "Galley   /   Retained copy",
+			"text": [
+				{
+					"if": "absence",
+					"value": "I found half an address in the tray."
+				},
+				"Somebody has set type for a return address, upside down behind the last line."
+			],
+			"marks": [
+				{
+					"id": "initials",
+					"title": "Read backwards",
+					"text": "Two letters facing the wrong way.",
+					"finding": "I. R. Only the boy ever signed for Ida."
+				}
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A wire from Fleet Street",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "Telegram   /   Evening edition",
+			"text": "One length of paper left. The register on Ida’s table shows how far the story has gone. Countries reached, {reach}. The names alone would fill a page.",
+			"act": "I    /    ON ACCOUNT",
+			"files": [
+				"wire"
+			],
+			"window": 23,
+			"question": "How should the last line travel?",
+			"desk": {
+				"mode": "proof",
+				"name": "An eight-word wire",
+				"hint": "Leave only the counts you want the night compositor to receive.",
+				"initial": [
+					1,
+					1,
+					1
+				],
+				"lines": [
+					{
+						"id": "shop",
+						"label": "Shop",
+						"text": "FIVE AT WORK"
+					},
+					{
+						"id": "sea",
+						"label": "Ship",
+						"text": "TWO AT SEA"
+					},
+					{
+						"id": "away",
+						"label": "Away",
+						"text": "ONE AWAY"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "roll",
+					"label": "Print the roll call",
+					"detail": "Name the men on the public sheet. Keep the one spare copy here.",
+					"next": "light",
+					"delay": 114,
+					"leads": [
+						"paris"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "lamp"
+						}
+					],
+					"objective": "Check the roll call with the composing room in Paris.",
+					"wire": {
+						"id": "roll",
+						"title": "Roll of honour",
+						"text": "The printers are issuing a roll call with the evening paper. Copies can be read without charge at the newspaper office.",
+						"region_id": "gbr",
+						"source": "Fleet Street"
+					}
+				},
+				{
+					"id": "code",
+					"label": "Send it in code",
+					"detail": "The telegraph boy keeps a duplicate in case the Paris room closes.",
+					"next": "light",
+					"delay": 114,
+					"leads": [
+						"paris"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "lamp"
+						}
+					],
+					"objective": "A second impression may still be available in Paris.",
+					"service": {
+						"title": "Fleet Street",
+						"text": "Last message entrusted to a boy with a bicycle."
+					}
+				}
+			]
+		},
+		"light": {
+			"title": "The line goes quiet",
+			"source": "Ida Ross",
+			"region_id": "fra",
+			"stamp": "Paris   /   Account from Dover",
+			"text": "Halfway through the night edition the wire stopped. Across the Channel a lamp was blinking Ida’s initials. A man who used to work for the paper has drawn the pattern in the dust on his window.",
+			"act": "II    /    NO CARRIER",
+			"files": [
+				"lamp",
+				"extra"
+			],
+			"question": "Reserve a column?",
+			"add": [
+				{
+					"if": "second+sum",
+					"text": "Between the last two flashes the apprentice’s name is printed for the second time."
+				},
+				{
+					"if": "!open/fra",
+					"text": "The paper in your hands is older than the silence in the Paris room."
+				},
+				{
+					"if": "mail/wait/forward+!absence",
+					"text": "A message from Rose has reached the boy by hand. She recognises one of the initials."
+				}
+			],
+			"choices": [
+				{
+					"id": "read",
+					"label": "Read the light",
+					"detail": "Set one last column from the lamp at Dover.",
+					"next": [
+						{
+							"if": "choice/roll",
+							"value": "a"
+						},
+						"c"
+					],
+					"delay": 0
+				},
+				{
+					"id": "blank",
+					"label": "Run a blank page",
+					"detail": "Let the morning carriers use it for letters.",
+					"next": [
+						{
+							"if": "choice/roll",
+							"value": "b"
+						},
+						"d"
+					],
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "Still at work",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "London   /   Final impression",
+			"text": "The light spells out the names of the men still on duty. Ida knows all of them, including the boy who used to take the messages. She sets the last name twice.",
+			"effect": "The evening paper carries one more name than there are places at the case.",
+			"afterword": "A compositor orders a second stool. Nobody signs for it.",
+			"service": {
+				"title": "Still at work",
+				"text": "The evening paper carries one more name than there are places at the case."
+			},
+			"after_days": 96
+		},
+		"b": {
+			"title": "Room on the back",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "London   /   Final impression",
+			"text": "Letters come pouring in from readers who used the blank page to write home. On the back of each one is the name of a man still on duty.",
+			"effect": "The London office accepts unstamped letters until the last bag is full.",
+			"afterword": "One letter is addressed to the evening wire itself. ‘Come in when it rains.’",
+			"service": {
+				"title": "Room on the back",
+				"text": "The London office accepts unstamped letters until the last bag is full."
+			},
+			"after_days": 96
+		},
+		"c": {
+			"title": "A boy with a lamp",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "London   /   Final impression",
+			"text": "Ida gives the flashes their old call sign. When she runs out of letters the lamp carries on. It spells the words she had meant to send the boy before he went away.",
+			"effect": "The foreman leaves a space at the bottom of every sheet for a reply.",
+			"afterword": "The bicycle returns without the boy. A lamp has been fitted to the front.",
+			"service": {
+				"title": "A boy with a lamp",
+				"text": "The foreman leaves a space at the bottom of every sheet for a reply."
+			},
+			"after_days": 96
+		},
+		"d": {
+			"title": "A double sheet",
+			"source": "Ida Ross",
+			"region_id": "gbr",
+			"stamp": "London   /   Final impression",
+			"text": "A retired signalman asks for the paper to be folded in half, then in half again. When the boy arrives to claim his work there are eight small envelopes waiting on the sill.",
+			"effect": "Eight men receive a blank envelope with the paper.",
+			"afterword": "Inside the ninth is an old drawing of a bicycle with two seats.",
+			"service": {
+				"title": "A double sheet",
+				"text": "Eight men receive a blank envelope with the paper."
+			},
+			"after_days": 96
+		}
+	}
+}
+

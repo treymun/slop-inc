@@ -1,0 +1,303 @@
+{
+	"title": "Last seen",
+	"thread": "Jo Vega",
+	"start": 72,
+	"objective": "Watch the private post. Jo Vega is arranging a second camera.",
+	"interruption": "Still typing",
+	"cut": "Jo’s last line ends in three little dots. A second login has been waiting for her to finish.",
+	"silence": "The fan account has a single follower left. It’s a kitchen appliance that was set to send a notification when the bread was ready.",
+	"recovered": "By the time the comments open again, the picture’s become a small family joke. A dog stands on his back legs in the corner where the time used to be.",
+	"remaining": "The archive has carried on counting the length of the pause. It is now the longest item on the channel.",
+	"leads": {
+		"door": {
+			"title": "Get the doorbell clip",
+			"region_id": "gbr",
+			"source": "Sadie, number 8",
+			"clue": "Check the copy kept beside a front door in Britain.",
+			"days": 9,
+			"window": 48,
+			"file": "step",
+			"dark": "shadow",
+			"missed": "full",
+			"via": "step",
+			"shield": "mail/invite/forward"
+		}
+	},
+	"documents": {
+		"comments": {
+			"title": "Meanwhile, in the comments",
+			"source": "Jo Vega",
+			"region_id": "usa",
+			"stamp": "Viewer log   /   00:11",
+			"text": "Under the frozen picture a second one keeps updating every ten seconds. It’s a plate of chips with an old blue lead curled up beside it.",
+			"labels": [
+				"pipfan     top left, look",
+				"elljay      timer counting up",
+				"jar22      that’s my old kitchen"
+			],
+			"marks": [
+				{
+					"id": "blue",
+					"title": "The blue lead",
+					"text": "A strip of blue webbing by the plate.",
+					"finding": "The leather at the end has been chewed into a thin fringe."
+				}
+			]
+		},
+		"step": {
+			"title": "Before opening time",
+			"source": "Sadie, number 8",
+			"region_id": "gbr",
+			"stamp": "Doorbell   /   Copied to a phone",
+			"text": "Timestamp six minutes past six. A blue lead vanishes under a door. Behind the door somebody begins a very careful count. At three, something with a tail stands up on its hind legs.",
+			"marks": [
+				{
+					"id": "three",
+					"title": "A private signal",
+					"text": "The little light comes on three times.",
+					"finding": "The third ring means someone has arrived with bread."
+				}
+			]
+		},
+		"shadow": {
+			"title": "A copy in the cloud",
+			"source": "Front door",
+			"region_id": "gbr",
+			"stamp": "A partial upload",
+			"text": "The doorbell is offline. There’s a thumbnail of a dog’s nose where the visitor’s name should be."
+		},
+		"full": {
+			"title": "Full memory",
+			"source": "Front door",
+			"region_id": "gbr",
+			"stamp": "No free space",
+			"text": "The last clip has been replaced with a recording of somebody standing at the gate working out how to pay for more storage."
+		},
+		"fan": {
+			"title": "New follower",
+			"source": "Jo Vega",
+			"region_id": "usa",
+			"stamp": "Archive copy",
+			"text": [
+				{
+					"if": "choice/camera",
+					"value": "My lunch now has its own fan account. I can’t move the plate without a hundred people asking where the dog’s gone. We don’t have a dog."
+				},
+				"You know that sticker on everybody’s messages? I’m the woman in it. My mother’s been using it to ask me what time I’m coming home."
+			]
+		},
+		"count": {
+			"title": "Three peaks",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Voice message   /   Five seconds",
+			"text": "The voice message is flat except for three little peaks. Under each one the captioner has put the same word in brackets.",
+			"labels": [
+				"00.44   [doorbell]",
+				"01.83   [doorbell]",
+				"03.22   [doorbell]"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "Connection unstable",
+			"source": "Jo Vega",
+			"region_id": "usa",
+			"stamp": "Jo’s stream   /   Lunchtime",
+			"text": "The picture freezes on a map. The counter beside it reads {reach}. Ten thousand viewers are still typing. Somebody has the studio on a second camera.",
+			"act": "I    /    THE OTHER FEED",
+			"files": [
+				"comments"
+			],
+			"window": 24,
+			"question": "What stays at the top of the feed?",
+			"desk": {
+				"mode": "proof",
+				"name": "Viewer comments",
+				"hint": "Keep the lines you want Jo to see. The rest stay in the archive.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "corner",
+						"label": "Corner",
+						"text": "TOP LEFT, LOOK"
+					},
+					{
+						"id": "timer",
+						"label": "Clock",
+						"text": "TIMER COUNTING UP"
+					},
+					{
+						"id": "kitchen",
+						"label": "Kitchen",
+						"text": "THAT’S MY OLD KITCHEN"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "camera",
+					"label": "Switch cameras",
+					"detail": "Ask the audience who has been feeding the dog.",
+					"next": "end",
+					"delay": 129,
+					"leads": [
+						"door"
+					],
+					"post": [
+						{
+							"days": 4,
+							"file": "fan"
+						}
+					],
+					"objective": "Request the British doorbell clip before the memory fills up.",
+					"wire": {
+						"id": "lunch",
+						"title": "No pets in the studio",
+						"text": "A lunch programme briefly switched to a second camera. The owner of a dog seen on the return feed is asked to get in touch.",
+						"region_id": "usa",
+						"source": "Lunchtime desk"
+					}
+				},
+				{
+					"id": "still",
+					"label": "Pin the last frame",
+					"detail": "Give Jo a copy to keep on her own phone.",
+					"next": "end",
+					"delay": 129,
+					"leads": [
+						"door"
+					],
+					"post": [
+						{
+							"days": 4,
+							"file": "fan"
+						}
+					],
+					"objective": "Compare the last frame with a doorbell recording in Britain.",
+					"service": {
+						"title": "Private feed",
+						"text": "One picture remains pinned at the top of Jo’s account."
+					}
+				}
+			]
+		},
+		"end": {
+			"title": "Last seen",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Jo’s stream   /   Archived clips",
+			"text": "Jo stopped posting in the middle of a sentence. Now, on day {day}, her account sent a voice message. It was addressed to the camera at a front gate in Britain.",
+			"act": "II    /    SENT FROM THE OTHER SIDE",
+			"files": [
+				"fan",
+				"count"
+			],
+			"question": "Who should hear the rest?",
+			"add": [
+				{
+					"if": "blue+three",
+					"text": "The chewed end of the lead is a match. The three rings mean a delivery is due."
+				},
+				{
+					"if": "kitchen",
+					"text": "One of the viewers has saved the address of the kitchen."
+				},
+				{
+					"if": "absence",
+					"text": "The last picture from the front gate was taken before the bell went quiet."
+				}
+			],
+			"choices": [
+				{
+					"id": "listen",
+					"label": "Turn it up",
+					"detail": "Check what came just after the last ring.",
+					"next": [
+						{
+							"if": "choice/camera",
+							"value": "a"
+						},
+						"c"
+					],
+					"delay": 0
+				},
+				{
+					"id": "reply",
+					"label": "Ask for a reply",
+					"detail": "Leave the comments open for one more hour.",
+					"next": [
+						{
+							"if": "choice/camera",
+							"value": "b"
+						},
+						"d"
+					],
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "Half a sandwich",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Recovered message",
+			"text": "Three knocks. A dog barking. On the second camera a plate slides towards the edge of a table, very slowly, one careful tug at a time.",
+			"effect": "The return feed has been identified. One camera used to belong to a family.",
+			"afterword": "An old picture turns up in a drawer. Pip asleep against the front door, crumbs all over his nose.",
+			"service": {
+				"title": "Half a sandwich",
+				"text": "The return feed has been identified. One camera used to belong to a family."
+			},
+			"after_days": 83
+		},
+		"b": {
+			"title": "Before breakfast",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Recovered message",
+			"text": "Jo sends a five-second clip of the sunrise. Thousands of replies come in. Frame by frame the sun comes up on a street of identical front doors.",
+			"effect": "All replies are retained with their original dates.",
+			"afterword": "In a reflection on one of the door knockers a hand holds up an empty plate.",
+			"service": {
+				"title": "Before breakfast",
+				"text": "All replies are retained with their original dates."
+			},
+			"after_days": 83
+		},
+		"c": {
+			"title": "A well-known face",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Recovered message",
+			"text": "The sticker opens its mouth. Instead of Jo’s voice, the little tune a doorbell makes. Somebody in the picture takes half a step backwards to let the dog in.",
+			"effect": "The picture has been removed from the public sticker list.",
+			"afterword": "In the saved copy the woman is smiling properly now. Her hand is resting on somebody’s head.",
+			"service": {
+				"title": "A well-known face",
+				"text": "The picture has been removed from the public sticker list."
+			},
+			"after_days": 83
+		},
+		"d": {
+			"title": "At the door",
+			"source": "Jo Vega",
+			"region_id": "gbr",
+			"stamp": "Recovered message",
+			"text": "For an hour the only thing under Jo’s picture is a typing indicator. A paw reaches up out of the bottom of the frame and taps each dot in turn.",
+			"effect": "Comments are closed. A single unfinished message remains.",
+			"afterword": "On her own phone Jo finds a message she once sent from a bus stop. ‘Wait for me at the gate.’",
+			"service": {
+				"title": "At the door",
+				"text": "Comments are closed. A single unfinished message remains."
+			},
+			"after_days": 83
+		}
+	}
+}
+

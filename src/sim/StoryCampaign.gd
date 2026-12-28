@@ -3,6 +3,7 @@ extends RefCounted
 ## All pending transmissions and community scripts travel with the save.
 const PATH := "res://data/events/story_campaigns.json"
 const Record := preload("res://src/sim/CampaignRecord.gd")
+const Cases := preload("res://src/sim/CaseArc.gd")
 static var _book: Dictionary = {}
 
 
@@ -16,6 +17,8 @@ static func book() -> Dictionary:
 
 static func attach(e: SimEngine, cfg: Dictionary) -> void:
 	var st := e.state
+	if bool(cfg.get("cases", cfg.get("civic", false))) and Cases.attach(e, cfg):
+		return
 	var id := str(cfg.get("story_id", ""))
 	if id == "" or st.is_tutorial or st.flavor.has("story") or st.status != "ongoing":
 		return
@@ -36,6 +39,28 @@ static func attach(e: SimEngine, cfg: Dictionary) -> void:
 	st.flavor["story"] = s
 	if not data.is_empty():
 		_advance(e)
+
+
+static func brief(st: SimState) -> Dictionary:
+	if Cases.File.active(st):
+		return Cases.brief(st)
+	var old: Dictionary = st.flavor.get("story", {})
+	if old.is_empty():
+		return {}
+	return {"title":old.title, "objective":str(pending(st).get("title", "")), "pending":not pending(st).is_empty(),
+		"due_tick":-1, "unread":0, "lead_region":clue(st).get("region_id", ""), "observer":false, "deadline_tick":-1}
+
+
+static func next_tick(st: SimState) -> int:
+	return Cases.next_tick(st)
+
+
+static func observe(st: SimState, enabled: bool) -> void:
+	Cases.observe(st, enabled)
+
+
+static func observing(st: SimState) -> bool:
+	return st.flavor.get("story", {}).get("observer", false)
 
 
 static func _format(e: SimEngine, t: String, rid: String) -> String:
@@ -89,6 +114,9 @@ static func pending(st: SimState) -> Dictionary:
 static func _record(e: SimEngine, node: Dictionary, choice: String, effect: String) -> Dictionary:
 	var st := e.state
 	var s: Dictionary = st.flavor["story"]
+	if Cases.File.active(st):
+		Cases.File.add(e, node.merged({"choice":choice, "effect":effect}), int(s.cause))
+		return s.history.back()
 	var entry := {
 		"tick": st.tick, "day": st.get_day(), "title": str(node["title"]),
 		"text": str(node["text"]), "choice": choice, "effect": effect,
@@ -121,6 +149,12 @@ static func _record(e: SimEngine, node: Dictionary, choice: String, effect: Stri
 
 static func decide(e: SimEngine, index: int) -> bool:
 	var st := e.state
+	if Cases.File.active(st):
+		var response := Cases.choose(e, index)
+		if response.is_empty():
+			return false
+		_apply(e, response.option, response.entry)
+		return true
 	var node := pending(st)
 	if node.is_empty() or st.status != "ongoing":
 		return false
@@ -162,6 +196,11 @@ static func acknowledge(st: SimState) -> void:
 ## simulation event there. The same evidence can be found on either map.
 static func clue(st: SimState) -> Dictionary:
 	var s: Dictionary = st.flavor.get("story", {})
+	if observing(st):
+		return {}
+	if Cases.File.active(st) and s.id != "community":
+		var queue := Cases.Routes.leads(st)
+		return queue.front() if not queue.is_empty() else {}
 	var trail: Array = s.get("trail", [])
 	var step := int(s.get("trail_index", 0))
 	return trail[step] if step < trail.size() else {}
@@ -169,6 +208,10 @@ static func clue(st: SimState) -> Dictionary:
 
 static func investigate(e: SimEngine, rid: String) -> bool:
 	var st := e.state
+	if observing(st):
+		return false
+	if Cases.File.active(st) and st.flavor.story.id != "community":
+		return Cases.Routes.request(e, rid)
 	var lead := clue(st)
 	if st.status != "ongoing" or lead.is_empty() or not pending(st).is_empty() or rid != lead.region_id:
 		return false
@@ -210,7 +253,10 @@ static func _apply(e: SimEngine, opt: Dictionary, entry: Dictionary) -> void:
 		s["contracts"].append(c)
 	if st.archetype_id != "revenant" or not str(s["id"]).begins_with("night_shift"):
 		return
-	match str(opt.get("next", "")):
+	var door := str(opt.get("door", opt.get("next", "")))
+	if Cases.File.active(st) and opt.has("doors"):
+		s.doors = opt.doors.duplicate()
+	match door:
 		"tv":
 			s["doors"] = ["deu", "aut", "cze"]
 		"ward":
@@ -218,7 +264,7 @@ static func _apply(e: SimEngine, opt: Dictionary, entry: Dictionary) -> void:
 		"badge", "original":
 			s["doors"] = []
 		"blackout", "loop":
-			s["permanent"] = str(opt["next"]) == "loop"
+			s["permanent"] = door == "loop"
 			for rid in s.get("doors", []):
 				_door(e, str(rid), 9 if bool(s["permanent"]) else 3)
 			if not bool(s["permanent"]):
@@ -324,6 +370,10 @@ static func _letter(e: SimEngine, phase: String) -> void:
 static func day(e: SimEngine) -> void:
 	var st := e.state
 	var s: Dictionary = st.flavor["story"]
+	if Cases.File.active(st):
+		_settle(e)
+		Cases.day(e)
+		return
 	var elapsed := st.get_day() - int(s["begin"])
 	_settle(e)
 	_advance(e)
@@ -355,6 +405,9 @@ static func day(e: SimEngine) -> void:
 
 
 static func conclude(e: SimEngine, outcome: String) -> void:
+	if Cases.File.active(e.state):
+		Cases.close(e, outcome)
+		return
 	var s: Dictionary = e.state.flavor["story"]
 	if int(s["letters"]) > 0:
 		_letter(e, "lost" if outcome == "victory" else ("return" if outcome == "defeat_countermeasure" else "home"))

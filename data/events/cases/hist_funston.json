@@ -1,0 +1,642 @@
+{
+	"title": "One letter short",
+	"thread": "Elsie Hall",
+	"objective": "Keep two people separate on the last line of the homecoming list.",
+	"interruption": "Stop the press",
+	"cut": "The foreman tied the last line with string. Somebody working after hours had set the same name backwards underneath it.",
+	"silence": "The train sat at the platform with a banner over the cab. A little rain had turned the last word of WELCOME HOME into a black patch.",
+	"recovered": "The printer used the back of the homecoming edition for the next school calendar. There was an extra Monday that year.",
+	"remaining": "Under the floorboards at the printing office a small heap of fallen letters makes a sound like distant applause each time a train goes by.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "usa",
+			"stamp": "THE SPANISH FLU    /    1918–20",
+			"text": "A Kansas print shop has kept its 1918 proofs. By the following spring, a long-promised homecoming edition is due.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 1919. The witnesses, their decisions and their private records are fictional."
+		},
+		"glass": {
+			"title": "A family photograph",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Inside the printer’s watch",
+			"text": "My brother gives me his good side. The left. It’s the only way he can keep the half inch of shirt showing at the wrist. Mother had to let that sleeve out twice.",
+			"marks": [
+				{
+					"id": "sleeve",
+					"title": "A telltale cuff",
+					"text": "The other sleeve is plain.",
+					"finding": "Ed wears a brass stud at the left wrist. Father made it out of a little railway token."
+				}
+			]
+		},
+		"galley": {
+			"title": "One place left",
+			"source": "Town printing office",
+			"region_id": "usa",
+			"stamp": "First proof   /   To be checked",
+			"text": "The apprentice has set the last line twice. One E is broken. The foreman says there is only one other capital E in the shop and that’s in the headline.",
+			"labels": [
+				"11    E. HALL    FROM BREST",
+				"12    E. HALL    VIA WINNIPEG"
+			],
+			"marks": [
+				{
+					"id": "damaged",
+					"title": "The broken letter",
+					"text": "One E has a nick in its middle stroke.",
+					"finding": "The letter used on line twelve belongs to the case for the night shift."
+				}
+			]
+		},
+		"french": {
+			"title": "The woman at the gangway",
+			"source": "Miss Avery",
+			"region_id": "fra",
+			"stamp": "Brest   /   Corrections in blue",
+			"text": "A girl brought me a bundle of tickets tied up in a man’s shirt. She took the last one herself. Her name was Ellen Hall. She was a compositor, she told me.",
+			"facts": [
+				"ellen"
+			]
+		},
+		"carbon": {
+			"title": "A line in blue",
+			"source": "Embarkation office",
+			"region_id": "fra",
+			"stamp": "Brest   /   Carbon",
+			"text": "Only the left half of the typing came through. ELL. The rest is a streak of blue."
+		},
+		"salt": {
+			"title": "Time expired",
+			"source": "Embarkation office",
+			"region_id": "fra",
+			"stamp": "Disposal slip",
+			"text": "The clerk pasted private card numbers into the expired ledger. The salt has taken the writing off the cover."
+		},
+		"pass": {
+			"title": "A railway token",
+			"source": "Winnipeg porter",
+			"region_id": "can",
+			"stamp": "Ticket window   /   At 6 a.m.",
+			"text": "A man in uniform handed over his ticket. The conductor had taken two corners off it, so he gave me the stud out of his left cuff as well.",
+			"marks": [
+				{
+					"id": "corners",
+					"title": "A second fare",
+					"text": "Two corners are missing.",
+					"finding": "A woman travelling south had already used half of the same ticket."
+				}
+			]
+		},
+		"back": {
+			"title": "The back of a ticket",
+			"source": "Winnipeg porter",
+			"region_id": "can",
+			"stamp": "Station closed",
+			"text": "A porter has left a note about a man paying the balance out of his sleeve."
+		},
+		"billed": {
+			"title": "Collect on delivery",
+			"source": "Station accounts",
+			"region_id": "can",
+			"stamp": "Time expired",
+			"text": "The ticket went into the bundle for payment. The porter put a stud in an envelope without an address."
+		},
+		"first": {
+			"title": "The morning copy",
+			"source": "Apprentice",
+			"region_id": "usa",
+			"stamp": "Saved from the waste tray",
+			"text": [
+				{
+					"if": "choice/save",
+					"value": "The white space is so long a child has used it to draw a train."
+				},
+				{
+					"if": "brother+printer",
+					"value": "The two lines have come out together on the proof. Only one E has printed in full."
+				},
+				{
+					"if": "brother|printer",
+					"value": "At the end of the list there is a single E. HALL. Two families have asked for a copy."
+				},
+				"The last two lines are missing. The boy has run a black rule across the bottom."
+			]
+		},
+		"slip": {
+			"title": "A hand in the dark",
+			"source": "Apprentice",
+			"region_id": "usa",
+			"stamp": "Time book   /   Unauthorised overtime",
+			"text": "The night worker has signed with a picture of a hand, fingers spread, and five letters on the fingertips.",
+			"marks": [
+				{
+					"id": "shift",
+					"title": "Five letters",
+					"text": "The word on the hand is ELLEN.",
+					"finding": "She signed the book before the train was due. She could have set the second line herself."
+				}
+			]
+		},
+		"mirror": {
+			"title": "The night compositor",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Overprinted proof",
+			"text": "Ellen got off a goods train on the other side of the bridge. She came to the shop to see what she’d have to do to get her name into the paper."
+		},
+		"two": {
+			"title": "One fare for two",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Papers in a sleeve",
+			"text": "One ticket issued to Miss E. Hall, adult. In the space underneath somebody has added a second passenger, aged seven. Ed hasn’t been seven for nineteen years."
+		},
+		"room": {
+			"title": "A place at the press",
+			"source": "Printer’s apprentice",
+			"region_id": "usa",
+			"stamp": "Letter left under the clock",
+			"text": [
+				{
+					"if": "choice/hire",
+					"value": "Ellen has taken over the night case. She insists on having the letter with a nick. It’s how she knows her work is hers."
+				},
+				"The printing was finished in the morning. Somebody has swept a broken capital E into the gutter."
+			]
+		},
+		"window": {
+			"title": "The station window",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Platform ticket",
+			"text": "Ed has borrowed a little case of type from the newsagent. He and Ellen are sitting cross-legged on the platform spelling out words on each other’s palms."
+		},
+		"read_nightwork_sealed": {
+			"title": "A little rise",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Second reading   /   Night work",
+			"text": "The foreman made good the missing wages. The boy brought me a packet of fresh capitals. Every one an E. He told me he’d been practicing with one in each pocket.",
+			"facts": [
+				"second/nightwork"
+			]
+		},
+		"read_nightwork_appeal": {
+			"title": "Signed in ink",
+			"source": "Printing office",
+			"region_id": "usa",
+			"stamp": "Second reading   /   Night work",
+			"text": "The paper has received another correction. The boy would like us to know he is a fully paid apprentice now and has been for a week.",
+			"facts": [
+				"second/nightwork"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "two",
+			"if": "sleeve+corners",
+			"cause": "corners"
+		},
+		{
+			"id": "mirror",
+			"if": "shift+damaged",
+			"cause": "damaged"
+		}
+	],
+	"leads": {
+		"brest": {
+			"title": "Request the embarkation sheet",
+			"region_id": "fra",
+			"source": "Miss Avery",
+			"clue": "A copy of the sailing list is still in the typing pool at Brest, France.",
+			"days": 17,
+			"window": 38,
+			"file": "french",
+			"dark": "carbon",
+			"missed": "salt",
+			"via": "french",
+			"shield": "choice/set"
+		},
+		"winnipeg": {
+			"title": "Find the second ticket",
+			"region_id": "can",
+			"source": "Station porter",
+			"clue": "Ask the station in Winnipeg who rode under the initials E. H.",
+			"days": 11,
+			"window": 49,
+			"file": "pass",
+			"dark": "back",
+			"missed": "billed",
+			"via": "pass",
+			"shield": "choice/penny"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "Two people, one initial",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Manhattan, Kansas   /   At the hand press",
+			"text": "Tomorrow’s paper will carry the names of everybody expected back on the morning train. Two slips for E. Hall. Elsie’s brother was due on the early boat. The foreman has enough good type for one more line.",
+			"act": "I    /    HOMECOMING",
+			"files": [
+				"dates",
+				"galley",
+				"glass"
+			],
+			"window": 4,
+			"question": "Make room in the morning edition?",
+			"desk": {
+				"mode": "proof",
+				"name": "The foot of the roll",
+				"hint": "Retain the lines for the printer. Only one E is sound.",
+				"initial": [
+					1,
+					0,
+					0
+				],
+				"lines": [
+					{
+						"id": "brother",
+						"label": "Via Brest",
+						"text": "11   E. HALL   BREST"
+					},
+					{
+						"id": "printer",
+						"label": "Via Winnipeg",
+						"text": "12   E. HALL   WINNIPEG"
+					},
+					{
+						"id": "rule",
+						"label": "Rule",
+						"text": "________________________"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "set",
+					"label": "Set the type",
+					"detail": "The paper will go out with your selection. The correspondent will save the copy in Brest.",
+					"next": "night",
+					"delay": 36,
+					"leads": [
+						"brest"
+					],
+					"post": [
+						{
+							"days": 2,
+							"file": "first"
+						}
+					],
+					"objective": "Find the embarkation list in Brest.",
+					"wire": {
+						"id": "names",
+						"title": "A train for the homecoming",
+						"text": "The weekly paper will carry a list of those expected at the platform. The editor asks families to submit corrections.",
+						"region_id": "usa"
+					}
+				},
+				{
+					"id": "save",
+					"label": "Reserve the last line",
+					"detail": "Save the type for a correction. The strip stays blank.",
+					"next": "night",
+					"delay": 36,
+					"leads": [
+						"brest"
+					],
+					"post": [
+						{
+							"days": 2,
+							"file": "first"
+						}
+					],
+					"objective": "Request the sailing list from France while the proof is blank.",
+					"service": {
+						"title": "Printing office",
+						"text": "Last column held until the second train arrives."
+					}
+				}
+			]
+		},
+		"night": {
+			"title": "A hand without a wage",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Time book   /   Friday",
+			"text": "There’s a new hand in the composing room. Her initials are familiar. Her name in full is Ellen Hall. She says she paid her way across the border twice, once on the train and once on paper.",
+			"act": "II    /    NIGHT RATES",
+			"files": [
+				"first",
+				"slip"
+			],
+			"question": "Who pays for her ticket?",
+			"add": [
+				{
+					"if": "ellen",
+					"text": "Miss Avery at Brest remembers the shirt the tickets came wrapped in."
+				}
+			],
+			"choices": [
+				{
+					"id": "penny",
+					"label": "Set a penny aside",
+					"detail": "Pay the porter to keep a second copy even if the window shuts.",
+					"next": "form",
+					"delay": 60,
+					"leads": [
+						"winnipeg"
+					],
+					"service": {
+						"title": "Station window",
+						"text": "A copy of each fare is retained.",
+						"region_id": "can"
+					},
+					"objective": "Try the Canadian ticket window for a receipt."
+				},
+				{
+					"id": "editor",
+					"label": "Send the bill to the editor",
+					"detail": "The editor will give Ellen a printed receipt in place of wages.",
+					"next": "form",
+					"delay": 60,
+					"leads": [
+						"winnipeg"
+					],
+					"wire": {
+						"id": "fund",
+						"title": "A penny a ticket",
+						"text": "The weekly paper will reimburse a railway fare on presentation of both halves of the ticket.",
+						"region_id": "usa"
+					},
+					"objective": "Ask the Winnipeg station whether anybody travelled on half a fare."
+				}
+			]
+		},
+		"form": {
+			"title": "The broken letter",
+			"source": "Ellen Hall",
+			"region_id": "usa",
+			"stamp": "A sample of work",
+			"text": "I set my name a dozen times before I got up the nerve to pull the handle. I lifted the page. Every time I put my finger on the bad letter there was a noise in the street outside.",
+			"act": "III    /    JOB VACANT",
+			"files": [
+				"slip",
+				"first"
+			],
+			"question": "Give Ellen the night case?",
+			"add": [
+				{
+					"if": "file/mirror",
+					"text": "Elsie finds the practice sheet. A row of tiny initials just visible from the back."
+				},
+				{
+					"if": "file/two",
+					"text": "Her brother travelled on a ticket bought for a child."
+				}
+			],
+			"choices": [
+				{
+					"id": "hire",
+					"label": "Put her on the payroll",
+					"detail": "Ellen gets to write the second edition.",
+					"next": "shop",
+					"delay": 71,
+					"post": [
+						{
+							"days": 12,
+							"file": "room"
+						}
+					],
+					"service": {
+						"title": "Printing office",
+						"text": "Both cases open. One new hand engaged."
+					},
+					"objective": "Ellen will bring in her own form of the roll."
+				},
+				{
+					"id": "platform",
+					"label": "Give her a platform ticket",
+					"detail": "Send her to meet Ed by the station window.",
+					"next": "train",
+					"delay": 71,
+					"post": [
+						{
+							"days": 12,
+							"file": "window"
+						}
+					],
+					"objective": "Look for the spare case of type at the station."
+				},
+				{
+					"id": "split",
+					"label": "Split the wages",
+					"detail": "Give both travellers a share in the next edition. Ellen sets the line.",
+					"next": "shop",
+					"delay": 71,
+					"requires": "file/two+shift|file/mirror+ellen",
+					"reason": "Verify the second fare and Ellen’s hand, or link the damaged letter with the Brest account.",
+					"facts": [
+						"equal"
+					],
+					"post": [
+						{
+							"days": 12,
+							"file": "room"
+						}
+					],
+					"objective": "Wait for the first copy under two signatures."
+				}
+			]
+		},
+		"shop": {
+			"title": "A second case",
+			"source": "Ellen Hall",
+			"region_id": "usa",
+			"stamp": "The homecoming edition",
+			"text": "Ellen opens the night case. Every capital letter has been turned to face the back. An entire town set backwards, down to the name of the boy who takes the money for the paper.",
+			"act": "IV    /    THREE HUNDRED COPIES",
+			"files": [
+				"room"
+			],
+			"question": "Turn the letters back?",
+			"choices": [
+				{
+					"id": "reset",
+					"label": "Reset the page",
+					"detail": "Publish the corrections in daylight.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "mirror",
+					"label": "Leave it as she set it",
+					"detail": "Give every subscriber a small square of mirror.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"train": {
+			"title": "The last two tickets",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"stamp": "Local train   /   Last carriage",
+			"text": "On the window beside the two travellers, written in steam, the initials E. H. Ed has his brass stud back. Ellen has brought a spare one. The conductor wants a single name for the register.",
+			"act": "IV    /    ONE PLACE",
+			"files": [
+				"window"
+			],
+			"question": "Whose name?",
+			"choices": [
+				{
+					"id": "elsie",
+					"label": "Give him Elsie’s name",
+					"detail": "Put the compositor on the train.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "refuse",
+					"label": "Give him both tickets",
+					"detail": "Present both halves of the fare together.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "The corrections column",
+			"source": "Town printing office",
+			"region_id": "usa",
+			"stamp": "Second edition",
+			"text": "Every person listed writes in to correct one little thing. The colour of a shirt, the time a train came in, the name of a sister. The next edition has room for nothing else.",
+			"effect": "The weekly reserves a permanent column for corrections.",
+			"afterword": "A new capital E arrives in a matchbox, with a tiny nick filed into the middle.",
+			"service": {
+				"title": "The corrections column",
+				"text": "The weekly reserves a permanent column for corrections."
+			},
+			"after_days": 122,
+			"add": [
+				{
+					"if": "equal",
+					"text": "There are two signatures under the leading article, set from opposite ends of the line."
+				}
+			]
+		},
+		"b": {
+			"title": "An edition for the mirror",
+			"source": "Town printing office",
+			"region_id": "usa",
+			"stamp": "Second edition",
+			"text": "Walking down the street that evening, Elsie can see hundreds of people holding mirrors up to their faces. Every one of them is reading the paper aloud. E. Hall, right at the end, takes them the longest.",
+			"effect": "A printer stays on the night shift to reset the town’s names.",
+			"afterword": "The barber has pasted the last copy behind his chair. People ask for a little off the back, then stop him while they finish their line.",
+			"service": {
+				"title": "An edition for the mirror",
+				"text": "A printer stays on the night shift to reset the town’s names."
+			},
+			"after_days": 122
+		},
+		"c": {
+			"title": "The compositor’s seat",
+			"source": "Town printing office",
+			"region_id": "usa",
+			"stamp": "Second edition",
+			"text": "Elsie looks up from the register to find her printing office moving past the window. At the back door a girl in her apron throws a handful of white paper into the air. The train carries it along for a mile.",
+			"effect": "The next rail sheet names three separate travellers with the same initials.",
+			"afterword": "In the town paper an advertisement for a printer. Preference given to someone who already knows the way home.",
+			"service": {
+				"title": "The compositor’s seat",
+				"text": "The next rail sheet names three separate travellers with the same initials."
+			},
+			"after_days": 122
+		},
+		"d": {
+			"title": "Full fare",
+			"source": "Town printing office",
+			"region_id": "usa",
+			"stamp": "Second edition",
+			"text": "Ed and Ellen fold their two halves along the old crease. The conductor punches both. A round white moon falls into the palm of his hand. He holds it up to the light before he asks them to sit down.",
+			"effect": "The station accepts the two slips. Neither passenger has to return the stud.",
+			"afterword": "A little round piece of cardboard comes back with the mail. On the front an E, on the back another one.",
+			"service": {
+				"title": "Full fare",
+				"text": "The station accepts the two slips. Neither passenger has to return the stud."
+			},
+			"after_days": 122
+		}
+	},
+	"checks": [
+		{
+			"id": "nightwork",
+			"if": "file/slip",
+			"tab": "Night work",
+			"source": "Elsie Hall",
+			"region_id": "usa",
+			"title": "Who printed the second name?",
+			"text": "The foreman is threatening to dock the boy’s wages for a repeated line. Elsie can show that somebody else was in the shop.",
+			"question": "Which two exhibits place the second line in a particular case of type and put another hand at that case?",
+			"hint": "Check the break in the E and the five letters in the time book.",
+			"items": [
+				{
+					"file": "galley",
+					"name": "The last line",
+					"line": "The broken E on line twelve belongs to the night case.",
+					"miss": "",
+					"requires": "damaged",
+					"hint": "Mark the broken capital in the proof."
+				},
+				{
+					"file": "glass",
+					"name": "A photograph",
+					"line": "Ed is sitting with his left hand turned out.",
+					"miss": "The photograph was taken before the boy was apprenticed."
+				},
+				{
+					"file": "first",
+					"name": "The morning copy",
+					"line": "A saved proof from the waste tray.",
+					"miss": "The working copy records an editorial instruction. It gives no time or hand."
+				},
+				{
+					"file": "slip",
+					"name": "Overtime",
+					"line": "The five letters on the night worker’s hand spell ELLEN.",
+					"miss": "",
+					"requires": "shift",
+					"hint": "Read the night worker’s mark."
+				}
+			],
+			"answer": [
+				0,
+				3
+			],
+			"resolved": "There was a second hand at the night case. The apprentice cannot be held responsible for the late impression.",
+			"sealed": {
+				"label": "Clear the boy privately",
+				"detail": "Send the evidence to the foreman. Only the boy receives a copy.",
+				"days": 17,
+				"file": "read_nightwork_sealed"
+			},
+			"appeal": {
+				"label": "Publish a correction",
+				"detail": "Clear the apprentice in the paper. Keep the night worker’s name off the page.",
+				"days": 9,
+				"file": "read_nightwork_appeal",
+				"wire": {
+					"id": "ask_nightwork",
+					"title": "Correction from the printer",
+					"text": "The apprentice was off duty at the time the final lines of the homecoming roll were set. The editor takes responsibility.",
+					"region_id": "usa",
+					"source": "Printing office"
+				}
+			}
+		}
+	]
+}
+

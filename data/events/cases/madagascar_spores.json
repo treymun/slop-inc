@@ -1,0 +1,674 @@
+{
+	"title": "Madagascar Spores",
+	"thread": "Vola Rakoto",
+	"objective": "Find out which knock comes from the far side. Keep a line open to the people outside.",
+	"interruption": "The recording runs out",
+	"cut": "The dock tape ends at a scratch in the concrete. Behind the wall, for the last half second, the rain sounds very far away.",
+	"silence": "The harbour recorder ran on its own batteries. The only sound on the final reel is a thin rain tapping three times on metal.",
+	"recovered": "At the auction of dock equipment a child held up a yellow boot and shouted ‘sold’ before the man with the hammer could speak.",
+	"remaining": "The tide table ends with a note from the harbour clerk. The rain gauge inside the shed must be emptied daily.",
+	"secrets": [
+		{
+			"id": "vessel",
+			"if": "hold_rhythm+long_pause",
+			"cause": "long_pause"
+		},
+		{
+			"id": "song",
+			"if": "return_rhythm+father|vessel_name+father",
+			"cause": "father"
+		}
+	],
+	"leads": {
+		"light": {
+			"title": "Try the lighthouse",
+			"region_id": "lka",
+			"source": "Anu Perera",
+			"clue": "Send Vola’s timing strip to the light outside Colombo.",
+			"days": 11,
+			"window": 32,
+			"file": "colombo",
+			"dark": "light_out",
+			"missed": "ship_lost",
+			"via": "colombo",
+			"shield": "choice/tape"
+		},
+		"cape": {
+			"title": "Ask at the glass shop",
+			"region_id": "zaf",
+			"source": "Leah Jacobs",
+			"clue": "Request the Cape Town family’s answering rhythm.",
+			"days": 13,
+			"window": 42,
+			"file": "glass",
+			"dark": "counter",
+			"missed": "parcel",
+			"via": "glass",
+			"shield": "choice/daughter"
+		}
+	},
+	"documents": {
+		"hand": {
+			"title": "The first two are me",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Toamasina   /   Pier 6",
+			"text": "A shipping label on a sealed container lists one hundred square metres of forest. Rain is falling inside. Vola puts her daughter’s recorder against the wall.",
+			"audio": "case_vola_wall",
+			"transcript": "The first two are me. Leave a space. The next one comes through the wall."
+		},
+		"taps": {
+			"title": "Contact microphone",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Against the steel",
+			"text": "The rain is close to the microphone. A tap on the container sounds hollow until someone taps back.",
+			"audio": "case_vola_knocks",
+			"transcript": "Two close taps. Two beats of rest. One distant knock. The pattern repeats.",
+			"labels": [
+				"BEAT   1   2   3   4   5",
+				"WALL   ×   ×   –   –   –",
+				"FAR    –   –   –   –   ×"
+			],
+			"marks": [
+				{
+					"id": "long_pause",
+					"title": "The rests",
+					"text": "Beats three and four are silent.",
+					"finding": "At this speed the gap is just long enough to say the name of a ship."
+				}
+			]
+		},
+		"colombo": {
+			"title": "The lamp keeper’s strip",
+			"source": "Anu Perera",
+			"region_id": "lka",
+			"stamp": "Colombo   /   Lantern room",
+			"text": "A sailor from Cape Town made this rhythm on a drinking glass. He called the ship Violette and used to leave a space in the middle so his daughter could say her name.",
+			"facts": [
+				"lamp"
+			],
+			"marks": [
+				{
+					"id": "vessel_name",
+					"title": "Violette",
+					"text": "A ship with a flower on her funnel.",
+					"finding": "The lighthouse log gives Violette no arrival hour. Only the time of a first knock."
+				}
+			]
+		},
+		"light_out": {
+			"title": "The lamp is dark",
+			"source": "Lantern room",
+			"region_id": "lka",
+			"stamp": "No current",
+			"text": "Part of the message was taken down in pencil after the lamp failed. A ship’s name beginning with V."
+		},
+		"ship_lost": {
+			"title": "A missed turn",
+			"source": "Lantern room",
+			"region_id": "lka",
+			"stamp": "Watch closed",
+			"text": "The keeper handed in the unused timing strip at the end of her watch. A scrap too wet to read came back in the post."
+		},
+		"glass": {
+			"title": "The other side",
+			"source": "Leah Jacobs",
+			"region_id": "zaf",
+			"stamp": "Cape Town   /   Glass shop",
+			"text": "Dad would tap twice. I gave him one back, then two more if he’d been gone a long time. It’s the second set you want, the one at the other end of the glass.",
+			"facts": [
+				"glass_house"
+			],
+			"labels": [
+				"LEAH   ×   –   –   ×   ×"
+			],
+			"marks": [
+				{
+					"id": "father",
+					"title": "His daughter’s sign",
+					"text": "The daughter reverses the rhythm.",
+					"finding": "The reply goes on beats one, four and five. The ship will turn towards a family call."
+				}
+			]
+		},
+		"counter": {
+			"title": "The counter glass",
+			"source": "Harbour post",
+			"region_id": "zaf",
+			"stamp": "Lock on the door",
+			"text": "Two circles have been cut into the glass counter. Vola can tell they were made with the rim of a very small cup."
+		},
+		"parcel": {
+			"title": "Broken in transit",
+			"source": "Harbour post",
+			"region_id": "zaf",
+			"stamp": "Claim refused",
+			"text": "The parcel arrived after collection. A message in the packing straw asks for a glass to be returned unbroken."
+		},
+		"vessel": {
+			"title": "Hill chart",
+			"source": "Vola’s daughter",
+			"region_id": "mdg",
+			"stamp": "Inside the lid of the recorder",
+			"text": "I had to turn Mum’s strip upside down. The little marks are trees. There’s a hill behind them with a boat on top.",
+			"facts": [
+				"hill"
+			]
+		},
+		"song": {
+			"title": "A string of lights",
+			"source": "Signal room",
+			"region_id": "mdg",
+			"stamp": "Copied by ear",
+			"text": "A little girl sings three syllables into the space. Violette. Out in the bay the lights of a ship come on one at a time.",
+			"facts": [
+				"music"
+			]
+		},
+		"first": {
+			"title": "Reply on the dock",
+			"source": "Harbour master",
+			"region_id": "mdg",
+			"stamp": "First watch",
+			"text": [
+				{
+					"if": "hold_rhythm",
+					"value": "The exact rhythm brought an answer in the same key. The floor is still dry, except for the prints of two bare feet."
+				},
+				{
+					"if": "hush",
+					"value": "Vola stood quite still until the rain grew loud enough to shake the lock."
+				},
+				"The watchman has never heard this signal before. He writes it down to ask the boats."
+			],
+			"add": [
+				{
+					"if": "choice/open",
+					"text": "A narrow path leads away from the open doors into the trees."
+				},
+				{
+					"if": "choice/tape",
+					"text": "The seal is intact. Its number keeps changing on the recording."
+				}
+			]
+		},
+		"second": {
+			"title": "Without a voice",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Second watch",
+			"text": [
+				{
+					"if": "choice/daughter",
+					"value": "I let the girl have her recorder back. She holds it to her ear when there is no sound at all."
+				},
+				"The clerk has put the tape in a box of weather instruments. I have been asked to predict the end of the rain."
+			]
+		},
+		"last": {
+			"title": "One pair of boots",
+			"source": "Pier clerk",
+			"region_id": "mdg",
+			"stamp": "Equipment ledger",
+			"text": [
+				{
+					"if": "return_rhythm",
+					"value": "A yellow boot drifted up against the quay. A second came in from the opposite direction. The two have been laced together."
+				},
+				"A parcel of yellow boots addressed to a ship with no berth. The left one is full of water."
+			]
+		},
+		"read_interval_sealed": {
+			"title": "A mouthful of water",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Second reading   /   A pause",
+			"text": "I thought she’d just say it. She filled a glass to the brim, leaned her mouth on the edge and whispered into it. I put the glass away with her good shoes. The water’s still moving.",
+			"facts": [
+				"second/interval"
+			]
+		},
+		"read_interval_appeal": {
+			"title": "A slip on the other side",
+			"source": "Tally clerk",
+			"region_id": "mdg",
+			"stamp": "Second reading   /   A pause",
+			"text": "Every other boat on the quay has moved away from its mooring by the width of a child’s shoulders. We took a measure to it. Nobody could say which gap was hers.",
+			"facts": [
+				"second/interval"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A forest in the hold",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Toamasina   /   Late shift",
+			"text": "At the end of the pier a locked container is full of rain. The men are standing clear of the door. Vola recognises two of the sounds on her daughter’s recorder. She made them.",
+			"act": "I    /    THE WALL",
+			"files": [
+				"hand",
+				"taps"
+			],
+			"desk": {
+				"mode": "pulse",
+				"name": "Send a pulse",
+				"hint": "Select beats. Try to reproduce the strip on the contact microphone. The printed pattern is in your file.",
+				"initial": [
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			"question": "Where should she listen?",
+			"choices": [
+				{
+					"id": "open",
+					"label": "Break the seal",
+					"detail": "Step inside. The original pattern goes to Colombo by the night watch.",
+					"next": "lamp",
+					"delay": 52,
+					"post": [
+						{
+							"days": 8,
+							"file": "first"
+						}
+					],
+					"leads": [
+						"light"
+					],
+					"service": {
+						"title": "Pier 6",
+						"text": "Open inspection. The watch has the only timing strip."
+					}
+				},
+				{
+					"id": "tape",
+					"label": "Record the rain",
+					"detail": "Leave the container shut. Save a second copy in case the light fails.",
+					"next": "lamp",
+					"delay": 52,
+					"post": [
+						{
+							"days": 8,
+							"file": "first"
+						}
+					],
+					"leads": [
+						"light"
+					],
+					"service": {
+						"title": "Pier 6",
+						"text": "Container sealed. A second tape leaves for Colombo."
+					}
+				}
+			],
+			"objective": "Send the timing strip to Colombo. Listen for a ship’s name."
+		},
+		"lamp": {
+			"title": "Weather report",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Overnight recording",
+			"text": "The pier watch wants to give the recording to the weather office. Vola’s daughter wants it back. A sound she made as a little girl is in there somewhere.",
+			"act": "II    /    BETWEEN DROPS",
+			"files": [
+				"first",
+				"taps"
+			],
+			"question": "Who takes the master?",
+			"add": [
+				{
+					"if": "hill",
+					"text": "She has drawn a little chart of the trees under the recorder lid."
+				},
+				{
+					"if": "lamp",
+					"text": "The light outside Colombo knows the call. They suggest asking in a Cape Town glass shop."
+				}
+			],
+			"choices": [
+				{
+					"id": "daughter",
+					"label": "Let her keep it",
+					"detail": "The family can pass it on even if the glass shop closes.",
+					"next": "reply",
+					"delay": 73,
+					"leads": [
+						"cape"
+					],
+					"post": [
+						{
+							"days": 19,
+							"file": "second"
+						}
+					]
+				},
+				{
+					"id": "weather",
+					"label": "File a weather return",
+					"detail": "Give the people on the pier a public copy. The family has to collect a duplicate in person.",
+					"next": "reply",
+					"delay": 73,
+					"leads": [
+						"cape"
+					],
+					"post": [
+						{
+							"days": 19,
+							"file": "second"
+						}
+					],
+					"wire": {
+						"id": "rain",
+						"title": "Rain reported inside a freight container",
+						"text": "Dock workers have submitted a strip of sound to the local weather office. The gauge on the roof is dry.",
+						"region_id": "mdg"
+					}
+				}
+			],
+			"objective": "Ask for the sailor’s reply in Cape Town. His daughter kept the rhythm."
+		},
+		"reply": {
+			"title": "The name of a ship",
+			"source": "Leah Jacobs",
+			"region_id": "zaf",
+			"stamp": "Glass counter   /   Return line",
+			"text": "A sailor’s trick. Turn a drinking glass heel up and tap the rim. Somewhere in the harbour another glass will break on the same note.",
+			"act": "III    /    THE ANSWER",
+			"files": [
+				"second"
+			],
+			"desk": {
+				"mode": "pulse",
+				"name": "Answer through glass",
+				"hint": "Return the family call, or keep the line open in silence. A matched return can bring a voice to the pier.",
+				"initial": [
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			"question": "Where will the answer go?",
+			"add": [
+				{
+					"if": "father",
+					"text": "Leah marks beats one, four and five. The silent beats belong to the ship."
+				},
+				{
+					"if": "!glass_house",
+					"text": "Vola thinks a return should be the first message turned round."
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Send from the first position",
+					"detail": "Vola stays where she first heard the rain.",
+					"next": [
+						{
+							"if": "choice/open",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 92,
+					"post": [
+						{
+							"days": 27,
+							"file": "last"
+						}
+					]
+				},
+				{
+					"id": "move",
+					"label": "Bring the recorder across",
+					"detail": "Exchange the two listening posts. A family signal will be heard on the far side.",
+					"next": [
+						{
+							"if": "choice/open",
+							"value": "right"
+						},
+						"left"
+					],
+					"delay": 92,
+					"requires": "hill|glass_house|lamp+choice/weather",
+					"reason": "Find the hill chart, a reply from the glass shop or a public copy from the light.",
+					"post": [
+						{
+							"days": 27,
+							"file": "last"
+						}
+					]
+				}
+			],
+			"objective": "Look for a parcel addressed to a ship."
+		},
+		"left": {
+			"title": "A canopy of stars",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Inside the hold",
+			"text": "The path into the trees is lined with shipping labels. Vola can smell the tide rising. Someone has tied two yellow boots to the branches over her head.",
+			"act": "IV    /    THE PATH",
+			"files": [
+				"last"
+			],
+			"question": "Where does the path stop?",
+			"choices": [
+				{
+					"id": "walk",
+					"label": "Walk uphill",
+					"detail": "Leave the door open to the people behind her.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "lock",
+					"label": "Lock the door",
+					"detail": "Keep the rain on the far side of the steel.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "The names in the rain",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"stamp": "Outside the hold",
+			"text": "Between the drops a crowd is reciting the names of ships that never came home. Vola can hear the little girl who has had the recorder all this time.",
+			"act": "IV    /    THE PIER",
+			"files": [
+				"last"
+			],
+			"question": "Who should answer?",
+			"choices": [
+				{
+					"id": "pier",
+					"label": "Play it on the pier",
+					"detail": "Call the sailors’ names in the order they left.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "reverse",
+					"label": "Reverse the tape",
+					"detail": "Return the names in the opposite order.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "A second island",
+			"source": "Pier 6 ledger",
+			"region_id": "mdg",
+			"stamp": "The final tide",
+			"text": "From the hill Vola can see Madagascar. On the beach opposite, her daughter waves both arms. Vola holds up the recorder. The girl takes hers out of a pocket.",
+			"effect": "The final manifest lists two islands under one address.",
+			"afterword": "In the pocket of the left boot a coil of fine thread leads through a hole in the toe. It pulls tight whenever the other island goes out to sea.",
+			"service": {
+				"title": "A second island",
+				"text": "The final manifest lists two islands under one address."
+			},
+			"after_days": 146,
+			"add": [
+				{
+					"if": "music",
+					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+				},
+				{
+					"if": "reply/hush",
+					"text": "The gap you left in the recording has filled with water."
+				}
+			]
+		},
+		"b": {
+			"title": "Dry season",
+			"source": "Pier 6 ledger",
+			"region_id": "mdg",
+			"stamp": "The final tide",
+			"text": "The door closes. The rain stops in the container and starts inside the left-luggage lockers across town. At the last locker a yellow boot is already waiting.",
+			"effect": "Pier inspection closed. The locker office retains the spare key.",
+			"afterword": "Someone has put a saucer out for each drop. Number six has the beginnings of a forest.",
+			"service": {
+				"title": "Dry season",
+				"text": "Pier inspection closed. The locker office retains the spare key."
+			},
+			"after_days": 146,
+			"add": [
+				{
+					"if": "music",
+					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+				},
+				{
+					"if": "reply/hush",
+					"text": "The gap you left in the recording has filled with water."
+				}
+			]
+		},
+		"c": {
+			"title": "The roll call",
+			"source": "Pier 6 ledger",
+			"region_id": "mdg",
+			"stamp": "The final tide",
+			"text": "A sailor answers to every name. By dawn he remembers which one is his. He asks for a glass of water, and then for two glasses.",
+			"effect": "One missing name struck off the harbour register.",
+			"afterword": "A receipt for a parcel of thin glass. The delivery man has written HANDLE AS YOU WOULD A BELL in three places.",
+			"service": {
+				"title": "The roll call",
+				"text": "One missing name struck off the harbour register."
+			},
+			"after_days": 146,
+			"add": [
+				{
+					"if": "music",
+					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+				},
+				{
+					"if": "reply/hush",
+					"text": "The gap you left in the recording has filled with water."
+				}
+			]
+		},
+		"d": {
+			"title": "High tide",
+			"source": "Pier 6 ledger",
+			"region_id": "mdg",
+			"stamp": "The final tide",
+			"text": "One by one the ships are named backwards. Their bows appear over the horizon. Behind them the rain stops in a straight line.",
+			"effect": "The register accepts the names in reverse order.",
+			"afterword": "Night after night a sailor climbs down the ladder from the last ship to say good morning to the dark.",
+			"service": {
+				"title": "High tide",
+				"text": "The register accepts the names in reverse order."
+			},
+			"after_days": 146,
+			"add": [
+				{
+					"if": "music",
+					"text": "Leah says the ship’s name once into the space between the knocks. For the first time she can hear the sea."
+				},
+				{
+					"if": "reply/hush",
+					"text": "The gap you left in the recording has filled with water."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "interval",
+			"if": "file/colombo",
+			"tab": "A pause",
+			"source": "Vola Rakoto",
+			"region_id": "mdg",
+			"title": "Cargo carried free",
+			"text": "The tally clerk has entered one hundred square metres of forest and one item of luggage. He says the knock was ordinary timber settling against the side. Vola wants him to listen to what fits between the knocks.",
+			"question": "Which two sources give a duration and a name for the silence?",
+			"hint": "Compare the gap on the microphone with the lamp keeper’s strip.",
+			"items": [
+				{
+					"file": "colombo",
+					"name": "On the glass",
+					"line": "A sailor called his ship Violette. He left room for a name.",
+					"miss": "",
+					"requires": "vessel_name",
+					"hint": "Mark the vessel on the lamp keeper’s strip."
+				},
+				{
+					"file": "hand",
+					"name": "Shipping label",
+					"line": "One hundred square metres of forest on the bill of lading.",
+					"miss": "The printed quantity tells you nothing about the space between the knocks."
+				},
+				{
+					"file": "first",
+					"name": "On the pier",
+					"line": "The watch listened at the lock.",
+					"miss": "The watch heard what Vola sent. She needs a record of the gap on the original."
+				},
+				{
+					"file": "taps",
+					"name": "On the steel",
+					"line": "Between the knocks a space just long enough to say a ship’s name.",
+					"miss": "",
+					"requires": "long_pause",
+					"hint": "Mark the pause on the microphone."
+				}
+			],
+			"answer": [
+				0,
+				3
+			],
+			"resolved": "The tally clerk writes VIOLETTE in the gap. Every time he makes a fair copy the name moves a little closer to the door.",
+			"sealed": {
+				"label": "Let the girl fill the space",
+				"detail": "Keep it off the shipping return. Ask the family for the original.",
+				"days": 16,
+				"file": "read_interval_sealed"
+			},
+			"appeal": {
+				"label": "Add the name to the shipping list",
+				"detail": "Publish the ship’s name and ask the quay which berth to give her.",
+				"days": 14,
+				"file": "read_interval_appeal",
+				"wire": {
+					"id": "ask_interval",
+					"title": "An extra berth requested",
+					"text": "Dock staff ask that space be kept alongside the quay for a vessel named Violette. No arrival time was supplied.",
+					"region_id": "mdg",
+					"source": "Tally clerk"
+				}
+			}
+		}
+	]
+}
+

@@ -1,0 +1,670 @@
+{
+	"title": "Homeward Bound",
+	"thread": "Luc Moreau",
+	"objective": "Sort three things from the sack and find out how many sons are coming home.",
+	"interruption": "Undelivered",
+	"cut": "The sack was put back aboard with the chalk still fresh on the canvas. The quay clerk has left the number of men blank.",
+	"silence": "For years the mailbags came in two colours. The brown ones were for letters going out. The red ones came home. The harbour was full of red.",
+	"recovered": "The counting house sold the sacks for pennies. One, washed six times and turned inside out, became the apron of a baker in Brest.",
+	"remaining": "A door overlooking the quay has a brass knocker the shape of a sailor’s hand. There’s a little ring on the middle finger.",
+	"secrets": [
+		{
+			"id": "confession",
+			"if": "mother_ring+flour|mother_ring+oven",
+			"cause": "mother_ring"
+		},
+		{
+			"id": "birth",
+			"if": "seal+whole_sack|seal+sealwax",
+			"cause": "seal"
+		}
+	],
+	"leads": {
+		"dover": {
+			"title": "Ask at Dover",
+			"region_id": "gbr",
+			"source": "Mrs Crane",
+			"clue": "Collect the mailbag docket at Dover, across the Channel.",
+			"days": 8,
+			"window": 38,
+			"file": "docket",
+			"dark": "porter",
+			"missed": "fire",
+			"via": "docket",
+			"shield": "dover_ring"
+		},
+		"halifax": {
+			"title": "Find the ship’s cook",
+			"region_id": "can",
+			"source": "Jacques Bell",
+			"clue": "An old mess number takes you to Halifax, Canada.",
+			"days": 19,
+			"window": 52,
+			"file": "cook",
+			"dark": "marks",
+			"missed": "sailed",
+			"via": "cook",
+			"shield": "choice/pay"
+		}
+	},
+	"documents": {
+		"voice": {
+			"title": "The first summer",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Letter read aloud   /   Brest",
+			"text": "The sheet was folded round a cheap brass ring. A crescent of scorched paper has flaked off the corner.",
+			"audio": "case_luc_baker",
+			"transcript": "My mother can tell you how many loaves I burnt the first summer. She’ll remember the ring. I hope she remembers the ring.",
+			"marks": [
+				{
+					"id": "oven",
+					"title": "Scorched paper",
+					"text": "There’s flour mixed into the seal.",
+					"finding": "One black crumb stuck to the wax, a tiny impression of a letter M."
+				}
+			]
+		},
+		"torn": {
+			"title": "Assorted correspondence",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Three pieces   /   One hand",
+			"text": "The recipe is for wedding bread. The invitation bears a pair of names. The ring is small enough to fit a child.",
+			"labels": [
+				"1    RECIPE     /    40 LOAVES",
+				"2    MARIAGE    /    LUC & AGNÈS",
+				"3    BAGUE      /    M. MOREAU"
+			],
+			"marks": [
+				{
+					"id": "flour",
+					"title": "Forty loaves",
+					"text": "A burnt crust has been sewn to the page.",
+					"finding": "The baker kept count with a notch in the table. Forty marks."
+				}
+			]
+		},
+		"docket": {
+			"title": "The wrong bag",
+			"source": "Mrs Crane",
+			"region_id": "gbr",
+			"stamp": "Dover   /   Red sack",
+			"text": "A Canadian regiment took the wrong bag aboard. I cut the tag off with my nail scissors. On the back you’ll find the number of the cook who came back for it.",
+			"facts": [
+				"tag"
+			]
+		},
+		"porter": {
+			"title": "Blue pencil",
+			"source": "Kent messenger",
+			"region_id": "gbr",
+			"stamp": "Dover   /   Return",
+			"text": "A porter rescued the loose ends of a docket in the confusion. Just the words Ship’s cook, Halifax in blue pencil."
+		},
+		"fire": {
+			"title": "Proof burned",
+			"source": "Post Office",
+			"region_id": "gbr",
+			"stamp": "Dover   /   Return",
+			"text": "Sack tags have been burned at the end of the quarter, by order of the head office."
+		},
+		"cook": {
+			"title": "The mess deck",
+			"source": "Jacques Bell",
+			"region_id": "can",
+			"stamp": "Halifax   /   A copy in fat pencil",
+			"text": "There were forty of us. Each man wrote a letter for somebody who wasn’t coming back. We all chose Luc.",
+			"marks": [
+				{
+					"id": "seal",
+					"title": "A thumbprint",
+					"text": "The cook sealed his letter with a child’s ring.",
+					"finding": "The letter M in the wax is upside down. Turn over the seal and the paper underneath comes away."
+				}
+			]
+		},
+		"marks": {
+			"title": "Slop chest",
+			"source": "Ship’s purser",
+			"region_id": "can",
+			"stamp": "Forwarded account",
+			"text": "They say the mess wrote letters for the boys left behind. The cook left his own in the chest when the agent’s office shut."
+		},
+		"sailed": {
+			"title": "Outward bound",
+			"source": "Port clerk",
+			"region_id": "can",
+			"stamp": "Expired ticket",
+			"text": "The crew signed for another voyage. Their letters reached the quay ahead of this enquiry."
+		},
+		"confession": {
+			"title": "A ring for the dough",
+			"source": "Mme Moreau",
+			"region_id": "fra",
+			"stamp": "Private   /   Found in the bread bin",
+			"text": "His father made the stamp the summer we took Luc on. One mark on every loaf. A boy must have a trade to fall back upon, even if he intends to sail."
+		},
+		"birth": {
+			"title": "Certificate of birth",
+			"source": "Civil register",
+			"region_id": "can",
+			"stamp": "Extract   /   Age one day",
+			"text": "The entry gives Brest as the place of birth and Halifax as the port of embarkation. Luc Moreau, aged one day. The mother signs with the same M."
+		},
+		"receipt": {
+			"title": "Acknowledgement",
+			"source": "Port clerk",
+			"region_id": "fra",
+			"stamp": "Certificate   /   Proof of delivery",
+			"text": [
+				{
+					"if": "mother_ring",
+					"value": "Mme Moreau wore the ring for an hour. Her hand was white to the wrist with flour."
+				},
+				{
+					"if": "dover_ring",
+					"value": "Mrs Crane has stitched the ring into the corner of a docket for safekeeping."
+				},
+				{
+					"if": "sailor_ring",
+					"value": "A sailor knocked on a cabin door with the heavy end of the ring."
+				},
+				"The sack went back into store. The key will be handed over at dawn."
+			]
+		},
+		"train": {
+			"title": "Third class",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Contents of a reply",
+			"text": "One chit for railway fare, any station. A little tooth mark in the corner. The reverse is blank.",
+			"marks": [
+				{
+					"id": "sealwax",
+					"title": "Endorsement",
+					"text": "Rubbing the corner lifts a film of wax.",
+					"finding": "A thumbprint, and the sole of a baby’s foot."
+				}
+			]
+		},
+		"price": {
+			"title": "The cost of a berth",
+			"source": "Mme Moreau",
+			"region_id": "fra",
+			"stamp": "Enclosed with a piece of string",
+			"text": [
+				{
+					"if": "choice/pay",
+					"value": "I will let you pay for the boy. I insist on finding the money for his bride."
+				},
+				"Come to supper. I have sold the old long table and ordered another. We shall have more room when the leaves are out."
+			]
+		},
+		"supper": {
+			"title": "A change of address",
+			"source": "Agnès",
+			"region_id": "fra",
+			"stamp": "Reply paid",
+			"text": "I’m the girl who had to eat the burnt ones. His mother said it would put a curl in my hair. I’ve been saving this seat for nearly five years."
+		},
+		"read_seal_sealed": {
+			"title": "Home delivery",
+			"source": "Mme Moreau",
+			"region_id": "fra",
+			"stamp": "Second reading   /   A penny",
+			"text": "Paid today for one child, home delivery, still warm. Underneath the sum Luc recognises the only word his father ever crossed out of the book. Returned.",
+			"facts": [
+				"second/seal"
+			]
+		},
+		"read_seal_appeal": {
+			"title": "A little boy’s hand",
+			"source": "Ticket office",
+			"region_id": "fra",
+			"stamp": "Second reading   /   A penny",
+			"text": "A baker’s boy appeared at the second window with a very old gentleman’s watch and a photograph. On the back somebody had written ‘Luc, aged sixty’. We gave him a penny to go home.",
+			"facts": [
+				"second/seal"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "The last post",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   The morning tide",
+			"text": "Forty men come down the gangplank. Each man hands Luc a letter for his mother. Forty identical signatures. He keeps the one with a little scorched corner. The postman says Luc brought it ashore last winter.",
+			"act": "I    /    RED SACK",
+			"window": 12,
+			"files": [
+				"voice",
+				"torn"
+			],
+			"question": "Who will open the letters?",
+			"desk": {
+				"mode": "sort",
+				"name": "Three enclosures",
+				"hint": "Choose an address for each. Dover can hold a docket with the ring. Mother will know what to do with it at home.",
+				"initial": [
+					0,
+					0,
+					1
+				]
+			},
+			"choices": [
+				{
+					"id": "read",
+					"label": "Let Luc read them",
+					"detail": "Open the forty envelopes. The enclosures go on to your chosen addresses.",
+					"next": "berth",
+					"delay": 49,
+					"leads": [
+						"dover"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "receipt"
+						}
+					],
+					"objective": "Ask at Dover about a docket on the red sack.",
+					"service": {
+						"title": "Opened at the quay",
+						"text": "Forty letters put aside for inspection."
+					}
+				},
+				{
+					"id": "quay",
+					"label": "Take them to the quay",
+					"detail": "Dispatch only the enclosures. Leave the sealed sack aboard the night boat.",
+					"next": "berth",
+					"delay": 49,
+					"leads": [
+						"dover"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "receipt"
+						}
+					],
+					"objective": "Ask at Dover about a docket on the red sack.",
+					"service": {
+						"title": "Aboard the night boat",
+						"text": "Forty sealed letters held for the crossing."
+					}
+				}
+			]
+		},
+		"berth": {
+			"title": "A penny for the crossing",
+			"source": "Mrs Crane",
+			"region_id": "gbr",
+			"stamp": "Dover   /   Office copy",
+			"text": "The postmistress has an odd account to settle. Forty fares from Halifax to Brest. Forty returns to the port on the same ship. Somebody has travelled both ways for a penny.",
+			"act": "II    /    PROOF OF AGE",
+			"files": [
+				"receipt",
+				"train"
+			],
+			"window": 28,
+			"question": "Where should the penny come from?",
+			"add": [
+				{
+					"if": "tag",
+					"text": "The cook’s number on the tag is the same as the fare on the bill. One."
+				},
+				{
+					"if": "file/confession",
+					"text": "She has drawn a baker’s mark beside the name of the smallest passenger."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "A notice to shipowners",
+				"hint": "Keep only what the paying passenger wants printed.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "child",
+						"label": "Child",
+						"text": "ONE CHILD"
+					},
+					{
+						"id": "wedding",
+						"label": "Party",
+						"text": "WEDDING GUESTS"
+					},
+					{
+						"id": "family",
+						"label": "Name",
+						"text": "MOREAU"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "pay",
+					"label": "Pay on the boy’s behalf",
+					"detail": "A duplicate receipt goes straight to the cook if the ship’s office closes.",
+					"next": "return",
+					"delay": 78,
+					"leads": [
+						"halifax"
+					],
+					"post": [
+						{
+							"days": 38,
+							"file": "price"
+						}
+					],
+					"objective": "Trace the fare to Halifax and ask for the cook’s account.",
+					"service": {
+						"title": "One penny paid",
+						"text": "The ferry has entered the boy in the passenger list."
+					}
+				},
+				{
+					"id": "send",
+					"label": "Advertise for the payer",
+					"detail": "Send the proof to the coastal papers. The post office will keep the money.",
+					"next": "return",
+					"delay": 78,
+					"leads": [
+						"halifax"
+					],
+					"post": [
+						{
+							"days": 38,
+							"file": "price"
+						}
+					],
+					"objective": "Trace the fare to Halifax and ask for the cook’s account.",
+					"wire": {
+						"id": "notice",
+						"title": "Fare paid twice",
+						"text": [
+							{
+								"if": "family",
+								"value": "Members of the Moreau family may claim a penny at the post office."
+							},
+							{
+								"if": "child",
+								"value": "The person who paid a child’s fare twice is asked to call at the quay."
+							},
+							"A small sum has been left in a packet of letters. Apply to the quay office."
+						],
+						"region_id": "gbr",
+						"source": "Shipping Gazette"
+					}
+				}
+			]
+		},
+		"return": {
+			"title": "An answer in forty parts",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Arrival ledger",
+			"text": "My mother has written to all forty men. She invites us to supper. The postman gives me a chair to sit down on. It’s very small and there’s a strap to hold me in.",
+			"act": "III    /    A CHANGE OF HAND",
+			"files": [
+				"price"
+			],
+			"question": "Honour the original instruction?",
+			"add": [
+				{
+					"if": "wedding",
+					"text": "The wedding party has been given the address of the bakery."
+				},
+				{
+					"if": "file/birth",
+					"text": "Somebody in Halifax has signed for Luc. The ink on the certificate is still wet."
+				},
+				{
+					"if": "choice/read",
+					"text": "The letters have come back to the kitchen."
+				},
+				{
+					"if": "choice/quay",
+					"text": "The boat is lying off the quay, with the mail still on board."
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Stay the course",
+					"detail": "Carry out your arrangement for the forty letters.",
+					"next": [
+						{
+							"if": "choice/read",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 66,
+					"post": [
+						{
+							"days": 33,
+							"file": "supper"
+						}
+					],
+					"objective": "Wait for the girl who used to eat the burnt bread."
+				},
+				{
+					"id": "exchange",
+					"label": "Exchange the sacks",
+					"detail": "Deliver the unopened letters to the bakery, or return the opened ones to the ship.",
+					"next": [
+						{
+							"if": "choice/read",
+							"value": "right"
+						},
+						"left"
+					],
+					"delay": 66,
+					"requires": "file/birth|file/confession+tag",
+					"reason": "Find the birth certificate in Halifax or show Mme Moreau’s private letter with the Dover docket.",
+					"post": [
+						{
+							"days": 33,
+							"file": "supper"
+						}
+					],
+					"objective": "Agnès has a seat at the bakery. Wait for her invitation."
+				}
+			]
+		},
+		"left": {
+			"title": "Other sons",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Inside the bakery",
+			"text": "One letter describes an apprenticeship. Another describes a wedding. Each is a different story in which a different Luc came home. Mother has laid the best tablecloth over the long table.",
+			"act": "IV    /    THE GUEST LIST",
+			"files": [
+				"supper"
+			],
+			"question": "Which of her sons will answer?",
+			"choices": [
+				{
+					"id": "bride",
+					"label": "Send the wedding letter",
+					"detail": "Save a place for Agnès beside him.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "everyone",
+					"label": "Send all forty",
+					"detail": "Use the whole table. Ask every Luc home.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "The night boat",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   At the quay",
+			"text": "Beside the sacks of outgoing mail a sailor holds up a sack of replies. His boat has no funnel, no oars and no wake. Agnès has mended the seam at the bottom of the sack with a strand of her hair.",
+			"act": "IV    /    A CROSSING",
+			"files": [
+				"supper"
+			],
+			"question": "Take the replies?",
+			"choices": [
+				{
+					"id": "tickets",
+					"label": "Trade sacks",
+					"detail": "Bring down the replies and keep the first one.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "wave",
+					"label": "Wave him on",
+					"detail": "Let the boat take both sacks.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "Wedding bells",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Post paid",
+			"text": "Mme Moreau asks when she’ll meet her daughter-in-law. Agnès puts her hand into the flour bin and pulls it out wearing a white glove. Luc buttons it for her. They both know the way to the church.",
+			"effect": "One place at the table for a son who has come home. One for his bride.",
+			"afterword": "Luc asks his mother who signed his certificate as witness. ‘Your wife, of course.’ The loop of the g is still wet.",
+			"service": {
+				"title": "Wedding bells",
+				"text": "One place at the table for a son who has come home. One for his bride."
+			},
+			"after_days": 133
+		},
+		"b": {
+			"title": "Sunday dinner",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Post paid",
+			"text": "Mme Moreau borrows two trestle tables. Forty men arrive with a loaf apiece. Every man takes his cap off at the door. Every man leaves the burnt end on his plate. She is very brave about it.",
+			"effect": "All forty letters marked delivered by a single hand.",
+			"afterword": "On the seating plan, in the smallest possible writing, a note beside the head of the table. ‘Save for the boy.’",
+			"service": {
+				"title": "Sunday dinner",
+				"text": "All forty letters marked delivered by a single hand."
+			},
+			"after_days": 133
+		},
+		"c": {
+			"title": "Return to sender",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Post paid",
+			"text": "Every reply contains a railway ticket. Luc catches the last train. By the second stop the sleeves of his coat hang past the ends of his fingers. He folds them back and tries to keep awake.",
+			"effect": "The train leaves Brest with one adult traveller. It arrives with none.",
+			"afterword": [
+				{
+					"if": "file/birth",
+					"value": "The collector unfolds the certificate. ‘Children travel free,’ he says, giving back the penny."
+				},
+				"A man in a blue coat has sewn a penny into the hem of a child’s dress. It’s the fare for the trip home."
+			],
+			"service": {
+				"title": "Return to sender",
+				"text": "The train leaves Brest with one adult traveller. It arrives with none."
+			},
+			"after_days": 133
+		},
+		"d": {
+			"title": "Safe passage",
+			"source": "Luc Moreau",
+			"region_id": "fra",
+			"stamp": "Brest   /   Post paid",
+			"text": "As the boat slips out of sight, Luc hears his mother singing. At the last word of the first verse she holds the note much longer than she needs to. He remembers what comes next. She waits for him to begin.",
+			"effect": "An entire bag of letters goes to sea. The office records it as a single loss.",
+			"afterword": "At the foot of the harbour ledger Luc adds the second verse in his best hand. There was never a third.",
+			"service": {
+				"title": "Safe passage",
+				"text": "An entire bag of letters goes to sea. The office records it as a single loss."
+			},
+			"after_days": 133
+		}
+	},
+	"checks": [
+		{
+			"id": "seal",
+			"if": "file/train",
+			"tab": "A penny",
+			"source": "Mme Moreau",
+			"region_id": "fra",
+			"title": "A penny and a loaf",
+			"text": "Mme Moreau says the child’s railway chit was once part of the wrapping on a loaf of wedding bread. ‘Ask any baker. That hard brown edge comes only from the oven.’",
+			"question": "Which two papers were sealed before a child changed hands?",
+			"hint": "Look for the wax on a railway ticket and a letter read aloud.",
+			"items": [
+				{
+					"file": "voice",
+					"name": "A crumb",
+					"line": "The edge of the letter is scorched. A tiny M pressed into the wax.",
+					"miss": "",
+					"requires": "oven",
+					"hint": "Mark what survived the first summer at the bakery."
+				},
+				{
+					"file": "receipt",
+					"name": "Delivery slip",
+					"line": "The postman counted every piece as he put it back.",
+					"miss": "A slip can follow a letter for years. There’s no seal on this one."
+				},
+				{
+					"file": "train",
+					"name": "Third class",
+					"line": "A thumbprint and a child’s foot beneath the wax on the chit.",
+					"miss": "",
+					"requires": "sealwax",
+					"hint": "Mark the endorsement on the railway ticket."
+				},
+				{
+					"file": "torn",
+					"name": "The invitation",
+					"line": "Luc and Agnès have given the wedding party an address.",
+					"miss": "The invitation tells you where to send the child. It has no seal."
+				}
+			],
+			"answer": [
+				0,
+				2
+			],
+			"resolved": "The crumb fits the corner missing from the fare chit. On its underside, in his father’s hand, Luc finds his weight at birth.",
+			"sealed": {
+				"label": "Let her keep the chit",
+				"detail": "Fold it back into the wrapping and send it to the bakery.",
+				"days": 41,
+				"file": "read_seal_sealed"
+			},
+			"appeal": {
+				"label": "Ask at the ticket office",
+				"detail": "Print a notice for the owner. The wedding invitation stays private.",
+				"days": 21,
+				"file": "read_seal_appeal",
+				"wire": {
+					"id": "ask_seal",
+					"title": "Third-class rail chit",
+					"text": "One child’s ticket has been found among the ship’s papers. The corner is missing. Enquire at the second window.",
+					"region_id": "fra",
+					"source": "Ticket office"
+				}
+			}
+		}
+	]
+}
+

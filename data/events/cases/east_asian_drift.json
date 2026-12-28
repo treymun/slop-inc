@@ -1,0 +1,655 @@
+{
+	"title": "East Asian Drift",
+	"thread": "Lin Qiao",
+	"objective": "Set the points on Line 0. Find the station her father closed in 1998.",
+	"interruption": "Stop short of the platform",
+	"cut": "The train came up a few feet short of the lamp. From there the first passenger could still see a bicycle leaning against the station wall.",
+	"silence": "The station clock stayed on the network. Once, at the end of a recorded message about lost property, it struck thirteen.",
+	"recovered": "They reopened the pedestrian entrance. The man who oiled the barrier left the head of the punch turned round for the next shift.",
+	"remaining": "The last fare was a child’s half ticket. Someone had drawn the two halves back together with the long red pencil from the booth.",
+	"secrets": [
+		{
+			"id": "reverse",
+			"if": "stub+transfer+left_hand",
+			"cause": "transfer"
+		},
+		{
+			"id": "depot",
+			"if": "shutters+pinholes",
+			"cause": "pinholes"
+		}
+	],
+	"leads": {
+		"japan": {
+			"title": "Follow the punched stub",
+			"region_id": "jpn",
+			"source": "Miki Arai",
+			"clue": "Request the other half of the fare from the Osaka desk.",
+			"days": 9,
+			"window": 27,
+			"file": "transfer",
+			"dark": "carbon",
+			"missed": "fare_lost",
+			"via": "transfer",
+			"shield": "stub"
+		},
+		"city": {
+			"title": "Try the old platform",
+			"region_id": "chn",
+			"source": "Bao, night inspector",
+			"clue": "Ask Shanghai’s night inspector to check the barrier in the retired station.",
+			"days": 6,
+			"window": 31,
+			"file": "fare",
+			"dark": "rub",
+			"missed": "sold",
+			"via": "fare",
+			"shield": "choice/file"
+		}
+	},
+	"documents": {
+		"clerk": {
+			"title": "A quiet passenger",
+			"source": "Lin Qiao",
+			"region_id": "chn",
+			"stamp": "Shanghai   /   South platform",
+			"text": "A passenger asks his way to the tailors’ street. He is carrying a metal lunch box in a string bag. Lin keeps the ticket in the little steel bowl.",
+			"audio": "case_lin_late",
+			"transcript": "I was about to fine him. He showed me how to turn the punch round for a left-handed man. My father was the only person who’d noticed.",
+			"marks": [
+				{
+					"id": "left_hand",
+					"title": "Turned to the left",
+					"text": "A rotated punch leaves the holes the other way round.",
+					"finding": "Her father kept a second punch for her. He set it up the year she was tall enough to reach the counter."
+				}
+			]
+		},
+		"diagram": {
+			"title": "Line 0",
+			"source": "City works",
+			"region_id": "chn",
+			"stamp": "Redrawn from a 1998 timetable",
+			"text": "At the first points take the lower line. At the second, stay on the upper track. There used to be a row of tailors. Lin remembers a blue coat drying on a bicycle.",
+			"labels": [
+				"DEPOT   05:41",
+				"MARKET  05:43",
+				"TAILORS 05:46",
+				"SIDING  05:47"
+			]
+		},
+		"transfer": {
+			"title": "Shanghai via Osaka",
+			"source": "Miki Arai",
+			"region_id": "jpn",
+			"stamp": "Osaka   /   Transfer window",
+			"text": "The transfer machine has issued me a ticket for a station underneath yours. Your stub should fit along the lower edge.",
+			"marks": [
+				{
+					"id": "transfer",
+					"title": "The other half",
+					"text": "The tear goes straight through the date.",
+					"finding": "Put both pieces together with the punch turned round. The holes spell out the date Lin’s father retired."
+				}
+			],
+			"facts": [
+				"osaka"
+			]
+		},
+		"carbon": {
+			"title": "A torn receipt",
+			"source": "Transfer window",
+			"region_id": "jpn",
+			"stamp": "Osaka   /   Last issue",
+			"text": "The window was closed when the enquiry arrived. A pencilled rectangle survives behind the carbon. Its edge is torn."
+		},
+		"fare_lost": {
+			"title": "A ticket left in the bowl",
+			"source": "Transfer office",
+			"region_id": "jpn",
+			"stamp": "Account closed",
+			"text": "The machine has cleared yesterday’s slips. A small blue thread has caught in the slot."
+		},
+		"fare": {
+			"title": "Last punch",
+			"source": "Bao",
+			"region_id": "chn",
+			"stamp": "Barrier room   /   Keeper’s note",
+			"text": "There’s a list of staff in the collection box. Under the names, a neat row of pinholes punched through eight pages of pay records.",
+			"marks": [
+				{
+					"id": "pinholes",
+					"title": "One date for everyone",
+					"text": "The pinholes fall under 30 September 1998.",
+					"finding": "On that day the barrier closed. Someone took the same fare from every worker."
+				}
+			],
+			"facts": [
+				"paid"
+			]
+		},
+		"rub": {
+			"title": "Pencil rubbing",
+			"source": "Barrier room",
+			"region_id": "chn",
+			"stamp": "Gate locked",
+			"text": "The notice has gone, apart from the brass tacks. You can see LIN rubbed into the wood between them."
+		},
+		"sold": {
+			"title": "Goods removed",
+			"source": "Station inspector",
+			"region_id": "chn",
+			"stamp": "Unclaimed effects",
+			"text": "Two clocks and a barrier went out as scrap. Inside the faster clock, an apprentice’s cap."
+		},
+		"reverse": {
+			"title": "Half a day’s pay",
+			"source": "Retirement office",
+			"region_id": "chn",
+			"stamp": "Ledger   /   Reverse side",
+			"text": "Lin’s father retired on the day his daughter started work. According to the hours sheet the change took place at 05:46, halfway across the old platform.",
+			"facts": [
+				"found_father"
+			]
+		},
+		"depot": {
+			"title": "The old shutters",
+			"source": "City works",
+			"region_id": "chn",
+			"stamp": "Alteration order",
+			"text": "The row of tailor shops closed on one side of the street. The doors on the other side now all open into a single booking hall."
+		},
+		"route": {
+			"title": "Dispatch slip",
+			"source": "Line controller",
+			"region_id": "chn",
+			"stamp": "After the points",
+			"text": [
+				{
+					"if": "shutters",
+					"value": "The train stopped by the row of tailors. For three minutes a woman held a blue coat against the glass."
+				},
+				{
+					"if": "express",
+					"value": "The coach went to the siding. A red lamp travels beside it as if somebody were walking home."
+				},
+				"The first passenger got off, looked at the clock and got back on without a word."
+			],
+			"add": [
+				{
+					"if": "!stub",
+					"text": "A punch was heard inside the barrier as the transfer disappeared."
+				}
+			]
+		},
+		"proof": {
+			"title": "Second impression",
+			"source": "Station printer",
+			"region_id": "chn",
+			"stamp": "Line 0   /   Unsigned",
+			"text": [
+				{
+					"if": "retired",
+					"value": "The second impression gives Lin’s father a paid shift after his retirement. He has signed it with his left hand."
+				},
+				"A neat white line runs through the entry for the retiring worker."
+			],
+			"add": [
+				{
+					"if": "osaka",
+					"text": "The fare from Osaka has been credited in full."
+				}
+			]
+		},
+		"bicycle": {
+			"title": "An unclaimed bicycle",
+			"source": "Lost property",
+			"region_id": "chn",
+			"stamp": "Back of the receipt",
+			"text": "The service bell rang. A bicycle was standing outside. Both tyres were soft. Someone had just finished sewing the last button on the coat."
+		},
+		"read_seam_sealed": {
+			"title": "The last button",
+			"source": "Lin Qiao",
+			"region_id": "chn",
+			"stamp": "Second reading   /   Blue coat",
+			"text": "The tailor has kept every spare button. He laid them out in order of size along the counter. At the end was one as small as Lin’s thumbnail, in a scrap of her first school uniform.",
+			"facts": [
+				"second/seam"
+			]
+		},
+		"read_seam_appeal": {
+			"title": "The slow race",
+			"source": "Bao Wei",
+			"region_id": "chn",
+			"stamp": "Second reading   /   Blue coat",
+			"text": "Six men tried the bicycle before the right one came. He took a key from his pocket and wound it like a clock. We listened to it tick until the sound of the passing train grew too loud.",
+			"facts": [
+				"second/seam"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "Next stop, yesterday",
+			"source": "Lin Qiao",
+			"region_id": "chn",
+			"stamp": "Shanghai   /   05:41",
+			"text": "A train without a driver pulls in. Its destination board shows a date in 1998. The first passenger wants a street demolished that year. His ticket is still good.",
+			"act": "I    /    OLD POINTS",
+			"window": 14,
+			"files": [
+				"clerk",
+				"diagram"
+			],
+			"question": "Send someone with him?",
+			"desk": {
+				"mode": "junction",
+				"name": "Route the train",
+				"hint": "A selects a pair of tracks. B picks the stop. Hold a transfer for Osaka if you need the original.",
+				"initial": [
+					0,
+					0,
+					0
+				]
+			},
+			"choices": [
+				{
+					"id": "ride",
+					"label": "Board with him",
+					"detail": "Lin leaves the booth. Bao will collect the tickets.",
+					"next": "sheet",
+					"delay": 36,
+					"leads": [
+						"japan"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "route"
+						}
+					],
+					"service": {
+						"title": "Line 0",
+						"text": "The booth is closed while Lin is on the train."
+					}
+				},
+				{
+					"id": "print",
+					"label": "Check the timetable",
+					"detail": "Lin stays on the platform. The first passenger takes the coach alone.",
+					"next": "sheet",
+					"delay": 36,
+					"leads": [
+						"japan"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "route"
+						}
+					],
+					"service": {
+						"title": "Booking office",
+						"text": "Lin holds the ledgers. The first traveller has no guide."
+					}
+				}
+			],
+			"objective": "Request the other half of the fare from Osaka. Compare the ticket with the punch."
+		},
+		"sheet": {
+			"title": "Two working days",
+			"source": "Bao",
+			"region_id": "chn",
+			"stamp": "Staff notice   /   Duplicate",
+			"text": "The printer puts out two timetables on the same paper. One ends at the minute Lin started work. On the other side her father has twelve hours of overtime still to come.",
+			"act": "II    /    PAY OFFICE",
+			"files": [
+				"route"
+			],
+			"question": "Who sees the revised timetable?",
+			"add": [
+				{
+					"if": "found_father",
+					"text": "Matching the transfer confirms the two shifts meet at 05:46."
+				},
+				{
+					"if": "market",
+					"text": "A crate of fish from the old market was billed against his wages this morning."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Retain the entries",
+				"hint": "Strike any shift you want left out of the reprint.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "retired",
+						"label": "Father",
+						"text": "05:46   LAST SHIFT"
+					},
+					{
+						"id": "new_start",
+						"label": "Lin",
+						"text": "05:46   REPORT TO BOOTH"
+					},
+					{
+						"id": "overtime",
+						"label": "Overtime",
+						"text": "17:46   OFF DUTY"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "file",
+					"label": "File the second sheet",
+					"detail": "Bao can save the barrier record even if the booth closes.",
+					"next": "door",
+					"delay": 54,
+					"leads": [
+						"city"
+					],
+					"post": [
+						{
+							"days": 13,
+							"file": "proof"
+						}
+					]
+				},
+				{
+					"id": "post",
+					"label": "Pin it to the gate",
+					"detail": "Give the travellers a revised route. A public notice will survive any loss of the file.",
+					"next": "door",
+					"delay": 54,
+					"leads": [
+						"city"
+					],
+					"post": [
+						{
+							"days": 13,
+							"file": "proof"
+						}
+					],
+					"wire": {
+						"id": "depart",
+						"title": "City line revises early service",
+						"text": "The platform at the old booking office is on a second timetable this morning. Some passengers say they have already made the journey.",
+						"region_id": "chn"
+					}
+				}
+			],
+			"objective": "Find which names crossed the old barrier on its last day."
+		},
+		"door": {
+			"title": "A wet coat",
+			"source": "Lin Qiao",
+			"region_id": "chn",
+			"stamp": "Overnight service",
+			"text": "The first passenger takes the blue coat off his shoulders. The left cuff has a burn in the shape of an iron. Lin did that. She was seven.",
+			"act": "III    /    LAST TRANSFER",
+			"window": 22,
+			"files": [
+				"proof"
+			],
+			"question": "Which shift will she keep?",
+			"add": [
+				{
+					"if": "file/depot",
+					"text": "Both sets of doors now open into the same booking hall."
+				},
+				{
+					"if": "!new_start",
+					"text": "Her place in the booth is blank on the revised sheet."
+				}
+			],
+			"choices": [
+				{
+					"id": "stay",
+					"label": "Stay on duty",
+					"detail": "Keep the assignment from the first morning.",
+					"next": [
+						{
+							"if": "choice/ride",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 72,
+					"post": [
+						{
+							"days": 32,
+							"file": "bicycle"
+						}
+					]
+				},
+				{
+					"id": "trade",
+					"label": "Change shifts at 05:46",
+					"detail": "Send the office worker aboard. The other must staff the booth.",
+					"next": [
+						{
+							"if": "choice/ride",
+							"value": "right"
+						},
+						"left"
+					],
+					"delay": 72,
+					"requires": "found_father|paid+retired|file/depot",
+					"reason": "Match the transfer or sign the retiring worker’s pay against the old barrier.",
+					"post": [
+						{
+							"days": 32,
+							"file": "bicycle"
+						}
+					]
+				}
+			],
+			"objective": "Wait for the first day of the new rota."
+		},
+		"left": {
+			"title": "A seat for Lin",
+			"source": "Lin Qiao",
+			"region_id": "chn",
+			"stamp": "Coach 0",
+			"text": "One seat has her name stitched into the upholstery. Her father used to do that with her school things. In the driver’s cab a boy is trying to reach the brake.",
+			"act": "IV    /    ON THE TRAIN",
+			"files": [
+				"bicycle"
+			],
+			"question": "What will she do?",
+			"choices": [
+				{
+					"id": "sit",
+					"label": "Take the seat",
+					"detail": "Leave the boy to finish his first shift.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "cord",
+					"label": "Pull the cord",
+					"detail": "Stop in the old street. Let the first passenger off.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "The correction",
+			"source": "Bao",
+			"region_id": "chn",
+			"stamp": "Booking office",
+			"text": "The printer produces a list of passengers who missed the train. The last name on the sheet is Lin Qiao. She waits a long time before telling Bao.",
+			"act": "IV    /    ON THE PLATFORM",
+			"files": [
+				"bicycle"
+			],
+			"question": "Can the line be closed?",
+			"choices": [
+				{
+					"id": "copy",
+					"label": "Print a second copy",
+					"detail": "Send a personal apology to every name on the sheet.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "cancel",
+					"label": "Cancel Line 0",
+					"detail": "Close the barriers and return the street to pedestrians.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "End of the line",
+			"source": "Line controller",
+			"region_id": "chn",
+			"stamp": "Final service",
+			"text": "Lin wakes in the depot. An apprentice leans over her, offering the lunch box with both hands. It’s her father on his first day at work.",
+			"effect": "Two retirements reversed. The depot admits apprentices.",
+			"afterword": "He has put two pairs of chopsticks in the box. For the first time they will both have a lunch break at 05:46.",
+			"service": {
+				"title": "End of the line",
+				"text": "Two retirements reversed. The depot admits apprentices."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "found_father",
+					"text": "There is a hole through the ticket where the two shifts meet."
+				}
+			]
+		},
+		"b": {
+			"title": "The missing street",
+			"source": "Line controller",
+			"region_id": "chn",
+			"stamp": "Final service",
+			"text": "The doors open onto a row of tailors and bicycles. The passenger waves, gets off and takes the coat in for repairs. Lin waits outside the shop to see what they will do with the cuff.",
+			"effect": "The old street has a stop again.",
+			"afterword": "A paper packet comes back on the train. A new cuff for Lin, and one faded scrap cut into the shape of a little boat.",
+			"service": {
+				"title": "The missing street",
+				"text": "The old street has a stop again."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "found_father",
+					"text": "There is a hole through the ticket where the two shifts meet."
+				}
+			]
+		},
+		"c": {
+			"title": "Paper chase",
+			"source": "Line controller",
+			"region_id": "chn",
+			"stamp": "Final service",
+			"text": "By dawn every name on the list has an apology for a delay dating back to 1998. Lin’s is signed in a hand she used to get on her school reports.",
+			"effect": "The booth will accept the expired fares.",
+			"afterword": "The first passenger asks for another copy. This time it carries an apology for having made him wait while the apology was printed.",
+			"service": {
+				"title": "Paper chase",
+				"text": "The booth will accept the expired fares."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "found_father",
+					"text": "There is a hole through the ticket where the two shifts meet."
+				}
+			]
+		},
+		"d": {
+			"title": "A short walk",
+			"source": "Line controller",
+			"region_id": "chn",
+			"stamp": "Final service",
+			"text": "The train fades. A thousand people look up from their phones and walk home. Lin’s father is there, pushing his bicycle so she can keep up.",
+			"effect": "Line 0 struck from both timetables.",
+			"afterword": "When they reach the old shops he has to let go of the handlebars to open a door. The bicycle wheels on beside them, quite straight.",
+			"service": {
+				"title": "A short walk",
+				"text": "Line 0 struck from both timetables."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "found_father",
+					"text": "There is a hole through the ticket where the two shifts meet."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "seam",
+			"if": "file/bicycle",
+			"tab": "Blue coat",
+			"source": "Bao Wei",
+			"region_id": "chn",
+			"title": "Where was the coat left?",
+			"text": "Lin’s father always took his coat off to work. They’ve looked in both waiting rooms and in his old locker. Lin asks Bao to try the place he used to take it for mending.",
+			"question": "Which two papers connect the unclaimed bicycle with the missing stop?",
+			"hint": "Check the dispatcher's diagram. Where did Lin see a coat drying?",
+			"items": [
+				{
+					"file": "bicycle",
+					"name": "The service bell",
+					"line": "Two soft tyres and a newly sewn button."
+				},
+				{
+					"file": "clerk",
+					"name": "The passenger",
+					"line": "He carries a lunch box in a string bag.",
+					"miss": "A string bag can hang from the handlebars. This one came off a train."
+				},
+				{
+					"file": "route",
+					"name": "The train order",
+					"line": "The train received its orders at the first points.",
+					"miss": "An instruction to a train is no proof of who used the bicycle."
+				},
+				{
+					"file": "diagram",
+					"name": "The second points",
+					"line": "A row of tailors and a blue coat drying over a bicycle."
+				}
+			],
+			"answer": [
+				0,
+				3
+			],
+			"resolved": "The old photograph is still pinned to the back of the diagram. The chain hangs loose. A blue sleeve, caught in the spokes, holds the bicycle up.",
+			"sealed": {
+				"label": "Ask a tailor for the receipt",
+				"detail": "Keep the owner’s name inside the family.",
+				"days": 31,
+				"file": "read_seam_sealed"
+			},
+			"appeal": {
+				"label": "Put a notice on Line 0",
+				"detail": "Ask commuters to claim the bicycle. The coat stays off the public list.",
+				"days": 12,
+				"file": "read_seam_appeal",
+				"wire": {
+					"id": "ask_seam",
+					"title": "Bicycle by the ticket office",
+					"text": "An unclaimed bicycle is being held at the old platform. The owner should be prepared to open the lock.",
+					"region_id": "chn",
+					"source": "Night inspector"
+				}
+			}
+		}
+	]
+}
+

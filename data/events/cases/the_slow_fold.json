@@ -1,0 +1,745 @@
+{
+	"title": "The Slow Fold",
+	"thread": "June Bell",
+	"objective": "Keep one impossible address in the London directory for as long as you can.",
+	"interruption": "Please replace the receiver",
+	"cut": "Maintenance found an open line in June Bell’s flat. They wired it back to itself. Somebody tried eighteen times to get through.",
+	"silence": "The last sound on this line is half a ring, followed by the tiny click of someone lifting the telephone in another room.",
+	"recovered": "When the directory was reprinted, a woman in London bought every copy on her street. She kept them dry and warm and cut a little doorway in each one.",
+	"remaining": "A spare sheet lies in a drawer at the exchange. There are two creases in it. The night porter always takes the long way round.",
+	"secrets": [
+		{
+			"id": "bill",
+			"if": "double+thin_street|double+crossed",
+			"cause": "double"
+		},
+		{
+			"id": "sun",
+			"if": "worker+watermark|worker+back+file/canal",
+			"cause": "worker"
+		}
+	],
+	"leads": {
+		"holland": {
+			"title": "Find the cartographer",
+			"region_id": "nld",
+			"source": "Roos Blom",
+			"clue": "Follow the canal on the back of June’s map to Amsterdam.",
+			"days": 12,
+			"window": 37,
+			"file": "canal",
+			"dark": "price",
+			"missed": "gone",
+			"via": "canal",
+			"shield": "verso|watermark"
+		},
+		"sweden": {
+			"title": "Ask at the paper mill",
+			"region_id": "swe",
+			"source": "Leif, former foreman",
+			"clue": "Ask for the last sheet made at the old mill in Sweden.",
+			"days": 16,
+			"window": 53,
+			"file": "stamp",
+			"dark": "cuts",
+			"missed": "closed",
+			"via": "stamp",
+			"shield": "choice/sheet|watermark"
+		}
+	},
+	"documents": {
+		"bell": {
+			"title": "A trunk call next door",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Recorded complaint",
+			"text": "June was the last subscriber left in her block. The company promised her a new phone if she could find somebody nearby to share the cost.",
+			"audio": "case_june_sugar",
+			"transcript": "Number one, please. We share a wall. If I’m quick I can hear it ring twice.",
+			"marks": [
+				{
+					"id": "double",
+					"title": "Two rings",
+					"text": "She can hear it from her flat.",
+					"finding": "The handsets must be on either side of a very thin wall."
+				}
+			]
+		},
+		"directory": {
+			"title": "Useful numbers",
+			"source": "Exchange clerk",
+			"region_id": "gbr",
+			"stamp": "London   /   Directory proof",
+			"text": "The bakery and the house beside it have been given the same number. After business hours a woman sometimes answers, very sharply, ‘We’re trying to sleep.’",
+			"labels": [
+				"B  01     BAKERY     407",
+				"B  02     J. BELL        408",
+				"C  01     HELEN       407"
+			],
+			"marks": [
+				{
+					"id": "back",
+					"title": "Read through the page",
+					"text": "Where the black ink comes through the back there’s a canal.",
+					"finding": "A narrow waterway runs all the way to Amsterdam. The last few feet are drawn in sugar."
+				}
+			]
+		},
+		"canal": {
+			"title": "The wet edge",
+			"source": "Roos Blom",
+			"region_id": "nld",
+			"stamp": "Amsterdam   /   Original drawing",
+			"text": "I drew that canal in a third-floor room overlooking a yard full of paper. One morning the yard was gone. I’ve had a view of the water ever since.",
+			"facts": [
+				"canal"
+			]
+		},
+		"price": {
+			"title": "Limited edition",
+			"source": "Bookshop",
+			"region_id": "nld",
+			"stamp": "Amsterdam   /   Copy slip",
+			"text": "Nobody answers at the studio. A pencil note on the mount says the paper was made at a mill in Sweden."
+		},
+		"gone": {
+			"title": "At auction",
+			"source": "Bookshop",
+			"region_id": "nld",
+			"stamp": "Amsterdam   /   Delivery expired",
+			"text": "The drawing has been bought by a hotel. The new owner has pasted it over a window on the ground floor."
+		},
+		"stamp": {
+			"title": "The mill’s last sheet",
+			"source": "Leif, former foreman",
+			"region_id": "swe",
+			"stamp": "Staff housing   /   By hand",
+			"text": "We closed the mill fifty years ago, love. I’ve kept the last sheet pinned up behind my coat. You can see the joins in the wire if you hold it to the sun.",
+			"marks": [
+				{
+					"id": "worker",
+					"title": "An arm through the sun",
+					"text": "Somebody is working at a long table.",
+					"finding": "A woman folding a map. There’s a silver bracelet on her wrist just like June’s."
+				}
+			]
+		},
+		"cuts": {
+			"title": "Offcuts",
+			"source": "Paper merchant",
+			"region_id": "swe",
+			"stamp": "Duplicate samples",
+			"text": "The mill office has gone dark. Three small scraps in an envelope fit together to make a perfectly ordinary house."
+		},
+		"closed": {
+			"title": "Spring cleaning",
+			"source": "Paper merchant",
+			"region_id": "swe",
+			"stamp": "Collection expired",
+			"text": "The old mill housing is being cleared. A single square of paint behind the door is the colour of an egg."
+		},
+		"bill": {
+			"title": "Shared service",
+			"source": "London exchange",
+			"region_id": "gbr",
+			"stamp": "Amount payable   /   Nil",
+			"text": "The landlady has found an old telephone bill for June and Helen Bell. They shared a line at this address from the age of six. A pencil line divides every charge in half.",
+			"facts": [
+				"sister"
+			]
+		},
+		"sun": {
+			"title": "A good likeness",
+			"source": "Leif, former foreman",
+			"region_id": "swe",
+			"stamp": "Held to the light",
+			"text": "Look closely at the table. In front of her there’s another one of her doing the same thing, but a little smaller. I had to put the paper down when I recognised the room they were in.",
+			"facts": [
+				"room"
+			]
+		},
+		"router": {
+			"title": "Repair sheet",
+			"source": "London exchange",
+			"region_id": "gbr",
+			"stamp": "Line test   /   Subscriber 407",
+			"text": [
+				{
+					"if": "thin_street",
+					"value": "Helen answered on the first ring. She’d like her sister to turn the volume down."
+				},
+				{
+					"if": "flat",
+					"value": "A baker picked up with a mouth full of nails. He was trying to put the number back up over the door."
+				},
+				{
+					"if": "coast",
+					"value": "The coastguard took a message for June. Could she please keep her kitchen window shut?"
+				},
+				{
+					"if": "watermark",
+					"value": "Halfway through the bill the mill foreman cut in. He said his ceiling was leaking again."
+				},
+				"The last digits keep reversing. The only way to place a call is with a mirror."
+			]
+		},
+		"wall": {
+			"title": "The wall",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "Maintenance report",
+			"text": "I took the paper off to paint the wall. There’s a hole in the plaster and a little wheel the size of a penny. On it, one to ten.",
+			"marks": [
+				{
+					"id": "dial",
+					"title": "Above the dial",
+					"text": "A little chipped word.",
+					"finding": "Volume. Someone has scratched a tiny horizontal line between one and zero."
+				}
+			]
+		},
+		"proof": {
+			"title": "No answer required",
+			"source": "Helen",
+			"region_id": "gbr",
+			"stamp": "Received through the party wall",
+			"text": [
+				{
+					"if": "crossed",
+					"value": "I heard you writing my name down. You still take the pen out of the drawer with both hands."
+				},
+				"You can keep the sugar. We haven’t much use for it over here."
+			]
+		},
+		"gull": {
+			"title": "The sound of the sea",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Maintenance report",
+			"text": "There’s a gull knocking at the pane with the hard end of a chip. Over the roofs of the houses opposite you can see a fishing boat coming in."
+		},
+		"read_partition_sealed": {
+			"title": "The crack in the plaster",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "Second reading   /   A thin wall",
+			"text": "We wrote our heights on our own sides of the wall. I made the two marks level with one another just to be nice. Now I can feel the tops of my shoes rubbing all the way round.",
+			"facts": [
+				"second/partition"
+			]
+		},
+		"read_partition_appeal": {
+			"title": "Surplus to requirements",
+			"source": "Exchange engineer",
+			"region_id": "gbr",
+			"stamp": "Second reading   /   A thin wall",
+			"text": "A van came for the eleven miles of wire yesterday. We tried rolling it up but nobody thought to let go of the other end. Half the street’s outside the front door this morning, wrapped round a wooden drum.",
+			"facts": [
+				"second/partition"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A street in the crease",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   A street atlas",
+			"text": "June folds a London map. When she opens it there’s a street in the crease between page 46 and page 47. A woman has written every house number in a tight slanting hand. The first is a number June used to know by heart.",
+			"act": "I    /    RETIRE THIS LINE",
+			"window": 14,
+			"files": [
+				"bell",
+				"directory"
+			],
+			"question": "Who should take the fault?",
+			"desk": {
+				"mode": "map",
+				"name": "Pages 46 and 47",
+				"hint": "Fold either flap to give No. 1 a line. Try turning the sheet over. A telephone engineer will test the arrangement you leave here.",
+				"initial": [
+					0,
+					0,
+					0
+				]
+			},
+			"choices": [
+				{
+					"id": "call",
+					"label": "Call number one",
+					"detail": "Let June place the call. A clerk will take a message if No. 1 has no line.",
+					"next": "exchange",
+					"delay": 45,
+					"leads": [
+						"holland"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "router"
+						}
+					],
+					"objective": "Follow the canal to the cartographer in Amsterdam.",
+					"service": {
+						"title": "Subscriber request",
+						"text": "The operator has taken a booking on 407."
+					}
+				},
+				{
+					"id": "fold",
+					"label": "Fold the map again",
+					"detail": "Leave the fault with the paper merchant. The exchange will test the line and give you a copy.",
+					"next": "mill",
+					"delay": 45,
+					"leads": [
+						"holland"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "router"
+						}
+					],
+					"objective": "Find out where the cartographer in Amsterdam bought this paper.",
+					"service": {
+						"title": "Merchant enquiry",
+						"text": "Extension 407 has been assigned to the map room."
+					}
+				}
+			]
+		},
+		"exchange": {
+			"title": "The house next door",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Clerk’s copy",
+			"text": "The operator has put June through to a woman who wants her to turn the radio down. June hasn’t owned a radio in years. The voice asks for the little stepladder and a fork.",
+			"act": "II    /    SHARED SERVICE",
+			"files": [
+				"router",
+				"wall"
+			],
+			"window": 25,
+			"question": "Who should hear the follow-up call?",
+			"add": [
+				{
+					"if": "sister",
+					"text": "On the old bill the sisters have split the charge for this very call."
+				},
+				{
+					"if": "!thin_street",
+					"text": "The clerk found Helen on the second line at the bakery."
+				}
+			],
+			"desk": {
+				"mode": "switch",
+				"name": "London exchange",
+				"hint": "Move the two calls. Join them at one address and June will hear what’s happening on the other side.",
+				"initial": [
+					0,
+					1
+				],
+				"sources": [
+					"June",
+					"Helen"
+				],
+				"targets": [
+					"No. 1",
+					"Baker",
+					"Mill"
+				]
+			},
+			"choices": [
+				{
+					"id": "sheet",
+					"label": "Send the sheet to Sweden",
+					"detail": "Keep the call private. A carbon copy travels to the foreman.",
+					"next": "report",
+					"delay": 64,
+					"leads": [
+						"sweden"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "proof"
+						}
+					],
+					"objective": "Ask the foreman what he sees in the last sheet."
+				},
+				{
+					"id": "ring",
+					"label": "Ask for a new number",
+					"detail": "Tell the district office to print a correction.",
+					"next": "report",
+					"delay": 64,
+					"leads": [
+						"sweden"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "proof"
+						}
+					],
+					"objective": "A Swedish foreman can identify the paper in the directory.",
+					"wire": {
+						"id": "line",
+						"title": "One number, two subscribers",
+						"text": "The exchange asks customers to check their directory for a second listing under 407. The bakery is open as usual.",
+						"region_id": "gbr",
+						"source": "District office"
+					}
+				}
+			]
+		},
+		"mill": {
+			"title": "The sheet begins to sweat",
+			"source": "Roos Blom",
+			"region_id": "nld",
+			"stamp": "Amsterdam   /   Studio copy",
+			"text": "The first map was drawn on a sheet of Swedish paper just thick enough to stop the ink coming through. At the end of a week it was wet all round the edges. Roos has sent June a dry one.",
+			"act": "II    /    HIGH WATER",
+			"files": [
+				"router",
+				"gull"
+			],
+			"window": 25,
+			"question": "Which map should the printer use?",
+			"add": [
+				{
+					"if": "canal",
+					"text": "At the window behind the table a flight of steps leads down to the water."
+				},
+				{
+					"if": "watermark",
+					"text": "The dry sheet has the same hand on the back."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Chart corrections",
+				"hint": "Mark what should be visible on the next sheet.",
+				"initial": [
+					1,
+					0,
+					1
+				],
+				"lines": [
+					{
+						"id": "river",
+						"label": "Canal",
+						"text": "CANAL"
+					},
+					{
+						"id": "level",
+						"label": "Level",
+						"text": "TIDE MARK"
+					},
+					{
+						"id": "number",
+						"label": "Address",
+						"text": "HOUSE NO. 1"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "sheet",
+					"label": "Use the old sheet",
+					"detail": "Have the foreman compare the watermark. He can copy the original before he sends it.",
+					"next": "report",
+					"delay": 64,
+					"leads": [
+						"sweden"
+					],
+					"post": [
+						{
+							"days": 13,
+							"file": "proof"
+						}
+					],
+					"objective": "Collect the last sheet from the mill in Sweden."
+				},
+				{
+					"id": "chart",
+					"label": "Use the new map",
+					"detail": "Give the coastguard a revised chart. Tell the local press.",
+					"next": "report",
+					"delay": 64,
+					"leads": [
+						"sweden"
+					],
+					"post": [
+						{
+							"days": 13,
+							"file": "proof"
+						}
+					],
+					"objective": "Check the watermark at the old mill in Sweden.",
+					"wire": {
+						"id": "coast",
+						"title": "A mile inland",
+						"text": "The coastguard has been given a corrected chart of central London. A landing stage in the new edition is under review.",
+						"region_id": "gbr",
+						"source": "Rivers desk"
+					}
+				}
+			]
+		},
+		"report": {
+			"title": "One subscriber can be kept",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   End of term",
+			"text": "One extension. The engineers can keep the address June gave the fault desk or issue a new one. A voice behind the plaster is counting down very slowly from ten. A wet mark is working its way along the skirting.",
+			"act": "III    /    RENEWAL",
+			"files": [
+				"proof"
+			],
+			"question": "Who gets 407?",
+			"add": [
+				{
+					"if": "choice/call",
+					"text": "The number is currently assigned to Helen, next door."
+				},
+				{
+					"if": "choice/fold",
+					"text": "The coastguard has the number at present."
+				},
+				{
+					"if": "room",
+					"text": "June recognises the room on the watermark. There are two beds with a narrow space between."
+				}
+			],
+			"choices": [
+				{
+					"id": "renew",
+					"label": "Keep the subscriber",
+					"detail": "Keep 407 on its present line.",
+					"next": [
+						{
+							"if": "choice/call",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 67,
+					"objective": "Stay on the line until the tide turns."
+				},
+				{
+					"id": "share",
+					"label": "Put Helen on",
+					"detail": "Ring the house next door. The coastguard will lose the number.",
+					"next": "left",
+					"delay": 67,
+					"if": "choice/fold",
+					"requires": "sister|room|number+level",
+					"reason": "Check the old bill, read the watermark, or send the printer both the address and the tide mark.",
+					"objective": "Wait for June to find the dial."
+				},
+				{
+					"id": "rescue",
+					"label": "Call the coastguard",
+					"detail": "Make 407 a direct line to the sea.",
+					"next": "right",
+					"delay": 67,
+					"if": "choice/call",
+					"requires": "crossed|room|dial+canal",
+					"reason": "Cross the calls, read the watermark or match the dial with the cartographer’s canal.",
+					"objective": "Stay on the line while the boat comes in."
+				}
+			]
+		},
+		"left": {
+			"title": "A notch for the smallest sound",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Final call",
+			"text": "June takes the little wheel between finger and thumb. In the place where the plaster has come away she can see the back of Helen’s head. Her hair is still in plaits. It’s quiet enough to hear every cup rattling in the cupboard.",
+			"act": "IV    /    CALL CHARGE",
+			"files": [
+				"wall"
+			],
+			"question": "At the end of the countdown?",
+			"choices": [
+				{
+					"id": "turn",
+					"label": "Turn the dial",
+					"detail": "Give London a few minutes’ peace.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "sorry",
+					"label": "Apologise for the noise",
+					"detail": "Leave the setting at one. Put the stepladder away.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "The city in miniature",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Final call",
+			"text": "Each fold halves the distance between June’s house and the sea. On the little boat heading for her window a girl waves two long plaits like flags.",
+			"act": "IV    /    HIGH TIDE",
+			"files": [
+				"gull"
+			],
+			"question": "What should June do with the map?",
+			"choices": [
+				{
+					"id": "final",
+					"label": "Make one last fold",
+					"detail": "Bring the boat close enough to touch.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "flat",
+					"label": "Smooth it flat",
+					"detail": "Put the sea back behind the houses.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "A quiet street",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Notice of disconnection",
+			"text": "One click. Every bus in London stops. June can hear the girl on the other side taking the elastic out of her hair. The sound of it snapping back against her wrist is very loud.",
+			"effect": "All complaints about the noise on 407 cease at the same time.",
+			"afterword": "In the watermark June finds the tiniest possible dial. She turns it back one click. A single bus pulls up outside.",
+			"service": {
+				"title": "A quiet street",
+				"text": "All complaints about the noise on 407 cease at the same time."
+			},
+			"after_days": 125,
+			"silence": {
+				"regions": [
+					"gbr"
+				],
+				"reason": "The London exchange went quiet with 407.",
+				"days": 12
+			}
+		},
+		"b": {
+			"title": "Good neighbours",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Notice of disconnection",
+			"text": "June says it very softly. A cup appears in the hall. She fills it with sugar and puts it back against the wall. From the other side it begins to empty, a teaspoonful at a time.",
+			"effect": "The line is shared. Both households pay the same half of the bill.",
+			"afterword": "In the watermark a woman stands pressed to June’s door. In one hand an empty cup, in the other a little stepladder.",
+			"service": {
+				"title": "Good neighbours",
+				"text": "The line is shared. Both households pay the same half of the bill."
+			},
+			"after_days": 125
+		},
+		"c": {
+			"title": "At the water’s edge",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Notice of disconnection",
+			"text": "The tide comes up to the skirting. June takes the girl off the boat and stands her in the palm of her hand to dry. The girl says, ‘You’re taller than me now.’ June puts the little boat in the sink.",
+			"effect": "The coastguard marks a safe landing on the first floor of a block of flats.",
+			"afterword": "The worker tips the paper very gently. A boat sails out of the crease, a little smaller than the first.",
+			"service": {
+				"title": "At the water’s edge",
+				"text": "The coastguard marks a safe landing on the first floor of a block of flats."
+			},
+			"after_days": 125
+		},
+		"d": {
+			"title": "High ground",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"stamp": "London   /   Notice of disconnection",
+			"text": "The street vanishes by morning. The gull waits at the window for breakfast. The kitchen smells faintly of salt. June puts two bowls on the table and fills them both.",
+			"effect": "The number returns to the bakery. There is one fewer street in the book.",
+			"afterword": "The gull drops a scrap of paper on the sill. A street folded into a tiny concertina. There is just enough room between the houses to slip the end of a spoon.",
+			"service": {
+				"title": "High ground",
+				"text": "The number returns to the bakery. There is one fewer street in the book."
+			},
+			"after_days": 125
+		}
+	},
+	"checks": [
+		{
+			"id": "partition",
+			"if": "file/proof",
+			"tab": "A thin wall",
+			"source": "June Bell",
+			"region_id": "gbr",
+			"title": "The thickness of the paper",
+			"text": "The engineer measured the distance between June’s telephone and the other end of the line. He writes eleven miles in the test book. June’s arm is long enough to reach the corner of the street through the gap in the plaster.",
+			"question": "Which two complaints travel through a single wall without using the telephone?",
+			"hint": "The two ends must each report something heard or received through the wall.",
+			"items": [
+				{
+					"file": "directory",
+					"name": "Number 407",
+					"line": "Two subscribers have the same number.",
+					"miss": "A duplicate entry is possible at any distance."
+				},
+				{
+					"file": "proof",
+					"name": "Helen’s note",
+					"line": [
+						{
+							"if": "crossed",
+							"value": "Through the party wall Helen heard June writing."
+						},
+						"A message about the sugar came through the party wall."
+					]
+				},
+				{
+					"file": "router",
+					"name": "An engineer’s record",
+					"line": "The repair sheet is stamped at the exchange.",
+					"miss": "The operator can reach either end over the wire. June wants to measure what happens off the line."
+				},
+				{
+					"file": "bell",
+					"name": "An extra ring",
+					"line": "June can hear the other telephone ring from her flat.",
+					"miss": "",
+					"requires": "double",
+					"hint": "Mark the two rings on June’s original complaint."
+				}
+			],
+			"answer": [
+				1,
+				3
+			],
+			"resolved": "The engineer turns the slip over. Hold the numbers up to the light and the words MILES OF WIRE come out backwards. There is a separate box for the thickness of the paper.",
+			"sealed": {
+				"label": "Write to Helen",
+				"detail": "Pass a message through the wall. No charge to the account.",
+				"days": 22,
+				"file": "read_partition_sealed"
+			},
+			"appeal": {
+				"label": "Apply for a shorter line",
+				"detail": "Ask the exchange to list both subscribers at a single address.",
+				"days": 43,
+				"file": "read_partition_appeal",
+				"wire": {
+					"id": "ask_partition",
+					"title": "A shared address",
+					"text": "Directory correction. Both subscribers on 407 now live in the same place. Postal deliveries remain separate.",
+					"region_id": "gbr",
+					"source": "Exchange engineer"
+				}
+			}
+		}
+	]
+}
+

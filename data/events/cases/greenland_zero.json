@@ -1,0 +1,673 @@
+{
+	"title": "Greenland Zero",
+	"thread": "Ane Lund",
+	"objective": "Choose where the launch goes. Keep a return ticket for the people on the pier.",
+	"interruption": "The crossing suspended",
+	"cut": "The boat shed has the launch key on a length of red wool. A salt line on the chart marks where the boat ought to be.",
+	"silence": "A horn recorded from the empty bridge continued to sound on every crossing in the timetable.",
+	"recovered": "The shore office opened its shutters to a queue already six people long. The last passenger carried no luggage, only a length of wool.",
+	"remaining": "The ferry came to rest in the lee of the waiting room. Six wet coats on the rail dried at different speeds.",
+	"secrets": [
+		{
+			"id": "daughter",
+			"if": "two_holes+signature",
+			"cause": "signature"
+		},
+		{
+			"id": "tide",
+			"if": "light+six",
+			"cause": "six"
+		}
+	],
+	"leads": {
+		"island": {
+			"title": "Collect the outward half",
+			"region_id": "isl",
+			"source": "Sigrún Ólafsdóttir",
+			"clue": "Look for a matching ticket at the Reykjavík landing house.",
+			"days": 10,
+			"window": 39,
+			"file": "pass",
+			"dark": "postmark",
+			"missed": "box",
+			"route": "packet",
+			"via": "copy",
+			"shield": "choice/pier"
+		},
+		"berth": {
+			"title": "Check the repair berth",
+			"region_id": "nor",
+			"source": "Liv Nilsen",
+			"clue": "Ask Bergen’s repair berth for the punch that made the holes.",
+			"days": 14,
+			"window": 56,
+			"file": "punch",
+			"dark": "rust",
+			"missed": "sea",
+			"route": "return",
+			"via": "punch",
+			"shield": "choice/pavia"
+		}
+	},
+	"documents": {
+		"voice": {
+			"title": "Ane calling Ane",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Nuuk   /   Wheelhouse radio   /   00:01",
+			"text": "The terminal lamp bears 120°. A second fix, bearing 150°, puts the signal at a light out at sea. In the margin the captain writes, ‘Allow for tide.’",
+			"audio": "case_ane_horn",
+			"transcript": "Terminal light. Six people on the steps. Wait. I can see those steps from here. I’m on them.",
+			"marks": [
+				{
+					"id": "six",
+					"title": "Six waiting",
+					"text": "The distress call counts six.",
+					"finding": "Ane counts herself among the waiting passengers. Six places would leave nobody at the wheel."
+				}
+			]
+		},
+		"ticket": {
+			"title": "One ticket, two ports",
+			"source": "Pavia Lund",
+			"region_id": "grl",
+			"stamp": "Ticket roll   /   Concession fare",
+			"text": "I gave Ane my old punch. She used to practise on the curtains. This little square of card has been punched on both sides of the sea.",
+			"labels": [
+				"NUUK        00:01     06",
+				"REYKJAVÍK   00:01     06",
+				"CHILD     /    RETURN"
+			],
+			"marks": [
+				{
+					"id": "two_holes",
+					"title": "Matching holes",
+					"text": "A stripe of paint on the edge of each hole.",
+					"finding": "Both holes were cut against one painted tooth. The punch crossed the sea in less than a minute."
+				}
+			]
+		},
+		"pass": {
+			"title": "The outward half",
+			"source": "Sigrún Ólafsdóttir",
+			"region_id": "isl",
+			"stamp": "Reykjavík   /   Winter manifest",
+			"text": "A ferry arrived from Norway with the lights on and nobody aboard. Someone had painted one tooth of the punch red to mark a family fare.",
+			"facts": [
+				"family"
+			]
+		},
+		"copy": {
+			"title": "A ticket brought by hand",
+			"source": "Landing house",
+			"region_id": "isl",
+			"stamp": "Stamped duplicate",
+			"text": "The packet was unable to take the post. A spare passenger copy came ashore with FAMILY written across the two holes.",
+			"facts": [
+				"family"
+			]
+		},
+		"postmark": {
+			"title": "A salt mark",
+			"source": "Landing house",
+			"region_id": "isl",
+			"stamp": "Unsent manifest",
+			"text": "The archive shutter is down. Salt water has washed the class of fare off the outer wrapper."
+		},
+		"box": {
+			"title": "A locked box",
+			"source": "Landing house",
+			"region_id": "isl",
+			"stamp": "Ticket destruction notice",
+			"text": "The winter tickets were pulped before collection. Someone thought to weigh them. One was missing."
+		},
+		"punch": {
+			"title": "Before her time",
+			"source": "Liv Nilsen",
+			"region_id": "nor",
+			"stamp": "Bergen   /   Repair book",
+			"text": "The punch was brought in with a ferry from the west. The captain signed for both six days before Ane was born.",
+			"marks": [
+				{
+					"id": "signature",
+					"title": "The signature",
+					"text": "A. Lund, master.",
+					"finding": "The A is formed like a little boat. Ane signed her schoolbooks the same way."
+				}
+			],
+			"facts": [
+				"metal"
+			]
+		},
+		"rust": {
+			"title": "Rust on the envelope",
+			"source": "Repair berth",
+			"region_id": "nor",
+			"stamp": "Parcel held",
+			"text": "The repair tender didn’t get through. A red mark from the punch has bled into the return label."
+		},
+		"sea": {
+			"title": "At sea again",
+			"source": "Repair berth",
+			"region_id": "nor",
+			"stamp": "Return receipt",
+			"text": "The tool went back out with the winter boat. The owner’s name was never entered in the book."
+		},
+		"daughter": {
+			"title": "The family fare",
+			"source": "Pavia Lund",
+			"region_id": "grl",
+			"stamp": "Pinned to the curtains",
+			"text": "When she was very small I’d punch once for Ane and once, by special request, for the girl she saw in the water. We were never allowed to leave the second ticket behind."
+		},
+		"tide": {
+			"title": "From the lighthouse",
+			"source": "Rescue crew",
+			"region_id": "grl",
+			"stamp": "Light keeper’s slate",
+			"text": "Five names on the lamp and a child’s drawing of a woman in a wheelhouse. Underneath she has written SIX, in red paint.",
+			"facts": [
+				"keeper"
+			]
+		},
+		"boat": {
+			"title": "The first trip",
+			"source": "Boat shed",
+			"region_id": "grl",
+			"stamp": "Return at low water",
+			"text": [
+				{
+					"if": "light",
+					"value": "The crew reached the light. Five dry coats lay in a heap by the ladder. There was warm tea on the top step."
+				},
+				{
+					"if": "stairs",
+					"value": "They found six places kicked clear of snow. A chair under the steps was still warm."
+				},
+				"The launch came back without a passenger. A length of wool had fouled the propeller."
+			],
+			"add": [
+				{
+					"if": "choice/pier",
+					"text": "The pier clerk has let a child sit behind the counter out of the wind."
+				},
+				{
+					"if": "choice/beam",
+					"text": "At the offshore light someone has drawn the curtains."
+				}
+			]
+		},
+		"tally": {
+			"title": "Places in the boat",
+			"source": "Deckhands’ lodge",
+			"region_id": "grl",
+			"stamp": "August   /   Annual inspection",
+			"text": [
+				{
+					"if": "berth",
+					"value": "One passenger berth is set aside in the crew book. Its number is the same as Ane’s locker."
+				},
+				"The inspection gives every bunk to the crew. The waiting room is to remain open overnight."
+			],
+			"add": [
+				{
+					"if": "metal",
+					"text": "Liv’s punch fits the drawer, except for one painted tooth."
+				}
+			]
+		},
+		"passenger": {
+			"title": "A question from the pier",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Late crossing",
+			"text": [
+				{
+					"if": "choice/pavia",
+					"value": "Pavia’s taken the punch out of my pocket. He says he knows which ticket to ask for. He’s looking at the sea."
+				},
+				"I’ve tied the punch to the wheel. I keep telling myself I’m allowed to let go of it."
+			],
+			"add": [
+				{
+					"if": "!open/grl",
+					"text": "Recovered from a wheelhouse spool after the line failed."
+				}
+			]
+		},
+		"read_fare_sealed": {
+			"title": "An extra birthday",
+			"source": "Pavia Lund",
+			"region_id": "grl",
+			"stamp": "Second reading   /   Before birth",
+			"text": "My girl was born on a Friday. This piece of paper’s for the Saturday before. I’ve missed a party every winter of her life. I wonder if they’ll mind me going along next time.",
+			"facts": [
+				"second/fare"
+			]
+		},
+		"read_fare_appeal": {
+			"title": "Day return",
+			"source": "Terminal clerk",
+			"region_id": "grl",
+			"stamp": "Second reading   /   Before birth",
+			"text": "A girl in a short red sleeve collected it. The clerk asked about the minute hand, bent like that. The girl answered with a very good imitation of the tick of a clock under water.",
+			"facts": [
+				"second/fare"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A light under the ice",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Nuuk   /   Wheelhouse",
+			"text": "Ane runs the night ferry. The radio picks up a distress call in her own voice. It gives two positions, one at the terminal and one out at sea. The boat shed has a single launch ready.",
+			"act": "I    /    TWO FIXES",
+			"question": "Who will keep watch?",
+			"window": 19,
+			"files": [
+				"voice",
+				"ticket"
+			],
+			"desk": {
+				"mode": "harbour",
+				"name": "Set a bearing",
+				"hint": "Turn the bearing dial and allow for drift. Send the crew to either fix, or search the inlet.",
+				"initial": [
+					0,
+					0
+				]
+			},
+			"choices": [
+				{
+					"id": "beam",
+					"label": "Trace the beacon",
+					"detail": "Ane waits at the light. The ticket counter closes. The crew follows your bearing.",
+					"next": "register",
+					"delay": 64,
+					"post": [
+						{
+							"days": 12,
+							"file": "boat"
+						}
+					],
+					"leads": [
+						"island"
+					],
+					"service": {
+						"title": "Offshore watch",
+						"text": "The night ferry is taking calls from the outer light."
+					}
+				},
+				{
+					"id": "pier",
+					"label": "Open the ice log",
+					"detail": "Ane stays on the pier. She can keep a local copy of the ticket. Send the crew without her.",
+					"next": "register",
+					"delay": 64,
+					"post": [
+						{
+							"days": 12,
+							"file": "boat"
+						}
+					],
+					"leads": [
+						"island"
+					],
+					"service": {
+						"title": "Passenger ledger",
+						"text": "Return tickets may be presented at the waiting room."
+					}
+				}
+			],
+			"objective": "Request the outward ticket from Reykjavík. Watch the post for the crew’s return."
+		},
+		"register": {
+			"title": "The empty ferry",
+			"source": "Pavia Lund",
+			"region_id": "grl",
+			"stamp": "Nuuk   /   Boat shed",
+			"text": "A vessel from Norway has been declared empty. Somebody still has to sign for the six coats drying in the engine room. Pavia takes out the punch he gave his daughter.",
+			"act": "II    /    THE FAMILY FARE",
+			"files": [
+				"boat",
+				"ticket"
+			],
+			"window": 28,
+			"question": "Who holds the punch?",
+			"add": [
+				{
+					"if": "keeper",
+					"text": "The keeper’s slate makes Ane the sixth passenger. She refuses to sign her own ticket."
+				},
+				{
+					"if": "family",
+					"text": "The Reykjavík copy gives a concession to a second child travelling on the same fare."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Sailing instructions",
+				"hint": "Strike any line you want withheld from the berth inspection.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "berth",
+						"label": "Bunk",
+						"text": "BERTH SIX RESERVED"
+					},
+					{
+						"id": "ticketed",
+						"label": "Fare",
+						"text": "FAMILY TICKET"
+					},
+					{
+						"id": "boatman",
+						"label": "Master",
+						"text": "A. LUND"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "pavia",
+					"label": "Leave it with Pavia",
+					"detail": "Keep a local impression. A duplicate can survive a closed crossing.",
+					"next": "signal",
+					"delay": 105,
+					"post": [
+						{
+							"days": 83,
+							"file": "tally"
+						}
+					],
+					"leads": [
+						"berth"
+					],
+					"service": {
+						"title": "Boat shed",
+						"text": "Pavia can accept a carbon in place of the metal punch."
+					}
+				},
+				{
+					"id": "ane",
+					"label": "Give it to Ane",
+					"detail": "The captain can name the next sailing. Only the original will be accepted.",
+					"next": "signal",
+					"delay": 105,
+					"post": [
+						{
+							"days": 83,
+							"file": "tally"
+						}
+					],
+					"leads": [
+						"berth"
+					],
+					"wire": {
+						"id": "master",
+						"title": "Captain to name the next crossing",
+						"text": "The ferry operator has kept a hand punch for passengers without travel papers.",
+						"region_id": "grl"
+					}
+				}
+			],
+			"objective": "Have the punch checked against Bergen’s repair book."
+		},
+		"signal": {
+			"title": "Five coats and one short sleeve",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Autumn   /   Last crossing",
+			"text": "One of the six coats will fit a girl of eight. A letter sewn inside the sleeve gives instructions for drawing a door. Ane can see the light through the paper.",
+			"act": "III    /    THE OTHER PASSENGER",
+			"files": [
+				"tally"
+			],
+			"window": 31,
+			"question": "Keep the original watch?",
+			"add": [
+				{
+					"if": "choice/pavia+berth",
+					"text": "Pavia has let the smallest passenger into the bunk he reserved for a grown woman."
+				},
+				{
+					"if": "file/daughter",
+					"text": "He has remembered what his daughter made him do with the second ticket."
+				},
+				{
+					"if": "!metal",
+					"text": "Without the repaired punch, the captain cannot challenge the crew list alone."
+				}
+			],
+			"choices": [
+				{
+					"id": "watch",
+					"label": "Hold the watch",
+					"detail": "Keep the post you chose on the first night.",
+					"next": [
+						{
+							"if": "choice/beam",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 98,
+					"post": [
+						{
+							"days": 32,
+							"file": "passenger"
+						}
+					]
+				},
+				{
+					"id": "change",
+					"label": "Exchange the tickets",
+					"detail": "Give the other watch your berth. Ane will follow the second signal.",
+					"next": [
+						{
+							"if": "choice/beam",
+							"value": "right"
+						},
+						"left"
+					],
+					"delay": 98,
+					"requires": "metal+berth|keeper|family+choice/pavia",
+					"reason": "Reserve a berth and recover the punch, match the lighthouse slate, or leave the family ticket with Pavia.",
+					"post": [
+						{
+							"days": 32,
+							"file": "passenger"
+						}
+					]
+				}
+			],
+			"objective": "Wait for the captain’s report from the selected post."
+		},
+		"left": {
+			"title": "The return crossing",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Light station   /   Winter",
+			"text": "A ferry drifts up to the light in the fog. Every porthole is lit. At the rail passengers are holding return tickets printed in Ane’s handwriting.",
+			"act": "IV    /    ALL ABOARD",
+			"files": [
+				"passenger"
+			],
+			"question": "Let them disembark?",
+			"choices": [
+				{
+					"id": "accept",
+					"label": "Accept the tickets",
+					"detail": "Make the last crossing one way. Clear the pier.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "horn",
+					"label": "Sound the horn",
+					"detail": "Keep the gangway up and call the other boat.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "Below the terminal",
+			"source": "Ane Lund",
+			"region_id": "grl",
+			"stamp": "Waiting room   /   Winter",
+			"text": "The survey shows a second waiting room inside the ice. A small hand rubs a clear circle in the frost. Ane recognises the red wool at the cuff.",
+			"act": "IV    /    THE LAST NAME",
+			"files": [
+				"passenger"
+			],
+			"question": "Answer the hand?",
+			"choices": [
+				{
+					"id": "name",
+					"label": "Write your name",
+					"detail": "Add a second Lund to the travel register.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "draw",
+					"label": "Draw a door",
+					"detail": "Leave the panel clear for someone to pass.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "One way home",
+			"source": "Landing ledger",
+			"region_id": "grl",
+			"stamp": "Passenger account",
+			"text": "Ane checks the last ticket. Only when the pier is empty does she notice the punch has no teeth. Pavia opens his hand. Six little triangles of red metal.",
+			"effect": "The crew keeps the pier open for arrivals alone.",
+			"afterword": "On the first clear night somebody unhooks the gangway and leaves it on the snow. There are wet footsteps all the way up it.",
+			"service": {
+				"title": "One way home",
+				"text": "The crew keeps the pier open for arrivals alone."
+			},
+			"after_days": 183
+		},
+		"b": {
+			"title": "Whiteout",
+			"source": "Landing ledger",
+			"region_id": "grl",
+			"stamp": "Passenger account",
+			"text": "From beneath the water a dozen horns answer. The harbour adds another departure to the board. It carries the name of a place Ane once made up to send her dolls to.",
+			"effect": "A second crossing appears in the harbour book.",
+			"afterword": "The dolls come back wrapped separately in life vests. Each has a little dab of paint at the corner of her mouth.",
+			"service": {
+				"title": "Whiteout",
+				"text": "A second crossing appears in the harbour book."
+			},
+			"after_days": 183
+		},
+		"c": {
+			"title": "A child’s ticket",
+			"source": "Landing ledger",
+			"region_id": "grl",
+			"stamp": "Passenger account",
+			"text": "A girl writes back. It takes Ane a moment to recognise her childhood nickname. When she writes it again, the glass comes away in her hand.",
+			"effect": "Two Lund tickets are collected under one name.",
+			"afterword": "The sales ledger has room for only one date of birth. For once the two passengers agree on the answer.",
+			"service": {
+				"title": "A child’s ticket",
+				"text": "Two Lund tickets are collected under one name."
+			},
+			"after_days": 183
+		},
+		"d": {
+			"title": "Footprints",
+			"source": "Landing ledger",
+			"region_id": "grl",
+			"stamp": "Passenger account",
+			"text": "A single trail of footprints leads across the snow to Ane’s house. The porch light is on. In the window she sees her father measure a little girl against the door frame.",
+			"effect": "Both waiting rooms have the same exit.",
+			"afterword": "The last entry in the ice log is a height in pencil. Twelve winters have been added to it, half an inch at a time.",
+			"service": {
+				"title": "Footprints",
+				"text": "Both waiting rooms have the same exit."
+			},
+			"after_days": 183
+		}
+	},
+	"checks": [
+		{
+			"id": "fare",
+			"if": "file/punch",
+			"tab": "Before birth",
+			"source": "Pavia Lund",
+			"region_id": "grl",
+			"title": "The unissued ticket",
+			"text": "Pavia used to keep Ane’s first ticket in the back of his watch. It was too thick for the lid to shut. He wants to know how old she was when he taught her to use the punch.",
+			"question": "Which two pieces suggest she had the punch before she was born?",
+			"hint": "Look for the dated signature and the mark of one particular tooth.",
+			"items": [
+				{
+					"file": "voice",
+					"name": "From the steps",
+					"line": "Six people waiting. One of them is Ane.",
+					"miss": "It sounds like her. The voice gives no date or proof of a paid fare."
+				},
+				{
+					"file": "ticket",
+					"name": "Paint in the holes",
+					"line": "Ane had Pavia’s punch. Two holes carry its mark.",
+					"miss": "",
+					"requires": "two_holes",
+					"hint": "Mark both holes in the captain’s ticket."
+				},
+				{
+					"file": "boat",
+					"name": "The launch",
+					"line": "A crew was sent to look for passengers.",
+					"miss": "The crew left this winter. The watch has been shut for years."
+				},
+				{
+					"file": "punch",
+					"name": "Before her time",
+					"line": "A. Lund signed for the punch in her distinctive hand, six days before her birth.",
+					"miss": "",
+					"requires": "signature",
+					"hint": "Mark the signature from Norway."
+				}
+			],
+			"answer": [
+				1,
+				3
+			],
+			"resolved": "Under the glass of Pavia’s watch, one piece of paper thick enough for two tickets. The minute hand cannot get past it.",
+			"sealed": {
+				"label": "Give Pavia his watch",
+				"detail": "Hand the paper back folded. A note goes in the family log.",
+				"days": 69,
+				"file": "read_fare_sealed"
+			},
+			"appeal": {
+				"label": "Put the ticket on the board",
+				"detail": "Ask the pier to announce a found ticket. Hold back the signature.",
+				"days": 22,
+				"file": "read_fare_appeal",
+				"wire": {
+					"id": "ask_fare",
+					"title": "Passenger ticket found",
+					"text": "An unclaimed family ticket has been handed to the ferry office. Applicants should bring the watch it came from.",
+					"region_id": "grl",
+					"source": "Terminal clerk"
+				}
+			}
+		}
+	]
+}
+

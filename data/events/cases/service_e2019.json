@@ -1,0 +1,293 @@
+{
+	"title": "Thirty seconds of silence",
+	"thread": "Rae Cole",
+	"start": 53,
+	"objective": "Keep the line open. Cable 7 has a call on hold.",
+	"interruption": "Technical difficulties",
+	"cut": "The last caption stayed on the screen after the programme finished. If you watched for long enough it was possible to see somebody underlining each word.",
+	"silence": "A strip of black electrical tape covers the red light on the camera. Under it the bulb has burnt a little hole in the glass.",
+	"remaining": "The last caller’s name is written in a register of children to be collected from school. The same careful hand has checked every box twice.",
+	"recovered": "When the furniture was sold, a family bought the settee and put it in their front room. The little red light on one arm still works.",
+	"leads": {
+		"room": {
+			"title": "Get the overseas feed",
+			"region_id": "usa",
+			"source": "Kit Hall, engineer",
+			"clue": "Try the American control room for a separate recording of the break.",
+			"days": 13,
+			"window": 42,
+			"file": "delay",
+			"dark": "audio",
+			"missed": "erased",
+			"via": "delay",
+			"shield": "choice/map"
+		}
+	},
+	"documents": {
+		"call": {
+			"title": "The other end",
+			"source": "Cable 7",
+			"region_id": "gbr",
+			"stamp": "A floor manager’s call sheet",
+			"text": "Rae is on a sofa with a map behind her. All the day’s calls are on a striped kitchen pad, and somebody has nearly finished the crossword.",
+			"labels": [
+				"A    DISTRICT MAP",
+				"B    ROOM 14",
+				"C    OFF AIR"
+			],
+			"marks": [
+				{
+					"id": "square",
+					"title": "Eight letters",
+					"text": "The crossword clue is ‘in a different room’.",
+					"finding": "The answer has been entered backwards. NEXT DOOR."
+				}
+			]
+		},
+		"delay": {
+			"title": "A little behind",
+			"source": "Kit Hall",
+			"region_id": "usa",
+			"stamp": "Control room   /   Time delay",
+			"text": "Rae’s transmission is thirty seconds late. At the back of the picture a child is holding up a drawing of the front of the building. Our car is in it. We arrived a few minutes ago.",
+			"marks": [
+				{
+					"id": "crayon",
+					"title": "A red light",
+					"text": "One window on the second floor is coloured red.",
+					"finding": "The camera light is visible from the window of Room 14."
+				}
+			]
+		},
+		"audio": {
+			"title": "Sound only",
+			"source": "Kit Hall",
+			"region_id": "usa",
+			"stamp": "Control room   /   Audio return",
+			"text": "No picture on the return loop. The backup sound has a child singing an advertising jingle. Each time it starts, she sings it a little faster."
+		},
+		"erased": {
+			"title": "Reused",
+			"source": "Tape clerk",
+			"region_id": "usa",
+			"stamp": "Control room   /   End of retention",
+			"text": "The copy was recorded over by a gardening programme. At the very end there are two seconds of floor manager."
+		},
+		"caller": {
+			"title": "No charge for this call",
+			"source": "Floor manager",
+			"region_id": "gbr",
+			"stamp": "Before the break",
+			"text": [
+				{
+					"if": "choice/map",
+					"value": "A child calls in to tell Rae the building is missing a room. She promises to send a better drawing if we will tell her how to draw a window from the outside."
+				},
+				{
+					"if": "absence",
+					"value": "The play-out log holds a recording of an elderly woman telling Rae to wrap up warm. It was made before the home fell silent."
+				},
+				"An elderly viewer takes the call. She tells Rae to wear a scarf and to keep away from the big lamp. Someone else in the room tries to turn down the sound."
+			]
+		},
+		"strip": {
+			"title": "The last ten seconds",
+			"source": "Rae Cole",
+			"region_id": "usa",
+			"stamp": "Closed caption log",
+			"text": "There’s an instruction to keep talking while the picture’s out. The next line gives my words exactly. It ends at the point where I was going to ask a question."
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "We interrupt this programme",
+			"source": "Rae Cole",
+			"region_id": "gbr",
+			"stamp": "Cable 7   /   A viewer on hold",
+			"text": "The autocue dies in the middle of a sentence. Rae’s floor manager has two feeds. One is a map showing the countries reached so far, {reach}. The other is a telephone call recorded in a care home.",
+			"act": "I    /    LOCAL CABLE",
+			"files": [
+				"call"
+			],
+			"window": 23,
+			"question": "What should Rae put on screen?",
+			"desk": {
+				"mode": "switch",
+				"name": "Sound gallery",
+				"hint": "Patch both sounds. If they share a destination the studio will hear the viewer’s own set.",
+				"initial": [
+					0,
+					1
+				],
+				"sources": [
+					"Studio",
+					"Viewer"
+				],
+				"targets": [
+					"Cable 7",
+					"Room 14",
+					"Mute"
+				]
+			},
+			"choices": [
+				{
+					"id": "map",
+					"label": "Show the map",
+					"detail": "Keep the caller off the screen. The US desk will have a second picture even if the line fails.",
+					"next": "black",
+					"delay": 126,
+					"leads": [
+						"room"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "caller"
+						}
+					],
+					"objective": "Check the recording at the overseas control room.",
+					"service": {
+						"title": "Network delay",
+						"text": "One original, one overseas return."
+					}
+				},
+				{
+					"id": "viewer",
+					"label": "Take the caller",
+					"detail": "Play the call on air. Reserve a line for the home.",
+					"next": "black",
+					"delay": 126,
+					"leads": [
+						"room"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "caller"
+						}
+					],
+					"objective": "Trace the overseas recording of the break.",
+					"wire": {
+						"id": "caller",
+						"title": "Cable 7 takes calls",
+						"text": "Viewers are invited to replace the newsreader’s script for part of the afternoon programme. The studio will call back.",
+						"region_id": "gbr",
+						"source": "Cable 7"
+					}
+				}
+			]
+		},
+		"black": {
+			"title": "Thirty seconds",
+			"source": "Rae Cole",
+			"region_id": "usa",
+			"stamp": "Control room   /   Day of transmission",
+			"text": "The feed cuts to an empty studio on day {day}. Rae is still in it. In the silence she can hear someone on the other end turning a page. She asks the floor manager to stay with her.",
+			"act": "II    /    BREAK IN PICTURE",
+			"files": [
+				"caller",
+				"strip"
+			],
+			"question": "Hold the slot?",
+			"add": [
+				{
+					"if": "crayon+square",
+					"text": "The red light from the child’s drawing is in the window. The phone is ringing next door."
+				},
+				{
+					"if": "crossed",
+					"text": "An audience can be heard twice, thirty seconds apart."
+				},
+				{
+					"if": "absence",
+					"text": "The feed from the home is a recording kept at the station."
+				}
+			],
+			"choices": [
+				{
+					"id": "floor",
+					"label": "Keep the line open",
+					"detail": "Let Rae talk for the rest of the slot.",
+					"next": [
+						{
+							"if": "choice/map",
+							"value": "a"
+						},
+						"c"
+					],
+					"delay": 0
+				},
+				{
+					"id": "credits",
+					"label": "Roll the credits",
+					"detail": "Show every name on the call sheet.",
+					"next": [
+						{
+							"if": "choice/map",
+							"value": "b"
+						},
+						"d"
+					],
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "The missing window",
+			"source": "Cable 7",
+			"region_id": "gbr",
+			"stamp": "Transmission log   /   18:30",
+			"text": "Rae sits on the floor with a pile of drawings from viewers. In one of them there’s a little square of silver paper where the studio should be. She looks down into it. The picture returns.",
+			"effect": "A correction puts Room 14 on the map of the building.",
+			"afterword": "At the next practice somebody cuts a little window in the backdrop. There is another studio on the other side.",
+			"service": {
+				"title": "The missing window",
+				"text": "A correction puts Room 14 on the map of the building."
+			},
+			"after_days": 87
+		},
+		"b": {
+			"title": "The credit roll",
+			"source": "Cable 7",
+			"region_id": "gbr",
+			"stamp": "Transmission log   /   18:30",
+			"text": "The credits run for eight minutes. Rae has added everyone who helped correct the map. The child’s name appears twice, once under Art and once under Continuity.",
+			"effect": "A viewer gets two credits for the same drawing.",
+			"afterword": "An envelope arrives with a pencil and two slips of paper. One has a name. The other is waiting for somebody to sign.",
+			"service": {
+				"title": "The credit roll",
+				"text": "A viewer gets two credits for the same drawing."
+			},
+			"after_days": 87
+		},
+		"c": {
+			"title": "A second set",
+			"source": "Cable 7",
+			"region_id": "gbr",
+			"stamp": "Transmission log   /   18:30",
+			"text": "Rae keeps talking. The person on the recording answers before each sentence is finished. At the end of the programme a hundred voices on a hundred sets remind her to wrap up warm.",
+			"effect": "The caller’s message takes the place of the closing music.",
+			"afterword": "Someone sends the newsroom an enormous scarf. It fits right round the set.",
+			"service": {
+				"title": "A second set",
+				"text": "The caller’s message takes the place of the closing music."
+			},
+			"after_days": 87
+		},
+		"d": {
+			"title": "Quiet on the floor",
+			"source": "Cable 7",
+			"region_id": "gbr",
+			"stamp": "Transmission log   /   18:30",
+			"text": "The final credit reads ‘Everybody in Room 14’. The picture returns to a row of armchairs facing away from the camera. On every chair a cup of lukewarm tea.",
+			"effect": "The last half minute of the slot goes to the callers.",
+			"afterword": "In an empty cup the studio secretary finds a small piece of paper. ‘For the lady who stayed on the line.’",
+			"service": {
+				"title": "Quiet on the floor",
+				"text": "The last half minute of the slot goes to the callers."
+			},
+			"after_days": 87
+		}
+	}
+}
+

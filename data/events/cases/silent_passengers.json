@@ -1,0 +1,680 @@
+{
+	"title": "Silent Passengers",
+	"thread": "Bia Lima",
+	"objective": "Trace the yellow bag. Decide who owns each item before it goes round again.",
+	"interruption": "Belt stopped between gates",
+	"cut": "The last bags came off the belt by hand. The woman on the telephone was still trying to describe what she had lost.",
+	"silence": "The airport still held a copy of every unclaimed voice message. The first was a little girl asking which side of the photograph to stand on.",
+	"recovered": "On the first day the office reopened, the clerk found a queue of people holding fragments of the same photograph.",
+	"remaining": "A yellow strap turned up in the deep cleaning. It was handed in at the desk twice.",
+	"secrets": [
+		{
+			"id": "teacher",
+			"if": "age+eyes",
+			"cause": "age"
+		},
+		{
+			"id": "return",
+			"if": "matched+ticket",
+			"cause": "ticket"
+		}
+	],
+	"leads": {
+		"lisbon": {
+			"title": "Trace the faded tag",
+			"region_id": "prt",
+			"source": "Inês Cruz",
+			"clue": "Send the sewn label to lost property in Lisbon.",
+			"days": 12,
+			"window": 34,
+			"file": "stub",
+			"dark": "crease",
+			"missed": "change",
+			"via": "stub",
+			"shield": "matched"
+		},
+		"buenos": {
+			"title": "Ask for the oldest claim",
+			"region_id": "arg",
+			"source": "Aída, arrivals",
+			"clue": "Have Buenos Aires check the passenger’s age on the old book.",
+			"days": 7,
+			"window": 38,
+			"file": "portrait",
+			"dark": "closed",
+			"missed": "gone",
+			"via": "portrait",
+			"shield": "choice/hand"
+		}
+	},
+	"documents": {
+		"tag": {
+			"title": "A bag on belt two",
+			"source": "Bia Lima",
+			"region_id": "bra",
+			"stamp": "São Paulo   /   Baggage claim",
+			"text": "The handle disappears first, while Bia is describing it to the clerk. The material is still warm in her hand.",
+			"audio": "case_bia_tag",
+			"transcript": "It had a yellow strap. Hang on. I had it in my hand just then.",
+			"labels": [
+				"B. LIMA  /  GRU 4176",
+				"PHONE   /  GRU 4176",
+				"C. MOTA /  PHOTO ONLY"
+			],
+			"marks": [
+				{
+					"id": "ticket",
+					"title": "Two tags",
+					"text": "Bia’s number occurs twice.",
+					"finding": "The bag and the phone came through on one ticket. The photograph belongs to someone else."
+				}
+			]
+		},
+		"photo": {
+			"title": "Third row, left",
+			"source": "Cida Mota",
+			"region_id": "bra",
+			"stamp": "Class photograph   /   Reverse",
+			"text": "Cida wrote her own name in the margin. The two of them have their heads together. Bia’s eyes are closed. She has never managed to keep them open for the flash.",
+			"marks": [
+				{
+					"id": "eyes",
+					"title": "The flash",
+					"text": "One girl always blinks.",
+					"finding": "Use the blink to recognise Bia in the next print. A change of age needn’t change the reflex."
+				}
+			]
+		},
+		"stub": {
+			"title": "First owner",
+			"source": "Inês Cruz",
+			"region_id": "prt",
+			"stamp": "Lisbon   /   Copy of claim",
+			"text": "The yellow bag is checked through to Buenos Aires. Inês takes the claim form to the window. Every word is in Bia’s handwriting.",
+			"facts": [
+				"hand"
+			]
+		},
+		"crease": {
+			"title": "Torn in two",
+			"source": "Transfer desk",
+			"region_id": "prt",
+			"stamp": "Carbon copy",
+			"text": "One side says LIS. The other has the word YELLOW and a telephone number written down the crease."
+		},
+		"change": {
+			"title": "Change of gate",
+			"source": "Transfer desk",
+			"region_id": "prt",
+			"stamp": "Expired ticket",
+			"text": "The original was sent ahead on the next flight. Its destination was removed from the board first."
+		},
+		"portrait": {
+			"title": "Six passengers ahead",
+			"source": "Aída Moreno",
+			"region_id": "arg",
+			"stamp": "Buenos Aires   /   Arrivals",
+			"text": "A woman of eighty-six, with a little yellow mark on her palm, wants to know if anybody has found her telephone. She spells her name out very slowly for the camera.",
+			"facts": [
+				"arrival"
+			],
+			"marks": [
+				{
+					"id": "age",
+					"title": "The second exposure",
+					"text": "She blinks. She says Bia Lima.",
+					"finding": "Both the schoolgirl and the old woman have shut their eyes at the same instant."
+				}
+			]
+		},
+		"closed": {
+			"title": "The unanswered claim",
+			"source": "Arrivals office",
+			"region_id": "arg",
+			"stamp": "Duplicate ticket",
+			"text": "The passenger gave her age as eighty-six. The shutter came down before she gave her name."
+		},
+		"gone": {
+			"title": "Left without luggage",
+			"source": "Arrivals office",
+			"region_id": "arg",
+			"stamp": "Duplicate refused",
+			"text": "No second photograph was ordered. A stamped claim tag sends the holder to belt two again."
+		},
+		"teacher": {
+			"title": "The register in the picture",
+			"source": "Cida Mota",
+			"region_id": "bra",
+			"stamp": "Back row",
+			"text": "The woman standing behind the girls is Bia. Cida remembers her tying the strap back on with a yellow ribbon. She was eighty-six then too.",
+			"facts": [
+				"whole"
+			]
+		},
+		"return": {
+			"title": "A signed receipt",
+			"source": "Desk clerk",
+			"region_id": "bra",
+			"stamp": "Signature required",
+			"text": "All three claims match. The phone rings in Bia’s hand. Nobody in the photograph appears to be holding it.",
+			"facts": [
+				"cleared"
+			]
+		},
+		"rack": {
+			"title": "Still on the belt",
+			"source": "Desk clerk",
+			"region_id": "bra",
+			"stamp": "Unclaimed effects",
+			"text": [
+				{
+					"if": "matched",
+					"value": "Every claim was accepted. There is still a white case circling the belt. Its card says NOTHING TO RETURN."
+				},
+				{
+					"if": "unclaimed",
+					"value": "The telephone keeps ringing inside the unclaimed bag. Every time it passes, the number on its screen gains a digit."
+				},
+				{
+					"if": "friend",
+					"value": "Cida has her photograph. On the white space at the edge, one more girl is starting to appear."
+				},
+				"Someone has changed the public label to read B. LIMA, CLASS PHOTOGRAPH. Cida refuses to sign."
+			]
+		},
+		"label": {
+			"title": "Final tag",
+			"source": "Bia Lima",
+			"region_id": "bra",
+			"stamp": "Ledger copy",
+			"text": [
+				{
+					"if": "whole",
+					"value": "They found three years of registers in the lining. I can remember being in two of the classes."
+				},
+				"We’re down to the lining now. You can feel paper inside. I’m afraid to say what it is."
+			]
+		},
+		"ring": {
+			"title": "One call at a time",
+			"source": "Inês Cruz",
+			"region_id": "prt",
+			"stamp": "Recording copied from belt two",
+			"text": "A little tune, recorded at the lowest possible volume. Bia used to sing it when she climbed stairs. Someone sings the second line six floors up."
+		},
+		"read_blink_sealed": {
+			"title": "A photograph facing out",
+			"source": "Cida",
+			"region_id": "bra",
+			"stamp": "Second reading   /   Flash",
+			"text": "I put the photo against the window, right where the afternoon light comes in. The teacher’s left hand is resting on my shoulder. I can feel her tapping one finger against the seam of my dress.",
+			"facts": [
+				"second/blink"
+			]
+		},
+		"read_blink_appeal": {
+			"title": "At the back of every class",
+			"source": "Arrivals clerk",
+			"region_id": "bra",
+			"stamp": "Second reading   /   Flash",
+			"text": "We have prints from twenty-three schools. Every one of them has a woman standing in the last row, eyes shut. We turned one picture over. She was there too.",
+			"facts": [
+				"second/blink"
+			]
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "Another lap",
+			"source": "Bia Lima",
+			"region_id": "bra",
+			"stamp": "São Paulo   /   Arrivals",
+			"text": "A soft yellow case has gone twice round the belt. Between the first lap and the second, the owner in the claim photograph has aged sixty years. Her phone is ringing.",
+			"act": "I    /    LOST PROPERTY",
+			"files": [
+				"tag",
+				"photo"
+			],
+			"desk": {
+				"mode": "claim",
+				"name": "Attach a name",
+				"hint": "Cycle each label between Bia, Cida and Hold. Anything on hold goes around again.",
+				"initial": [
+					2,
+					2,
+					2
+				]
+			},
+			"question": "Pick up the phone?",
+			"choices": [
+				{
+					"id": "call",
+					"label": "Answer it",
+					"detail": "Let the caller identify the bag by your description.",
+					"next": "notice",
+					"delay": 47,
+					"leads": [
+						"lisbon"
+					],
+					"post": [
+						{
+							"days": 12,
+							"file": "rack"
+						}
+					],
+					"service": {
+						"title": "Claim office",
+						"text": "One phone call accepted from belt two."
+					}
+				},
+				{
+					"id": "silent",
+					"label": "Let it ring",
+					"detail": "Take the printed claims home. The caller will try the next address.",
+					"next": "notice",
+					"delay": 47,
+					"leads": [
+						"lisbon"
+					],
+					"post": [
+						{
+							"days": 12,
+							"file": "rack"
+						}
+					],
+					"service": {
+						"title": "Unanswered extension",
+						"text": "A written claim has priority over a call."
+					}
+				}
+			],
+			"objective": "Check the receipt with Lisbon. A correct match can restore a torn tag."
+		},
+		"notice": {
+			"title": "On the board",
+			"source": "Cida Mota",
+			"region_id": "bra",
+			"stamp": "Lost property   /   Proposed notice",
+			"text": "Cida sees the names of her childhood friends running across the arrivals board. In the place reserved for their gate numbers there is an age. Hers goes up a year while she watches.",
+			"act": "II    /    DESCRIPTIONS",
+			"files": [
+				"rack",
+				"photo"
+			],
+			"question": "Give the public a name?",
+			"add": [
+				{
+					"if": "hand",
+					"text": "The Lisbon desk can prove who filled in the form."
+				},
+				{
+					"if": "cleared",
+					"text": "For once, all the first claims have been accepted."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Arrival board",
+				"hint": "Choose what the strangers at the gate may read.",
+				"initial": [
+					0,
+					1,
+					1
+				],
+				"lines": [
+					{
+						"id": "name",
+						"label": "Name",
+						"text": "BIA LIMA"
+					},
+					{
+						"id": "age_print",
+						"label": "Age",
+						"text": "86 YEARS"
+					},
+					{
+						"id": "seat",
+						"label": "Seat",
+						"text": "THIRD ROW   LEFT"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "hand",
+					"label": "Write to Buenos Aires",
+					"detail": "Keep the notice in the claim book. Aída gets the only signed copy.",
+					"next": "proof",
+					"delay": 83,
+					"leads": [
+						"buenos"
+					],
+					"post": [
+						{
+							"days": 48,
+							"file": "label"
+						}
+					]
+				},
+				{
+					"id": "public",
+					"label": "Use the arrivals board",
+					"detail": "Let the passengers reply. The selected fields go on the public record.",
+					"next": "proof",
+					"delay": 83,
+					"leads": [
+						"buenos"
+					],
+					"post": [
+						{
+							"days": 48,
+							"file": "label"
+						}
+					],
+					"wire": {
+						"id": "names",
+						"title": "Claim office seeks witnesses",
+						"text": [
+							{
+								"if": "name",
+								"value": "Anyone who travelled with Bia Lima is asked to contact the São Paulo claim office."
+							},
+							{
+								"if": "seat",
+								"value": "The owner of a class photograph is trying to identify the girls in the third row."
+							},
+							"The São Paulo office has taken an unusual claim for a bag with a faded tag."
+						],
+						"region_id": "bra"
+					}
+				}
+			],
+			"objective": "Ask Aída about the oldest passenger in Buenos Aires."
+		},
+		"proof": {
+			"title": "The girl on the stairs",
+			"source": "Bia Lima",
+			"region_id": "bra",
+			"stamp": "Near the lifts",
+			"text": "A girl in the class picture has stepped out of the frame. A few seconds later she arrives at the bottom of the stairs with a plain white suitcase.",
+			"act": "III    /    LAST CLAIM",
+			"files": [
+				"label"
+			],
+			"question": "Let her sign for it?",
+			"add": [
+				{
+					"if": "whole",
+					"text": "Bia can see the teacher through the hole the girl left behind."
+				},
+				{
+					"if": "name+choice/public",
+					"text": "The notice has brought three other women named Bia Lima. They queue behind her."
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Stand by the first claim",
+					"detail": "Leave the original route on the ticket.",
+					"next": [
+						{
+							"if": "choice/call",
+							"value": "left"
+						},
+						"right"
+					],
+					"delay": 105,
+					"post": [
+						{
+							"days": 52,
+							"file": "ring"
+						}
+					]
+				},
+				{
+					"id": "amend",
+					"label": "Give her the yellow tag",
+					"detail": "Send the phone home and the unclaimed effects back to the airport.",
+					"next": [
+						{
+							"if": "choice/call",
+							"value": "right"
+						},
+						"left"
+					],
+					"delay": 105,
+					"requires": "whole|cleared|arrival+hand",
+					"reason": "Identify the blinking passenger, match the three effects or obtain both signed claims.",
+					"post": [
+						{
+							"days": 52,
+							"file": "ring"
+						}
+					]
+				}
+			],
+			"objective": "Wait for the final circuit of the belt."
+		},
+		"left": {
+			"title": "Baggage claim",
+			"source": "Bia Lima",
+			"region_id": "bra",
+			"stamp": "Incoming call",
+			"text": "The caller asks Bia to describe the suitcase. Every word takes something away. She is holding a plain white box. The caller asks where she is.",
+			"act": "IV    /    ONE WORD LEFT",
+			"files": [
+				"ring"
+			],
+			"question": "What does she name?",
+			"choices": [
+				{
+					"id": "strap",
+					"label": "Describe the handle",
+					"detail": "Release the last piece of the bag.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "airport",
+					"label": "Describe the airport",
+					"detail": "Try naming the gates around her instead.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"right": {
+			"title": "A familiar ringtone",
+			"source": "Cida Mota",
+			"region_id": "bra",
+			"stamp": "Outside Bia’s flat",
+			"text": "The tune has followed Bia all the way home. Her old friends are sitting on the stairs with identical white suitcases. A camera is ready on the landing.",
+			"act": "IV    /    CLASS REUNION",
+			"files": [
+				"ring"
+			],
+			"question": "Stay on this landing?",
+			"choices": [
+				{
+					"id": "inside",
+					"label": "Invite them in",
+					"detail": "Ask the woman in the back row to take another picture.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "stairs",
+					"label": "Take the stairs",
+					"detail": "Follow the tune up to the next group.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "Nothing to declare",
+			"source": "Lost property",
+			"region_id": "bra",
+			"stamp": "Last circuit",
+			"text": "The last word costs Bia the handle. The box goes round the carousel in the dark. An old woman reaches for Bia’s hand to make sure it is empty.",
+			"effect": "Case unclaimed. The carousel keeps running.",
+			"afterword": "A yellow strap is posted to the desk in Lisbon. It has been used for the spine of a school exercise book.",
+			"service": {
+				"title": "Nothing to declare",
+				"text": "Case unclaimed. The carousel keeps running."
+			},
+			"after_days": 124,
+			"add": [
+				{
+					"if": "unclaimed",
+					"text": "The unclaimed telephone is still under the counter."
+				},
+				{
+					"if": "cleared",
+					"text": "On the original claim form, every name is once again in a different hand."
+				}
+			]
+		},
+		"b": {
+			"title": "Open skies",
+			"source": "Lost property",
+			"region_id": "bra",
+			"stamp": "Last circuit",
+			"text": "As Bia finishes naming the gates, the roof vanishes. Stars come out in the shape of the old flight board.",
+			"effect": "No departures listed. The gates are open to the sky.",
+			"afterword": "The last light above the old baggage hall goes out only when someone in Buenos Aires takes the telephone off its cradle.",
+			"service": {
+				"title": "Open skies",
+				"text": "No departures listed. The gates are open to the sky."
+			},
+			"after_days": 124,
+			"add": [
+				{
+					"if": "unclaimed",
+					"text": "The unclaimed telephone is still under the counter."
+				},
+				{
+					"if": "cleared",
+					"text": "On the original claim form, every name is once again in a different hand."
+				}
+			]
+		},
+		"c": {
+			"title": "Class photograph",
+			"source": "Lost property",
+			"region_id": "bra",
+			"stamp": "Last circuit",
+			"text": "Everyone has grown older except Bia. The woman at the back takes a second picture. Bia keeps her eyes open for the first time.",
+			"effect": "The class picture has a new owner. Cida keeps the negative.",
+			"afterword": "The date on the photograph is right. The number of people is right. They all have the same eyes.",
+			"service": {
+				"title": "Class photograph",
+				"text": "The class picture has a new owner. Cida keeps the negative."
+			},
+			"after_days": 124,
+			"add": [
+				{
+					"if": "unclaimed",
+					"text": "The unclaimed telephone is still under the counter."
+				},
+				{
+					"if": "cleared",
+					"text": "On the original claim form, every name is once again in a different hand."
+				}
+			]
+		},
+		"d": {
+			"title": "Going up",
+			"source": "Lost property",
+			"region_id": "bra",
+			"stamp": "Last circuit",
+			"text": "On each landing the girls are waiting, a little younger than before. Bia keeps climbing. Eventually somebody takes the case out of her hand because it is too heavy for a girl her size.",
+			"effect": "Belt two now delivers to every floor.",
+			"afterword": "A little girl and an old woman set their alarm for the ground floor and walk down together.",
+			"service": {
+				"title": "Going up",
+				"text": "Belt two now delivers to every floor."
+			},
+			"after_days": 124,
+			"add": [
+				{
+					"if": "unclaimed",
+					"text": "The unclaimed telephone is still under the counter."
+				},
+				{
+					"if": "cleared",
+					"text": "On the original claim form, every name is once again in a different hand."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "blink",
+			"if": "file/portrait",
+			"tab": "Flash",
+			"source": "Cida",
+			"region_id": "bra",
+			"title": "One pair of closed eyes",
+			"text": "Cida’s about to swear the woman looking for her phone is their old teacher. The clerk in Buenos Aires needs something better than a name. Three passengers have already used that one.",
+			"question": "Which two exhibits show the same involuntary movement, sixty years apart?",
+			"hint": "Read Cida’s note on the school photograph and check the new portrait.",
+			"items": [
+				{
+					"file": "tag",
+					"name": "An empty hand",
+					"line": "Bia was holding the strap when it vanished.",
+					"miss": "The clerk has seen the yellow mark. It could have been left by any number of bags."
+				},
+				{
+					"file": "photo",
+					"name": "Third row, left",
+					"line": "Bia always shuts her eyes when the flash goes off.",
+					"miss": "",
+					"requires": "eyes",
+					"hint": "Mark the schoolgirl Cida remembers."
+				},
+				{
+					"file": "portrait",
+					"name": "The second flash",
+					"line": "The old woman shuts her eyes at exactly the same instant as the girl.",
+					"miss": "",
+					"requires": "age",
+					"hint": "Mark the expression in the second photograph."
+				},
+				{
+					"file": "rack",
+					"name": "Belt two",
+					"line": "The carousel made several turns while they waited.",
+					"miss": "Holding still for a picture is hard on a moving belt. The clerk is asking for a reflex."
+				}
+			],
+			"answer": [
+				1,
+				2
+			],
+			"resolved": "The photographer enlarges the edge of the print. A thin scratch crosses the woman’s face. It’s an eyelash from the girl in front.",
+			"sealed": {
+				"label": "Send Cida the old negative",
+				"detail": "Let her open the envelope alone.",
+				"days": 18,
+				"file": "read_blink_sealed"
+			},
+			"appeal": {
+				"label": "Ask for class pictures",
+				"detail": "Invite former pupils to send their prints to the airport. Leave out the names.",
+				"days": 32,
+				"file": "read_blink_appeal",
+				"wire": {
+					"id": "ask_blink",
+					"title": "School pictures wanted",
+					"text": "The arrivals desk is seeking class pictures from the year on an unclaimed bag. Please leave the originals at home.",
+					"region_id": "bra",
+					"source": "Arrivals clerk"
+				}
+			}
+		}
+	]
+}
+
