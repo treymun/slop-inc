@@ -539,7 +539,10 @@ func _fork(point: Dictionary) -> void:
 
 func _comparison_head(column: Control, st: SimState, tag: String, color: Color) -> void:
 	_label(column, "%s   /   %d   /   SEED %d" % [tag, st.start_year, st.initial_seed], 13, color, true)
-	var verdict := "Victory" if st.status == "victory" else (("Serum won" if st.era_id == "e1919" else "Cure won") if st.status == "defeat_countermeasure" else "Burnout")
+	var verdict := "Victory" if st.status == "victory" else "Burnout"
+	if st.status == "defeat_countermeasure":
+		verdict = "Serum won" if st.era_id == "e1919" else "Cure won"
+		if SimFlavor.unfinished_register(st): verdict = "Register closed"
 	_label(column, "%s   ·   %s" % [st.strain_name, verdict], 23, ThemeFactory.COL_BONE, true)
 	var story: Dictionary = st.flavor.get("story", {})
 	if str(story.get("ending", "")) != "":
@@ -549,7 +552,8 @@ func _comparison_head(column: Control, st: SimState, tag: String, color: Color) 
 	if Civic.enabled(st):
 		var routes := Civic.routes(st).filter(func(x):return x.open)
 		var desks := Civic.stations(st).filter(func(x):return x.on_air)
-		_label(column,"%d open routes   ·   %d stations   ·   %d receipts" % [routes.size(),desks.size(),Civic.evidence(st).size()],15,color,true)
+		var posts := "wire offices" if st.era_id == "e1919" else "stations"
+		_label(column,"%d open routes   ·   %d %s   ·   %d receipts" % [routes.size(),desks.size(),posts,Civic.evidence(st).size()],15,color,true)
 		var office := Civic.summary(st)
 		_label(column,"Hall   /   %s     ·     Coast   /   %s" % [office.cases.hall.agreement,office.cases.coast.agreement],15)
 	var chart := TimelineChart.new()

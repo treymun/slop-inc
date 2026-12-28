@@ -6,6 +6,7 @@ signal finished
 const P := preload("res://src/ui/Print.gd")
 const Memory := preload("res://src/core/CampaignMemory.gd")
 const Street := preload("res://src/ui/ArchiveStreet.gd")
+const Anchors := preload("res://src/map/city/CityAnchors.gd")
 const Ink := preload("res://src/ui/ArchiveFinish.gd")
 const Civic := preload("res://src/sim/CivicOffice.gd")
 const PRESENTERS := {"e1919":"E. Hart","e2019":"Nina Park","modern":"Jo Ellis"}
@@ -33,6 +34,9 @@ var _scroll: ScrollContainer
 var _progress: ProgressBar
 var _map: WorldMapView
 var _street: VBoxContainer
+var _overview := false
+var _centre := Vector2(.5,.5)
+var _closing_chart: TimelineChart
 var _tape: TapeMonitor
 var _caption: Label
 var _speaker: Label
@@ -98,6 +102,12 @@ func _build():
 	_deck.add_child(_map)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_map.keyboard_locked=true
+	_closing_chart=TimelineChart.new()
+	_closing_chart.era=_era
+	_closing_chart.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_closing_chart.hide()
+	_deck.add_child(_closing_chart)
 	_street=Street.new()
 	_deck.add_child(_street)
 	_street.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,7 +155,8 @@ func _build():
 		var label := "%02d   /   D%d" % [i+1,chapter.day] if _chapters.size()<8 else "%02d / D%d"%[i+1,chapter.day]
 		var mark := P.button(index,label,_seek.bind(i),"quiet",_era,14)
 		mark.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		mark.tooltip_text="%s    /    %s" % [chapter.role,chapter.title]
+		mark.tooltip_text="%s    /    %s    /    %s" % [chapter.date,chapter.role,chapter.title]
+		mark.resized.connect(_tab_label.bind(mark,i))
 		mark.clip_text=true
 		_tabs.append(mark)
 	_progress=ProgressBar.new()
@@ -169,10 +180,38 @@ func _build():
 	_narrator.text="Narrator on" if _voice_ok else "Narrator off"
 
 
+func _tab_label(mark: Button, i: int):
+	var detailed := "%02d / D%d" % [i+1,_chapters[i].day]
+	var font := mark.get_theme_font("font")
+	var label_width := font.get_string_size(detailed,HORIZONTAL_ALIGNMENT_LEFT,-1,mark.get_theme_font_size("font_size")).x
+	mark.text=detailed if label_width+mark.get_theme_stylebox("normal").get_minimum_size().x+3<=mark.size.x else "%02d" % (i+1)
+
+
+func _compose_frame():
+	if not _map.visible or _map.playback_snapshot.is_empty():return
+	var room := _deck.size
+	var extent := room
+	if _overview:
+		extent.x=minf(room.x,room.y*WorldMapView.MAP_ASPECT)
+		extent.y=extent.x/WorldMapView.MAP_ASPECT
+	var footer := room.y-extent.y-9.
+	var close: bool = _index>=0 and _chapters[_index].role=="Final record"
+	_closing_chart.visible=close and footer>=142. and st.snapshots.size()>1
+	if _closing_chart.visible:
+		_closing_chart.position=Vector2(0,extent.y+9.)
+		_closing_chart.size=Vector2(room.x,footer)
+		_closing_chart.set_data(st.snapshots,st.snapshots.size()-1)
+	_map.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_map.size=extent
+	_map.position=Vector2((room.x-extent.x)*.5,0 if _closing_chart.visible else (room.y-extent.y)*.5)
+	_map.frame_snapshot(_centre,1.0 if _overview else 2.3)
+
+
 func _fit_tape():
 	var h := minf(_deck.size.y,_deck.size.x*.75)
 	_tape.size=Vector2(h*4./3.,h)
 	_tape.position=(_deck.size-_tape.size)*.5
+	_compose_frame()
 
 
 func _paper():
@@ -240,12 +279,18 @@ func _context(row: Dictionary, mark: Color, ink: Color):
 		var posts := "wire offices" if _era=="e1919" else "stations"
 		details="%d open routes    /    %d %s" % [services,desks,posts]
 	elif row.role=="The hearing" and row.region_id!="":
+		if not str(row.get("earlier_choice","")).is_empty():
+			P.rule(_copy,Color(mark,.5))
+			P.text(_copy,"DAY %d    /    %s" % [int(row.earlier_tick/6),row.earlier_choice],"strong",16,mark,_era,true)
 		var site := Civic.place(st,row.region_id,row.tick)
 		if site.has("service"):
 			line="AFTER THE HEARING"
 			var status := "On air" if site.on_air else "Silent"
 			if _era=="e1919": status="Wire open" if site.on_air else "Wire silent"
 			details="%s    /    %s    /    %s" % [site.service,str(site.access).capitalize(),status]
+	elif row.role=="Personal effects" and not str(row.get("earlier_title","")).is_empty():
+		line="FIRST MESSAGE    /    "+st.get_date_string(SimData.get_shared().balance,int(row.earlier_tick/6))
+		details=row.earlier_title
 	elif row.role=="Recorded insert":
 		var key := str(row.tape)
 		var film := TapeMonitor.has_film(key)
@@ -263,6 +308,7 @@ func _show_image(row: Dictionary):
 	_tape.hide_tape(true)
 	_tape.visible=false
 	_street.hide()
+	_closing_chart.hide()
 	_map.hide()
 	_map.set_process(false)
 	var rid := str(row.region_id)
@@ -278,7 +324,7 @@ func _show_image(row: Dictionary):
 		_frame.text="ARCHIVE COPY    /    DAY %d" % row.day
 		return
 	var at := Memory.snapshot(st,row.tick)
-	if rid!="" and row.role in ["The hearing","Afterword","Missing reply","Case closed"] and _street.show_pair(st,rid,row.tick):
+	if rid!="" and row.role in ["The hearing","Afterword","Missing reply","Case closed","Personal effects"] and _street.show_pair(st,rid,row.tick,int(row.get("earlier_tick",0))):
 		_street.show()
 		_frame.text="STREET RECONSTRUCTION    /    SAVED CONDITIONS"
 		return
@@ -287,20 +333,18 @@ func _show_image(row: Dictionary):
 		return
 	var data := SimData.get_shared()
 	var region: Dictionary=data.region_by_id.get(rid,{})
-	var center := Vector2(.51,.45)
-	if region.has("uv_center"):
-		center=Vector2(float(region.uv_center[0]),float(region.uv_center[1]))
-	var overview: bool = region.is_empty() or row.role=="Final record"
+	_overview=region.is_empty() or row.role=="Final record"
+	_centre=Vector2(.5,.5)
+	if not _overview and region.has("uv_center"):
+		var city := str(Civic.place(st,rid,row.tick).get("city",""))
+		_centre=Anchors.at(city,region.uv_center)
 	_map.show()
 	_map.set_process(not _paused)
 	_map.set_playback_snapshot(st.snapshots[at])
-	_map.target_cam_center=Vector2(.51,.45) if overview else center
-	_map.cam_center=_map.target_cam_center
-	_map.zoom=1.04 if overview else 2.3
-	_map.target_zoom=_map.zoom
 	_map.selected_region_id=rid
+	_compose_frame()
 	_frame.text="SAVED MAP    /    DAY %d" % int(st.snapshots[at].day)
-	if row.place!="" and not overview: _frame.text+="    /    "+str(row.place)
+	if row.place!="" and not _overview: _frame.text+="    /    "+str(row.place)
 
 
 func _say():

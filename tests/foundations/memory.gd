@@ -61,6 +61,41 @@ func history(e: SimEngine, key: String, text: String, day: int, choice := ""):
 	e.state.flavor.story.history.append(source)
 
 
+func parallel_accounts(source: SimState) -> void:
+	var test := SimState.from_dict(source.to_dict().duplicate(true))
+	var s: Dictionary = test.flavor.story
+	s.history = []
+	s.title = "The crossing"
+	var entries := [
+		[1,"letter_first","letter","The orange tree","The tree is bearing fruit."],
+		[23,"final","ending","The last boat","The last boat left."],
+		[73,"missing","absence","The key","Nobody came."],
+		[83,"last_final","afterword","The last boat","No ticket was returned."],
+		[83,"letter_end","afterword","The key","The oranges are gone."]
+	]
+	for item in entries:
+		s.history.append({"id":item[1],"tick":item[0]*6,"kind":item[2],"title":item[3],"text":item[4],
+			"thread":"Ana","region_id":"ury","event_id":90001+s.history.size()})
+	var cut:=Memory.compose(test)
+	var prior:=-1
+	for item in cut:
+		verify(item.tick>=prior,"stable ordering of separate letters")
+		prior=item.tick
+	for expected in entries:
+		verify(cut.filter(func(x): return x.copy==expected[4]).size()==1,"retain account "+expected[1])
+	verify(cut.any(func(x):return x.role=="Personal effects" and x.earlier_tick==6 and x.title=="Ana"),"family coda remembers its opening")
+	verify(cut.any(func(x):return x.role=="Afterword" and x.title==s.title),"case coda kept separately")
+	test.tick=2200*6
+	test.status="defeat_countermeasure"
+	test.research_deployed=true
+	test.arrivals=[]
+	test.global_active=0.
+	test.global_risen=1.
+	verify(Memory.verdict(test)[0]=="" and not Memory._coda(test).contains("last case closed"),"deadline is not a recovery")
+	test.global_risen=0.
+	verify(Memory.verdict(test)[0]=="recovery" and Memory._coda(test).contains("last case closed"),"recovery on last date")
+
+
 func run():
 	var gs = root.get_node("GameState")
 	gs.settings.reduced_motion=true
@@ -90,6 +125,7 @@ func run():
 	gs.record_campaign_result(st)
 	verify(gs.career.campaigns_completed==baseline+1,"count once")
 	verify(Ledger.unlocked(gs.career,"receipt") and gs.career.recollections.districts.has("ferryman"),"issue")
+	parallel_accounts(st)
 	var archive: Dictionary=st.flavor.archive
 	var cut := Memory.read(st)
 	verify(cut.front().cue=="origin" and cut.back().cue=="recovery" and cut.back().day==844,"retain final outcome")
@@ -153,6 +189,13 @@ func run():
 		doc._toggle()
 		await process_frame
 	verify(city,"historical reconstructions")
+	doc._toggle()
+	for i in doc._chapters.size():
+		doc._seek(i)
+		if doc._map.visible:
+			verify(doc._map.campaign_days==doc._map.playback_snapshot.day,"paused light uses saved date")
+			verify(doc._map._get_map_draw_rect().is_equal_approx(doc._map._map_rect.get_rect()),"paused geometry follows projection")
+			if doc._overview: verify(doc._map.zoom==1.,"whole planet on final card")
 	doc._finish()
 	doc.queue_free()
 	await process_frame

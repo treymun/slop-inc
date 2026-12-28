@@ -149,7 +149,7 @@ func _build_ui() -> void:
 	if Ledger.observer(sim_state): line="OBSERVER RECORD"
 	var article := "%s   /   %s   /   %s" % [line,EraStyle.get_s("result_line","Modern day").to_upper(),sim_state.difficulty_id.to_upper()]
 	P.text(h,article,"label",14,_color("soft"),era,true)
-	var verdict: String = Memory.FINAL.get(sim_state.status,["","World record"])[1]
+	var verdict: String = Memory.verdict(sim_state)[1]
 	var result := "Victory" if sim_state.status=="victory" else "Defeat"
 	P.text(h,result+"    /    "+verdict,"title",31 if _compact else 41,_color("type"),era)
 	var start := Memory.label(sim_state,sim_state.starting_region_id,0)
@@ -170,7 +170,7 @@ func _build_ui() -> void:
 	var controls := P.row(pbv,6)
 	P.text(controls,"PLAYBACK","label",14,_color("soft"),era)
 	P.gap(controls)
-	var names := ["Activity","Reach","Cure"]
+	var names := ["Activity","Reach","Serum" if era=="e1919" else "Cure"]
 	for i in names.size():
 		var option := P.button(controls,names[i],_lens.bind(i),"chosen" if i==0 else "quiet",era,14)
 		_lenses.append(option)
@@ -297,8 +297,8 @@ func _build_register(parent: Control):
 	var v := P.col(wrap,8,true)
 	P.text(v,"FINAL REGISTER" if paper else "FINAL RECORD","label",15,mark,era)
 	P.rule(v,_color("mark" if paper else "key"),2)
-	var strips := [["Duration","%d days" % sim_state.get_day()],["Countries","%d / %d" % [sim_state.regions_reached,sim_data.regions.size()]],
-		["Dead",FormatUtil.format_exact_short(sim_state.global_collapsed)],["Cure","%.1f%%" % sim_state.research_progress],
+	var strips := [["Duration","1 day" if sim_state.get_day()==1 else "%d days" % sim_state.get_day()],["Countries","%d / %d" % [sim_state.regions_reached,sim_data.regions.size()]],
+		["Dead",FormatUtil.format_exact_short(sim_state.global_collapsed)],["Serum" if paper else "Cure","%.1f%%" % sim_state.research_progress],
 		["Traits (mutated)","%d   (%d)" % [sim_state.owned_upgrades.size(),sim_state.mutation_count]],["DNA spent","%d / %d" % [sim_state.total_mp_spent,sim_state.total_mp_earned]]]
 	for j in 2:
 		var row := P.row(v,9)
@@ -439,10 +439,11 @@ func _set_frame(idx: int) -> void:
 		_replay_hud.set_snapshot(snap)
 	_chart.set_data(sim_state.snapshots, _frame_idx)
 	_scrub.set_value_no_signal(_frame_idx)
-	_lbl_frame.text = "DAY %d  ·  %d/%d  ·  CURE %d%%" % [
+	_lbl_frame.text = "DAY %d  ·  %d/%d  ·  %s %d%%" % [
 		int(snap.get("day", 0)),
 		int(snap.get("regions_reached", 0)),
 		sim_data.regions.size(),
+		"SERUM" if sim_state.era_id=="e1919" else "CURE",
 		int(round(float(snap.get("research_pct", 0.0)) * 100.0)),
 	]
 
@@ -597,7 +598,7 @@ class _ReplayHudOverlay extends Control:
 			["DAY %d" % _day, ThemeFactory.COL_BONE],
 			["INF %d%%" % int(round(_inf_pct)), ThemeFactory.cb_color(ThemeFactory.COL_CRIMSON_HOT, Color(1.0, 0.36, 0.16))],
 			["DEAD %d%%" % int(round(_dead_pct)), Color(0.76, 0.80, 0.86)],
-			["CURE %d%%" % int(round(_cure_pct)), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0))],
+			[("SERUM %d%%" if map_view.sim_data.era_id=="e1919" else "CURE %d%%") % int(round(_cure_pct)), ThemeFactory.cb_color(ThemeFactory.COL_CYAN, Color(0.28, 0.86, 1.0))],
 		]
 		var total_w: float = 16.0
 		for pr in parts:

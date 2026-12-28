@@ -827,6 +827,20 @@ func set_playback_snapshot(snap: Dictionary) -> void:
 	refresh_gpu_state()
 
 
+## A documentary can seek while its process clock is suspended. Update
+## projection, light and weather now, without advancing the historical day.
+func frame_snapshot(centre: Vector2, magnification: float) -> void:
+	if playback_snapshot.is_empty() or not is_inside_tree(): return
+	target_zoom = magnification
+	target_cam_center = centre
+	_clamp_camera()
+	cam_center = target_cam_center
+	zoom = target_zoom
+	var days := float(playback_snapshot.get("day",0))
+	_sun_lon = wrapf(-fmod(days / 30.,1.) * TAU + PI * 0.5,-PI,PI)
+	_process(0.)
+
+
 func set_map_mode(mode_idx: int) -> void:
 	var changed: bool = clampi(mode_idx, 0, 3) != map_mode
 	map_mode = clampi(mode_idx, 0, 3)

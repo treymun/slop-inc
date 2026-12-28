@@ -140,6 +140,11 @@ static func _local_arc(st: SimState) -> Array:
 	return result
 
 
+static func verdict(st: SimState) -> Array:
+	if SimFlavor.unfinished_register(st): return ["","The register closed"]
+	return FINAL.get(st.status,["","End of the record"])
+
+
 static func _coda(st: SimState) -> String:
 	var days := "one day" if st.get_day()==1 else "%d days" % st.get_day()
 	var places := "one country" if st.regions_reached==1 else "%d countries" % st.regions_reached
@@ -149,6 +154,8 @@ static func _coda(st: SimState) -> String:
 		"victory":
 			return "The record covers %s. There is no later entry and no one left to make one." % days
 		"defeat_countermeasure":
+			if SimFlavor.unfinished_register(st):
+				return "The last date in the register is day %d. Reports were still coming in when the record closed." % st.get_day()
 			if not st.research_deployed:
 				return "The file on %s closes after %s. The world is still here." % [name,days]
 			var treatment := "serum" if st.era_id=="e1919" else "Cure"
@@ -172,6 +179,9 @@ static func compose(st: SimState) -> Array:
 	var decisions := []
 	var outcome := {}
 	var late := {}
+	var correspondence := {}
+	var returned := {}
+	var family := {}
 	var evidence := {}
 	var absence := {}
 	for item in story.get("history",[]):
@@ -179,8 +189,17 @@ static func compose(st: SimState) -> Array:
 			"decision","world":
 				if item.get("choice","")!="": decisions.append(item)
 			"ending": outcome=item
-			"afterword","letter","echo":
-				if late.is_empty() or item.kind=="afterword" or late.kind!="afterword": late=item
+			"letter":
+				if item.get("id","")=="letter_first": correspondence=item
+				if not item.get("automatic",false) and (late.is_empty() or late.kind!="afterword"): late=item
+			"afterword":
+				# The final private post often arrives in the same tick as
+				# the closing account. Keep both people in the edit.
+				if item.get("id","")=="letter_end": family=item
+				elif str(item.get("id","")).begins_with("last_"): returned=item
+				else: late=item
+			"echo":
+				if late.is_empty() or late.kind!="afterword": late=item
 			"absence": absence=item
 			"evidence": evidence=item
 	var first: Dictionary = {}
@@ -190,14 +209,39 @@ static func compose(st: SimState) -> Array:
 	var pair := _local_arc(st)
 	if not pair.is_empty():
 		_insert(st,middle,pair[0],"The promise","service")
-		_insert(st,middle,pair[1],"The hearing")
+		var hearing: Dictionary = pair[1].duplicate()
+		var span := int(_tick(hearing)/6)-int(_tick(pair[0])/6)
+		if span>0 and hearing.get("title")==pair[0].get("title"):
+			hearing.title = "The next day" if span==1 else "%d days later" % span
+		_insert(st,middle,hearing,"The hearing")
+		if not middle.is_empty() and middle.back().role=="The hearing":
+			middle.back()["earlier_tick"]=_tick(pair[0])
+			middle.back()["earlier_choice"]=str(pair[0].get("choice",""))
 	elif decisions.size()>1:
 		_insert(st,middle,decisions.back(),"Later decision")
 	if not evidence.is_empty(): _insert(st,middle,evidence,"Evidence","evidence")
 	if not outcome.is_empty(): _insert(st,middle,outcome,"Case closed" if story.get("ending_id")!="cut" else "Case interrupted")
 	if not absence.is_empty(): _insert(st,middle,absence,"Missing reply","unresolved")
-	if not late.is_empty() and (late.kind=="afterword" or _tick(late)>_tick(outcome)):
+	if not correspondence.is_empty() and (not family.is_empty() or not absence.is_empty()):
+		_insert(st,middle,correspondence,"First message")
+	if not returned.is_empty():
+		var last: Dictionary = returned.duplicate()
+		if not outcome.is_empty() and last.get("title")==outcome.get("title"):
+			last.title = str(story.get("title",last.title))
+		_insert(st,middle,last,"Afterword")
+	elif not late.is_empty() and (late.kind=="afterword" or _tick(late)>_tick(outcome)):
 		_insert(st,middle,late,"Afterword" if late.kind=="afterword" else "Letter")
+	if not family.is_empty():
+		var home: Dictionary = family.duplicate()
+		var speaker := witness(st,home)
+		if speaker!="" and home.get("title") in [absence.get("title"),correspondence.get("title")]:
+			home.title=speaker
+		_insert(st,middle,home,"Personal effects")
+		if not middle.is_empty() and middle.back().role=="Personal effects":
+			if speaker==home.title: middle.back().credit=""
+			if not correspondence.is_empty():
+				middle.back()["earlier_tick"]=_tick(correspondence)
+				middle.back()["earlier_title"]=str(correspondence.title)
 	var accompanied := middle.any(func(x):return x.tape!="")
 	if not accompanied:
 		# Archival inserts must come from a dated event the player actually saw.
@@ -215,7 +259,7 @@ static func compose(st: SimState) -> Array:
 	var credits := [opening]
 	credits.append_array(middle)
 	if st.status!="ongoing":
-		var final: Array = FINAL.get(st.status,["","End of the record"])
+		var final := verdict(st)
 		var at := st.end_tick if st.end_tick>0 else st.tick
 		var record := {"title":final[1],"text":_coda(st),"tick":at,"region_id":""}
 		if st.status=="victory":
@@ -223,7 +267,7 @@ static func compose(st: SimState) -> Array:
 			if record.region_id!="":
 				record["effect"]="Last recorded population    /    "+str(SimData.get_shared().region_by_id.get(record.region_id,{}).get("name",record.region_id))
 		elif st.total_pop>0:
-			var alive := maxi(0,int(round(st.total_pop-st.global_collapsed)))
+			var alive := maxi(0,int(round(st.total_pop-st.global_collapsed-st.global_risen)))
 			record["effect"]="One person still alive" if alive==1 else "%s people still alive" % FormatUtil.format_commas(float(alive))
 		credits.append(_chapter(st,record,"Final record",str(final[0])))
 	return credits

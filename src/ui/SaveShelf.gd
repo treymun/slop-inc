@@ -151,7 +151,7 @@ func _rows(focus: bool) -> void:
 				var ending:=str(item.get("ending",""))
 				line+=(ending if ending!="" else str(item.status).capitalize())+"    /    %s points"%FormatUtil.format_commas(float(item.get("score",0)))
 			else:
-				line+="Cure %d%%"%int(item.get("research_progress",0))
+				line+=("Serum %d%%" if item.get("era_id")=="e1919" else "Cure %d%%")%int(item.get("research_progress",0))
 			if str(item.get("parent",""))!="":
 				line+="    /    "+("Same starting world" if str(item.get("branch_label",""))=="" else "Branched on day %d"%int(item.branch_day))
 				line+=" · "+str(item.parent).right(5).to_upper()
@@ -233,7 +233,7 @@ func _open(id: String) -> void:
 	P.clear(_host)
 	caption(_title(read.summary),"WHEN YOU LEFT     /     DAY %d"%st.get_day())
 	var top:=P.row(_host,17)
-	for fact in [["Year",st.start_year],["Countries",st.regions_reached],["Cure","%d%%"%int(st.research_progress)],["DNA",st.mp],["Difficulty",st.difficulty_id.capitalize()]]:
+	for fact in [["Year",st.start_year],["Countries",st.regions_reached],["Serum" if st.era_id=="e1919" else "Cure","%d%%"%int(st.research_progress)],["DNA",st.mp],["Difficulty",st.difficulty_id.capitalize()]]:
 		var cell:=P.col(top,4,true)
 		P.text(cell,str(fact[0]).to_upper(),"label",13,P.color("muted"))
 		P.text(cell,str(fact[1]),"head",22,P.color("type"))
