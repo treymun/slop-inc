@@ -3,6 +3,7 @@ extends RefCounted
 ## The public circular is redrawn from visible permissions. Staff names,
 ## private orders, forecasts and evidence never enter the newspaper copy.
 const Record := preload("res://src/sim/CampaignRecord.gd")
+const Interview := preload("res://src/sim/SignalInterview.gd")
 const VALID_FOR := 75 * 6
 const GAP := 18 * 6
 const TITLES := {"e1919":"LOCAL WIRE","e2019":"REGIONAL DESK","modern":"SERVICE UPDATE"}
@@ -88,11 +89,14 @@ static func compose(st: SimState, text: Dictionary, draw: int) -> Dictionary:
 	var fields := {"city": site.city, "service": str(site.service).to_lower(), "other": picked.other,
 		"route": "connection" if " – " in picked.route else str(picked.route).to_lower()}
 	for k in fields: line = line.replace("{" + k + "}", str(fields[k]))
-	return {"kind": "ambient", "tag": "dispatch", "title": TITLES[st.era_id],
+	var notice := {"kind": "ambient", "tag": "dispatch", "title": TITLES[st.era_id],
 		"source_id": "bulletin/" + str(site.station_id), "source": str(site.city) + " desk",
 		"event_key": "service_notice", "notice_key": picked.key, "notice_tick": picked.at,
 		"notice_kind": picked.topic, "city": site.city, "station_id": site.station_id,
 		"region_id": picked.rid, "live": true, "outside": true, "text": line}
+	var reply := Interview.take(st, notice)
+	if not reply.is_empty(): notice["on_record"] = reply
+	return notice
 
 
 static func remember(st: SimState, notice: Dictionary):

@@ -1,0 +1,677 @@
+{
+  "version": 1,
+  "cues": {
+    "desk_e1919_intro": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "intro",
+      "text": "E. Hart at the wire. Here is today’s dispatch.",
+      "existing": true
+    },
+    "desk_e1919_return": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "return",
+      "text": "The interruption is over. We return to our earlier reel.",
+      "existing": true
+    },
+    "desk_e1919_rewind": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "rewind",
+      "text": "We turn the reel back to an earlier edition.",
+      "existing": true
+    },
+    "desk_e1919_flash": {
+      "era": "e1919",
+      "speaker_id": "bell",
+      "name": "M. Bell",
+      "role": "flash",
+      "text": "Halt the projector. An urgent wire for the Gazette.",
+      "existing": false
+    },
+    "desk_e1919_alert": {
+      "era": "e1919",
+      "speaker_id": "bell",
+      "name": "M. Bell",
+      "role": "alert",
+      "text": "M. Bell with an urgent telegram for our readers.",
+      "existing": false
+    },
+    "desk_e1919_correction": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "correction",
+      "text": "A correction for the record. Kindly strike the earlier line.",
+      "existing": false
+    },
+    "desk_e1919_interview": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "interview",
+      "text": "Here is the reply, taken down with the speaker’s leave.",
+      "existing": false
+    },
+    "desk_e1919_reading": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "reading",
+      "text": "From the public notices. I shall read the words as printed.",
+      "existing": false
+    },
+    "desk_e1919_recording": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "recording",
+      "text": "The following pictures are from the library. Observe the date.",
+      "existing": false
+    },
+    "desk_e1919_close": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "close",
+      "text": "That concludes the Gazette. You may put the lights up now.",
+      "existing": false
+    },
+    "desk_e1919_midnight": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "Last Wire",
+      "deck": "The final telegrams laid out in order of receipt.",
+      "focus": "bulletin",
+      "text": "Last wire of the night. Leave the lamp a moment, please.",
+      "existing": false
+    },
+    "desk_e1919_early": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "The Proof Room",
+      "deck": "Amendments, second accounts and the dates on the originals.",
+      "focus": "check",
+      "text": "Before we go to press, a word from the proof room.",
+      "existing": false
+    },
+    "desk_e1919_morning": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "Morning Gazette",
+      "deck": "The morning file from home and abroad.",
+      "focus": "world",
+      "text": "Your Morning Gazette. Here are the first items before us.",
+      "existing": false
+    },
+    "desk_e1919_noon": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "Noon Departures",
+      "deck": "Local services and notices to travellers.",
+      "focus": "services",
+      "text": "It is noon. We turn to the public notices.",
+      "existing": false
+    },
+    "desk_e1919_afternoon": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "By Hand",
+      "deck": "Correspondence and local accounts.",
+      "focus": "letters",
+      "text": "Our afternoon post. These are the words that reached us.",
+      "existing": false
+    },
+    "desk_e1919_evening": {
+      "era": "e1919",
+      "speaker_id": "hart",
+      "name": "E. Hart",
+      "role": "schedule",
+      "title": "The Evening Reel",
+      "deck": "The day in pictures and despatches.",
+      "focus": "pictures",
+      "text": "Lights down, if you please, for the evening edition.",
+      "existing": false
+    },
+    "desk_e1919_rail_open": {
+      "era": "e1919",
+      "speaker_id": "grete",
+      "name": "Grete Wolf",
+      "role": "interview",
+      "position": "Booking clerk",
+      "route": "rail",
+      "open": true,
+      "question": "May any traveller now book on the night train to Prague?",
+      "text": "Yes. I have put the fare back in the little frame. A man may read it without asking leave.",
+      "existing": false
+    },
+    "desk_e1919_rail_held": {
+      "era": "e1919",
+      "speaker_id": "grete",
+      "name": "Grete Wolf",
+      "role": "interview",
+      "position": "Booking clerk",
+      "route": "rail",
+      "open": false,
+      "question": "May any traveller now book on the night train to Prague?",
+      "text": "No. I keep the tickets in the drawer. A man sees one in the window and thinks he may go.",
+      "existing": false
+    },
+    "desk_e1919_packet_open": {
+      "era": "e1919",
+      "speaker_id": "soren",
+      "name": "Søren Holm",
+      "role": "interview",
+      "position": "Packet clerk",
+      "route": "packet",
+      "open": true,
+      "question": "Can you issue a passage to Reykjavík?",
+      "text": "Yes, to any caller. I have set out a bottle of ink on a string. We both have to sign.",
+      "existing": false
+    },
+    "desk_e1919_packet_held": {
+      "era": "e1919",
+      "speaker_id": "soren",
+      "name": "Søren Holm",
+      "role": "interview",
+      "position": "Packet clerk",
+      "route": "packet",
+      "open": false,
+      "question": "Can you issue a passage to Reykjavík?",
+      "text": "No. I can take down a name for the packet. I cannot put a man on board.",
+      "existing": false
+    },
+    "desk_e2019_intro": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "intro",
+      "text": "This is Nina Park with SNN World Report.",
+      "existing": true
+    },
+    "desk_e2019_return": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "return",
+      "text": "Back to our earlier report. Here’s where we left off.",
+      "existing": true
+    },
+    "desk_e2019_rewind": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "rewind",
+      "text": "For context, here’s the report as it first aired.",
+      "existing": true
+    },
+    "desk_e2019_flash": {
+      "era": "e2019",
+      "speaker_id": "cole",
+      "name": "Ravi Cole",
+      "role": "flash",
+      "text": "We interrupt World Report for this breaking bulletin.",
+      "existing": false
+    },
+    "desk_e2019_alert": {
+      "era": "e2019",
+      "speaker_id": "cole",
+      "name": "Ravi Cole",
+      "role": "alert",
+      "text": "Ravi Cole at the news desk. Here’s what we can confirm.",
+      "existing": false
+    },
+    "desk_e2019_correction": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "correction",
+      "text": "A correction now. Here’s the amended report.",
+      "existing": false
+    },
+    "desk_e2019_interview": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "interview",
+      "text": "We have permission to play this part of the interview.",
+      "existing": false
+    },
+    "desk_e2019_reading": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "reading",
+      "text": "We’ll read the statement exactly as it was issued.",
+      "existing": false
+    },
+    "desk_e2019_recording": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "recording",
+      "text": "These are recorded pictures. The date is on your screen.",
+      "existing": false
+    },
+    "desk_e2019_close": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "close",
+      "text": "That’s this edition of World Report. I’m Nina Park.",
+      "existing": false
+    },
+    "desk_e2019_midnight": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "Overnight",
+      "deck": "Headlines and late arrivals at the cable desk.",
+      "focus": "bulletin",
+      "text": "Nina Park here on the overnight desk. Let’s get you caught up.",
+      "existing": false
+    },
+    "desk_e2019_early": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "First Connections",
+      "deck": "Transport and the public services behind it.",
+      "focus": "services",
+      "text": "You’re watching First Connections. Let’s open the regional file.",
+      "existing": false
+    },
+    "desk_e2019_morning": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "World Report",
+      "deck": "International headlines and the morning brief.",
+      "focus": "world",
+      "text": "Good morning. I’m Nina Park. This is World Report.",
+      "existing": false
+    },
+    "desk_e2019_noon": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "At the Source",
+      "deck": "What was filed, who filed it and what changed.",
+      "focus": "check",
+      "text": "At the Source, we check the copy against the original filing.",
+      "existing": false
+    },
+    "desk_e2019_afternoon": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "Local Time",
+      "deck": "Voices from the regions, in their own words.",
+      "focus": "letters",
+      "text": "It’s four o’clock. This is Local Time.",
+      "existing": false
+    },
+    "desk_e2019_evening": {
+      "era": "e2019",
+      "speaker_id": "park",
+      "name": "Nina Park",
+      "role": "schedule",
+      "title": "The Picture Desk",
+      "deck": "Field reports, archive pictures and the evening headlines.",
+      "focus": "pictures",
+      "text": "Tonight, the stories behind the pictures. I’m Nina Park.",
+      "existing": false
+    },
+    "desk_e2019_rail_open": {
+      "era": "e2019",
+      "speaker_id": "tomas",
+      "name": "Tomas Fritz",
+      "role": "interview",
+      "position": "Station attendant",
+      "route": "rail",
+      "open": true,
+      "question": "Can the public book the night train to Prague?",
+      "text": "Yes. It’s back on public sale. I had to say it twice just then. Nobody moved the first time.",
+      "existing": false
+    },
+    "desk_e2019_rail_held": {
+      "era": "e2019",
+      "speaker_id": "tomas",
+      "name": "Tomas Fritz",
+      "role": "interview",
+      "position": "Station attendant",
+      "route": "rail",
+      "open": false,
+      "question": "Can the public book the night train to Prague?",
+      "text": "No. People keep showing me the fare on their phones. I can show them the same fare. I can’t sell it.",
+      "existing": false
+    },
+    "desk_e2019_packet_open": {
+      "era": "e2019",
+      "speaker_id": "ida",
+      "name": "Ida Møller",
+      "role": "interview",
+      "position": "Booking agent",
+      "route": "packet",
+      "open": true,
+      "question": "What do you tell a passenger who wants a ticket to Reykjavík?",
+      "text": "I say yes. I can take the booking. They’re so used to the rest of the speech they wait for it.",
+      "existing": false
+    },
+    "desk_e2019_packet_held": {
+      "era": "e2019",
+      "speaker_id": "ida",
+      "name": "Ida Møller",
+      "role": "interview",
+      "position": "Booking agent",
+      "route": "packet",
+      "open": false,
+      "question": "What do you tell a passenger who wants a ticket to Reykjavík?",
+      "text": "I can’t book you on this boat. I say that first now, before they get the bags off the roof.",
+      "existing": false
+    },
+    "desk_modern_intro": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "intro",
+      "text": "You’re with Jo Ellis. Let’s read the original report.",
+      "existing": true
+    },
+    "desk_modern_return": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "return",
+      "text": "Picking up the thread from before that update.",
+      "existing": true
+    },
+    "desk_modern_rewind": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "rewind",
+      "text": "I’m pulling up the earlier post. Check the date at the top.",
+      "existing": true
+    },
+    "desk_modern_flash": {
+      "era": "modern",
+      "speaker_id": "morgan",
+      "name": "Dee Morgan",
+      "role": "flash",
+      "text": "Let’s pause the feed. There’s a confirmed update at the desk.",
+      "existing": false
+    },
+    "desk_modern_alert": {
+      "era": "modern",
+      "speaker_id": "morgan",
+      "name": "Dee Morgan",
+      "role": "alert",
+      "text": "Dee Morgan here. Let me put the original post on screen.",
+      "existing": false
+    },
+    "desk_modern_correction": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "correction",
+      "text": "Hold on. There’s a correction. Let’s get that on screen.",
+      "existing": false
+    },
+    "desk_modern_interview": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "interview",
+      "text": "They agreed to put this part of the interview on the record.",
+      "existing": false
+    },
+    "desk_modern_reading": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "reading",
+      "text": "These are the exact words they asked us to put out.",
+      "existing": false
+    },
+    "desk_modern_recording": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "recording",
+      "text": "That’s recorded footage. Check the date before you share it.",
+      "existing": false
+    },
+    "desk_modern_close": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "close",
+      "text": "I’ll leave the dates on screen. Jo Ellis, signing off.",
+      "existing": false
+    },
+    "desk_modern_midnight": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "Night Feed",
+      "deck": "The most recent dispatches with their original dates.",
+      "focus": "bulletin",
+      "text": "Jo here. It’s midnight at the desk. Let’s get up to speed.",
+      "existing": false
+    },
+    "desk_modern_early": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "Check the Date",
+      "deck": "Original posts, updates and corrections.",
+      "focus": "check",
+      "text": "Before you share it, let’s check the date on the source.",
+      "existing": false
+    },
+    "desk_modern_morning": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "Open or Closed?",
+      "deck": "Services and crossings in the morning file.",
+      "focus": "services",
+      "text": "Morning. Jo Ellis here. Let’s have a look at the service desk.",
+      "existing": false
+    },
+    "desk_modern_noon": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "The Midday Pin",
+      "deck": "The day’s stories in context.",
+      "focus": "world",
+      "text": "It’s noon. I’m Jo. Here’s what I’ve pinned for you.",
+      "existing": false
+    },
+    "desk_modern_afternoon": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "On the Record",
+      "deck": "Public first-person accounts, notices and replies.",
+      "focus": "letters",
+      "text": "It’s four. I’m opening the public inbox.",
+      "existing": false
+    },
+    "desk_modern_evening": {
+      "era": "modern",
+      "speaker_id": "ellis",
+      "name": "Jo Ellis",
+      "role": "schedule",
+      "title": "Playback",
+      "deck": "Recorded scenes and their original dispatches.",
+      "focus": "pictures",
+      "text": "Welcome to Playback. You’ll find a date on each story.",
+      "existing": false
+    },
+    "desk_modern_rail_open": {
+      "era": "modern",
+      "speaker_id": "seda",
+      "name": "Seda Aydın",
+      "role": "interview",
+      "position": "Travel desk",
+      "route": "rail",
+      "open": true,
+      "question": "Can anyone book a seat on the night train to Prague?",
+      "text": "Yeah. You can buy it here. A woman just asked me to print hers twice in case one disappeared.",
+      "existing": false
+    },
+    "desk_modern_rail_held": {
+      "era": "modern",
+      "speaker_id": "seda",
+      "name": "Seda Aydın",
+      "role": "interview",
+      "position": "Travel desk",
+      "route": "rail",
+      "open": false,
+      "question": "Can anyone book a seat on the night train to Prague?",
+      "text": "No. The fare still comes up, right down to the cents. Try to pay and it sends you back to me.",
+      "existing": false
+    },
+    "desk_modern_packet_open": {
+      "era": "modern",
+      "speaker_id": "iva",
+      "name": "Iva Vester",
+      "role": "interview",
+      "position": "Passenger liaison",
+      "route": "packet",
+      "open": true,
+      "question": "Is the packet to Reykjavík taking public bookings?",
+      "text": "Yes. I’ve just changed the sign by hand. That was quicker than getting the old one off everybody’s phone.",
+      "existing": false
+    },
+    "desk_modern_packet_held": {
+      "era": "modern",
+      "speaker_id": "iva",
+      "name": "Iva Vester",
+      "role": "interview",
+      "position": "Passenger liaison",
+      "route": "packet",
+      "open": false,
+      "question": "Is the packet to Reykjavík taking public bookings?",
+      "text": "No. I can hear people arriving with those little wheels on their bags. I hate that sound now.",
+      "existing": false
+    },
+    "desk_modern_notice_drawer": {
+      "era": "modern",
+      "speaker_id": "reader_01",
+      "name": "Vienna continuity",
+      "role": "notice",
+      "title": "Viewers’ copies wanted",
+      "text": "The Vienna desk requests home recordings of the handover signal. Only the five seconds at the start are needed.",
+      "event_key": "night_shift/ask_drawer",
+      "existing": false
+    },
+    "desk_modern_notice_sunday": {
+      "era": "modern",
+      "speaker_id": "reader_02",
+      "name": "Exchange fitter",
+      "role": "notice",
+      "title": "One minute of credit",
+      "text": "A donation to the exchange will cover a minute of domestic calls on Sunday. Ask for the basement line.",
+      "event_key": "night_shift_alt/ask_sunday",
+      "existing": false
+    },
+    "desk_modern_notice_fare": {
+      "era": "modern",
+      "speaker_id": "reader_03",
+      "name": "Terminal clerk",
+      "role": "notice",
+      "title": "Passenger ticket found",
+      "text": "An unclaimed family ticket has been handed to the ferry office. Applicants should bring the watch it came from.",
+      "event_key": "greenland_zero/ask_fare",
+      "existing": false
+    },
+    "desk_modern_notice_seam": {
+      "era": "modern",
+      "speaker_id": "reader_04",
+      "name": "Night inspector",
+      "role": "notice",
+      "title": "Bicycle by the ticket office",
+      "text": "An unclaimed bicycle is being held at the old platform. The owner should be prepared to open the lock.",
+      "event_key": "east_asian_drift/ask_seam",
+      "existing": false
+    },
+    "desk_modern_notice_interval": {
+      "era": "modern",
+      "speaker_id": "reader_05",
+      "name": "Tally clerk",
+      "role": "notice",
+      "title": "An extra berth requested",
+      "text": "Dock staff ask that space be kept alongside the quay for a vessel named Violette. No arrival time was supplied.",
+      "event_key": "madagascar_spores/ask_interval",
+      "existing": false
+    },
+    "desk_modern_notice_blink": {
+      "era": "modern",
+      "speaker_id": "reader_06",
+      "name": "Arrivals clerk",
+      "role": "notice",
+      "title": "School pictures wanted",
+      "text": "The arrivals desk is seeking class pictures from the year on an unclaimed bag. Please leave the originals at home.",
+      "event_key": "silent_passengers/ask_blink",
+      "existing": false
+    },
+    "desk_e2019_notice_wool": {
+      "era": "e2019",
+      "speaker_id": "reader_07",
+      "name": "Transport office",
+      "role": "notice",
+      "title": "A fare sewn into a cardigan",
+      "text": "The Heathrow desk would like to identify a bus ticket found in an item of knitwear. The company will honour both halves.",
+      "event_key": "layover/ask_wool",
+      "existing": false
+    },
+    "desk_e1919_notice_seal": {
+      "era": "e1919",
+      "speaker_id": "reader_08",
+      "name": "Ticket office",
+      "role": "notice",
+      "title": "Third-class rail chit",
+      "text": "One child’s ticket has been found among the ship’s papers. The corner is missing. Enquire at the second window.",
+      "event_key": "homeward_bound/ask_seal",
+      "existing": false
+    },
+    "desk_modern_notice_partition": {
+      "era": "modern",
+      "speaker_id": "reader_09",
+      "name": "Exchange engineer",
+      "role": "notice",
+      "title": "A shared address",
+      "text": "Directory correction. Both subscribers on 407 now live in the same place. Postal deliveries remain separate.",
+      "event_key": "the_slow_fold/ask_partition",
+      "existing": false
+    }
+  }
+}
