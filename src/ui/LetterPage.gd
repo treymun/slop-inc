@@ -1,6 +1,7 @@
 extends Control
 ## A typed envelope, two pinned positive prints and an unfolded incoming letter.
 signal inspect(side:int)
+const Ink:=preload("res://src/ui/LetterInk.gd")
 const Post:=preload("res://src/ui/DeadLetters.gd")
 const Stock:=preload("res://src/ui/ArchiveFinish.gd")
 const UI:=preload("res://src/ui/TapeUI.gd")
@@ -24,6 +25,8 @@ var _inset:=0.
 var _rule:=0.
 var _stamp:=Vector2.ZERO
 var _unfold:Tween
+var _die:=1.
+var _post_scale:=1.
 
 
 func _ready() -> void:
@@ -65,6 +68,7 @@ func _ready() -> void:
 
 func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
 	if _unfold:_unfold.kill()
+	_impress(1.)
 	modulate.a=1.
 	_ready_pair=available
 	_opened=solved
@@ -93,7 +97,7 @@ func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
 			_ref[i].text="%s    /    %03d    %s"%[code,row.no,row.title]
 		else:
 			_photos[i].texture=picture["print"]
-			var label:=UI.stamp(float(picture.local)/picture.fps,picture.fps).right(5)
+			var label:="%ds %02d"%[floori(float(picture.local)/picture.fps),int(picture.local)%int(picture.fps)]
 			_ref[i].text="%s   /   %s     %sf"%[code,row.title,label]
 			eye.accessibility_name="Inspect %s at your mark. %d frames per second."%[row.title,picture.fps]
 			eye.tooltip_text="Replay %s at your mark    /    %d fps    /    %d"%[row.title,picture.fps,i+1]
@@ -121,7 +125,16 @@ func opened() -> void:
 	if bool(GameState.settings.get("reduced_motion",false)) or bool(GameState.settings.get("reduce_flashing",false)):return
 	if _unfold:_unfold.kill()
 	_unfold=create_tween()
-	_unfold.tween_property(self,"modulate:a",1.,.31).from(.76).set_trans(Tween.TRANS_SINE)
+	_impress(0.)
+	_unfold.tween_property(self,"modulate:a",1.,.29).from(.83).set_trans(Tween.TRANS_SINE)
+	_unfold.tween_method(_impress,0.,1.,.145).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+func _impress(amount:float) -> void:
+	_die=amount
+	_seal.modulate.a=amount
+	_seal.scale=Vector2.ONE*(1.+(1.-_die)*.21)
+	queue_redraw()
 
 
 func _type(l:Label,x:float,y:float,w:float,h:float,size_px:int) -> void:
@@ -153,6 +166,10 @@ func _fit() -> void:
 	UI.position(_title,_inset,margin+17.,content-149.,header-margin-16.)
 	UI.position(_seal,w-_inset-122.,header*.5-13.,122.,26.)
 	_seal.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_seal.pivot_offset=_seal.size*.5
+	_seal.rotation=-.08
+	var free:=content-UI.STOCK.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x-154.
+	_post_scale=minf((free-12.)/83.,minf((header-20.)/63.,1.23))
 	_stamp=Vector2(w-_inset-61.,header*.5)
 	var top:=header+18.
 	var photo_h:=floorf(minf(content*.298,h*(.23 if _opened else .326)))
@@ -188,6 +205,9 @@ func _draw() -> void:
 	Stock.paint(self,r,Stock.PAPER if _opened else Stock.LABEL)
 	Stock.bevel(self,r,Color.WHITE,Stock.INK)
 	var w:=size.x
+	if _opened:
+		Ink.folds(self,_letter.from=="Edie")
+		Ink.signature(self,_signature,_letter.id)
 	for i in int(w/43.):
 		var x:=i*43.+4.
 		var col:=Color(BLUE,.75) if i%2 else Color(RED,.77)
@@ -211,9 +231,11 @@ func _draw() -> void:
 		if print_image.texture:continue
 		_envelope(photo,j)
 	var seal:=BLUE if _opened else RED
-	draw_set_transform(_stamp,-.08)
+	if _opened and _post_scale>.68 and _die>.56:
+		Ink.postmark(self,_letter.id,_stamp-Vector2(76.+42.*_post_scale,0.),_post_scale)
+	draw_set_transform(_stamp,-.08,Vector2.ONE*(1.+(1.-_die)*.21))
 	for n in [1.,4.]:
-		draw_rect(Rect2(-65.-n,-16.-n,130.+2.*n,32.+2.*n),Color(seal,.71),false,1.2)
+		draw_rect(Rect2(-65.-n,-16.-n,130.+2.*n,32.+2.*n),Color(seal,.71*_die),false,1.2)
 	draw_set_transform(Vector2.ZERO)
 
 
