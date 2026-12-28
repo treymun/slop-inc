@@ -29,6 +29,7 @@ void fragment() {
 	float lat = asin(clamp(pos.y,-1.,1.));
 	float lon = atan(pos.x,pos.z);
 	vec2 uv = vec2(lon/6.28318530718+.5,(82.5-degrees(lat))/139.);
+	float close_view = 1. - smoothstep(1.40, 2.55, length(centre));
 	float polar_fade = 1.-smoothstep(1.34,1.57,abs(lat));
 	float altitude = dot(normal,sun_dir);
 	float incidence = smoothstep(-.193,.364,altitude)*daylight;
@@ -52,14 +53,27 @@ void fragment() {
 	if (detailed) {
 		vec2 w = uv*vec2(936.,539.)+warp*37.;
 		fibre = gnoise_w(w+vec2(w.y*.21-time_sec*.131,time_sec*.023),936.)-.5;
+		if (close_view > .003) {
+			// Cumulus tufts cut the leading edge. Finer lanes shear off
+			// downwind. Both close over a full turn at the date line.
+			vec2 p = uv*vec2(1872.,1021.) + warp*73.;
+			p += vec2(.93*fibre-time_sec*.189, -.79*fibre+time_sec*.051);
+			float drift = gnoise_w(p + vec2(p.y*.26,.0),1872.) - .5;
+			float wisps = gnoise_w(2.*p + vec2(-.54*p.y,drift*1.63),3744.) - .5;
+			float grain = fibre*.83 + drift*.61 + wisps*.32;
+			float broken = clamp(cover + grain*min(.87,cover*2.82),.0,1.);
+			cover = mix(cover,broken,close_view);
+			fibre = mix(fibre,grain,close_view);
+			crest = clamp(crest+close_view*(.34*drift+.59*grain),-1.,1.);
+		}
 	}
 	float clarity = (.944+.41*crest+.54*fibre-.42*bands.y);
-	vec3 silver = vec3(.68,.813,1.)*clarity;
+	vec3 silver = vec3(.68,.813,1.)*max(clarity,.049);
 	silver += vec3(1.,.95,.81)*rim*.56;
 	vec3 night = vec3(.005,.012,.024)*(.83+.43*crest+.61*fibre);
 	vec3 lit = mix(night,silver,incidence);
 	vec3 twilight = mix(vec3(.085,.028,.033),vec3(1.,.391,.089),smoothstep(-.68,.33,crest));
-	lit = mix(lit,twilight*(.69+.31*fibre),burning*.88);
+	lit = mix(lit,twilight*max(.13,.62+.46*fibre+.17*crest),burning*.83);
 	lit *= mix(vec3(1.),vec3(.94,.66,.354),old_world*.88);
 
 	// Short muted glows diffuse through a single distant storm. No

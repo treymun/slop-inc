@@ -36,7 +36,7 @@ uniform sampler2D state_tex : filter_nearest;         // 256 x 8 RGBAF per-count
 #ifndef WEB_PACKED
 uniform sampler2D spread_id_tex : filter_nearest;     // 1600 x 800 R8 country index + 1
 #endif
-uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RGB8 16-bit arrival ranks: 0-7 entry cities, 8 Cure, 9-16 entry along each land border
+uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RG8 16-bit arrival ranks: 0-7 entry cities, 8 Cure, 9-16 entry along each land border
 uniform sampler2D detail_tex : filter_linear_mipmap;  // 16384 x 8192: R night lights (Black Marble 2016), G roads/rail, B urban footprint, A land
 #ifndef WEB_PACKED
 uniform sampler2D habitat_tex : filter_linear_mipmap;   // RG weights from Natural Earth I land cover (tools/build_habitat.gd)
@@ -82,6 +82,7 @@ uniform float map_brightness = 1.0; // Options > Graphics > Map Brightness
 uniform float screen_vignette = 1.0; // Options > Graphics > Screen Vignette
 uniform float map_detail = 1.0; // Options > Graphics > Close-up Detail: smooth country edges, crisp borders and rivers, 2 km relief
 uniform float globe_mode = 0.0;
+uniform vec4 atlas_window = vec4(0.,0.,1.,1.);
 uniform float projection_roll = 1.0;
 uniform float sun_lon = 0.0;   // subsolar longitude (radians), driven by the game clock
 uniform float sun_dec = 0.0;   // solar declination (radians), follows the date
@@ -681,7 +682,9 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 }
 
 void fragment() {
-	vec2 uv = UV;
+	vec2 uv = atlas_window.xy + UV * atlas_window.zw;
+	// The origin is texel-aligned even when this crosses the date line.
+	uv.x = fract(uv.x);
 	// Cull only the hemisphere hidden beyond the tangent point. There
 	// is a full horizon margin even at the farthest camera position.
 	// The plane needs all longitudes while wrapping around the viewer.
@@ -695,7 +698,7 @@ void fragment() {
 	vec4 mask = texture(border_mask_tex, uv); // r=coast, g=border, b=relief, a=land
 	int rid = int(floor(REGION_AT(uv) * 255.0 + 0.5));
 	float t = time_sec * (1.0 - reduced_motion);
-	float px = max(fwidth(uv.x) * 4096.0, 0.25); // atlas texels per screen pixel
+	float px = max(fwidth(UV.x) * atlas_window.z * 4096.0, 0.25); // atlas texels per screen pixel
 	// The country map is nearest-sampled; the land mask is smooth. Where the mask says land but the
 	// id texel is sea, take the neighbouring country so close-zoom coastlines are curves, not steps.
 	// Close zoom: the 16384-wide antialiased coastline (detail alpha) replaces the 4096 land mask

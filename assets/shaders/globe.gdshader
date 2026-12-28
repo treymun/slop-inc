@@ -7,6 +7,7 @@ render_mode unshaded, cull_back;
 uniform sampler2D map_tex : source_color, filter_linear, repeat_enable;
 uniform sampler2D relief_tex : filter_linear_mipmap, repeat_enable;
 uniform bool aurora = true;
+uniform vec4 atlas_window = vec4(0.,0.,1.,1.);
 uniform vec3 sun_dir = vec3(0.6, 0.35, 0.72);
 uniform float daylight = 1.0;
 uniform float lat_max = 82.5;
@@ -23,7 +24,8 @@ varying vec3 local_pos;
 
 // Wraps east-west (the map is continuous across the date line), never north-south (that would pull in the other pole)
 vec3 map_tap(vec2 p) {
-	return texture(map_tex, vec2(p.x, clamp(p.y, 0.001, 0.999))).rgb;
+	vec2 at = vec2(fract(p.x - atlas_window.x), p.y - atlas_window.y) / atlas_window.zw;
+	return texture(map_tex, vec2(at.x, clamp(at.y, .001, .999))).rgb;
 }
 
 float flake(vec2 p) {
@@ -101,7 +103,7 @@ void fragment() {
 	vec2 uvc = vec2(u, clamp(v, 0.001, 0.999));
 	vec2 gx = vec2(du.x, dv.x);
 	vec2 gy = vec2(du.y, dv.y);
-	vec2 tsz = vec2(textureSize(map_tex, 0));
+	vec2 tsz = vec2(textureSize(map_tex, 0)) / atlas_window.zw;
 	float foot = max(length(gx * tsz), length(gy * tsz)); // map texels per screen pixel
 	vec3 edge;
 	if (foot > 1.15) {

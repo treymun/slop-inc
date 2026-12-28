@@ -6,6 +6,8 @@ extends Control
 ## infection / death / Cure / cloud effect appears on the globe unchanged. Drag to rotate, wheel to zoom,
 ## click countries and bubbles exactly as on the flat map (events are re-emitted through the map view).
 
+const WindowMap := preload("res://src/map/AtlasWindow.gd")
+var _window_uv := WindowMap.WHOLE
 const MAP_W: int = 3072
 const MAP_H: int = 1536
 const LAT_MAX: float = 82.5
@@ -236,7 +238,13 @@ void fragment(){
 	atmo_mat.shader = load("res://assets/shaders/globe_atmosphere.gdshader")
 	atmo.material_override = atmo_mat
 	_atmo_mat = atmo_mat
-	_vp3d.add_child(atmo) # stays camera-facing; doesn't need to rotate with the globe
+	_vp3d.add_child(atmo) # stays camera-facing
+	if DisplayServer.get_name() != "headless":
+		# Prime the LDR atlas and the projection pipelines at 8 x 4
+		# under the loading card. A first turn must not compile the
+		# whole map fragment shader in the middle of its animation.
+		_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_vp3d.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # Solve yaw and pitch so the same point stays beneath the cursor
@@ -354,7 +362,17 @@ func _clear_area_offset() -> Vector2:
 	return .5*Vector2(i.x-i.z,i.y-i.w)
 
 
+func _expose(area: Vector4) -> void:
+	if area == _window_uv: return
+	_window_uv = area
+	map_view._shader_mat.set_shader_parameter("atlas_window", area)
+	_sphere_mat.set_shader_parameter("atlas_window", area)
+	_texture_age = 1.
+	_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _projection_frame() -> void:
+	_expose(WindowMap.WHOLE)
 	var turn:=smoothstep(.0,1.,_projection)
 	# In plane coordinates one UV unit spans the complete map. Normalize
 	# with the perspective camera's actual FOV and current distance.
@@ -409,6 +427,7 @@ func set_active(on: bool) -> void:
 		_container.stretch = true
 	elif not cinematic:
 		_release_after = 4.
+	_expose(WindowMap.WHOLE)
 	map_view.globe_active = on
 	map_view._map_rect.visible=not on
 	map_view._layout_map_rect()
@@ -651,6 +670,12 @@ func _process(delta: float) -> void:
 	# shells follow the display rate, even while turning the globe.
 	var detail := bool(GameState.settings.get("map_detail", true))
 	var resolution := Vector2i(MAP_W, MAP_H) if detail else Vector2i(2048, 1024)
+	var area := WindowMap.WHOLE
+	if not _folding and not cinematic and size.y > 1.:
+		area = WindowMap.frame(eye, size.x/size.y, _cam.fov)
+	_expose(area)
+	if area != WindowMap.WHOLE:
+		resolution = Vector2i(2304,1152) if detail else Vector2i(1536,768)
 	if cinematic and size.y < 780.:
 		resolution = Vector2i(2048,1024) if detail and size.y > 410. else Vector2i(1440,720)
 	var aa := Viewport.MSAA_2X if detail and not cinematic else Viewport.MSAA_DISABLED
@@ -950,6 +975,10 @@ func _draw() -> void:
 				placed.append(box)
 				var ink:=ThemeFactory.COL_BONE if is_sel else Color(.925,.90,.855,.928 if tier==1 else .827)
 				nameplate.paint(self,f_lbl,sp+offset,Color.WHITE if strong else ink,5 if is_sel else 4,.96 if strong else .808)
+		if not cinematic and _dist < 2.12 and map_view.observation == 0:
+			var scale_zoom := 2.45 + 3.07 * (1. - smoothstep(1.35, 2.12, _dist))
+			map_view.city_names.begin()
+			map_view.city_names.paint(map_view,self,scale_zoom,placed)
 	# DNA / Cure bubbles as hex tokens (plus edge compass pips for tokens on the far hemisphere)
 	if st != null and not cinematic:
 		var globe_c: Vector2 = size * 0.5 + _off
