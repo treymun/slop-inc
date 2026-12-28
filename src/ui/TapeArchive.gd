@@ -13,6 +13,7 @@ const Notes := preload("res://src/ui/TapeNotes.gd")
 const Bench := preload("res://src/ui/TapeBench.gd")
 const Controls := preload("res://src/ui/TapeControls.gd")
 const Inspector := preload("res://src/ui/TapeInspector.gd")
+const Screening := preload("res://src/ui/TapeScreening.gd")
 const CATALOGUE := ["Video", "1919 films", "Case files", "Saved"]
 const GAP := 11
 var _player: TapeMonitor
@@ -35,6 +36,9 @@ var _count: Label
 var _tabs: Array[Button] = []
 var _search := LineEdit.new()
 var _filter: Button
+var _continuous:Button
+var _screening:Control
+var _continue_preview:=false
 var _close: Button
 var _sealed: Button
 var _idle: PanelContainer
@@ -125,6 +129,7 @@ func _build_catalogue() -> void:
 			_play(_found.front()))
 	add_child(_search)
 	_filter = Switch.build(self,"Found only",_toggle_filter,"Filter out unrecovered sleeves")
+	_continuous=Switch.build(self,"Play shelf",_screen_all,"Watch recovered titles in this view from the beginning    R")
 	_scroller.follow_focus = true
 	# The prior grid's minimum width can survive a viewport resize until
 	# layout catches up. Clip to the cabinet throughout that transition.
@@ -218,8 +223,13 @@ func _fit_width() -> void:
 	UI.position(_left_bg,0.,top,x,h-top)
 	UI.position(_separator,x,top,1.,h-top)
 	UI.position(_subline,0.,top-1,w,1.)
-	UI.position(_search,mx,y,col_w-121.,37.)
-	UI.position(_filter,mx+col_w-114.,y,114.,37.)
+	var play_width:=clampf(roundf(col_w*.205),87.,119.)
+	var filter_width:=clampf(roundf(col_w*.218),91.,114.)
+	var space:=play_width+filter_width+14.
+	UI.position(_search,mx,y,col_w-space,37.)
+	UI.position(_filter,mx+col_w-space+7.,y,filter_width,37.)
+	UI.position(_continuous,mx+col_w-play_width,y,play_width,37.)
+	_search.placeholder_text="Find title, number or sound" if col_w-space>210. else "Search"
 	UI.position(_shelf_title,mx,y+43.,col_w*.64,22.)
 	UI.position(_counts,mx+col_w*.60,y+43.,col_w*.40,22.)
 	UI.position(_scroller,mx,y+70.,col_w,footer-y-70.)
@@ -314,6 +324,35 @@ func _draw() -> void:
 			draw_circle(p+Vector2(dx,3),2.5,Finish.DEPTH)
 
 
+func _screen_all() -> void:
+	if _found.is_empty() or is_instance_valid(_screening):return
+	var programme:Array[Dictionary]=[]
+	for key in _found:
+		var card:Tile=_tiles[key]
+		if card.recovered:
+			programme.append(card.row)
+	if not _pending_pair.is_empty():_cancel_pair()
+	_continue_preview=not _candidate.is_empty() and not _bench.paused
+	_bench.pause()
+	_screening=Screening.new()
+	add_child(_screening)
+	_screening.closed.connect(_shelve_programme)
+	_screening.screen(programme,_continuous)
+
+
+func _shelve_programme() -> void:
+	_screening=null
+	var muted:=bool(Notes.get_pref("muted",false))
+	if not _candidate.is_empty() and _bench.muted!=muted:_bench.toggle_mute()
+	if _continue_preview and _bench.paused:_bench.toggle_play()
+	_continue_preview=false
+	if _tab==3:
+		_rebuild(true)
+	else:
+		_refresh_card()
+		_order()
+
+
 func _show_2055() -> void:
 	_eject()
 	preload("res://src/ui/StoryDirector.gd").show_reel(self)
@@ -355,6 +394,8 @@ func _input(event: InputEvent) -> void:
 		_scroller.scroll_vertical+=amount if event.is_action_pressed("ui_page_down") else -amount
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
 		_step(-1 if event.keycode==KEY_BRACKETLEFT else 1)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R and not event.ctrl_pressed and not event.alt_pressed:
+		_screen_all()
 	elif _cc.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		_toggle_captions()
 	elif _deck.visible and _deck.shortcut(event):
@@ -844,6 +885,9 @@ func _rebuild(keep_playing := false) -> void:
 	_filter.disabled=recovered==0 or _tab==3
 	_filter.text="Show all" if _found_only else "Found only"
 	_filter.face(_film,_found_only)
+	_continuous.disabled=_found.is_empty()
+	_continuous.face(_film,not _continuous.disabled)
+	_continuous.tooltip_text="Recover a recording to play this shelf." if _continuous.disabled else "Watch all %d recovered titles in this view    R"%_found.size()
 	_set_panel(not _candidate.is_empty())
 	_fit_width()
 	_order()
@@ -858,7 +902,7 @@ func _rebuild(keep_playing := false) -> void:
 func _order() -> void:
 	var links: Array=[]
 	links.append_array(_tabs)
-	links.append_array([_sealed,_close,_search,_filter])
+	links.append_array([_sealed,_close,_search,_filter,_continuous])
 	if _deck.visible:
 		if _cc.visible:links.append(_cc)
 		links.append_array(_deck.focus_list())

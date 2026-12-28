@@ -183,6 +183,91 @@ func two_clocks():
 	await wait_frames()
 
 
+
+func screening(archive):
+	var original_set: Dictionary=gs.career.tapes_seen.duplicate()
+	gs.career.tapes_seen["tape:ns_berlin"]=true
+	gs.career.viewing_shelf={"pinned":gs.career.tapes_seen.duplicate(),"cc":true,"muted":true,"loop":true}
+	archive._select_tab(3)
+	archive._search.text="Nobody found this"
+	archive._rebuild(true)
+	archive._screen_all()
+	check(not archive._screening and archive._continuous.disabled,"empty list stays closed")
+	archive._search.clear()
+	archive._rebuild(true)
+	archive._first()
+	await wait_frames()
+	archive._bench.seek(.33,true)
+	var prior=archive._bench.frame_index()
+	archive._screen_all()
+	await wait_frames()
+	var p=archive._screening
+	if not p:
+		check(false,"screening did not open")
+		return
+	check(p.order.size()==6 and not p.bench.looped and p.bench.muted,"all pins once, programme never loops")
+	check(archive._bench.paused,"preview silent")
+	var saw_note=false
+	p.size=Vector2(1600,904)
+	for i in p.order.size():
+		p._show_index(i)
+		await wait_frames()
+		var item=p.order[i]
+		var paper=p._programme
+		check(not p._failed and p.index==i,"screening "+item.id)
+		check(p.bench.rate==item.rate and p.bench.decks.size()==1,"one decoder and local clock")
+		check(paper._title.size.y>20 and paper._receipt.size.y>20,"title and text fit on paper")
+		if item.id=="ns_berlin":
+			saw_note=true
+			check(paper._receipt.text.contains("Mara"),"recovered case slip")
+		var strip=paper.strip
+		check(strip.picks.size()==3 and strip.visible,"three contacts "+item.id)
+		for j in strip.picks.size():
+			strip.buttons[j].pressed.emit()
+			check(p.bench.frame_index()==int(strip.picks[j]) and p.bench.paused,"contact selects source exposure")
+		p._lights()
+		check(not paper.visible,"unobstructed picture")
+		p._lights()
+	check(saw_note,"mixed case and media")
+	p._show_index(0)
+	p._programme._rows[1].pressed.emit()
+	check(p.index==2,"skip directly from the running order")
+	p._skip(-1)
+	p._captions()
+	p._hold_at(16)
+	check(p._subtitle.text=="" and p.bench.frame_index()==16,"captions follow settings")
+	p._captions()
+	p._examine()
+	await wait_frames()
+	check(p._inspector.bench.frame_index()==16 and p._inspector.bench.paused,"inspector enters at current frame")
+	p._inspector.bench.step_frame(1)
+	p._inspector.dismiss()
+	await wait_frames()
+	check(p.bench.frame_index()==17 and p.bench.paused,"inspector restores exact hold")
+	p._toggle()
+	p.bench._complete(p.bench._generation)
+	await wait_frames()
+	check(p.index==2 and not p.bench.paused,"one automatic changeover")
+	p._show_index(p.order.size()-1)
+	p.bench._complete(p.bench._generation)
+	await wait_frames()
+	check(p._finished and p._hold.text=="Replay all","final hold")
+	p._toggle()
+	check(p.index==0 and not p.bench.paused,"replay all")
+	p.dismiss()
+	await wait_frames()
+	check(not archive._screening and archive._bench.paused and archive._bench.frame_index()==prior,"preview at prior frame")
+	check(gs.career.tapes_seen.size()==6,"only recovered recordings")
+	archive._select_tab(2)
+	archive._screen_all()
+	await wait_frames()
+	check(archive._screening.order.size()==1,"single case on shelf")
+	archive._screening.dismiss()
+	await wait_frames()
+	check(gs.career.viewing_shelf.loop,"programme does not overwrite inspector looping")
+	gs.career.tapes_seen=original_set
+
+
 func run():
 	gs=root.get_node("GameState")
 	gs.career["tapes_seen"]={}
@@ -249,6 +334,7 @@ func run():
 	archive._first()
 	await wait_frames()
 	check(archive._bench.paused and archive._bench.rate==18 and archive._readout.text.contains("boot"),"film search in its own timebase")
+	await screening(archive)
 	archive.close()
 	await wait_frames()
 	check(gs.career.tapes_seen.size()==5,"catalogue did not unlock any other source")
