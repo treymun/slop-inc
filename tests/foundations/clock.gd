@@ -26,6 +26,43 @@ func check(ok):
     checks += 1
 
 
+func last_watch():
+    var orders := preload("res://src/core/Orders.gd").new()
+    var e := SimEngine.new(SimData.get_shared())
+    e.start_new_campaign({"seed":34,"era":"modern","civic":true,"cases":false})
+    var st := e.state
+    var stops := []
+    orders.setup(e,func(_kind,_id):return false,func(_events):pass,func():return true,func(reason):stops.append(reason))
+    check(orders.next_date().tick <= st.tick+186)
+    st.civic.next_offer = -1
+    for location in st.civic.sites.values():
+        location.lost=true
+    st.civic.sites.deu.lost=false
+    st.civic.sites.deu.on_air=false
+    check(orders.next_date().tick==st.tick+186)
+    st.civic.sites.deu.lost=true
+    check(orders.next_date().tick==st.tick+1080)
+    orders.advance_to_next(true)
+    check(orders.stop_at==st.tick+42 and orders.preview().begins_with("One week"))
+    orders.advance_to_next()
+    check(orders.preview().begins_with("180 days"))
+    orders.cancel()
+    check(orders.stop_at==-1 and orders.preview()=="")
+    var engine_before:=int(st.tick)
+    st.civic.observer=true
+    orders.setup(e,func(_kind,_id):return false,func(_events):pass,func():return true,func(reason):stops.append(reason))
+    orders.advance_to_next()
+    check(orders.observer and orders.stop_at==engine_before+1080)
+    orders.watch([{"type":"research_milestone"}])
+    check(orders.advance(.1,40,true)==0 and st.tick==engine_before)
+    check(orders.advance(.1,40,false)==1 and stops==["Research update"])
+    check(orders.stop_at==-1 and orders.preview()=="")
+    st.flavor["story"]={"pending":{},"completed":true,"jobs":[{}]}
+    check(orders.next_date().tick==st.tick+186)
+    st.flavor["story"]={"pending":{},"completed":false}
+    check(orders.next_date().tick==st.tick+186)
+
+
 func run():
 
     for hz in [15,30,60,120,144]:
@@ -58,5 +95,6 @@ func run():
     check(clock.advance(0.1,NAN,false,step) == 0)
     check(clock.advance(2.0,42,false,step,2) == 2)
     check(clock.advance(12.0,42,false,Callable()) == 0)
+    last_watch()
     print("Clock checks ", checks, " failures 0")
     quit()

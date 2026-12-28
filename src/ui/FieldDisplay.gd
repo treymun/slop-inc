@@ -26,7 +26,6 @@ var _day:=-1
 var _blocked:=false
 var _dirty:=true
 var _last:=[]
-var _speed:=-1
 var _frame:Tween
 var _table:=""
 var _cover:=false
@@ -182,13 +181,15 @@ func refresh(speed:int,changed:=false) -> void:
 
 func update_clock(speed:int,held:bool) -> void:
 	var state:=engine.state
-	var props:=[state.tick,speed,held,orders.stop_at]
+	# Decisions and receipts can move the next stop without moving the clock.
+	# Re-query when the desk returns control or a seek has just been cancelled.
+	var props:=[state.tick,speed,held,orders.stop_at,state.record.get("events",[]).size()]
 	if props==_last and _table!="":return
-	_last=props
-	if _table=="" or _speed!=speed:
+	var refresh_target:=_table=="" or _last.is_empty() or int(_last[0]/6)!=state.get_day() or props.slice(1)!=_last.slice(1)
+	if refresh_target:
 		var target:=orders.next_date()
 		_table=str(target.reason)+"    /    "+str(target.date)
-	_speed=speed
+	_last=props
 	mast.time(state,engine.data,speed,orders.stop_at>=0,held,orders.preview() if orders.stop_at>=0 else _table,orders.observer)
 
 

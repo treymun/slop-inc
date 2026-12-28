@@ -8,6 +8,7 @@ const Story:=preload("res://src/sim/StoryCampaign.gd")
 const Civic:=preload("res://src/sim/CivicOffice.gd")
 const WEEK:=42
 const MAX_GO:=186
+const LAST_WATCH:=180*6
 var clock:=Clock.new()
 var engine: SimEngine
 var stop_at:=-1
@@ -27,6 +28,8 @@ var _reached:Callable
 
 func setup(sim: SimEngine, poll:Callable, dispatch:Callable, running:Callable, reached:Callable) -> void:
 	engine=sim
+	cancel()
+	last_offer=""
 	_present=poll
 	_events=dispatch
 	_enabled=running
@@ -44,12 +47,33 @@ func next_date() -> Dictionary:
 	var until:=st.tick+MAX_GO
 	var reason:="One month"
 	var calls:=[Civic.next_tick(st), Story.next_tick(st)]
+	# The last office can close hundreds of days before the final report.
+	# Keep the usual horizon for recoverable outages and unfinished work.
+	if calls[0]<0 and calls[1]<0 and _last_watch(st):
+		reason="180 days"
+		until=st.tick+LAST_WATCH
 	for i in calls.size():
 		var tick:=int(calls[i])
 		if tick>st.tick and tick<=until:
 			reason="District service" if i==0 else "Case file"
 			until=tick
 	return {"tick":until,"date":st.get_date_string(engine.data.balance,until/6),"reason":reason}
+
+
+static func _last_watch(st: SimState) -> bool:
+	if st.status!="ongoing" or st.is_tutorial or not Civic.enabled(st):
+		return false
+	if not st.civic.pending.is_empty() or not Story.pending(st).is_empty():
+		return false
+	var story: Dictionary=st.flavor.get("story",{})
+	if not story.is_empty() and not story.get("completed",false):
+		return false
+	if not story.get("jobs",[]).is_empty() or not story.get("post",{}).get("question",{}).is_empty():
+		return false
+	if not st.civic.get("field",{}).get("pending",{}).is_empty():
+		return false
+	var places: Dictionary=st.civic.sites
+	return not places.is_empty() and places.values().all(func(site):return site.lost)
 
 
 func cancel() -> void:
