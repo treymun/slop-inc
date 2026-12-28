@@ -463,5 +463,41 @@
   "date": "NOV 1922",
   "music": "newsreel",
   "label": "TUTANKHAMUN"
+ },
+ "hb_bag": {
+  "no": 68,
+  "date": "14 MAR 1919",
+  "music": "",
+  "label": "THE RED SACK",
+  "title8": "THE RED SACK",
+  "case8": "homeward_bound",
+  "source8": "Brest • Quay mail room",
+  "scan8": {
+   "medium": "film",
+   "note": "Brest • The red sack. A quay newsreel operator stages the untying twice, then finds a wedding ring on the negative.",
+   "cuts": [
+    63,
+    146,
+    228
+   ],
+   "wear": 0.81,
+   "dye": "amber",
+   "splice_strength": 0.71,
+   "poster_frame": 1,
+   "duration": 9.0,
+   "rate": 18,
+   "seed": 19263,
+   "revision": 8,
+   "origin": "field",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    37,
+    87,
+    136
+   ],
+   "edge_flare": 0.8
+  },
+  "seconds": 9.0
  }
 }

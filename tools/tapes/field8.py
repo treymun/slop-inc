@@ -284,6 +284,9 @@ def develop(plate,out=None):
     film="1919" in sl["source"]
     if name in ("ab_risen","ns_relay") and not film:
         morgue(mix)
+    elif name in ("ns_phone","gr_berth","ea_window","md_hold","br_claim","ly_gate","sf_proof","hb_bag"):
+        import case8_sound
+        case8_sound.perform(mix)
     elif name=="hi_versailles" and film:
         newsreel(mix)
     elif name=="hi_notredame" and not film:

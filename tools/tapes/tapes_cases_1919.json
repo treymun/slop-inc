@@ -1,0 +1,22 @@
+{
+  "fps": 30,
+  "res": [
+    1440,
+    1080
+  ],
+  "tapes": {
+    "hb_bag": {
+      "label": "THE RED SACK",
+      "frames": 270,
+      "case8": {
+        "number": 68,
+        "case": "homeward_bound",
+        "date": "14 MAR 1919",
+        "source": "Brest • Quay mail room"
+      },
+      "film": {
+        "date": "MAR 14 1919"
+      }
+    }
+  }
+}

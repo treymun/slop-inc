@@ -70,6 +70,126 @@
         "time": "4:41:36 AM",
         "violence": 0.21
       }
+    },
+    "ns_kitchen": {
+      "label": "THE SECOND CUP",
+      "frames": 366,
+      "case8": {
+        "number": 76,
+        "case": "night_shift",
+        "date": "14 MAR 2055",
+        "source": "Private tape • the kitchen"
+      },
+      "vhs": {
+        "date": "MAR 14 2055",
+        "time": "6:01:13 AM",
+        "violence": 0.21
+      }
+    },
+    "ns_phone": {
+      "label": "THE NIGHT PORTER",
+      "frames": 270,
+      "case8": {
+        "number": 77,
+        "case": "night_shift_alt",
+        "date": "TAPE 02",
+        "source": "Berlin • Switchboard"
+      },
+      "vhs": {
+        "date": "MAR 14 2055",
+        "time": "6:04:07 AM",
+        "violence": 0.21
+      }
+    },
+    "gr_berth": {
+      "label": "TWO BEARINGS",
+      "frames": 246,
+      "case8": {
+        "number": 78,
+        "case": "greenland_zero",
+        "date": "14 MAR 2026",
+        "source": "Greenland • Wheelhouse"
+      },
+      "vhs": {
+        "date": "MAR 14 2026",
+        "time": "12:01:00 AM",
+        "violence": 0.21
+      }
+    },
+    "ea_window": {
+      "label": "THE PLATFORM DISH",
+      "frames": 240,
+      "case8": {
+        "number": 79,
+        "case": "east_asian_drift",
+        "date": "14 MAR 2026",
+        "source": "Shanghai • South platform"
+      },
+      "vhs": {
+        "date": "MAR 14 2026",
+        "time": "5:41:00 AM",
+        "violence": 0.21
+      }
+    },
+    "md_hold": {
+      "label": "THE SEALED HOLD",
+      "frames": 252,
+      "case8": {
+        "number": 80,
+        "case": "madagascar_spores",
+        "date": "14 MAR 2026",
+        "source": "Madagascar • Quay"
+      },
+      "vhs": {
+        "date": "MAR 14 2026",
+        "time": "6:14:00 AM",
+        "violence": 0.21
+      }
+    },
+    "br_claim": {
+      "label": "ANOTHER LAP",
+      "frames": 282,
+      "case8": {
+        "number": 81,
+        "case": "silent_passengers",
+        "date": "14 MAR 2026",
+        "source": "Brazil • Baggage hall"
+      },
+      "vhs": {
+        "date": "MAR 14 2026",
+        "time": "8:26:00 AM",
+        "violence": 0.21
+      }
+    },
+    "ly_gate": {
+      "label": "COUNTER 6",
+      "frames": 270,
+      "case8": {
+        "number": 82,
+        "case": "layover",
+        "date": "14 MAR 2019",
+        "source": "Dubai • Transfer desk 6"
+      },
+      "vhs": {
+        "date": "MAR 14 2019",
+        "time": "8:13:31 AM",
+        "violence": 0.21
+      }
+    },
+    "sf_proof": {
+      "label": "THE PROOF LAMP",
+      "frames": 270,
+      "case8": {
+        "number": 83,
+        "case": "the_slow_fold",
+        "date": "14 MAR 2026",
+        "source": "London • Map room"
+      },
+      "vhs": {
+        "date": "MAR 14 2026",
+        "time": "5:04:07 PM",
+        "violence": 0.21
+      }
     }
   }
 }
