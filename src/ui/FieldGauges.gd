@@ -31,6 +31,7 @@ var _stamp: Array
 var _cycle: Array
 var _last:=""
 var _compact:=false
+var _small_status:=""
 var _contrast:=""
 
 
@@ -68,6 +69,7 @@ func _ready() -> void:
 	_status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	_status.clip_text=true
 	_status.mouse_filter=MOUSE_FILTER_PASS
+	_status.resized.connect(_fit_status)
 	release=Switch.add(top,"Global","close",30,22,command.emit.bind("deselect",null),"","","","only")
 	release.tooltip_text="Return to world totals    [Esc]"
 	release.accessibility_name="Close the region"
@@ -106,6 +108,19 @@ func _ready() -> void:
 	_right.add_child(response)
 	resized.connect(_fit)
 	_fit()
+
+
+func _fit_status() -> void:
+	var full:=_status.tooltip_text
+	if full=="" or _status.size.x<=0.:return
+	var narrow:=full.replace("    /    ","  ·  ").replace("Economy ","GDP ")
+	var font:=_status.get_theme_font("font")
+	var fs:=_status.get_theme_font_size("font_size")
+	for caption: String in [full,narrow,_small_status]:
+		if font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x<=_status.size.x-2:
+			_status.text=caption
+			return
+	_status.text=_small_status
 
 
 func _fit() -> void:
@@ -150,6 +165,7 @@ func refresh(engine:SimEngine,rid:String,observer:bool) -> void:
 	var title:=str(data.region_by_id[rid].name) if local else "World"
 	release.visible=local
 	var trend:=FormatUtil.stage_label(st.global_stage)
+	var compact:="%d/%d · %s"%[st.regions_reached,data.regions.size(),trend]
 	var subtitle:="%d of %d countries    /    %s"%[st.regions_reached,data.regions.size(),trend]
 	if local:
 		var site:Dictionary=data.region_by_id[rid]
@@ -158,14 +174,20 @@ func refresh(engine:SimEngine,rid:String,observer:bool) -> void:
 		if site.has_sea_hub and not r.sea_open:locked.append("ports")
 		if not site.land_links.is_empty() and not r.land_open:locked.append("borders")
 		subtitle=FormatUtil.climate_label(str(site.climate))+"    /    "+("open to travel" if locked.is_empty() else ", ".join(locked)+" closed")
+		compact="Open to travel" if locked.is_empty() else (", ".join(locked)+" closed").capitalize()
 	elif st.global_gdp_base>0 and st.global_gdp/st.global_gdp_base<.995:
 		subtitle+="    /    Economy "+FormatUtil.format_change(st.global_gdp/st.global_gdp_base)
-	if risen>=1.:subtitle=FormatUtil.format_exact_short(risen)+" of the dead walking    /    "+subtitle
+		compact+=" · GDP "+FormatUtil.format_change(st.global_gdp/st.global_gdp_base)
+	if risen>=1.:
+		subtitle=FormatUtil.format_exact_short(risen)+" of the dead walking    /    "+subtitle
+		compact=FormatUtil.format_exact_short(risen)+" walking · "+compact
 	_scope.text=title
 	_scope.tooltip_text=title
 	_scope.custom_minimum_size.x=minf(160. if _compact else 230.,ceilf(_scope.get_theme_font("font").get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+4.)
-	_status.text=subtitle
-	_status.tooltip_text=subtitle
+	if subtitle!=_status.tooltip_text or _small_status!=compact:
+		_status.tooltip_text=subtitle
+		_small_status=compact
+		_fit_status()
 	var cured:=st.research_deployed and healed>=1.
 	fields[2].text="CURED" if cured else "HEALTHY"
 	var values:=[active,lost,healed if cured else other+healed]
@@ -243,6 +265,10 @@ func _resources(engine:SimEngine) -> void:
 	var label:="%s   ·   %d DNA"%[arch.active_ability_name,cost]
 	if ticks>0:label="%s   /   %d d"%[arch.active_ability_name,ceili(ticks/6.)]
 	elif st.ability_cooldown_ticks>0:label="Ready in %d days"%ceili(st.ability_cooldown_ticks/6.)
+	if _compact:
+		label=label.replace("   ·   "," · ").replace("   /   "," / ")
+		if P.font("strong",_era).get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>ability.custom_minimum_size.x-24.:
+			label=label.replace("Resonance Surge","Surge").replace(" · ","  ")
 	ability.copy(label)
 	ability.tooltip_text="%s   /   %d DNA\n%s"%[arch.active_ability_name,cost,arch.active_ability_desc]
 	ability.disabled=not state.ok

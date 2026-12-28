@@ -491,7 +491,10 @@ func _command(action:String,value:Variant=null) -> void:
 	if action=="speed":
 		_set_speed(int(value))
 		return
-	if _modal() or _panorama():return
+	if _modal():return
+	# An explicit command from the visible inspector or clock should
+	# dismiss the large view before acting, just as Escape would.
+	if _panorama():country_inspector._skyline._window.hide()
 	if action not in ["globe","reset"]:_camera_down()
 	if action!="layers":_hud_layer.tray.dismiss()
 	match action:

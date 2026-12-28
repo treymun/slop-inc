@@ -62,6 +62,7 @@ func _ready() -> void:
 	country.action.connect(command.emit)
 	country.closed.connect(command.emit.bind("deselect",null))
 	add_child(country)
+	country._skyline._window.visibility_changed.connect(_street_mode)
 	mast.attach(self)
 	resized.connect(_fit)
 
@@ -87,6 +88,16 @@ func bind(view:WorldMapView,globe:GlobeView,sim:SimEngine,clock:Timebook,press:W
 	tray.minimized=bool(restore.get("folded",false))
 	restore_view(restore)
 	_fit()
+
+
+## At large type sizes the street can cover the lower half of the
+## navigation strip. Keep those keys out of keyboard travel as well.
+func _street_mode() -> void:
+	if not is_inside_tree() or not is_instance_valid(tray):return
+	var expanded:=country._skyline._window.is_visible_in_tree()
+	if expanded and tray.layers.visible:tray.dismiss()
+	tray.visible=not expanded
+	if is_instance_valid(tutor):tutor.visible=not expanded and not tutor.stowed
 
 
 func _centre(id:String) -> void:
@@ -153,7 +164,7 @@ func insets() -> void:
 				map_view.label_exclusions.append(footprint)
 		if tutor and tutor.visible:
 			rect=tutor.get_global_rect()
-		elif tray.drawer.visible:
+		elif tray.drawer.is_visible_in_tree():
 			rect=tray.drawer.get_global_rect()
 	map_view.tooltip_avoid_rect=rect
 	var inset:=Vector4(0.,Header.HEIGHT,w,Gauges.HEIGHT) if visible and not _cover else Vector4.ZERO
@@ -202,7 +213,7 @@ func frame(delta:float,speed:int,held:bool,photo:bool,tapes:EventTapeFeed) -> vo
 	var y:=tray.ceiling()
 	var limit:=size.y-112.
 	if tutor and tutor.visible:limit=tutor.position.y
-	elif tray.drawer.visible:limit=tray.drawer.position.y
+	elif tray.drawer.is_visible_in_tree():limit=tray.drawer.position.y
 	var need:=TapeMonitor.height_for(tapes._tape_width())+54.
 	tapes.blocked=held or photo or tray.layers.visible or limit-y<need
 	tapes.top_y=y
