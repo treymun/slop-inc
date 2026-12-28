@@ -6,6 +6,54 @@ from period8_weather import smoke
 import random
 
 
+def damp_skin(a,n):
+    """Catch beads on the brow in the same hard light as the standpipe."""
+    from mathutils.bvhtree import BVHTree
+    rig=a['arm']
+    head=next((o for o in rig.children if o.name.startswith("Portrait")),None)
+    if head is None:
+        return
+    m=head.data.materials[0]=head.data.materials[0].copy()
+    rough=m.node_tree.nodes.get("Principled BSDF").inputs["Roughness"]
+    wet=m.node_tree.nodes.new('ShaderNodeTexNoise')
+    wet.inputs["Scale"].default_value=26
+    wet.inputs["Detail"].default_value=3
+    wet.inputs["Roughness"].default_value=.518
+    levels=m.node_tree.nodes.new('ShaderNodeMapRange')
+    levels.inputs['From Min'].default_value=.381
+    levels.inputs['From Max'].default_value=.632
+    levels.inputs['To Min'].default_value=.243
+    levels.inputs['To Max'].default_value=.58
+    m.node_tree.links.new(wet.outputs[0],levels.inputs[0])
+    m.node_tree.links.new(levels.outputs[0],rough)
+    # Project the drops in costume rest coordinates. The moved face and
+    # its droplets share the same upper skull weight.
+    geom=BVHTree.FromPolygons([v.co*a['scale'] for v in head.data.vertices],
+                              [list(p.vertices) for p in head.data.polygons])
+    origin=rig.data.bones["Head"].head_local*a['scale']
+    hook=bind(a,"Head","Sweating",origin)
+    glass=L.mat("Sweat",(.122,.068,.037),rough=.137,spec=.631,metal=.064)
+    rng=random.Random(216)
+    for i in range(28):
+        x=rng.uniform(-.052,.048)
+        if i in (1,12):
+            x=-.053 if i==1 else .052
+        z=rng.uniform(.111,.145)
+        height=.036 if i in (1,12) else rng.uniform(.002,.0065)
+        width=.0029 if i in (1,12) else rng.uniform(.00068,.0019)
+        bead=L.ball("Perspiration",width,(0,0,0),glass,2)
+        bead.parent=hook
+        f0=41+i*3
+        for k in range(11):
+            f=f0+4*k
+            t=k/10
+            p=origin+V((x+.0016*sin(8*t),-.288,z-height*t*t))
+            loc,normal,_,_=geom.ray_cast(p,V((0,1,0)))
+            if loc is None:
+                bead.hide_render=True
+                break
+            key(bead,f,loc-origin+.136*width*normal,scale=(.81,.81,1.+.49*t*t))
+
 def _prepare_dry(s):
     s.update(ambient_scale=.23,light_scale=.937,pos=[.1,.6,.041])
     s['set_opts'].update(sign=None,seed=208,sun=2.38,sky_light=146,depth=1.711,half=1.486,
@@ -30,8 +78,8 @@ def _prepare_dry(s):
             [106,[.15,.472,1.404],.76],[129,[.193,.379,1.278],.764],[148,[.323,.389,1.132],.86]])]
     directions(s,"A depot camera checks the standpipe. His sleeve knocks an empty dipper and there is only one last drop.",
         [(1,'hot wind at the depot'),(8,'dry squeak from brass'),
-         (18,'sleeve catches tin dipper'),(26,'tin knocks wood'),(35,'smaller tick'),
-         (44,'a single drop'),(62,'cloth pulled hard at the neck'),(84,'insects near lens'),
+         (18,'fingers catch the handle of an empty dipper'),(26,'tin knocks wood'),(35,'smaller tick'),
+         (45,'a single drop'),(62,'cloth pulled hard at the neck'),(84,'insects near lens'),
          (117,'catch of breath'),(142,'unsteady foot')],wear=.91,dye='amber',edge_flare=1.21)
 
 
@@ -93,7 +141,7 @@ def _dry(s,scene,actors,n):
     kit.dress(a,False,True,True)
     half,end,h=trench(s,n,208,wire=False)
     _hydrant(n)
-    # The same strap that touches the bucket darkens with sweat.
+    # The strap cuts across the damp front of the shirt.
     strap=layered("Wicking strap",(.037,.033,.019),(.21,.174,.094),6,.014,.81)
     patch=bind(a,'Spine','Damp mark')
     skin("Shoulder strap",[[(-.162+t*.026+q*.04,-.128+.06*(t-.44)**2,1.347-.207*t)
@@ -120,4 +168,186 @@ def _dry(s,scene,actors,n):
     operate(scene,n,thirsty,4.21,.68)
 
 
-ROLL={'sy_sweating':(_prepare_dry,_dry)}
+def _prepare_haze(s):
+    s.update(pos=[0,5.4,.03],ambient_scale=.29,light_scale=.857)
+    s['set_opts'].update(seed=134,half=1.071,depth=2.26,sign=None,shells=0,sun=.64,
+        sky_light=78,no_clutter=True,iron=True,mist=dict(h=1.6,d=.083,c=(.691,.761,.516)))
+    actor(s,5,"gasp",[(1,.23),(18,.41),(36,.66),(65,.47),(85,.69),(107,.683),
+        (119,.564),(132,.667),(151,.731),(164,.582)],[(1,-.66,.27),(24,-.37,-.43),(49,.18,.04),
+          (73,-.27,-.17),(98,.55,.25),(114,.74,-.413),(143,.67,-.59),(164,-.61,.07)],
+        [17,43,66,91,128,147,165],hat=False,cut="short04",
+        gripL=[(1,.36),(33,.55),(62,.94),(96,.66),(126,.074),(145,.083),(166,.113)],
+        gripR=[(1,.41),(33,.69),(61,.49),(92,.76),(131,.09),(162,.61)])
+    bend(s,pose("Head","x",(1,-6),(24,-4),(62,-7),(77,0),(103,-2),(131,-8),(157,-23),(170,-37)),
+        pose("Head","y",(1,-27),(19,-15),(38,9),(68,-4),(84,-11),(102,21),(125,29),(141,21),(161,-15),(170,-23)),
+        pose("Spine","z",(1,-3),(31,1),(96,-2),(128,6),(143,11),(167,0)))
+    s["reach"]=[dict(bone="LeftForeArm",keys=[
+       [104,[.26,.622,1.221],0],[113,[.429,.531,1.095],.71],[122,[.535,.439,1.009],1.],
+       [134,[.531,.39,1.005],.991],[146,[.521,.308,1.005],1.],
+       [155,[.521,.294,1.004],1.],[169,[.524,.268,1.004],1.]])]
+    directions(s,"The operator is watching the wet rail when a man breaks through the drifting haze. He can run as far as the rail.",
+        [(1,'water ticking on a wet rail'),(21,'sharp intake, wire hum far back'),
+         (39,'boots beginning to strike hard'),(54,'heel catches a warped tread'),(68,'footfall carries out of haze'),
+         (78,'telegraph line twangs'),(90,'heavy footfall'),(109,'missed step'),
+         (123,'cuff slaps wet rail'),(143,'wheeze and a dragging sleeve'),(155,'creak under weight'),
+         (164,'gasp')],dye='gas',wear=1.05)
+
+
+def _haze(s,scene,actors,n):
+    a=actors['patient']
+    kit.dress(a,False,True,True)
+    palm(a,"Left",[(102,0,(.31,-.83,-.28),(-1.,0,0)),(113,.75,(.41,-.86,-.18),(-1.,0,0)),
+        (121,1,(.436,-.836,-.014),(-1.,0,0)),(133,1,(.41,-.826,-.014),(-1.,0,0)),
+        (146,1,(.28,-.791,.012),(-1.,0,0)),(170,1,(.184,-.762,.004),(-1.,0,0))])
+    from period8_weather import hazy_sky
+    half,end,h=trench(s,n,134)
+    hazy_sky()
+    for ob in scene.objects:
+        if ob.name.startswith(("Blasted trunk","Fracture","Broken limb")):
+            ob.hide_render=True
+    conduit(half,.911,4.482,1,1.66)
+    board_sign("Signal board","sign_gas.png",(.766,1.437,1.779),(.411,.228),-31)
+    # A single bead on the bright edge catches the eye.
+    wet=layered("Soaked timber",(.011,.01,.006),(.149,.108,.063),6,.007,.416,.231)
+    iron=L.mat("Spike",(.068,.057,.041),metal=.652,rough=.249)
+    glass=L.mat("Gutter",(.308,.387,.363),rough=.167,metal=.35)
+    for y in (-.237,.951):
+        box("Rest",(.11,.085,.945),(.591,y,.476),wet,edge=.006)
+        box("Strut",(.067,.094,.671),(.789,y,.627),wet,rot=(0,-32,0))
+        box("Cap iron",(.142,.121,.021),(.58,y,.913),iron)
+        prop(L.cyl("Joint",.019,.014,(.531,y,.827),iron,20,(0,90,0)))
+    box("Stretcher rail",(.157,1.445,.064),(.597,.418,.937),wet,edge=.008)
+    for i in range(22):
+        p=(.522,.113+.147*sin(i*7.34),.973)
+        L.ball("Prism",.007*(.3+.7*abs(cos(i*4.27))),p,glass,2,(1,.916,.57))
+    droplet=L.ball("Water",.0059,(.512,-.013,.93),glass,2)
+    for f in range(1,29):
+        t=max(0,f-9)/30
+        key(droplet,f,(.516,-.013,.916-4.91*t*t),scale=(1,1,1.314+1.045*t) if t<.42 else .001)
+    taut=L.mat("Telegraph cord",(.029,.024,.017),rough=.531,metal=.123)
+    wire=rope("Swinging cable",[(-1.02+2.04*t/30,2.85,2.281-.332*sin(t*pi/30)) for t in range(31)],taut,.008)
+    for f in range(1,n+1,2):
+        d=damp(f,76,18,23)
+        key(wire,f,(0,.012*sin(.11*f)-.059*d,.014*cos(.211*f)+.17*d))
+    # The mist moves across the run. The ground stays in view as support shifts.
+    for j in range(4):
+        smoke("Low loose haze",(.661,.752,.496),(-1.16,5.36-.799*j,.408+.173*cos(7*j)),(1.31,1.54,1.27),
+             3.963,(3.08,-.711,.191),-22+j*25,119,j*1.117)
+    for f,x,y in [(53,-.044,3.917),(66,.12,2.861),(80,.01,1.737),(91,.126,1.102),(117,.19,.498)]:
+        dust(f,(x,y,.109),(.279,-.418,.021),11,f,.083,23,3)
+    panel((-.43,6.71,2.44),(0,3.775,.571),187,1.003,(.901,1.,.691))
+    panel((.938,1.482,2.063),(.03,.582,1.138),97,.713,(.881,.939,.608))
+    panel((-.718,-.393,1.697),(.01,.416,1.059),19,.749,(.669,.783,.801),False)
+    panel((-.419,3.711,1.472),(0,4.313,1.297),8,.802,(.867,.813,.647),False)
+    scene.view_settings.exposure=-.239
+    def observe(f):
+        pos=value([(1,(.472,-.835,.988)),(21,(.301,-.891,1.02)),(51,(.267,-.989,1.112)),
+          (92,(-.079,-1.211,1.197)),(129,(-.242,-1.231,1.257)),(159,(-.169,-1.129,1.127)),(169,(-.074,-1.023,1.063))],f)
+        target=value([(1,(.033,3.173,1.031)),(42,(.043,3.384,1.079)),(86,(.045,1.678,1.164)),
+              (111,(.037,.803,1.293)),(134,(.162,.479,1.252)),(157,(.13,.364,1.066)),(170,(.13,.327,1.109))],f)
+        focus_y=value([(1,-.066),(8,.03),(23,5.138),(32,5.094),(51,3.863),
+                         (74,2.337),(96,1.116),(133,.456),(150,.327),(170,.212)],f)
+        return pos,target,38,1.132+.89*damp(f,122,21,16),(.143,focus_y,1.232)
+    operate(scene,n,observe,3.34,.593)
+
+
+def _prepare_snag(s):
+    s.update(pos=[-.09,1.5,.023],light_scale=.914,ambient_scale=.29,sway=.0051)
+    s["set_opts"].update(half=1.12,depth=1.794,iron=False,no_clutter=True,seed=45,
+             sun=.51,sky_light=96,sign=None,shells=0,firestep=False)
+    actor(s,3,"fear",[(1,.19),(21,.61),(31,.77),(55,.38),(76,.813),(94,.61),(110,.96),(127,.89)],
+          [(1,-.76,-.077),(11,.52,-.32),(26,.04,.28),(41,.17,.14),(63,-.21,-.34),
+           (79,.72,-.49),(96,.26,.045),(106,.57,-.48),(119,-.04,.038),(131,-.42,-.26)],
+          [14,33,72,99,117],hat=True,hair=False,gripL=[(1,.47),(18,.616),(44,.23),(78,.59),
+          (91,.54),(102,.14),(114,.31),(126,.67)],gripR=[(1,.44),(41,.26),(66,.63),(107,.31)])
+    bend(s,pose("Head","y",(1,-31),(14,13),(29,-14),(56,6),(77,22),(97,21),(112,13),(128,-27)),
+         pose("Head","x",(1,-7),(16,12),(27,-14),(47,-4),(64,-21),(75,-31),(86,-29),(98,-39),
+             (112,-24),(122,-13),(137,-23)),
+         pose("Spine01","x",(1,6),(19,10),(29,-1),(61,0),(97,-5),(115,-1),(133,13)),
+         pose("LeftArm","x",(1,3),(19,12),(33,-6),(45,0)))
+    s['reach']=[dict(bone='LeftForeArm',keys=[
+        [82,[.381,-.249,1.239],0.],[95,[.319,-.681,1.319],.57],
+        [104,[.302,-.944,1.303],.93],[111,[.226,-1.041,1.286],1.],
+        [114,[.23,-1.143,1.279],.96],[119,[.243,-1.263,1.207],1.],
+        [134,[.246,-.989,.959],.21]])]
+    directions(s,"The patrol's last clean frames. The man drives the signal gate towards the operator on his last stumbling stride.",
+        [(1,'twisted strands under strain'),(12,'turn of cloth'),(31,'lurch on wet wood'),
+          (44,'sole lands heavily'),(64,'stumble'),(86,'a rattle in the catch'),
+          (104,'operator backs into a loop'),(112,'forearm hits the gate'),
+          (116,'signal flag slaps the lens housing'),(124,'crank drops and the picture tips'),
+          (134,'wooden case skids')],dye='rose',wear=1.17,grab=116,burn=134)
+
+
+def _snag(s,scene,actors,n):
+    from period8_weather import hazy_sky
+    a=actors["patient"]
+    kit.dress(a,"cap",True,False,brace=True)
+    palm(a,"Left",[(96,0.,(-.1,-1.,0.),(-1.,0,0)),(107,.83,(-.218,-1.,.059),(-1.,0,0)),
+        (111,1.,(-.11,-1.,.067),(-1.,0,0)),(114,1.,(-.143,-1.,.056),(-1.,0,0)),
+        (119,.35,(.033,-1.,-.1),(-1.,0,0)),(126,.0,(.12,-.91,-.3),(-1.,0,0))])
+    for ob in scene.objects:
+        if ob.name.startswith("Officer's cap"):
+            ob.delta_scale=(1.035,1.133,1.011)
+            ob.location.y-=.015
+        elif ob.name.startswith("Worsted collar"):
+            ob.delta_scale=(.949,.946,.861)
+        elif ob.name.startswith("puddle"):
+            ob.hide_render=True
+    half,end,h=trench(s,n,45)
+    hazy_sky((.684,.461,.316),2.3,.124)
+    conduit(half,.08,3.582,-1,1.35)
+    slit(-1.072,2.917,1.826,11)
+    timber=S.M_timber()
+    gate=pivot("Swing bar",(.857,-1.125,0))
+    iron=layered("Brass latch",(.052,.037,.014),(.491,.263,.092),7,.015,.37,.61)
+    canvas=layered("Gate warning",(.061,.012,.007),(.391,.089,.063),5,.018,.896)
+    web=layered("Faded webbing",(.181,.123,.067),(.522,.414,.263),7,.016,.918)
+    box("Pillar",(.127,.174,1.667),(.962,-1.124,.826),timber)
+    rod("Hinge",(.854,-1.125,.714),(.854,-1.125,1.341),.046,iron)
+    for z in (1.206,.786):
+        box("Gate end",(.689,.053,.103),(-.321,0,z),timber,gate,edge=.007)
+        box("Strap iron",(.134,.072,.08),(-.062,0,z),iron,gate)
+        prop(L.cyl("Pin",.012,.059,(-.597,0,z),iron,20,(90,0,0)),gate)
+    box("Drop bar",(.093,.042,.437),(-.611,0,.993),timber,gate)
+    box("Tie",(.054,.03,.611),(-.312,.011,1.),timber,gate,(0,-52,0))
+    prop(rod("Flag staff",(-.532,-.033,1.11),(-.532,-.033,1.512),.012,iron),gate)
+    rag=prop(pivot("Silk",(-.53,-.031,1.477)),gate)
+    flag=skin("Rag",[[(-.461*i/24,.004*i*cos(.422*i+.27*j),-.021*j-.088*(i/24)**2+
+          .01*sin(.38*i+.4*j)) for i in range(25)] for j in range(11)],canvas,rag)
+    flag.modifiers.new("Hem","SOLIDIFY").thickness=.0019
+    for i in range(4):
+        box("Canvas stay",(.069,.046,.013),(-.582,0,1.247-i*.014),web,gate)
+    buckle=prop(pivot("Loose end",(-.572,-.041,1.243)),gate)
+    skin("Loose webbing",[[(-.007*k*cos(k*.63)+.022*j,.005*k*sin(k*.74)-.008,-.022*k)
+        for j in (-1,1)] for k in range(15)],web,buckle)
+    box("Weighted clasp",(.056,.009,.028),(.092,.0,-.313),iron,buckle)
+    for f in range(1,n+1):
+        angle=value([(1,1.8),(34,-.7),(78,1.8),(94,-.4),(111,0),(115,11),(121,57),(129,77),(136,62)],f)
+        key(gate,f,angles=(0,0,angle))
+        key(rag,f,angles=(17*sin(.14*f)-28*damp(f,112,17,12),-9+6*sin(.137*f),
+             113+12*sin(.17*f)-value([(1,0),(99,0),(112,22),(116,104),(124,140),(130,106)],f)))
+        key(buckle,f,angles=(.991*sin(.21*f)-44*damp(f,112,28,24),5.33*sin(.16*f),1.7))
+    dust(63,(-.274,.235,.18),(-.38,-.277,-.087),17,43,.237)
+    dust(114,(.171,-1.241,1.32),(-.21,-.326,-.36),19,26,.16,18,3)
+    panel((-.357,2.337,2.111),(-.034,.414,1.449),139,.817,(1.,.636,.336))
+    panel((.54,-1.431,1.896),(-.14,.622,1.289),26,.771,(.859,.745,.646),False)
+    panel((-.741,-1.515,1.934),(-.04,-.634,1.326),17,.781,(.697,.763,.851),False)
+    scene.camera.data.clip_start=.016
+    def evade(f):
+        p=value([(1,(-.314,-.937,1.32)),(41,(-.312,-.971,1.313)),(67,(-.232,-1.286,1.221)),
+             (92,(-.162,-1.412,1.216)),(107,(-.086,-1.629,1.334)),(118,(.022,-1.679,1.314)),
+             (128,(-.169,-1.784,.939)),(136,(-.328,-1.801,.324)),(140,(-.323,-1.781,.341))],f)
+        aim=V(value([(1,(-.111,1.388,1.213)),(48,(-.089,.582,1.162)),(69,(-.14,.199,1.202)),
+              (89,(-.041,-.24,1.246)),(104,(.117,-.492,1.296)),(113,(.108,-.716,1.276)),
+              (124,(-.147,-.771,1.362)),(132,(-.618,-.233,.611)),(138,(-.609,-.488,.204))],f))
+        roll=value([(1,1.),(66,-1.91),(91,4.1),(113,-1.),(121,-14.),(136,-72.),(140,-67.)],f)
+        j=damp(f,117,12,14)
+        return p,aim+V((.084*j,0,j*.091)),28,roll+8*j,focus(a['bp']['Head'][f-1],aim,
+               value([(1,0),(112,.1),(125,.68),(140,1.)],f))
+    operate(scene,n,evade,3.76,1.571)
+    for f,e in [(1,-.123),(115,-.14),(128,-.331),(134,-.631),(140,-3.41)]:
+        scene.view_settings.exposure=e
+        scene.view_settings.keyframe_insert("exposure",frame=f)
+
+
+ROLL={'sy_systemic_inf':(_prepare_snag,_snag),'sy_pulm_fibrosis':(_prepare_haze,_haze),'sy_sweating':(_prepare_dry,_dry)}

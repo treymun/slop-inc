@@ -496,3 +496,24 @@ def direct(tid, spec, scene, actors, n):
         for f,v in [(136,0),(137,1950),(139,0),(148,0),(149,2300),(151,0)]:
             flash.data.energy=v
             flash.data.keyframe_insert('energy',frame=f)
+
+
+def postcast(tid, spec, scene, actors, n):
+    if tid == "sy_diarrhoea":
+        from period8_duck import overcast
+        overcast(actors["patient"])
+    if tid in ("tx_water","sy_paralysis"):
+        from period8_stave import nape
+        nape(actors["patient"])
+    if tid in ("hi_suffrage","hi_peace_day"):
+        from period8_assembly import line
+        line(n,tid=="hi_peace_day")
+    elif tid == 'ab_prion':
+        from period8_enamel import taper
+        taper(actors["patient"])
+    elif tid == 'sy_sweating':
+        from period8_runner import damp_skin
+        damp_skin(actors["patient"],n)
+    elif tid == 'ab_risen':
+        from period8_breach import gauntlet
+        gauntlet(actors["patient"],n)

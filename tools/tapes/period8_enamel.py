@@ -7,7 +7,7 @@ import random
 
 
 def prepare(s):
-    s.update(light_scale=.955,ambient_scale=.341)
+    s.update(light_scale=.955,ambient_scale=.341,collar_bone="Spine")
     s['props'].pop("held")
     s["set_opts"].update(half=1.184,depth=1.817,seed=66,firestep=False,no_clutter=True,
           sky_light=131,sun=.66,sign=None,shells=0,mist=dict(h=1.747,d=.043,c=(.699,.742,.757)))
@@ -17,7 +17,8 @@ def prepare(s):
           gripL=[(1,.07),(33,.51),(69,.44),(101,.1),(127,.25),(145,.35),(166,.72)])
     bend(s,pose("Head","x",(1,8),(24,26),(43,11),(65,7),(89,19),(112,25),(120,1),(164,-4)),
         pose("Head","y",(1,-13),(29,-7),(72,-11),(87,-2),(122,15),(148,17),(171,4)),
-        pose('Head','x',(1,0),(105,0),(124,-4),(137,-12),(152,-16),(171,-4)),
+        pose('Head','x',(1,0),(105,0),(124,-32),(137,-42),(152,-47),(171,-31)),
+        pose("neck","x",(1,0),(104,0),(124,22),(138,27),(151,24),(171,22)),
         pose("Spine","x",(1,1),(26,2),(65,3),(92,4),(139,1)))
     # Trim the original jitter to keep it in period with a nervous wrist.
     s["reach"][0]["jitter"]=.009
@@ -55,21 +56,32 @@ def grip(a,n):
         ((0,6,0),(31,34,28)),((-4,-23,0),(31,41,36)),((-6,-54,0),(27,33,43)),((6,-43,13),(21,36,25))
     ],[
         [(0,-22,13,16),(26,-26,21,14),(49,-26,24,12),(73,-28,22,10)],
-        [(-11,-59,27,13),(-6,-91,29,12),(11,-117,31,11),(33,-123,31,10)],
-        [(-17,-60,8,13),(-7,-99,7,12),(15,-122,7,11),(36,-126,7,9)],
-        [(-14,-61,-12,12),(-5,-98,-14,11),(14,-122,-14,10),(33,-123,-14,9)],
-        [(-13,-60,-32,11),(-4,-91,-34,10),(9,-109,-34,9),(25,-117,-33,8)]
+        [(-11,-59,27,13),(-6,-91,32,10),(11,-117,32,9.4),(33,-123,33,8)],
+        [(-17,-60,8,13),(-7,-99,8,10.7),(15,-122,8,10),(36,-126,8,9)],
+        [(-14,-61,-12,12),(-5,-98,-15,9.6),(14,-122,-15,9.2),(33,-123,-14,8.7)],
+        [(-13,-60,-32,11),(-4,-91,-37,8.7),(9,-109,-37,8.1),(25,-117,-37,7.6)]
     ])
     hand.shape_key_add(name="Holding")
     shape=hand.shape_key_add(name="Release")
     for v in shape.data:
         x,y,z=v.co
-        amount=max(0,min(1,(-y-.06)/.048))
-        thumb=max(0,min(1,(x-.018)/.036))*max(0,min(1,(y+.068)/.031))
-        v.co.x-=amount*(.013+.81*(x+.003))
-        v.co.y+=.034*thumb-.016*amount
-        v.co.z+=z*.241*(thumb+amount)
-    for f,w in [(1,.0),(81,.02),(85,.63),(87,1.),(115,.84),(127,.39),(135,.89),(162,.74),(176,.93)]:
+        from math import atan2,hypot
+        # Unroll the grip in cylindrical space. Translating x at the
+        # fingertip alone would flatten the pads when they straighten.
+        amount=max(0.,min(1.,(-y-.059)/.03))
+        thumb=max(0.,min(1.,(x-.018)/.036))*max(0.,min(1.,(y+.068)/.031))
+        if amount:
+            angle=atan2(-.069-y,.045-x)
+            arc=.055*angle
+            spread=max(0.,min(1.,(arc-.013)/.054))
+            x0=.045-hypot(.045-x,y+.069)
+            strand=.4 if z>.021 else -.4 if z<-.027 else .07 if z>.0 else -.19
+            v.co.x+=(x0-x+.009*sin(z*49)*spread)*amount
+            v.co.y+=(-.069-arc-y)*amount
+            v.co.z+=strand*.047*spread*amount
+        v.co.y+=.034*thumb
+        v.co.z+=z*.27*thumb
+    for f,w in [(1,.0),(81,.02),(85,.63),(87,1.),(115,.61),(127,.82),(136,.99),(142,.86),(154,.74),(166,.877),(176,.66)]:
         shape.value=w
         shape.keyframe_insert('value',frame=f)
     def orientation(f):
@@ -77,8 +89,26 @@ def grip(a,n):
            (85,(-5,19,4)),(101,(65,-3,-37)),(118,(22,-18,-25)),(139,(-4,-16,-54)),(169,(54,5,-33))],f)
         return V((angles[0]+2.37*sin(f*1.129),angles[1]+3.03*sin(f*1.043),angles[2]))
     bp=a['bp']
+    from mathutils import Euler
+    hand.rotation_mode="QUATERNION"
+    last=None
     for f in range(1,n+1):
-        key(hand,f,bp["RightHand"][f-1],orientation(f))
+        old=Euler(tuple(map(radians,orientation(f)))).to_quaternion()
+        wrist=bp["RightHand"][f-1]
+        if f>=90:
+            # The hand is free. Follow the actual forearm instead of
+            # staying level with a cup that has fallen out of the frame.
+            y=(bp["RightForeArm"][f-1]-wrist).normalized()
+            thumb=V((.431,-.687,.448+.24*sin(f*.107)))
+            z=thumb.cross(y).normalized()
+            basis=Matrix((y.cross(z),y,z)).transposed()
+            old=old.slerp(basis.to_quaternion(),min(.981,(f-90)/17.))
+        if last and last.dot(old)<0:
+            old.negate()
+        key(hand,f,wrist)
+        hand.rotation_quaternion=old
+        hand.keyframe_insert("rotation_quaternion",frame=f)
+        last=old
     return hand,orientation
 
 
@@ -137,10 +167,35 @@ def clatter(a,n,orientation):
             key(drop,f,mark,scale=(1,1,1+3*abs(t)) if t>=0 and mark.z>.048 else .0001)
 
 
+def taper(a):
+    """Carry the last half-inch of the nape into the fitted collar."""
+    import numpy as np
+    face=next((o for o in a["arm"].children if o.name.startswith("Portrait")),None)
+    if not face:
+        return
+    k=a["scale"]
+    h=a["arm"].data.bones["Head"].head_local*k
+    points=np.array([v.co for v in face.data.vertices])*k
+    cut=(points[:,2]<h.z-.033)
+    heel=np.clip((h.z-.033-points[:,2])/.047,.0,1.)
+    delta=np.zeros_like(points)
+    delta[cut,0]=(h.x-points[cut,0])*.191*heel[cut]
+    delta[cut,1]=(h.y-.024-points[cut,1])*.269*heel[cut]
+    delta[cut,2]=-.011*heel[cut]
+    for block in face.data.shape_keys.key_blocks:
+        co=np.empty(len(points)*3,dtype=np.float32)
+        block.data.foreach_get("co",co)
+        co+=(delta/k).ravel()
+        block.data.foreach_set("co",co)
+    face.data.vertices.foreach_set("co",((points+delta)/k).astype(np.float32).ravel())
+    face.data.update()
+
 def shoot(s,scene,actors,n):
     a=actors["patient"]
-    scene.view_settings.exposure=-.38
-    kit.dress(a,False,True,True)
+    for f,exposure in ((1,-.401),(115,-.371),(116,-.752),(174,-.761)):
+        scene.view_settings.exposure=exposure
+        scene.view_settings.keyframe_insert("exposure",frame=f)
+    kit.dress(a,False,False,True,brace=True,collar=.79)
     _,orient=grip(a,n)
     clatter(a,n,orient)
     half,end,h=trench(s,n,66)

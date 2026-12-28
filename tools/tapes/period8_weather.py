@@ -66,13 +66,16 @@ def _prepare_cold(s):
           [(1,.06,-.62),(43,-.11,-.58),(79,-.88,-.19),(93,-.26,.16),(115,-.286,-.069),(139,-.42,-.42)],
           [11,56,81,124],hat=False,cut="short04",
           lids=[(1,.11),(28,.43),(46,.84),(69,.26),(93,.06),(116,.04),(141,.76),(149,.89)],
-          gripR=[(1,.54),(42,.77),(65,.58),(116,.37),(146,.65)],
-          gripL=[(1,.31),(33,.69),(90,.59),(133,.41)])
+          gripR=[(1,.27),(29,.41),(47,.67),(65,.52),(86,.573),(98,.268),(116,.118),(146,.471)],
+          gripL=[(1,.47),(33,.617),(90,.65),(102,.342),(133,.601)])
     bend(s,pose('Head','x',(1,-11),(18,-19),(43,-37),(71,-28),(90,-24),(112,-18),(128,-15),(144,-15)),
         pose('Head','y',(1,-18),(42,-4),(83,-5),(94,-32),(104,-19),(112,-36),(128,-24),(150,-14)),
         pose('Spine01','x',(1,-2),(25,5),(73,1),(99,-7),(113,-3),(143,1)))
-    s['reach']=[dict(bone='RightForeArm',pole=[-.42,.658,.275],pole_angle=-48,keys=[[1,[-.349,1.281,.49],.986],[46,[-.331,1.31,.493],.98],
-        [88,[-.334,1.25,.48],.98],[117,[-.362,1.281,.494],.98],[150,[-.356,1.306,.469],.98]],jitter=.003),
+    s['reach']=[dict(bone='RightForeArm',pole=[-.42,.658,.275],pole_angle=-48,keys=[[1,[-.374,1.276,.47],.988],[16,[-.39,1.325,.438],.99],
+        [37,[-.403,1.329,.429],.996],[63,[-.414,1.347,.431],.992],
+        [86,[-.412,1.339,.434],.99],[97,[-.418,1.328,.481],.99],
+        [111,[-.421,1.282,.462],.984],[128,[-.416,1.328,.433],.992],
+        [147,[-.426,1.336,.428],.99],[150,[-.421,1.334,.429],.99]],jitter=.003),
         dict(bone='LeftForeArm',pole=[-.419,2.242,.392],pole_angle=-237,keys=[[1,[-.346,1.32,.344],.992],[64,[-.341,1.339,.337],.99],
             [108,[-.366,1.304,.348],.99],[150,[-.343,1.333,.347],.99]],jitter=.003)]
     directions(s,"Winter line patrol. A loose shutter drives snow through the gap. One man turns at the noise, too cold to move.",
@@ -82,9 +85,77 @@ def _prepare_cold(s):
         dye='night',wear=1.12,edge_flare=.46)
 
 
+def _support(wood,frost):
+    # Seat made from the lid of a box, raised just above the snow. The
+    # underside is where the bank is darkest. At the hand-crank projection
+    # size it matters that seat and both boots visibly press into the floor.
+    wet=layered("Ice-dark battens",(.011,.006,.004),(.091,.047,.026),7,.026,.411)
+    canvas=layered("Oilskin",(.023,.024,.022),(.146,.12,.091),6,.016,.581)
+    tin=L.mat("Tin corners",(.074,.061,.031),rough=.457,metal=.761)
+    for x in (-.699,-.307):
+        box("Bearer",(.097,.793,.061),(x,1.301,.031),wet,edge=.007)
+    for j in range(6):
+        y=.964+j*.131
+        box("Timber lid",(.557,.126,.047),(-.507,y,.081),wood if j%3 else wet,edge=.005)
+        prop(L.cyl("Nail",.008,.004,(-.282,y,.106),tin,12))
+    # A raised rail along the visible edge, dark iron bands, melt.
+    box("Transom",(.571,.027,.131),(-.503,.891,.067),wet,edge=.006)
+    for x in (-.738,-.29):
+        box("Strap",(.032,.057,.138),(x,.921,.074),tin,edge=.004)
+        box("Return",(.032,.052,.006),(x,.933,.145),tin,edge=.001)
+    for j in range(10):
+        y=.847-.031*sin(j*.63)
+        p=(-.747+j*.047,y,.018)
+        L.ball("Slush",.087,p,frost,2,(1.071,1.724,.412+.167*sin(1.537*j)))
+    for j in range(11):
+        y=1.028+.073*j
+        L.ball("Slush",.065,(-.241,y,.007),frost,2,(.894,1.841,.564+.311*sin(j)))
+    # Exposed crease of a black waterproof sheet damped into the box.
+    rings("Oilskin edge",[(.174,.224,.056),(.201,.262,.094),(.179,.253,.133),
+          (.161,.182,.137),(.014,.016,.131)],canvas,pivot("Seat",(-.467,1.311,.0)),64,
+          lambda q,t,i:(q[0]+.008*cos(t*9),q[1]+.006*sin(t*16),q[2]+.006*sin(t*14)))
+    # Soft occlusion on the snow and boards, preserving the gaps in the grain.
+    shade=L.mat("Under the boot",(.004,.003,.002),rough=.963,alpha=.694)
+    tree=shade.node_tree
+    out=tree.nodes.get("Principled BSDF")
+    uv=tree.nodes.new('ShaderNodeTexCoord').outputs["Generated"]
+    uv2=tree.nodes.new("ShaderNodeVectorMath")
+    uv2.operation='MULTIPLY'
+    uv2.inputs[1].default_value=(1.,1.,.0)
+    tree.links.new(uv,uv2.inputs[0])
+    r=tree.nodes.new("ShaderNodeVectorMath")
+    r.operation='DISTANCE'
+    r.inputs[1].default_value=(.5,.5,.0)
+    tree.links.new(uv2.outputs[0],r.inputs[0])
+    alpha=tree.nodes.new("ShaderNodeMapRange")
+    alpha.inputs[1].default_value=.179
+    alpha.inputs[2].default_value=.506
+    alpha.inputs[3].default_value=.743
+    alpha.inputs[4].default_value=0.
+    tree.links.new(r.outputs['Value'],alpha.inputs[0])
+    tree.links.new(alpha.outputs[0],out.inputs["Alpha"])
+    for j,(x,y,z,w,d,theta) in enumerate(((.221,1.306,.0513,.327,.206,17),
+                   (.138,1.32,.0511,.284,.197,-16),(-.153,1.402,.0514,.451,.387,11),
+                   (-.214,1.277,.0516,.376,.506,-9))):
+        o=box("Soft contact",(w,d,.001),(x,y,z),shade,rot=(0.,0.,theta),edge=0.)
+        o.visible_shadow=False
+
+
 def _cold(s,scene,actors,n):
     a=actors['patient']
-    kit.dress(a,False,True)
+    kit.dress(a,False,True,brace=True)
+    palm(a,'Right',[(1,.667,(.022,.968,-.473),(-.893,.152,.341)),
+        (18,.926,(.164,.891,-.516),(-.907,.26,.317)),
+        (38,1.,(.042,.963,-.322),(-.913,.077,.241)),
+        (84,.986,(.031,.939,-.457),(-.951,.141,.217)),
+        (99,.815,(.221,.922,-.177),(-.826,.361,.47)),
+        (120,.956,(.143,.951,-.353),(-.931,.199,.228)),
+        (150,.99,(.021,.944,-.35),(-.923,.16,.138))])
+    palm(a,'Left',[(1,.73,(.13,-.931,-.34),(.671,.007,.716)),
+        (43,.92,(.03,-.983,.017),(.708,.062,.722)),
+        (86,.92,(.06,-.979,.043),(.717,.079,.768)),
+        (112,.516,(.2,-.866,-.531),(.665,.083,.82)),
+        (149,.942,(.014,-.96,-.089),(.631,.173,.716))])
     half,end,h=trench(s,n,66,boards=False)
     wood=S.M_timber()
     frost=layered("Snowdrift",(.391,.512,.652),(.918,.951,.966),5,.016,.97)
@@ -105,7 +176,11 @@ def _cold(s,scene,actors,n):
         L.ball("Snow bank",m,(-.807,y,.042),frost,2,(1.5,2,.51))
     for j in range(14):
         y=1.046+.033*j
-        L.ball('Windward bank',.094+rng.random()*.031,(-.527+.013*cos(j),y,.022),frost,2,(2.52,1.48,1.16))
+        L.ball('Windward bank',.094+rng.random()*.031,(-.637+.013*cos(j),y,.022),frost,2,(1.737,1.48,1.14))
+    for j in range(9):
+        y=1.176+.045*j
+        L.ball("Crushed ice",.092,(-.536,y,.006),frost,3,(1.47,1.21,.629))
+    _support(wood,frost)
     for k,z in enumerate((.287,.798,1.218)):
         box("Pale beam",(.108,2.71,.057),(-.813,1.574,z),wood)
         for j in range(20):
@@ -314,11 +389,25 @@ def dirtfall(f0,at,drift=(.7,0.,.13),salt=314):
     rng=random.Random(salt)
     x,y,z=at
     mud=layered("Thrown earth",(.028,.019,.01),(.174,.109,.051),4,.047,.91)
-    for i in range(47):
+    debris=random.Random(salt+321)
+    straw=layered("Fragments",(.072,.064,.039),(.341,.211,.123),6,.023,.811)
+    for i in range(116):
         p=V((x+rng.uniform(-.39,.36),y+rng.uniform(-.373,.44),z+rng.uniform(-.108,.055)))
         q=V((rng.uniform(-1.33,1.47),rng.uniform(-1.,1.),rng.uniform(2.8,6.71)))
-        shape=(1,rng.uniform(.334,1.638),rng.uniform(.79,1.47))
-        ob=L.ball("Clod",rng.uniform(.006,.043),p,mud,2)
+        shape=(1,rng.uniform(.194,.684),rng.uniform(.198,1.561))
+        fragment=i%9==1
+        if fragment:
+            shape=(1.,.217,4.76)
+        radius=rng.uniform(.0031,.031) if i<47 else rng.uniform(.003,.013)
+        ob=L.ball("Straw" if fragment else "Clod",radius,p,straw if fragment else mud,1 if fragment else 2)
+        # A shifting mix of jagged chips. A few long shards tumble
+        # end over end above the parapet, sand stays in the plume.
+        for v in ob.data.vertices:
+            v.co*=debris.uniform(.43,1.43)
+            if v.co.z<0:
+                v.co.y*=.371
+                v.co.x*=.719
+        ob.data.polygons.foreach_set("use_smooth",[False]*len(ob.data.polygons))
         start=f0+rng.randrange(7)
         for j in range(19):
             dt=(j-1)/12
@@ -344,15 +433,15 @@ def _prepare_burst(s):
     actor(s,16,"gasp",[(1,.28),(13,.68),(18,1.),(33,.55),(51,.34),(84,.19),(96,.88),(131,.47)],
           [(1,.61,.02),(18,-.25,-.77),(42,-.06,-.53),(74,-.29,-.31),
            (86,-.88,.34),(95,-.67,.46),(121,-.85,.29)],
-          [6,18,40,88,112],hat=False,cut="receding",gripL=[(1,.04),(25,.57),(55,.13),(92,.78),(134,.63)],
+          [6,18,40,88,112],hat=False,cut="short04",gripL=[(1,.04),(25,.57),(55,.13),(92,.78),(134,.63)],
           gripR=[(1,.23),(20,.55),(53,.19),(76,.06),(95,.85)])
     bend(s,pose("Head","y",(1,14),(14,8),(37,13),(61,-9),(83,7),(92,-29),(119,-51),(135,-56)),
-          pose("Head","x",(1,2),(14,1),(21,-11),(33,-14),(52,-23),(73,-21),(84,-24),(93,-7),(118,-35),(135,-38)),
+          pose("Head","x",(1,2),(14,1),(21,-16),(33,-22),(52,-26),(73,-21),(84,-24),(93,-7),(118,-35),(135,-38)),
           pose("Spine","y",(1,9),(14,6),(22,-5),(45,4),(84,8),(98,-12),(123,-33),(135,-34)),
           pose("Spine02","x",(1,9),(14,3),(19,9),(36,7),(71,1),(85,2),(93,16),(124,8),(134,5)),
           pose("LeftArm","z",(1,0),(84,1),(95,-17),(115,-9),(133,-2)))
     s['reach']=[dict(bone='RightForeArm',keys=[[1,[-.04,.754,1.12],0.],[14,[-.04,.744,1.21],0.],
-          [24,[.062,.594,1.292],.98],[32,[.075,.623,1.291],1.],[48,[.039,.626,1.313],1.],
+          [24,[.062,.594,1.315],.98],[32,[.075,.623,1.305],1.],[48,[.039,.626,1.318],1.],
           [67,[-.078,.606,1.253],.94],[74,[-.154,.621,1.161],.68],[85,[-.076,.692,1.104],0.]])]
     directions(s,"A sapper ducks into a sleeve. The second time, it is everyone behind the camera ducking at a rumble from the far side.",
         [(1,'rain striking wire'),(13,'sharp intake of breath'),(17,'sudden sneeze, muffled'),
@@ -376,7 +465,7 @@ def hazy_sky(tint=(.661,.649,.612),scale=2.31,power=.179):
 
 def _burst(s,scene,actors,n):
     a=actors["patient"]
-    kit.dress(a,False,True,True)
+    kit.dress(a,False,True,True,brace=True)
     half,end,h=trench(s,n,98)
     hazy_sky()
     shower(n,291,(-1.24,1.18,.124,4.71),-.471,452)
@@ -391,7 +480,7 @@ def _burst(s,scene,actors,n):
     for i in range(2):
         rope("Haul line",[(-1.07+.107*j,2.022,2.531-.244*sin(j*pi/20)-.083*i)
              for j in range(21)],wax,.012)
-    root=pivot("Pennant",(-.697,2.022,2.287))
+    root=pivot("Pennant",(-.697,2.022,2.319))
     pennant=skin("Range rag",[[((q-.5)*.143*(1-i/18),.033*sin(.71*i)+.012*q,-.318*i/18)
         for q in (0,1)] for i in range(19)],red,root)
     for f in range(1,n+1,2):

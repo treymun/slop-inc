@@ -133,6 +133,46 @@ def operate(scene,n,track,aperture=4.2,shake=.65):
             c.data.dof.keyframe_insert("focus_distance",frame=f)
 
 
+def palm(a,side,keys):
+    """Aim the skinned hand itself in the world after IK, preserving the wrist.
+    Entries are (frame, weight, finger direction, thumb direction).
+    Use the same rest-space basis as the casting department.
+    """
+    def basis(d,v):
+        x=V(d).normalized()
+        z=x.cross(V(v)).normalized()
+        return Matrix((x,z.cross(x),z)).transposed()
+    arm=a['arm']
+    b=arm.data.bones[side+'Hand']
+    fore=arm.data.bones[side+'ForeArm']
+    local=basis(b.head_local-fore.head_local,(0,-1.,.13))
+    scene=bpy.context.scene
+    f0=scene.frame_current
+    pb=arm.pose.bones[b.name]
+    samples=[]
+    for f in range(int(keys[0][0]),int(keys[-1][0])+1):
+        scene.frame_set(f)
+        axis=[value([(k[0],k[i]) for k in keys],f) for i in (1,2,3)]
+        frame=basis(*axis[1:])
+        desired=arm.matrix_world.to_quaternion().inverted() @ (frame @ local.inverted()).to_quaternion() @ b.matrix_local.to_quaternion()
+        m=Matrix.LocRotScale(pb.matrix.to_translation(),desired,pb.matrix.to_scale())
+        target=b.convert_local_to_pose(m,b.matrix_local,parent_matrix=pb.parent.matrix,
+               parent_matrix_local=pb.parent.bone.matrix_local,invert=True)
+        start=pb.matrix_basis.to_quaternion()
+        end=target.to_quaternion()
+        shape=start.slerp(end,axis[0])
+        if samples and samples[-1][1].dot(shape)<0:
+            shape.negate()
+        samples.append((f,shape))
+    for f,q in samples:
+        if pb.rotation_mode=='QUATERNION':
+            pb.rotation_quaternion=q
+            pb.keyframe_insert('rotation_quaternion',frame=f)
+        else:
+            pb.rotation_euler=q.to_euler(pb.rotation_mode)
+            pb.keyframe_insert('rotation_euler',frame=f)
+    scene.frame_set(f0)
+
 def directions(s,note,cues,**stock):
     s['scan8']=dict(medium='film',note=note,**stock)
     s['sound8']=list(cues)
@@ -176,4 +216,32 @@ def layered(name,colour,tint,scale=6,fibre=.006,rough=.7,metal=0.,sheen=0.):
             link(noise.outputs[0],bump.inputs["Height"])
             link(bump.outputs[0],bs.inputs["Normal"])
     return m
+
+def ground_contact(spots,depth=.743):
+    """Close the last few shadow-map texels at grounded props in fog."""
+    shade=L.mat("Pooled shadow",(.004,.003,.002),rough=.963,alpha=.694)
+    tree=shade.node_tree
+    out=tree.nodes.get("Principled BSDF")
+    uv=tree.nodes.new('ShaderNodeTexCoord').outputs["Generated"]
+    uv2=tree.nodes.new("ShaderNodeVectorMath")
+    uv2.operation='MULTIPLY'
+    uv2.inputs[1].default_value=(1.,1.,.0)
+    tree.links.new(uv,uv2.inputs[0])
+    r=tree.nodes.new("ShaderNodeVectorMath")
+    r.operation='DISTANCE'
+    r.inputs[1].default_value=(.5,.5,.0)
+    tree.links.new(uv2.outputs[0],r.inputs[0])
+    alpha=tree.nodes.new("ShaderNodeMapRange")
+    alpha.inputs[1].default_value=.119
+    alpha.inputs[2].default_value=.506
+    alpha.inputs[3].default_value=depth
+    alpha.inputs[4].default_value=0.
+    tree.links.new(r.outputs['Value'],alpha.inputs[0])
+    tree.links.new(alpha.outputs[0],out.inputs["Alpha"])
+    result=[]
+    for x,y,z,w,d,theta in spots:
+        o=box("Ground contact",(w,d,.0007),(x,y,z),shade,rot=(0.,0.,theta),edge=0.)
+        o.visible_shadow=False
+        result.append(o)
+    return result
 

@@ -251,6 +251,50 @@ import period8_station
 import period8_enamel
 import period8_weather
 import period8_runner
+import period8_breach
+import period8_parlour
+import period8_relic
+import period8_bog
+import period8_cooper
+import period8_marline
+ROLL.update(period8_marline.ROLL)
+import period8_mess
+ROLL.update(period8_mess.ROLL)
+import period8_lastport
+ROLL.update(period8_lastport.ROLL)
+import period8_watchlight
+ROLL.update(period8_watchlight.ROLL)
+import period8_lint
+ROLL.update(period8_lint.ROLL)
+import period8_tumble
+ROLL.update(period8_tumble.ROLL)
+import period8_stave
+ROLL.update(period8_stave.ROLL)
+import period8_duck
+ROLL.update(period8_duck.ROLL)
+import period8_ration
+ROLL.update(period8_ration.ROLL)
+import period8_flight
+ROLL.update(period8_flight.ROLL)
+import period8_relay
+ROLL.update(period8_relay.ROLL)
+import period8_courier
+ROLL.update(period8_courier.ROLL)
+import period8_reed
+ROLL.update(period8_reed.ROLL)
+import period8_tread
+ROLL.update(period8_tread.ROLL)
+import period8_gong
+ROLL.update(period8_gong.ROLL)
+import period8_manifest
+import period8_parade
+ROLL.update(period8_manifest.ROLL)
+ROLL.update(period8_parade.ROLL)
+ROLL['hi_wireless']=(period8_parlour.prepare,period8_parlour.direct)
+ROLL.update(period8_relic.ROLL)
+ROLL.update(period8_bog.ROLL)
+ROLL.update(period8_cooper.ROLL)
+ROLL.update(period8_breach.ROLL)
 ROLL.update(period8_runner.ROLL)
 ROLL.update(period8_weather.ROLL)
 ROLL.update(period8_station.ROLL)

@@ -66,8 +66,12 @@ def _cap(root,who,wool):
     return flap
 
 
-def _neck(a,scarf,wool,brass):
-    b=bind(a,"neck","Worsted collar",(-.004,-.002,1.377))
+def _neck(a,scarf,wool,brass,ease=0.):
+    b=bind(a,a["spec"].get("collar_bone","neck"),"Worsted collar",(-.004,-.002,1.377))
+    if ease:
+        short=prop(pivot("Turned down",(0,-.011*ease,-.012*ease)),b)
+        short.scale=(1.-.106*ease,1.-.147*ease,1.-.416*ease)
+        b=short
     rings("Upright collar",[(.119,.12,-.108),(.147,.134,-.075),(.139,.133,-.045),(.134,.123,-.01),(.116,.119,.027),
         (.097,.1,.064),(.089,.091,.073),(.078,.078,.073),(.069,.067,.019)],wool,b,
         draw=lambda p,r,i:(p[0],p[1]-.006*min(3,i),p[2]+.014*sin(r)))
@@ -137,7 +141,7 @@ def _pocket(a,wool,web,brass,who):
         prop(L.cyl("Fly button",.009,.008,(0,y,z),brass,24,(90,0,0)),root)
 
 
-def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=True):
+def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=True,brace=False,collar=0.):
     if a['spec'].get("acting",{}).get("skip"):
         return
     before=set(bpy.context.scene.objects) if a["spec"].get("show") else None
@@ -168,6 +172,14 @@ def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=T
                     sleeve.add(u)
         for v in bm.verts:
             x,y,z=pos[v]
+            if collar and x*x+(y+.017)**2<.022 and z>1.35:
+                # Tuck the donor neckline underneath the shorter stand.
+                # A dropped jaw can then clear it even at full extension.
+                radius=max(.044,((x+.004)**2+(y+.02)**2)**.5)
+                eased=max(0.,min(1.,(z-1.35)*21))
+                sq=1.-max(.0,1.-.056/radius)*eased
+                v.co=matrix.inverted()@V((-.004+(x+.004)*sq,-.02+(y+.02)*sq,
+                                      z-.021*eased))
             if x*x+(y+.017)**2 <.022 and z>1.42:
                 old.append(v)
             if tailored and vg and v in sleeve and z>.944:
@@ -181,6 +193,16 @@ def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=T
                     for i,s in parts:
                         if s>0:
                             w[i]=s
+            elif brace and vg and v not in sleeve and .907<z<1.22:
+                # A heavily torqued gait can put the shoulder and pelvis a
+                # full quarter turn apart. Let the solid belt pivot as a unit.
+                w=v[vg]
+                w.clear()
+                t=max(0.,min(2.,(z-1.068)*13.078))
+                for k,b in enumerate(("Hips","Spine02","Spine01")):
+                    weight=1.-abs(t-k)
+                    if weight>0.:
+                        w[m.vertex_groups.find(b)]=weight
             elif tailored and vg and .931<z<1.273 and v not in sleeve and (
                 z<1.194 or (z<1.24 and abs(x)<.151) or (y<-.06 and abs(x)<.167)):
                 w=v[vg]
@@ -198,6 +220,29 @@ def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=T
                 t=min(.55,max(0,(z-.94)*3.4))
                 w[m.vertex_groups.find("Hips")]=1-t
                 w[m.vertex_groups.find("Spine02")]=t
+        if brace and vg:
+            # Feather from torso to sleeve along the measured seam, not
+            # across open space where the arm folds against the chest.
+            armholes=[v for v in bm.verts if 1.104<pos[v].z<1.346 and abs(pos[v].x)>.072]
+            weights={v:dict(v[vg].items()) for v in bm.verts}
+            adj={v:[(e.other_vert(v),1/(.009+(pos[v]-pos[e.other_vert(v)]).length))
+                    for e in v.link_edges] for v in armholes if v.link_edges}
+            for _ in range(8):
+                new={}
+                for v,group in adj.items():
+                    den=sum(w for _,w in group)
+                    out={}
+                    for u,c in group+[(v,den*.433)]:
+                        for i,t in weights[u].items():
+                            out[i]=out.get(i,0)+c*t/(den*1.433)
+                    new[v]=out
+                weights.update(new)
+            for v in armholes:
+                w=v[vg]
+                w.clear()
+                for idx,amount in weights[v].items():
+                    if amount>.00001:
+                        w[idx]=amount
         bmesh.ops.delete(bm,geom=old,context="VERTS")
         bm.to_mesh(m.data)
         bm.free()
@@ -243,7 +288,7 @@ def dress(a,hat="steel",scarf=False,watch=False,tilt=-4,webbing=False,tailored=T
             _shell(anchor,who,tilt)
         elif hat=='cap':
             _cap(anchor,who,wool)
-    _neck(a,scarf,wool,brass)
+    _neck(a,scarf,wool,brass,collar)
     if webbing:
         _pocket(a,wool,web,brass,who)
     for side in ("Left","Right"):

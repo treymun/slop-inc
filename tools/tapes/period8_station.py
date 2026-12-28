@@ -53,8 +53,8 @@ def _prepare_watch(s):
     s.update(pos=[.708,1.555,.036],yaw=-59,light_scale=.91,ambient_scale=.235)
     actor(s,9,"weak",[(1,.65),(38,.24),(59,.85),(76,.74),(103,.44),(142,.86),(165,1.)],
           [(1,-.79,-.49),(33,.78,.09),(59,-.48,-.15),(79,.12,-.55),(144,.08,-.93)],
-          [19,57,95],gripR=[(1,.28),(51,.17),(82,.44),(157,.22)],hat=False,cut="receding",lids=[(112,.17),(141,.63),(158,.91),(180,.988)],
-          gripL=[(1,.72),(61,.76),(69,.52),(75,.04),(126,.11),(164,.34)])
+          [19,57,95],gripR=[(1,.28),(51,.17),(82,.44),(157,.22)],hat=False,cut="short04",lids=[(112,.17),(141,.63),(158,.91),(180,.988)],
+          gripL=[(1,.949),(42,.903),(58,.967),(65,.921),(69,.782),(72,.34),(75,.03),(103,.134),(136,.093),(164,.226)])
     bend(s,pose("Head","x",(1,1),(32,-31),(55,-21),(69,-7),(88,1),(142,5),(180,15)),
         pose("Head","y",(1,-9),(39,25),(54,16),(88,-12),(125,11),(165,19)),
         pose("Spine","x",(1,-3),(31,-12),(54,-9),(77,7),(107,1),(168,16)),
@@ -96,7 +96,14 @@ def _watch(s,scene,actors,n):
     canvas=layered("Dispatch",(.094,.068,.033),(.39,.251,.094),6,.011,.88)
     leather=L.mat("Dispatch leather",(.069,.034,.016),rough=.71)
     brass=L.mat("Tab brass",(.36,.221,.083),metal=.46,rough=.53)
-    # Anchor on the moving palm. The packet rotates free and lands on its back.
+    # The forefinger and thumb meet below a sprung lip in this position.
+    # Use the measured centre of the grip inside the curled palm.
+    forward=V((-.46947,-.88295,0.))
+    thumb=V((-.88295,.46947,0.))
+    palm(a,"Left",[(1,1.,forward,thumb),(56,1.,forward,thumb),
+        (67,1.,forward,thumb),(72,1.,forward+V((0,0,-.22)),thumb),
+        (80,.681,forward+V((0,0,-.711)),thumb),(109,.477,forward+V((0,0,-.82)),thumb),
+        (163,.721,forward+V((0,0,-1.61)),thumb),(180,.82,forward+V((0,0,-2.)),thumb)])
     bag=pivot("Half empty case",(0,0,0))
     box("Wallet",(.16,.053,.118),(0,0,-.06),canvas,bag,edge=.018)
     box("Lid",(.162,.018,.058),(0,-.024,-.031),leather,bag,edge=.007)
@@ -104,24 +111,42 @@ def _watch(s,scene,actors,n):
     box("Latch",(.034,.012,.026),(0,-.045,-.074),brass,bag)
     for j in (-1,1):
         box("Envelope",(.125,.009,.099),(0,j*.007,-.046),L.mat("Dispatch paper",(.667,.573,.395)),bag)
-    handle=[(-.063,0,-.016),(-.055,0,.011),(-.039,0,.024),(.039,0,.024),(.056,0,.013),(.063,0,-.016)]
-    prop(rope("Handle",handle,leather,.007),bag)
+    stitch=L.mat("Bleached hemp",(.477,.348,.149),rough=.889)
+    for j in (-1,1):
+        box("Riser",(.019,.041,.011),(j*.065,0,.002),leather,bag,edge=.004)
+        prop(L.cyl("Hook",.009,.006,(j*.065,-.022,.006),brass,12,(90,0,0)),bag)
+        line=[(j*.076,-.032,-.008),(j*.076,-.032,-.052),(j*.016,-.032,-.052)]
+        prop(rope("Edge braid",line,stitch,.0011),bag)
+        for h in range(8):
+            x=j*(.066-.007*h)
+            prop(rod("Stitch",(x,-.029,-.111),(x+.003,-.029,-.111),.00084,stitch),bag)
+    prop(L.cyl("Clasp",.007,.009,(0,-.053,-.073),leather,16,(90,0,0)),bag)
+    prop(L.cyl("Wax stamp",.013,.004,(-.047,-.034,-.026),L.mat("Seal wax",(.214,.036,.017),rough=.61),20,(90,0,0)),bag)
+    prop(rod("Fold",(.051,.002,.001),(.069,.002,.017),.0038,L.mat("Dispatch paper")),bag)
+    strap=prop(pivot("Soft handle",(0,0,0)),bag)
+    handle=[(-.065,0,.002),(-.061,0,.031),(-.053,0,.043),(.053,0,.043),(.061,0,.031),(.065,0,.002)]
+    prop(rope("Handle",handle,leather,.009),strap)
+    prop(rod("Leather wrap",(-.046,0,.043),(.046,0,.043),.013,leather),strap)
+    for f in (1,71,76,80,82,85,89,99):
+        sag=value([(1,0),(70,0),(76,-13),(80,17),(82,-39),(85,-11),(91,-26),(100,-21)],f)
+        key(strap,f,angles=(sag,0,0))
     def pickup(f):
-        return a['bp']['LeftHand'][f-1]+V((-.075,-.043,-.081))
+        return a['bp']['LeftHand'][f-1]+.095*forward-V((0,0,.086))
     p0=pickup(71)
     for f in range(1,n+1):
         if f<71:
-            key(bag,f,pickup(f),(4*sin(f*.14),5.4*sin(.19*f),-28))
+            key(bag,f,pickup(f),(3.2*sin(f*.14),1.3*sin(.19*f),-28))
         else:
             t=(f-71)/30
             if f<=81:
-                xyz=p0+V((-.139*t,-.18*t,-.253*t-4.905*t*t))
+                xyz=p0+V((-.205*t,-.093*t,-.253*t-4.905*t*t))
                 xyz.z=max(.082+(.076*cos(t*4.71)),xyz.z)
             else:
-                xyz=p0+V((-.046-.022*min(1,(f-81)/8),-.06,0))
+                xyz=p0+V((-.068-.022*min(1,(f-81)/8),-.031,0))
                 xyz.z=.08+.043*abs(damp(f,81,10,4))
             key(bag,f,xyz,(-90*min(1,t*3)-24*damp(f,81,9,5),3*damp(f,81,13,9),-28+11*min(1,t*3)))
     dust(80,(.301,1.088,.12),(-.15,-.18,.02),11,5,.33,19,4)
+    dust(86,(.226,1.272,.096),(-.079,-.113,.032),13,8,.091,12,3)
     panel((-.69,2.226,1.717),(.51,1.447,.945),42,.576,(.58,.68,.91))
     panel((.341,.944,1.19),(.641,1.426,1.058),3.1,.302,(1.,.547,.231),False)
     def follow(f):
@@ -129,7 +154,7 @@ def _watch(s,scene,actors,n):
         aim=value([(1,(.601,1.283,.993)),(47,(.572,1.46,.914)),(68,(.462,1.428,.821)),
                 (84,(.347,1.15,.31)),(99,(.347,1.15,.31)),(141,(.513,1.502,.833)),(176,(.473,1.47,.89))],f)
         rack=value([(1,(.754,1.,1.341)),(31,(.547,1.475,1.034)),(65,(.52,1.381,.92)),(88,(.29,1.163,.08)),
-                (100,(.29,1.163,.08)),(126,(.544,1.411,.973))],f)
+                (100,(.29,1.163,.08)),(126,(.548,1.486,1.107)),(162,(.575,1.497,1.102))],f)
         return pos,aim,39,.714+damp(f,81,25,6),rack
     operate(scene,n,follow,3.5,.445)
 
@@ -141,9 +166,10 @@ def _prepare_heat(s):
              seed=137,sign=None,firestep=False,no_clutter=True)
     s['fx']['sweat'].update(every=7)
     s['props']['swarm'].update(count=12,size=.00287)
-    actor(s,0,'gasp',[(1,.34),(27,.71),(50,.39),(81,.84),(116,.84),(141,.92),(160,.37)],
+    actor(s,0,'gasp',[(1,.34),(27,.71),(50,.39),(81,.62),(101,.451),(116,.574),(141,.481),(160,.236)],
           [(1,.17,.41),(26,-.13,.77),(53,.11,.19),(82,-.16,-.23),(115,.3,-.41),(155,.63,.58)],
           [19,28,56,62,94,127],hat=False,cut="short04",
+          gripL=[(1,.4),(54,.11),(102,.43),(119,.23),(159,.19)],
           gripR=[(1,.3),(41,.23),(49,.089),(63,.08),(82,.42),(114,.33),(144,.16)])
     bend(s,pose("Head","y",(1,11),(21,-14),(45,-23),(72,-11),(99,15),(131,10),(154,25)),
          pose("Head","x",(1,-4),(29,-13),(52,-18),(83,-13),(117,-12),(133,1),(158,-47)),
@@ -156,7 +182,8 @@ def _prepare_heat(s):
         near(75,-.196,-.193,.016,.72),near(91,-.318,-.215,-.36,0)]),
         dict(bone="LeftForeArm",keys=[near(1,.27,-.196,-.326,0),near(36,.302,-.193,-.441,.25),
             near(54,.239,-.216,-.464,.96),near(69,.286,-.17,-.51,.78),near(95,.286,-.17,-.57,0),
-            near(123,.22,.175,-.43,.61),near(150,.195,.158,-.472,.64)])]
+            [119,[.152,1.183,.718],1.],[128,[.143,1.189,.719],1.],
+            [143,[.141,1.201,.719],1.],[160,[.141,1.198,.716],1.]])]
     directions(s,'A desert dispatch camera steps into the mouth of a torn shelter and compensates late for the white sky.',
         [(1,'wind fretting a loose tent corner'),(23,'heavy heel on sun-baked wood'),
          (47,'sleeve comes up against the glare'),(64,'flies close to operator'),(82,'brass fastener on awning flaps'),
@@ -165,11 +192,23 @@ def _prepare_heat(s):
 
 def _heat(s,scene,actors,n):
     a=actors['patient']
-    kit.dress(a,False,False,True)
+    kit.dress(a,False,True,True,brace=True)
+    # Deflect the glare with the back of the fingers. The carrier turns
+    # his wrist deliberately before the brim crosses his line of sight.
+    palm(a,"Right",[(29,0.,(.59,-.12,.77),(.23,.91,-.11)),
+                    (41,.71,(.67,-.29,.632),(.33,.87,-.031)),
+                    (49,1.,(.893,-.187,.396),(.316,.9,-.12)),
+                    (57,1.,(.934,-.184,.304),(.181,.929,-.171)),
+                    (66,1.,(.941,-.102,.174),(.202,.899,-.291)),
+                    (77,.71,(.721,-.401,-.317),(.113,.751,-.581)),
+                    (91,0.,(.592,-.478,-.641),(.151,.761,-.632))])
+    palm(a,"Left",[(106,0.,(-.13,-.33,-.917),(-.91,.109,.184)),
+                   (119,1.,(-.212,-.379,-.909),(-.931,.143,.16)),
+                   (n,1.,(-.243,-.388,-.914),(-.919,.176,.19))])
     for ob in scene.objects:
         if ob.name.startswith('Worsted collar'):
-            ob.delta_scale=(.858,.813,.776)
-            ob.delta_location.z-=.007
+            ob.delta_scale=(.893,.892,.811)
+            ob.delta_location.z-=.015
     half,end,h=trench(s,n,137,wire=False)
     wood=S.M_timber()
     cotton=layered("Bleached ticking",(.371,.231,.098),(.76,.654,.431),3,.025,.93,0,.22)
@@ -232,7 +271,7 @@ def _prepare_look(s):
     actor(s,10,"fear",[(1,.18),(27,.45),(41,.78),(75,.49),(119,.74),(141,.86),(162,1.),(173,.77)],
           [(1,-.5,.03),(21,.11,.36),(29,-1,.14),(54,-.75,.16),(78,.57,.142),(109,.79,-.3),
            (124,-.89,.18),(147,.79,.25),(159,.79,-.32),(168,-.77,.18)],
-          [16,30,83,136,161],hat=True)
+          [16,30,83,136,161],hat=True,hair=False)
     bend(s,pose("Head","x",(1,-11),(26,-18),(52,-22),(81,-27),(126,-11),(149,-21),(170,-17)),
          pose("Head","y",(1,1),(21,-11),(39,7),(74,2),(121,-14),(149,11),(175,42)))
     # A man appears behind the watched one, traverses the slit and is gone.
@@ -271,6 +310,7 @@ def _look(s,scene,actors,n):
     for f,angle in [(1,0),(27,0),(33,-18),(43,-86),(56,-92),(71,-81),(88,0),(93,-8),(108,-2),(175,0)]:
         key(gate,f,angles=(0,0,angle))
     hurricane((-.696,7.157,1.789),n,5.6,1.5,87,1.075)
+    panel((.391,7.618,1.832),(-.214,8.014,1.483),4.67,.471,(1.,.731,.493),False)
     panel((.14,8.871,1.81),(0,7.228,1.066),72,.83,(.93,.84,.66))
     panel((.772,4.87,2.42),(.11,3.719,1.18),58,.514,(.63,.746,1.))
     panel((-.558,2.031,1.357),(.117,3.381,1.452),27,.671,(.67,.728,1.),False)
