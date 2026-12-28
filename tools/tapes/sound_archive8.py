@@ -4,6 +4,7 @@ photographed action. No original synchronous location recording is implied.
 """
 from field8 import secs, edge, band, take, SR, TAU
 import numpy as np
+import sound_archive8_practical as props
 
 
 def projection(m,db=-18.,k=.85,pan=-.37):
@@ -98,14 +99,46 @@ def perform(m):
     scenes={"sy_coughing":sy_coughing,"ab_hive":ab_hive,"ab_bite":ab_bite,
            "sy_anaemia":sy_anaemia,"sy_paranoia":sy_paranoia,"ab_heat":ab_heat,
            "ab_prion":ab_prion,"ab_cold":ab_cold}
-    scenes[m.tid](m)
+    if m.tid in scenes:
+        return scenes[m.tid](m)
+    import sound_archive8_outpost as outpost
+    if m.tid in outpost.SCENES:
+        return outpost.SCENES[m.tid](m)
+    import sound_archive8_history as history
+    if m.tid in history.SCENES:
+        return history.SCENES[m.tid](m)
+    import sound_archive8_front as front
+    if m.tid in front.SCENES:
+        return front.SCENES[m.tid](m)
+    import sound_archive8_harbour as harbour
+    if m.tid in harbour.SCENES:
+        return harbour.SCENES[m.tid](m)
+    import sound_archive8_stores as stores
+    if m.tid in stores.SCENES:
+        return stores.SCENES[m.tid](m)
+    import sound_archive8_ground as ground
+    if m.tid in ground.SCENES:
+        return ground.SCENES[m.tid](m)
+    import sound_archive8_last as last
+    if m.tid in last.SCENES:
+        return last.SCENES[m.tid](m)
+    import sound_archive8_office as office
+    if m.tid in office.SCENES:
+        return office.SCENES[m.tid](m)
+    import sound_archive8_dugout as dugout
+    if m.tid in dugout.SCENES:
+        return dugout.SCENES[m.tid](m)
+    import sound_archive8_ward as ward
+    if m.tid in ward.SCENES:
+        return ward.SCENES[m.tid](m)
+    raise KeyError("Unscored period performance: "+m.tid)
 
 
 
 def sy_anaemia(m):
-    projection(m,-24.,1.027,-.25)
-    trench(m,-22.5,1.47,.47)
-    m.fx("gown",27,-16.,-.21,1.96,3.78,.89,.47,.19,250,3670)
+    props.booth(m,-24.,1.027,-.25,focus=[(1,0),(32,-2),(77,-6),(124,-5),(178,-1)])
+    props.air(m,-22.5,.47,[(1,-2),(42,0),(59,-1.6),(96,-8),(141,-6),(171,-3)],top=311)
+    props.cloth(m,27,1.07,-16.,-.18,"wool",fold=.47)
     m.fx("hinge",31,-25.,-.43,.11,1.38,.71,.54,.38,52,1910)
     m.fx("leather",56,-16.,.22,.007,1.09,1.037,.22,.22)
     m.fx("twill",71,-12.,.17,0.,.95,.914,.38,.21,214,5270)
@@ -116,36 +149,40 @@ def sy_anaemia(m):
     for f in [108,136,165]:
         m.modal(f,810.,.118,-22.,-.43,.88,(1.,1.84,2.11),.27)
         m.modal(f+2.25,346.,.066,-26.,-.47,.68,(1.,2.73),.14)
-    m.fx("winded",142,-14.,.19,2.86,4.68,.79,.33,.61,83,1912)
-    m.space(.63,.013,.58,2960)
+    props.creak(m,115,.51,-24.,-.27,261,138,send=.3)
+    # A last release of air through the scarf, without a hard vocal onset.
+    props.pick(m,"quiet",142,-14.,.19,1.28,.53,1.31,.79,.23,103,2270)
+    props.cloth(m,157,.48,-22.,.04,"twill",fold=.36)
+    m.space(.53,.013,.42,2960)
 
 
 def sy_paranoia(m):
-    projection(m,-21.,.847,.31)
+    props.booth(m,-25.,.847,.31,[(172,-20.)],width=2370)
     trench(m,-23.,.82,-.54)
     m.fx("splash",1,-23.,-.3,.41,2.25,.74,.25,.54,91,980)
-    for f,db,pan,k in [(2,-18.,-.22,1.),(16,-15.,-.24,.94),(63,-15.,.53,1.11),
-                   (77,-13.,.39,1.08),(130,-15.,-.13,.83),(139,-12.,-.14,.89),(151,-9.,.28,.95)]:
-        board(m,f,db,pan,k)
+    for i,(f,db,pan,k) in enumerate([(2,-18.,-.22,1.),(16,-15.,-.24,.94),(63,-15.,-.21,1.11),
+                   (77,-13.,.19,1.08),(130,-15.,-.13,.83),(139,-12.,-.14,.89),(151,-11.,.28,.95)]):
+        props.step(m,f,db,pan,k,"wet" if i<2 or i==5 else "plank",depth=.46 if i in (2,3) else .22,sole=i+1)
     m.scuff(26,.65,-16.,-.59,53,4340,.008,.77)
-    m.fx("spring",26,-15.,.59,.006,1.4,1.28,.258,.62,207,6200)
-    m.fx("gate",43,-13.,.63,.35,1.39,.84,.491,.57)
-    m.fx("dial",89,-15.,-.42,.012,.791,.89,.19,.39)
+    m.fx("spring",26,-15.,-.17,.006,1.4,1.28,.258,.62,207,6200)
+    m.fx("gate",43,-13.,-.08,.35,1.39,.84,.491,.57)
+    m.fx("dial",89,-15.,-.12,.012,.791,.89,.19,.39)
     m.fx("coat",112,-14.,-.17,.19,1.466,.94,.34,.29,119,3660)
     m.fx("leather",133,-17.,.44,.01,1.58,.87,.22,.17)
-    m.fx("land",162,-9.,.04,.35,1.34,.72,.22,.58,59,3200)
-    m.modal(162,89.,.28,-7.,.01,.91,(1,1.36,4.1))
+    props.pick(m,"land",162,-11.,.04,.655,.18,.60,.86,.33,70,3200)
+    props.hit(m,162,"panel",-9.2,.09,.94,sharp=.74,send=.52)
+    props.creak(m,163,.25,-17.,.14,268,147,send=.3)
     m.fx("pant",171,-12.,.16,.11,.95,.89,.26,.2,160,3830)
     m.space(.56,.018,.48,3220)
 
 
 def ab_heat(m):
-    projection(m,-23.5,.929,.41)
+    props.booth(m,-25.5,.929,.41,width=1970)
     t=m.clock
     gust=m.noise(m.duration,59,211)*(.54+.38*np.sin(2.5*t+1.))
     m.add(1,gust,-19.5,-.54,.16)
     m.fx("coat",6,-15.,-.35,.08,2.75,.78,.23,.18,186,3300)
-    board(m,23,-11.,.06,.69)
+    props.step(m,23,-11.,.06,.81,"plank",sole=3,depth=.21)
     m.fx("sleeve",47,-13.,.23,.43,1.361,.84,.35,.28,56,2851)
     # A passing bluebottle near the operator.
     x=secs(1.73)
@@ -153,13 +190,17 @@ def ab_heat(m):
     phase=np.cumsum(pitch)*TAU/SR
     buzz=np.sin(phase)+.67*np.sin(2*phase)+.44*np.sin(3*phase)
     buzz+=np.sin(5*phase)*.35+.14*np.sin(7*phase)
-    m.add(47,edge(buzz*np.exp(-((x-.61)/.39)**2),.14,.54),-27.,.46,.13)
+    flight=np.tanh((x-.51)*5.)*.83
+    buzz=(buzz*np.exp(-((x-.61)/.39)**2))[:,None]*np.sqrt(np.array([1.+flight,1.-flight]).T)
+    m.add(47,edge(buzz,.14,.54),-28.,0.,.075)
     m.fx("keychain",82,-15.,-.19,2.14,2.811,.95,.436,.21)
     m.fx("sleeve",83,-18.,-.57,1.16,2.79,.78,.51,.13)
-    m.scuff(101,.44,-13.,.29,49,3006,.019,.17)
-    m.fx("soles",101,-13.,.44,1.51,2.47,1.21,.28,.27,92,2410)
-    m.fx("leather",119,-14.,.15,0,1.27,.88,.34,.39)
-    m.fx("shudder",145,-14.,.06,1.93,3.085,1.08,.42,.18,165,2840)
+    props.step(m,101,-16.,.36,.98,"soil",sole=2,depth=.21,toe=.081)
+    props.cloth(m,102,.62,-16.,.31,"sand",fold=.29)
+    props.spill(m,102,.47,140,-19.,.27,120,2410,send=.13)
+    m.fx("leather",119,-14.,.15,0,1.27,.88,.34,.24)
+    props.hit(m,119,"hide",-13.,.19,.89,damp=.78,sharp=.35,send=.13)
+    props.pick(m,"shudder",145,-14.,.06,2.475,.51,.69,1.08,.18,165,2840)
     m.space(.32,.018,.29,2770)
 
 
@@ -177,7 +218,7 @@ def ab_prion(m):
     m.fx("enamel",106,-13.,.22,.006,.744,.89,.079,.62)
     m.fx("hollow",110,-23.,.31,2.17,3.63,1.056,.247,.32,127,2202)
     board(m,116,-15.,-.44,.81)
-    m.fx("tins",127,-11.,-.24,.05,1.65,.94,.381,.56)
+    props.pick(m,"tins",127,-11.,.36,.595,.33,.96,.94,.56)
     m.fx("rattle",139,-12.,.31,.57,2.374,1.1,.32,.37,126,4870)
     m.fx("strapfall",163,-11.,-.24,.0,.935,.79,.298,.32,103,4210)
     m.modal(163,176.,.34,-12.,-.03,.68)
@@ -185,19 +226,25 @@ def ab_prion(m):
 
 
 def ab_cold(m):
-    projection(m,-21.,.748)
-    trench(m,-21.,1.17,.56)
-    m.fx("intake",16,-14.,-.18,.03,.819,.78,.26,.43,174,2160)
+    props.booth(m,-25.,.748,-.37,width=2030)
+    props.air(m,-18.,.56,[(1,-4),(20,-8),(52,-6),(69,-3),(79,0),(89,-3),(99,-8),(136,-6),(150,-8)],top=326)
+    props.pick(m,"wearyworker",16,-18.,-.18,3.968,.26,.242,1.052,.11,141,2543)
     for j,f in enumerate([15,16.6,22.8,26.7,30.4,52.,54.1,56.1]):
-        m.modal(f,416.+j*17,.09,-22.+j%3,-.26,.49,(1.,1.39,2.43),.44)
-    m.fx("pant",52,-17.,-.16,1.98,3.63,1.07,.21,.43,144,2351)
+        props.hit(m,f,"click",-20.+j%3,-.26,.67+m.rng.uniform(-.055,.055),sharp=.25,send=.14)
+    props.pick(m,"shiver",52,-18.,-.16,1.55,.302,.32,1.126,.12,144,2351)
     m.scuff(65,1.28,-17.,.34,71,870,.4,.38)
-    m.fx("knock",86,-10.,.46,.02,1.17,.831,.29,.47,59,4210)
+    props.pick(m,"knock",86,-10.,.46,.305,.155,.362,.831,.47,59,4210)
     m.modal(86,158.,.4,-13.,.46,.79)
-    m.scuff(92,.64,-17.,.24,430,4110,.12,.16)
-    m.fx("sleeve",93,-19.,.31,.09,1.2,1.33,.24,.27,590,3710)
-    m.fx("shudder",112,-11.,-.21,1.913,3.61,.827,.381,.32,148,3300)
-    m.fx("soles",134,-14.,-.03,2.47,3.37,.79,.22,.36)
-    m.fx("chain",135,-22.,.14,1.13,2.12,1.36,.3,.12,516,6910)
+    props.spill(m,89,.672,142,-19.,.49,641,3715,width=.44,send=.09)
+    props.cloth(m,96,.45,-17.,.24,"sand",send=.16)
+    props.pick(m,"sleeve",92,-19.,.31,1.035,.26,.31,1.33,.27,590,3710)
+    props.pick(m,"shudder",115,-12.,-.21,2.475,.41,.71,.906,.24,148,3300)
+    props.pick(m,"soles",134,-14.,-.03,2.73,.17,.53,.79,.36)
+    props.creak(m,134,.35,-18.,-.24,414,641,grain_rate=.014)
+    props.spill(m,134,.285,42,-20.,-.21,655,2533,material="chips")
+    # His hand slowly clasps the opposite sleeve. Only the shutter
+    # startles him into letting it go.
+    props.pick(m,"twill",12,-18.,-.18,.76,.29,.26,.777,.18,161,2683)
+    props.cloth(m,35,.581,-20.,-.09,"wool",fold=.61,send=.11)
+    props.pick(m,"coat",96,-17.,-.14,1.26,.229,.48,.913,.14,128,2678)
     m.space(.55,.026,.41,2500)
-
