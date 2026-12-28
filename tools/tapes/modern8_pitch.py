@@ -237,24 +237,28 @@ def athlete(row,index,n):
             knee=joint(hip,ankle,.444,.42,Y+.17*side*X)
             shin=knee-ankle
             thigh=hip-knee
-            loft([(ankle,.044,.047),(ankle+shin*.41,.057,.066),
-                  (ankle+shin*.746,.069,.072),(knee,.069,.071),
+            loft([(ankle+shin*.71,.063,.064),(knee,.069,.071),
                   (knee+.411*thigh,.078,.094)],skin,X)
-            loft([(ankle-.036*U,.052,.054),(ankle+.21*shin,.049,.053),
+            loft([(ankle-.049*shin,.051,.051),(ankle+.21*shin,.051,.054),
                 (ankle+.631*shin,.069,.074),(ankle+.749*shin,.071,.074)],shirt,X)
             loft([(ankle+.677*shin,.071,.074),(ankle+.773*shin,.074,.076)],GREY,X)
             loft([(knee+.261*thigh,.095,.109,.73),(knee+.289*thigh,.099,.111),
                  (knee+.776*thigh,.097,.121),(hip,.109,.117)],shorts,X)
             if close:
                 loft([(knee+.287*thigh,.102,.116),(knee+.32*thigh,.102,.116)],shirt,X)
-            toe=ankle+U*(-.041)+Y*.071
-            loft([(toe-.044*U,.062,.131,.6),(toe-.023*U,.071,.141),
-                (toe+.006*U,.071,.137),(ankle,.066,.086),(ankle+.017*U,.051,.061)],boot,X,Y)
+            # Follow the shin into dorsiflexion on the backswing. Return
+            # to the measured contact angles for all three passes.
+            tilt=atan2(-shin.y,shin.z)*.826*blend((ankle.z-.152)*4.33)
+            foot=cos(tilt)*Y+sin(tilt)*U
+            normal=cos(tilt)*U-sin(tilt)*Y
+            toe=ankle+normal*(-.041)+foot*.071
+            loft([(toe-.044*normal,.062,.131,.6),(toe-.023*normal,.071,.141),
+                (toe+.006*normal,.071,.137),(ankle,.066,.086),(ankle+.017*normal,.051,.061)],boot,X,foot)
             if close:
-                loft([(toe-.046*U,.068,.136),(toe-.033*U,.071,.142)],INK,X,Y)
+                loft([(toe-.046*normal,.068,.136),(toe-.033*normal,.071,.142)],INK,X,foot)
                 for j in range(3):
-                    q=toe+Y*(.034*j-.021)+.01*U
-                    loft([(q,.066,.007),(q+.021*U,.064,.007)],GREY,X,Y)
+                    q=toe+foot*(.034*j-.021)+.01*normal
+                    loft([(q,.066,.007),(q+.021*normal,.064,.007)],GREY,X,foot)
         array=np.array(verts,dtype="f")
         return np.array(path)+array@np.array([R,F,U])*row["scale"]
     v=pose(1,True)
@@ -353,15 +357,16 @@ def gallery_rows(o,n):
                rng.randrange(34,53),tilt=-.11))
     ensemble(people,n,13,4,palette,individual=True)
     ends(palette)
-    pale=M("8 Lime",(.514,.533,.516),rough=.876)
+    pale=M("8 Stand Lime",(.514,.533,.516),rough=.876)
     concrete=M("8 Beam",(.117,.136,.144),rough=.796)
-    metal=M("8 Beam",(.044,.063,.073),metal=.451,rough=.47)
+    metal=M("8 Rail alloy",(.044,.063,.073),metal=.451,rough=.47)
     steel_m=steel()
     yellow=M("8 Yellow",(.677,.449,.034),rough=.331)
     white=M("8 Score",(.847,.847,.811),emit=(.78,.791,.784),emit_strength=.531)
     ground=M("8 Paint",(.046,.167,.101),rough=.717)
-    red=M("8 Paint",(.484,.029,.011),rough=.717)
-    dark=M("8 Paint",(.013,.027,.037),rough=.746)
+    red=M("8 Accent paint",(.484,.029,.011),rough=.717)
+    dark=M("8 Display paint",(.013,.027,.037),rough=.746)
+    rally(n)
     # Treads and the access railing that run down past our section.
     for i in range(16):
         z=1.631+.562*i
@@ -624,4 +629,50 @@ def ends(palette):
         move.data.foreach_set("co",xyz.ravel())
         key(move,"value",[(1,.0),(36+3*i,.0),(56+5*i,1.),(72+2*i,.311),(84+4*i,.946),
                          (99+3*i,.461),(116+4*i,1.),(132+i,.36),(149+2*i,.853)])
+
+
+
+def rally(n):
+    """Printed supporters' flags. Crease at the tie, falling fly on the
+    downward stroke, and an amber football across the middle band."""
+    mat=bpy.data.materials["ko_tricolour"]
+    nt=mat.node_tree
+    link=nt.links.new
+    ux=nt.nodes.new("ShaderNodeSeparateXYZ")
+    link(nt.nodes.new("ShaderNodeTexCoord").outputs["UV"],ux.inputs[0])
+    op=lambda k,a,b=.0:H.math_node(nt,k,a,b)
+    sq=lambda a:op("MULTIPLY",a,a)
+    dx=op("MULTIPLY",1.5,op("SUBTRACT",ux.outputs[0],.5))
+    dz=op("SUBTRACT",ux.outputs[1],.5)
+    d=op("ADD",sq(dx),sq(dz))
+    masks=[op("LESS_THAN",op("ABSOLUTE",op("SUBTRACT",d,.041)),.00271)]
+    for i in range(6):
+        t=tau*i/5.
+        r=.153 if i<5 else .0
+        r2=op("ADD",sq(op("SUBTRACT",dx,r*sin(t))),sq(op("SUBTRACT",dz,r*cos(t))))
+        masks.append(op("LESS_THAN",r2,.002117 if i<5 else .003731))
+    mask=masks.pop()
+    for value in masks:
+        mask=op("MAXIMUM",value,mask)
+    bs=nt.nodes["Principled BSDF"]
+    tint=nt.nodes.new("ShaderNodeMix")
+    tint.data_type="RGBA"
+    link(bs.inputs["Base Color"].links[0].from_socket,tint.inputs[6])
+    tint.inputs[7].default_value=(.387,.181,.031,1.)
+    link(mask,tint.inputs[0])
+    link(tint.outputs[2],bs.inputs["Base Color"])
+    for i in range(4):
+        flag=bpy.context.scene.objects["flag_ko"+str(i)]
+        flag.modifiers.clear()
+        flag.shape_key_add(name="Still")
+        for f in range(4,n+5,3):
+            shape=flag.shape_key_add(name="Gust")
+            for p in shape.data:
+                u=p.co.x/1.8
+                a=f*.331-8.147*u+.691*p.co.y+i*3.17
+                p.co.z=u*(.164*sin(a)+.081*cos(a*2.13))
+                p.co.y+=u*(.061*cos(a)-.099+.136*sin(f*.19+i*1.2))
+                p.co.x-=u*(.131+.043*sin(a))
+            key(shape,"value",[(f-3,.0),(f,1.),(f+3,.0)])
+        H._interp(flag.data.shape_keys)
 

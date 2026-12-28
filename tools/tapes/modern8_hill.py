@@ -37,8 +37,8 @@ def prepare(tid,s):
     act(s,10,"calm",[(1,.174),(28,.236),(39,.681),(57,.747),(77,.498),(121,.651),(162,.827)],
         [(1,.124,-.63),(26,.124,-.357),(35,.26,.134),(61,-.331,.31),
          (117,.0,.419),(173,.213,.471)],cut="short02",shirt="canvas",tuck=True,
-         lived=True,pocket=False,gripR=[(1,.724),(9,.804),(19,.749),(27,.531),
-         (33,.119),(57,.276),(116,.357),(153,.143),(180,.347)],gripL=[(1,.517),(55,.283)])
+         lived=True,pocket=False,gripR=[(1,.724),(9,.753),(19,.749),(24,.086),(26,.106),
+           (33,.119),(57,.276),(116,.357),(153,.143),(180,.347)],gripL=[(1,.517),(55,.283)])
     pose(s,"Head","x",[(1,14),(13,12),(20,9),(29,-6),(42,-19),(55,-13),(112,-19),(180,-23)])
     pose(s,"Head","y",[(1,-4),(24,-7),(33,-19),(46,-38),(93,-33),(169,-27)])
     pose(s,"Spine02","x",[(1,14),(19,16),(34,2),(51,-6),(89,-3),(171,-6)])
@@ -134,10 +134,10 @@ def telescope():
             FOCUS+V((.071,.073,.027)),FOCUS+V((.041,.0,.0))],.009,metal)
     rod("8 Thread",FOCUS+.016*cross,FOCUS+.061*cross,.012,brass,19)
     knob=empty("8 Focus knob",FOCUS)
-    rod("8 Wheel",(-.017,.0,.0),(.031,.0,.0),.028,black,43,parent=knob)
+    rod("8 Wheel",(-.017,.0,.0),(.031,.0,.0),.01457,black,43,parent=knob)
     for i in range(19):
-        y,z=.028*cos(tau*i/19.),.028*sin(tau*i/19.)
-        rod("8 Knurl",(-.014,y,z),(.028,y,z),.0025,pewter if i==0 else metal,7,parent=knob)
+        y,z=.01437*cos(tau*i/19.),.01437*sin(tau*i/19.)
+        rod("8 Knurl",(-.014,y,z),(.028,y,z),.00141,pewter if i==0 else metal,7,parent=knob)
     key(knob,"rotation_euler",[(f,(turn,.0,.0))for f,turn in DIAL])
     ring("8 Focusing mark",FOCUS+.037*cross,.016,.002,cream,(1.,.0,.0))
     return knob
@@ -216,19 +216,22 @@ def roadside(n):
 def finder(a,n):
     from modern8_contact import plant
     from modern8_watch import align
+    seat=Matrix(((.99720,-.07326,-.01503),(.07386,.99630,.04400),
+                 (.01175,-.04498,.99892))).to_quaternion()
     def axis(f):
         released=H.keyed([(1,.0),(26,.0),(36,.417),(52,1.)],f)
-        return (Quaternion((1.,.0,.0),H.keyed(DIAL,f)-released*.11)
+        return (Quaternion((1.,.0,.0),H.keyed(DIAL,f)-released*.11)@seat
                @Quaternion(U,1.291-.34*released)
                @Quaternion((.0,1.,.0),.031+.774*released))
     # The finger tips rest over the scalloped rim, palm facing the ground.
     path=[]
     for f in range(1,n+1):
-        slip=V(H.keyed([(1,(.0,.0,.0)),(22,(.0,.0,.0)),
-                (28,(-.016,-.026,.037)),(33,(-.041,-.013,.06)),(37,(-.083,.009,.043)),
+        slip=V(H.keyed([(1,(.0,.0,.0)),(20,(.0,.0,.0)),
+                (24,(-.003,.0,.018)),(29,(-.069,-.017,.079)),(33,(-.106,-.013,.079)),(37,(-.11,.009,.057)),
                 (51,(-.113,-.104,-.227)),(72,(-.181,-.149,-.387))],f))
         w=H.keyed([(1,1.),(54,1.),(72,.437),(87,.051),(115,.0)],f)
-        path.append((f,FOCUS+slip-axis(f)@V((.095,.003,-.038)),w))
+        centre=Quaternion((1.,.0,.0),H.keyed(DIAL,f))@V((-.018582,-.090454,.046836))
+        path.append((f,FOCUS+slip+centre,w))
     plant(a,"Right",path,[(1,(-.318,-1.273,1.19)),(26,(-.337,-1.256,1.171)),
        (45,(-.46,-1.261,1.107)),(98,(-.513,-1.267,1.09))])
     align(a,"Right",axis,[(1,1.),(47,1.),(68,.23),(83,.0)])
@@ -244,7 +247,8 @@ def torch(a,n):
     black=rubber()
     diode=M("8 Red lens",(.321,.017,.006),rough=.27,emit=(1.,.021,.009),emit_strength=1.837)
     unit=empty("8 Torch")
-    rod("8 Torch",(.0,-.141,.0),(.0,.109,.0),.019,body,24,parent=unit)
+    rod("8 Torch",(.0,-.141,.0),(.0,.109,.0),.01287,body,24,parent=unit)
+    rod("8 Flare",(.0,.061,.0),(.0,.077,.0),.01287,body,24,.021,unit)
     rod("8 End",(.0,-.146,.0),(.0,-.117,.0),.022,black,21,parent=unit)
     rod("8 Rim",(.0,.069,.0),(.0,.097,.0),.021,body,21,.031,unit)
     rod("8 Cup",(.0,.096,.0),(.0,.128,.0),.031,body,21,parent=unit)
@@ -272,8 +276,10 @@ def torch(a,n):
         (178,(.351,-1.185,1.233),1.)],
         [(1,(.463,-1.276,1.218)),(21,(.433,-1.317,1.191)),
          (38,(.451,-1.307,1.143)),(151,(.496,-1.351,1.119))])
-    mats=align(a,"Left",axis)
-    fasten(unit,mats,(.091,.0,.037))
+    seat=Matrix(((.97793,-.18789,.09134),(.20529,.94539,-.25318),
+                 (-.03878,.26634,.9631))).to_quaternion()
+    mats=align(a,"Left",lambda f:axis(f)@seat)
+    fasten(unit,[m@seat.inverted().to_matrix().to_4x4() for m in mats],(.084447,-.003137,.036422))
     plant(a,"Right",[(1,(.558,-.778,.981),.327),(22,(.509,-.781,1.137),.68),
         (35,(.389,-.781,1.553),.979),(47,(.329,-.496,1.636),1.),
         (57,(.347,-.427,1.733),1.),(85,(.413,-.431,1.662),1.),

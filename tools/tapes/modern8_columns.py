@@ -29,7 +29,7 @@ def prepare(tid,s):
          (146,.73,.411),(158,.19,.12),(167,-.27,.187),(175,.33,.81)],
         cut="ponytail01",outfit="cardigan",dye=4,
         blink=[7,22,43,69,88,113,123,146,162,171,179],
-        gripL=[(1,.554),(33,.60),(51,.717),(89,.641),(159,.49),(176,.639)])
+        gripL=[(1,.554),(33,.581),(51,.596),(89,.558),(159,.513),(176,.578)])
     act(lead,6,"calm",[(1,.137),(37,.234),(45,.491),(128,.637),(159,.39)],
         [(1,.29,.13),(39,.27,.81),(71,.279,.61),(123,-.431,.611),(176,.714,.447)],
         cut="short04",shirt="oxford",pocket=False,tie=False,lived=True,tuck=True,
@@ -97,7 +97,7 @@ def fan(a,n):
         if y in (3,5,14,15,16,19):p.material_index=1
         elif y in (4,17):p.material_index=2
         p.use_smooth=False
-    rod("8 Pivot",(.0,.0,-.158),(.0,.0,.01),.014,bamboo,23,parent=unit)
+    rod("8 Pivot",(.0,.0,-.158),(.0,.0,.01),.01284,bamboo,23,parent=unit)
     rod("8 Pin",(.0,.019,.0),(.0,-.017,.0),.01,gold,17,parent=unit)
     poses=[]
     for f in range(1,n+1):
@@ -108,9 +108,11 @@ def fan(a,n):
         pos=V((5.302-.037*up,5.284-.069*up,1.241+.219*up+.019*wave*up))
         poses.append(Matrix.Translation(pos)@rot.to_matrix().to_4x4())
     fasten(unit,poses,(.0,.0,.0))
-    pts=[(f,m@V((.044,.102,-.079)),1.)for f,m in enumerate(poses,1)]
+    pts=[(f,m@V((.04378,.098338,-.082719)),1.)for f,m in enumerate(poses,1)]
     plant(a,"Left",pts,[(1,(5.433,5.371,1.187)),(n,(5.516,5.392,1.113))])
     direction=Matrix(((.0,.0,-1.),(-1.,.0,.0),(.0,1.,.0))).to_quaternion()
+    from mathutils import Euler
+    direction=Euler((-.2276,-.2739,.1686)).to_quaternion()@direction
     align(a,"Left",lambda f: poses[f-1].to_quaternion()@direction)
 
 

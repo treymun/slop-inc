@@ -95,18 +95,20 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
     screens=np.where(phone,lit*np.array([.943,.467,.217]),.039)
     if individual:
         # Additional silhouettes only when the audience is close.
-        long=phase<2.71
+        long=phase<2.071
         shag=long|(mane<.29)
         sunhat=(~long)&(mane>.663)
-        crown=np.where(sunhat,1.,.02)
-        flowing=np.where(long,1.,.01)
+        crown=np.where(sunhat,1.,.0)
+        flowing=np.where(long,1.,.0)
         narrow=np.where(long,.911,1.)
         trw*=narrow
         size*=np.where(long,.959,1.)
         hat=np.where(hair<.111,coat+np.array([.186,.149,.133]),gear*2.416)
         backs=phase2<2.221
-        pack=np.where(backs,1.,.01)
-        sack=color(BOTTOM)*1.629
+        pack=np.where(backs,1.,.0)
+        sack=color(BOTTOM)*1.379
+        hair=hair*np.where(long,.507,1.)
+        length=rnd(.157,.372)
     fac=8
     angles=tau*np.arange(fac)/fac
     ca,sa=np.cos(angles)[None,:,None],np.sin(angles)[None,:,None]
@@ -186,11 +188,13 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
            (at(0,-.009,.134+.023*cap),.009,.021,.88)],hair,side,front)
         if individual:
             # Loose lengths, bill, cap seams and a strap across the shoulder.
-            sway=shiftx*.411+np.sin(a)*.017
-            loft([(chest-.161*Y-.137*Z+sway*X,.047*flowing,.013*flowing,.76),
-                (chest-.141*Y-.081*Z+sway*.871*X,.086*flowing,.043*flowing,.89),
-                (top-.111*Y,.107*flowing,.063*flowing),
-                (at(0,-.061,.037),.091*flowing,.077*flowing,1.21)],hair,side,front)
+            sway=shiftx*.614+np.sin(a)*.026
+            low=head-.148*Y-length*Z+sway*X
+            loft([(low,.042*flowing,.013*flowing,.76),
+                (low+.047*Z-.017*Y,.066*flowing,.027*flowing,.91),
+                (mix(low,at(0,-.111,-.047),.471),.097*flowing,.057*flowing,.81),
+                (at(0,-.067,-.061),.11*flowing,.084*flowing),
+                (at(0,-.043,.073),.099*flowing,.083*flowing,1.17)],hair,side,front)
             loft([(at(0,-.007,.043),.109*crown,.129*crown,.69),
                 (at(0,-.006,.057),.111*crown,.127*crown),
                 (at(0,-.013,.128),.088*crown,.091*crown,1.13),
@@ -211,7 +215,7 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
                 pt=chest+.118*sign*X
                 loft([(pt+.092*Y-.103*Z,.033*pack,.016*pack),
                     (pt+.07*Y+.043*Z,.027*pack,.018*pack),
-                    (pt+.071*Z,.034*pack,.018*pack,1.19),
+                    (pt+.057*Z,.034*pack,.018*pack,1.19),
                     (pt-.076*Y+.052*Z,.026*pack,.021*pack),
                     (pt-.183*Y-.061*Z,.029*pack,.017*pack,.83)],sack,X)
         loft([(at(0,.098,-.046),.014,.017),(at(0,.103,-.029),.018,.02),

@@ -135,7 +135,7 @@ def shutter():
     for i,(x,name,colour) in enumerate([(-8.614,"MARKET",(.057,.119,.034)),(-4.41,"DRUGS",(.046,.073,.149)),
          (-.211,"GROCER",(.177,.027,.017)),(3.971,"T V   /   V I D E O",(.026,.049,.144)),
          (8.119,"CHEMIST",(.073,.147,.061))]):
-        board=M("8 Sign",colour,rough=.747)
+        board=M("8 Sign "+name,colour,rough=.747)
         box("8 Sign",(4.174,.38,.51),(x,4.713,2.847),board,.01)
         print_on("8 Caption",name,(x,4.513,2.848),.358 if i!=3 else .297,white)
         box("8 Store",(4.03,.11,2.413),(x,4.891,1.332),ink,.008)

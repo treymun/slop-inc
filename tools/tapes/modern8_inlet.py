@@ -14,7 +14,7 @@ def prepare(tid,s):
         (71,"footsteps in sand"),(84,"rattle of a boatswain's chain"),(94,"horn from across jetty"),
         (111,"brief radio squeal"),(123,"wave runs back"),(136,"a crack from trees and another gust")])
     o=gallery(s,1)
-    o.update(water_emit=None,glow=.381,sun=.93,amb=.276,fog=.00107,fog_e=.000216,
+    o.update(water_emit=None,glow=.527,sun=.93,amb=.276,fog=.00107,fog_e=.000216,
         fire_s=3.12,plume_d=.00141,plume_glow_s=.214,ember_s=.733,n_embers=133,glow_pow=3,
         n_crowd=81,sun_col=(.931,.046,.011),glow_col=(.916,.081,.017),
         sky_stops=[(.0,(2.931,.42,.063)),(.063,(1.437,.152,.012)),(.103,(.62,.061,.014)),
@@ -334,8 +334,19 @@ def verge():
     def fire(x):
         return sin(x*.019)+cos(x*.041)+.4*sin(.231*x)
     shapes=[([],[])for _ in range(3)]
-    for a,b in zip(vertices,vertices[1:]):
+    foliage=Random(995)
+    fm=H.flame_mat("8 Brushfire",strength=2.61,speed=1.94)
+    for section,(a,b) in enumerate(zip(vertices,vertices[1:])):
         if not -877.<a.x<1157.:continue
+        # The front moves faster along individual folds in the ground.
+        if fire(a.x)>.591:
+            for p in range(1+section%3):
+                pt=a.lerp(b,foliage.random())
+                pt.z-=5.
+                pt.y-=foliage.uniform(.0,16.)
+                fb=H.billboard("8 Ember front",foliage.uniform(11.,23.),
+                      foliage.uniform(13.,29.),pt,fm)
+                H.flicker_scale(fb,.177,seed=327+5*section+p)
         for k in range(23):
             v=a.lerp(b,k/23.)
             v.y-=r.uniform(2.,51.)
@@ -351,6 +362,19 @@ def verge():
             i=len(verts)
             verts.extend([v+V((x,.0,z))for x,z in points])
             faces.append(tuple(range(i,i+len(points))))
+            # Dark, ragged stands. Leave the hot ones bare and patchy.
+            if not border and foliage.random()>.174:
+                for t in range(3):
+                    size=width*foliage.uniform(.66,1.84)
+                    x=bend+size*(t-1)*.81
+                    base=high*(.96-.147*abs(t-1))-.13*size
+                    i=len(verts)
+                    for s in range(9):
+                        theta=2.*pi*s/9
+                        dz=sin(theta)*size*foliage.uniform(.39,1.06)
+                        dx=cos(theta)*size*foliage.uniform(.72,1.03)
+                        verts.append(v+V((x+dx,-.231*t-.01,base+dz)))
+                    faces.append(tuple(range(i,i+9)))
     for pair,mat in zip(shapes,(ash,red,hot)):
         plant("Burn scars",*pair,mat)
 

@@ -73,9 +73,9 @@ def finder(a,n):
     print_on("8 Date","12   VIII    2026",(.0,-.002,-.041),.0114,ivory,parent=card)
     for z in (-.033,.029):
         box("8 Binding",(.031,.032,.009),(.094,.0,z),black,.001,parent=card)
-    rod("8 Grip",(.103,.0,-.117),(.103,.0,.056),.016,black,24,parent=card)
+    rod("8 Grip",(.103,.0,-.117),(.103,.0,.056),.01386,black,24,parent=card)
     for j in range(9):
-        ring("8 Ridge",(.103,.0,-.089+j*.015),.016,.0014,red,parent=card)
+        ring("8 Ridge",(.103,.0,-.089+j*.015),.01371,.00087,red,parent=card)
     tint,nt,out=H.node_mat("8 Filter","BLENDED")
     tr=nt.nodes.new("ShaderNodeBsdfTransparent")
     tr.inputs[0].default_value=(.162,.24,.238,1.)
@@ -92,7 +92,10 @@ def finder(a,n):
         frames.append(Matrix.Translation(pos)@axis.to_matrix().to_4x4())
     fasten(card,frames,(0.,0.,0.))
     mat=Matrix(((-1.,.0,.0),(.0,.0,1.),(.0,1.,.0))).to_quaternion()
-    pts=[(f,m@V((.217,-.036,-.051)),1.)for f,m in enumerate(frames,1)]
+    # The thumb stays on the rubber grip just outside the glass.
+    from mathutils import Euler
+    mat=Euler((-.0121,.0552,-.0307)).to_quaternion()@mat
+    pts=[(f,m@V((.192845,-.041733,-.057886)),1.)for f,m in enumerate(frames,1)]
     plant(a,"Left",pts,[(1,(.49,-2.532,31.264)),(13,(.622,-2.599,31.501)),
               (79,(.597,-2.61,31.509)),(114,(.513,-2.184,31.137)),(n,(.573,-2.293,31.073))])
     align(a,"Left",lambda f:frames[f-1].to_quaternion()@mat)

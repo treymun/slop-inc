@@ -173,6 +173,7 @@ def seawall(o,n):
         (-.085,.015,(1.,.739,.358),[(1,.016),(34,.063),(53,.471),(79,.733),(97,.116)]),
         (.191,.074,(.851,.937,1.),.391),(-.297,.153,(.761,.827,.966),.117)],True)
     palms(o)
+    scrub()
     rng=Random(17)
     watchers=[]
     for row in o["_spots"]:
@@ -247,14 +248,14 @@ def palms(o):
     bark=M("8 Fibre",(.161,.097,.043),rough=.964)
     tan=M("8 Husk",(.396,.296,.153),rough=.927)
     rib=M("8 Midrib",(.247,.286,.083),rough=.751)
-    leaves=[M("8 Palm",col,rough=.59)for col in ((.091,.184,.053),(.184,.297,.074),
+    leaves=[M("8 Palm "+str(col),col,rough=.59)for col in ((.091,.184,.053),(.184,.297,.074),
               (.231,.354,.061),(.041,.119,.034),(.316,.244,.063))]
     for i,(x,y,h) in enumerate(o["palms"]):
         base=scene.objects["palm_lo"+str(i)]
         for j in range(int(h/.18)):
             t=.18*j
-            rod("8 Bark",(.0,.0,t),(.0,.0,t+.157),.227-t*.049/h,
-                bark if j%3 else tan,12,.254-t*.044/h,base)
+            rod("8 Bark",(.0,.0,t),(.0,.0,t+.179),.228-t*.049/h,
+                bark if j%5 else tan,12,.242-t*.044/h,base)
         for j in range(16):
             a=tau*j/16.+.023*i
             length=r.uniform(2.77,3.431)
@@ -281,4 +282,36 @@ def palms(o):
             ob.parent=base
             key(ob,"rotation_euler",[(f,(.0,.0,.018*sin(f*.161+j)+.027*sin(f*.037+i)))
                                     for f in range(1,181,4)])
+
+
+def scrub():
+    """Low wetland silhouettes and lifeguard launches across the chop."""
+    r=Random(1796)
+    hide("lo_trees")
+    sand=M("8 Shoal",(.347,.251,.127),rough=.883)
+    concrete=M("8 Ferry roof",(.433,.464,.489),rough=.611)
+    blue=M("8 Boat rail",(.041,.074,.103),rough=.461)
+    for j,col in enumerate(((.041,.102,.061),(.073,.129,.063),(.131,.186,.087))):
+        scrub=M("8 Scrub "+str(j),col,rough=.893)
+        vs,fs=[],[]
+        x=-796.
+        while x<737:
+            y=1501.+j*5+r.uniform(.01,3.67)
+            h=4.11+1.9*sin(x*.166+j*.369)+.917*sin(x*.021)+2.33*sin(x*.071)+r.uniform(1.77,8.96)
+            g=r.uniform(.63,1.71)
+            wide=r.uniform(1.83,4.361)
+            m=len(vs)
+            for dx,dz in ((-1.,.0),(-1.,.58),(-.63,.83),(-.29,.74),(-.091,.986),(.1,1.),
+                          (.316,.741),(.743,.813),(.613,.53),(.91,.409),(1.,.0)):
+                vs.append((x+wide*dx,y+dx*g,h*dz))
+            fs.append(tuple(reversed(range(m,len(vs)))))
+            x+=r.uniform(1.627,3.214)
+        H.mesh_from("8 Scrub",vs,fs,scrub)
+    box("8 Bank",(1237.,4.37,2.61),(.0,1498.,-.37),sand,.07)
+    for x,y,length in ((-36.,384.,17.),(-84.,597.,21.),(31.,416.,27.)):
+        box("8 Launch",(length,3.74,1.53),(x,y,.12),blue,.19)
+        box("8 Cabin",(length*.477,3.28,1.821),(x-.673,y,1.719),concrete,.113)
+        for j in range(5):
+            box("8 Port",(.068*length,.21,.79),(x-.673+(j-2)*.089*length,y-1.631,1.917),blue,.026)
+        rod("8 Mast",(x,y,2.61),(x,y,6.317),.061,blue)
 

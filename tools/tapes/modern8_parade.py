@@ -106,7 +106,7 @@ def finder(body,n):
         shell=H.Firework(at,burst,col,kind,n=70 if kind=="ring"else 110,
                   life=60,launch=(at[0]+Random(i).uniform(-10,10),at[1],-2.5),seed=i,radius=size)
         rgb=H.FW_COLORS[col]
-        spark=M("8 Cluster",rgb,emit=rgb,emit_strength=2.7)
+        spark=M("8 Cluster "+str(i),rgb,emit=rgb,emit_strength=2.7)
         glow(spark,[(1,.0),(burst+1,1.),(burst+2,9.2),(burst+6,4.1),
              (burst+13,2.731),(burst+33,1.611),(burst+50,.091)])
         def position(f):

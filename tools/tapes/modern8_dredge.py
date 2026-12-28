@@ -2,7 +2,7 @@
 Begin with the bucket, operator, material in motion. A long pull reveals
 how little of the stopped hull fits into even the widest setting.
 """
-from math import acos
+from math import acos, degrees
 from modern8_bed import *
 from modern8_stands import gallery,spectator,ensemble
 
@@ -311,6 +311,12 @@ def beach(ground,story):
     for pt in old.data.vertices:
         x,y,z=pt.co
         if 2.<=x<=19. and 16.<y<32.:pt.co.z-=3.
+        if 29.<y<51.:
+            # Raised shoulder contains the water outside the cut. Vary
+            # its line on either side of the grounded bulb.
+            dy=y-38.-1.16*sin(.38*x)
+            ledge=-1.397+.121*sin(x*.719)+.091*cos(.397*x)-.149*dy*dy
+            pt.co.z=max(pt.co.z,ledge)
     def shelf(x,y):
         dx=abs(x-ground.x)
         dy=abs(y-ground.y)
@@ -381,6 +387,19 @@ def forecastle(hull):
     def shape(d,z,out=.0):
         x=data["hx"]-d
         return V((x+data["rake"](x,z),-data["half"](x,z)-out,z))
+    # Lay paint against the actual flare of the stem. Horizontal strokes
+    # share the same half-metre spacing as the hoist staff in frame.
+    hide("ship_draft_sz")
+    for k in range(15,46):
+        z=k*.5
+        tangent=(shape(4.8,z)-shape(5.2,z)).normalized()
+        yaw=degrees(atan2(tangent.y,tangent.x))
+        center=shape(5.,z,.204)
+        if not k%4:
+            print_on("8 Plimsoll",str(k//2)+"M",center,.633,cream,(90,0,yaw),side)
+        else:
+            box("8 Stripe",((.48 if k%2 else .617),.014,.111),center,cream,
+                .0,(.0,.0,yaw),side)
     for h in (.471,1.021):
         wire("8 Guard rail",[shape(1.81*j+.371,top+h,.0) for j in range(22)],.043,cream,side)
     for j in range(22):
@@ -459,14 +478,22 @@ def direct(tid,s,scene,actors,n):
     grit(story,bucket)
     hull=next(m for m in scene.objects if m.name.startswith("ship_hawse_sz-1"))
     forecastle(hull)
+    freights(hull.parent)
+    signal()
     H.haze_box("8 Air",(684.,516.,194.),(.0,161.,76.),.0029,(.61,.453,.291),anis=.36)
     bpy.context.view_layer.update()
     bankline(hull.matrix_world.translation,n)
+    # Let the channel wash right up to the far side of the dig.
+    from modern8_inlet import tide
+    hide("sz_water")
+    tide("Canal",-2.513,38.003,n,False,day=True)
+    surface=scene.objects["8 Wind chop"].data.materials[0]
+    surface.node_tree.nodes.get("Emission").inputs["Strength"].default_value=.314
     workers=[]
     for j,spot in enumerate(o["_spots"]):
         workers.append(spectator(spot["pos"],spot["yaw"],("phone","point","watch")[j%3],j*4,tilt=.19))
     for j,(x,y) in enumerate([(-1.3,16.97),(1.69,17.42),(2.48,17.196),(-3.,18.43)]):
-        workers.append(spectator((x,y,bank(x,y)),131.+8*j,"point" if j==1 else "watch",33+j*3))
+        workers.append(spectator((x,y,bank(x,y)-.029),131.+8*j,"point" if j==1 else "watch",33+j*3))
     ensemble(workers,n,81,4,dress=[(.743,.121,.004),(.91,.531,.014),(.148,.191,.336)])
     H.volume_range(391.,1.43,"8",57)
     scene.eevee.use_volume_custom_range=True
@@ -493,4 +520,76 @@ def postcast(tid,s,scene,actors,n):
     for j in range(n):
         scene.frame_set(j+1)
         a["bp"]["Head"][j]=spin.matrix_world@a["bp"]["Head"][j]
+
+
+def freights(ship):
+    """Individually painted container ends on the foremost bays."""
+    rng=Random(218)
+    coats=[M("8 Freight "+str(c),c,rough=.578,metal=.193) for c in
+         ((.013,.119,.077),(.267,.143,.071),(.076,.124,.163),(.414,.097,.029),
+         (.362,.347,.329),(.159,.096,.029),(.73,.314,.043),(.086,.217,.183))]
+    trim=M("8 Stave",(.043,.037,.036),rough=.614,metal=.383)
+    label=M("8 Label",(.743,.714,.657),rough=.816)
+    for k in range(2):
+        bay=bpy.context.scene.objects["ship_bay_sz"+str(k)]
+        x=bay.location.x+6.211
+        count=int(bay.dimensions.y/2.435)
+        for j in range(count):
+            for i in range(int(bay.dimensions.z/2.6)-5,int(bay.dimensions.z/2.6)):
+                y=(j+.5-count*.5)*2.435
+                z=H._SHIPS["sz"]["Dp"]+1.293+2.6*i
+                col=rng.choice(coats)
+                box("8 Door",(.126,2.34,2.496),(x,y,z),col,.027,parent=ship)
+                for dy in (-.769,.074,.736):
+                    box("8 Stave",(.084,.091,2.411),(x+.077,y+dy,z),trim,.0,parent=ship)
+                if i*j%3:
+                    box("8 Mark",(.073,.417,.176),(x+.081,y+.449,z+.611),label,.0,parent=ship)
+
+
+def signal():
+    """The look-out on the berm appears at the very end of the zoom.
+    A sleeve and a white helmet; the line of the arm leads to the bow."""
+    x,y=1.83,8.48
+    body=empty("8 Look-out",(x,y,bank(x,y)-.021))
+    body.rotation_euler.z=radians(161.)
+    ink=M("8 Boot",(.026,.031,.027),rough=.747)
+    denim=M("8 Drill",(.063,.104,.143),rough=.597)
+    stripe=M("8 Reflective strip",(.669,.704,.711),rough=.314,metal=.351)
+    orange=M("8 High visibility",(.864,.197,.021),rough=.759)
+    helmet=M("8 Safety",(.763,.784,.717),rough=.343)
+    hair=M("8 Crop",(.041,.023,.017),rough=.841)
+    skin=M("8 Gloves",(.261,.126,.059),rough=.61)
+    for sign in (-1,1):
+        rod("8 Trouser",(.081*sign,.0,.957),(.171*sign,.014,.094),.121,denim,14,.086,body)
+        sphere("8 Boot",(.171*sign,-.031,.068),.079,ink,(1.,1.811,.961),body)
+    for name,col,z0,z1,rx,ry in (("Vest",orange,.854,1.443,.224,.154),
+             ("Belt",stripe,.954,1.017,.228,.161),("Tape",stripe,1.119,1.176,.228,.161)):
+        rail("8 "+name,[(.0,.0,z,rx,ry) for z in (z0,z1)],col,18).parent=body
+    for sign in (-1,1):
+        x=.126*sign
+        wire("8 Tape",[(x,.14,1.168),(x,.138,1.439),(x,.0,1.457),(x,-.121,1.409),
+           (x,-.141,1.162)],.019,stripe,body)
+    rod("8 Neck",(.0,.0,1.381),(.0,.0,1.594),.069,skin,parent=body)
+    skull=empty("8 Look",(.0,-.027,1.571))
+    skull.parent=body
+    sphere("8 Face",(.0,-.023,.017),.104,skin,(.884,1.,1.359),skull)
+    sphere("8 Ear",(-.091,-.016,.026),.021,skin,(.596,.91,1.524),skull)
+    sphere("8 Crop",(.0,.037,.041),.103,hair,(.931,.79,1.067),skull)
+    sphere("8 Glass",(-.027,-.094,.036),.071,ink,(.941,.597,.411),skull)
+    sphere("8 Helmet",(.0,.0,.143),.124,helmet,(.893,1.037,.76),skull)
+    sphere("8 Rim",(.0,-.017,.096),.137,helmet,(.896,1.166,.11),skull)
+    box("8 Crest",(.043,.197,.044),(.0,-.013,.217),helmet,.017,parent=skull)
+    rod("8 Sleeve",(.217,.0,1.359),(.254,-.036,.834),.087,denim,12,.057,body)
+    sphere("8 Palm",(.251,-.047,.794),.053,ink,(1.,1.,1.617),body)
+    point=empty("8 Signal",(-.181,.0,1.366))
+    point.parent=body
+    rod("8 Sleeve",(.0,.0,.041),(-.043,-.011,-.301),.086,denim,14,.071,point)
+    rod("8 Tape",(-.019,-.011,-.119),(-.026,-.017,-.17),.084,stripe,parent=point)
+    rod("8 Sleeve",(-.041,-.009,-.247),(-.084,-.104,-.567),.073,denim,14,.051,point)
+    sphere("8 Palm",(-.093,-.107,-.616),.049,ink,(.846,1.,1.361),point)
+    rod("8 Signal",(-.091,-.117,-.647),(-.088,-.141,-.741),.014,ink,parent=point)
+    key(skull,"rotation_euler",[(1,(-.063,.0,-.161)),(125,(-.076,.0,-.141)),(135,(-.446,.0,.223)),
+        (144,(-.473,.0,.298)),(150,(-.367,.0,.337))])
+    key(point,"rotation_euler",[(1,(-.19,.13,.0)),(122,(-.16,.157,.0)),
+        (134,(-1.529,.08,.114)),(142,(-1.816,.053,.161)),(150,(-1.734,.017,.196))])
 

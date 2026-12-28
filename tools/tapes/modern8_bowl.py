@@ -389,8 +389,18 @@ def reply(a,n):
         align(a,side,lambda f:Quaternion(Y,-1.569+.216*sin(.141*f+sgn))@
           Quaternion(X,sgn*1.191),[(1,.0),(54,.0),(69,.713),(81,.0),(101,.73),
                               (117,1.),(143,.74),(153,.273),(171,1.),(179,.73)])
-        W.arm_ring(a,side,frosted,-.079,-.036,.062,.057,"8 Band")
-        W.arm_ring(a,side,blue,-.091,-.076,.064,.063,"8 Wave")
+        W.arm_ring(a,side,frosted,-.079,-.036,.066,.062,"8 Band")
+        W.arm_ring(a,side,blue,-.091,-.076,.067,.067,"8 Wave")
+        # Pick up the backs of the hands in the glow of the bands.
+        light=lamp("8 Band spill","POINT",(.0,.0,.0),(1.,.534,.196),.07,.109)
+        light.data.use_shadow=False
+        for j,pt in enumerate(a["bp"][side+"Hand"]):
+            f=j+1
+            light.location=pt+V((.017*sgn,-.081,-.031))
+            light.keyframe_insert("location",frame=f)
+            extra=max(.0,sin((f-121.)*.217))**2
+            light.data.energy=(.076+.214*extra)*min(1.,max(.0,(f-97)/14.))
+            light.data.keyframe_insert("energy",frame=f)
 
 
 def postcast(tid,s,scene,actors,n):

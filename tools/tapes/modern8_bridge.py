@@ -262,7 +262,7 @@ def ambulance(n):
                      .024,dark,7,parent=wheel)
             key(wheel,"rotation_euler",[(1,(.0,.0,.0)),(180,(-299.,.0,.0))])
         colour=(1.,.017,.003) if s<0 else (.019,.174,1.)
-        siren=M("8 Light",colour,emit=colour,emit_strength=.311)
+        siren=M("8 Roof lens "+str(s),colour,emit=colour,emit_strength=.311)
         box("8 Roof light",(.549,.321,.187),(s*.683,-2.327,2.572),siren,.069,parent=boxcar)
         box("8 Light",(.207,.08,.116),(s*.874,-2.609,2.217),siren,.024,parent=boxcar)
         pulses=[(f,.14+13.1*max(.0,s*cos(f*.411))**4)for f in range(1,n+1)]
