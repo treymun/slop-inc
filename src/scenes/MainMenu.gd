@@ -44,7 +44,11 @@ func _ready() -> void:
 	add_child(_options_modal)
 	_options_modal.closed.connect(_release)
 	AudioManager.play_music("menu_ambient")
-	if GameState.has_meta("return_world"):
+	if GameState.has_meta("return_letter"):
+		var source:=str(GameState.get_meta("return_letter"))
+		GameState.remove_meta("return_letter")
+		_return_to_post.call_deferred(source)
+	elif GameState.has_meta("return_world"):
 		_return_item=str(GameState.get_meta("return_world"))
 		GameState.remove_meta("return_world")
 		_show_library.call_deferred(true,_return_item)
@@ -128,7 +132,19 @@ func _show_tape_archive() -> void:
 	_mount(shelf)
 
 
+func _return_to_post(source:String) -> void:
+	if Post.find_letter(source)==-1:return
+	_station.nav.Archive.grab_focus()
+	_show_tape_archive()
+	_modal_layer._read_mail()
+	if is_instance_valid(_modal_layer._bag):_modal_layer._bag.follow(source)
+
+
 func _archive_offer(request:String) -> void:
+	if Post.route(request).has("era"):
+		GameState.set_meta("letter_lead",request)
+		_new()
+		return
 	if request=="setup":
 		_new()
 		return

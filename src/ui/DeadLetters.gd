@@ -72,18 +72,46 @@ const ROUTES := {
 	"tape:sy_sweating":"After 1919, look through Symptoms in Evolve. Think of heat.",
 	"tape:tx_water":"After 1919, check the water icons in Transmission.",
 	"film:sy_sweating":"Open Symptoms in a 1919 campaign. Look for a damp collar.",
-	"film:sy_sneezing":"In 1919, look for a handkerchief in Symptoms.",
+	"film:sy_sneezing":"In 1919, check Symptoms for a sneeze.",
 	"tape:sy_paranoia":"After 1919, look for a fearful mind in Symptoms.",
-	"film:sy_paranoia":"In 1919, find its counterpart in Symptoms. Think of fear.",
-	"film:ab_hive":"Choose Parasite in 1919 and inspect its own Abilities.",
-	"tape:ab_hive":"Visit those Abilities as Parasite after 1919.",
-	"tape:ev_discovered":"Check the first public warning in a later campaign.",
-	"film:hi_wireless":"Open the newspaper in a 1919 game on 2 November 1920.",
-	"tape:ab_risen":"Choose Revenant after 1919. Preview a card in Undeath.",
+	"film:sy_paranoia":"In 1919, look for fear in Symptoms.",
+	"film:ab_hive":"Choose Parasite in 1919. Inspect Neural Hooks in Abilities.",
+	"tape:ab_hive":"After 1919, inspect Neural Hooks as Parasite.",
+	"tape:ev_discovered":"After 1919, watch the report when the illness is named.",
+	"film:hi_wireless":"In a 1919 game, find the wireless report of 2 November 1920.",
+	"tape:ab_risen":"After 1919, choose Revenant. Inspect Restless Dead in Undeath.",
 	"film:ev_all_infected":"Check the report when every nation has cases in 1919.",
 	"tape:ns_relay":"Open the copy from Vienna in the Night Shift case file.",
 	"tape:ns_berlin":"Open the inventory in Night Shift's case file."
 }
+
+
+# A route is a suggestion for a new game. It carries the public envelope
+# number through setup, never a clip, title, hidden answer or campaign save.
+static func find_letter(source:String) -> int:
+	for i in LETTERS.size():
+		if source in [LETTERS[i].a[0],LETTERS[i].b[0]]:return i
+	return -1
+
+
+static func missing(letter:Dictionary,side:=-1) -> String:
+	for i in 2:
+		if side!=-1 and side!=i:continue
+		var entry:Array=letter.a if i==0 else letter.b
+		if not Notes.seen(_source(entry)):return str(entry[0])
+	return ""
+
+
+static func route(source:String) -> Dictionary:
+	var i:=find_letter(source)
+	if i<0:return {}
+	var letter:Dictionary=LETTERS[i]
+	if letter.id=="face":return {"button":"Find Night Shift","request":"night_shift"}
+	var film:=source.begins_with("film:")
+	var era:="e1919" if film else ("modern" if GameState.career.get("last_era","")=="modern" else "e2019")
+	var year:="1919" if film else (str(SimData.get_shared().era_start_year(era)) if era=="modern" else "2019")
+	var role:="parasite" if source.ends_with("ab_hive") else ("revenant" if source.ends_with("ab_risen") else "")
+	return {"button":"Set up "+year,"request":source,"era":era,"role":role,"year":year,"title":letter.title}
 
 
 static func delivery_slip(letter:Dictionary) -> String:

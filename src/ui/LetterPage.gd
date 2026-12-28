@@ -66,7 +66,7 @@ func _ready() -> void:
 	resized.connect(_fit)
 
 
-func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
+func present(letter:Dictionary,available:bool,solved:bool,clues:bool,guide:=false) -> void:
 	if _unfold:_unfold.kill()
 	_impress(1.)
 	modulate.a=1.
@@ -89,6 +89,14 @@ func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
 			_photos[i].texture=null
 			_ref[i].text="%s     /     %s"%[code,row.ref]
 			_ref[i].tooltip_text="Still sealed"
+			if guide and clues:
+				var source:=str(letter.a[0] if i==0 else letter.b[0])
+				var lead:=Post.route(source)
+				eye.visible=true
+				eye.disabled=false
+				eye.accessibility_name="%s. %s"%[code,lead.button]
+				eye.tooltip_text="Follow %s    /    %s    /    %d"%[code,lead.button,i+1]
+				_ref[i].text="%s     /     %s"%[code,lead.button]
 			continue
 		var picture:=Post.photograph(letter,pair,i) if solved else {}
 		if picture.is_empty():

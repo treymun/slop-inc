@@ -3,6 +3,7 @@ extends Control
 ## Build one set of instructions. Turning the dial changes the whole edition
 ## without changing the chosen slide, hand-edited seed, name or open page.
 const P:=preload("res://src/ui/Print.gd")
+const Post:=preload("res://src/ui/DeadLetters.gd")
 const Tab:=preload("res://src/ui/EditionTab.gd")
 const Slides:=preload("res://src/ui/SlideIndex.gd")
 const Form:=preload("res://src/ui/RunForm.gd")
@@ -37,6 +38,8 @@ var _sheet:MarginContainer
 var _campaign_name:=""
 var _seed:=""
 var _origin:=""
+var _lead:=""
+var _route:={}
 
 
 func _ready() -> void:
@@ -47,7 +50,16 @@ func _ready() -> void:
 	_seed=str(randi_range(10000,9999999))
 	selected_era=str(GameState.career.get("last_era",sim_data.default_era_id()))
 	var cfg:Dictionary=GameState.pending_campaign_config
-	if cfg.erase("return_from_map"):
+	if GameState.has_meta("letter_lead"):
+		var request:=str(GameState.get_meta("letter_lead"))
+		GameState.remove_meta("letter_lead")
+		var clue:=Post.route(request)
+		if clue.has("era"):
+			_route=clue
+			_lead=request
+			selected_era=clue.era
+			if clue.role!="":selected_archetype=clue.role
+	elif cfg.erase("return_from_map"):
 		selected_era=str(cfg.get("era",selected_era))
 		selected_archetype=str(cfg.get("archetype_id",selected_archetype))
 		selected_difficulty=str(cfg.get("difficulty_id",selected_difficulty))
@@ -137,9 +149,9 @@ func _build(turn:=false) -> void:
 	form.assemble(self,_campaign_name,_seed)
 	P.rule(page,P.color("line"))
 	row=P.row(page,17 if compact else 26)
-	var leave:=P.button(row,"Main menu",_leave,"quiet","",16)
+	var leave:=P.button(row,"Letters" if _lead!="" else "Main menu",_leave,"quiet","",16)
 	leave.custom_minimum_size=Vector2(120 if compact else 160,43 if compact else 53)
-	leave.tooltip_text="Esc   Return to the title screen"
+	leave.tooltip_text="Esc   Back to the letter" if _lead!="" else "Esc   Return to the title screen"
 	_status=P.text(row,"","body",16 if compact else 18,P.color("muted"),"",true)
 	_go=P.button(row,"Choose country",_on_proceed_pressed,"main","",18 if compact else 20)
 	_go.custom_minimum_size.x=241 if compact else 285
@@ -191,6 +203,15 @@ func refresh() -> void:
 	slides.refresh(arch,wait)
 	form.refresh(diff,initial)
 	_status.text=ERA_NOTES[selected_era] if not observer else "Observer mode follows local decisions. You can watch, change the speed and save. No career rewards."
+	if not _lead.is_empty() and not observer:
+		var fits_era:bool=(selected_era=="e1919")==(_route.era=="e1919")
+		var fits_role:bool=_route.role=="" or selected_archetype==_route.role
+		if fits_role and fits_era:
+			_status.text=_route.title+"    /    "+Post.ROUTES[_lead]
+		else:
+			var role:=" as "+str(sim_data.archetype_by_id[_route.role].name) if _route.role!="" else ""
+			var period:="in 1919" if _route.era=="e1919" else "after 1919"
+			_status.text="To follow the letter, play %s%s. You can also start a different game."%[period,role]
 	_go.text="Choose country" if not observer else "Choose where to watch"
 	_go.disabled=not form.valid_seed()
 
@@ -211,7 +232,10 @@ func _unhandled_input(event:InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if form.genes:form.show_genes(false)
 		elif slides.notes:slides.show_notes(false)
-		else:_leave()
+		else:
+			get_viewport().set_input_as_handled()
+			_leave()
+			return
 	elif event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed and not event.alt_pressed:
 		if get_viewport().gui_get_focus_owner() is LineEdit:return
 		if event.keycode>=KEY_1 and event.keycode<=KEY_6:
@@ -231,6 +255,7 @@ func _leave() -> void:
 	if _posted:return
 	_posted=true
 	AudioManager.play_sfx("ui_close")
+	if _lead!="":GameState.set_meta("return_letter",_lead)
 	GameState.goto_scene("res://src/scenes/MainMenu.tscn")
 
 

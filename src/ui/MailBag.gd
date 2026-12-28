@@ -117,9 +117,9 @@ func _pick(index:int) -> void:
 	var current:Dictionary=Post.LETTERS[_current]
 	_complete=Post.filed(current)
 	_available=Post.ready(current)
-	_page.present(current,_available,_complete,_clues)
+	_page.present(current,_available,_complete,_clues,can_browse)
 	_route.visible=not _available and can_browse
-	_route.text="Find Night Shift" if current.id=="face" else "Campaign setup"
+	_route.text=Post.route(Post.missing(current)).get("button","Campaign setup")
 	_route.tooltip_text="Find the scenario without starting a game" if current.id=="face" else "Choose a year and campaign. Nothing starts until you confirm."
 	_route.face(true)
 	_compare.visible=not _route.visible
@@ -132,6 +132,8 @@ func _pick(index:int) -> void:
 	_hint.tooltip_text="Reveal the clues" if _available else "Show recovery instructions for both copies"
 	_hint.face(true,_clues)
 	_note.text="Find both recordings in play. They can come from different campaigns."
+	if not _available and _clues and can_browse:
+		_note.text="Select a sealed envelope to follow that lead. Nothing starts until you confirm."
 	if not _available and _clues and not bool(GameState.settings.get("symptom_tapes",true)) and current.id not in ["wire","face"]:
 		_note.text="To preview a trait, turn on Trait Tapes in Gameplay options."
 	if _complete:
@@ -229,9 +231,18 @@ func _notification(what:int) -> void:
 		_reading_key()
 
 
-func _offer() -> void:
+func _offer(side:=-1) -> void:
 	if _available or not can_browse:return
-	browse.emit("night_shift" if Post.LETTERS[_current].id=="face" else "setup")
+	var route:=Post.route(Post.missing(Post.LETTERS[_current],side))
+	if not route.is_empty():browse.emit(route.request)
+
+
+func follow(source:String) -> void:
+	var i:=Post.find_letter(source)
+	if i<0:return
+	_pick(i)
+	if not _available and not _clues:_clue()
+	_keys[i].grab_focus()
 
 
 func _clue() -> void:
@@ -242,6 +253,9 @@ func _clue() -> void:
 
 
 func _play(eye:=-1) -> void:
+	if not _available and eye>=0 and _clues:
+		_offer(eye)
+		return
 	if is_instance_valid(_inspector) or not _available:return
 	var letter:Dictionary=Post.LETTERS[_current]
 	var pair:=Post.match_pair(letter)
@@ -366,6 +380,8 @@ func _draw() -> void:
 
 func _input(event:InputEvent) -> void:
 	if not UI.topmost(self):return
+	# A lead can change scene before the key handler returns.
+	var screen:=get_viewport()
 	if event.is_action_pressed("ui_cancel"):
 		dismiss()
 	elif event is InputEventKey and event.pressed and not event.echo and not event.alt_pressed and not event.ctrl_pressed:
@@ -374,7 +390,8 @@ func _input(event:InputEvent) -> void:
 				_pick(posmod(_current+(-1 if event.keycode==KEY_BRACKETLEFT else 1),_keys.size()))
 				_keys[_current].grab_focus()
 			KEY_1, KEY_2:
-				if _complete:_play(0 if event.keycode==KEY_1 else 1)
+				var side:=0 if event.keycode==KEY_1 else 1
+				if _page._eyes[side].visible:_play(side)
 			KEY_L:_read_aloud()
 			KEY_M:_silence()
 			KEY_SPACE:
@@ -384,7 +401,7 @@ func _input(event:InputEvent) -> void:
 				else:_play()
 			_:return
 	else:return
-	get_viewport().set_input_as_handled()
+	screen.set_input_as_handled()
 
 
 func dismiss() -> void:
