@@ -119,7 +119,44 @@
  "sy_sweating": {
   "no": 10,
   "date": "JUN 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A depot camera checks the standpipe. His sleeve knocks an empty dipper and there is only one last drop.",
+   "wear": 0.91,
+   "dye": "amber",
+   "edge_flare": 1.21,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 50276,
+   "revision": 8,
+   "origin": "kitchen",
+   "mode": "heat",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.21
+  },
+  "seconds": 5.0,
+  "source8": "Water detail, depot yard",
+  "receipt8": "Everyone knew the pipe had run dry. Every morning someone rinsed the tin cup and put it back on the hook.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind. A brass squeak.]"
+   },
+   {
+    "at": 0.944444,
+    "text": "[Tin hits wood. A single drop.]"
+   },
+   {
+    "at": 2.111111,
+    "text": "[Wool brushes his cheek.]"
+   },
+   {
+    "at": 3.555556,
+    "text": "[Ragged breath. A boot shifts.]"
+   }
+  ]
  },
  "sy_skin_lesions": {
   "no": 11,
@@ -824,7 +861,56 @@
   "no": 66,
   "date": "NOV 1920",
   "music": "newsreel",
-  "label": "WIRELESS"
+  "label": "WIRELESS",
+  "scan8": {
+   "medium": "film",
+   "note": "The family keeps the room quiet for the tuner. The first man to hear the signal forgets to lower his hand.",
+   "cuts": [
+    66,
+    128
+   ],
+   "dye": "amber",
+   "wear": 0.849,
+   "edge_flare": 0.39,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 17916,
+   "revision": 8,
+   "origin": "home",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    39,
+    76
+   ],
+   "print_date": "1920-11-02",
+   "splice_strength": 1.14
+  },
+  "seconds": 6.0,
+  "source8": "Parlour trial, 2 November 1920",
+  "receipt8": "Father called for us to keep still. When we asked what the man had said he offered us the headphones, one ear each.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A dial turns and clicks.]"
+   },
+   {
+    "at": 1.111111,
+    "text": "[Static swells into a whistle.]"
+   },
+   {
+    "at": 2.222222,
+    "text": "[The same broken syllable repeats.]"
+   },
+   {
+    "at": 3.611111,
+    "text": "[Scraping. A low murmur.]"
+   },
+   {
+    "at": 4.777778,
+    "text": "[A chair creaks. Someone draws breath.]"
+   }
+  ]
  },
  "hi_tutankhamun": {
   "no": 67,

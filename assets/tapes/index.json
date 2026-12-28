@@ -29,7 +29,13 @@
    "counter": 469,
    "clock_date": "MAR 04 1997",
    "clock_start": "8:03:17 PM",
-   "pickup": 0.51
+   "pickup": 0.51,
+   "thread_map": [
+    0.04,
+    0.473,
+    0.064,
+    0.125
+   ]
   },
   "seconds": 5.0,
   "source8": "Home video, upstairs",
@@ -114,7 +120,13 @@
    "clock_date": "MAR 18 1997",
    "clock_start": "11:58:02 PM",
    "pickup": 1.0,
-   "unravel_at": 4.96
+   "unravel_at": 4.96,
+   "thread_map": [
+    0.122,
+    0.25,
+    0.11,
+    0.181
+   ]
   },
   "seconds": 5.833333,
   "source8": "Ward door, night shift",
@@ -160,7 +172,13 @@
    "clock_date": "MAR 19 1997",
    "clock_start": "10:14:37 AM",
    "pickup": 1.07,
-   "kick_at": 4.766667
+   "kick_at": 4.766667,
+   "thread_map": [
+    0.672,
+    -0.412,
+    0.057,
+    0.177
+   ]
   },
   "seconds": 5.666667,
   "source8": "Visitors' phone, Wards 1–6",
@@ -214,7 +232,13 @@
    "counter": 2010,
    "clock_date": "MAR 23 1997",
    "clock_start": "7:31:09 AM",
-   "pickup": 0.49
+   "pickup": 0.49,
+   "thread_map": [
+    0.04,
+    0.473,
+    0.064,
+    0.125
+   ]
   },
   "seconds": 5.0,
   "source8": "Family camera, washstand",
@@ -258,7 +282,13 @@
    "counter": 1750,
    "clock_date": "MAR 25 1997",
    "clock_start": "4:18:33 PM",
-   "pickup": 0.65
+   "pickup": 0.65,
+   "thread_map": [
+    0.75,
+    -0.42,
+    0.025,
+    0.137
+   ]
   },
   "seconds": 6.0,
   "source8": "North wing, chair by the phone",
@@ -314,7 +344,13 @@
    "clock_date": "MAR 28 1997",
    "clock_start": "12:40:26 PM",
    "pickup": 0.76,
-   "unravel_at": 5.126667
+   "unravel_at": 5.126667,
+   "thread_map": [
+    0.062,
+    0.438,
+    0.091,
+    0.176
+   ]
   },
   "seconds": 5.666667,
   "source8": "Porter, radiology corridor",
@@ -506,7 +542,58 @@
    "ab_drug_1",
    "ab_drug_2"
   ],
-  "label": "ANTIBIOTICS"
+  "label": "ANTIBIOTICS",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A close-focus consumer camcorder tries to read his prescription, follows the failing grip to the wet sink and almost misses the fit.",
+   "strain": 104,
+   "grab": 77,
+   "wear": 0.86,
+   "duration": 6.66667,
+   "rate": 30,
+   "seed": 62986,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.433333,
+   "counter": 1273,
+   "clock_date": "MAY 04 1997",
+   "clock_start": "11:58:31 PM",
+   "thread_map": [
+    0.04,
+    0.473,
+    0.064,
+    0.125
+   ],
+   "pickup": 0.63,
+   "kick_at": 2.533333
+  },
+  "seconds": 6.666667,
+  "source8": "Bathroom copy, last refill",
+  "receipt8": "He wanted the label in focus in case they sent us away again. The cap was still tight when I picked it up.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Fan hum. Foil crackles.]"
+   },
+   {
+    "at": 1.2,
+    "text": "[Capsules rattle in the bottle.]"
+   },
+   {
+    "at": 2.466667,
+    "text": "[Two sharp taps. The bottle rolls.]"
+   },
+   {
+    "at": 3.666667,
+    "text": "[A cough, then two more.]"
+   },
+   {
+    "at": 5.4,
+    "text": "[He coughs again. Water drains.]"
+   }
+  ]
  },
  "ab_spore": {
   "no": 41,
@@ -678,7 +765,13 @@
    "grab_at": 8.133333,
    "strain_at": 4.4,
    "unravel_at": 8.033333,
-   "loss_at": 8.466667
+   "loss_at": 8.466667,
+   "thread_map": [
+    0.104,
+    0.32,
+    0.107,
+    0.184
+   ]
   },
   "seconds": 8.666667,
   "source8": "Berlin, night collections",
@@ -733,7 +826,61 @@
    "ab_rev_silent",
    "ab_rev_dead_tide"
   ],
-  "label": "BLOCK C"
+  "label": "BLOCK C",
+  "scan8": {
+   "medium": "vhs",
+   "note": "The camera starts low between a runaway cart and the crash rail, then tilts up into the first reaching hand.",
+   "grab": 190,
+   "loss": 195,
+   "strain": 105,
+   "wear": 1.13,
+   "duration": 6.66667,
+   "rate": 30,
+   "seed": 64951,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "grab_at": 6.3,
+   "strain_at": 3.466667,
+   "loss_at": 6.466667,
+   "counter": 2195,
+   "clock_date": "MAY 18 1997",
+   "clock_start": "3:33:51 AM",
+   "pickup": 1.11,
+   "unravel_at": 5.96,
+   "thread_map": [
+    0.124,
+    -0.454,
+    0.107,
+    0.245
+   ]
+  },
+  "seconds": 6.666667,
+  "source8": "Night porter, Radiology",
+  "receipt8": "I knew which one of them to watch. She was the only one who still remembered her way around the cart.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wheels rumble. Several people pant.]"
+   },
+   {
+    "at": 1.433333,
+    "text": "[A clatter by the rail.]"
+   },
+   {
+    "at": 2.766667,
+    "text": "[A groan. The lamp sputters.]"
+   },
+   {
+    "at": 4.133333,
+    "text": "[Footsteps crowd the microphone.]"
+   },
+   {
+    "at": 5.4,
+    "text": "[Close breath. A blow to the camera.]"
+   }
+  ]
  },
  "hi_blackhole": {
   "no": 61,
