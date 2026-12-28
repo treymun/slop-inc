@@ -169,7 +169,6 @@ def athlete(row,index,n):
            (centre(.718),.197,.136),(centre(.861),.217,.133,1.04),
            (centre(1.),.203,.117),(collar-.019*U,.161,.103),(collar,.084,.073)],shirt,X,Y)
         loft([(collar-.01*U,.106,.088),(collar+.009*U,.094,.077)],edge,X,Y)
-        loft([(collar,.067,.059),(neck,.059,.064),(neck+.032*U,.069,.069)],skin,X,Y)
         # Head swivels towards the pass, with a lower eyeline at the strike.
         ang=.211*cos(.127*f+alpha)+.29*sin(.043*f-alpha)
         if kicker:ang=at([(1,.031),(12,.29),(25,-.136),(39,-.119),(53,-.011),(74,-.519),(91,.036)])
@@ -179,15 +178,22 @@ def athlete(row,index,n):
         B=S.cross(A)
         head=neck+.109*U+.038*Y
         athead=lambda x,y,z:head+S*x+A*y+B*z
+        loft([(collar-.007*U,.068,.064),
+              (neck-.008*U-.006*Y,.058,.057),
+              (athead(0.,-.021,-.063),.056,.053),
+              (athead(0.,-.013,-.018),.054,.067)],skin,X,Y)
         loft([(athead(.0,.039,-.107),.031,.037,.727),
-           (athead(.0,.021,-.071),.066,.091,.87),(athead(.0,.0,-.023),.079,.104),
+           (athead(.0,.036,-.087),.054,.059,.91),
+           (athead(.0,.022,-.068),.067,.084,.91),(athead(.0,.0,-.023),.079,.103),
+           (athead(.0,.0,.006),.082,.099,.86),
+           (athead(.0,-.001,.024),.083,.101,.92),
            (athead(.0,-.003,.039),.084,.096),(athead(.0,-.021,.104),.069,.069),
            (athead(.0,-.019,.129),.014,.019)],skin,S,A)
         loft([(athead(.0,-.069,-.061),.051,.037,.631),
            (athead(.0,-.054,.014),.083,.063),(athead(.0,-.014,.064),.088,.111),
            (athead(.0,-.017,.103),.076,.091,1.17),(athead(.0,-.019,.143),.033,.034,.97)],hair,S,A)
-        loft([(athead(.0,.098,-.043),.024,.013),(athead(.0,.111,-.034),.018,.021),
-              (athead(.0,.09,.007),.009,.016)],skin,S,A)
+        loft([(athead(.0,.097,-.043),.017,.012,.73),(athead(.0,.109,-.034),.016,.013),
+              (athead(.0,.096,.014),.008,.012)],skin,S,A)
         if close:
             oval(athead(.0,.104,-.067),.024,.006,.009,(.146,.053,.019))
             oval(chest+X*.081+Y*.124-.071*U,.027,.031,.011,GREY)
@@ -197,8 +203,8 @@ def athlete(row,index,n):
         for side in (-1,1):
             oval(athead(side*.083,.011,-.011),.016,.033,.017,skin)
             if close:
-                oval(athead(side*.032,.092,.007),.016,.006,.011,INK)
-                oval(athead(side*.033,.091,.023),.023,.007,.009,hair)
+                oval(athead(side*.033,.091,.007),.017,.005,.009,INK)
+                oval(athead(side*.033,.093,.021),.024,.005,.011,hair)
             shoulder=chest+X*(.193*side)
             wrist=shoulder+X*side*(.081+.026*sin(f*.117+side)+1.533*crouch)+Y*(.119+.033*sin(.137*f)+
                   run*(.194+.21*sin(phase)*side))-U*(.524-.287*run-1.619*crouch)

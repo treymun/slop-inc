@@ -85,9 +85,47 @@ def postcast(tid,s,scene,actors,n):
         bedspread(scene,cast[1],.48,81,150,1.211,.77)
         bedspread(scene,None,.48,151,241,1.369,.84,True)
         lap(cast[2],-.039,.297,.621,151,241)
+        sleep_hands(cast[1])
     elif tid=="sy_fever":cooling(actors,scene,n)
     else:wings(actors["patient"],scene,n)
 
+
+
+def sleep_hands(a):
+    """The near hand draws across the ticking until she pushes on it.
+    The far palm rides up on the second pillow, then settles back on it."""
+    from modern8_contact import plant
+    from modern8_watch import align
+    for side in ("Left","Right"):
+        original=[m.to_quaternion() for m in glove_space(a,side)]
+        keys=[]
+        guides=[]
+        for f in range(81,151):
+            w=a["bp"][side+"Hand"][f-1].copy()
+            e=a["bp"][side+"ForeArm"][f-1].copy()
+            if side=="Left":
+                # Contact curve sampled on the fitted, dimpled mattress.
+                z=H.keyed([(81,.559),(85,.560),(93,.553),(97,.547),
+                    (102,.538),(107,.540),(114,.539),(119,.536),(125,.531),
+                    (131,.531),(137,.536),(140,.539),(141,.543)],f)
+                w.z+=(z-w.z)*H.keyed([(141,1.),(145,.0)],f)
+            elif f<112:
+                # Keep the fingertips just past her hair while the pillow
+                # carries her head, then draw them back into the light.
+                w+=V((-.111,.067,.0))*H.keyed([(101,1.),(112,.0)],f)
+                z=H.keyed([(81,.669),(88,.666),(94,.663),(98,.663),(102,.672),
+                           (105,.681),(108,.696),(112,.724)],f)
+                w.z+=(z-w.z)*H.keyed([(108,1.),(112,.0)],f)
+            elif f>=129:
+                w=V(H.keyed([(129,(-.263,1.731,.630)),(132,(-.236,1.755,.599)),
+                       (137,(-.217,1.773,.597)),(143,(-.211,1.781,.597)),
+                       (150,(-.214,1.783,.599))],f))
+                e=V(H.keyed([(129,(-.146,1.561,.556)),(137,(-.169,1.54,.581)),
+                     (150,(-.192,1.567,.589))],f))
+            keys.append((f,tuple(w),1.))
+            guides.append((f,tuple(e)))
+        plant(a,side,keys,guides,81)
+        align(a,side,lambda f:original[min(130,f-1) if side=="Right" else f-1])
 
 
 def fever(s):

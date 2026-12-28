@@ -234,8 +234,24 @@ def inlet(o,n):
         x,y=person["pos"][:2]
         if abs(x)<.826+(y+2.)*.039:continue
         sitting=person.get("kind","")=="sit"
-        crowd.append(spectator((x,y),person["yaw"],r.choice(["phone","watch","point","watch","watch"]),
-           r.randrange(1,115),sitting,tilt=.116))
+        member=spectator((x,y),person["yaw"],r.choice(["phone","watch","point","watch","watch"]),
+           r.randrange(1,115),sitting,tilt=.116)
+        # The last silhouettes, in order along the shore. The woman on
+        # the phone stops filming. Two people with their backs to the
+        # water brace when the crack comes from the tree line.
+        if abs(x-1.783)<.01 and abs(y-5.076)<.01:
+            member.update(yaw=149.,tilt=.051,evac="read")
+        elif abs(x-3.393)<.01 and abs(y-7.87)<.01:
+            member.update(yaw=233.,h=1.044,evac="point")
+        elif abs(x-3.82)<.01 and abs(y-7.106)<.01:
+            member.update(p=(4.043,7.336),yaw=108.,h=1.042,evac="pack")
+        elif abs(x-3.706)<.01 and abs(y-5.941)<.01:
+            member.update(p=(4.631,5.671),yaw=224.,h=.928,evac="brace")
+        elif abs(x-5.515)<.01 and abs(y-6.027)<.01:
+            member.update(p=(5.654,6.287),yaw=246.,h=.984,evac="cover")
+        elif not sitting and abs(x)<6.91:
+            member.update(evac="brace" if x<.0 else "pack")
+        crowd.append(member)
     ensemble(crowd,n,18,4,masked=True,individual=True)
     bounce((.0,1.361,2.544),(.0,-2.286,1.213),(1.,.067,.017),
          [(1,121.),(24,137.),(47,77.),(57,147.),(73,114.),(81,71.),(116,121.)],1.764)

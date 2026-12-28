@@ -93,6 +93,15 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
     claps=(mode=="clap")
     sports=(mode=="jump")
     screens=np.where(phone,lit*np.array([.943,.467,.217]),.039)
+    shore=individual and any("evac" in s for s in spots)
+    if shore:
+        event=np.array([s.get("evac","") for s in spots])[:,None]
+        books=(event=="read")
+        points_out=(event=="point")
+        turns=(event=="pack")
+        braces=(event=="brace")
+        hoods=(event=="cover")
+        spread=np.where(books|turns,.115,np.where(braces,.214,spread))
     if individual:
         # Additional silhouettes only when the audience is close.
         long=phase<2.071
@@ -106,6 +115,11 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
         hat=np.where(hair<.111,coat+np.array([.186,.149,.133]),gear*2.416)
         backs=phase2<2.221
         pack=np.where(backs,1.,.0)
+        if shore:
+            pack=np.where(turns|books,1.,np.where(braces,.0,pack))
+            crown=np.where(turns,1.,crown)
+            flowing=np.where(turns,.0,flowing)
+            shag=shag&~turns
         sack=color(BOTTOM)*1.379
         hair=hair*np.where(long,.507,1.)
         length=rnd(.157,.372)
@@ -164,6 +178,17 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
         q=shiftx*X+(.023*np.sin(a*.43)+seated*(-.309)-.079*rise*up)*Y
         pelvis=q+Z*(.892-.294*seated-bend+hop)
         chest=pelvis+X*(.023*np.cos(a)+.049*dip)+(slouch+.037*seated+.131*dip+.011*np.cos(a))*Y+(.491+breath*np.sin(a)-.03*dip)*Z
+        if shore:
+            read=books*ramp((f-117)/19.)
+            stoop=braces*(.117+.453*ramp((f-70)/26.)+.43*ramp((f-131)/14.))
+            cover=hoods*(.413+.587*ramp((f-108)/19.))
+            bend=stoop+.36*turns+.354*cover+.281*read
+            call=turns*ramp((f-107)/35.)
+            offset=-.102*stoop*Y-.129*stoop*Z-.047*turns*X+.044*read*X
+            pelvis=pelvis+offset
+            chest=chest+offset+.318*bend*Y-.126*bend*bend*Z-.116*read*X+.074*call*X
+            tiltup=tiltup-.66*stoop-.55*read-.39*cover+.074*turns
+            headturn=headturn-.821*call+.452*read+.416*stoop
         top=chest+.072*Z
         neck=top+.048*Z+Y*(.014+dip*.036)
         head=neck+.102*Z+Y*(.032-.071*tiltup)
@@ -229,6 +254,8 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
             # Knee and elbow circles maintain limb lengths at every beat.
             root=pelvis+X*(sign*.097)
             foot=Z*(.081+hop)+X*(sign*spread)+(.043*sign*fav-.103*rise*up)*Y
+            if shore:
+                foot+=sign*Y*(.169*turns-.113*books-.094*braces)
             knee=joint(root,foot,.411,.409,Y+.18*sign*X)
             loft([(foot-.037*Z,.079,.077,.67),(foot+.083*Z,.062,.071),(mix(foot,knee,.89),.065,.078),
                   (knee,.072,.081),(mix(knee,root,.61),.086,.091),(root,.092,.096)],pants,X,Y)
@@ -248,6 +275,16 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
             wrist=mix(wrist,phonehand,lifting*phone*(sign==fav))
             wrist=mix(wrist,camerahand,lifting*camera)
             wrist=mix(wrist,point,lifting*handout*(sign==fav))
+            if shore:
+                wrist=mix(wrist,chest+X*(sign*.143)+Y*.351-Z*.089,read)
+                wrist=mix(wrist,arm+Y*.466+.156*Z+.027*X,points_out*(sign==fav)*ramp((f-126)/18.))
+                wrist=mix(wrist,top+X*(sign*.113)+Y*.146+.131*Z,cover)
+                if sign==-1:
+                    wrist=mix(wrist,top+X*.021+Y*.236+.072*Z,stoop)
+                    wrist=mix(wrist,top-X*.198+Y*.149-.172*Z,1.*turns)
+                else:
+                    wrist=mix(wrist,pelvis+X*.126+Y*.294-.127*Z,stoop)
+                    wrist=mix(wrist,arm+X*.089+Y*.373+Z*(.189+.077*np.sin(a)),call)
             elbow=joint(arm,wrist,.294,.274,X*(.43*sign)-Z-.41*Y)
             loft([(arm+.04*Z,.061,.056),(arm,.084,.081),(mix(arm,elbow,.74),.065,.065),
                (elbow,.063,.064),(mix(elbow,wrist,.43),.058,.064),

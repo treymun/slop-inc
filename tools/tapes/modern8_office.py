@@ -243,7 +243,7 @@ def scrawl():
     peg=M("8 Pins",(.583,.342,.015),rough=.203,metal=.492)
     box("8 Bulletin",(.936,.032,.814),(.012,1.796,1.429),slate,.012)
     bill=empty("8 Invoice",(.024,1.771,1.741))
-    key(bill,"rotation_euler",[(1,(0.,-.039,.0)),(126,(0.,-.039,.0)),(132,(.024,.091,.0)),
+    key(bill,"rotation_euler",[(1,(0.,-.039,.0)),(126,(0.,-.039,.0)),(132,(-.016,.091,.0)),
             (138,(0.,.061,.0)),(148,(0.,.097,0.)),(162,(0.,.082,.0))])
     box("8 Fax",(.784,.003,.637),(0,0,-.301),paper,0.,parent=bill)
     print_on("8 Utility","M U N I C I P A L    W A T E R         04 / 02 / 97",(.002,-.002,-.043),.024,stamp,parent=bill)
@@ -254,8 +254,16 @@ def scrawl():
             rod("8 Perforation",(x,-.001,-.019-i*.027),(x,-.002,-.019-i*.027),.0042,ink,7,parent=bill)
     for z in (-.067,-.541,-.591):
         box("8 Rule",(.682,.0003,.002),(0,-.002,z),stamp,0.,parent=bill)
+    # The paper swings off the right pin around the centre one. Both side
+    # pins stay in the baize. Leave a little split in the loose upper edge.
     for x in (-.302,.0,.304):
-        sphere("8 Thumbtack",(x,-.008,0.),.01,peg,(1.,.572,1.),bill)
+        pt=V((.024+x*cos(.039),1.763,1.741+x*sin(.039)))
+        sphere("8 Thumbtack",pt,.01,peg,(1.,.572,1.))
+    split=empty("8 Split")
+    split.parent=bill
+    split.location=(.304,-.0023,.0)
+    key(split,"scale",[(126,(.0,)*3),(128,(1.,1.,.273)),(131,(1.,)*3)])
+    wire("8 Tear",[(.0,.0,.0),(-.0013,0.,.004),(.001,.0,.011),(-.001,.0,.017)],.0017,slate,split,False)
     # Grid stored as pairs x,y.
     lines={"I":"0757 3730 0050","T":"0767 3037","S":"6657170604536261501001","N":"00075057",
            "W":"0710345067","A":"00274760 1353","R":"00074756544303 2350","E":"57070050 0343",

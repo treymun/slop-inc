@@ -49,7 +49,7 @@ def prepare(tid,s):
          (77,-.0063,.174),(84,-.002,.18),(92,-.011,.199),(98,-.014,.132),
          (116,-.074,.017),(133,-.103,.036),(146,-.084,.053),(165,-.026,.014),(180,.003,.037)]:
         u=H.keyed([(1,.0),(92,.0),(112,.31),(152,.846),(180,1.)],f)
-        pos=(.3+.01*sin(.051*f)-.133*u,-3.001+.021*sin(.036*f)-.434*u,31.7+.003*cos(.156*f)+.174*u)
+        pos=(.3+.01*sin(.051*f)-.081*u,-3.001+.021*sin(.036*f)-1.162*u,31.7+.003*cos(.156*f)+.174*u)
         marks.append((f,pos,(pos[0]+21*x,pos[1]+21,pos[2]+21*h)))
     mark(s,marks,[(1,37),(13,44),(23,51),(38,138),(58,303),(71,331),
          (82,282),(89,153),(97,54),(109,29),(127,26),(151,31),(172,34),(180,32)],.0011,.773,329)
@@ -80,7 +80,7 @@ def finder(a,n):
     tr=nt.nodes.new("ShaderNodeBsdfTransparent")
     tr.inputs[0].default_value=(.162,.24,.238,1.)
     nt.links.new(tr.outputs[0],out.inputs["Surface"])
-    profile("Glass",tint,lambda u,v:(.086*(u-.5),.0,.054*(v-.5)),2,2,card)
+    profile("Glass",tint,lambda u,v:(.096*(u-.5),.0,.061*(v-.5)),2,2,card)
     frames=[]
     for f in range(1,n+1):
         u=H.keyed([(1,.44),(8,.016),(13,-.037),(22,.0),(76,.0),(84,.124),(98,.91),(123,1.)],f)
@@ -153,6 +153,12 @@ def vesper(n):
 
 def direct(tid,s,scene,actors,n):
     vesper(n)
+    silver(scene,"ec",72)
+    for ob in scene.objects:
+        if ob.type=="LIGHT" and ob.name.startswith("ec_lampl"):
+            ob.data.use_shadow=False
+        elif ob.type=="MESH" and ob.name.startswith("ec_lamp"):
+            ob.scale=(.534,.534,.534)
     r=Random(109)
     spots=[]
     for i in range(-4,5):
@@ -160,16 +166,20 @@ def direct(tid,s,scene,actors,n):
         spots.append(spectator((i*.671-.161,.961+.136*r.random(),30.),r.uniform(161,202),
                      r.choice(("camera","watch","point","cheer")),r.randint(66,94),tilt=.184))
     spots.append(spectator((1.052,.31,30.),172,"clap",87,tilt=.18))
-    spots.append(spectator((-.437,.831,30.),171,"cheer",83,h=.931,tilt=.211))
+    spots.append(spectator((-.057,.831,30.),171,"cheer",83,h=.931,tilt=.211))
     ensemble(spots,n,59)
     # The phone throws cool light onto the finder. The lighted doorway
     # reflects on the spectators only after the field iris has recovered.
     bounce((.373,-2.892,31.801),(.417,-2.38,31.733),(.26,.61,.97),
-           [(1,1.624),(41,.599),(89,.26),(112,.13)],.135)
+           [(1,1.014),(41,.599),(89,.26),(112,.13)],.135)
     bounce((.271,-4.517,32.264),(.361,-.529,31.449),(.331,.624,.921),
            [(1,11.),(41,9.),(71,3.1),(99,1.),(116,4.31),(161,4.73)],1.431)
     bounce((-1.916,-2.018,31.891),(.043,-1.146,31.514),(1.,.384,.101),
            [(1,.0),(91,.0),(102,13.71),(113,6.31),(122,13.4)],.526,True)
+    bounce((1.791,-3.291,31.517),(.141,-2.481,31.623),(1.,.541,.226),
+           [(1,.0),(97,.0),(105,4.57),(138,6.17),(152,5.34)],.439)
+    bounce((.193,1.431,31.447),(-.141,-1.171,31.514),(1.,.401,.167),
+           [(1,.0),(92,.0),(94,5.4),(98,1.97),(103,9.677)],1.716)
     exposure(scene,[(1,-.371),(11,-.371),(25,-.461),(38,-.09),(54,.076),
                   (67,.424),(72,.34),(78,.363),(86,.717),(99,-.18),(117,.073),(137,.236)])
     focus(scene,[(1,.42),(11,.449),(19,.46),(24,1.21),(29,31.),(36,6300.),
@@ -190,4 +200,78 @@ def postcast(tid,s,scene,actors,n):
           [(1,(-.37,-1.201,31.176)),(82,(-.396,-1.279,31.494)),(158,(-.137,-1.166,31.463))])
     align(b,"Right",lambda f:Quaternion(U,1.671)@Quaternion((.0,1.,.0),-.81+.31*sin(f*.081))
             @Quaternion((1.,.0,.0),-1.427),[(1,.0),(59,.0),(86,1.),(n,1.)])
+
+
+
+def silver(scene,prefix,contact):
+    """Resolve the corona at the long end of the lens. Variable length
+    streamers extend from a thin rim, obscured at centre by the actual
+    moon. Give the last, much smaller bead a glancing diffraction spike."""
+    import numpy as np
+    cor=scene.objects[prefix+"_corona"]
+    bead=scene.objects[prefix+"_bead"]
+    for v in bead.data.vertices:
+        v.co*=.314
+    for i in range(4):
+        prom=scene.objects[prefix+"_prom"+str(i)]
+        for p in prom.data.vertices:
+            p.co.x*=.446+.123*cos(i*4.)
+            p.co.z*=.321+.148*sin(i*4.)
+    def raster(name,n):
+        img=bpy.data.images.new(name,n,n,alpha=True,float_buffer=True)
+        img.colorspace_settings.name="Non-Color"
+        img.alpha_mode="CHANNEL_PACKED"
+        xy=np.linspace(-1.,1.,n,dtype=np.float32)
+        x,y=np.meshgrid(xy,xy)
+        a=np.arctan2(y,x)
+        r=np.sqrt(x*x+y*y)
+        return img,a,r
+    def fill(img,pixels):
+        img.pixels.foreach_set(np.stack(pixels,axis=2).astype('f').ravel())
+        img.update()
+    img,a,r=raster("8 Solar field",768)
+    r=r*5
+    u=np.maximum(.0,r-1.043)
+    # Radial structure with two longer fans towards the equator,
+    # widening as they run out. No black surround over the sky colour.
+    bend=a+.147*np.sin(a*3.052)*np.minimum(1.,u)
+    f1=.41+.19*np.cos(bend*2.-.641)+.08*np.sin(bend*5.81+.611)
+    f2=.49+.21*np.sin(13*bend+.72)+.146*np.sin(18*bend+.987)
+    beam=np.exp(-u/(.19+f1*(.12+f2**3*1.49)))
+    chop=.5+.19*np.cos(94*bend+np.sin(31*bend))+.14*np.sin(bend*63.+.11)
+    fine=.53+.11*np.sin(116*bend-.14)+.18*np.sin(bend*187.)
+    length=(.097+f1*.413+.194*chop)
+    flux=beam*(.123+.673*chop+.39*fine)+.14*np.exp(-u/length)
+    flux+=.93*np.exp(-u/.123)
+    bright=np.minimum(1.,flux)*np.maximum(.0,np.minimum(1.,4.891-r))
+    tone=.761+.148*f2
+    fill(img,[tone, .946+.151*chop,1.+.297*fine,bright])
+    mat=cor.active_material
+    node=next(k for k in mat.node_tree.nodes if k.type=="TEX_IMAGE")
+    node.image=img
+    em=next(k for k in mat.node_tree.nodes if k.type=="EMISSION")
+    em.inputs["Strength"].default_value=3.67
+    # A small optical star. This is fixed to the last visible sliver.
+    img,a,r=raster("8 Diamond",384)
+    cross=np.exp(-np.abs(np.sin((a+.34)*2.))*r*135.)
+    cross+=.387*np.exp(-np.abs(np.sin((a-.441)*2.))*r*227.)
+    s=np.minimum(1.,np.exp(-r*11.)+.37*np.exp(-r*3.21)*cross)
+    s*=np.clip((.997-r)*3.,.0,1.)
+    flat=np.full_like(s,1.)
+    fill(img,[flat,.936*flat,.841*flat,s])
+    mat=cor.active_material.copy()
+    nt=mat.node_tree
+    nt.animation_data_clear()
+    node=next(k for k in nt.nodes if k.type=="TEX_IMAGE")
+    node.image=img
+    burst=next(k for k in nt.nodes if k.type=="EMISSION")
+    burst.inputs["Strength"].default_value=14.
+    amp=nt.nodes["corona_k"].outputs[0]
+    for delta,value in ((-7,.0),(-5,.179),(-3,1.),(-1,.29),(1,.0)):
+        amp.default_value=value
+        amp.keyframe_insert("default_value",frame=contact+delta)
+    star=H.disk("8 Last ray",cor.dimensions.x*.154,bead.location,mat,48)
+    star.rotation_mode="QUATERNION"
+    star.rotation_quaternion=cor.rotation_quaternion
+    H.hide_keys(star,[(0,0),(contact-6,1),(contact+2,0)])
 

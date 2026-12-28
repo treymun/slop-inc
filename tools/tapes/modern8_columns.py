@@ -18,8 +18,8 @@ def prepare(tid,s):
     o=gallery(s,1)
     lead=s["extras"][0]
     for k in ("glb","char","clips"):lead[k],s[k]=s[k],lead[k]
-    o.update(amb=.612,stone_tint=(.887,.821,.753),sun=6.614,sun_deg=.537,
-         fill=.573,sun_s=14.,glare_s=3.117,cam_pos=(5.021,4.431,1.731),n_crowd=236,ring_s=1.634)
+    o.update(amb=.723,stone_tint=(.876,.853,.873),sun=6.614,sun_deg=.537,
+         fill=.819,sun_s=14.,glare_s=3.117,cam_pos=(5.021,4.431,1.731),n_crowd=314,ring_s=1.634)
     s.update(fx={},props={},inplace=1.,light_scale=.914,ambient_scale=.831,pos=(5.161,5.621,.082),yaw=-29.)
     s["scan8"].update(flare=69,handset=133,wear=.657,pickup=1.093,cuts=[84])
     lead.update(pos=(2.739,7.371,.082),yaw=137.)
@@ -34,17 +34,17 @@ def prepare(tid,s):
         [(1,.29,.13),(39,.27,.81),(71,.279,.61),(123,-.431,.611),(176,.714,.447)],
         cut="short04",shirt="oxford",pocket=False,tie=False,lived=True,tuck=True,
         blink=[14,33,56,81,99,146,166,178],gripR=[(1,.27),(39,.07),(68,.14),(133,.27),(176,.161)])
-    pose(s,"Head","x",[(1,14),(17,-2),(32,-7),(47,-41),(79,-46),
+    pose(s,"Head","x",[(1,-23),(9,-31),(17,-29),(22,-38),(32,-57),(47,-49),(79,-46),
         (112,-33),(144,-48),(154,-32),(163,-16),(172,-37),(180,-45)])
-    pose(s,"Head","y",[(1,12),(14,-14),(24,-11),(39,-32),(69,-16),(112,-21),(145,-14),(159,-18),(174,-12)])
-    pose(s,"Spine01","x",[(1,-3),(21,4),(33,-1),(46,-16),(77,-15),(149,-17),(162,-7),(176,-19)])
+    pose(s,"Head","y",[(1,11),(14,21),(24,14),(39,-17),(69,-16),(112,-21),(145,-14),(159,-18),(174,-12)])
+    pose(s,"Spine01","x",[(1,-6),(21,-8),(33,-12),(46,-16),(77,-15),(149,-17),(162,-7),(176,-19)])
     pose(lead,"Head","x",[(1,-27),(41,-43),(121,-31),(161,-51),(180,-39)])
     pose(lead,"Spine01","x",[(1,-6),(62,-21),(117,-13),(154,-27),(179,-19)])
     # Chipped capitals frame both takes. Past the splice, lose the ring
     # momentarily before finding it again and tilting back to the faces.
     marks=[]
-    vals=[(1,5.647,3.983,1.629,-18.,-6.),(12,5.492,4.164,1.554,-18.,-4.),
-      (22,5.276,4.289,1.626,-13.,.0),(33,5.073,4.421,1.706,-18.,6.3),
+    vals=[(1,5.267,3.983,1.571,-5.,-5.),(12,5.226,4.164,1.544,-4.,-3.),
+      (22,5.147,4.289,1.614,-7.,-3.6),(33,5.073,4.421,1.674,-13.,1.3),
       (41,4.91,4.482,1.883,-8.,13.),(53,4.693,4.663,1.916,13.,31.),
       (61,4.461,4.613,1.942,5.,54.),(71,4.381,4.557,2.079,-7.,71.),
       (81,4.373,4.42,2.054,-12.,77.),(83,4.341,4.451,2.086,-9.,78.),
@@ -65,13 +65,20 @@ def shades(a):
     uv=empty("8 Solar glasses")
     bone=skin_frames(a,"Head")
     centre=nose(a)
-    shell=M("8 Azure",(.026,.133,.329),rough=.56)
-    mirror=M("8 Film",(.126,.061,.031),rough=.179,metal=.719)
+    shell=W.cloth("8 Azure",(.024,.136,.219),(.073,.197,.341),thread=.0027)
+    mirror=M("8 Film",(.087,.053,.049),rough=.2,metal=.861)
+    white=M("8 White ink",(.784,.677,.513),rough=.619)
+    gold=M("8 Sun ink",(.761,.319,.067),rough=.571)
     for sign in (-1,1):
-        box("8 Frame",(.089,.007,.066),(.041*sign,.004,.029),shell,.003,parent=uv)
-        box("8 Foil",(.069,.007,.041),(.038*sign,.002,.029),mirror,.003,parent=uv)
-        box("8 Arm",(.006,.16,.023),(.086*sign,.081,.037),shell,.002,parent=uv)
-        rod("8 Curve",(.086*sign,.144,.038),(.086*sign,.178,.007),.007,shell,parent=uv)
+        box("8 Frame",(.083,.003,.058),(.041*sign,.009,.036),shell,.001,parent=uv)
+        box("8 Foil",(.058,.002,.034),(.037*sign,.007,.034),mirror,.001,parent=uv)
+        box("8 Trim",(.053,.001,.0013),(.037*sign,.006,.055),white,.0,parent=uv)
+        box("8 Arm",(.003,.158,.021),(.081*sign,.085,.038),shell,.001,parent=uv)
+        rod("8 Curve",(.081*sign,.153,.038),(.081*sign,.174,.007),.005,shell,parent=uv)
+        for j in range(4):
+            box("8 Stripe",(.001,.013,.0018),(.083*sign,.031,.032+.0034*j),white,.0,parent=uv)
+    rod("8 Sun",(.0,.005,.041),(.0,.006,.041),.006,gold,20,parent=uv)
+    rod("8 Ring",(.0,.004,.041),(.0,.005,.041),.0046,shell,20,parent=uv)
     fasten(uv,bone,centre)
     key(uv,"scale",[(1,(1.,)*3),(83,(1.,)*3),(84,(.0,)*3)])
 
@@ -105,7 +112,7 @@ def fan(a,n):
         wave=.617*cos(.39*f)+.086*sin(.81*f)
         rot=Quaternion(U,-.217+.23*up)@Quaternion((.0,1.,.0),.313+.144*up)
         rot=rot@Quaternion((1.,.0,.0),.334+.719*wave*up)
-        pos=V((5.302-.037*up,5.284-.069*up,1.241+.219*up+.019*wave*up))
+        pos=V((5.342+.042*up,5.284-.069*up,1.241+.16*up+.021*wave*up))
         poses.append(Matrix.Translation(pos)@rot.to_matrix().to_4x4())
     fasten(unit,poses,(.0,.0,.0))
     pts=[(f,m@V((.04378,.098338,-.082719)),1.)for f,m in enumerate(poses,1)]
@@ -199,30 +206,85 @@ def shade(n):
              (83,(x-2.03,y+.163,z-.27)),(148,(x-5.,y+.836,z-.72))])
 
 
+def wear():
+    """Weathering in world coordinates breaks up the repeating bands of
+    stone. Fill the narrow cuts as if they had been scoured by sand."""
+    for mat in list(bpy.data.materials):
+        if not mat.name.startswith(("lx_shaft","lx_capital","lx_arch","lx_plinth","lx_plain")):continue
+        tree=mat.node_tree
+        if not tree:continue
+        nodes=tree.nodes
+        hook=tree.links.new
+        bs=next((k for k in nodes if k.type=="BSDF_PRINCIPLED"),None)
+        if not bs or not bs.inputs["Base Color"].is_linked:continue
+        world=nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+        grain=nodes.new("ShaderNodeTexNoise")
+        hook(world,grain.inputs["Vector"])
+        grain.inputs["Scale"].default_value=1.346
+        grain.inputs["Detail"].default_value=7.5
+        grain.inputs["Roughness"].default_value=.764
+        tone=nodes.new("ShaderNodeValToRGB")
+        hook(grain.outputs[0],tone.inputs[0])
+        a,b=tone.color_ramp.elements
+        a.position=.223
+        b.position=.719
+        a.color=(.286,.217,.142,1.)
+        b.color=(1.294,1.13,1.082,1.)
+        wash=nodes.new("ShaderNodeMixRGB")
+        wash.blend_type="MULTIPLY"
+        wash.inputs[0].default_value=.771
+        hook(bs.inputs["Base Color"].links[0].from_socket,wash.inputs[1])
+        hook(tone.outputs[0],wash.inputs[2])
+        sand=nodes.new("ShaderNodeMixRGB")
+        sand.blend_type="MIX"
+        sand.inputs[0].default_value=.317
+        sand.inputs[2].default_value=(.486,.301,.162,1.)
+        hook(wash.outputs[0],sand.inputs[1])
+        hook(sand.outputs[0],bs.inputs["Base Color"])
+        bump=nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value=.41
+        bump.inputs["Distance"].default_value=.015
+        hook(grain.outputs[0],bump.inputs["Height"])
+        if bs.inputs["Normal"].is_linked:
+            hook(bs.inputs["Normal"].links[0].from_socket,bump.inputs["Normal"])
+        hook(bump.outputs["Normal"],bs.inputs["Normal"])
+    stone=M("8 Bedding",(.481,.363,.286),tex="concrete.png",tile=.619)
+    sand=M("8 Sand",(.571,.415,.257),tex="concrete.png",tile=.681)
+    r=Random(4731)
+    for j in range(18):
+        y=4.03+.773*j
+        x=5.99
+        while x>-6.:
+            w=r.uniform(.761,1.531)
+            box("8 Paving",(w-.009,.764,.039),(x-.5*w,y,.064),stone if r.random()<.67 else sand,.009)
+            x-=w
+
+
 def direct(tid,s,scene,actors,n):
     shade(n)
+    wear()
     r=Random(23)
     places=[]
     for i,spot in enumerate(s["set_opts"]["_spots"]):
         x,y,z=spot["pos"]
-        if y<7.1 or (y<10 and 1.6<x<3.9):continue
+        if y<9.91 or (y<11.4 and 1.6<x<4.2):continue
         places.append(spectator((x,y,z),spot["yaw"],r.choice(("watch","clap","cheer","phone","point")),
                 r.randint(64,102),tilt=.681))
     ensemble(places,n,235,dress=[(.617,.609,.479),(.091,.216,.194),(.637,.297,.16),
         (.13,.164,.137),(.286,.141,.063),(.139,.078,.047),(.233,.129,.286)])
-    bounce((4.917,4.366,3.014),(5.361,5.563,1.141),(.857,.918,1.),
-             [(1,14.17),(83,17.36),(84,.13),(138,.219),(174,.771)],1.14)
-    bounce((6.136,5.093,2.814),(4.316,5.631,1.431),(.029,.513,.69),
-            [(1,117.),(83,107.),(84,.37),(171,1.316)],.686,True)
+    bounce((4.917,4.366,3.014),(5.361,5.563,1.141),(1.,.814,.627),
+             [(1,8.17),(83,9.36),(84,.13),(138,1.79),(174,1.671)],1.14)
+    bounce((6.136,5.093,2.814),(4.316,5.631,1.431),(.381,.679,.987),
+            [(1,36.),(83,27.),(84,.37),(141,7.614),(171,5.716)],.686,True)
     bounce((4.123,7.941,2.031),(5.107,5.231,1.614),(1.,.516,.239),
-            [(1,218.),(83,218.),(84,3.71),(137,5.4),(163,7.7)],1.473,True)
+            [(1,167.),(83,153.),(84,3.71),(137,34.4),(163,41.7)],1.473,True)
     # Illumination from the last sliver of sky over the pylons and a
     # reflected blue from the eclipsed dome keep the carving in relief.
-    for az,el,power,col in ((101.,18.,.173,(1.,.494,.239)),(-51.,16.,.106,(.417,.657,1.))):
+    for az,el,power,col in ((101.,18.,.204,(1.,.494,.239)),(-51.,16.,.172,(.417,.657,1.))):
         sun=H.sun(az,el,col,.0,angle=15.,shadow=False,name="8 Sky")
         intensity(sun,[(1,.0),(83,.0),(84,power)])
     exposure(scene,[(1,-.664),(24,-.741),(53,-.916),(66,-1.1),(83,-1.263),
-           (84,-.877),(93,-.109),(113,.271),(139,.117),(148,.011),(161,.717),(180,.559)])
+           (84,-.877),(93,-.109),(113,.271),(139,.117),(148,.421),(161,.763),(180,.689)])
     focus(scene,[(1,1.546),(17,1.347),(27,1.28),(33,1.647),(38,3.261),
        (54,9.447),(69,53.),(83,3702.),(84,139.),(97,5081.),(125,5002.),
        (142,11.119),(149,7.284),(156,2.473),(161,1.691),(175,2.819),(180,2.191)],6.76)
