@@ -1,199 +1,339 @@
 extends Control
+## A single physical location backs the portrait and enlarged view.
+## It receives public fields, never advances simulation or consumes its RNG.
+const Atlas:=preload("res://src/map/city/CityAtlas.gd")
+const Street:=preload("res://src/map/city/StreetScene.gd")
+const Streets:=preload("res://src/map/city/Streets.gd")
+const Conditions:=preload("res://src/map/WorldConditions.gd")
 
-## Both views share one material. This is a visualisation of the current
-## region, so opening it never advances simulation time or draws from its RNG.
-const CITY_SHADER := preload("res://assets/shaders/city_window.gdshader")
-const HERITAGE := {
-	"fra":1, "gbr":4, "egy":7, "tur":7, "irn":7, "irq":7, "syr":7, "mar":7,
-	"tun":7, "dza":7, "pak":7, "uzb":7, "rus":8, "ukr":8, "blr":8, "tha":11,
-	"khm":11, "mmr":11, "btn":11, "lao":11, "npl":11, "tib":11, "aut":13,
-	"cze":13, "swe":13, "est":13, "bel":13, "hun":13, "dnk":13, "irl":13,
-	"nld":13, "che":13, "pol":13, "ita":13, "esp":13, "nor":13, "prt":13
-}
-const MODERN := {
-	"jpn":2, "can":3, "gul":5, "usa":6, "chn":9, "deu":10, "mys":12,
-	"bra":14, "aus":15, "kor":3, "nzl":3, "twn":6, "sau":7, "ind":7
-}
-const ARCHIVE := {
-	"deu":13, "can":13, "aus":13, "jpn":11, "chn":11, "kor":11, "sau":7, "ind":7
-}
-const MOUNTAIN_CITIES := [
-	"afg", "arm", "bol", "bra", "btn", "che", "chl", "geo", "grl", "irn",
-	"isl", "ita", "jpn", "kaz", "kgz", "kor", "mex", "mng", "npl", "tib", "tjk"
-]
 
 var city: String
-var thumbnail := ColorRect.new()
-var _mat := ShaderMaterial.new()
-var _window := PanelContainer.new()
-var _name := Label.new()
-var _details := Label.new()
-var _region := ""
-var _target: Vector3
-var _current: Vector3
+var thumbnail:=TextureRect.new()
+var _street: Dictionary={}
+var _atlas: Dictionary={}
+var _data: SimData
+var _scene: Street
+var _port:=SubViewport.new()
+var _window:=PanelContainer.new()
+var _image:=TextureRect.new()
+var _name:=Label.new()
+var _location:=Label.new()
+var _pending:=Label.new()
+var _details:=Label.new()
+var _report:=Label.new()
+var _view:=Button.new()
+var _close:=Button.new()
+var _angle:=0
+var _day:=0
+var _dirty:=false
+var _still:=false
+var _delay:=.0
+var _pace:=.0
+var _loaded:=""
+var _requested:=""
+var _settings:=""
+var _quality:=2
+var _transition: Tween
+var _job:=-1
+var _job_address:=""
+var _draft:Streets
+var _present:=false
+
+
+static func locality(data: SimData, rid: String) -> Dictionary:
+	return Atlas.locality(data,rid)
+
+
+func street_summary() -> Dictionary:
+	return _street.duplicate(true)
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mat.shader = CITY_SHADER
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	thumbnail.name="Model"
 	thumbnail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	thumbnail.material = _mat
+	thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	for image in [thumbnail,_image]:
+		image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		image.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	_port.name="StreetCamera"
+	_port.size=Vector2i(16,8)
+	_port.own_world_3d=true
+	_port.gui_disable_input=true
+	_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	_window.visible=false
+	_window.name="StreetWindow"
+	set_process(false)
 
 
 func _ready() -> void:
-	_window.visible = false
-	_window.add_theme_stylebox_override("panel", ThemeFactory.make_panel_style(
-		ThemeFactory.COL_PANEL_SOLID, ThemeFactory.COL_BORDER_BRIGHT, 2, 1, 10, 8))
+	add_child(_port)
+	_window.add_theme_stylebox_override("panel",ThemeFactory.make_panel_style(
+		ThemeFactory.COL_PANEL_SOLID,ThemeFactory.COL_BORDER_BRIGHT,2,1,13,10))
 	add_child(_window)
 	_window.add_to_group("country_panorama")
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 6)
+	var body:=VBoxContainer.new()
+	body.add_theme_constant_override("separation",7)
 	_window.add_child(body)
-	var top := HBoxContainer.new()
+	var top:=HBoxContainer.new()
+	top.add_theme_constant_override("separation",9)
 	body.add_child(top)
-	_name.add_theme_font_override("font", ThemeFactory.font_display_bold())
-	_name.add_theme_font_size_override("font_size", 18)
-	_name.clip_text = true
-	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(_name)
-	var close := Button.new()
-	close.text = "CLOSE"
-	ThemeFactory.style_ghost_button(close, 11)
-	close.pressed.connect(_window.hide)
-	top.add_child(close)
-	var panorama := ColorRect.new()
-	panorama.material = _mat
-	panorama.set_instance_shader_parameter("caption", 0.0)
-	panorama.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panorama.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	panorama.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			panorama.accept_event()
-			_window.hide()
+	var names:=VBoxContainer.new()
+	names.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	names.add_theme_constant_override("separation",1)
+	top.add_child(names)
+	_label(_location,ThemeFactory.font_caps(),11,ThemeFactory.COL_AMBER)
+	_label(_name,ThemeFactory.font_display_bold(),20,ThemeFactory.COL_TEXT)
+	names.add_child(_location)
+	names.add_child(_name)
+	for button in [_view,_close]:
+		ThemeFactory.style_ghost_button(button,12)
+		button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		top.add_child(button)
+	_close.text="CLOSE"
+	_close.pressed.connect(_window.hide)
+	_view.text="CHANGE VIEW"
+	_view.tooltip_text="Move to the other camera."
+	_view.pressed.connect(_switch)
+	_image.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_image.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	_image.tooltip_text="Change camera"
+	_image.gui_input.connect(func(event:InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			_image.accept_event()
+			_switch()
 	)
-	body.add_child(panorama)
-	_details.add_theme_font_override("font", ThemeFactory.font_caps())
-	_details.add_theme_font_size_override("font_size", 12)
-	_details.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	_details.clip_text = true
-	_details.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	body.add_child(_image)
+	_label(_pending,ThemeFactory.font_body(),15,ThemeFactory.COL_TEXT_MUTED)
+	_pending.text="Reconstructing street"
+	_pending.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	_pending.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	_pending.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_image.add_child(_pending)
+	_pending.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_label(_details,ThemeFactory.font_body_semi(),14,ThemeFactory.COL_TEXT)
+	_label(_report,ThemeFactory.font_body(),13,ThemeFactory.COL_TEXT_MUTED)
 	body.add_child(_details)
-	visibility_changed.connect(func():
-		if not is_visible_in_tree():
-			_window.hide()
-	)
+	body.add_child(_report)
+	visibility_changed.connect(_visibility)
+	thumbnail.visibility_changed.connect(_visibility)
+	_window.visibility_changed.connect(_visibility)
+	_visibility()
+
+
+func _label(label:Label,font:Font,px:int,tint:Color) -> void:
+	label.add_theme_font_override("font",font)
+	label.add_theme_font_size_override("font_size",px)
+	label.add_theme_color_override("font_color",tint)
+	label.clip_text=true
+	label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+
+
+func _visibility() -> void:
+	if not is_inside_tree():return
+	if not is_visible_in_tree():
+		_window.hide()
+	var wanted:=is_visible_in_tree() and (_window.visible or thumbnail.is_visible_in_tree())
+	if not wanted:_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	_present=wanted and not _street.is_empty()
+	set_process(_present or _job!=-1)
+	_dirty=true
+
+
+func set_still(site:Dictionary={}) -> void:
+	_still=true
+	if not site.is_empty() and not _street.is_empty():
+		_street.station=site
+		_street.powered=not _street.vacant and bool(site.get("power",_street.powered))
+		_street.open=not _street.vacant and bool(site.get("open",_street.open))
+		_street.service=str(site.get("service",""))
+		var where:=str(site.get("city",city))
+		if where!=city:
+			_street.city=where
+			_address()
+	_delay=.0
+	_dirty=true
+	_visibility()
+
+
+func show_thumbnail(enabled:bool) -> void:
+	thumbnail.visible=enabled
+	if not enabled:_window.hide()
+	_visibility()
 
 
 func toggle_panorama() -> void:
-	_window.visible = not _window.visible
+	if _street.is_empty():return
+	_window.visible=not _window.visible
 	if _window.visible:
 		_position_window()
+		_window.move_to_front()
+		_delay=.0
+		_caption()
+		_visibility()
 
 
-func show_thumbnail(enabled: bool) -> void:
-	thumbnail.visible = enabled
-	if not enabled:
-		_window.hide()
+func _switch() -> void:
+	if not _scene or not _window.visible:return
+	_angle=1-_angle
+	_street.camera=_camera_name()
+	_caption()
+	_scene.camera_view(_angle)
+	_dirty=true
+	if _transition:_transition.kill()
+	if not bool(GameState.settings.get("reduced_motion",false)):
+		_image.self_modulate.a=.69
+		_transition=create_tween()
+		_transition.tween_property(_image,"self_modulate:a",1.,.212).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _camera_name() -> String:
+	if _atlas.is_empty():return "Street"
+	match _atlas.layout:
+		"quay","river","canal","lake":return "Waterfront" if _angle==0 else "Moorings"
+		"rail":return "Approach" if _angle==0 else ("Platform" if _atlas.architecture=="tokyo" else "Entrance")
+		"market":return "Market square" if _angle==0 else "Arcade"
+		"harbour":return "Quayside" if _angle==0 else "Harbour"
+		_:return "Avenue" if _angle==0 else "Crossing"
 
 
 func _position_window() -> void:
-	var available_h := get_viewport_rect().size.y - global_position.y - 172.0
-	var w := minf(minf(928.0, global_position.x - 54.0), available_h * 2.13)
-	# Keep the map around the panorama usable. It follows UI scaling,
-	# window resizing and the inspector's entrance animation.
-	_window.size = Vector2(maxf(240.0,w), maxf(112.0,w/2.13) + 72.0)
-	_window.position = Vector2(-_window.size.x - 27.0, -14.0)
+	var extent:=get_viewport_rect().size
+	var anchor:=global_position
+	var right:=clampf(anchor.x-24.,minf(extent.x-18.,446.),extent.x-18.)
+	var w:=minf(1184.,minf(right-22.,maxf(334.,extent.y-199.)*2.043))
+	var h:=minf(extent.y-54.,(w-26.)*.499+124.)
+	_window.size=Vector2(w,h).round()
+	var y:=clampf((extent.y-_window.size.y)*.491,18.,maxf(18.,extent.y-_window.size.y-32.))
+	_window.position=(Vector2(right-_window.size.x,y)-anchor).round()
 
 
-func _process(delta: float) -> void:
-	if not is_visible_in_tree():
+func _address() -> void:
+	city=str(_street.city)
+	_atlas=Atlas.locality(_data,_street.region,city)
+	var previous:=_requested
+	_requested="%s/%s/%s/%d"%[_atlas.era,_street.region,city,_quality]
+	if previous!=_requested:
+		if _scene:_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		_angle=0
+		var ready_here:=_scene and _loaded==_requested
+		if ready_here:_scene.camera_view(_angle)
+		thumbnail.texture=_port.get_texture() if ready_here else null
+		_image.texture=thumbnail.texture
+		_pending.visible=not ready_here
+		_delay=.0 if _window.visible or _still else .027
+	_street.merge(_atlas,true)
+	_street.camera=_camera_name()
+
+
+func _caption() -> void:
+	if _street.is_empty():return
+	var c:=_street
+	_location.text="RECONSTRUCTION    /    DAY %d    /    %s"%[_day,c.camera.to_upper()]
+	_name.text="%s   ·   %s"%[city,c.district]
+	var grid:=("Dark streets" if _atlas.archive else "Blackout") if c.grid<.124 else ("Power cuts" if c.grid<.749 else ("Street lamps" if _atlas.archive else "Grid online"))
+	var traffic:="Streets empty" if c.vacant else ("Little movement" if c.activity<.19 else ("Light traffic" if c.activity<.52 else "Busy streets"))
+	var sky:=str(c.weather).capitalize()
+	_details.text="%s   ·   %s   ·   %s   ·   %s"%[str(c.light).capitalize(),sky,grid,traffic]
+	if c.station.is_empty():
+		var message:="Access suspended" if c.closed else ("Emergency response" if c.emergency>.366 else "Local conditions")
+		_report.text="%s   /   %s   /   %s"%[_data.region_by_id[c.region].name,str(c.season).capitalize(),message]
+	else:
+		var access:=str(c.station.get("access","")).capitalize()
+		if not c.open:access="Closed"
+		elif access.is_empty():access="Open"
+		var status:="On air" if c.station.get("on_air",false) else "Off air"
+		var power:="Power on" if c.powered else "No power"
+		_report.text="%s   /   %s   ·   %s   ·   %s"%[c.service,access,power,status]
+	for item in [_location,_name,_details,_report]:
+		item.tooltip_text=item.text
+	_report.add_theme_color_override("font_color",ThemeFactory.COL_TEXT if GameState.settings.get("high_contrast",false) else ThemeFactory.COL_TEXT_MUTED)
+	_view.text="ANGLE" if _window.size.x<547. else "CHANGE VIEW"
+
+
+func update_view(data:SimData,state:SimState,rid:String,_loss:float,_active:float,_cured:float,_risen:float) -> void:
+	var fields:=Conditions.sample(data,state,rid)
+	if fields.is_empty():return
+	var preset:=str(GameState.settings.get("graphics_quality","high"))
+	var level:=0 if preset=="low" else (1 if preset=="medium" else 2)
+	var options:=str([level,GameState.settings.get("high_contrast"),GameState.settings.get("reduced_motion"),
+		GameState.settings.get("reduce_flashing"),GameState.settings.get("bloom"),GameState.settings.get("bloom_strength")])
+	if not _street.is_empty() and _settings==options and _requested==_loaded:
+		var same:=true
+		for k in fields:
+			if fields[k]!=_street.get(k):
+				same=false
+				break
+		if same:return
+	_settings=options
+	_quality=level
+	_data=data
+	_street=fields
+	_day=state.get_day()
+	_address()
+	if _window.visible:_caption()
+	_visibility()
+
+
+func _exit_tree() -> void:
+	if _job!=-1:
+		WorkerThreadPool.wait_for_task_completion(_job)
+		_job=-1
+
+
+func _prepare() -> void:
+	if _scene:
+		_port.remove_child(_scene)
+		_scene.queue_free()
+	_scene=Street.new()
+	_port.add_child(_scene)
+	_scene.build(_atlas,_quality,_street,_draft)
+	_draft=null
+	_scene.camera_view(_angle)
+	_loaded=_requested
+
+
+func _process(delta:float) -> void:
+	# The worker only writes value arrays in a private Streets instance.
+	# Scene tree access, textures and final GPU uploads stay on this thread.
+	if _job!=-1:
+		if WorkerThreadPool.is_task_completed(_job):
+			WorkerThreadPool.wait_for_task_completion(_job)
+			_job=-1
+			if _job_address!=_requested or not _present:_draft=null
+		elif _requested!=_loaded or not _present:return
+	if not _present:
+		set_process(false)
 		return
-	if _window.visible:
-		_position_window()
-	if _current != _target:
-		_current = _current.lerp(_target, 1.0 - exp(-3.6 * delta))
-		if _current.distance_squared_to(_target) < 0.00001:
-			_current = _target
-		_apply_lighting()
+	if _window.visible:_position_window()
+	if _delay>.0:
+		_delay-=delta
+		if _delay>.0:return
+	if _loaded!=_requested:
+		if not _draft:
+			_draft=Streets.new()
+			_job_address=_requested
+			_job=WorkerThreadPool.add_task(_draft.compose.bind(_atlas.duplicate(),_quality>0),false,"Local scenery")
+			return
+		_prepare()
+	var fps:=((16. if _quality==0 else 30.) if _window.visible else (8. if _quality==0 else 13.))
+	_pace+=delta
+	var motion:=not _still and not bool(GameState.settings.get("reduced_motion",false))
+	if not _dirty and (_pace<1./fps or not motion):return
+	var pixels:=([768,1068,1504][_quality] if _window.visible else (896 if _still else [344,432,512][_quality])) as int
+	var resolution:=Vector2i(pixels,pixels/2)
+	if _port.size!=resolution:
+		_port.size=resolution
+		_port.msaa_3d=Viewport.MSAA_2X if _quality==2 and (_window.visible or _still) else Viewport.MSAA_DISABLED
+	if _dirty:_scene.refresh(_street)
+	_scene.animate(minf(.163,_pace) if motion else .0)
+	_port.render_target_update_mode=SubViewport.UPDATE_ONCE
+	if not thumbnail.texture:thumbnail.texture=_port.get_texture()
+	if not _image.texture:_image.texture=_port.get_texture()
+	_pending.hide()
+	_pace=.0
+	_dirty=false
+	if _still:set_process(false)
 
-
-func _apply_lighting() -> void:
-	_mat.set_shader_parameter("sunlight", _current.x)
-	_mat.set_shader_parameter("rain", _current.y)
-	_mat.set_shader_parameter("outage", _current.z)
-
-
-func update_view(data: SimData, state: SimState, rid: String, loss: float, active: float, cured: float, risen: float) -> void:
-	var r: Dictionary = data.region_by_id[rid]
-	var rs: Dictionary = state.regions[rid]
-	var old := EraStyle.is_1919()
-	var climate := str(r["climate"])
-	var cold := climate == "polar"
-	var arid := climate == "arid"
-	var city_seed := float(rid.hash() % 997)
-	if _region != rid:
-		city = str(SimFlavor.place(data, rid)[0])
-		_name.text = "%s  /  %s" % [city.to_upper(), str(r["name"]).to_upper()]
-		var landmark := int((ARCHIVE if old else MODERN).get(rid, HERITAGE.get(rid,0)))
-		var urban := clampf(float(r["density"]) * 0.54 + float(r["infrastructure"]) * 0.55, 0.05, 1.0)
-		if rid in ["grl", "isl", "pac", "btn", "png", "mng", "lso", "blz"]:
-			urban *= 0.27
-		elif rid in ["fra", "cze", "aut", "irl", "nld", "bel", "che", "nor", "dnk", "est"]:
-			urban *= 0.45
-		elif rid in ["usa", "gul", "jpn", "chn", "mys", "twn", "kor", "can"]:
-			urban = 1.0
-		var crossing := 0
-		if rid in ["usa","gbr"] or (not old and rid in ["jpn","chn","tur","can","kor","idn","ind","prt"]):
-			crossing = 1
-		elif urban < 0.29 or rid in ["aus","nzl","bra","pac","cbn","phl","grc","pan"]:
-			crossing = 2
-		elif rid not in ["fra","aut","cze","deu"] and int(city_seed)%2 == 1:
-			crossing = 3
-		var relief := 0.78 if rid in MOUNTAIN_CITIES else fmod(city_seed,13.0)*0.019
-		_mat.set_shader_parameter("city_seed", city_seed)
-		_mat.set_shader_parameter("landmark", landmark)
-		_mat.set_shader_parameter("crossing", crossing)
-		_mat.set_shader_parameter("urban", urban)
-		_mat.set_shader_parameter("mountains", relief)
-		_mat.set_shader_parameter("arid", float(arid))
-		_mat.set_shader_parameter("polar", float(cold))
-		_mat.set_shader_parameter("old_world", float(old))
-
-	# Same 30-day rotation and seasonal declination as the world view.
-	var uv: Array = r["uv_center"]
-	var lat := deg_to_rad(82.5 - float(uv[1]) * 139.0)
-	var lon := (float(uv[0]) - 0.5) * TAU
-	var day := float(state.tick) / 6.0
-	var dec := deg_to_rad(-23.44 * cos(TAU*(82.0+day)/365.0))
-	var sun_lon := -fmod(day / 30.0, 1.0)*TAU + PI*0.5
-	var sun := sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(lon-sun_lon)
-	if not bool(GameState.settings.get("daynight", true)):
-		sun = -1.0
-	var wet := 0.0
-	if bool(GameState.settings.get("weather", true)) and not arid:
-		var front := sin(city_seed+day*0.41)*0.62 + cos(city_seed*2.0+day*0.13)*0.38
-		wet = smoothstep(0.07 if climate in ["maritime","tropical"] else 0.33, 0.89, front)
-	var fallen := int(rs.get("govt_stage", 0)) >= 7
-	var outage := WorldMapView.district_outage(float(rs.get("eco_idx", 1.0)), loss, fallen)
-	var reduced := bool(GameState.settings.get("reduced_motion", false))
-	_target = Vector3(sun, wet, outage)
-	if _region != rid or reduced:
-		_current = _target
-		_apply_lighting()
-	_region = rid
-	_mat.set_shader_parameter("motion", float(not reduced))
-	_mat.set_shader_parameter("high_contrast", float(bool(GameState.settings.get("high_contrast", false))))
-	_mat.set_shader_parameter("emergency", sqrt(clampf(active*2.0, 0.0, 1.0)))
-	_mat.set_shader_parameter("recovery", smoothstep(0.01, 0.55, cured))
-	_mat.set_shader_parameter("risen", smoothstep(0.001,0.23,risen))
-	_mat.set_shader_parameter("smoke", maxf(0.9 if fallen else 0.0, smoothstep(0.10,0.73,loss)))
-	var light := ("DAYLIGHT" if sun > 0.20 else "TWILIGHT") if sun > -0.21 else "NIGHT"
-	var sky := ("SNOW" if cold else "RAIN") if wet > 0.37 else light
-	var grid := "BLACKOUT" if outage > 0.83 else ("POWER CUTS" if outage > 0.19 else "POWER ON")
-	if old:
-		grid = "DARK STREETS" if outage > 0.19 else "STREET LAMPS"
-	var traffic := "STREETS EMPTY" if outage > 0.86 else ("LIGHT TRAFFIC" if outage > 0.33 else "TRAFFIC MOVING")
-	_details.text = "DAY %d   ·   %s   ·   %s   ·   %s" % [state.get_day(), sky, grid, traffic]
-	_details.tooltip_text = _details.text
