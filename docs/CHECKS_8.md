@@ -23,13 +23,23 @@ Short stalls are visible on entry. On this run the slowest frame on the initial 
 
 | Check | Observed coverage |
 | --- | --- |
-| Isolated project suite | 16 probes passed, covering the clock, two service systems, archive, saves, branch records, workshop, station, recordings, preferences and audio. |
+| Isolated project suite | 17 probes passed, covering the clock, two service systems, archive, saves, branch records, workshop, station, recordings, preferences, empty archives, tutorial navigation and audio. |
 | Compatibility corpus | 33 saved campaigns, 73 chapters and six profiles. Preserved older schedules and prior challenge codes. |
 | Cases | 139 full-clock routes and 436 reachable sequences in the separate branch check. Nineteen files with 76 principal outcomes. |
 | New sources | 13 of 13 installed, filed and replayed. Checked 78 caption intervals and 32 evidence marks on the picture and paper paths. |
 | Preserved library | Compared files, posters and catalogue entries with the 139 entries at `4f836265`. |
 | World views | 156 territories in each modern atlas and 127 in the historical atlas. Checked 483 distinct place addresses including secondary service locations, with two views per district. Geometry comparisons exclude signs and colour. |
 | Standalone EXE | Started a new profile using the embedded game, opened Scenarios and Night Shift, played the Berlin inventory, tuned in to the live desk, saved the Berlin run and closed the window. Also exercised setup, evolution and saving a PNG from the map. |
+
+## Independent review
+
+Three independent reviews covered presentation, story and save handling. The final game checks ran in isolated Windows profiles. The camera and input drivers used the shipped scenes, simulated keys, clicks and button signals. Full campaign tests also advanced the clock in larger steps.
+
+- Night Shift ran for 1,498 days, Homeward Bound for 830 days, and an observed 2019 alternate history for 595 days. The runs ended with 45, 33 and four saved turning points. The checks followed all three through the documentary, the six sections of the archive and a jump back to a dated map.
+- The first comparison now shows a timeline and the available branches. The final film preserves the case epilogue and the family’s last word separately. Chapter changes while paused update the projection, weather and lighting. The final overview fits the whole planet.
+- Eight additional long campaigns delivered 183 hearings. Earlier copies could present a single response after a route disappeared. A stranded district can now place the material in local custody. The final dates stayed identical across those eight pairs.
+- All 152 recordings played in the built-in player. The review used 456 dated frame samples and the player’s sound output. New scenes also received individual motion and sound review. The 139 older films still vary in animation quality and reuse some sounds.
+- The opening tutorial and reloading its saved position passed at 720p with 130% interface scaling and at 1080p. Stereo, controller and display behaviour on other hardware can vary.
 
 Coverage reflects the Windows development passes. Controller checks used simulated input. There was no physical controller or second computer in this test. No browser export was made. The [engineering guide](REMASTER.md) describes the repeatable tests.
 

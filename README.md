@@ -30,13 +30,24 @@ Move between an atlas and a globe. Follow the day into the night, watch routes c
 
 | 1919 · The Evening Gazette | 2019 · SNN World Report | Present day · SNN Live |
 | --- | --- | --- |
-| ![A printed dispatch with an illustration of Paris](docs/screens8/paper.jpg) | ![Nina Park at the television desk](docs/screens8/cable.jpg) | ![Jo Ellis hosting a late edition](docs/screens8/midnight.jpg) |
+| ![A printed dispatch with an illustration of Paris](docs/screens8/paper.jpg) | ![Nina Park at the television desk](docs/screens8/cable.jpg) | ![Jo Ellis on the overnight desk](docs/screens8/midnight.jpg) |
 
 - **Twelve districts** can call on you for help. Send a crew or leave the decision to someone there. Routes, local services and earlier promises affect what arrives. Keep the receipt.
 - **Nineteen cases** have four principal outcomes apiece. Work on a telephone exchange, fold a directory or match the reply inside a container. Nine original stories include an unlockable second account of Night Shift. Ten alternate histories revisit an event through the eyes of a witness.
 - **152 recordings** include thirteen new pieces of evidence. Step through the pictures, mark a detail or use the written account. The 139 existing recordings, soundtracks and posters remain as they appeared in 7.0.
 - **Six presenters** work across three eras. A bulletin can be interrupted, corrected or lost. Some reports are carried in print and captions only. The score responds to your campaign, from the first bulletin to the final silence.
 - **A finished world** leaves a documentary, a private record and a map of what changed. Branch at a saved chapter and compare two outcomes. Make a challenge in the scenario workshop and share its code.
+
+<details>
+<summary>Inside the press room and the district office</summary>
+
+| 1919 · The Proof Room | A signed receipt |
+| --- | --- |
+| ![Hart presents the paper alongside a locator map](docs/screens8/proofroom.jpg) | ![The district copy shows the terms and cost of a decision](docs/screens8/ledger.jpg) |
+
+![First comparison after a finished 2019 observer run](docs/screens8/branches.jpg)
+
+</details>
 
 ## At the map
 

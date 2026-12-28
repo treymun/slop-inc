@@ -34,6 +34,8 @@ Inspect both logs for script errors even if the process returns zero. Test the s
 
 ## Save compatibility
 
+When an open campaign finds a newer verified save for the same slot, it preserves that slot and writes its session to a recovered copy. This check does not lock simultaneous file writes or merge career profiles from two running copies of the game. Use one running instance per profile.
+
 The application name fixes the path at `%APPDATA%\Godot\app_userdata\Slop Inc`. Copy the entire folder while the game is closed before downgrading. On a first run with no current profile generations, the game can copy an earlier Clade Zero profile and autosave. A later launch must never resurrect that autosave after a finish.
 
 - `profile.json` uses schema 2. The campaign envelope is 4, the simulation state is 3 and the record is 1. SaveManager reads campaign versions 1 through 4. An old world retains the records its original release actually stored.
@@ -43,7 +45,7 @@ The application name fixes the path at `%APPDATA%\Godot\app_userdata\Slop Inc`. 
 
 ## Checks
 
-The Python runner creates separate temporary profiles and captures the output of sixteen integrated probes. Run the complete set after a fresh import. To narrow a failure, supply probe names such as `writer field_live station case_recordings audio`.
+The Python runner creates separate temporary profiles and captures the output of seventeen integrated probes. Run the complete set after a fresh import. To narrow a failure, supply probe names such as `writer field_live station case_recordings recovery audio`.
 
 ```powershell
 python tests/run_foundations.py --godot (Get-Command godot).Source
@@ -55,7 +57,7 @@ Run these additional tests in a **separate PowerShell process**. They create tes
 $env:APPDATA = Join-Path $env:TEMP ("SlopFixture-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 $env:SLOP_FIXTURE = "1"
-$checks = "sim_smoke","stories","cases","city_atlas","atlas_window","map_keys","studio","live_channel"
+$checks = "sim_smoke","stories","cases","city_atlas","atlas_window","map_keys","studio","live_channel","plate","archive_ui","world_library","local_works"
 foreach ($check in $checks) {
     godot --headless --path . --script "res://tests/test_${check}.gd"
     if ($LASTEXITCODE) { throw "Failed $check" }
