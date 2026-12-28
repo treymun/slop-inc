@@ -327,7 +327,7 @@ func _build_frame(w: float) -> void:
 		_label(right, str(_node.get("effect", "")), 17, _accent, "strong")
 		var lead: Dictionary = Story.clue(_engine.state)
 		if not lead.is_empty():
-			_label(right, "MAP CLUE 1 / 2    ·    FIND THE COUNTRY    ·    JOURNAL  [J]", 12, ThemeFactory.COL_AMBER, "mono")
+			_label(right, GameState.map_hints("MAP CLUE 1 / 2    ·    FIND THE COUNTRY    ·    JOURNAL  [{J}]"), 12, ThemeFactory.COL_AMBER, "mono")
 			_label(right, str(lead.clue), 16, ThemeFactory.COL_BONE)
 		_button(right, "CONTINUE CAMPAIGN", _close, true)
 		_button(right, "SHOW STORY ORIGIN", _locate.bind(str(_node.region_id)))
@@ -335,7 +335,7 @@ func _build_frame(w: float) -> void:
 		_button(left, "PLAY FOOTAGE" if not _requested else "SHOW STILL", _toggle_video)
 	if not reel:
 		_box.add_child(ThemeFactory.make_divider())
-		var footer := "MAP PAUSED    /    JOURNAL  [J]"
+		var footer := GameState.map_hints("MAP PAUSED    /    JOURNAL  [{J}]")
 		if _mode in ["decision", "world"]:
 			footer += "    /    TAB TO SELECT    ·    ENTER TO CHOOSE"
 			if _checkpoint_ok:
@@ -444,7 +444,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.echo:
 		return
-	if event.keycode == KEY_ESCAPE or (_mode == "journal" and event.keycode == KEY_J):
+	if event.keycode == KEY_ESCAPE or (_mode == "journal" and event.keycode == GameState.map_code("J")):
 		get_viewport().set_input_as_handled()
 		if _mode not in ["decision", "world"]:
 			_close()
@@ -473,7 +473,7 @@ func _build_journal() -> void:
 	var s: Dictionary = st.flavor.get("story", {})
 	var top := _row(_box)
 	_label(top, "Journal  /  " + str(s.get("title", "Training")), 29, ThemeFactory.COL_BONE, "headline")
-	_button(top, "CLOSE    [J]", _close)
+	_button(top, GameState.map_hints("CLOSE    [{J}]"), _close)
 	_box.add_child(ThemeFactory.make_divider())
 	if s.is_empty():
 		_label(_box, "Correspondents and decisions appear in full campaigns. Finish the tutorial to meet them.", 18, ThemeFactory.COL_TEXT)

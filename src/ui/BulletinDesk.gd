@@ -214,8 +214,12 @@ func dismiss() -> void:
 func _input(ev: InputEvent) -> void:
 	if _channel != null and _channel.visible: return
 	if not visible or not ev is InputEventKey or not ev.pressed or ev.echo: return
+	if ev.keycode==GameState.map_code("B"):
+		dismiss()
+		get_viewport().set_input_as_handled()
+		return
 	match ev.keycode:
-		KEY_ESCAPE, KEY_B: dismiss()
+		KEY_ESCAPE: dismiss()
 		KEY_W: _watch_news()
 		KEY_LEFT: _select(_current-1)
 		KEY_RIGHT: _select(_current+1)

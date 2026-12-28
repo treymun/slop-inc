@@ -2,9 +2,9 @@ extends PanelContainer
 const P:=preload("res://src/ui/Print.gd")
 const STEPS:=[
 	["Collect the first token","Move over the orange token by the starting marker. Each one adds DNA. Space pauses time while you look around."],
-	["Choose an evolution","Press Q or select Evolve at the bottom. Choose a trait you can afford and confirm it. The date holds while you read."],
-	["Visit a street","Select a country or press F to find one. Its street changes as people leave and the lights go out."],
-	["Follow the reports","Open a headline or press B for the bulletin archive. It tells you what people know about your world."],
+	["Choose an evolution","Press {Q} or select Evolve at the bottom. Choose a trait you can afford and confirm it. The date holds while you read."],
+	["Visit a street","Select a country or press {F} to find one. Its street changes as people leave and the lights go out."],
+	["Follow the reports","Open a headline or press {B} for the bulletin archive. It tells you what people know about your world."],
 	["Read the world","Tab opens the world figures. Watch the research estimate and follow a country’s history on the timeline."],
 	["Set your pace","Space pauses. Use 1 to 4 for speed, or 5 to wait for the next event. The full game adds time-sensitive stories and crews. Keep playing this world or start a new one."]
 ]
@@ -55,7 +55,7 @@ func refresh() -> void:
 	visible=not stowed
 	_index.text="TRAINING    %02d / %02d"%[position_index+1,STEPS.size()]
 	_title.text=STEPS[position_index][0]
-	_copy.text=STEPS[position_index][1]
+	_copy.text=GameState.map_hints(STEPS[position_index][1])
 	_next.text="Finish" if position_index==STEPS.size()-1 else "Next"
 	_back.disabled=position_index==0
 	offset_left=14

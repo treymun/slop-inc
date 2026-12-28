@@ -432,9 +432,15 @@ func _upgraded() -> void:
 func _options() -> void:
 	if not is_instance_valid(_options_modal):
 		_options_modal=OptionsModal.new()
-		_options_modal.closed.connect(_leave_reader)
+		_options_modal.closed.connect(_preferences_closed)
 		add_child(_options_modal)
 	_options_modal.open("display")
+
+
+func _preferences_closed() -> void:
+	_hud_layer.sync_shortcuts()
+	if _up(_pause_modal):_pause_modal.sync_shortcuts()
+	_leave_reader()
 
 
 func _toggle_pause_modal(guide:=false) -> void:
@@ -600,7 +606,7 @@ func _input(ev:InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not ev is InputEventKey or not ev.pressed or ev.echo or ev.alt_pressed or ev.ctrl_pressed:return
-	if _panorama() or _reading() or _up(_era_intro) or _up(_pause_modal) or _up(evolution_screen):return
+	if _panorama() or _reading() or _up(_options_modal) or _up(_era_intro) or _up(_pause_modal) or _up(evolution_screen):return
 	match ev.keycode:
 		KEY_TAB:
 			if _up(stats_overlay):stats_overlay.close()
@@ -626,7 +632,7 @@ func _unhandled_input(ev:InputEvent) -> void:
 	elif ev is InputEventJoypadButton and ev.pressed and ev.button_index==JOY_BUTTON_START:
 		_command("menu")
 	elif ev is InputEventKey and ev.pressed and not ev.echo and not ev.alt_pressed and not ev.ctrl_pressed:
-		match ev.keycode:
+		match GameState.MapKeys.action(GameState.settings,ev.keycode):
 			KEY_Q,KEY_E:_command("evolution")
 			KEY_J:_command("case")
 			KEY_B:_command("bulletin")

@@ -30,8 +30,8 @@ func _ready() -> void:
 	offset_left=-402
 	offset_top=76
 	offset_bottom=272
-	button=Switch.add(self,"Notices","bell",165,40,read_history.emit,"Notices","","N","tool")
-	button.tooltip_text="Read the notices for this campaign    [N]"
+	button=Switch.add(self,"Notices","bell",165,40,read_history.emit,"Notices","",GameState.map_key("N"),"tool")
+	button.tooltip_text=GameState.map_hints("Read the notices for this campaign    [{N}]")
 	button.position=Vector2(223,0)
 	button.hide()
 	_banner=P.panel(self,P.color("stock"))
@@ -89,7 +89,7 @@ func push(title:String,body:String,accent:Color) -> void:
 	button.hide()
 	_left=2.3 if temporary else 6.25
 	_banner.size=Vector2(388,0)
-	_banner.tooltip_text=body+"\n\nFull record    [N]"
+	_banner.tooltip_text=body+GameState.map_hints("\n\nFull record    [{N}]")
 	_banner.show()
 	if not repeated:
 		if _slide:_slide.kill()
@@ -107,7 +107,7 @@ func _clear() -> void:
 	_under=false
 	_banner.hide()
 	button.visible=not history.is_empty()
-	button.copy("Notices   %d"%history.size(),"","N")
+	button.copy("Notices   %d"%history.size(),"",GameState.map_key("N"))
 	set_process(false)
 
 
@@ -144,3 +144,9 @@ func open(host:Node) -> Sheet:
 		if i!=0:P.rule(col,P.color("line"))
 	return book
 
+
+func sync_shortcuts() -> void:
+	button.tooltip_text=GameState.map_hints("Read the notices for this campaign    [{N}]")
+	button.copy(button.first,button.second,GameState.map_key("N"))
+	if not _banner.tooltip_text.is_empty():
+		_banner.tooltip_text=_banner.tooltip_text.get_slice("\n\nFull record",0)+GameState.map_hints("\n\nFull record    [{N}]")

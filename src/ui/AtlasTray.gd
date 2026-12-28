@@ -47,15 +47,10 @@ func _ready() -> void:
 	tools=P.row(self,4)
 	tools.position=Vector2(14,76)
 	projection=Switch.add(tools,"Projection","globe",47,41,command.emit.bind("globe",null),"","","","tool")
-	projection.tooltip_text="Switch atlas and globe    [G]"
-	tab=Switch.add(tools,"Layers","layers",151,41,toggle,"Layers","","L","tool")
-	tab.tooltip_text="Choose a map and a detail overlay    [L]"
+	tab=Switch.add(tools,"Layers","layers",151,41,toggle,"Layers","",GameState.map_key("L"),"tool")
 	find=Switch.add(tools,"Find","search",47,41,command.emit.bind("find",null),"","","","tool")
-	find.tooltip_text="Find a country or city    [F]"
 	home=Switch.add(tools,"Home","target",47,41,command.emit.bind("reset",null),"","","","tool")
-	home.tooltip_text="Return to the whole world    [R]"
-	for b in [projection,find,home]:
-		b.accessibility_name=b.tooltip_text
+	sync_shortcuts()
 	_legend=Dials.LensLegend.new()
 	add_child(_legend)
 	_legend.position=Vector2(22,133)
@@ -68,8 +63,8 @@ func _ready() -> void:
 	drawer=P.col(self,4)
 	drawer.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	drawer.grow_vertical=GROW_DIRECTION_BEGIN
-	case_link=Switch.add(drawer,"Case","case",292,56,command.emit.bind("case",null),"Case file","","J","contact")
-	office=Switch.add(drawer,"Service","services",292,56,command.emit.bind("service",""),"Districts","","C","contact")
+	case_link=Switch.add(drawer,"Case","case",292,56,command.emit.bind("case",null),"Case file","",GameState.map_key("J"),"contact")
+	office=Switch.add(drawer,"Service","services",292,56,command.emit.bind("service",""),"Districts","",GameState.map_key("C"),"contact")
 	collapse=Switch.add(self,"Minimise","close",29,26,_collapse,"","","","tool")
 	collapse.set_anchors_preset(PRESET_BOTTOM_LEFT)
 	collapse.tooltip_text="Fold or unfold the contacts"
@@ -118,7 +113,7 @@ func refresh_map(m:int,view:String,globe:bool) -> void:
 	for i in _base:P.action(_base[i],"chosen" if _mode==i else "quiet",_era)
 	for key in _details:P.action(_details[key],"chosen" if _view==key else "quiet",_era)
 	tab.select(layers.visible or _mode!=0 or _view!="normal")
-	tab.copy("Layers" if _mode==0 and _view=="normal" else (str(BASES[_mode]) if _view=="normal" else _view.capitalize()),"","L")
+	tab.copy("Layers" if _mode==0 and _view=="normal" else (str(BASES[_mode]) if _view=="normal" else _view.capitalize()),"",GameState.map_key("L"))
 	_legend.set_mode(_mode)
 	_legend.visible=not layers.visible and _mode!=0
 	guide.visible=not layers.visible and _view!="normal"
@@ -165,8 +160,8 @@ func _fit() -> void:
 	for b in [case_link,office]:
 		b.custom_minimum_size=Vector2(width,h)
 	if not folded:
-		case_link.copy(_case_first,_case_second,"J")
-		office.copy(_service_first,_service_second,"C")
+		case_link.copy(_case_first,_case_second,GameState.map_key("J"))
+		office.copy(_service_first,_service_second,GameState.map_key("C"))
 	else:
 		for b in [case_link,office]:
 			b.copy("")
@@ -206,7 +201,7 @@ func select_view(st:SimState,rid:String,observer:bool,force:=false) -> void:
 		_case_second=chapter if not awaiting or deadline<0 else "Reply by "+_date(st,deadline)
 		case_link.symbol="mail" if unread>0 else "case"
 		case_link.select(awaiting)
-		case_link.tooltip_text=_case_first+status+"    [J]\n"+_case_second
+		case_link.tooltip_text=_case_first+status+GameState.map_hints("    [{J}]\n")+_case_second
 		if objective!="":case_link.tooltip_text+="\n"+objective
 		_case_first+=status
 	office.visible=Civic.enabled(st) and not st.is_tutorial
@@ -217,7 +212,7 @@ func select_view(st:SimState,rid:String,observer:bool,force:=false) -> void:
 		if not request.is_empty():
 			_service_first=str(request.city)+"   /   "+str(request.speaker)
 			_service_second=("Local reply   " if observer else "Reply by   ")+str(request.deadline)
-			office.tooltip_text=str(request.title)+"    [C]\n"+str(request.text)+"\n"+_service_second
+			office.tooltip_text=str(request.title)+GameState.map_hints("    [{C}]\n")+str(request.text)+"\n"+_service_second
 		else:
 			var crews:=Civic.roster(st)
 			var away:=0
@@ -229,7 +224,7 @@ func select_view(st:SimState,rid:String,observer:bool,force:=false) -> void:
 			if not here.is_empty():_service_second=str(here.title)+"   /   "+str(here.state).capitalize()
 			elif away>0:_service_second="%d %s abroad   /   Review"%[away,"crew" if away==1 else "crews"]
 			elif not crews.is_empty():_service_second="%d of %d permits available"%[crews[0].available,crews[0].limit]
-			office.tooltip_text="District services    [C]\n"+_service_second+"\nManage crews, read receipts and check transmitters."
+			office.tooltip_text=GameState.map_hints("District services    [{C}]\n")+_service_second+"\nManage crews, read receipts and check transmitters."
 	_fit()
 
 
@@ -242,3 +237,10 @@ func ceiling() -> float:
 	if guide.visible:return guide.position.y+guide.size.y+9.
 	return 187. if _mode>0 else 125.
 
+
+func sync_shortcuts() -> void:
+	projection.tooltip_text=GameState.map_hints("Switch atlas and globe    [{G}]")
+	tab.tooltip_text=GameState.map_hints("Choose a map and an overlay    [{L}]")
+	find.tooltip_text=GameState.map_hints("Find a country or city    [{F}]")
+	home.tooltip_text=GameState.map_hints("Return to the whole world    [{R}]")
+	for b in [projection,find,home]:b.accessibility_name=b.tooltip_text

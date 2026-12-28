@@ -15,20 +15,23 @@ func _ready() -> void:
 
 func request() -> void:
 	if leaving or is_instance_valid(question):return
+	var issues:=PackedStringArray()
+	for item in get_tree().get_nodes_in_group("user_preferences"):
+		var saved:Dictionary=item.prepare_exit()
+		if not saved.get("ok",false):issues.append("Settings. "+str(saved.get("error","Check the profile folder.")))
 	var scene:=get_tree().current_scene
 	if is_instance_valid(scene) and scene.has_method("save_for_exit"):
 		var result:Dictionary=scene.save_for_exit()
-		if not result.get("ok",false):
-			_ask(str(result.get("error","The last changes could not be saved.")))
-			return
-	_finish()
+		if not result.get("ok",false):issues.append(str(result.get("error","The last changes could not be saved.")))
+	if issues.is_empty():_finish()
+	else:_ask("\n".join(issues))
 
 
 func _ask(reason:String) -> void:
 	_was_paused=get_tree().paused
 	get_tree().paused=true
 	question=ConfirmationDialog.new()
-	question.title="Could not save this campaign"
+	question.title="Some changes could not be saved"
 	question.dialog_text=reason+"\n\nStay in the game to try again, or quit and lose the latest changes."
 	question.ok_button_text="Quit without saving"
 	question.cancel_button_text="Stay in game"

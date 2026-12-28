@@ -17,6 +17,7 @@ var book:VBoxContainer
 var pages:ScrollContainer
 var _resume:Button
 var _case:Button
+var _bulletins:Button
 var _station:Button
 var _st:SimState
 
@@ -35,10 +36,10 @@ func _ready() -> void:
 	_resume=P.button(controls,"Return to map",close,"main",edition,17)
 	_resume.custom_minimum_size.y=46
 	if _st.flavor.has("story"):
-		_case=P.button(controls,"Case file     [J]",_go.bind("case"),"quiet",edition)
+		_case=P.button(controls,GameState.map_hints("Case file     [{J}]"),_go.bind("case"),"quiet",edition)
 	if Civic.enabled(_st):
-		_station=P.button(controls,"Districts     [C]",_go.bind("service"),"quiet",edition)
-	P.button(controls,"Bulletins     [B]",_go.bind("bulletin"),"quiet",edition)
+		_station=P.button(controls,GameState.map_hints("Districts     [{C}]"),_go.bind("service"),"quiet",edition)
+	_bulletins=P.button(controls,GameState.map_hints("Bulletins     [{B}]"),_go.bind("bulletin"),"quiet",edition)
 	P.rule(controls,P.color("line"))
 	guide=P.button(controls,"Field guide",_switch,"quiet",edition)
 	options=P.button(controls,"Settings",action.emit.bind("options"),"quiet",edition)
@@ -65,8 +66,8 @@ func _switch() -> void:
 
 
 func _chapter(kicker:String,copy:String) -> void:
-	P.text(book,kicker,"strong",18,P.color("soft"),edition,true)
-	P.text(book,copy,"body",17,P.color("type"),edition,true)
+	P.text(book,GameState.map_hints(kicker),"strong",18,P.color("soft"),edition,true)
+	P.text(book,GameState.map_hints(copy),"body",17,P.color("type"),edition,true)
 	P.rule(book,P.color("line"))
 
 
@@ -80,13 +81,13 @@ func _fill() -> void:
 	if field:
 		_chapter("Time    /    Space, 1–4, 5","Space holds or releases time. The number keys change speed. Press 5 to run to the next decision, arrival or major change. Shift + 5 limits the trip to one week. Press again to stop.")
 		if not observer:
-			_chapter("Evolution    /    Q","Use DNA to change your fictional strain. Move over tokens to collect their full value. X takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
-		_chapter("The map    /    G, L, F","G switches projection. Drag to move and turn the wheel to zoom. R resets the view. L changes the colours and overlays. F searches for a country, city or service. Select a country to inspect its street.")
-		_chapter("People    /    J","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
-		_chapter("Districts    /    C","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
+			_chapter("Evolution    /    {Q}","Use DNA to change your fictional strain. Move over tokens to collect their full value. {X} takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
+		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} changes the colours and overlays. {F} searches for a country, city or service. Select a country to inspect its street.")
+		_chapter("People    /    {J}","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
+		_chapter("Districts    /    {C}","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
 		_chapter("The first of the month","A signed receipt can settle a district claim for 45 days. Calling someone back early can invalidate it. A guarantee lets another district ask for shared terms. The Record links each decision to what followed.")
-		_chapter("Bulletins    /    B, N","B opens public reports in the order they reached the desk. N recalls the last thirty personal notices. A public report can be corrected. A silent transmitter cannot send a new account.")
-		_chapter("Your record    /    Tab","Tab opens world statistics. H hides the interface, then F12 saves a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
+		_chapter("Bulletins    /    {B}, {N}","{B} opens public reports in the order they reached the desk. {N} recalls the last thirty personal notices. A public report can be corrected. A silent transmitter cannot send a new account.")
+		_chapter("Your record    /    Tab","Tab opens world statistics. {H} hides the interface, then F12 saves a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
 		return
 	var format:=str(engine.data.get_difficulty(_st.difficulty_id).get("name",_st.difficulty_id)).capitalize()
 	var home:=str(engine.data.region_by_id.get(_st.starting_region_id,{}).get("name",""))
@@ -120,3 +121,19 @@ func notify(text:String) -> void:
 	message.text=text
 	message.visible=not text.is_empty()
 
+func sync_shortcuts() -> void:
+	if _case:_case.text=GameState.map_hints("Case file     [{J}]")
+	if _station:_station.text=GameState.map_hints("Districts     [{C}]")
+	_bulletins.text=GameState.map_hints("Bulletins     [{B}]")
+	if field:_fill()
+
+
+func _unhandled_input(event:InputEvent) -> void:
+	if closing or not visible or GameState._kb_nav_root()!=self:return
+	if event is InputEventKey and event.pressed and not event.echo and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		var key:=GameState.MapKeys.action(GameState.settings,event.keycode)
+		if key==KEY_B or (key==KEY_J and _case) or (key==KEY_C and _station):
+			get_viewport().set_input_as_handled()
+			_go({KEY_B:"bulletin",KEY_C:"service",KEY_J:"case"}[key])
+			return
+	super._unhandled_input(event)

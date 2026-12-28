@@ -412,7 +412,7 @@ func _unhandled_input(event:InputEvent) -> void:
 				_choices[i].grab_focus()
 			get_viewport().set_input_as_handled()
 			return
-		if k==KEY_C:
+		if k==GameState.map_code("C"):
 			close()
 			get_viewport().set_input_as_handled()
 			return

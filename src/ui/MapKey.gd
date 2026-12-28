@@ -277,13 +277,13 @@ func _draw() -> void:
 		if edition=="modern":
 			_symbol("news",Vector2(23,y),1.14,ink)
 			_line_text("FEED","number",17,y-6.,43.,size.x-46.,ink)
-			_line_text("B   /   AIR","mono",11,y+12.,43.,size.x-45.,secondary)
+			_line_text(GameState.map_key("B")+"   /   AIR","mono",11,y+12.,43.,size.x-45.,secondary)
 		elif edition=="e2019":
 			_line_text("SNN","stamp",32,y-6.,0,size.x,ink,HORIZONTAL_ALIGNMENT_CENTER)
-			_line_text("WORLD  /  B","label",11,y+16.,0,size.x,ink,HORIZONTAL_ALIGNMENT_CENTER)
+			_line_text("WORLD  /  "+GameState.map_key("B"),"label",11,y+16.,0,size.x,ink,HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			_line_text("The Wire","head",21,y-5.,0,size.x,ink,HORIZONTAL_ALIGNMENT_CENTER)
-			_line_text("POST   /   B","mono",11,y+14.,0,size.x,secondary,HORIZONTAL_ALIGNMENT_CENTER)
+			_line_text("POST   /   "+GameState.map_key("B"),"mono",11,y+14.,0,size.x,secondary,HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	if style=="only":
 		if symbol!="":_symbol(symbol,Vector2(size.x*.5,y),1.,ink)

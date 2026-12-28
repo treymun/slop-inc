@@ -45,7 +45,7 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel",edge)
 	var row:=P.row(self,12,true)
 	_left=P.col(row,0)
-	evolve=Switch.add(_left,"Evolution","evolve",198,78,command.emit.bind("evolution",null),"Evolution","0 DNA","Q","main")
+	evolve=Switch.add(_left,"Evolution","evolve",198,78,command.emit.bind("evolution",null),"Evolution","0 DNA",GameState.map_key("Q"),"main")
 	evolve.size_flags_vertical=SIZE_EXPAND_FILL
 	_quick=P.col(row,4)
 	ability=Switch.add(_quick,"Ability","",201,37,command.emit.bind("ability",null),"Ability","","","tool")
@@ -221,16 +221,16 @@ func _resources(engine:SimEngine) -> void:
 		ability.copy("Automatic decisions")
 		collect.copy("No career rewards")
 		return
-	var key:=[st.archetype_id,st.status,st.mp,st.owned_upgrades.keys().hash(),st.stats.get("cost_escalation",.2)]
+	var key:=[GameState.map_key("Q"),st.archetype_id,st.status,st.mp,st.owned_upgrades.keys().hash(),st.stats.get("cost_escalation",.2)]
 	if key!=_stamp:
 		_stamp=key
 		_available=0
 		for node in engine.data.upgrade_nodes:
 			if engine.can_evolve(node.id).ok:_available+=1
-		evolve.tooltip_text="Evolution    [Q]    /    %d DNA\n%d traits available"%[st.mp,_available]
+		evolve.tooltip_text=GameState.map_hints("Evolution    [{Q}]    /    %d DNA\n%d traits available")%[st.mp,_available]
 	var count:="%d DNA"%st.mp
 	if _available>0 and not _compact:count+=" / %d ready"%_available
-	evolve.copy("Evolve",count,"Q")
+	evolve.copy("Evolve",count,GameState.map_key("Q"))
 	var state:=engine.can_use_active_ability()
 	var arch: Dictionary=engine.data.archetype_by_id[st.archetype_id]
 	var ticks:=maxi(maxi(st.puppet_ticks,st.dormancy_ticks),maxi(st.resonance_surge_ticks,st.uprising_ticks))
@@ -252,6 +252,6 @@ func _resources(engine:SimEngine) -> void:
 	var auto:=bool(GameState.settings.get("auto_collect",false))
 	var total:=st.collectibles.size()
 	collect.copy("Collecting for you" if auto else ("Collect %d   ·   ½ DNA"%total if total>0 else "No tokens"))
-	collect.tooltip_text="Automatic collection is on. Change it under Gameplay." if auto else "Collect all for half credit    [X]\nMove over a single token for full credit."
+	collect.tooltip_text="Automatic collection is on. Change it under Gameplay." if auto else GameState.map_hints("Collect all for half credit    [{X}]\nMove over a single token for full credit.")
 	collect.disabled=auto or total==0
 

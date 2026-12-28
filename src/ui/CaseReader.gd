@@ -261,7 +261,7 @@ func _foot(parent: Control) -> void:
 	elif not _s.post.question.is_empty():
 		_text(row, "A private reply is due by " + File.stamp(_st, _s.post.until) + ".", "strong", 14, "soft")
 	else:
-		_text(row, "Tab to move    /    Enter to select    /    J to close", "strong", 14, "muted")
+		_text(row, GameState.map_hints("Tab to move    /    Enter to select    /    {J} to close"), "strong", 14, "muted")
 	_text(row, "PAUSED", "label", 13, "key", false)
 
 
@@ -1118,7 +1118,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_J:
+	if event.keycode == GameState.map_code("J"):
 		get_viewport().set_input_as_handled()
 		dismiss()
 	elif event.keycode in [KEY_HOME, KEY_END, KEY_PAGEUP, KEY_PAGEDOWN]:

@@ -143,7 +143,7 @@ func _serve() -> void:
 
 func _settings() -> Array:
 	var opt:=GameState.settings
-	return [opt.get("graphics_quality","high"),opt.get("reduced_motion"),opt.get("reduce_flashing"),opt.get("weather"),opt.get("daynight"),opt.get("high_contrast"),opt.get("bloom"),opt.get("bloom_strength")]
+	return [opt.get("graphics_quality","high"),opt.get("street_detail","auto"),opt.get("reduced_motion"),opt.get("reduce_flashing"),opt.get("weather"),opt.get("daynight"),opt.get("high_contrast"),opt.get("bloom"),opt.get("bloom_strength")]
 
 
 func _process(_delta:float) -> void:
@@ -356,7 +356,7 @@ func _reports() -> void:
 		if limit==12:break
 	if limit==0:
 		P.text(_copy,"No public report has been filed from this country.","body",16,P.color("muted"),_edition,true)
-	P.button(_copy,"All bulletins    [B]",action.emit.bind("bulletin",null),"quiet",_edition)
+	P.button(_copy,GameState.map_hints("All bulletins    [{B}]"),action.emit.bind("bulletin",null),"quiet",_edition)
 	_scroll.set_deferred("scroll_vertical",placed)
 
 

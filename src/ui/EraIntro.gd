@@ -31,7 +31,7 @@ func _ready() -> void:
 	_title = str(e.get("title", "MODERN DAY"))
 	_tag = str(e.get("tagline", ""))
 	_accent = EraStyle.accent()
-	_reduced = bool(GameState.settings.get("reduced_motion", false))
+	_reduced = bool(GameState.settings.get("reduced_motion", false)) or bool(GameState.settings.get("reduce_flashing", false))
 	if _style == "newsreel":
 		_film = ColorRect.new()
 		_film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -61,6 +61,7 @@ func _skip() -> void:
 
 
 func _process(delta: float) -> void:
+	if GameState._fading:return
 	_t += delta
 	if _film != null:
 		var fm: ShaderMaterial = _film.material

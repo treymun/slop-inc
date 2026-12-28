@@ -446,12 +446,12 @@ func _input(event:InputEvent) -> void:
 
 func _key(k:int,shift:bool) -> bool:
 	if _screen.large:
-		if k in [KEY_ESCAPE,KEY_Q,KEY_E]:_screen.collapse()
+		if k in [KEY_ESCAPE,GameState.map_code("Q"),KEY_E]:_screen.collapse()
 		elif k==KEY_SPACE:_screen.pause_play()
 		elif k==KEY_M:_screen.mute()
 		else:return false
 		return true
-	if k in [KEY_ESCAPE,KEY_E,KEY_Q]:close()
+	if k in [KEY_ESCAPE,KEY_E,GameState.map_code("Q")]:close()
 	elif k>=KEY_1 and k<KEY_1+_order.size():_select_tab(_order[k-KEY_1])
 	elif k==KEY_TAB:_select_tab(_order[posmod(_order.find(current_tab)+(-1 if shift else 1),_order.size())])
 	elif current_tab=="disease":return _review.browse(k)

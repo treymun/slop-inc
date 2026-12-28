@@ -37,7 +37,7 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel",line)
 	_bar=P.row(self,0)
 	version=Switch.add(_bar,"Broadcast","news",114,HEIGHT-1,_open,"Broadcasts","","","emblem")
-	version.tooltip_text="Open broadcasts   [B]"
+	version.tooltip_text=GameState.map_hints("Open broadcasts   [{B}]")
 	news=Button.new()
 	news.name="Headline"
 	news.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -149,7 +149,7 @@ func headline(item:Dictionary) -> void:
 	tag.text=title.to_upper()+ident
 	tag.add_theme_color_override("font_color",P.color("key") if kind in ["alert","collapse"] else P.color("soft"))
 	ticker.set_headline(body)
-	news.tooltip_text=title+"\n"+body+"\n\nOpen report    [B]"
+	news.tooltip_text=title+"\n"+body+GameState.map_hints("\n\nOpen report    [{B}]")
 	news.accessibility_name=title+". "+body
 
 
@@ -245,3 +245,9 @@ func _flip_calendar(old_text: String) -> void:
 		var t3 := create_tween()
 		t3.tween_property(_date_lbl, "modulate:a", 1.0, 0.3).set_delay(0.08)
 	tw.chain().tween_callback(ghost.queue_free)
+
+func sync_shortcuts() -> void:
+	version.tooltip_text=GameState.map_hints("Open broadcasts   [{B}]")
+	version.queue_redraw()
+	if not news.tooltip_text.is_empty():
+		news.tooltip_text=news.tooltip_text.get_slice("\n\nOpen report",0)+GameState.map_hints("\n\nOpen report    [{B}]")

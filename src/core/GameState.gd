@@ -2,6 +2,7 @@ extends Node
 
 ## Global persistent player profile, settings, unlock tracker, and active campaign handoff.
 
+const MapKeys:=preload("res://src/core/MapBindings.gd")
 const Awards := preload("res://src/core/AwardJournal.gd")
 const PROFILE_PATH: String = "user://profile.json"
 const AUTOSAVE_PATH: String = "user://saves/autosave.json"
@@ -21,6 +22,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"show_fps": false,
 	# Graphics
 	"graphics_quality": "high",
+	"street_detail": "auto",
 	"map_detail": true,
 	"bloom": true,
 	"bloom_strength": 1.0,
@@ -62,7 +64,11 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"invert_zoom": false,
 	"edge_pan": false,
 	# Accessibility
-	"high_contrast": false,     # derived from cb_mode (kept for older saves and the many places that read it)
+	"high_contrast": false,     # derived for older readers
+	"contrast_text": false,
+	"map_keys": {},
+	"pad_cursor": true,
+	"cursor_speed": 1.0,
 	"cb_mode": "off",           # colour-blind palette: "off", "rg" (red-green), "by" (blue-yellow)
 	"reduced_motion": false,
 	"reduce_flashing": false,
@@ -102,6 +108,19 @@ var archive_error: String = ""
 
 const ExitController:=preload("res://src/core/ExitController.gd")
 var _exit:ExitController
+var _pointer:CanvasLayer
+
+
+func map_key(default_key:String) -> String:
+	return MapKeys.binding(settings,default_key)
+
+
+func map_code(default_key:String) -> int:
+	return MapKeys.keycode(settings,default_key)
+
+
+func map_hints(copy:String) -> String:
+	return MapKeys.hints(settings,copy)
 
 
 func request_quit() -> void:
@@ -122,6 +141,8 @@ func _ready() -> void:
 	recover_awards()
 	apply_settings()
 	_setup_keyboard_nav()
+	_pointer=load("res://src/core/PadCursor.gd").new()
+	get_tree().root.add_child.call_deferred(_pointer)
 
 
 # --- Keyboard navigation ----------------------------------------------------------------------------------------
@@ -296,7 +317,8 @@ func load_profile() -> void:
 		# Older profiles had a single Colourblind Mode switch, made for red-green colour blindness
 		if not (d["settings"] as Dictionary).has("cb_mode") and bool(settings.get("high_contrast", false)):
 			settings["cb_mode"] = "rg"
-		settings["high_contrast"] = str(settings.get("cb_mode", "off")) != "off"
+		settings["high_contrast"] = bool(settings.get("contrast_text",false)) or str(settings.get("cb_mode", "off")) != "off"
+	settings.map_keys=MapKeys.changes(MapKeys.labels(settings))
 	if d.has("career") and typeof(d["career"]) == TYPE_DICTIONARY:
 		for k in (d["career"] as Dictionary).keys():
 			career[k] = d["career"][k]
@@ -341,22 +363,33 @@ func is_setting_default(key: String) -> bool:
 
 
 func apply_settings() -> void:
-	settings["high_contrast"] = str(settings.get("cb_mode", "off")) != "off"
+	apply_changes(DEFAULT_SETTINGS.keys())
+
+
+## Changing a fader must never move the window to a different display,
+## reset its size, resize a viewport or rebuild the post-processing stack.
+func apply_changes(keys:Array) -> void:
+	settings["high_contrast"] = bool(settings.get("contrast_text",false)) or str(settings.get("cb_mode", "off")) != "off"
 	if DisplayServer.get_name() == "headless":
 		return
-	if OS.has_feature("web"):
-		_apply_web_display()
-	else:
-		_apply_desktop_display()
-
+	if keys.has("display_mode") or keys.has("resolution") or keys.has("monitor"):
+		if OS.has_feature("web"):_apply_web_display()
+		else:_apply_desktop_display()
+	elif keys.has("vsync"):
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync",true)) else DisplayServer.VSYNC_DISABLED)
 	if has_node("/root/AudioManager"):
-		get_node("/root/AudioManager").apply_volumes()
-	_apply_bloom()
-	_apply_grain()
-	_apply_frame_rate()
-	get_tree().root.msaa_2d = {"2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}.get(str(settings.get("msaa_2d", "off")), Viewport.MSAA_DISABLED)
-	_apply_fps_overlay()
-	get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale", 1.0)), 0.8, 1.3)
+		for key:String in keys:
+			if key.ends_with("_volume") or key in ["announcer","ambience","tape_sound","mute_unfocused"]:
+				get_node("/root/AudioManager").apply_volumes()
+				break
+	if keys.has("bloom") or keys.has("bloom_strength"):_apply_bloom()
+	if keys.has("film_grain") or keys.has("reduced_motion") or keys.has("reduce_flashing"):_apply_grain()
+	if keys.has("max_fps") or keys.has("bg_fps_saver"):_apply_frame_rate()
+	if keys.has("msaa_2d"):
+		get_tree().root.msaa_2d = {"2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}.get(str(settings.get("msaa_2d", "off")), Viewport.MSAA_DISABLED)
+	if keys.has("show_fps"):_apply_fps_overlay()
+	if keys.has("ui_scale"):
+		get_tree().root.content_scale_factor = clampf(float(settings.get("ui_scale",1.)),.8,1.3)
 
 
 ## In a browser the page owns the window: no sizes, monitors or vsync, and full screen only on the player's click
@@ -525,75 +558,25 @@ func _apply_grain() -> void:
 	(_grain_rect.material as ShaderMaterial).set_shader_parameter("motion", 0.0 if bool(settings.get("reduced_motion", false)) else 1.0)
 
 
-var _fade_layer: CanvasLayer = null
-var _fade_rect: ColorRect = null
-var _fading: bool = false
+var _fading:=false
+var _transition:CanvasLayer
 
-## Change scene behind a short fade to ink, then fade the new screen up. Every screen change in the
-## game goes through here so moving between menus feels like one continuous piece.
-func goto_scene(path: String) -> void:
-	if _fading:
-		return
-	if DisplayServer.get_name() == "headless" or bool(settings.get("reduced_motion", false)):
+
+func goto_scene(path:String) -> void:
+	if _fading or (_exit and _exit.leaving):return
+	if DisplayServer.get_name()=="headless":
 		get_tree().change_scene_to_file(path)
 		return
-	_fading = true
-	if _fade_layer == null:
-		_fade_layer = CanvasLayer.new()
-		_fade_layer.layer = 90
-		_fade_rect = ColorRect.new()
-		_fade_rect.color = Color(0.020, 0.020, 0.024, 1.0)
-		_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fade_layer.add_child(_fade_rect)
-		get_tree().root.add_child(_fade_layer)
-	_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
-	# Each era moves between screens its own way (scene_transition.gdshader): an iris in 1919, a chyron wipe
-	# in 2019, a blur into ink today. Without the shader it is a plain fade to ink.
-	var mat: ShaderMaterial = _transition_material()
-	var t := create_tween()
-	if mat == null:
-		_fade_rect.material = null
-		_fade_rect.modulate.a = 0.0
-		t.tween_property(_fade_rect, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.tween_callback(func(): get_tree().change_scene_to_file(path))
-		t.tween_interval(0.08)
-		t.tween_property(_fade_rect, "modulate:a", 0.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	else:
-		_fade_rect.material = mat
-		_fade_rect.modulate.a = 1.0
-		var mode: int = int(mat.get_shader_parameter("mode"))
-		var t_out: float = [0.30, 0.34, 0.46][mode]
-		var t_in: float = [0.42, 0.40, 0.62][mode]
-		mat.set_shader_parameter("leaving", true)
-		mat.set_shader_parameter("progress", 0.0)
-		t.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, t_out)
-		t.tween_callback(func():
-			mat.set_shader_parameter("leaving", false)
-			get_tree().change_scene_to_file(path))
-		t.tween_interval(0.10)
-		t.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 1.0, 0.0, t_in)
-	t.tween_callback(func():
-		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fading = false)
+	_fading=true
+	_transition=load("res://src/ui/SceneChange.gd").new()
+	get_tree().root.add_child(_transition)
+	_transition.completed.connect(_arrive)
+	_transition.play(path)
 
 
-var _transition_mat: ShaderMaterial = null
-
-func _transition_material() -> ShaderMaterial:
-	if not ResourceLoader.exists("res://assets/shaders/scene_transition.gdshader"):
-		return null
-	if _transition_mat == null:
-		_transition_mat = ShaderMaterial.new()
-		_transition_mat.shader = load("res://assets/shaders/scene_transition.gdshader")
-	var sk: String = ThemeFactory.skin
-	var mode: int = 2 if sk == "e1919" else (1 if sk == "e2019" else 0)
-	_transition_mat.set_shader_parameter("mode", mode)
-	_transition_mat.set_shader_parameter("ink", [Color(0.020, 0.020, 0.024), Color(0.018, 0.024, 0.050), Color(0.045, 0.034, 0.024)][mode])
-	_transition_mat.set_shader_parameter("edge_col", ThemeFactory.COL_CRIMSON)
-	var vs: Vector2 = get_viewport().get_visible_rect().size
-	_transition_mat.set_shader_parameter("aspect", Vector2(vs.x / maxf(1.0, vs.y), 1.0))
-	return _transition_mat
+func _arrive() -> void:
+	_transition=null
+	_fading=false
 
 
 func emissive_gain() -> float:

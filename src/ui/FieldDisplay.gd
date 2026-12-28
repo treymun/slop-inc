@@ -30,6 +30,7 @@ var _speed:=-1
 var _frame:Tween
 var _table:=""
 var _cover:=false
+var _tape:Control
 var _region:=""
 
 
@@ -140,11 +141,17 @@ func _fit() -> void:
 
 func insets() -> void:
 	var w:float=(country.size.x+20.) if country.visible and visible and not _cover else 0.
+	map_view.label_exclusions.clear()
 	map_view.tooltip_avoid_right=w
 	map_view.label_clip_right=w
 	notices.push_aside(w)
 	var rect:=Rect2()
 	if is_visible_in_tree() and not _cover:
+		for widget in [tray.tools,tray._legend,tray.guide,tray.layers,tray.drawer,tray.collapse,notices.button,notices._banner,tutor,mast.peek,_tape]:
+			if is_instance_valid(widget) and widget.is_visible_in_tree() and widget.size.x>0:
+				var footprint:Rect2=widget.get_global_rect().grow(5.)
+				footprint.position-=map_view.global_position
+				map_view.label_exclusions.append(footprint)
 		if tutor and tutor.visible:
 			rect=tutor.get_global_rect()
 		elif tray.drawer.visible:
@@ -198,6 +205,7 @@ func frame(delta:float,speed:int,held:bool,photo:bool,tapes:EventTapeFeed) -> vo
 	var need:=TapeMonitor.height_for(tapes._tape_width())+54.
 	tapes.blocked=held or photo or tray.layers.visible or limit-y<need
 	tapes.top_y=y
+	_tape=tapes._box if tapes.is_playing() else null
 	insets()
 	update_clock(speed,held)
 	if not held and not photo:wire.publish()
@@ -226,3 +234,11 @@ func country_select(rid:String,focus:bool) -> void:
 func teach(index:int) -> void:
 	if is_instance_valid(tutor) and not tutor.stowed and tutor.position_index==index:tutor.advance()
 
+
+func sync_shortcuts() -> void:
+	mast.sync_shortcuts()
+	tray.sync_shortcuts()
+	tray.refresh_map(map_view.map_mode,map_view.lens,globe_view.active)
+	notices.sync_shortcuts()
+	if is_instance_valid(tutor):tutor.refresh()
+	invalidate()

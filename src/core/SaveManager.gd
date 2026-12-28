@@ -322,7 +322,7 @@ static func _profile(path: String) -> Dictionary:
 		return {"ok": false, "error": "Invalid profile data."}
 	var settings: Dictionary = d.get("settings", {})
 	for key in ["monitor", "max_fps", "bloom_strength", "map_brightness", "master_volume", "music_volume",
-			"sfx_volume", "voice_volume", "ambience_volume", "label_scale", "camera_pan_speed", "zoom_speed", "ui_scale"]:
+			"sfx_volume", "voice_volume", "ambience_volume", "label_scale", "camera_pan_speed", "zoom_speed", "ui_scale", "cursor_speed"]:
 		if settings.has(key) and not _number(settings[key]):
 			return {"ok": false, "error": "Invalid numeric profile setting."}
 	var career: Dictionary = d.get("career", {})
