@@ -33,6 +33,7 @@ var _wire:Wire
 var _clock:=Orders.new()
 var _stories:Director
 var _desk:Press
+var _next_mix:=.0
 var _office:Services
 var _pause_modal:Break
 var _options_modal:OptionsModal
@@ -206,6 +207,7 @@ func _enter_live_campaign(resume:bool) -> void:
 	_stories.closed.connect(_leave_reader)
 	_stories.configure(engine)
 	AudioManager.play_music("endgame_crisis" if engine.state.research_deployed else "gameplay_tension")
+	AudioManager.listen(engine.state)
 	if not resume and not engine.state.is_tutorial and DisplayServer.get_name()!="headless" and GameState.settings.get("era_intro",true) and not GameState.suppress_era_intro:
 		_era_intro=EraIntro.new()
 		add_child(_era_intro)
@@ -266,6 +268,14 @@ func _process(delta:float) -> void:
 			map_view.label_clip_right=room
 			map_view.tooltip_avoid_right=room
 		return
+	_next_mix-=delta
+	if _next_mix<=.0 and DisplayServer.get_name()!="headless":
+		_next_mix=.2
+		if _panorama():
+			var view:=country_inspector._skyline
+			AudioManager.listen(engine.state,view._street,view._angle)
+		else:
+			AudioManager.listen(engine.state)
 	var held:=_is_held()
 	_cooldown=maxf(0.,_cooldown-delta)
 	if not held and _clock.deliver():held=true

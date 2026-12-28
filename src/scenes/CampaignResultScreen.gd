@@ -39,6 +39,7 @@ func _ready() -> void:
 	sim_data.apply_era(sim_state.era_id)
 	theme = ThemeFactory.get_theme()
 	AudioManager.set_gramophone(str(sim_data.era.get("music", "")) == "gramophone")
+	AudioManager.play_music("record")
 	if NewsBroadcast.wanted() and not GameState.viewing_archive:
 		_play_documentary(true)
 		return

@@ -144,7 +144,8 @@ func open_report(state:SimState,selected:Dictionary={}) -> void:
 	if not _watch.disabled:_watch.grab_focus()
 	else:_buttons.tune.grab_focus()
 	if not _frame.calm:ThemeFactory.pop_in(_frame,.16)
-	AudioManager.play_sfx("desk_open")
+	if _frame.old:AudioManager.transport("clamp")
+	else:AudioManager.play_sfx("desk_open")
 
 
 func _apply(section:String,target:Dictionary={}) -> void:
@@ -263,6 +264,7 @@ func _kind(row:Dictionary,urgent:bool) -> String:
 
 func _select(n:int) -> void:
 	if n<-1 or n>=_rows.size():return
+	if _frame.old and _current>=0 and n>=0 and n!=_current:AudioManager.transport("paperflip")
 	_current=n
 	_read_time=.0
 	_scroll.scroll_vertical=0

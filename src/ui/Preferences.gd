@@ -159,10 +159,12 @@ static func rows() -> Array:
 	S.append({"tab": "audio", "kind": "slider", "key": "ambience_volume", "title": "Ambience Volume", "min": 0.0, "max": 1.0, "step": 0.05, "fmt": "pct", "on": "ambience",
 		"desc": "The office and the streets heard beneath the score.", "tags": "sound background"})
 	S.append({"tab": "audio", "kind": "section", "title": "Sounds"})
+	S.append({"tab": "audio", "kind": "switch", "key": "classic_music", "title": "Classic Music",
+		"desc": "Play the original three tracks. Off uses the new score, which changes with the world.", "tags": "classic score music adaptive soundtrack"})
 	S.append({"tab": "audio", "kind": "switch", "key": "announcer", "title": "Announcer",
-		"desc": "A news announcer calls out big moments, like the disease being discovered or the Cure being released.", "tags": "voice"})
+		"desc": "Spoken dispatches, interviews, witnesses and the narrator. Unvoiced reports still appear in print.", "tags": "voice"})
 	S.append({"tab": "audio", "kind": "switch", "key": "ambience", "title": "Ambience",
-		"desc": "Telegraphs in 1919, a newsroom in 2019, the city today.", "tags": "sound background"})
+		"desc": "Working offices, projected film, weak reception and the sound of each street.", "tags": "sound background"})
 	S.append({"tab": "audio", "kind": "switch", "key": "tape_sound", "title": "Tape Sound",
 		"desc": "Audio for recordings on the map, in evolution and in the final broadcast.", "tags": "voice"})
 	S.append({"tab": "audio", "kind": "switch", "key": "mute_unfocused", "title": "Mute in Background",

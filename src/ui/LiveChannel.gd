@@ -163,6 +163,8 @@ func _tune(tick:int, selected:Dictionary={}) -> void:
 	if _sheet.visible:_leave_sheet()
 	var programme := Rundown.programme(_st,selected,tick)
 	_guide=programme.guide
+	if not _guide.closed:
+		AudioManager.transport("start" if _stage.era=="e1919" else "knob" if _stage.era=="e2019" else "switch")
 	_lineup=programme.segments
 	_scheduled=selected.is_empty()
 	_index=-1
@@ -219,6 +221,8 @@ func dismiss() -> void:
 	if not visible: return
 	if _sheet.visible:_leave_sheet()
 	set_process(false)
+	AudioManager.receiver(false)
+	if not _guide.get("closed",false):AudioManager.transport("stop" if _stage.era=="e1919" else "cut")
 	_presenter.clear()
 	_monitor.hide_tape(true)
 	if _spare != null:_spare.hide_tape(true)
@@ -235,6 +239,7 @@ func dismiss() -> void:
 
 
 func _exit_tree() -> void:
+	if visible:AudioManager.receiver(false)
 	if _library and _release_library:_library.clear()
 
 
@@ -347,6 +352,8 @@ func _headlines() -> String:
 
 func _pause(on: bool) -> void:
 	_paused = on
+	var quality:=_stage._signal if _index>=0 else 1.
+	AudioManager.receiver(true,not on and not _guide.get("closed",false),_stage.era=="e1919",quality)
 	_presenter.stream_paused = on
 	# In Godot a paused stream reports playing=false. Suspend its completion
 	# check with it, or it would discard the held line on the next frame.

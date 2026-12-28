@@ -31,35 +31,29 @@ var _sfx_gain_db: Array[float] = []
 var _sfx_started: Array[int] = []
 var _sfx_recent: Dictionary = {}     # name -> trigger times (ms) inside SFX_STACK_MS
 var _sfx_resolved: Dictionary = {}   # "name|era" -> AudioStream (or null when neither file exists)
-# --- Era soundscape (assets/audio/ambience/, tools/make_ambience.py): a quiet bed loops under the gameplay music,
-# fading in when a gameplay track starts and out when a menu track starts, a stinger plays, or the GameSession scene
-# goes away (results, menus). It follows the SFX volume (setting "ambience", default on, can switch it off).
-# Beds are mastered to -30 LUFS; at the default mix (music 0.65, SFX 0.85) this trim puts them ~21 dB under
-# gameplay_tension (-19.9 LUFS) and ~22 dB under endgame_crisis (-18.7 LUFS).
-const AMBIENCE_TRIM_DB := -13.0
-const AMBIENCE_DIR := "res://assets/audio/ambience/"
-const AMBIENCE_TRACKS := ["gameplay_tension", "endgame_crisis"]
-const AMBIENCE_SCENE := "res://src/scenes/GameSession.tscn"
-const AMBIENCE_FADE_IN := 4.0
-const AMBIENCE_FADE_OUT := 1.6
-const AMBIENCE_DUCK_DB := -9.0
-# seconds between accents (telegraph bursts, a phone pinging in another room); eras without accent files have none
-const AMBIENCE_ACCENT_GAP := {"e1919": Vector2(8.0, 22.0), "e2019": Vector2(20.0, 50.0), "modern": Vector2(18.0, 45.0)}
-var _amb_player: AudioStreamPlayer
-var _amb_accent: AudioStreamPlayer
-var _amb_timer: Timer
-var _amb_cache: Dictionary = {}
-var _amb_accents: Dictionary = {}    # era -> Array of accent streams
-var _amb_era: String = ""
-var _amb_on: bool = false
-var _amb_fade: float = 0.0
-var _amb_duck_db: float = 0.0
-var _amb_accent_db: float = 0.0
-var _amb_last_accent: int = -1
-var _amb_tween: Tween
-var _amb_duck_tween: Tween
-var _amb_watch: float = 0.0
-var _amb_setting: bool = true
+const Score:=preload("res://src/audio/ProgrammeScore.gd")
+const Beds:=preload("res://src/audio/LocationMix.gd")
+const Plan:=preload("res://src/audio/ScorePlan.gd")
+const MAP_THEMES:=["gameplay_tension","endgame_crisis"]
+const EFFECTS:=["clamp","switch","knob","cut","paperflip","start","stop"]
+var _score:Score
+var _space:Beds
+var _report:Dictionary={}
+var _room_key:=""
+var _on_street:=false
+var _master:=1.
+var _music:=1.
+var _ambient:=.0
+var _classic:=false
+var _safety:AudioEffectHardLimiter
+var _last_switch:=-900
+var _old_skin:=false
+var _in_results:=false
+var _deaf:=false
+var _active_map:=false
+var _last_tape:=true
+
+
 var _voice_player: AudioStreamPlayer
 var _voice_queue: Array[String] = []
 var _voice_cache: Dictionary = {}
@@ -86,7 +80,7 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
-	set_process(false)   # only runs while the era soundscape plays (it watches for the game scene going away)
+
 	if DisplayServer.get_name() == "headless":
 		return
 	_music_player = AudioStreamPlayer.new()
@@ -105,58 +99,55 @@ func _ready() -> void:
 		_sfx_names.append("")
 		_sfx_gain_db.append(0.0)
 		_sfx_started.append(0)
-	_amb_player = AudioStreamPlayer.new()
-	_amb_player.name = "AmbiencePlayer"
-	add_child(_amb_player)
-	_amb_accent = AudioStreamPlayer.new()
-	_amb_accent.name = "AmbienceAccent"
-	add_child(_amb_accent)
-	_amb_timer = Timer.new()
-	_amb_timer.name = "AmbienceAccentTimer"
-	_amb_timer.one_shot = true
-	add_child(_amb_timer)
-	_amb_timer.timeout.connect(_on_ambience_accent)
-	_amb_setting = _ambience_enabled()
+	_score=Score.new()
+	_score.name="Score"
+	add_child(_score)
+	_space=Beds.new()
+	_space.name="Location"
+	add_child(_space)
+	_safety=AudioEffectHardLimiter.new()
+	_safety.ceiling_db=-1.25
+	AudioServer.add_bus_effect(0,_safety)
 	apply_volumes()
 
 
+func _mix() -> void:
+	_score.mix(_master*_music,_is_ducked())
+	_space.mix(_ambient,_is_ducked(),_last_tape)
+
+
 func apply_volumes() -> void:
-	if _stopping:return
-	if DisplayServer.get_name() == "headless" or _music_player == null:
-		return
-	if _duck_tween != null and _duck_tween.is_valid():
-		_duck_tween.kill()
-	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
-		_amb_duck_tween.kill()
-	# Turning narration off during a sentence must silence the live clip and
-	# any queued announcements, without releasing a tape or dialogue's duck.
-	if _voice_player != null and not bool(GameState.settings.get("announcer", true)):
+	if _stopping or not _score:return
+	if _duck_tween and _duck_tween.is_valid():_duck_tween.kill()
+	var cfg:=GameState.settings
+	if _voice_player and not bool(cfg.get("announcer",true)):
 		_voice_player.stop()
 		_voice_queue.clear()
-		_voice_duck = false
-	var muted_bg: bool = (not _window_focused) and bool(GameState.settings.get("mute_unfocused", false))
-	var master: float = 0.0 if muted_bg else float(GameState.settings.get("master_volume", 0.85))
-	var music: float = float(GameState.settings.get("music_volume", 0.65))
-	var sfx: float = float(GameState.settings.get("sfx_volume", 0.85))
-	var duck_db: float = -9.0 if _is_ducked() else 0.0
-	_music_player.volume_db = linear_to_db(maxf(0.0001, master * music)) + duck_db
-	if _crackle != null:
-		_crackle.volume_db = linear_to_db(maxf(0.0001, master * music * 0.30)) + duck_db
-	_amb_duck_db = AMBIENCE_DUCK_DB if _is_ducked() else 0.0
-	_sfx_db = linear_to_db(maxf(0.0001, master * sfx))
-	for i in range(_sfx_players.size()):
-		_sfx_players[i].volume_db = _sfx_db + _sfx_gain_db[i]
-	if _voice_player != null:
-		_voice_player.volume_db = linear_to_db(maxf(0.0001, master * clampf(float(GameState.settings.get("voice_volume", 0.85)), 0.0, 1.0))) + 1.5
-	_apply_ambience_volume()
-	# the soundscape switch (if Options grows one) takes effect at once
-	var amb: bool = _ambience_enabled()
-	if amb != _amb_setting:
-		_amb_setting = amb
-		if not amb:
-			_ambience_stop()
-		elif AMBIENCE_TRACKS.has(_current_track) and _in_game_scene():
-			_ambience_start()
+		_voice_duck=false
+	_deaf=not _window_focused and bool(cfg.get("mute_unfocused",false))
+	# Cover local players as well as this autoload (archive, tapes, studios).
+	# This is the game's own Master bus. Never touch OS or other apps.
+	AudioServer.set_bus_mute(0,_deaf or float(cfg.get("master_volume",.85))<=.0)
+	_master=.0 if _deaf else clampf(cfg.get("master_volume",.85),.0,1.)
+	_music=clampf(cfg.get("music_volume",.65),.0,1.)
+	_last_tape=cfg.get("tape_sound",true)
+	var effects:=_master*clampf(cfg.get("sfx_volume",.85),.0,1.)
+	_sfx_db=linear_to_db(maxf(.0001,effects))
+	_ambient=effects*clampf(cfg.get("ambience_volume",1.),.0,1.) if cfg.get("ambience",true) else .0
+	for i in _sfx_players.size():
+		var sound:=_sfx_names[i]
+		if sound in EFFECTS and not _last_tape and sound not in ["clamp","paperflip"]:_sfx_players[i].stop()
+		_sfx_players[i].volume_db=_sfx_db+_sfx_gain_db[i]
+	_voice_player.volume_db=linear_to_db(maxf(.0001,_master*clampf(cfg.get("voice_volume",.85),.0,1.)))+1.5
+	var legacy_enabled:bool=cfg.get("classic_music",false)
+	if legacy_enabled!=_classic:
+		_classic=legacy_enabled
+		_toggle_gramophone()
+		_apply_track()
+	var lift:=-9. if _is_ducked() else 0.
+	_music_player.volume_linear=_master*_music*db_to_linear(lift)
+	_crackle.volume_linear=_master*_music*.3*db_to_linear(lift)
+	_mix()
 
 
 ## Announcer line from assets/audio/voice/. Lines queue instead of talking over each other,
@@ -225,18 +216,9 @@ func _end_dialog_duck(dialog: CanvasItem) -> void:
 
 func _update_duck(fast: bool) -> void:
 	var on: bool = _is_ducked()
-	_duck_music(on, fast)
-	if _amb_player == null:
-		return
-	if _amb_duck_tween != null and _amb_duck_tween.is_valid():
-		_amb_duck_tween.kill()
-	_amb_duck_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_amb_duck_tween.tween_method(_set_ambience_duck, _amb_duck_db, AMBIENCE_DUCK_DB if on else 0.0, 0.35 if on else 1.2)
-
-
-func _set_ambience_duck(v: float) -> void:
-	_amb_duck_db = v
-	_apply_ambience_volume()
+	if _score:
+		_mix()
+		if _classic:_duck_music(on, fast)
 
 
 func _duck_music(on: bool, fast: bool = true) -> void:
@@ -290,63 +272,113 @@ func _setup_music_bus() -> void:
 
 
 ## Turn the 1919 gramophone sound on or off (bus filters plus surface crackle under the music).
-func set_gramophone(on: bool) -> void:
-	if _stopping:return
-	if DisplayServer.get_name() == "headless" or _music_bus < 0:
-		return
-	_gramophone = on
+func set_gramophone(on:bool) -> void:
+	if _stopping or _score==null:return
+	_old_skin=on
+	_toggle_gramophone()
+
+
+func _toggle_gramophone() -> void:
+	# The shellac EQ is calibrated for the three original masters only.
+	var on:=_classic and _old_skin
+	if _gramophone==on:return
+	_gramophone=on
 	for i in range(AudioServer.get_bus_effect_count(_music_bus)):
-		AudioServer.set_bus_effect_enabled(_music_bus, i, on)
+		AudioServer.set_bus_effect_enabled(_music_bus,i,on)
 	if on:
-		if not _crackle.playing:
-			var s: AudioStream = _load_stream("res://assets/audio/sfx/gramophone_crackle", _sfx_cache)
-			if s is AudioStreamWAV:
-				(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-				(s as AudioStreamWAV).loop_end = int((s as AudioStreamWAV).get_length() * (s as AudioStreamWAV).mix_rate)
-			_crackle.stream = s
-			if s != null:
-				_crackle.play()
-	else:
-		_crackle.stop()
+		var s:=_load_stream("res://assets/audio/sfx/gramophone_crackle",_sfx_cache)
+		if s is AudioStreamWAV:
+			s.loop_mode=AudioStreamWAV.LOOP_FORWARD
+			s.loop_end=roundi(s.get_length()*s.mix_rate)
+		_crackle.stream=s
+		if s and _current_track!="":_crackle.play()
+	else:_crackle.stop()
 	_gramophone_gain()
-	apply_volumes()
 
 
 func _gramophone_gain() -> void:
-	if _gram_amp != null:
-		_gram_amp.volume_db = 2.5 + float(GRAMOPHONE_MAKEUP_DB.get(_current_track, 4.0))
+	if _gram_amp:
+		_gram_amp.volume_db=2.5+float(GRAMOPHONE_MAKEUP_DB.get("menu_ambient" if _in_results else _current_track,4.))
 
 
-func play_music(track_name: String) -> void:
-	if _stopping:return
-	if DisplayServer.get_name() == "headless" or _music_player == null:
+func _apply_track() -> void:
+	if _current_track.is_empty():return
+	if not _classic:
+		_music_player.stop()
+		_music_player.stream=null
+		_music_cache.clear()
+		var era:=SimData.get_shared().era_id
+		if _active_map:
+			_score.follow(era,"map",_report.get("mood","work"))
+		elif _in_results:
+			_score.follow(era,"record","record")
+		else:_score.follow(era,"menu","title")
 		return
-	# gameplay tracks bring the era soundscape in under them; any other track (the menus) takes it away
-	if AMBIENCE_TRACKS.has(track_name):
-		_ambience_start()
-	else:
-		_ambience_stop()
-	if _current_track == track_name and _music_player.playing:
-		return
-	var stream: AudioStream = _load_stream("res://assets/audio/music/%s" % track_name, _music_cache)
-	if stream == null:
-		return
-	_current_track = track_name
-	if stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-		(stream as AudioStreamWAV).loop_end = int((stream as AudioStreamWAV).get_length() * (stream as AudioStreamWAV).mix_rate)
-	elif stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
-	_music_player.stream = stream
-	_gramophone_gain()
-	_music_player.play()
+	_score.stop()
+	var file:="menu_ambient" if _in_results else _current_track
+	var stream:=_load_stream("res://assets/audio/music/"+file,_music_cache)
+	if not stream:return
+	if stream is AudioStreamOggVorbis:stream.loop=true
+	if _music_player.stream!=stream or not _music_player.playing:
+		_music_player.stream=stream
+		_gramophone_gain()
+		_music_player.play()
+		if _gramophone and not _crackle.playing:_crackle.play()
+
+
+func play_music(track_name:String) -> void:
+	if _stopping or not _score:return
+	_active_map=track_name in MAP_THEMES
+	_in_results=track_name=="record"
+	_current_track=track_name
+	_room_key=""
+	_on_street=false
+	_score.street(false)
+	_report={"mood":"crisis" if track_name=="endgame_crisis" else "work"}
+	_space.street({},0)
+	_space.map(SimData.get_shared().era_id,_active_map,1.,false)
+	_apply_track()
 
 
 func stop_music() -> void:
-	if _music_player != null:
+	_current_track=""
+	_active_map=false
+	_in_results=false
+	if _score:
+		_score.stop()
+		_crackle.stop()
+		_space.clear()
 		_music_player.stop()
-	_current_track = ""
-	_ambience_stop()
+
+
+## The host polls at 5 Hz. Rebuild at most six site statuses and two pacts.
+## No player position, campaign RNG or music state crosses the save boundary.
+func listen(st:SimState,address:Dictionary={},angle:=0) -> void:
+	if _stopping or _space==null or not _active_map or st==null:return
+	var signature:=str([st.tick,address.get("region",""),angle,address.get("weather",""),
+		st.civic.get("jobs",[]).size(),st.flavor.get("story",{}).get("history",[]).size()])
+	if _room_key==signature:return
+	_room_key=signature
+	_report=Plan.survey(st)
+	_on_street=not address.is_empty()
+	if not _classic:
+		_score.follow(st.era_id,"map",_report.mood)
+		_score.street(_on_street)
+	_space.map(st.era_id,true,_report.office,_report.mood=="silence")
+	_space.street(address,angle)
+
+
+func receiver(active:bool,running:=false,film:=false,quality:=1.) -> void:
+	if _stopping or not _space:return
+	_space.receiver(active,running,film,quality)
+
+
+func transport(key:String) -> void:
+	if not _space or _stopping or (key not in ["paperflip","clamp"] and not _last_tape):return
+	var now:=Time.get_ticks_msec()
+	if now-_last_switch<185 or key not in EFFECTS:return
+	_last_switch=now
+	play_sfx(key,.0 if key in ["start","stop"] else .045)
 
 
 func play_sfx(sfx_name: String, pitch_jitter: float = 0.04) -> void:
@@ -361,8 +393,7 @@ func _play_sfx(sfx_name: String, pitch: float) -> void:
 	if _stopping:return
 	if DisplayServer.get_name() == "headless" or _sfx_players.is_empty():
 		return
-	if sfx_name.ends_with("_stinger"):   # the campaign is over: the world goes quiet under the verdict
-		_ambience_stop(2.5)
+	if sfx_name.ends_with("_stinger"):play_music("record")
 	var stream: AudioStream = _sfx_stream(sfx_name)
 	if stream == null:
 		return
@@ -415,6 +446,8 @@ func _sfx_stream(sfx_name: String) -> AudioStream:
 	var key: String = sfx_name + "|" + era
 	if _sfx_resolved.has(key):
 		return _sfx_resolved[key]
+	if sfx_name in EFFECTS:
+		return _load_stream(Beds.ROOT+sfx_name,_sfx_cache)
 	var s: AudioStream = _load_stream("res://assets/audio/sfx/%s_%s" % [sfx_name, era], _sfx_cache)
 	if s == null:
 		s = _load_stream("res://assets/audio/sfx/%s" % sfx_name, _sfx_cache)
@@ -497,136 +530,6 @@ func _impact(t: float, resonance: float, decay: float, noise: float) -> float:
 	return (body+noise*1.09)*smoothstep(0.0,0.0005,t)*exp(-t/decay)
 
 
-# ---------------------------------------------------------------- era soundscape
-
-func _ambience_enabled() -> bool:
-	return bool(GameState.settings.get("ambience", true))
-
-
-func _in_game_scene() -> bool:
-	var scene: Node = get_tree().current_scene
-	return scene != null and scene.scene_file_path == AMBIENCE_SCENE
-
-
-func _ambience_start() -> void:
-	if _stopping:return
-	if _amb_player == null or not _ambience_enabled():
-		return
-	var era: String = SimData.get_shared().era_id
-	if era == "":
-		era = "modern"
-	if not (_amb_era == era and _amb_player.playing):   # (a bed still fading out just fades back in)
-		var s: AudioStream = _load_stream(AMBIENCE_DIR + "bed_" + era, _amb_cache)
-		if s == null:
-			return
-		if s is AudioStreamWAV:
-			var w := s as AudioStreamWAV
-			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			w.loop_begin = 0
-			w.loop_end = int(round(w.get_length() * w.mix_rate))
-		elif s is AudioStreamOggVorbis:
-			(s as AudioStreamOggVorbis).loop = true
-		_amb_era = era
-		_amb_fade = 0.0
-		_amb_player.stream = s
-		_apply_ambience_volume()
-		_amb_player.play(randf() * s.get_length() * 0.9)   # enter the loop somewhere new each time
-		_amb_timer.stop()
-	_amb_on = true
-	if _amb_timer.is_stopped():
-		_schedule_ambience_accent(0.5)
-	_ambience_fade_to(1.0, AMBIENCE_FADE_IN)
-	_amb_watch = 0.0
-	set_process(true)
-
-
-func _ambience_stop(secs: float = AMBIENCE_FADE_OUT) -> void:
-	if not _amb_on:
-		return
-	_amb_on = false
-	if _amb_timer != null:
-		_amb_timer.stop()
-	_ambience_fade_to(0.0, secs)
-
-
-func _ambience_fade_to(target: float, secs: float) -> void:
-	if _amb_tween != null and _amb_tween.is_valid():
-		_amb_tween.kill()
-	_amb_tween = create_tween()
-	var tw := _amb_tween.tween_method(_set_ambience_fade, _amb_fade, target, secs)
-	if target > 0.0:
-		tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)   # a slow, unnoticed arrival
-	else:
-		_amb_tween.tween_callback(_on_ambience_faded_out)
-
-
-func _on_ambience_faded_out() -> void:
-	if not _amb_on:
-		_amb_player.stop()
-		_amb_accent.stop()
-		set_process(false)
-
-
-func _set_ambience_fade(v: float) -> void:
-	_amb_fade = v
-	_apply_ambience_volume()
-
-
-func _apply_ambience_volume() -> void:
-	if _amb_player == null:
-		return
-	var db: float = _sfx_db + AMBIENCE_TRIM_DB + _amb_duck_db + linear_to_db(maxf(0.0001, _amb_fade * clampf(float(GameState.settings.get("ambience_volume", 1.0)), 0.0, 1.0)))
-	_amb_player.volume_db = db
-	_amb_accent.volume_db = db + _amb_accent_db
-
-
-func _ambience_accent_list(era: String) -> Array:
-	if not _amb_accents.has(era):
-		var list: Array = []
-		for i in range(1, 9):
-			var s: AudioStream = _load_stream(AMBIENCE_DIR + "accent_%s_%d" % [era, i], _amb_cache)
-			if s == null:
-				break
-			list.append(s)
-		_amb_accents[era] = list
-	return _amb_accents[era]
-
-
-func _schedule_ambience_accent(scale: float = 1.0) -> void:
-	var gap: Vector2 = AMBIENCE_ACCENT_GAP.get(_amb_era, Vector2.ZERO)
-	if gap == Vector2.ZERO or _ambience_accent_list(_amb_era).is_empty():
-		_amb_timer.stop()
-		return
-	_amb_timer.start(randf_range(gap.x, gap.y) * scale)
-
-
-func _on_ambience_accent() -> void:
-	if not _amb_on:
-		return
-	var list: Array = _ambience_accent_list(_amb_era)
-	if not list.is_empty() and _amb_fade > 0.6 and not _amb_accent.playing:
-		var k: int = randi() % list.size()
-		if k == _amb_last_accent and list.size() > 1:
-			k = (k + 1 + randi() % (list.size() - 1)) % list.size()
-		_amb_last_accent = k
-		_amb_accent.stream = list[k]
-		_amb_accent.pitch_scale = randf_range(0.97, 1.03)
-		_amb_accent_db = randf_range(-4.0, 0.0)
-		_apply_ambience_volume()
-		_amb_accent.play()
-	_schedule_ambience_accent()
-
-
-## While the soundscape plays: fade it out once the game scene is gone (results, menus, setup).
-func _process(delta: float) -> void:
-	_amb_watch -= delta
-	if _amb_watch > 0.0:
-		return
-	_amb_watch = 0.25
-	if _amb_on and get_tree().current_scene != null and not _in_game_scene():
-		_ambience_stop()
-
-
 func _load_stream(base_path: String, cache: Dictionary) -> AudioStream:
 	if cache.has(base_path):
 		return cache[base_path]
@@ -642,8 +545,7 @@ func _load_stream(base_path: String, cache: Dictionary) -> AudioStream:
 func begin_shutdown() -> void:
 	_stopping=true
 	set_process(false)
-	_amb_on=false
 	_voice_queue.clear()
-	if _amb_timer:_amb_timer.stop()
-	for transition in [_duck_tween,_amb_tween,_amb_duck_tween]:
-		if transition:transition.kill()
+	stop_music()
+
+	if _duck_tween:_duck_tween.kill()

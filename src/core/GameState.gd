@@ -36,6 +36,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	# Audio
 	"master_volume": 0.85,
 	"music_volume": 0.65,
+	"classic_music": false,
 	"sfx_volume": 0.85,
 	"voice_volume": 0.85,
 	"ambience_volume": 1.0,
@@ -379,7 +380,7 @@ func apply_changes(keys:Array) -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync",true)) else DisplayServer.VSYNC_DISABLED)
 	if has_node("/root/AudioManager"):
 		for key:String in keys:
-			if key.ends_with("_volume") or key in ["announcer","ambience","tape_sound","mute_unfocused"]:
+			if key.ends_with("_volume") or key in ["announcer","ambience","tape_sound","mute_unfocused","classic_music"]:
 				get_node("/root/AudioManager").apply_volumes()
 				break
 	if keys.has("bloom") or keys.has("bloom_strength"):_apply_bloom()
