@@ -159,6 +159,15 @@ static func tape_for(nid: String) -> String:
 	return nid if _index.has(nid) else str(_alias.get(nid, ""))
 
 
+## A saved world owns its edition even if another game is open behind it.
+## Don't substitute a modern recording for a missing trench reel.
+static func recorded_id(nid: String, film: bool) -> String:
+	var reel := film_for(nid) if film else tape_for(nid)
+	if reel.is_empty() or not _ogv_exists((FILM_DIR if film else TAPE_DIR) + reel + ".ogv"):
+		return ""
+	return reel
+
+
 ## True when a tape exists for this trait id.
 static func has_tape(nid: String) -> bool:
 	if has_film(nid):
@@ -306,13 +315,19 @@ func _layout() -> void:
 	queue_redraw()
 
 
-## The tape archive on the main menu lists every tape and film; the ones you've watched while playing are found.
-static func mark_seen(key: String) -> void:
+## Save discovery and its first dated receipt together. Older profiles
+## may already know the recording without having its original date.
+static func mark_seen(key: String, date: String = "") -> void:
 	var seen: Dictionary = GameState.career.get("tapes_seen", {})
-	if seen.has(key):
+	var dates: Dictionary = GameState.career.get("tape_dates", {})
+	var file_date := not date.is_empty() and not dates.has(key)
+	if seen.get(key, false) and not file_date:
 		return
 	seen[key] = true
 	GameState.career["tapes_seen"] = seen
+	if file_date:
+		dates[key] = date
+		GameState.career["tape_dates"] = dates
 	GameState.save_profile()
 
 
@@ -324,14 +339,10 @@ static func stamp_parts(s: String) -> Array:
 	return [p[0].to_upper(), int(p[1]), int(p[2])]
 
 
-## The date an event tape was first seen in a campaign, for the archive (career "tape_dates").
-static func _remember_date(key: String, date: String) -> void:
-	var dates: Dictionary = GameState.career.get("tape_dates", {})
-	if dates.has(key):
-		return
-	dates[key] = date
-	GameState.career["tape_dates"] = dates
-	GameState.save_profile()
+## The trench detail films document the campaign, too. Historical news,
+## evidence and old home videos carry their own independent dates.
+static func _campaign_dated(id: String, film: bool) -> bool:
+	return id.begins_with("ev_") or (film and (id.begins_with("sy_") or id.begins_with("ab_") or id.begins_with("tx_")))
 
 
 static func index_entries(film: bool) -> Dictionary:
@@ -568,6 +579,23 @@ func _begin_programme(key: String, info: Dictionary, film: bool) -> void:
 	_music_delay = 0.2 if premiere else 0.55
 
 
+## Only the dossier and the documentary supply records from a finished
+## campaign. A shelf preview has no campaign and case files need a receipt.
+func show_recorded(st: SimState, trait_id: String, title: String) -> void:
+	var film := st.era_id == "e1919"
+	var reel := recorded_id(trait_id, film)
+	if reel.is_empty():
+		hide_tape(true)
+		return
+	show_tape(reel, title, int(film))
+	if not _showing or _vp.stream == null or st.status == "ongoing" or st.is_tutorial:
+		return
+	if index_entries(film)[reel].has("case8") or preload("res://src/core/CareerLedger.gd").observer(st):
+		return
+	var key := ("film:" if film else "tape:") + reel
+	mark_seen(key, stamp if _campaign_dated(reel, film) and not stamp_parts(stamp).is_empty() else "")
+
+
 ## Play the tape for `nid`. `title` is the symptom's display name. `force_film` (the tape archive): -1 picks by
 ## the current era, 0 plays the 1997 tape, 1 the 1919 film.
 func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
@@ -583,16 +611,15 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 		return
 	var info: Dictionary = _film_index.get(nid, {}) if film else _index.get(nid, {})
 	var old: bool = float(SimData.get_shared().era.get("old_world", 0.0)) > 0.5 if force_film < 0 else film
-	if force_film < 0:
-		mark_seen(("film:" if film else "tape:") + nid)
 	_clip = (EraStyle.get_s("ticker_badge") == "LIVE") if force_film < 0 else false
-	# an event tape is dated by the campaign (or, in the archive, by the campaign it was seen in)
-	var ev: bool = nid.begins_with("ev_")
-	var sp: Array = stamp_parts(stamp) if ev else []
-	if ev and sp.is_empty():
-		sp = stamp_parts(str((GameState.career.get("tape_dates", {}) as Dictionary).get(("film:" if film else "tape:") + nid, "")))
-	elif ev and force_film < 0:
-		_remember_date(("film:" if film else "tape:") + nid, stamp)
+	var archive_id := ("film:" if film else "tape:") + nid
+	var ev := nid.begins_with("ev_")
+	var dated := _campaign_dated(nid, film)
+	var sp: Array = stamp_parts(stamp) if dated else []
+	if force_film < 0:
+		mark_seen(archive_id, stamp if not sp.is_empty() else "")
+	if dated and sp.is_empty():
+		sp = stamp_parts(str((GameState.career.get("tape_dates", {}) as Dictionary).get(archive_id, "")))
 	var ev_short: String = ("%s %d '%02d" % [sp[0], sp[1], int(sp[2]) % 100]) if not sp.is_empty() else ""
 	_sticker.period = old
 	var carrier := str(info.get("scan8", {}).get("medium", ""))
@@ -600,10 +627,9 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	if inspection and _sticker.digital:
 		var kind := str({"phone":"CLIP","cctv":"CAM","stream":"FEED"}.get(carrier,"CLIP"))
 		_sticker.set_text("%s %02d" % [kind, int(info.get("no",0))], title.to_upper(), ev_short if ev else str(info.get("date","")))
-	elif film and ev:
-		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), ("%s %d" % [sp[0], sp[2]]) if not sp.is_empty() else "")
 	elif film:
-		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), str(info.get("date", "1919")))
+		var issued := ("%s %d" % [sp[0], sp[2]]) if not sp.is_empty() else str(info.get("date", "1919"))
+		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), issued)
 	elif old:
 		_sticker.set_text("REEL %02d" % int(info.get("no", 0)), str(info.get("label", title)).to_upper(), "1919")
 	elif ev:

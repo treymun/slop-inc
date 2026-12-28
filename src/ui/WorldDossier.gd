@@ -384,11 +384,9 @@ func _collect_clips() -> void:
 	var seen := {}
 	for item in entries:
 		var tape := str(item.tape)
-		if not TapeMonitor.has_tape(tape) or (state.era_id=="e1919" and not TapeMonitor.has_film(tape)):
-			continue
-		var film := TapeMonitor.has_film(tape)
-		var reel := TapeMonitor.film_for(tape) if film else TapeMonitor.tape_for(tape)
-		if seen.has(reel):
+		var film := state.era_id=="e1919"
+		var reel := TapeMonitor.recorded_id(tape,film)
+		if reel.is_empty() or seen.has(reel):
 			continue
 		seen[reel] = true
 		var info: Dictionary = TapeMonitor.index_entries(film).get(reel, {})
@@ -465,7 +463,7 @@ func _play_clip(index: int) -> void:
 	for i in range(_items.size()):
 		P.action(_items[i],"chosen" if i==index else "quiet",state.era_id,15)
 	_player.stamp = _press._date_for_day(item.day)
-	_player.show_tape(item.tape, item.title, 1 if item.film else 0)
+	_player.show_recorded(state, item.tape, item.title)
 	var medium := "REEL" if item.film else "TAPE"
 	if item.medium in ["stream","phone","cctv"]: medium="CLIP"
 	_reel_date.text="%s   %02d    /    FILED   %s" % [medium,item.number,_press._date_for_day(item.day).to_upper()]

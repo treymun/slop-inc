@@ -1,7 +1,7 @@
 extends Control
 
-## The retrospective never airs a message, marks recordings as seen or
-## advances a simulation. Every selected source belongs to this campaign.
+## Only a played insert can update the viewer's collection. The saved
+## campaign stays untouched and no case messages or awards are issued.
 signal finished
 const P := preload("res://src/ui/Print.gd")
 const Memory := preload("res://src/core/CampaignMemory.gd")
@@ -293,8 +293,8 @@ func _context(row: Dictionary, mark: Color, ink: Color):
 		details=row.earlier_title
 	elif row.role=="Recorded insert":
 		var key := str(row.tape)
-		var film := TapeMonitor.has_film(key)
-		var info: Dictionary=TapeMonitor.index_entries(film).get(TapeMonitor.film_for(key) if film else TapeMonitor.tape_for(key),{})
+		var film := _era=="e1919"
+		var info: Dictionary=TapeMonitor.index_entries(film).get(TapeMonitor.recorded_id(key,film),{})
 		if info.has("no"):
 			line=("REEL    %02d" if film else "RECORDING    %02d") % int(info.no)
 			details=info.get("label","")
@@ -313,11 +313,10 @@ func _show_image(row: Dictionary):
 	_map.set_process(false)
 	var rid := str(row.region_id)
 	var tape := str(row.tape)
-	var filmed := tape!="" and TapeMonitor.has_film(tape)
-	if tape!="" and (filmed or (_era!="e1919" and TapeMonitor.has_tape(tape))):
+	if tape!="" and TapeMonitor.recorded_id(tape,_era=="e1919")!="":
 		_tape.visible=true
 		_tape.stamp=row.date
-		_tape.show_tape(tape,row.title,1 if filmed else 0)
+		_tape.show_recorded(st,tape,row.title)
 		_duration=maxf(_duration,_tape.transport_length())
 		_tape.set_transport_muted(true)
 		# A newly opened Theora stream has no picture until its first update.

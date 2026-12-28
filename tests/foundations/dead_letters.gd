@@ -40,12 +40,30 @@ func mail(i:int):
 	bag._read_aloud()
 	check(not bag._listen.visible and not bag._line.stream,"no reading under seal "+id)
 	check(not bag._page._eyes[0].visible and not bag._page._eyes[1].visible and post.photograph(letter,{},0).is_empty(),"no proof "+id)
+	for side in 2:
+		var ref:String=post.missing(letter,side)
+		check(ref==[letter.a[0],letter.b[0]][side] and post.find_letter(ref)==i,"lead "+ref)
+		var lead=post.route(ref)
+		if id=="face":
+			check(lead.request=="night_shift" and not lead.has("era"),"case file "+ref)
+		else:
+			check(lead.request==ref and (lead.era=="e1919")==ref.begins_with("film:"),"edition "+ref)
+			check((lead.role=="parasite")==ref.ends_with("ab_hive"),"hive "+ref)
+			check((lead.role=="revenant")==ref.ends_with("ab_risen"),"risen "+ref)
 	bag._clue()
+	check(not bag._page._eyes[0].visible and not bag._page._eyes[1].visible,"no exit from nested view "+id)
 	check(bag._page._body.text.contains(post.ROUTES[letter.a[0]]) and bag._page._body.text.contains(post.ROUTES[letter.b[0]]),"two route hints "+id)
 	bag._clue()
 	check(not bag._page._photos[0].texture and not bag._page._photos[1].texture,"no photos "+id)
+	bag.can_browse=true
+	bag._clue()
+	check(bag._route.visible and bag._page._eyes[0].visible and bag._page._eyes[1].visible,"follow either lead "+id)
 	game.career.tapes_seen[letter.a[0]]=true
+	check(post.missing(letter)==letter.b[0] and post.missing(letter,0).is_empty(),"only unclaimed "+id)
 	bag._pick(i)
+	check(not bag._page._eyes[0].visible and bag._page._eyes[1].visible,"second lead "+id)
+	bag.can_browse=false
+	bag._clue()
 	check(bag._page._photos[0].texture!=null and not bag._page._photos[1].texture,"one photo "+id)
 	check(not post.ready(letter) and post.match_pair(letter).is_empty(),"one copy "+id)
 	game.career.tapes_seen[letter.b[0]]=true
@@ -170,6 +188,50 @@ func cassette():
 		check(sound._duck_count==start and bag._packet==null,"clean close "+guard)
 
 
+func recover():
+	var player=load("res://src/ui/TapeMonitor.gd").new()
+	player.inspection=true
+	root.add_child(player)
+	await settle()
+	var st=load("res://src/sim/SimState.gd").new()
+	st.era_id="e1919"
+	player.show_tape("sy_sweating","Preview",1)
+	player.show_recorded(st,"sy_sweating","In progress")
+	st.status="victory"
+	st.civic.observer=true
+	player.show_recorded(st,"sy_sweating","Observer")
+	st.civic.clear()
+	st.is_tutorial=true
+	player.show_recorded(st,"sy_sweating","Tutorial")
+	st.is_tutorial=false
+	player.show_recorded(st,"not_a_recording","Missing")
+	check(not player._showing and game.career.tapes_seen.is_empty(),"no credit for absent or ineligible records")
+	player.stamp="MAR 21, 1919"
+	player.show_recorded(st,"tr_water_1","Shared reel")
+	check(player._showing and game.career.tapes_seen.has("film:tx_water"),"resolve era and alias")
+	check(game.career.tape_dates.get("film:tx_water")==player.stamp and player._sticker._date=="MAR 1919","source month follows campaign")
+	player.stamp=""
+	player.show_tape("tx_water","Archive",1)
+	check(player._sticker._date=="MAR 1919","month survives in archive")
+	player.stamp="MAY 19, 1921"
+	player.show_tape("hi_wireless","Wireless",1)
+	check(player._sticker._date=="NOV 1920","historical date independent")
+	st.era_id="modern"
+	player.show_recorded(st,"ns_berlin","Needs a case receipt")
+	check(game.career.tapes_seen.size()==1,"no receipt substitution")
+	player.stamp="JAN 3, 2026"
+	player.show_recorded(st,"ev_discovered","Report")
+	player.stamp="FEB 6, 2027"
+	player.show_recorded(st,"ev_discovered","Another report")
+	check(game.career.tapes_seen.size()==2 and game.career.tapes_seen.has("tape:ev_discovered"),"seen across worlds")
+	check(game.career.tape_dates.get("tape:ev_discovered")=="JAN 3, 2026","preserve first event date")
+	player.hide_tape(true)
+	player.queue_free()
+	await settle()
+	game.career.tapes_seen={}
+	game.career.tape_dates={}
+
+
 func run():
 	game=root.get_node("GameState")
 	post=load("res://src/ui/DeadLetters.gd")
@@ -178,6 +240,7 @@ func run():
 	game.career["viewing_shelf"]={"marks":personal.duplicate(true),"cc":true}
 	game.settings.tape_sound=false
 	game.settings.recording_stills=true
+	await recover()
 	bag=load("res://src/ui/MailBag.gd").new()
 	root.add_child(bag)
 	await settle()

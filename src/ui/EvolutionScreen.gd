@@ -199,6 +199,7 @@ func _select_tab(id:String) -> void:
 	_graph_canvas.hovered_id=""
 	hovered_node_id=""
 	_screen.stop()
+	_screen.player.stamp=engine.state.get_date_string(sim_data.balance)
 	_last=""
 	var overview:=id=="disease"
 	_review.visible=overview

@@ -1146,8 +1146,7 @@ func _open_video(item: Dictionary, prior: Dictionary, cue := -1.0) -> void:
 			_read(receipt)
 			if not _s.observed and not _s.observer:
 				var key := Bench.archive_key(source)
-				TapeMonitor.mark_seen(key)
-				TapeMonitor._remember_date(key, receipt.stamp)
+				TapeMonitor.mark_seen(key, receipt.stamp)
 
 
 func _camera_mark(case_id: String, recording_id: String, mark_id: String, _at: float) -> void:

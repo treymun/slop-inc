@@ -39,7 +39,7 @@ func configure(source: Dictionary) -> void:
 	notes.size_flags_horizontal=SIZE_EXPAND_FILL
 	notes.size_flags_vertical=SIZE_SHRINK_CENTER
 	row.add_child(notes)
-	var code:="%s    /    %03d    /    %s" % [UI.stock(source.medium),int(source.no),str(source.date).to_upper()]
+	var code:="%s    /    %03d    /    %s" % [UI.stock(source.medium),int(source.no),str(source.stamp if source.stamp else source.date).to_upper()]
 	UI.label(notes,code,14,UI.NUMBER,_tag)
 	var title:=UI.label(notes,str(source.title),28,UI.STOCK if _film else UI.HEAD,_ink)
 	var line:=ColorRect.new()
