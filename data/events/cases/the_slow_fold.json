@@ -209,6 +209,12 @@
 					"value": "I heard you writing my name down. You still take the pen out of the drawer with both hands."
 				},
 				"You can keep the sugar. We haven’t much use for it over here."
+			],
+			"add": [
+				{
+					"if": "river",
+					"text": "You’ve made the canal so wide I can tie a boat up outside the house now."
+				}
 			]
 		},
 		"gull": {

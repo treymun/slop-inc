@@ -1,0 +1,729 @@
+{
+	"title": "A book in two places",
+	"thread": "Anita Raj",
+	"objective": "Reconcile two library receipts. The man who gave the original interview wants a copy small enough to carry on the bus.",
+	"interruption": "On loan",
+	"cut": "The library still had the bus number. They sent what they had, two pages rolled up inside last week’s paper, in the care of the conductor.",
+	"silence": "A card left in the front of the book shows a ten-year loan, renewed in pencil. The box for a return date is empty.",
+	"recovered": "The library has fitted a reading lamp at either end of a narrow table. You can see someone’s pencil moving in the light opposite.",
+	"remaining": "The new buses have a little rack for free books over the wheel. They’re always on loan by the time Anita gets a seat.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "ind",
+			"stamp": "CANDIDA AURIS    /    2009 on",
+			"text": "A request from 2009 resurfaces in a records office in 2019. The two dates belong to different parts of the file.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 2019. The witnesses, their decisions and their private records are fictional."
+		},
+		"cards": {
+			"title": "Two identical claims",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai   /   Copy request, 14 March 2019",
+			"text": "Our reading room and the mobile library each claim to hold the only copy of an interview taken in 2009. Both receipts show the same thumbprint, at the same angle. There’s a small cut on it like the letter L.",
+			"marks": [
+				{
+					"id": "ink",
+					"title": "The cut",
+					"text": "The blue letter L stands proud on the second page.",
+					"finding": "The mobile library has a ridge where our receipt has a groove."
+				}
+			]
+		},
+		"borrow": {
+			"title": "On the writing shelf",
+			"source": "Velu, bus conductor",
+			"region_id": "ind",
+			"stamp": "First request   /   2009",
+			"text": "I’d like you to put down what a conductor says to people during the course of one trip. Start in the morning at the depot. By the time I get back to the depot in the evening I’ll know what the title is.",
+			"marks": [
+				{
+					"id": "direction",
+					"title": "The return journey",
+					"text": "The little arrows in the margin turn back towards the top of the page.",
+					"finding": "The last side of the book reads from the bottom up."
+				}
+			]
+		},
+		"supply": {
+			"title": "A turn of the screw",
+			"source": "Library bindery",
+			"region_id": "lka",
+			"stamp": "Colombo   /   Embossing order",
+			"text": "We supplied a little brass plate with a thumb on it to go over a parcel. Bolt it through the two sheets of a receipt. A screw on the handle leaves an L in the paper.",
+			"marks": [
+				{
+					"id": "groove",
+					"title": "The back plate",
+					"text": "The groove is deep enough to print on two sheets at once.",
+					"finding": "The mark belongs to a parcel clamp. Nobody signed for the interview."
+				}
+			]
+		},
+		"receipt": {
+			"title": "Order held over",
+			"source": "Library bindery",
+			"region_id": "lka",
+			"stamp": "Copy from the counter",
+			"text": "We can find an invoice for two brass plates. No drawing has come through. It takes a firm grip to turn one of these."
+		},
+		"short": {
+			"title": "Account settled",
+			"source": "Library bindery",
+			"region_id": "lka",
+			"stamp": "Supplies ledger",
+			"text": "We’ll start another book in the new year. Those of you still holding clamps, please keep them until then."
+		},
+		"list": {
+			"title": "Voices of the passengers",
+			"source": "Exchange librarian",
+			"region_id": "bgd",
+			"stamp": "Dhaka   /   Index cards",
+			"text": "We made two entries for this title. It was a question of which word to file it under. The first copy began with ‘Move up, please.’ The second began with ‘Make a little room.’",
+			"marks": [
+				{
+					"id": "lines",
+					"title": "A two-way index",
+					"text": "Running numbers, in red pencil.",
+					"finding": "One book contains the odd lines. The other holds the even ones."
+				}
+			]
+		},
+		"lost": {
+			"title": "A folded card",
+			"source": "Exchange librarian",
+			"region_id": "bgd",
+			"stamp": "Returned by post",
+			"text": "We can send one corner of the listing. Somebody folded the card into an aeroplane to settle a bet."
+		},
+		"due": {
+			"title": "Columns of letters",
+			"source": "Exchange librarian",
+			"region_id": "bgd",
+			"stamp": "Index closed",
+			"text": "Both entries are under M. We have moved on to N and can’t take corrections again this season."
+		},
+		"blank": {
+			"title": "A blank column",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "From the bottom of the parcel",
+			"text": "The space for a signature is still empty. A conductor in a white shirt has come up three flights of stairs carrying a fountain pen he borrowed for the purpose."
+		},
+		"index": {
+			"title": "Alternating seats",
+			"source": "Velu",
+			"region_id": "ind",
+			"stamp": "Request for a correction",
+			"text": "You’ve sorted out what I said to the people on the left and what I said to the people on the right. Mind you get them back in the right order. I keep the two sides going at once."
+		},
+		"lab": {
+			"title": "At the foot of the stairs",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Report to the duty clerk",
+			"text": [
+				{
+					"if": "chronology",
+					"value": "The evening return is at the very end of the pile now. There it is. A parcel on the last bus, listed under heavy objects."
+				},
+				"We’ve got Velu arriving at the bus depot at least twice. The depot has given him a second locker."
+			]
+		},
+		"parcel": {
+			"title": "Five rupees",
+			"source": "Velu",
+			"region_id": "ind",
+			"stamp": "Found inside the covers",
+			"text": "The money is a fine I owed to the library for returning my half of the interview late. I’ve given you enough for both halves. Will you send the change back with the book?"
+		},
+		"cover": {
+			"title": "A title after ten years",
+			"source": "Velu",
+			"region_id": "ind",
+			"stamp": "Underlined in blue",
+			"text": "There’s Room at the Back"
+		},
+		"read_clamp_sealed": {
+			"title": "A receipt for nothing",
+			"source": "Velu",
+			"region_id": "ind",
+			"stamp": "Second reading   /   The thumbprint",
+			"text": "I’ve had it covered in plastic like a bus pass. Next time I’ll know which part of that little press to keep my fingers out of.",
+			"facts": [
+				"second/clamp"
+			]
+		},
+		"read_clamp_appeal": {
+			"title": "The other borrowers",
+			"source": "Library office",
+			"region_id": "ind",
+			"stamp": "Second reading   /   The thumbprint",
+			"text": "We have found twenty-three books signed for by the same thumb. One ought to have gone back years ago. It’s in this office, under the short leg of the table.",
+			"facts": [
+				"second/clamp"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "blank",
+			"if": "ink+groove",
+			"cause": "groove"
+		},
+		{
+			"id": "index",
+			"if": "direction+lines",
+			"cause": "lines"
+		}
+	],
+	"leads": {
+		"plates": {
+			"title": "Look for the thumbprint",
+			"region_id": "lka",
+			"source": "Library bindery",
+			"clue": "A bindery in Colombo sent the clamps. Ask how they marked the parcel receipts.",
+			"days": 8,
+			"window": 41,
+			"file": "supply",
+			"dark": "receipt",
+			"missed": "short",
+			"via": "supply",
+			"shield": "chronology"
+		},
+		"exchange": {
+			"title": "Ask for both index cards",
+			"region_id": "bgd",
+			"source": "Exchange librarian",
+			"clue": "An exchange librarian in Dhaka made entries for both books. Ask which came first.",
+			"days": 17,
+			"window": 51,
+			"file": "list",
+			"dark": "lost",
+			"missed": "due",
+			"via": "list",
+			"shield": "choice/stitch"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "An overdue interview",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai    /    14 March 2019",
+			"text": "A bus conductor wants a pocket edition of a book he made ten years ago. Two libraries have put in a claim for the only original. Anita has until the mobile library goes out to sort the receipts. The entries show the time each parcel left its stop.",
+			"act": "I    /    OUT AND BACK",
+			"files": [
+				"dates",
+				"cards",
+				"borrow"
+			],
+			"window": 11,
+			"question": "Where should Anita look for the original?",
+			"desk": {
+				"mode": "timeline",
+				"name": "Receipt book   /   2009",
+				"hint": "The story begins at the depot. Follow the parcel through the reading room, then back to the bus.",
+				"initial": [
+					2,
+					0,
+					1
+				],
+				"lines": [
+					{
+						"id": "depot",
+						"label": "Out",
+						"text": "06:10    LEFT DEPOT"
+					},
+					{
+						"id": "room",
+						"label": "Desk",
+						"text": "10:00    LEFT READING ROOM"
+					},
+					{
+						"id": "return",
+						"label": "Home",
+						"text": "19:01    LAST BUS IN"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "hold",
+					"label": "Keep the mobile library here",
+					"detail": "Catch up on its rounds later. Keep the receipt in your order.",
+					"next": "van",
+					"delay": 49,
+					"leads": [
+						"plates"
+					],
+					"post": [
+						{
+							"days": 10,
+							"file": "lab"
+						}
+					],
+					"objective": "Match the embossing on the two receipts to an order in Colombo.",
+					"wire": {
+						"id": "late",
+						"title": "Mobile library running late",
+						"text": "The reading room will accept returns on behalf of the mobile library while a parcel is traced.",
+						"region_id": "ind",
+						"source": "Lending desk"
+					}
+				},
+				{
+					"id": "hall",
+					"label": "Put a hold on the reading room",
+					"detail": "Let the mobile library leave. Keep the day’s register at the front desk.",
+					"next": "hallway",
+					"delay": 49,
+					"leads": [
+						"plates"
+					],
+					"post": [
+						{
+							"days": 10,
+							"file": "lab"
+						}
+					],
+					"objective": "Find the source of the mark on the two receipts.",
+					"service": {
+						"title": "Restricted loans",
+						"text": "The reading room keeps its copies until the parcel is traced."
+					}
+				}
+			]
+		},
+		"van": {
+			"title": "In the back of the van",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Returns   /   Half past four",
+			"text": "Anita finds the parcel behind the driver’s cushion. From time to time he takes out one of the books to sit a little higher in the seat. The two covers fit together like the halves of a sandwich.",
+			"add": [
+				{
+					"if": "file/blank",
+					"text": "Velu has brought the pen upstairs again. He asks if he can use it twice."
+				}
+			],
+			"files": [
+				"parcel",
+				"lab"
+			],
+			"act": "II    /    TWO COVERS",
+			"question": "The book won’t fit in a pocket. How should it travel?",
+			"choices": [
+				{
+					"id": "stitch",
+					"label": "Sew it into a single volume",
+					"detail": "Ask the exchange library to check the sequence. This will take the book off the bus.",
+					"next": "binding",
+					"delay": 65,
+					"leads": [
+						"exchange"
+					],
+					"post": [
+						{
+							"days": 41,
+							"file": "cover"
+						}
+					],
+					"objective": "Find the two entries in the Dhaka index."
+				},
+				{
+					"id": "ticket",
+					"label": "Print a ticket for each line",
+					"detail": "Leave the covers with their libraries. Send the ticket numbers to the exchange.",
+					"next": "binding",
+					"delay": 65,
+					"leads": [
+						"exchange"
+					],
+					"post": [
+						{
+							"days": 41,
+							"file": "cover"
+						}
+					],
+					"objective": "Check the order of the lines against the Dhaka index."
+				}
+			]
+		},
+		"hallway": {
+			"title": "On the highest shelf",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Returns   /   Half past four",
+			"text": "The library assistant brings a ladder. The parcel on the top shelf was heavy enough to warp the board. It comes apart in Anita’s hands. Two covers and a little money fall into an apron held out to catch them.",
+			"add": [
+				{
+					"if": "file/blank",
+					"text": "Velu has brought the pen upstairs again. He asks if he can use it twice."
+				}
+			],
+			"files": [
+				"parcel",
+				"lab"
+			],
+			"act": "II    /    TWO COVERS",
+			"question": "The book won’t fit in a pocket. How should it travel?",
+			"choices": [
+				{
+					"id": "stitch",
+					"label": "Sew it into a single volume",
+					"detail": "Ask the exchange library to check the sequence. This will take the book off the bus.",
+					"next": "binding",
+					"delay": 65,
+					"leads": [
+						"exchange"
+					],
+					"post": [
+						{
+							"days": 41,
+							"file": "cover"
+						}
+					],
+					"objective": "Find the two entries in the Dhaka index."
+				},
+				{
+					"id": "ticket",
+					"label": "Print a ticket for each line",
+					"detail": "Leave the covers with their libraries. Send the ticket numbers to the exchange.",
+					"next": "binding",
+					"delay": 65,
+					"leads": [
+						"exchange"
+					],
+					"post": [
+						{
+							"days": 41,
+							"file": "cover"
+						}
+					],
+					"objective": "Check the order of the lines against the Dhaka index."
+				}
+			]
+		},
+		"binding": {
+			"title": "Room at the back",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Proofs   /   Reading room",
+			"text": [
+				{
+					"if": "choice/stitch",
+					"value": "You can hardly get a hand round the spine. Velu has got as far as the turn at the depot. He’s standing up to read, holding the book by one corner with his other hand in an imaginary strap."
+				},
+				"The little tickets come off a roll in numerical order. Velu can do a whole trip on one roll. After every line he tears off a ticket and hands it to somebody else."
+			],
+			"add": [
+				{
+					"if": "file/index",
+					"text": "There’s a pause after every odd number, when Velu turns round to speak to the other side of the bus."
+				}
+			],
+			"act": "III    /    FARES, PLEASE",
+			"files": [
+				"cover",
+				"borrow"
+			],
+			"question": "What belongs in a pocket edition?",
+			"desk": {
+				"mode": "proof",
+				"name": "Choose the lines",
+				"hint": "Keep as many of the conductor’s calls as you can fit. The book can have a blank page.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "move",
+						"label": "Aisle",
+						"text": "MOVE UP, PLEASE"
+					},
+					{
+						"id": "space",
+						"label": "Seats",
+						"text": "MAKE A LITTLE ROOM"
+					},
+					{
+						"id": "step",
+						"label": "Door",
+						"text": "MIND THE STEP"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "riders",
+					"label": "Try it on the passengers",
+					"detail": "Take a proof copy on the last bus in.",
+					"next": "evening",
+					"delay": 72,
+					"objective": "Watch the seats on the left and the right."
+				},
+				{
+					"id": "shelf",
+					"label": "Try it on the children",
+					"detail": "Make an appointment on the next library round.",
+					"next": "round",
+					"delay": 72,
+					"objective": "Count how many children can read one page at the same time."
+				},
+				{
+					"id": "free",
+					"label": "Waive the fine",
+					"detail": "Return the money as a fare. Take both volumes on the bus for a public reading.",
+					"requires": "checked/clamp+file/index|file/blank+lines",
+					"reason": "Resolve the duplicate receipts and trace both books, or recover the empty column and both sequences of lines.",
+					"next": "evening",
+					"delay": 44,
+					"service": {
+						"title": "Both loans cancelled",
+						"text": "The travelling library accepts the imprint of the old clamp."
+					},
+					"objective": "Return the money as a fare. Take both volumes on the bus for a public reading."
+				}
+			]
+		},
+		"evening": {
+			"title": "Five rupees change",
+			"source": "Velu",
+			"region_id": "ind",
+			"stamp": "Bus depot   /   Last service",
+			"text": "Anita has my fine money in one hand and the little book in the other. I’ve just noticed something about the money. It’s stuck to the edge of a ticket going all the way home.",
+			"add": [
+				{
+					"if": "step",
+					"text": "I called out to her about the step. I heard the other passengers say it too."
+				},
+				{
+					"if": "proof0",
+					"text": "On a full bus you can read a blank book at any speed you like."
+				},
+				{
+					"if": "choice/free",
+					"text": "I’ve got a front row of borrowers with the book in their laps. The last vote is where to send the five rupees now that it belongs to me again."
+				},
+				{
+					"if": "move",
+					"text": "At the first line everybody moves one seat along."
+				}
+			],
+			"act": "IV    /    CHANGE DUE",
+			"files": [
+				"parcel"
+			],
+			"question": "Take the money?",
+			"choices": [
+				{
+					"id": "pay",
+					"label": [
+						{
+							"if": "choice/free",
+							"value": "Give it to the reading room"
+						},
+						"Pay the reading room"
+					],
+					"detail": [
+						{
+							"if": "choice/free",
+							"value": "Give the library staff a five-rupee tip."
+						},
+						"Put his name on one account and close it."
+					],
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "ride",
+					"label": "Pay for a seat",
+					"detail": "Give the library staff a ride on the bus.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"round": {
+			"title": "Seven readers at once",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Mobile library   /   Last stop",
+			"text": "We put the book in the sun. The readers on one side see the print. The ones on the other side see the letters shining through backwards. They’ve made up another language for the return trip.",
+			"add": [
+				{
+					"if": "space",
+					"text": "From the front seat a girl asks us all to make a little room."
+				},
+				{
+					"if": "move",
+					"text": "At the first line everybody moves one seat along."
+				}
+			],
+			"act": "IV    /    NEW EDITION",
+			"files": [
+				"cover"
+			],
+			"question": "Keep the return journey?",
+			"choices": [
+				{
+					"id": "double",
+					"label": "File a second title",
+					"detail": "Put the children’s version in the catalogue.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "pocket",
+					"label": "Let them have the proof",
+					"detail": "Teach them to make books the size of a ticket.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "Paid in full",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai   /   Entries closed",
+			"text": "Velu signs at the very bottom of the page. The clerk stamps the receipt. On the way out he asks if he can take the book home again. It’ll be due back on the same day next month.",
+			"effect": "The first copy in ten years is lent out on an ordinary reader’s card.",
+			"afterword": "He’s a day late again. This time it’s on the news that the bus was late, so the library accepts it.",
+			"service": {
+				"title": "Paid in full",
+				"text": "The first copy in ten years is lent out on an ordinary reader’s card."
+			},
+			"after_days": 109,
+			"add": [
+				{
+					"if": "choice/free",
+					"text": "This time the librarian marks the five rupees as a gift."
+				}
+			]
+		},
+		"b": {
+			"title": "Seven stops on credit",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai   /   Entries closed",
+			"text": "Anita buys a seat and rides the entire circuit. She’s never done it before. At the last corner he takes the little book from her and ticks off the name of each stop she recognised.",
+			"effect": "The library adds an evening visit to the depot.",
+			"afterword": "The conductor now has a book the size of a fare. He keeps it under the coins in his change bag.",
+			"service": {
+				"title": "Seven stops on credit",
+				"text": "The library adds an evening visit to the depot."
+			},
+			"after_days": 109,
+			"add": [
+				{
+					"if": "file/index",
+					"text": "At the depot she changes sides for the trip home."
+				},
+				{
+					"if": "choice/free",
+					"text": "The next edition will carry a list of the people who rode for free."
+				}
+			]
+		},
+		"c": {
+			"title": "Return trip",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai   /   Entries closed",
+			"text": "A new catalogue card. Author, seven people. Language, still under discussion. It’s the first book Anita has ever filed under the last letter of its title.",
+			"effect": "Two different books can now be ordered at the same desk.",
+			"afterword": "The conductor renews the second one every month. Anita has seen him on the bus, holding the pages up against the window.",
+			"service": {
+				"title": "Return trip",
+				"text": "Two different books can now be ordered at the same desk."
+			},
+			"after_days": 109
+		},
+		"d": {
+			"title": "Fits in one pocket",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"stamp": "Chennai   /   Entries closed",
+			"text": "The smallest book goes to the conductor. One tiny line runs right round it. He reads it by turning it over and over between the finger and thumb he uses to count out change.",
+			"effect": "The mobile library starts a lending desk for pocket books.",
+			"afterword": "Anita’s copy falls out of the lining of her bag when she takes it to be mended. The last word has worn off. She knows it by heart.",
+			"service": {
+				"title": "Fits in one pocket",
+				"text": "The mobile library starts a lending desk for pocket books."
+			},
+			"after_days": 109
+		}
+	},
+	"checks": [
+		{
+			"id": "clamp",
+			"if": "file/supply",
+			"tab": "The thumbprint",
+			"source": "Anita Raj",
+			"region_id": "ind",
+			"title": "A man in two libraries",
+			"text": "Velu was on his rounds in the city when the receipts were marked. The clerk says he signed both in person and will have to pay the fine twice.",
+			"question": "Which two things show that even one signature is too many?",
+			"hint": "One mark is the impression of another. Find the device that put them there.",
+			"items": [
+				{
+					"file": "borrow",
+					"name": "A bus route",
+					"line": "The interview covered the whole of a working day.",
+					"miss": "We need to know how the receipts were signed. The interview gives his hours on duty."
+				},
+				{
+					"file": "lab",
+					"name": "Returns ledger",
+					"line": "Anita has the parcels in front of her.",
+					"miss": "The order of arrival leaves the question of signatures open."
+				},
+				{
+					"file": "supply",
+					"name": "Two brass plates",
+					"line": "A clamp could press an L into two receipts at once.",
+					"miss": "",
+					"requires": "groove",
+					"hint": "Check the plate underneath the parcel."
+				},
+				{
+					"file": "cards",
+					"name": "An L in blue",
+					"line": "A raised mark on one receipt fits the groove on the other.",
+					"miss": "",
+					"requires": "ink",
+					"hint": "Find the small cut on the thumbprints."
+				}
+			],
+			"answer": [
+				2,
+				3
+			],
+			"resolved": "The clamp left its own mark through both sheets at once. The receipts prove the parcel was closed. Neither one bears a borrower’s signature.",
+			"sealed": {
+				"label": "Send Velu a carbon copy",
+				"detail": "Give him the proof to carry in his bag.",
+				"days": 12,
+				"file": "read_clamp_sealed"
+			},
+			"appeal": {
+				"label": "Amend the register",
+				"detail": "Instruct both desks to review loans filed under the old clamp.",
+				"days": 9,
+				"file": "read_clamp_appeal",
+				"wire": {
+					"id": "ask_clamp",
+					"title": "Equipment mark mistaken for signature",
+					"text": "Two library counters have agreed to review disputed loans entered on parcel receipts.",
+					"region_id": "ind",
+					"source": "Library office"
+				}
+			}
+		}
+	]
+}
+

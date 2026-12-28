@@ -1,0 +1,637 @@
+{
+	"title": "The name on the cover",
+	"thread": "Nsona Kiala",
+	"objective": "Put an account back in the hands of its speaker before a shipping office gives away the book.",
+	"interruption": "A book without a cover",
+	"cut": "The packet was stopped at the quay. From the water the words looked like a line of tiny figures waiting to go aboard.",
+	"silence": "The receiving office used up the last of its ink. For a long time afterwards the little notch in the nib left a perfectly legible line on the empty sheet.",
+	"recovered": "A reading room opens in a borrowed front room above the yard. Twice a week a woman brings her own chair and sits with her back to the desk.",
+	"remaining": "The notebook is still in circulation. Every person who borrows it has to bring it back to the person who leant it to them.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "cod",
+			"stamp": "SLEEPING SICKNESS    /    1896–1920s",
+			"text": "A book of oral accounts changes hands in the colonial period. The people who spoke are absent from its title page.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 1919. The witnesses, their decisions and their private records are fictional."
+		},
+		"say": {
+			"title": "The sentence in full",
+			"source": "Luzia",
+			"region_id": "cod",
+			"stamp": "Spoken to Nsona, twice",
+			"text": "I said he came down to the river to hear me sing. I told him he could write down the names of my children. He asked if he could take the book and I said he could come back the following day.",
+			"marks": [
+				{
+					"id": "second",
+					"title": "A second visit",
+					"text": "She asked him to come back.",
+					"finding": "A second visit appears in the ledger as the date of collection."
+				}
+			]
+		},
+		"typed": {
+			"title": "The sentence on paper",
+			"source": "Clerk’s notebook",
+			"region_id": "cod",
+			"stamp": "Copy for the shipping office",
+			"text": "Permission to take down the names. Permission to take the book. Nsona slips her fingernail into an irregular hole in the binding. It’s the width of another folded sheet.",
+			"marks": [
+				{
+					"id": "hole",
+					"title": "A page out",
+					"text": "A strip of paper remains in the binding.",
+					"finding": "The words on the edge belong to the answer that followed the clerk’s question."
+				}
+			]
+		},
+		"impression": {
+			"title": "The tissue underneath",
+			"source": "Teresa",
+			"region_id": "ago",
+			"stamp": "Duplicate counterfoil",
+			"text": "When he tore the page out he left the impression of all that writing on the tissue underneath. See the crease where he had to double it to fit it into his pocket.",
+			"marks": [
+				{
+					"id": "crease",
+					"title": "The second fold",
+					"text": "An answer has gone into the crease.",
+					"finding": "The line in the crease is a promise to bring the book to Luzia’s house."
+				}
+			]
+		},
+		"strip": {
+			"title": "An impression in wax",
+			"source": "Copy office",
+			"region_id": "ago",
+			"stamp": "Duplicate",
+			"text": "At the bottom of a strip of paper Teresa has rubbed wax over an old impression. Only the last words come up. ‘…the house.’"
+		},
+		"torn": {
+			"title": "Loose leaves",
+			"source": "Copy office",
+			"region_id": "ago",
+			"stamp": "Receipt expired",
+			"text": "The loose tissue went into the bookbinder’s bin at the end of the month. A little blue paper came away with it."
+		},
+		"file": {
+			"title": "One chair",
+			"source": "Marguerite",
+			"region_id": "bel",
+			"stamp": "Copy of the landing account",
+			"text": "I have a bill for one chair, sent to the singer’s house. The clerk made an appointment to sit down again. There is an entry in a woman’s hand I can’t make out.",
+			"marks": [
+				{
+					"id": "voice",
+					"title": "Three short words",
+					"text": "The ink goes over the last line of the bill.",
+					"finding": "She wrote, ‘I am here.’ The clerk had already gone."
+				}
+			]
+		},
+		"list": {
+			"title": "No signature",
+			"source": "Shipping office",
+			"region_id": "bel",
+			"stamp": "Retained copy",
+			"text": "The original list is unavailable. The carbon says there was a seat to be collected at the house."
+		},
+		"clock": {
+			"title": "The clock in the corridor",
+			"source": "Shipping office",
+			"region_id": "bel",
+			"stamp": "Time expired",
+			"text": "The clerk has dated and sealed the accounts for the packet. From the end of the corridor the stamp looks like an hour hand."
+		},
+		"pocket": {
+			"title": "Inside the coat",
+			"source": "Teresa",
+			"region_id": "ago",
+			"stamp": "A retained leaf",
+			"text": "I turned the clerk’s coat inside out myself and found the sheet. He’d marked the way to Luzia’s house at the bottom, where the date of collection usually goes."
+		},
+		"chair": {
+			"title": "The second seat",
+			"source": "Luzia",
+			"region_id": "cod",
+			"stamp": "Said to Nsona",
+			"text": "That one was my chair. I paid the man for making it. When I asked him to fetch it back he brought the bill instead and asked me where I wanted him to put it."
+		},
+		"slip": {
+			"title": "Receipt for one book",
+			"source": "Yard clerk",
+			"region_id": "cod",
+			"stamp": "Shipping docket",
+			"text": [
+				{
+					"if": "choice/wait",
+					"value": "One notebook returned to its speaker at the gate. The duplicate left aboard the packet with the morning post."
+				},
+				"One bound notebook aboard. A copy of the first page has been left at the gate for the woman who spoke."
+			]
+		},
+		"copy": {
+			"title": "A copy of the title page",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Second impression",
+			"text": [
+				{
+					"if": "speaker",
+					"value": "Luzia’s name is prominent on the page. She wants the names of her children just where she left them."
+				},
+				{
+					"if": "clerk",
+					"value": "The name of the clerk is on the cover. His title has a line to itself."
+				},
+				{
+					"if": "copyist",
+					"value": "The clerk has left the first two lines of the title frame open."
+				},
+				"There is an empty frame where a name should go. Luzia has put her hand inside it."
+			],
+			"add": [
+				{
+					"if": "copyist",
+					"text": "Teresa has been given a credit of her own. She traces it with the blunt end of a pen."
+				}
+			]
+		},
+		"room": {
+			"title": "An afternoon reading",
+			"source": "Luzia",
+			"region_id": "cod",
+			"stamp": "Under the eaves",
+			"text": "Let them come and listen. I want to hear the man with the pencil read it all back. He has a good voice and he makes me laugh when he’s trying to get the names of my children right."
+		},
+		"read_terms_sealed": {
+			"title": "Under the chair",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Second reading   /   The promise",
+			"text": "She folded the two sheets and put them under the seat of the chair. When he returned the clerk was given the chair to sit on. For the first time in his life he asked before he sat down.",
+			"facts": [
+				"second/terms"
+			]
+		},
+		"read_terms_appeal": {
+			"title": "A new question",
+			"source": "Quay clerk",
+			"region_id": "cod",
+			"stamp": "Second reading   /   The promise",
+			"text": "The last line on our new forms asks for the speaker’s approval. On the very first form somebody has written in an extra question. ‘Who will keep this?’",
+			"facts": [
+				"second/terms"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "pocket",
+			"if": "hole+crease",
+			"cause": "crease"
+		},
+		{
+			"id": "chair",
+			"if": "second+voice",
+			"cause": "voice"
+		}
+	],
+	"leads": {
+		"bank": {
+			"title": "Write to the copyist",
+			"region_id": "ago",
+			"source": "Teresa, copyist",
+			"clue": "Find the retained impression at the Luanda copy office.",
+			"days": 11,
+			"window": 33,
+			"file": "impression",
+			"dark": "strip",
+			"missed": "torn",
+			"via": "impression",
+			"shield": "choice/wait"
+		},
+		"index": {
+			"title": "Check the shipping list",
+			"region_id": "bel",
+			"source": "Marguerite",
+			"clue": "Ask in Antwerp which desk paid the carriage on the packet.",
+			"days": 27,
+			"window": 69,
+			"file": "file",
+			"dark": "list",
+			"missed": "clock",
+			"via": "file",
+			"shield": "choice/receipt"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "The afternoon packet",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Boma   /   Before the tide",
+			"text": "Nsona Kiala has less than an hour before the notebook is taken aboard. She has read the clerk’s account to Luzia. The singer takes Nsona’s hand and puts a finger on the paper at the exact place the clerk stopped listening.",
+			"act": "I    /    BOOK OF ACCOUNTS",
+			"files": [
+				"dates",
+				"say",
+				"typed"
+			],
+			"window": 1,
+			"question": "Which copy travels?",
+			"choices": [
+				{
+					"id": "wait",
+					"label": "Keep the original here",
+					"detail": "Give Luzia her notebook. The copyist will keep the tissue for you.",
+					"next": "name",
+					"delay": 47,
+					"leads": [
+						"bank"
+					],
+					"post": [
+						{
+							"days": 5,
+							"file": "slip"
+						}
+					],
+					"service": {
+						"title": "Yard office",
+						"text": "One bound copy handed back to its owner."
+					},
+					"objective": "Ask the Luanda copyist for the impression."
+				},
+				{
+					"id": "send",
+					"label": "Let the book go aboard",
+					"detail": "Hold a page at the gate. File an objection to the terms of shipment.",
+					"next": "name",
+					"delay": 47,
+					"leads": [
+						"bank"
+					],
+					"post": [
+						{
+							"days": 5,
+							"file": "slip"
+						}
+					],
+					"wire": {
+						"id": "hold",
+						"title": "Objection entered",
+						"text": "The clerk’s office has been asked to withhold a consignment of written accounts until permission can be checked at both ends.",
+						"region_id": "cod"
+					},
+					"objective": "Get the retained impression from Luanda before the binder takes it away."
+				}
+			]
+		},
+		"name": {
+			"title": "The space on the cover",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "At the yard office",
+			"text": "A man with a rule measures the front page for a title. When Nsona asks him where the name of the woman who spoke will go, he turns the book over in his hands like a man looking for a lost coin.",
+			"act": "II    /    OWNERSHIP",
+			"files": [
+				"slip"
+			],
+			"question": "Where will you challenge the clerk’s version?",
+			"desk": {
+				"mode": "proof",
+				"name": "Title page",
+				"hint": "Choose the credits on the copy that will stay in the yard.",
+				"initial": [
+					1,
+					0,
+					0
+				],
+				"lines": [
+					{
+						"id": "clerk",
+						"label": "Clerk",
+						"text": "FROM THE OFFICE OF THE CLERK"
+					},
+					{
+						"id": "speaker",
+						"label": "Speaker",
+						"text": "TOLD BY LUZIA"
+					},
+					{
+						"id": "copyist",
+						"label": "Copyist",
+						"text": "COPIED BY TERESA"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "receipt",
+					"label": "At the shipping office",
+					"detail": "Pay to keep a duplicate of the bill for carriage in Antwerp.",
+					"next": "voice",
+					"delay": 90,
+					"leads": [
+						"index"
+					],
+					"post": [
+						{
+							"days": 11,
+							"file": "copy"
+						}
+					],
+					"objective": "Find out in Antwerp what else travelled under that number."
+				},
+				{
+					"id": "house",
+					"label": "In the room where she spoke",
+					"detail": "Have Luzia call her neighbours to the reading. Leave the bill with the agent.",
+					"next": "voice",
+					"delay": 90,
+					"leads": [
+						"index"
+					],
+					"post": [
+						{
+							"days": 11,
+							"file": "copy"
+						}
+					],
+					"service": {
+						"title": "House at the quay",
+						"text": "A seat has been kept for the man with the notebook."
+					},
+					"objective": "A furniture bill may have been kept with the packet papers in Antwerp."
+				}
+			]
+		},
+		"voice": {
+			"title": "The yard clock",
+			"source": "Luzia",
+			"region_id": "cod",
+			"stamp": "A borrowed room",
+			"text": "The clerk begins to read. Just as he reaches the question of permission, the clock in the yard starts to strike. When it’s finished, Luzia asks him to go back to the question. The clock begins again.",
+			"act": "III    /    READ ALOUD",
+			"files": [
+				"copy",
+				"room"
+			],
+			"question": "Let someone else take the chair?",
+			"add": [
+				{
+					"if": "file/pocket",
+					"text": "Nsona has the little map with the date on it. It ends at the door of this room."
+				},
+				{
+					"if": "file/chair",
+					"text": "There is no charge for the chair they have brought to the table."
+				}
+			],
+			"choices": [
+				{
+					"id": "speak",
+					"label": "Ask Luzia to continue",
+					"detail": "The speaker will decide how much of her account belongs here.",
+					"next": "house",
+					"delay": 54,
+					"objective": "Nsona has been asked to bring the book back after supper."
+				},
+				{
+					"id": "record",
+					"label": "Make an official copy",
+					"detail": "Read the promise into the public register. Leave the family names out.",
+					"next": "office",
+					"delay": 54,
+					"wire": {
+						"id": "correction",
+						"title": "Correction to a shipping entry",
+						"text": "The original speaker requested a second visit before any transfer of the book. The clerk’s account has been amended.",
+						"region_id": "cod",
+						"corrects": "hold",
+						"kind": "correction"
+					},
+					"objective": "Check what is entered in place of the speaker’s name."
+				},
+				{
+					"id": "recover",
+					"label": "Read back the missing sheet",
+					"detail": "Teresa will bring her impression. Let all three women hear the answer at once.",
+					"next": "house",
+					"delay": 54,
+					"requires": "file/pocket+speaker|checked/terms+file/chair",
+					"reason": "Recover the missing leaf and credit Luzia, or link the two statements and trace the bill for the chair.",
+					"facts": [
+						"three"
+					],
+					"objective": "Wait for the three women’s decision."
+				}
+			]
+		},
+		"house": {
+			"title": "The shelf above the bed",
+			"source": "Luzia",
+			"region_id": "cod",
+			"stamp": "The house at the end of the map",
+			"text": "Luzia places a little packet of pages on the shelf. ‘If I put them up here now, it will take a whole chair to get them down.’ Nsona puts the chair in the doorway and sits on it.",
+			"act": "IV    /    THE HOUSE",
+			"files": [
+				"room"
+			],
+			"question": "Who will look after the pages?",
+			"choices": [
+				{
+					"id": "own",
+					"label": "Leave them with Luzia",
+					"detail": "She will decide whom to invite.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "share",
+					"label": "Keep them at the reading room",
+					"detail": "The pages can be borrowed in pairs.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"office": {
+			"title": "Receipt for the speaker",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "New catalogue",
+			"text": "The clerk has made a neat entry under the letter L. There is a call number, a shipping number, a price for postage. Luzia’s sitting on the counter swinging her heels. ‘What have you charged for me?’",
+			"act": "IV    /    THE OFFICE",
+			"files": [
+				"copy",
+				"room"
+			],
+			"question": "How is the catalogue to read?",
+			"choices": [
+				{
+					"id": "strike",
+					"label": "Strike the price",
+					"detail": "Leave the entry under L. The book is out on permanent loan.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "return",
+					"label": "Withdraw the whole entry",
+					"detail": "Turn in the call number. Send the catalogue card to Luzia.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "By invitation",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Custody recorded",
+			"text": "When the clerk asks to see the pages she hands him a chair and says he can come back tomorrow. Next afternoon there are two chairs in the yard. One stays empty until the clock has finished striking.",
+			"effect": "The account can be read by invitation at the speaker’s house.",
+			"afterword": "A new sentence has been written over the shelf in a hand tall enough to reach it. ‘I said to come in.’",
+			"service": {
+				"title": "By invitation",
+				"text": "The account can be read by invitation at the speaker’s house."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "three",
+					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+				}
+			]
+		},
+		"b": {
+			"title": "Borrowed in pairs",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Custody recorded",
+			"text": "One page for each reader. To hear the account you have to find the person holding the other page and agree on a time. In a week the queue for appointments is longer than the book.",
+			"effect": "The reading room opens with a register for two signatures at a time.",
+			"afterword": "A pair of readers arrive from opposite sides of the water. When they set the pages down, the names of all their children meet across the fold.",
+			"service": {
+				"title": "Borrowed in pairs",
+				"text": "The reading room opens with a register for two signatures at a time."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "three",
+					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+				}
+			]
+		},
+		"c": {
+			"title": "Permanent loan",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Custody recorded",
+			"text": "The clerk draws a line through the price. Across the yard the clock misses a beat. Luzia is the first to laugh. By the time they get to the end of the book even the boy with the ruler has joined in.",
+			"effect": "One account remains in the catalogue, permanently on loan to its speaker.",
+			"afterword": "When the bureau orders new forms the line for the price has been left out. There is a space for a chair instead.",
+			"service": {
+				"title": "Permanent loan",
+				"text": "One account remains in the catalogue, permanently on loan to its speaker."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "three",
+					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+				}
+			]
+		},
+		"d": {
+			"title": "Index of one",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"stamp": "Custody recorded",
+			"text": "Luzia takes the card. She knows exactly where she’ll put it. On the back, in the place where the clerk would have written the next destination, she writes the name of the first person she wants to tell.",
+			"effect": "The account is withdrawn. The speaker keeps the only index.",
+			"afterword": "At the next reading she deals the cards out face down. There are as many names as there are chairs.",
+			"service": {
+				"title": "Index of one",
+				"text": "The account is withdrawn. The speaker keeps the only index."
+			},
+			"after_days": 102,
+			"add": [
+				{
+					"if": "three",
+					"text": "All three women can recite the missing sentence. Each puts the pause in a different place."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "terms",
+			"if": "file/copy",
+			"tab": "The promise",
+			"source": "Nsona Kiala",
+			"region_id": "cod",
+			"title": "A visit or a collection?",
+			"text": "The shipping clerk says the notebook had already been given to his office by the time the boat arrived. Nsona has the docket and the speaker’s version.",
+			"question": "Which two original accounts disagree about what was to happen the next day?",
+			"hint": "Compare what Luzia said to Nsona with the page left in the binding.",
+			"items": [
+				{
+					"file": "slip",
+					"name": "Shipping docket",
+					"line": "A parcel went aboard a boat.",
+					"miss": "The docket shows the result. It has no information on the original promise."
+				},
+				{
+					"file": "typed",
+					"name": "The clerk’s copy",
+					"line": "The clerk recorded permission to take the book.",
+					"miss": "",
+					"requires": "hole",
+					"hint": "Check the torn sheet in the clerk’s notebook."
+				},
+				{
+					"file": "say",
+					"name": "Luzia’s account",
+					"line": "She asked the clerk to come back the next day.",
+					"miss": "",
+					"requires": "second",
+					"hint": "Mark the invitation to return."
+				},
+				{
+					"file": "copy",
+					"name": "A new title page",
+					"line": "A clerk has been asked to fit the credits into a small space.",
+					"miss": "A printed credit establishes who is named on the book. The dispute is about who can take it away."
+				}
+			],
+			"answer": [
+				1,
+				2
+			],
+			"resolved": "The clerk asked to take the book. The answer gave him permission for a second visit. The mark beside it shows a collection already made.",
+			"sealed": {
+				"label": "Send Luzia the two readings",
+				"detail": "Let her decide whether anybody else hears them.",
+				"days": 29,
+				"file": "read_terms_sealed"
+			},
+			"appeal": {
+				"label": "Publish the office rule",
+				"detail": "Ask for permission to be recorded separately. Keep this account private.",
+				"days": 20,
+				"file": "read_terms_appeal",
+				"wire": {
+					"id": "ask_terms",
+					"title": "Terms of collection",
+					"text": "Future consignments of written accounts will require separate instructions for collection. An appointment is insufficient.",
+					"region_id": "cod",
+					"source": "Quay clerk"
+				}
+			}
+		}
+	]
+}
+

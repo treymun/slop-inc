@@ -25,7 +25,7 @@ static func _control(out: Dictionary, id: String, label: String, set_to: Array, 
 static func _flip(out: Dictionary, j: int, label: String, id: String = "") -> void:
 	var next: Array = out.state.duplicate()
 	next[j] = 1 - int(next[j])
-	_control(out, id if id != "" else str(j), label, next, next[j] == 0)
+	_control(out, id if id != "" else str(j), label, next, bool(out.state[j]))
 
 
 static func _cycle(out: Dictionary, j: int, labels: Array, id: String = "") -> void:
@@ -304,7 +304,7 @@ static func _crop(out: Dictionary) -> void:
 	if a[1]:
 		_result(out,"empty_bench","Only the fairground skyline. No faces or names in the crop.")
 	elif a[2]:
-		_result(out,"masked","Black bands over %d faces. The bench and placards stay in view." % seats)
+		_result(out,"masked","Bands over %d faces. Handwritten name cards stay in view." % seats)
 	else:
 		_result(out,"exposed","%d visitors are recognisable on the front bench." % seats)
 

@@ -448,8 +448,26 @@ func _crop(a: Array) -> void:
 		var y := 88 + (j*3)%5
 		_dot(x,y,9,ink)
 		_path([[x-18,121],[x-15,108],[x-5,y+7],[x+5,y+7],[x+15,108],[x+18,121]],ink,2)
+		match j:
+			0, 4:
+				_bar(x-10,y-10,20,4,ink)
+				_line(x-14,y-6,x+12,y-6,ink,2)
+			1, 6:
+				_dot(x+7,y-6,5,ink)
+				_line(x+9,y-6,x+11,y+8,ink,4)
+			2, 5:
+				draw_arc(Vector2(x,y+1),10,PI,TAU,22,ink,3,true)
 		_dot(x-3,y-1,1,paper)
 		_dot(x+3,y-1,1,paper)
+		# The co-op’s handwritten place cards survive a face-only mask.
+		_bar(x-21,106,42,14,paper)
+		_bar(x-21,106,42,14,ink,false)
+		_line(x-15,116,x-12,109,ink,1.3)
+		_line(x-12,109,x-8,115,ink,1.3)
+		for k in 4:
+			var dx := x-8+k*4
+			_line(dx,115,dx+4,111+(k*j+j)%5,ink,1.25)
+		_line(x+8,114,x+15-(3*j)%5,114,ink,1.3)
 		if a[2]:
 			_bar(x-15,y-5,30,8,red)
 	_bar(5,4,430,124,ink,false)

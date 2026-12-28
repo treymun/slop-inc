@@ -433,6 +433,10 @@
 				{
 					"if": "found_flat",
 					"text": "The door under the worktop has opened. Otto puts his hand on the inside handle."
+				},
+				{
+					"if": "full_name",
+					"text": "The paper tag on the cup says O. KERN on both sides."
 				}
 			],
 			"choices": [
@@ -445,7 +449,7 @@
 							"if": "choice/knock",
 							"value": "porter"
 						},
-						"kettle"
+						"second_cup"
 					],
 					"delay": 51,
 					"post": [
@@ -462,7 +466,7 @@
 					"next": [
 						{
 							"if": "choice/knock",
-							"value": "kettle"
+							"value": "second_cup"
 						},
 						"porter"
 					],
@@ -504,35 +508,6 @@
 					"label": "Take his shift",
 					"detail": "Leave the receiver on the ward. Let him hear the rest of the song.",
 					"next": "relief",
-					"delay": 0
-				}
-			]
-		},
-		"kettle": {
-			"title": "A second cup",
-			"source": "Mara Weiss",
-			"region_id": "deu",
-			"stamp": "Sunday   /   Kitchen",
-			"text": "From inside the set a hand turns one of the handles towards Mara. Her own reflection has turned away to get something from the fridge.",
-			"act": "IV    /    THE FIRST SIP",
-			"files": [
-				"caller",
-				"kettle"
-			],
-			"question": "Take the cup?",
-			"choices": [
-				{
-					"id": "reach",
-					"label": "Reach through",
-					"detail": "Set up a second place in the flat. Both calls will ring there.",
-					"next": "cup",
-					"delay": 0
-				},
-				{
-					"id": "unplug",
-					"label": "Unplug the set",
-					"detail": "Release the ward extension. Mara can keep the monitor.",
-					"next": "glass",
 					"delay": 0
 				}
 			]
@@ -588,6 +563,35 @@
 				"text": "Empty. Borrower signed on behalf of both occupants."
 			},
 			"afterword": "Otto finds the missing wheel under the service telephone. It smells faintly of burnt sugar."
+		},
+		"second_cup": {
+			"title": "A second cup",
+			"source": "Mara Weiss",
+			"region_id": "deu",
+			"stamp": "Sunday   /   Kitchen",
+			"text": "From inside the set a hand turns one of the handles towards Mara. Her own reflection has turned away to get something from the fridge.",
+			"act": "IV    /    THE FIRST SIP",
+			"files": [
+				"caller",
+				"kettle"
+			],
+			"question": "Take the cup?",
+			"choices": [
+				{
+					"id": "reach",
+					"label": "Reach through",
+					"detail": "Set up a second place in the flat. Both calls will ring there.",
+					"next": "cup",
+					"delay": 0
+				},
+				{
+					"id": "unplug",
+					"label": "Unplug the set",
+					"detail": "Release the ward extension. Mara can keep the monitor.",
+					"next": "glass",
+					"delay": 0
+				}
+			]
 		}
 	},
 	"checks": [

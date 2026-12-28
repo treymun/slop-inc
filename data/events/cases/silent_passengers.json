@@ -376,14 +376,34 @@
 						"title": "Claim office seeks witnesses",
 						"text": [
 							{
-								"if": "name",
-								"value": "Anyone who travelled with Bia Lima is asked to contact the São Paulo claim office."
+								"if": "proof7",
+								"value": "Anyone who travelled with Bia Lima, 86, is asked to identify her place at the left of the third row in a class picture."
 							},
 							{
-								"if": "seat",
-								"value": "The owner of a class photograph is trying to identify the girls in the third row."
+								"if": "proof6",
+								"value": "Lost property has a class picture belonging to an 86-year-old passenger. Can anyone name the girl on the left in the third row?"
 							},
-							"The São Paulo office has taken an unusual claim for a bag with a faded tag."
+							{
+								"if": "proof5",
+								"value": "The claim office asks anyone who knows Bia Lima to look at the left end of the third row in a class picture."
+							},
+							{
+								"if": "proof4",
+								"value": "A class picture has been handed in. The owner would like to identify the girl on the left in the third row."
+							},
+							{
+								"if": "proof3",
+								"value": "Anyone who travelled with Bia Lima, 86, is asked to contact the São Paulo claim office."
+							},
+							{
+								"if": "proof2",
+								"value": "The São Paulo claim office would like to hear from the companions of an 86-year-old passenger."
+							},
+							{
+								"if": "proof1",
+								"value": "Anyone who travelled with Bia Lima is asked to contact the São Paulo claim office."
+							},
+							"The São Paulo claim office is holding a bag with a faded tag. Enquiries in person."
 						],
 						"region_id": "bra"
 					}

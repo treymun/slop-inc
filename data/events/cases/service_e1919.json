@@ -79,6 +79,20 @@
 					"value": "On every tram somebody has a magnifying glass out. They stop at the last line and pass it to the man opposite."
 				},
 				"A retired signalman answered by return. The call sign is the one we gave him when he was a boy."
+			],
+			"add": [
+				{
+					"if": "shop",
+					"text": "The five from the shop have each bought a copy."
+				},
+				{
+					"if": "sea",
+					"text": "A cable has arrived for the two at sea. The first name is written twice."
+				},
+				{
+					"if": "away",
+					"text": "The absentee’s copy goes to an empty house where a bicycle is parked."
+				}
 			]
 		},
 		"extra": {

@@ -190,6 +190,16 @@
 					"value": "A badge has been recovered from a saucer. The mark underneath it has the outline of a second one."
 				},
 				"The visit sheet is blank. One of the chairs has been turned to face the car park."
+			],
+			"add": [
+				{
+					"if": "red",
+					"text": "Someone has left three red scarves at the desk. Two of them are still warm."
+				},
+				{
+					"if": "size",
+					"text": "Gran has put an angry stroke through SMALL. ‘I’ve always been a medium.’"
+				}
 			]
 		},
 		"box": {

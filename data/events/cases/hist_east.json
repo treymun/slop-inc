@@ -1,0 +1,622 @@
+{
+	"title": "The second spelling",
+	"thread": "Lev Orlov",
+	"objective": "Use the permit at Smolensk. Find out whether there are two families or one.",
+	"interruption": "The interpreter’s chair",
+	"cut": "The desk was taken away between trains. All that remained was an ink stain on the seat of a cane chair.",
+	"silence": "The ticket barrier was left in the open position. A thread of red wool gradually unrolled between the rails.",
+	"recovered": "The station has a new interpreter. On her first morning she hangs a hook on either side of the door for the old permit.",
+	"remaining": "In both editions of the new timetable there’s a stop without a name. The fare is the same either way.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "rus",
+			"stamp": "TYPHUS IN THE EAST    /    1918–22",
+			"text": "The station keeps two registers through a change of authority. On the March desk the ink is still wet on both.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 1919. The witnesses, their decisions and their private records are fictional."
+		},
+		"label": {
+			"title": "Two parcels",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "Copy of the labels",
+			"text": "One parcel soft and very heavy. One small biscuit tin. There’s a tear in each label just where the name ought to be. Lev puts the torn edges together.",
+			"labels": [
+				"WOOL     FOR N. KO—AL     17",
+				"TIN         FOR N. KO—AL     17"
+			],
+			"marks": [
+				{
+					"id": "wrong",
+					"title": "Uneven stitches",
+					"text": "The thread on the tin was doubled.",
+					"finding": "A seam on the tin has been sewn back together with wool from the heavier parcel."
+				}
+			]
+		},
+		"form": {
+			"title": "No. 17",
+			"source": "Second clerk",
+			"region_id": "rus",
+			"stamp": "Permit for one journey",
+			"text": "This permit takes one passenger. A clerk can add a dependant with the permission of the first traveller. There is space for a name and age on the back.",
+			"marks": [
+				{
+					"id": "pair",
+					"title": "A mark at the fold",
+					"text": "Two signatures on the back.",
+					"finding": "Both signatures begin with an N. One has been written with the back of the pen."
+				}
+			]
+		},
+		"tailor": {
+			"title": "A coat for two",
+			"source": "Nina Kowal",
+			"region_id": "blr",
+			"stamp": "A note sent from Minsk",
+			"text": "I sent the wool. My aunt Nina gets the tin. She’s the only one of us with enough sense to keep our fares in it. The coat will fit us both, provided we take turns.",
+			"facts": [
+				"aunt"
+			]
+		},
+		"loose": {
+			"title": "The returned cuffs",
+			"source": "Tailors’ club",
+			"region_id": "blr",
+			"stamp": "Returned by hand",
+			"text": "The kitchen table where they did the measuring has been moved. The cuffs tied to the leg are of different lengths."
+		},
+		"sale": {
+			"title": "The end of the bolt",
+			"source": "Tailors’ club",
+			"region_id": "blr",
+			"stamp": "Collection closed",
+			"text": "The coat went for the price of a spool of red cotton. All they have left is the chalk outline on the table."
+		},
+		"register": {
+			"title": "A signature in chalk",
+			"source": "Permit counter",
+			"region_id": "pol",
+			"stamp": "Warsaw   /   Office copy",
+			"text": "A photograph is clipped to a paper. A young woman stands beside an older one who has a parcel in each hand. The tin is fastened to the other parcel by a little brass clasp.",
+			"marks": [
+				{
+					"id": "clasp",
+					"title": "Check the brasswork",
+					"text": "A long pin and a folded heart.",
+					"finding": "The pin went through both labels before they were torn apart."
+				}
+			]
+		},
+		"shop": {
+			"title": "Unclaimed property",
+			"source": "Permit counter",
+			"region_id": "pol",
+			"stamp": "Office closed",
+			"text": "The shop next door has an old negative. Two women in the foreground with the same coat over their shoulders."
+		},
+		"expired": {
+			"title": "A missing page",
+			"source": "Permit counter",
+			"region_id": "pol",
+			"stamp": "Expiry stamp",
+			"text": "The old pages have been taken out in bundles of fifty. There is a square space on the cover where the photograph used to be."
+		},
+		"pin": {
+			"title": "A pin through the heart",
+			"source": "Nina Koval",
+			"region_id": "rus",
+			"stamp": "In the lining",
+			"text": "This was a brooch. I used to put it through the sleeves of her coat when we went shopping, in case she wandered. She was thirty the last time I did it."
+		},
+		"home": {
+			"title": "Two beds",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "Copy of the lease",
+			"text": "The aunt signed for one room with a bed on each side of the stove. Her niece signed for two rooms at half the rent. The landlady has been collecting both."
+		},
+		"match": {
+			"title": "Property return",
+			"source": "Parcel office",
+			"region_id": "rus",
+			"stamp": "First collection",
+			"text": [
+				{
+					"if": "matched",
+					"value": "Nina Kowal took the wool. Nina Koval put the little tin into her pocket and made the clerk look away before she opened it."
+				},
+				{
+					"if": "in_store",
+					"value": "A parcel is still on the rack. Each evening a woman looks through the window at it and goes home."
+				},
+				{
+					"if": "single",
+					"value": "One woman came and took both parcels. Lev is sure he saw the same woman waiting outside as he turned the key."
+				},
+				"The older woman unwrapped a coat six inches too long for her. A younger woman stood in the doorway rattling a tin."
+			]
+		},
+		"account": {
+			"title": "The railway account",
+			"source": "Second clerk",
+			"region_id": "rus",
+			"stamp": "Unpaid fares",
+			"text": [
+				{
+					"if": "choice/trace",
+					"value": "A second journey has been charged against permit 17. The clerk has ruled a space for a second train."
+				},
+				"The parcel counter has paid for one meal and a ticket to the end of the line. Both receipts are in the tin."
+			]
+		},
+		"sign": {
+			"title": "Permission to travel",
+			"source": "Nina Koval",
+			"region_id": "rus",
+			"stamp": "A spoken note",
+			"text": "I’m quite prepared to be called her aunt. I have always been. When you get to the part where I have to say I depend on her, you can leave that out."
+		},
+		"read_fare_sealed": {
+			"title": "The little lock",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "Second reading   /   Counter 17",
+			"text": "She wound the loose thread round the key and put the whole thing into a matchbox. The boy at the next counter said he’d been looking for a key that small all winter.",
+			"facts": [
+				"second/fare"
+			]
+		},
+		"read_fare_appeal": {
+			"title": "The new fare",
+			"source": "Tickets office",
+			"region_id": "rus",
+			"stamp": "Second reading   /   Counter 17",
+			"text": "Sixteen couples presented their papers before supper. A pair of sisters. A mother with her son. At the back of the line a gentleman whose hand is clasped round a piece of thread.",
+			"facts": [
+				"second/fare"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "pin",
+			"if": "wrong+clasp",
+			"cause": "clasp"
+		},
+		{
+			"id": "home",
+			"if": "aunt+pair|aunt+joint",
+			"cause": "aunt"
+		}
+	],
+	"leads": {
+		"minsk": {
+			"title": "Find the tailor",
+			"region_id": "blr",
+			"source": "The tailors’ club",
+			"clue": "Ask in Minsk for the woman who wrapped the wool.",
+			"days": 10,
+			"window": 29,
+			"file": "tailor",
+			"dark": "loose",
+			"missed": "sale",
+			"via": "tailor",
+			"shield": "joint"
+		},
+		"warsaw": {
+			"title": "Check the permit",
+			"region_id": "pol",
+			"source": "Nina Kowal",
+			"clue": "Find the second clerk’s register in Warsaw.",
+			"days": 15,
+			"window": 42,
+			"file": "register",
+			"dark": "shop",
+			"missed": "expired",
+			"via": "register",
+			"shield": "choice/trace"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "Who is Nina?",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "Smolensk   /   Parcel office",
+			"text": "One clerk writes Koval. The other writes Kowal. Lev gives the woman on the platform both spellings. She reads the translation and tears it across. ‘You’ve given me her coat,’ she says.",
+			"act": "I    /    ONE PERMIT",
+			"window": 12,
+			"files": [
+				"dates",
+				"label",
+				"form"
+			],
+			"question": "Who should Lev speak for?",
+			"desk": {
+				"mode": "spelling",
+				"name": "Counter No. 17",
+				"hint": "Address the parcels. Sharing the permit puts both names on the journey. One must travel as a dependant.",
+				"initial": [
+					0,
+					1,
+					0
+				]
+			},
+			"choices": [
+				{
+					"id": "aunt",
+					"label": "The woman on the platform",
+					"detail": "Give her the written translation. Keep a copy for the next shift.",
+					"next": "counter",
+					"delay": 34,
+					"leads": [
+						"minsk"
+					],
+					"post": [
+						{
+							"days": 6,
+							"file": "match"
+						}
+					],
+					"objective": "Find the tailor’s note from Minsk.",
+					"service": {
+						"title": "Interpreter’s desk",
+						"text": "One private copy for each of the two shifts."
+					}
+				},
+				{
+					"id": "office",
+					"label": "The railway office",
+					"detail": "Ask the station to advertise two parcels without naming the recipients.",
+					"next": "counter",
+					"delay": 34,
+					"leads": [
+						"minsk"
+					],
+					"post": [
+						{
+							"days": 6,
+							"file": "match"
+						}
+					],
+					"objective": "Request the parcel order from the tailor in Minsk.",
+					"wire": {
+						"id": "parcel",
+						"title": "Two labels torn",
+						"text": "The office at Smolensk asks the senders of two parcels to state the number on the original labels.",
+						"region_id": "rus"
+					}
+				}
+			]
+		},
+		"counter": {
+			"title": "The price of a translation",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "Left at the barrier",
+			"text": "The clerk asks Lev to count the money in the tin. There are two coins. Each has been cut in half. Somebody has paid one fare twice and wants a receipt for the difference.",
+			"act": "II    /    DOUBLE ENTRY",
+			"window": 24,
+			"files": [
+				"match"
+			],
+			"question": "What to do with the halves?",
+			"add": [
+				{
+					"if": "aunt",
+					"text": "The tailor has given him a first name for both of them. The same first name."
+				},
+				{
+					"if": "joint",
+					"text": "The younger Nina has caught sight of the word DEPENDANT and is asking to borrow his pencil."
+				}
+			],
+			"choices": [
+				{
+					"id": "trace",
+					"label": "Copy both halves",
+					"detail": "Send an impression to Warsaw. The second clerk can keep a carbon.",
+					"next": "platform",
+					"delay": 69,
+					"leads": [
+						"warsaw"
+					],
+					"post": [
+						{
+							"days": 20,
+							"file": "account"
+						}
+					],
+					"objective": "Match the number with the permit in Warsaw."
+				},
+				{
+					"id": "pay",
+					"label": "Buy a meal and a ticket",
+					"detail": "Keep one passenger fed and the other in the waiting room.",
+					"next": "platform",
+					"delay": 69,
+					"leads": [
+						"warsaw"
+					],
+					"post": [
+						{
+							"days": 20,
+							"file": "account"
+						}
+					],
+					"objective": "An old photograph is clipped to a permit return in Warsaw.",
+					"service": {
+						"title": "Waiting room",
+						"text": "One meal is paid for at the parcel counter."
+					}
+				}
+			]
+		},
+		"platform": {
+			"title": "No one’s dependant",
+			"source": "Nina Koval",
+			"region_id": "rus",
+			"stamp": "From the interpreter’s notes",
+			"text": "The older woman refuses to sign the travel permit. The younger woman has already started walking. From the far end of the platform she calls out a name that Lev recognises. He forgets for a moment that it’s his.",
+			"act": "III    /    DEPENDANTS",
+			"files": [
+				"account",
+				"sign"
+			],
+			"question": "Where should Lev finish his account?",
+			"add": [
+				{
+					"if": "file/home",
+					"text": "The interpreter knows where both women live. His name is at the foot of their lease."
+				},
+				{
+					"if": "choice/office",
+					"text": "The station has printed his name under both entries in the list."
+				}
+			],
+			"choices": [
+				{
+					"id": "follow",
+					"label": "Walk to the next station",
+					"detail": "Give the road inspector a spoken account.",
+					"next": "road",
+					"delay": 65,
+					"objective": "Look for a coat hanging on the first milepost."
+				},
+				{
+					"id": "wait",
+					"label": "Stay at the desk",
+					"detail": "Enter both refusals in the permanent register.",
+					"next": "office",
+					"delay": 65,
+					"objective": "Wait for the next shift to return the permit."
+				},
+				{
+					"id": "pair",
+					"label": "Make a second permit",
+					"detail": "Give both women independent papers. Keep the clerk beside Lev.",
+					"next": "office",
+					"delay": 65,
+					"requires": "file/pin|file/home+matched",
+					"reason": "Join the torn labels with the clasp, or match both parcels with the two signatures on the lease.",
+					"facts": [
+						"independent"
+					],
+					"objective": "Wait for the women to choose their own spellings."
+				}
+			]
+		},
+		"road": {
+			"title": "The long coat",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "One mile from the station",
+			"text": "A red coat hangs on the first milepost. On one side a woman has sewn in the name Koval. Sewn through the other way the very same letters read Kowal. Two tickets are pinned to the lining.",
+			"act": "IV    /    THE ROAD",
+			"files": [
+				"sign"
+			],
+			"question": "Which side should show?",
+			"choices": [
+				{
+					"id": "inside",
+					"label": "Turn it inside out",
+					"detail": "Show both sides to the inspector in turn.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "hook",
+					"label": "Leave it hanging",
+					"detail": "The women can change it on the way back.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"office": {
+			"title": "The new register",
+			"source": "Second clerk",
+			"region_id": "rus",
+			"stamp": "Morning shift",
+			"text": "On the new page Lev has a column for traveller and a column for interpreter. Each contains his signature. In the space for a destination somebody has drawn the office where he is sitting.",
+			"act": "IV    /    THE DESK",
+			"files": [
+				"account",
+				"sign"
+			],
+			"question": "Certify the translation?",
+			"add": [
+				{
+					"if": "independent",
+					"text": "Two independent travellers are waiting behind him. Both women have signed in full."
+				}
+			],
+			"choices": [
+				{
+					"id": "certify",
+					"label": "Sign the entry",
+					"detail": "Use the office as his permanent address.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "quit",
+					"label": "Close the book",
+					"detail": "Leave a private copy in the biscuit tin.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "The coat travels free",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "End of the journey",
+			"text": "The inspector holds the coat while the women change sides. He looks away for a second to take out his pencil. When he looks back they have left him with the coat. Both are on the train.",
+			"effect": "The station accepts two names on a travelling permit.",
+			"afterword": "The lost property office receives a single red sleeve through the letter box. A second sleeve arrives by registered post.",
+			"service": {
+				"title": "The coat travels free",
+				"text": "The station accepts two names on a travelling permit."
+			},
+			"after_days": 135,
+			"add": [
+				{
+					"if": "independent",
+					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+				}
+			]
+		},
+		"b": {
+			"title": "One mile out",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "End of the journey",
+			"text": "Every morning the coat appears a mile nearer the border. Every evening two women come along the road arm in arm to see how far it’s got. Lev walks with them as far as the first post.",
+			"effect": "One permit is retained at the desk. The road stays open.",
+			"afterword": "The last post is warm to the touch. Somebody’s wrapped it in a sleeve to keep the frost off.",
+			"service": {
+				"title": "One mile out",
+				"text": "One permit is retained at the desk. The road stays open."
+			},
+			"after_days": 135,
+			"add": [
+				{
+					"if": "independent",
+					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+				}
+			]
+		},
+		"c": {
+			"title": "The permanent address",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "End of the journey",
+			"text": "The train whistles. Lev opens the office door. Outside the parcels are moving slowly past the platform. He goes back to his seat. The new timetable gives the office a scheduled departure every morning.",
+			"effect": "The railway adds the interpreter’s office to the list of authorised stops.",
+			"afterword": "A letter reaches Lev at work addressed to a man he knows only by the shape of his signature.",
+			"service": {
+				"title": "The permanent address",
+				"text": "The railway adds the interpreter’s office to the list of authorised stops."
+			},
+			"after_days": 135,
+			"add": [
+				{
+					"if": "independent",
+					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+				}
+			]
+		},
+		"d": {
+			"title": "Private copy",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"stamp": "End of the journey",
+			"text": "The tin closes with a little click. With a firm hand Lev writes on the label that it is to be opened only by the two women together. Nina takes it. The other Nina takes the key.",
+			"effect": "No translation is entered on the public roll.",
+			"afterword": "At the counter two separate hands reach out to pay a fare in exact change.",
+			"service": {
+				"title": "Private copy",
+				"text": "No translation is entered on the public roll."
+			},
+			"after_days": 135,
+			"add": [
+				{
+					"if": "independent",
+					"text": "The clerk has shortened the word DEPENDANT to a little line beside each name."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "fare",
+			"if": "file/match",
+			"tab": "Counter 17",
+			"source": "Lev Orlov",
+			"region_id": "rus",
+			"title": "One package assembled twice",
+			"text": "The railway inspector believes two travellers have been claiming the same children’s allowance. Lev is looking for evidence that their things and their papers once travelled together.",
+			"question": "Which two originals came with one number and space for two people?",
+			"hint": "The answer is on the labels and the back of the permit.",
+			"items": [
+				{
+					"file": "match",
+					"name": "First collection",
+					"line": "The parcel office kept a return.",
+					"miss": "The return records the distribution. It cannot establish how the shipment was wrapped."
+				},
+				{
+					"file": "form",
+					"name": "The fold",
+					"line": "Two signatures on the back of the permit numbered 17.",
+					"miss": "",
+					"requires": "pair",
+					"hint": "Mark the fold on the permit."
+				},
+				{
+					"file": "label",
+					"name": "Two parcels",
+					"line": "One thread passed through the tin and the wool. Both labels carry 17.",
+					"miss": "",
+					"requires": "wrong",
+					"hint": "Examine the doubled stitches."
+				},
+				{
+					"file": "account",
+					"name": "Expenses",
+					"line": "A clerk has counted two halves of a coin.",
+					"miss": "Two half coins make a single fare, and the fare has no name on it."
+				}
+			],
+			"answer": [
+				1,
+				2
+			],
+			"resolved": "One permit, two signatures, both parcels carrying its number. The same thread has been caught in the fold.",
+			"sealed": {
+				"label": "Give the tin to the aunt",
+				"detail": "Keep her papers in a private envelope.",
+				"days": 33,
+				"file": "read_fare_sealed"
+			},
+			"appeal": {
+				"label": "Print a fare correction",
+				"detail": "Inform all desks that a single permit can hold two names. Omit the names.",
+				"days": 17,
+				"file": "read_fare_appeal",
+				"wire": {
+					"id": "ask_fare",
+					"title": "Changes to the permit form",
+					"text": "Passengers are asked to check both sides of return permits before applying for a duplicate.",
+					"region_id": "rus",
+					"source": "Tickets office"
+				}
+			}
+		}
+	]
+}
+

@@ -198,6 +198,10 @@
 				{
 					"if": "osaka",
 					"text": "The fare from Osaka has been credited in full."
+				},
+				{
+					"if": "overtime",
+					"text": "At 17:46 precisely the clerk punches a hole in the part of the sheet that should be blank."
 				}
 			]
 		},

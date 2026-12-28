@@ -213,6 +213,14 @@
 				{
 					"if": "metal",
 					"text": "Liv’s punch fits the drawer, except for one painted tooth."
+				},
+				{
+					"if": "ticketed",
+					"text": "The purser has clipped the family ticket to the last page."
+				},
+				{
+					"if": "boatman",
+					"text": "The initials A. LUND have filled the space for a signature. The ink is still wet."
 				}
 			]
 		},

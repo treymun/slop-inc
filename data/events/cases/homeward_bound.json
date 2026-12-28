@@ -391,11 +391,31 @@
 						"title": "Fare paid twice",
 						"text": [
 							{
-								"if": "family",
+								"if": "proof7",
+								"value": "Would the Moreau wedding guests please call at the quay office to settle the excess fare of one child."
+							},
+							{
+								"if": "proof6",
+								"value": "A member of the Moreau wedding party has paid a penny too much for the crossing. Apply at the quay."
+							},
+							{
+								"if": "proof5",
+								"value": "A child’s fare has been paid twice on behalf of the Moreau family. Enquire at the quay office."
+							},
+							{
+								"if": "proof4",
 								"value": "Members of the Moreau family may claim a penny at the post office."
 							},
 							{
-								"if": "child",
+								"if": "proof3",
+								"value": "The wedding guests who paid a child’s fare twice are asked to call at the quay."
+							},
+							{
+								"if": "proof2",
+								"value": "A small sum is held at the post office on behalf of a party of wedding guests."
+							},
+							{
+								"if": "proof1",
 								"value": "The person who paid a child’s fare twice is asked to call at the quay."
 							},
 							"A small sum has been left in a packet of letters. Apply to the quay office."

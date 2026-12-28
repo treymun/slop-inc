@@ -84,6 +84,16 @@
 					"value": "My lunch now has its own fan account. I can’t move the plate without a hundred people asking where the dog’s gone. We don’t have a dog."
 				},
 				"You know that sticker on everybody’s messages? I’m the woman in it. My mother’s been using it to ask me what time I’m coming home."
+			],
+			"add": [
+				{
+					"if": "corner",
+					"text": "There’s a little white arrow pointing into the corner on every copy."
+				},
+				{
+					"if": "timer",
+					"text": "Somebody’s kept the timer going. It’s been counting since I got up."
+				}
 			]
 		},
 		"count": {

@@ -1,0 +1,680 @@
+{
+	"title": "Under his name",
+	"thread": "Meera Das",
+	"objective": "Bring the ferryman’s own sentence to the city editor before a price goes into print.",
+	"interruption": "Pencil in the gutter",
+	"cut": "Between two pages of unpaid fares there is a pencil with its point broken off. The last figure is ambiguous. It could also be a word.",
+	"silence": "A little sand has found its way into every fold of the ledger. Above the empty ghat the price board has swung round and is showing the sky.",
+	"recovered": "The new boat has a covered seat for anyone with a letter to write. There is a pencil in a string bag and always a scrap of paper.",
+	"remaining": "Under the old coat of paint the boat’s previous name is beginning to show through. Each time the water drops there is another letter.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "ind",
+			"stamp": "CHOLERA ON THE GANGES    /    1899–1923",
+			"text": "A river crossing and a newspaper office share a set of accounts. This file opens in the later years of the scenario.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 1919. The witnesses, their decisions and their private records are fictional."
+		},
+		"quote": {
+			"title": "What Hari said",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "At the landing   /   Written afterwards",
+			"text": "‘I’ll take anyone over. I don’t charge for a child who can’t reach the rail.’ Then the bell went. His daughter had to stand on the seat and pull with both hands.",
+			"marks": [
+				{
+					"id": "girl",
+					"title": "The little bell",
+					"text": "Hari’s daughter rang it twice.",
+					"finding": "The bell hangs six inches higher than the rail. She had to climb to pull it."
+				}
+			]
+		},
+		"account": {
+			"title": "What the book says",
+			"source": "Landing office",
+			"region_id": "ind",
+			"stamp": "A folded page",
+			"text": "The heading above the narrowest column has disappeared into the binding. Someone has put quotation marks round the figures. At the edge of the page are the marks of small wet fingers.",
+			"labels": [
+				"ADULT       ONE",
+				"CHILD        ONE",
+				"TOTAL        ONE"
+			],
+			"marks": [
+				{
+					"id": "rate",
+					"title": "A shortage",
+					"text": "One adult and one child. One fare.",
+					"finding": "Only the first figure has a little stroke through it."
+				}
+			]
+		},
+		"entry": {
+			"title": "On the other side",
+			"source": "Bina",
+			"region_id": "ind",
+			"stamp": "Return from the trunk",
+			"text": "The first figure means one person travelling. The second column, the one with the stroke, is for money. In the widest column he’s written her height.",
+			"marks": [
+				{
+					"id": "column",
+					"title": "A tally of heights",
+					"text": "Seven lines in the child’s column.",
+					"finding": "The last stroke comes to the exact height of the wooden rail."
+				}
+			]
+		},
+		"tin": {
+			"title": "A tin in the shade",
+			"source": "Landing office",
+			"region_id": "ind",
+			"stamp": "Duplicate",
+			"text": "The office is closed. Somebody has drawn seven lines with a wet thumb on the lid of the trunk."
+		},
+		"water": {
+			"title": "The high shelf",
+			"source": "Bina",
+			"region_id": "ind",
+			"stamp": "Time expired",
+			"text": "Water got in through the bottom of the trunk last year. When I tried to turn a page today I brought the whole book up in one piece."
+		},
+		"font": {
+			"title": "A printer’s puzzle",
+			"source": "K. Perera",
+			"region_id": "lka",
+			"stamp": "A specimen sheet",
+			"text": "The hook beside the figure isn’t a quotation mark. Somebody filled a broken piece of type with a scrap of paper. We found the same tooth on an old freight bill.",
+			"facts": [
+				"hook"
+			]
+		},
+		"press": {
+			"title": "Hand sample",
+			"source": "Printing office",
+			"region_id": "lka",
+			"stamp": "Duplicated in pencil",
+			"text": "A messenger has rubbed the letters through a sheet of paper. Between the E and the full stop there is room enough for a thumb."
+		},
+		"pulp": {
+			"title": "Type returned",
+			"source": "Printing office",
+			"region_id": "lka",
+			"stamp": "Sold for scrap",
+			"text": "A parcel of damaged letters went to a stationer. The string it was tied with has been put to use at the landing."
+		},
+		"child": {
+			"title": "One paying passenger",
+			"source": "Sumi",
+			"region_id": "ind",
+			"stamp": "A note from the far bank",
+			"text": "I’ve been ringing the bell since I was little. He always lifts me because he says I shouldn’t have to pay until I can get up there myself.",
+			"marks": [
+				{
+					"id": "finger",
+					"title": "A second hand",
+					"text": "Two inky fingerprints on the paper.",
+					"finding": "The girl was holding the pencil herself. Her father wrote the first stroke with his hand over hers."
+				}
+			]
+		},
+		"price": {
+			"title": "A mark in the paint",
+			"source": "Bina",
+			"region_id": "ind",
+			"stamp": "Office copy",
+			"text": "The boatman cut the height of his little girl into the rail and painted round it every spring. From here on the bank you can see the blank places she’s left, one on top of the other."
+		},
+		"second_hand": {
+			"title": "Two people writing",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "A correction",
+			"text": "Sumi wrote the word child. Her father put the little stroke in the next column. She was pointing out the first day she had managed the bell on her own."
+		},
+		"printed": {
+			"title": "The last line in type",
+			"source": "News desk",
+			"region_id": "ind",
+			"stamp": "City return",
+			"text": [
+				{
+					"if": "exception+limit",
+					"value": "The page carries the exception for a child. The compositor has left a little boat in the margin."
+				},
+				{
+					"if": "exception",
+					"value": "The printed line says children travel free. Two very tall boys have already come to see Hari."
+				},
+				"There is no mention of the child on the proof. A little question mark hangs over the price."
+			]
+		},
+		"oath": {
+			"title": "Half a ticket",
+			"source": "Hari",
+			"region_id": "ind",
+			"stamp": "Ferryman’s account",
+			"text": "She made me take her money. I gave her a ticket twice the usual length. I thought she’d like to have the first one. She tore it in half and gave me the piece with the number on."
+		},
+		"read_rail_sealed": {
+			"title": "Paid in full",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "Second reading   /   The bell",
+			"text": "He set the receipt under the foot of his stool to stop it rocking. ‘That’s the end of the matter,’ he told me. Then he asked if I could possibly give him another, for her side.",
+			"facts": [
+				"second/rail"
+			]
+		},
+		"read_rail_appeal": {
+			"title": "Six inches of news",
+			"source": "City editor",
+			"region_id": "ind",
+			"stamp": "Second reading   /   The bell",
+			"text": "The children cut our correction into a strip and carried it down to the landing to measure the height. It took seven corrections and a small part of an advertisement to reach the bell.",
+			"facts": [
+				"second/rail"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "second_hand",
+			"if": "finger+girl",
+			"cause": "girl"
+		},
+		{
+			"id": "price",
+			"if": "rate+column",
+			"cause": "column"
+		}
+	],
+	"leads": {
+		"office": {
+			"title": "Request the old ledger",
+			"region_id": "ind",
+			"source": "Bina, accounts clerk",
+			"clue": "Check the lower desk at the landing in Patna. There is a copy stored in a tin trunk.",
+			"days": 7,
+			"window": 27,
+			"file": "entry",
+			"dark": "tin",
+			"missed": "water",
+			"via": "entry",
+			"shield": "choice/margin"
+		},
+		"proof": {
+			"title": "Find the borrowed type",
+			"region_id": "lka",
+			"source": "K. Perera",
+			"clue": "Send to the Colombo printing office for a specimen of the missing mark.",
+			"days": 18,
+			"window": 44,
+			"file": "font",
+			"dark": "press",
+			"missed": "pulp",
+			"via": "font",
+			"shield": "choice/boat"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "One sentence",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "Patna   /   At the ferry",
+			"text": "Meera came to copy the day’s receipts. She has found a line of small handwriting in the margin. Someone in the city has promised a free crossing to anyone who brings the paper. The boatman wants to know who gave the promise.",
+			"act": "I    /    COPY TO LENGTH",
+			"window": 10,
+			"files": [
+				"dates",
+				"quote",
+				"account"
+			],
+			"question": "Let the editor set it now?",
+			"desk": {
+				"mode": "proof",
+				"name": "Printer’s copy",
+				"hint": "Choose which parts of the account will fit in a single column. A dropped condition changes the fare.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "boat",
+						"label": "Offer",
+						"text": "I’LL TAKE ANYONE OVER"
+					},
+					{
+						"id": "exception",
+						"label": "Child",
+						"text": "I DON’T CHARGE FOR A CHILD"
+					},
+					{
+						"id": "limit",
+						"label": "Height",
+						"text": "WHO CAN’T REACH THE RAIL"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "margin",
+					"label": "Send the proof back",
+					"detail": "Have Bina keep the ledger page. Delay the public notice.",
+					"next": "price_board",
+					"delay": 33,
+					"leads": [
+						"office"
+					],
+					"post": [
+						{
+							"days": 7,
+							"file": "printed"
+						}
+					],
+					"service": {
+						"title": "At the landing",
+						"text": "Only a working proof is available. The old price stands."
+					},
+					"objective": "Check the original columns at the Patna landing."
+				},
+				{
+					"id": "print",
+					"label": "Print the selected lines",
+					"detail": "Send a copy to the city. The public will read the terms you kept.",
+					"next": "price_board",
+					"delay": 33,
+					"leads": [
+						"office"
+					],
+					"post": [
+						{
+							"days": 7,
+							"file": "printed"
+						}
+					],
+					"objective": "Check the price against the original at Patna.",
+					"wire": {
+						"id": "fare",
+						"title": "Rates for the crossing",
+						"text": [
+							{
+								"if": "exception+limit",
+								"value": "The ferryman offers free passage to children below the height of the rail."
+							},
+							{
+								"if": "exception",
+								"value": "A boatman has offered to carry children free of charge."
+							},
+							{
+								"if": "boat",
+								"value": "All passengers are welcome on the ferry. No new price is quoted."
+							},
+							"The paper has withdrawn a line about the ferry fare."
+						],
+						"region_id": "ind"
+					}
+				}
+			]
+		},
+		"price_board": {
+			"title": "The price of standing up",
+			"source": "Sumi",
+			"region_id": "ind",
+			"stamp": "Bell rope   /   In her own hand",
+			"text": "I’ve been trying to pay my father all week. First thing in the morning I can touch the rail. By the time he gets back in the evening I have to go up on my toes. Nobody else seems to have noticed.",
+			"act": "II    /    A SECOND MEASURE",
+			"files": [
+				"child",
+				"printed"
+			],
+			"question": "Where should Meera check her height?",
+			"add": [
+				{
+					"if": "file/price",
+					"text": "Seven old cuts in the paint, all but the last below her hand."
+				},
+				{
+					"if": "!limit+choice/print",
+					"text": "The offer in the paper came out without the condition about her height."
+				}
+			],
+			"choices": [
+				{
+					"id": "boat",
+					"label": "Aboard the boat",
+					"detail": "Sumi can send the specimen with the boatman’s own mail.",
+					"next": "crossing",
+					"delay": 67,
+					"leads": [
+						"proof"
+					],
+					"post": [
+						{
+							"days": 39,
+							"file": "oath"
+						}
+					],
+					"objective": "Find the hook in the Colombo printer’s specimen book."
+				},
+				{
+					"id": "quay",
+					"label": "At the quay",
+					"detail": "Send the office ruler and enter a second measurement.",
+					"next": "desk",
+					"delay": 67,
+					"leads": [
+						"proof"
+					],
+					"post": [
+						{
+							"days": 39,
+							"file": "oath"
+						}
+					],
+					"objective": "Ask the printer in Colombo who ordered the broken type."
+				}
+			]
+		},
+		"crossing": {
+			"title": "The moving rail",
+			"source": "Hari",
+			"region_id": "ind",
+			"stamp": "Middle of the river",
+			"text": "When there is a full load the boy at the other end puts a board down to keep our feet dry. It’s a good four inches deep. She knows when the board’s coming and still she measures herself.",
+			"act": "III    /    RIVER RETURN",
+			"files": [
+				"oath"
+			],
+			"question": "Make her the exception?",
+			"add": [
+				{
+					"if": "hook",
+					"text": "There was a hook where the printer had set the word for money."
+				}
+			],
+			"choices": [
+				{
+					"id": "keep",
+					"label": "Keep her off the return",
+					"detail": "Give her the extra copy and make no public correction.",
+					"next": "daughter",
+					"delay": 82,
+					"service": {
+						"title": "Morning crossing",
+						"text": "The girl retains the only spare ticket."
+					},
+					"objective": "Wait for the day she rings the bell on her own."
+				},
+				{
+					"id": "publish",
+					"label": "Print the measurement",
+					"detail": "Give Sumi the last word in the next edition.",
+					"next": "city",
+					"delay": 82,
+					"wire": {
+						"id": "ruler",
+						"title": "A change of measure",
+						"text": "A plank used on the morning service is to be included in calculations of the children’s fare.",
+						"region_id": "ind",
+						"corrects": "fare",
+						"kind": "correction"
+					},
+					"objective": "The editor has asked Sumi to sign her own name."
+				}
+			]
+		},
+		"desk": {
+			"title": "A ruler too short",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "Landing office",
+			"text": "The office ruler ends at the mark for a young child. The man who ordered it insisted nobody taller would ever need measuring. Sumi has brought along a piece of string and refuses to let him tie a knot in it.",
+			"act": "III    /    OFFICE RETURN",
+			"files": [
+				"oath",
+				"child"
+			],
+			"question": "Who signs the correction?",
+			"choices": [
+				{
+					"id": "personal",
+					"label": "Give it to Sumi",
+					"detail": "Let her take the correction to her father.",
+					"next": "daughter",
+					"delay": 82,
+					"objective": "Wait for the evening crossing."
+				},
+				{
+					"id": "paper",
+					"label": "Give it to the office",
+					"detail": "The city editor will make a correction in the open column.",
+					"next": "city",
+					"delay": 82,
+					"objective": "The price will be set from the height of a single passenger."
+				},
+				{
+					"id": "together",
+					"label": "Let both hands sign",
+					"detail": "Reprint the ledger as it was written. Sumi keeps the signed copy.",
+					"next": "city",
+					"delay": 82,
+					"requires": "file/second_hand+column|file/second_hand+hook",
+					"reason": "Check the girl’s writing against the columns or the missing mark.",
+					"facts": [
+						"both"
+					],
+					"service": {
+						"title": "City desk",
+						"text": "Two signatures authenticated for the reprint."
+					}
+				}
+			]
+		},
+		"daughter": {
+			"title": "A bell at both ends",
+			"source": "Sumi",
+			"region_id": "ind",
+			"stamp": "Landing   /   Her account",
+			"text": "Sumi takes a good handful of rope. Across the water her father cups his ear. He’s too far away to hear her and she knows he can see her hand. The little ticket in her pocket is still unpunched.",
+			"act": "IV    /    FIRST FARE",
+			"files": [
+				"oath"
+			],
+			"question": "What does the first ring mean?",
+			"choices": [
+				{
+					"id": "fare",
+					"label": "One passenger",
+					"detail": "Let her pay the grown-up fare.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "job",
+					"label": "One new hand",
+					"detail": "Employ her at the bell. Account for her as crew.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"city": {
+			"title": "Two columns",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "The city edition",
+			"text": "The little girl comes to the newspaper office in a clean dress. There are two columns ready on the stone. One gives her exact height. In the other she describes her father trying to give her money back.",
+			"act": "IV    /    HER WORDS",
+			"files": [
+				"child",
+				"printed"
+			],
+			"question": "Which column should appear?",
+			"choices": [
+				{
+					"id": "figures",
+					"label": "Print the figures",
+					"detail": "Let a measurement settle the fare.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "words",
+					"label": "Print the girl’s account",
+					"detail": "Use Sumi’s own words. Keep the amount private.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "The first passenger",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "A page from the crossing book",
+			"text": "She puts a coin in the tin. Hari marks it down and turns to the next person. That’s how the girl knows that this time he means to keep it. She stands there a little longer, enjoying the feeling of being in the way.",
+			"effect": "One fare paid and accepted. The girl keeps both halves of her ticket.",
+			"afterword": "In the office where she keeps the accounts, a woman has pasted a little piece of paper at the exact height of a child’s eye.",
+			"service": {
+				"title": "The first passenger",
+				"text": "One fare paid and accepted. The girl keeps both halves of her ticket."
+			},
+			"after_days": 85,
+			"add": [
+				{
+					"if": "both",
+					"text": "The duplicate carries the mark of the man and the small hand over it."
+				}
+			]
+		},
+		"b": {
+			"title": "A hand at the bell",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "A page from the crossing book",
+			"text": "A single ring for the boatman. Two for the girl on the other bank. No third ring, ever. Once her father waited until the last possible moment to give her one back, just to see her put both hands to the rope.",
+			"effect": "The morning service pays a wage to the person ringing the bell.",
+			"afterword": "In the lost property book someone has entered a piece of string with a knot each autumn to show how much taller the bell girl’s grown.",
+			"service": {
+				"title": "A hand at the bell",
+				"text": "The morning service pays a wage to the person ringing the bell."
+			},
+			"after_days": 85,
+			"add": [
+				{
+					"if": "both",
+					"text": "The duplicate carries the mark of the man and the small hand over it."
+				}
+			]
+		},
+		"c": {
+			"title": "The height of a line",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "A page from the crossing book",
+			"text": "Meera’s column is removed from the paper with a knife. Boys and girls carry it to the landing and unfold it from the ground upwards. By the time the ink has dried on the last copy it’s an inch shorter.",
+			"effect": "The fare is measured against the printed column. Last week’s paper is accepted.",
+			"afterword": "A letter to the city editor reports a whole new class of passengers travelling free in wet weather.",
+			"service": {
+				"title": "The height of a line",
+				"text": "The fare is measured against the printed column. Last week’s paper is accepted."
+			},
+			"after_days": 85,
+			"add": [
+				{
+					"if": "both",
+					"text": "The duplicate carries the mark of the man and the small hand over it."
+				}
+			]
+		},
+		"d": {
+			"title": "The girl who paid",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"stamp": "A page from the crossing book",
+			"text": "Sumi describes her father taking his time over the fare and giving back change for a far greater sum. She doesn’t put a price on the crossing. The queue at the landing goes on for the better part of a morning.",
+			"effect": "The cost of a ticket returns to the boatman’s book.",
+			"afterword": "Someone has written at the foot of the account, in Sumi’s hand, ‘I can reach it now, even in the evening.’",
+			"service": {
+				"title": "The girl who paid",
+				"text": "The cost of a ticket returns to the boatman’s book."
+			},
+			"after_days": 85,
+			"add": [
+				{
+					"if": "both",
+					"text": "The duplicate carries the mark of the man and the small hand over it."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "rail",
+			"if": "file/child",
+			"tab": "The bell",
+			"source": "Meera Das",
+			"region_id": "ind",
+			"title": "Six inches short",
+			"text": "The editor says that if Sumi could ring the bell she could easily reach the rail and should have been paying all year.",
+			"question": "Which records show the difference between being lifted and standing on her own?",
+			"hint": "Read how the boatman helped. Look at the height of the bell.",
+			"items": [
+				{
+					"file": "account",
+					"name": "Child, one",
+					"line": "The ledger counts the girl as a passenger.",
+					"miss": "A passenger may still travel free. The column doesn’t tell us if she could stand on her own."
+				},
+				{
+					"file": "child",
+					"name": "An extra pair of hands",
+					"line": "Sumi’s father lifted her to the bell."
+				},
+				{
+					"file": "quote",
+					"name": "Above the rail",
+					"line": "The bell hangs six inches above the rail. Sumi had to climb.",
+					"miss": "",
+					"requires": "girl",
+					"hint": "Check how Sumi reached the bell in Hari’s account."
+				},
+				{
+					"file": "printed",
+					"name": "The copy",
+					"line": "There is a child’s fare in dispute.",
+					"miss": "The newspaper cannot measure the distance between a rope and the ground."
+				}
+			],
+			"answer": [
+				1,
+				2
+			],
+			"resolved": "The girl stood on the seat and Hari lifted her the rest of the way. She could ring for him long before she could reach the rail on her own.",
+			"sealed": {
+				"label": "Give Hari his receipt",
+				"detail": "Settle the sum in his own ledger. Leave the girl’s name out of town.",
+				"days": 21,
+				"file": "read_rail_sealed"
+			},
+			"appeal": {
+				"label": "Publish the difference",
+				"detail": "Print the six inches in the paper. Refer only to a passenger.",
+				"days": 11,
+				"file": "read_rail_appeal",
+				"wire": {
+					"id": "ask_rail",
+					"title": "A correction to the fare",
+					"text": "The height of the bell was previously given as the height of the rail. It is six inches higher. We regret the error.",
+					"region_id": "ind",
+					"source": "City editor"
+				}
+			}
+		}
+	]
+}
+

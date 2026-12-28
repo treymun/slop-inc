@@ -1,0 +1,637 @@
+{
+	"title": "The silver side",
+	"thread": "Sun Yue",
+	"objective": "Date a glass negative before the year is printed under a young woman’s face.",
+	"interruption": "Unexposed",
+	"cut": "One sheet still hangs from a string in the back of the shop. Water has drawn a second horizon across it.",
+	"silence": "In the end the light came through the broken window and laid the whole square down on the wall opposite. The silver plate was blank.",
+	"recovered": "The shop opened again as a picture theatre. A small rectangle in the lower corner of the screen was carefully painted out.",
+	"remaining": "The empty frame in the shop window has a date on the back in two different hands. Nobody has asked for it.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "chn",
+			"stamp": "THE MANCHURIAN PLAGUE    /    1910–21",
+			"text": "The picture desk brings out a negative filed in 1911. The game starts between the two dates on its sleeve.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 1919. The witnesses, their decisions and their private records are fictional."
+		},
+		"card": {
+			"title": "One print, two dates",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Envelope containing glass",
+			"text": "The print on the left ran eight years ago. The one on the right is on the page the editor means to send down this evening. The woman in the foreground wears a coat with one button missing.",
+			"labels": [
+				"EXPOSURE      JAN 1911",
+				"EDITION          MAR 1919"
+			],
+			"marks": [
+				{
+					"id": "seam",
+					"title": "A crooked seam",
+					"text": "The coat has a diagonal seam sewn in the wrong direction.",
+					"finding": "On the later print the missing button is on the other side. Part of the image was reversed."
+				}
+			]
+		},
+		"order": {
+			"title": "A visitor at noon",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "Account to the picture desk",
+			"text": "I asked you once to leave out the shop sign. Print a street by all means. If you print the sign, they come in and ask how much I want for the coat I had on eight years ago.",
+			"marks": [
+				{
+					"id": "hinge",
+					"title": "Fresh paint",
+					"text": "A number is painted over the hinge.",
+					"finding": "The door opened to the right when the first photograph was made."
+				}
+			]
+		},
+		"copy": {
+			"title": "One minute to four",
+			"source": "Lev Abramov",
+			"region_id": "rus",
+			"stamp": "A clipping in the post",
+			"text": "The year has been torn off my copy. The clock hasn’t. In the front room behind that woman the minute hand is just short of four. In the window to the left is a clock showing exactly six.",
+			"marks": [
+				{
+					"id": "hour",
+					"title": "A reflection",
+					"text": "Two clocks in one window.",
+					"finding": "The six o’clock shadow falls on a door hinged on the left. That door belongs to another exposure."
+				}
+			]
+		},
+		"grey": {
+			"title": "Newsprint on glass",
+			"source": "Picture exchange",
+			"region_id": "rus",
+			"stamp": "Office closed",
+			"text": "The date stamp has transferred to the glass. It makes sense if you hold it up to the light with your eyes shut halfway."
+		},
+		"melt": {
+			"title": "Expired clipping",
+			"source": "Picture exchange",
+			"region_id": "rus",
+			"stamp": "Thaw",
+			"text": "The clerk kept the cuttings in a box against a window. In the spring they came out as a single block of paper."
+		},
+		"book": {
+			"title": "On account",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "Book of alterations",
+			"text": "In the first year I let the hem down. The second year I put it up again. Each year she came back a little taller or a little shorter. She always said it was for her sister.",
+			"marks": [
+				{
+					"id": "returned",
+					"title": "A recurring customer",
+					"text": "The same coat, year after year.",
+					"finding": "The customer’s name is Sun. So is the name on the plate envelope."
+				}
+			]
+		},
+		"wrap": {
+			"title": "Wrapping paper",
+			"source": "Shop counter",
+			"region_id": "chn",
+			"stamp": "Shop closed",
+			"text": "Someone has mended the tear on the back with a strip of typewritten paper from an old account. One name on it. Sun."
+		},
+		"cloth": {
+			"title": "Account settled",
+			"source": "Shop counter",
+			"region_id": "chn",
+			"stamp": "End of the month",
+			"text": "The shop will let a notebook go when the final sum is settled. The customer has already been and taken it."
+		},
+		"extra": {
+			"title": "A second exposure",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Seen from the back",
+			"text": "The photographer laid one plate over the other and taped the edges together. At the join, a hand is reaching out from next door to close the shop behind her."
+		},
+		"fabric": {
+			"title": "The second fitting",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "Ticket for collection",
+			"text": "Miss Sun wanted a coat just like mine. I gave her my old one. In the pocket was the picture of me that the photographer took before he asked her to come and stand in the very same spot."
+		},
+		"trays": {
+			"title": "The order of work",
+			"source": "Darkroom boy",
+			"region_id": "chn",
+			"stamp": "Strips drying over the sink",
+			"text": [
+				{
+					"if": "chronology",
+					"value": "Negative, clipping, order. The prints have dried in the right order. There are two sets of feet on the street in the middle one."
+				},
+				"In the order you left, the paper covers the bottom of the street. One pair of feet sticks out."
+			]
+		},
+		"reply": {
+			"title": "A new sitting",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "Ticket for one portrait",
+			"text": "The woman on the right of the picture has taken the coat off. You can see the little nicks I made with the scissors behind her shoulders, along the places I took the extra cloth out."
+		},
+		"read_door_sealed": {
+			"title": "An extra hour",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Second reading   /   The hinge",
+			"text": "On the print she sent back Gao Wen has written her opening hours in white ink. Four in the morning to six in the evening. One of the women in the window has raised a hand to cover the six.",
+			"facts": [
+				"second/door"
+			]
+		},
+		"read_door_appeal": {
+			"title": "Answer in the margin",
+			"source": "Picture desk",
+			"region_id": "chn",
+			"stamp": "Second reading   /   The hinge",
+			"text": "A reader has sent in a photograph of the square taken from the roof of the newspaper office. In the upper window of the tailor’s shop we can see ourselves looking down at it.",
+			"facts": [
+				"second/door"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "fabric",
+			"if": "seam+returned",
+			"cause": "returned"
+		},
+		{
+			"id": "extra",
+			"if": "hinge+hour",
+			"cause": "hour"
+		}
+	],
+	"leads": {
+		"north": {
+			"title": "Write to the old printer",
+			"region_id": "rus",
+			"source": "Lev Abramov",
+			"clue": "Ask in Vladivostok for the last copy of the 1911 street edition.",
+			"days": 13,
+			"window": 48,
+			"file": "copy",
+			"dark": "grey",
+			"missed": "melt",
+			"via": "copy",
+			"shield": "chronology"
+		},
+		"street": {
+			"title": "Find the tailor’s book",
+			"region_id": "chn",
+			"source": "Gao Wen",
+			"clue": "Return to the Harbin shop in the negative. Ask to see the record of alterations.",
+			"days": 6,
+			"window": 39,
+			"file": "book",
+			"dark": "wrap",
+			"missed": "cloth",
+			"via": "book",
+			"shield": "choice/return"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A January street",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Harbin   /   Noon edition",
+			"text": "On the glass, snow. In the street outside, the same snow, right down to the track of a bicycle under the window. Sun Yue’s editor has dated the picture this morning. The woman in it remembers the morning rather well. It was eight years ago.",
+			"act": "I    /    AT THE WINDOW",
+			"files": [
+				"dates",
+				"card",
+				"order"
+			],
+			"question": "Take out the shop sign?",
+			"desk": {
+				"mode": "timeline",
+				"name": "Order of work",
+				"hint": "File the original exposure first and today’s order last. Swap two neighbouring slips to correct the order.",
+				"initial": [
+					2,
+					0,
+					1
+				],
+				"lines": [
+					{
+						"id": "negative",
+						"label": "Exposure",
+						"text": "I   1911    GLASS PLATE"
+					},
+					{
+						"id": "copy",
+						"label": "Clipping",
+						"text": "II  1911    STREET EDITION"
+					},
+					{
+						"id": "order",
+						"label": "Order",
+						"text": "III 1919    PRINT ORDER"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "crop",
+					"label": "Take out the sign",
+					"detail": "Let the editor use the street without the shop name.",
+					"next": "shop",
+					"delay": 52,
+					"leads": [
+						"north"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "trays"
+						}
+					],
+					"objective": "Ask the old printer in Vladivostok about the street edition.",
+					"wire": {
+						"id": "street",
+						"title": "A return to the street",
+						"text": "An undated photograph of the shopping district is reproduced today by permission of a sitter. The premises have been omitted.",
+						"region_id": "chn"
+					}
+				},
+				{
+					"id": "hold",
+					"label": "Hold both prints",
+					"detail": "Put the old proof and the new one back in the envelope.",
+					"next": "shop",
+					"delay": 52,
+					"leads": [
+						"north"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "trays"
+						}
+					],
+					"objective": "Check the date against a cutting sent to Vladivostok.",
+					"service": {
+						"title": "Picture desk",
+						"text": "Permission awaited from a second sitter."
+					}
+				}
+			]
+		},
+		"shop": {
+			"title": "The woman in front",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "At the shop door",
+			"text": "‘I’m the woman on the left,’ says Gao Wen. ‘If you look at the other one you’ll see the difference.’ In each print there’s one woman, standing exactly in the middle of the street.",
+			"act": "II    /    THE CAPTION",
+			"files": [
+				"trays"
+			],
+			"question": "Where should the negative spend the night?",
+			"add": [
+				{
+					"if": "file/extra",
+					"text": "It’s possible to slide a knife under the tape, between two sheets of glass."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "The envelope",
+				"hint": "Choose the information the next reader will see.",
+				"initial": [
+					1,
+					0,
+					0
+				],
+				"lines": [
+					{
+						"id": "early",
+						"label": "1911",
+						"text": "NEGATIVE MADE IN 1911"
+					},
+					{
+						"id": "late",
+						"label": "1919",
+						"text": "OLD STREET   /   1919"
+					},
+					{
+						"id": "two",
+						"label": "Sitters",
+						"text": "TWO SITTERS"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "return",
+					"label": "Leave it with Gao Wen",
+					"detail": "The tailor can make a copy of the ticket for the coat.",
+					"next": "join",
+					"delay": 58,
+					"leads": [
+						"street"
+					],
+					"post": [
+						{
+							"days": 20,
+							"file": "reply"
+						}
+					],
+					"objective": "Ask for the book of alterations at the Harbin shop."
+				},
+				{
+					"id": "lock",
+					"label": "Lock it in the desk",
+					"detail": "The editor holds the envelope until morning. Gao Wen must send her own copy.",
+					"next": "join",
+					"delay": 58,
+					"leads": [
+						"street"
+					],
+					"post": [
+						{
+							"days": 20,
+							"file": "reply"
+						}
+					],
+					"objective": "Get a copy of the tailor’s account before the bill is settled."
+				}
+			]
+		},
+		"join": {
+			"title": "A clean edge",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Darkroom   /   Under a red lamp",
+			"text": "The knife blade catches on something soft. A little piece of cloth has been used as a hinge. At one end the glass is almost warm enough to soften the glue. The boy holds the lamp still.",
+			"act": "III    /    TWO SITTERS",
+			"files": [
+				"reply",
+				"trays"
+			],
+			"question": "Separate the two panes?",
+			"add": [
+				{
+					"if": "file/fabric",
+					"text": "Sun Yue knows who sat for the second exposure. She remembers the cold of the button in her mouth."
+				},
+				{
+					"if": "early+late",
+					"text": "Somebody has entered both years on the same line of the household book."
+				}
+			],
+			"choices": [
+				{
+					"id": "split",
+					"label": "Pass the knife through",
+					"detail": "Separate the negatives. Each woman takes one.",
+					"next": "glass",
+					"delay": 73,
+					"service": {
+						"title": "Picture desk",
+						"text": "Two envelopes. One to be collected after dark."
+					},
+					"objective": "Wait for the other sitter’s print to dry."
+				},
+				{
+					"id": "keep",
+					"label": "Leave the hinge in",
+					"detail": "Keep the layers together. One last printing is possible.",
+					"next": "window",
+					"delay": 73,
+					"objective": "See what the lamp shows in the upper window."
+				},
+				{
+					"id": "hinge",
+					"label": "Keep the cloth as evidence",
+					"detail": "Gao Wen can fit brass hinges to both sheets. The women can separate them whenever they choose.",
+					"next": "glass",
+					"delay": 73,
+					"requires": "file/fabric+file/extra|checked/door+two",
+					"reason": "Compare the two clocks and the coat, or check the hinge against the door and record both sitters.",
+					"facts": [
+						"brass"
+					],
+					"objective": "Read the common inscription under the two prints."
+				}
+			]
+		},
+		"glass": {
+			"title": "The other woman",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Silver side   /   Morning",
+			"text": "Two new prints. In one the coat hangs empty. In the other two women are under it, pressed so close together that their mouths overlap. A note on the margin says to give the warmer picture to the younger woman.",
+			"act": "IV    /    WHAT TO KEEP",
+			"files": [
+				"reply"
+			],
+			"question": "Which one belongs in the paper?",
+			"choices": [
+				{
+					"id": "coat",
+					"label": "Publish the empty coat",
+					"detail": "Let both women keep their faces.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "faces",
+					"label": "Give both women the proof",
+					"detail": "Ask them to choose the edition.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"window": {
+			"title": "The hour above the shop",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"stamp": "Silver side   /   Evening",
+			"text": "When you put a lamp behind the glass the woman steps out of the street into the shop window. She makes a small movement with her chin as if to point out a passage behind the shelves.",
+			"act": "IV    /    OPEN FOR BUSINESS",
+			"files": [
+				"order"
+			],
+			"question": "Which way should the lamp face?",
+			"choices": [
+				{
+					"id": "in",
+					"label": "Towards the passage",
+					"detail": "Look for the second shop.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "out",
+					"label": "Towards the square",
+					"detail": "Leave the woman facing the street.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "A coat for the winter",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Record of a sitting",
+			"text": "The editor receives an offer for the coat before the ink’s dry. It comes from a girl who gives the shop as her address. Gao Wen takes the coat down to the door and hands it to somebody just outside the picture.",
+			"effect": "The paper runs an undated still life. There are no names under it.",
+			"afterword": "The two women share a packet of buttons. There’s an odd one over, very cold to the touch.",
+			"service": {
+				"title": "A coat for the winter",
+				"text": "The paper runs an undated still life. There are no names under it."
+			},
+			"after_days": 169,
+			"add": [
+				{
+					"if": "brass",
+					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+				}
+			]
+		},
+		"b": {
+			"title": "With permission",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Record of a sitting",
+			"text": "Gao Wen and Sun Yue insist on a new sitting. This time they stand back to back and take each other’s arm. They hold the pose until it starts to hurt. The photographer prints it without the shop.",
+			"effect": "Two women sign the new caption. Both dates are printed.",
+			"afterword": "A boy asks them why the snow has no marks where they stood. They turn the page over to show him the soles of their shoes.",
+			"service": {
+				"title": "With permission",
+				"text": "Two women sign the new caption. Both dates are printed."
+			},
+			"after_days": 169,
+			"add": [
+				{
+					"if": "brass",
+					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+				}
+			]
+		},
+		"c": {
+			"title": "Six o’clock next door",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Record of a sitting",
+			"text": "At the back of the shop there’s a second counter and a clock stopped at six. The woman has left a piece of chalk on the sill. Sun Yue writes the date on the door. It comes out backwards on the street side.",
+			"effect": "The two exposures remain together in the private book.",
+			"afterword": "Gao Wen opens up one morning and finds she’s been paid twice for the same alteration.",
+			"service": {
+				"title": "Six o’clock next door",
+				"text": "The two exposures remain together in the private book."
+			},
+			"after_days": 169,
+			"add": [
+				{
+					"if": "brass",
+					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+				}
+			]
+		},
+		"d": {
+			"title": "Last light",
+			"source": "Sun Yue",
+			"region_id": "chn",
+			"stamp": "Record of a sitting",
+			"text": "The square fills with people looking at the picture in the shop window. Every few minutes one of them steps to the left so the woman on the other side can see who’s behind them.",
+			"effect": "A single plate is kept in the window, silver side out.",
+			"afterword": "A second set of footprints appears in the snow in the picture. This time they lead out of the square.",
+			"service": {
+				"title": "Last light",
+				"text": "A single plate is kept in the window, silver side out."
+			},
+			"after_days": 169,
+			"add": [
+				{
+					"if": "brass",
+					"text": "The boy has punched the date of each sitting into a separate brass hinge."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "door",
+			"if": "file/copy",
+			"tab": "The hinge",
+			"source": "Gao Wen",
+			"region_id": "chn",
+			"title": "Which side opened?",
+			"text": "The picture editor thinks the whole street was printed backwards. Gao Wen believes the upper floor has been laid over a second day’s work.",
+			"question": "Which two records put the same door on opposite hinges at different hours?",
+			"hint": "Check the paint on the hinge against the second clock in the window.",
+			"items": [
+				{
+					"file": "trays",
+					"name": "The drying rack",
+					"line": "The papers overlapped in the darkroom.",
+					"miss": "Damp papers may stick. See whether the building itself could have changed."
+				},
+				{
+					"file": "order",
+					"name": "The shop sign",
+					"line": "The door opened to the right in the first exposure.",
+					"miss": "",
+					"requires": "hinge",
+					"hint": "Look at the painted number in Gao Wen’s account."
+				},
+				{
+					"file": "card",
+					"name": "The envelope",
+					"line": "One of the two dates on the print is wrong.",
+					"miss": "Dates can be pasted in. The editor wants something you cannot alter with a pen."
+				},
+				{
+					"file": "copy",
+					"name": "Six o’clock",
+					"line": "At six the shadow falls on a door hung on the left.",
+					"miss": "",
+					"requires": "hour",
+					"hint": "Read the two clocks on the saved clipping."
+				}
+			],
+			"answer": [
+				1,
+				3
+			],
+			"resolved": "In the glass only the upper part of the door has changed sides. The number painted over the join stays the right way round.",
+			"sealed": {
+				"label": "Make Gao Wen a print",
+				"detail": "Leave the shop and the street out of the public edition.",
+				"days": 17,
+				"file": "read_door_sealed"
+			},
+			"appeal": {
+				"label": "Write to the picture editor",
+				"detail": "Invite letters about the print. Keep the shopkeeper’s name private.",
+				"days": 26,
+				"file": "read_door_appeal",
+				"wire": {
+					"id": "ask_door",
+					"title": "A print in two parts",
+					"text": "The picture desk requests other views of the shopping district taken from above. Names and business signs may be covered.",
+					"region_id": "chn",
+					"source": "Picture desk"
+				}
+			}
+		}
+	]
+}
+

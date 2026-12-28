@@ -452,7 +452,13 @@
 				],
 				"reason": "The handover channel lost six minutes. Vienna is holding the line for a check.",
 				"days": 8
-			}
+			},
+			"add": [
+				{
+					"if": "print_clock",
+					"text": "Clock 417 is printed at the foot of the statement. Under the lamp you can make out the same number on the desk underneath."
+				}
+			]
 		},
 		"step": {
 			"title": "Six minutes on the ward",

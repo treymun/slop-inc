@@ -2,7 +2,8 @@ extends SceneTree
 
 ## godot --headless --path . --script res://tests/test_cases.gd
 ## Calendar fixtures advance the actual letter, courier and filing clocks
-## without iterating the whole world. The natural mode also runs the map.
+## without iterating the whole world. Add -- natural for the live map or
+## -- branches for every reachable sequence of authored choices.
 const Story := preload("res://src/sim/StoryCampaign.gd")
 const Catalogue := preload("res://src/sim/CaseCatalogue.gd")
 const Arc := preload("res://src/sim/CaseArc.gd")
@@ -23,6 +24,8 @@ var endings := {}
 var proofs := {}
 var voices := {}
 var instruments := {}
+var paths_completed := {}
+var found_secrets := {}
 
 
 func _initialize() -> void:
@@ -108,6 +111,10 @@ func work(st: SimState, pattern: int) -> void:
 	match table.mode:
 		"sync": seq = ["forward","forward","forward","forward"]
 		"switch": seq = ["1","1"]
+		"spelling": seq = ["0","1","1","2"]
+		"timeline": seq = ["0","1"]
+		"permission": seq = ["0","0","0"] if pattern == 0 else ["0"]
+		"crop": seq = ["1"] if pattern == 0 else (["2"] if pattern == 1 else ["0"])
 		"junction": seq = ["0","2"]
 		"calendar": seq = ["0"]
 		"pulse": seq = ["0","1","4"] if st.flavor.story.pending.id == "start" else ["0","3","4"]
@@ -153,6 +160,22 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 		return
 	var s: Dictionary = st.flavor.story
 	var book := File.archive(st)
+	if row.id != "world":
+		verify(st.era_id == row.era and s.thread == row.witness,"opening era and witness")
+		verify(st.flavor.get("origin_city","") == row.locality,"day-zero location")
+		var notice := str(st.flavor.get("pz",""))
+		verify(not notice.is_empty() and not notice.contains(row.witness),"safe opening")
+		var wire := false
+		for copy in Record.reports(st,{"through_tick":0}):
+			if copy.get("tag") == "pz":
+				wire = true
+				verify(copy.get("city") == row.locality and copy.text == notice,"opening edition")
+				verify(copy.source_id == "wire" and copy.get("source") != row.witness,"neutral introduction")
+		verify(wire,"day-zero edition")
+		verify(not s.pending.is_empty() and s.pending.region_id == row.cfg.starting_region_id,"opening region")
+		if row.id.begins_with("hist_"):
+			var date_note := File.latest(st,"dates")
+			verify(not date_note.is_empty() and date_note.text.contains("fictional"),"alternate calendar")
 	var previous := -1
 	for day in 700:
 		if st.status != "ongoing":
@@ -218,6 +241,13 @@ func route(row: Dictionary, path: String, pattern: int) -> void:
 		verify(item.visibility == "private" and Record.get_event(st,item.event_id).is_empty(),"privacy " + item.id)
 		verify(Record.get_event(st,item.event_id,true).get("title") == item.title,"preserved " + item.id)
 		verify(item.get("caused_by",0) < item.event_id,"chronology " + item.id)
+	for key in s.wires:
+		var notice := Record.get_event(st,int(s.wires[key]))
+		verify(not notice.is_empty(),"publicly filed " + key)
+		if notice.is_empty():
+			continue
+		var released := "%s  %s  %s" % [notice.source,notice.title,notice.text]
+		verify(not released.contains(s.thread) or (row.id == "silent_passengers" and key == "names" and s.facts.has("name")),"consent on wire " + key)
 	if row.id == "night_shift" and not observing:
 		check_night(st)
 	if st.status == "ongoing":
@@ -262,6 +292,30 @@ func household(id: String, reply: int) -> void:
 		verify(s.post.sent.size() == 2,"both opportunities")
 		Post.close(e,"victory")
 		verify(not s.absence.is_empty() and s.postscript_home.absent,"home lost")
+
+
+func carrier(id: String, forward: bool) -> void:
+	context = id + " / carrier " + str(forward)
+	var e := start(Catalogue.listing(id))
+	var st := e.state
+	var s: Dictionary = st.flavor.story
+	var rid: String = File.source("correspondents")[st.era_id].region_id
+	for day in range(1,66):
+		st.tick = day*6
+		Post.day(e)
+		if not Post.invitation(st).is_empty():
+			verify(Post.reply(e,1 if forward else 0),"household reply")
+		if day == 40:
+			var reference := int(s.last_contact.event_id)
+			verify(Office.silence(st,rid,"Line under repair",reference,60*6),"temporary outage")
+			verify(File.condition(st,rid) == "dark","line closed")
+	verify(File.condition(st,rid) == "open","line restored")
+	if forward:
+		var letter := File.latest(st,"letter_kept")
+		verify(letter.get("delivery") == "carbon" and s.absence.is_empty(),"carrier delivered a duplicate")
+	else:
+		verify(not s.absence.is_empty() and s.post.agenda.is_empty(),"last contact survives reopening")
+		verify(File.latest(st,"letter_kept").is_empty(),"no reply on the broken line")
 
 
 func register(id: String) -> void:
@@ -337,8 +391,137 @@ func read_only() -> void:
 	verify(st.flavor.story.post.sent.is_empty() and st.flavor.story.desk_log.is_empty(),"no private actions")
 
 
+## Every optional line that goes to print is deliberate. A name can be
+## restored independently of the other two details on its own proof.
+func editions(id: String, key: String, words: Array) -> void:
+	context = id + " / public proof"
+	var e := start(Catalogue.listing(id))
+	var st := e.state
+	verify(Story.decide(e,0),"reach proof")
+	while st.flavor.story.pending.is_empty() and st.get_day() < 120:
+		st.tick += 6
+		Story.day(e)
+	var table := Desk.read(st)
+	verify(table.get("mode") == "proof","editable public notice")
+	if table.is_empty():
+		return
+	var state := var_to_bytes(st.to_dict())
+	var results := {}
+	for mask in 8:
+		e.load_state(SimState.from_dict(bytes_to_var(state)))
+		for j in 3:
+			if int(table.state[j]) != ((mask >> j) & 1):
+				verify(Desk.operate(e.state,str(j)),"proof bit " + str(j))
+		verify(Story.decide(e,1),"issue edition " + str(mask))
+		var edition := int(e.state.flavor.story.wires.get(key,0))
+		var paper := Record.get_event(e.state,edition)
+		verify(edition > 0 and paper.has("text"),"public receipt")
+		var body := str(paper.get("text","")).to_lower()
+		results[body] = true
+		for j in 3:
+			verify(body.contains(words[j]) == bool(mask & (1 << j)),"redaction " + str(words[j]) + " / " + str(mask))
+	verify(results.size() == 8,"distinct public proofs")
+	e.load_state(SimState.from_dict(bytes_to_var(state)))
+	for j in 3:
+		if int(table.state[j]) == 0:
+			Desk.operate(e.state,str(j))
+	verify(Story.decide(e,0) and not e.state.flavor.story.wires.has(key),"draft stays private")
+
+
+## Passing the exact deadline makes the local default final. A saved
+## working copy cannot be mistaken for either an order or a release.
+func missed_deadline(id: String) -> void:
+	context = id + " / deadline"
+	var e := start(Catalogue.listing(id))
+	var st := e.state
+	var s: Dictionary = st.flavor.story
+	var window := int(s.pending.deadline_tick)
+	var intended: String = s.pending.choices[s.pending.default].id
+	if not s.table.is_empty():
+		verify(Desk.operate(st,"0"),"unsubmitted change")
+	st.tick = window
+	verify(not Story.decide(e,0),"deadline enforced before processing")
+	Story.day(e)
+	var receipt := File.latest(st,"start")
+	verify(receipt.get("automatic",false) and receipt.choice_id == intended,"local filing")
+	verify(s.answered == 0 and s.abstentions == 1 and s.desk_log.is_empty(),"no player credit or release")
+	for task in Routes.leads(st):
+		st.tick = int(task.deadline_tick)
+		verify(not Routes.request(e,task.region_id,task.id),"enquiry window")
+		Story.day(e)
+		verify(File.matches(st,"missed/"+task.id),"expired request archived")
+
+
+## Fork a fresh serialized state for each offered action. Both comparison
+## outcomes are played, including evidence that changes which choices exist.
+func walkthrough(e: SimEngine, prefix: String, pattern: int) -> void:
+	var st := e.state
+	var s: Dictionary = st.flavor.story
+	var id: String = s.id
+	context = id + " / " + prefix
+	var previous := -1
+	while not s.completed and s.pending.is_empty() and st.tick < 900*6:
+		if previous != s.history.size():
+			read_pages(e,pattern)
+			previous = s.history.size()
+		st.tick += 6
+		Story.day(e)
+	read_pages(e,pattern)
+	for secret in s.secrets:
+		found_secrets[id+"/"+secret] = true
+	if s.completed:
+		verify(not s.ending.is_empty() and s.earned,"full ending")
+		verify(s.visits == prefix.length(),"one receipt per choice")
+		var key: String = id+"/"+prefix
+		paths_completed[key] = s.ending_id
+		return
+	if prefix.length() >= 7 or s.pending.is_empty():
+		verify(false,"missing next chapter or unbounded cycle")
+		return
+	work(st,pattern)
+	Arc.refresh(st)
+	var branch := var_to_bytes(st.to_dict())
+	var node: Dictionary = s.pending
+	for i in node.choices.size():
+		var option: Dictionary = node.choices[i]
+		context = id + " / " + prefix + str(i)
+		var fresh := SimState.from_dict(bytes_to_var(branch))
+		e.load_state(fresh)
+		verify(e.state.flavor.story.pending.choices[i] == option,"fresh pending")
+		if not option.enabled:
+			verify(not Story.decide(e,i),"locked action")
+			continue
+		var action_key := "%s/%s/%s" % [id,node.id,option.id]
+		visited[action_key] = true
+		if not Story.decide(e,i):
+			verify(false,"available action refused")
+			continue
+		walkthrough(e,prefix+str(i),pattern)
+
+
+func branches() -> void:
+	var rows := Catalogue.originals(CAREER) + Catalogue.history()
+	for row in rows:
+		for pattern in [0,1]:
+			walkthrough(start(row,false,pattern),"",pattern)
+			await process_frame
+		var book := File.source(row.id)
+		context = row.id
+		for node_id in book.nodes:
+			for option in book.nodes[node_id].get("choices", []):
+				var action_key: String = row.id + "/" + node_id + "/" + option.id
+				verify(visited.has(action_key),"unvisited "+action_key)
+		for secret in book.secrets:
+			verify(found_secrets.has(row.id+"/"+secret.id),"unread "+secret.id)
+	print("ALL ACTIONS   ",visited.size(),"   PATHS   ",paths_completed.size(),"   SECRETS   ",found_secrets.size(),"   CHECKS   ",total,"   FAILURES   ",failed)
+	quit(1 if failed else 0)
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
+	if args.has("branches"):
+		await branches()
+		return
 	natural = args.has("natural")
 	var originals := Catalogue.originals(CAREER)
 	var historical := Catalogue.history()
@@ -346,6 +529,7 @@ func run() -> void:
 	verify(historical.size() == 10,"historical menu")
 	var count := 0
 	var rows := originals.duplicate()
+	rows.append_array(historical)
 	for initial in ["greenland_zero","homeward_bound","layover"]:
 		var row := Catalogue.listing(initial)
 		row.cfg.erase("story_id")
@@ -353,6 +537,8 @@ func run() -> void:
 		rows.append(row)
 	for row in rows:
 		var paths := ["0000","0101","1000","1101","0011","observe"]
+		if row.id.begins_with("hist_"):
+			paths = ["0000","1001","0110","1111","0011","observe","0120" if row.id == "hist_ganges" else "0020"]
 		if row.id == "world":
 			paths = ["00","01","10","11","observe"]
 		if row.id == "night_shift_alt":
@@ -368,6 +554,8 @@ func run() -> void:
 			continue
 		for id in File.source(row.id).nodes:
 			var node: Dictionary = File.source(row.id).nodes[id]
+			if row.id.begins_with("hist_") and node.get("choices",[]).size() > 2:
+				verify(visited.has(row.id + "/" + id + "/" + node.choices[2].id),"optional hearing " + id)
 			if not node.has("choices"):
 				verify(endings.has(row.id + "/" + id),"unreached ending " + id)
 		if not natural:
@@ -375,11 +563,20 @@ func run() -> void:
 				for kind in ["sealed","appeal"]:
 					verify(proofs.has(row.id + "/" + pair.id + "/" + kind),"unresolved " + pair.id + "/" + kind)
 	verify(voices.size() == 13,"spoken and sound readings " + str(voices.keys()))
-	verify(instruments.size() >= 11,"all instruments")
+	verify(instruments.size() == 15,"all instruments " + str(instruments.keys()))
+	verify(endings.size() == 76,"all original and historical endings")
+	if not natural:
+		verify(proofs.size() == 40,"all public and private comparisons")
 	interrupted()
 	read_only()
+	editions("silent_passengers","names",["bia lima","86","third row"])
+	editions("homeward_bound","notice",["child","wedding","moreau"])
+	for id in ["night_shift","hist_kivu","hist_clerk","hist_fair","hist_funston"]:
+		missed_deadline(id)
 	for id in ["greenland_zero","homeward_bound","layover"]:
 		register(id)
+		carrier(id,false)
+		carrier(id,true)
 		for reply in [-1,0,1]:
 			household(id,reply)
 	print("CASE ROUTES ",count,"   ENDINGS ",endings.size(),"   COMPARISONS ",proofs.size(),"   CHECKS ",total,"   FAILURES ",failed)

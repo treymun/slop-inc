@@ -1,0 +1,806 @@
+{
+	"title": "Thirty seconds in Goma",
+	"thread": "Claudine Mbuyi",
+	"objective": "Carry a clockmaker’s message to one listener. Work out what happened to her one permitted broadcast.",
+	"interruption": "A studio clock stops",
+	"cut": "The programme ran short by thirty seconds. Claudine left the fader where the next producer could find it in the dark.",
+	"silence": "At closing time the little watch in the tray kept good time. It outlasted the clock on the wall by a day and a night.",
+	"recovered": "The new programme has a different timekeeper every week. In Goma there’s a waiting list for the job.",
+	"remaining": "A round patch of pale wood on the producer’s table. For a very long time there must have been a clock there.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "cod",
+			"stamp": "EBOLA IN KIVU    /    2018–20",
+			"text": "A local radio producer is keeping the original recordings for a regional programme. The station opens for a second season.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 2019. The witnesses, their decisions and their private records are fictional."
+		},
+		"release": {
+			"title": "One transmission",
+			"source": "Solange, watch repairer",
+			"region_id": "cod",
+			"stamp": "Signed in Studio B",
+			"text": "I give you thirty seconds on the local station to find the owner of a silver stopwatch. My voice once. Keep the sound of the workshop here. Don’t let anyone see my name. Customers will think I’ve lost their watches too.",
+			"labels": [
+				"00:00    NAME     /     SEALED",
+				"00:04    ROOM    /     STUDIO",
+				"00:11    VOICE   /     ONE AIRING"
+			],
+			"marks": [
+				{
+					"id": "gap",
+					"title": "Eleven seconds",
+					"text": "A faint blue line where the message starts.",
+					"finding": "The owner has given permission from here to the end. This includes one strike of the bell."
+				}
+			]
+		},
+		"watch": {
+			"title": "Ticket without a number",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Kept with the recording",
+			"text": "The back of the watch is scored with a V. It was running when she got it. Nobody likes to stop it in case somebody, somewhere, is still timing something.",
+			"marks": [
+				{
+					"id": "scratch",
+					"title": "A shallow V",
+					"text": "Two short scratches cut at different times.",
+					"finding": "One line is much older. The other has bright metal in it."
+				}
+			]
+		},
+		"plan": {
+			"title": "Three places in the schedule",
+			"source": "Regional scheduler",
+			"region_id": "rwa",
+			"stamp": "Gisenyi   /   Transmission plan",
+			"text": "Our relay file, before it was cancelled. One booking at the local station. Two requests for a separate piece, eleven seconds long, marked as a station bell. Our player always starts at zero.",
+			"marks": [
+				{
+					"id": "split",
+					"title": "The old bell",
+					"text": "What should have been the end of the message is at the head of the tape.",
+					"finding": "The excerpt in the two bookings would play the name and the workshop sound."
+				}
+			]
+		},
+		"closed": {
+			"title": "No return signal",
+			"source": "Exchange desk",
+			"region_id": "rwa",
+			"stamp": "Relay tray",
+			"text": "The last paper copy is dated last month. A bell has been drawn next to a blank line on the Sunday schedule."
+		},
+		"stale": {
+			"title": "Blank page",
+			"source": "Exchange desk",
+			"region_id": "rwa",
+			"stamp": "Expired bookings",
+			"text": "The Sunday page has been taken away to calculate the hours due to the night staff."
+		},
+		"track": {
+			"title": "A finish line",
+			"source": "Running club",
+			"region_id": "uga",
+			"stamp": "Kampala   /   Lost property",
+			"text": "We put a scratch on the back of a watch when somebody wins their heat. Two strokes for two wins. We did have a visitor from Goma who ran the same race twice.",
+			"marks": [
+				{
+					"id": "startmark",
+					"title": "Under the clip",
+					"text": "The score sheet is filed under running club equipment.",
+					"finding": "The first heat was for the runners. The second was for the people who held the watches."
+				}
+			]
+		},
+		"rain": {
+			"title": "The equipment shed",
+			"source": "Groundskeeper",
+			"region_id": "uga",
+			"stamp": "Telephone message",
+			"text": "You will have to give me some time. They’ve locked up for the season. I can give you a description of the shoes."
+		},
+		"next": {
+			"title": "Next season",
+			"source": "Groundskeeper",
+			"region_id": "uga",
+			"stamp": "Equipment desk",
+			"text": "The previous list went home with the old secretary. Would you like a place at the next meet?"
+		},
+		"invoice": {
+			"title": "The price of eleven seconds",
+			"source": "Regional scheduler",
+			"region_id": "rwa",
+			"stamp": "Corrected invoice",
+			"text": "A new time signal costs money. We offered the stations a discount for using the first eleven seconds of a local item. We’ll have to pay for a bell."
+		},
+		"race": {
+			"title": "On both sides of the line",
+			"source": "Running club",
+			"region_id": "uga",
+			"stamp": "The other heat",
+			"text": "Last I saw of her, she was running for a second time in her good jacket, so she could do the finish exactly as she’d seen it. It’s hard to judge a race from behind the clock."
+		},
+		"monitor": {
+			"title": "A listener’s log",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "The Sunday recording",
+			"text": [
+				{
+					"if": "choice/retain",
+					"value": "Nothing went out from the little studio. The engineer counted the seconds aloud into his own headphones."
+				},
+				{
+					"if": "overruled",
+					"value": "The duty producer put a hand over the switch and held it there. We missed the slot."
+				},
+				{
+					"if": "voice_air",
+					"value": "A woman on the radio described a silver stopwatch. When she came to the scratch on the back I could hear somebody in the next room holding their breath."
+				},
+				"The programme ran to time with an empty space where the appeal should have gone."
+			]
+		},
+		"guest": {
+			"title": "A caller in a good jacket",
+			"source": "Front desk",
+			"region_id": "cod",
+			"stamp": "Entry pass   /   Visiting producer",
+			"text": "She’s brought a prize from a race. A little enamel pin in the shape of a running shoe. She asks if somebody at the station still knows how to time thirty seconds by hand."
+		},
+		"answer": {
+			"title": "The second race",
+			"source": "Solange",
+			"region_id": "cod",
+			"stamp": "Written on the back of a release",
+			"text": "My visitor has agreed to start the race again, with everybody watching. She says she’ll come last this time if she has to. The stopwatch has only one button. She wants a hand on it she can trust."
+		},
+		"notice": {
+			"title": "Closed for sport",
+			"source": "Studio manager",
+			"region_id": "cod",
+			"stamp": "A notice in the hall",
+			"text": [
+				{
+					"if": "finish",
+					"value": "Would whoever oiled the door at the end of the corridor please come and see me. It is the only way some listeners know that we’ve finished."
+				},
+				"Studio B is at the finish. Do not shut the door on any account."
+			]
+		},
+		"read_bell_sealed": {
+			"title": "Payment in kind",
+			"source": "Solange",
+			"region_id": "cod",
+			"stamp": "Second reading   /   An eleven-second clip",
+			"text": "We have agreed to let me have the little bell we didn’t use. I intend to put it over the shop door.",
+			"facts": [
+				"second/bell"
+			]
+		},
+		"read_bell_appeal": {
+			"title": "A diagram on each machine",
+			"source": "Relay desk",
+			"region_id": "cod",
+			"stamp": "Second reading   /   An eleven-second clip",
+			"text": "We’ve taped a drawing of a pair of scissors over the zero on every clock in the building.",
+			"facts": [
+				"second/bell"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "invoice",
+			"if": "gap+split",
+			"cause": "split"
+		},
+		{
+			"id": "race",
+			"if": "scratch+startmark",
+			"cause": "startmark"
+		}
+	],
+	"leads": {
+		"schedule": {
+			"title": "Trace the two extra bookings",
+			"region_id": "rwa",
+			"source": "Regional scheduler",
+			"clue": "The relay desk in Gisenyi has Sunday’s booking sheet. Ask for the running times.",
+			"days": 7,
+			"window": 31,
+			"file": "plan",
+			"dark": "closed",
+			"missed": "stale",
+			"via": "plan",
+			"shield": "choice/retain"
+		},
+		"timing": {
+			"title": "Check the running club",
+			"region_id": "uga",
+			"source": "Groundskeeper",
+			"clue": "A club in Kampala once used watches like this. Find the equipment secretary.",
+			"days": 16,
+			"window": 54,
+			"file": "track",
+			"dark": "rain",
+			"missed": "next",
+			"via": "track",
+			"shield": "scratch"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "A running watch",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Goma    /    14 March 2019",
+			"text": "Solange brought a stopwatch into the studio wrapped in a man’s handkerchief. She’d like to make one appeal for its owner. Three stations have booked the item. Claudine can cancel the relays if she takes responsibility for the local copy.",
+			"act": "I    /    ONE AUDIENCE",
+			"files": [
+				"dates",
+				"release",
+				"watch"
+			],
+			"window": 9,
+			"question": "Prepare a local version. Use it this Sunday?",
+			"desk": {
+				"mode": "permission",
+				"name": "Studio release",
+				"hint": "No name. Keep workshop sound in the room. Let her appeal go out once. A breach costs the time slot.",
+				"initial": [
+					0,
+					1,
+					2
+				],
+				"lines": [
+					{
+						"id": "name",
+						"label": "Name",
+						"text": "00:00    NAME",
+						"permit": 0
+					},
+					{
+						"id": "room",
+						"label": "Room",
+						"text": "00:04    WORKSHOP",
+						"permit": 1
+					},
+					{
+						"id": "voice",
+						"label": "Voice",
+						"text": "00:11    APPEAL",
+						"permit": 2
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "local",
+					"label": "Use the local slot",
+					"detail": "Send your cut to the duty producer. Cancel the two relays.",
+					"next": [
+						{
+							"if": "overruled",
+							"value": "refusal"
+						},
+						"slot"
+					],
+					"delay": 38,
+					"leads": [
+						"schedule"
+					],
+					"post": [
+						{
+							"days": 6,
+							"file": "monitor"
+						}
+					],
+					"objective": "Check the running times on the Gisenyi relay desk.",
+					"consequences": [
+						{
+							"if": "consent+voice_air",
+							"wire": {
+								"id": "timers",
+								"title": "A stopwatch still running",
+								"text": "The local station has aired an appeal for the owner of a silver stopwatch. Please describe the mark on the back.",
+								"region_id": "cod",
+								"source": "Lost property"
+							}
+						},
+						{
+							"if": "overruled",
+							"service": {
+								"title": "Booking forfeited",
+								"text": "A disputed release stops Sunday’s appeal."
+							}
+						}
+					]
+				},
+				{
+					"id": "retain",
+					"label": "Bring her the local copy",
+					"detail": "Give Solange your marked copy. Release nothing. Cancel all three bookings.",
+					"next": "retained",
+					"delay": 38,
+					"leads": [
+						"schedule"
+					],
+					"post": [
+						{
+							"days": 6,
+							"file": "monitor"
+						}
+					],
+					"objective": "Find out why the other stations booked her voice.",
+					"service": {
+						"title": "Programme withdrawn",
+						"text": "A private copy goes back to the speaker."
+					}
+				}
+			],
+			"default": 1
+		},
+		"refusal": {
+			"title": "A hand over the switch",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Sunday   /   Studio B",
+			"text": "‘I don’t know what you marked that paper for,’ says Solange. ‘It’s a good job somebody here can read my writing.’ A woman in a good jacket has come in with a description of the watch. She works in the next studio.",
+			"add": [
+				{
+					"if": "file/invoice",
+					"text": "The woman has brought us a bell of our own."
+				}
+			],
+			"act": "II    /    SPECTATORS",
+			"files": [
+				"guest",
+				"monitor"
+			],
+			"question": "Who gets to speak to the visitor?",
+			"choices": [
+				{
+					"id": "invite",
+					"label": "Open the studio to her",
+					"detail": "Let Solange take the chair. Leave both microphones off.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"service": {
+						"title": "A private studio",
+						"text": "An hour of studio time has been put aside for a visitor."
+					},
+					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+				},
+				{
+					"id": "club",
+					"label": "Take her to the running club",
+					"detail": "Let the club sign for the watch. The visitor must give her own account.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"objective": "Find the equipment sheet in Kampala before the visitor gets there."
+				}
+			]
+		},
+		"slot": {
+			"title": "The woman in the next room",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Sunday   /   Studio B",
+			"text": [
+				{
+					"if": "voice_air",
+					"value": "The woman who came to claim the watch heard Solange’s voice through a wall. ‘I’d sooner like to know why she’s kept it running all this time.’"
+				},
+				"The station gave the empty slot to a woman who reports on athletics. She has a stopwatch like that. She’d like to see the one we’ve got."
+			],
+			"add": [
+				{
+					"if": "file/invoice",
+					"text": "The woman has brought us a bell of our own."
+				}
+			],
+			"act": "II    /    SPECTATORS",
+			"files": [
+				"guest",
+				"monitor"
+			],
+			"question": "Who gets to speak to the visitor?",
+			"choices": [
+				{
+					"id": "invite",
+					"label": "Open the studio to her",
+					"detail": "Let Solange take the chair. Leave both microphones off.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"service": {
+						"title": "A private studio",
+						"text": "An hour of studio time has been put aside for a visitor."
+					},
+					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+				},
+				{
+					"id": "club",
+					"label": "Take her to the running club",
+					"detail": "Let the club sign for the watch. The visitor must give her own account.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"objective": "Find the equipment sheet in Kampala before the visitor gets there."
+				}
+			]
+		},
+		"retained": {
+			"title": "A spectator",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Sunday   /   Studio B",
+			"text": "Solange spent the week on the step of the station with the watch in plain sight. A woman came out of the sports studio yesterday and looked for a long time. ‘I thought it would have run down by now.’",
+			"add": [
+				{
+					"if": "file/invoice",
+					"text": "The woman has brought us a bell of our own."
+				}
+			],
+			"act": "II    /    SPECTATORS",
+			"files": [
+				"guest",
+				"monitor"
+			],
+			"question": "Who gets to speak to the visitor?",
+			"choices": [
+				{
+					"id": "invite",
+					"label": "Open the studio to her",
+					"detail": "Let Solange take the chair. Leave both microphones off.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"service": {
+						"title": "A private studio",
+						"text": "An hour of studio time has been put aside for a visitor."
+					},
+					"objective": "Trace the marks on the watch to a race meeting in Kampala."
+				},
+				{
+					"id": "club",
+					"label": "Take her to the running club",
+					"detail": "Let the club sign for the watch. The visitor must give her own account.",
+					"next": "button",
+					"delay": 63,
+					"leads": [
+						"timing"
+					],
+					"objective": "Find the equipment sheet in Kampala before the visitor gets there."
+				}
+			]
+		},
+		"button": {
+			"title": "Ready, steady",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Programme rehearsal",
+			"text": "The woman who won a race wants to run it again from one end of the station to the other. People will be able to hear her coming all along the corridor. Solange has oiled her watch. The visitor will allow the race to go out live.",
+			"add": [
+				{
+					"if": "choice/club",
+					"text": "The club has put up a prize for the timekeeper."
+				},
+				{
+					"if": "file/race",
+					"text": "She’s wearing her good jacket again."
+				}
+			],
+			"act": "III    /    THE LONG CORRIDOR",
+			"files": [
+				"answer",
+				"guest"
+			],
+			"question": "Who starts the watch?",
+			"desk": {
+				"mode": "proof",
+				"name": "Sounds of the race",
+				"hint": "Mark the sounds you want to carry on the live line. No interview has been cleared.",
+				"initial": [
+					1,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "bell",
+						"label": "Bell",
+						"text": "ONE BELL"
+					},
+					{
+						"id": "feet",
+						"label": "Feet",
+						"text": "FOOTSTEPS ON TILES"
+					},
+					{
+						"id": "finish",
+						"label": "Finish",
+						"text": "DOOR OF STUDIO B"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "runner",
+					"label": "Give it to the runner",
+					"detail": "She can time her own race. The audience must listen for the finish.",
+					"next": "line",
+					"delay": 71,
+					"post": [
+						{
+							"days": 23,
+							"file": "notice"
+						}
+					],
+					"objective": "Keep the end of the corridor free for the live programme."
+				},
+				{
+					"id": "keeper",
+					"label": "Give it to the producer",
+					"detail": "Keep Claudine at the finish with the watch. Somebody else has to take the studio.",
+					"next": "chair",
+					"delay": 71,
+					"objective": "Find the second chair before the start.",
+					"post": [
+						{
+							"days": 23,
+							"file": "notice"
+						}
+					]
+				},
+				{
+					"id": "second",
+					"label": "Give the club another heat",
+					"detail": "Have the timekeepers race as well. Solange runs with the watch.",
+					"requires": "checked/bell+file/race|file/invoice+startmark",
+					"reason": "Check the booking against the release and find both heats, or inspect the invoice and the club’s score sheet.",
+					"next": "chair",
+					"delay": 57,
+					"service": {
+						"title": "Two starts",
+						"text": "The club adds a second heat for the timekeepers."
+					},
+					"objective": "Have the timekeepers race as well. Solange runs with the watch."
+				}
+			]
+		},
+		"line": {
+			"title": "Under her own time",
+			"source": "Solange",
+			"region_id": "cod",
+			"stamp": "Live from the corridor",
+			"text": "Our visitor hasn’t come through the door. I can see her just the other side, under the little red light, waiting. Both hands on the watch.",
+			"add": [
+				{
+					"if": "feet",
+					"text": "Everybody listening can hear the turn she makes, over and over, on the last tile."
+				}
+			],
+			"act": "IV    /    A RED LIGHT",
+			"files": [
+				"guest"
+			],
+			"question": "Let the audience wait with her?",
+			"choices": [
+				{
+					"id": "stay",
+					"label": "Hold the line open",
+					"detail": "Leave the time signal to the next programme.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "stop",
+					"label": "Ring the bell for time",
+					"detail": "Cut to the next programme on the half minute.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"chair": {
+			"title": "A job in radio",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Studio B   /   Final arrangements",
+			"text": "The visitor has run the length of the building. Solange is in the producer’s chair with the headphones on. At the finish she has to decide who gets the chair next Sunday.",
+			"add": [
+				{
+					"if": "bell",
+					"text": "She knows now what the bell sounds like on the air."
+				},
+				{
+					"if": "choice/second",
+					"text": "Solange has run the timekeepers’ heat in her working clothes. She sets down a glass and a roll of tools to put on the headphones."
+				}
+			],
+			"act": "IV    /    A CHAIR TO FILL",
+			"files": [
+				"release"
+			],
+			"question": "Who has an hour to spare?",
+			"choices": [
+				{
+					"id": "offer",
+					"label": "Offer it to the repairer",
+					"detail": "She’ll need a key and a contract of her own.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "rotate",
+					"label": "Offer it to the night staff",
+					"detail": "Make a programme for those who come in after the shift changes.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "An extra twelve seconds",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Goma   /   At the finish",
+			"text": "The visitor opens the door. ‘Sorry,’ she says, a little out of breath. ‘I wanted to finish with everybody looking at me. I’d forgotten what that felt like.’ She shows Solange the button. Now she can stop the watch.",
+			"effect": "The time signal goes out twelve seconds late.",
+			"afterword": "The audience clock arrives by hand, wrapped in a runner’s handkerchief. It has no second hand.",
+			"service": {
+				"title": "An extra twelve seconds",
+				"text": "The time signal goes out twelve seconds late."
+			},
+			"after_days": 93,
+			"add": [
+				{
+					"if": "!finish",
+					"text": "The listeners miss the sound of the door. Everyone in the room applauds."
+				}
+			]
+		},
+		"b": {
+			"title": "A personal best",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Goma   /   At the finish",
+			"text": "At thirty seconds the bell goes. The visitor waits for the light to go out and then walks into the studio in her own time. The lift takes them down together, the two women, laughing so hard they have to sit on the floor.",
+			"effect": "The broadcast finishes on time. No result is declared.",
+			"afterword": "The club meets once a month in the hall. After the sprint, there’s a second race for the people who hold the doors.",
+			"service": {
+				"title": "A personal best",
+				"text": "The broadcast finishes on time. No result is declared."
+			},
+			"after_days": 93
+		},
+		"c": {
+			"title": "An hour of her own",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Goma   /   At the finish",
+			"text": "Solange signs the contract on the bench where she repairs watches. In her first programme she takes a little clock apart. You can hear every piece go down on the rolled edge of the handkerchief.",
+			"effect": "The station gives the repair shop an hour on Sundays.",
+			"afterword": "Claudine gets a message after the third programme. ‘How do I tell the listeners that the smallest piece has gone under the table?’",
+			"service": {
+				"title": "An hour of her own",
+				"text": "The station gives the repair shop an hour on Sundays."
+			},
+			"after_days": 93,
+			"add": [
+				{
+					"if": "overruled",
+					"text": "There’s a new paragraph in the contract. The last signature on every release must be hers."
+				},
+				{
+					"if": "choice/second",
+					"text": "The woman who came second in the timekeepers’ heat will be her first guest."
+				}
+			]
+		},
+		"d": {
+			"title": "People going home",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"stamp": "Goma   /   At the finish",
+			"text": "They start at dawn with the contents of the visitors’ book. Nobody reads a name. Each page is the sound of another job done overnight. A key dropped in a drawer. A trolley going back down a ramp.",
+			"effect": "The night staff take over the first hour of Sunday morning.",
+			"afterword": "Solange listens on the step of her shop. From time to time the bell on the radio brings a customer to her door.",
+			"service": {
+				"title": "People going home",
+				"text": "The night staff take over the first hour of Sunday morning."
+			},
+			"after_days": 93,
+			"add": [
+				{
+					"if": "choice/second",
+					"text": "At the end of every shift there’s a result from the last race, and a welcome for the people arriving late."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "bell",
+			"if": "file/plan",
+			"tab": "An eleven-second clip",
+			"source": "Claudine Mbuyi",
+			"region_id": "cod",
+			"title": "The time signal",
+			"text": "The scheduler tells us that the two relay stations bought a harmless bell to mark the hour. The local programme was never meant to go out twice.",
+			"question": "Which two originals put a name in the signal they bought?",
+			"hint": "Compare the time of the cut on the signed release with the start position on the relay copy.",
+			"items": [
+				{
+					"file": "release",
+					"name": "Her signature",
+					"line": "The appeal begins eleven seconds into the take, after her name.",
+					"miss": "",
+					"requires": "gap",
+					"hint": "Mark the blue line on the release."
+				},
+				{
+					"file": "monitor",
+					"name": "Sunday’s monitor",
+					"line": "A second producer checked the local tape.",
+					"miss": "The monitor was on the local sound desk. It recorded nothing from the other two stations."
+				},
+				{
+					"file": "watch",
+					"name": "A silver V",
+					"line": "The visitor’s watch was already running.",
+					"miss": "A watch can establish how long the interview lasted. We need what was said at the head of it."
+				},
+				{
+					"file": "plan",
+					"name": "A bell on file",
+					"line": "Other stations booked eleven seconds from zero.",
+					"miss": "",
+					"requires": "split",
+					"hint": "Find the excerpt on the relay plan."
+				}
+			],
+			"answer": [
+				0,
+				3
+			],
+			"resolved": "The bookings were for the first eleven seconds, the name and the sound of the shop. Cancelling them kept her identity off the air.",
+			"sealed": {
+				"label": "Give her the invoice",
+				"detail": "Let her take it up with the programme manager.",
+				"days": 9,
+				"file": "read_bell_sealed"
+			},
+			"appeal": {
+				"label": "Warn the other studios",
+				"detail": "Issue an instruction to all the programme desks. Withhold the release.",
+				"days": 6,
+				"file": "read_bell_appeal",
+				"wire": {
+					"id": "ask_bell",
+					"title": "Disputed time signal",
+					"text": "Two stations have cancelled a time signal that included material outside the agreed cut.",
+					"region_id": "cod",
+					"source": "Relay desk"
+				}
+			}
+		}
+	]
+}
+

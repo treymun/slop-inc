@@ -1,0 +1,704 @@
+{
+	"title": "The bus with no terminus",
+	"thread": "Qin Le",
+	"objective": "Reconstruct three messages about an empty bus. Decide when a notice belongs on television.",
+	"interruption": "End of the queue",
+	"cut": "A fourth message was still in the outbox when the equipment was collected. There was no number on it, just the name of the next stop.",
+	"silence": "Each day the board at the end of the road counts down the minutes to a bus that has already arrived. At zero it waits for an answer.",
+	"recovered": "A new timetable has appeared on the side of the shelter. The last stop leaves enough room for somebody to draw their own street.",
+	"remaining": "The neighbourhood office keeps a telephone at the bus stop. If you ring it long enough you can hear the sound of coins being counted in the room next door.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "chn",
+			"stamp": "NOVEL CORONAVIRUS    /    2019–23",
+			"text": "This alternative calendar opens in March 2019, earlier than the events associated with the scenario title.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 2019. The witnesses, their decisions and their private records are fictional."
+		},
+		"queue": {
+			"title": "Three messages",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Thursday, 14 March   /   Fictional neighbourhood desk",
+			"text": "A call to the desk enters a queue. If the first caller stays on the line to give an address, the other messages can beat it to the studio.",
+			"labels": [
+				"08:12   C   I HAVE MY BOY BACK",
+				"08:17   B   HE’S STILL AT THE STOP",
+				"08:29   A   I CAN’T FIND MY SON"
+			],
+			"marks": [
+				{
+					"id": "reply",
+					"title": "The first message",
+					"text": "The mother’s voice is almost lost behind a noise on the line.",
+					"finding": "A mechanical bird, three descending notes. The bus has a door chime like that."
+				}
+			]
+		},
+		"paper": {
+			"title": "A ticket for a boy",
+			"source": "Auntie Zhou",
+			"region_id": "chn",
+			"stamp": "Received by hand",
+			"text": "He showed me a bus he’d made out of a ticket. He’d drawn all the people waiting at our stop in blue pencil. One of them was me. Even the string round my shopping bag was right.",
+			"marks": [
+				{
+					"id": "spare",
+					"title": "The blue drawing",
+					"text": "Two small black circles under the ticket.",
+					"finding": "A second ticket must be folded underneath it to give the bus wheels."
+				}
+			]
+		},
+		"log": {
+			"title": "The first bell",
+			"source": "Chen, evening mechanic",
+			"region_id": "chn",
+			"stamp": "Roadside copy",
+			"text": "The chime’s been out of order for a week. Our mechanic had to take the little speaker out. I keep it by the office window, just over the gate. It still makes the noise whenever somebody comes in.",
+			"marks": [
+				{
+					"id": "bird",
+					"title": "The chime at the gate",
+					"text": "Only the depot has that sound.",
+					"finding": "The boy’s mother called from inside the depot, on the other side of the glass."
+				}
+			]
+		},
+		"tag": {
+			"title": "A tag on the gate",
+			"source": "Dispatch office",
+			"region_id": "chn",
+			"stamp": "Retained copy",
+			"text": "The repair shop is closed. A maintenance tag has been left on the gate, signed by somebody who makes doorbells."
+		},
+		"returned": {
+			"title": "Keys taken back",
+			"source": "Dispatch office",
+			"region_id": "chn",
+			"stamp": "End of the shift",
+			"text": "The board for this vehicle has been cleaned with a wet sponge. The hook above it carries a little paper wheel."
+		},
+		"run": {
+			"title": "One sheet short",
+			"source": "Yu, press operator",
+			"region_id": "kor",
+			"stamp": "Reply from the ticket printer",
+			"text": "We sent the two halves of the route separately. Put ticket one over ticket two and fold the little black circles under. The bus should stand up on its own.",
+			"marks": [
+				{
+					"id": "axle",
+					"title": "Two white lines",
+					"text": "There’s a fold you can’t see on the copy.",
+					"finding": "The fold inside the wheel is the part with the missing stop."
+				}
+			]
+		},
+		"proof": {
+			"title": "Smudged proof",
+			"source": "Printing office",
+			"region_id": "kor",
+			"stamp": "Duplicate from stores",
+			"text": "No answer on the return circuit. A test sheet in the bin has a dotted line running right across a row of houses."
+		},
+		"stock": {
+			"title": "Another print run",
+			"source": "Printing office",
+			"region_id": "kor",
+			"stamp": "Past the reprint window",
+			"text": "Yesterday we made tickets. Today it’s the little numbers you take at the counter so nobody has to stand in line."
+		},
+		"park": {
+			"title": "Outside the gate",
+			"source": "Chen",
+			"region_id": "chn",
+			"stamp": "Note in the workshop book",
+			"text": "The stop outside the gate was taken off the service sheet last spring. The boy came to the window and asked us to draw it back in before his mother got here."
+		},
+		"toy": {
+			"title": "A passenger in the wheel",
+			"source": "Auntie Zhou",
+			"region_id": "chn",
+			"stamp": "The underside of the ticket",
+			"text": "I had to get my glasses. He’d put another little drawing of me inside the wheel, standing at the stop where I used to wait. I’m wearing last year’s coat."
+		},
+		"report": {
+			"title": "What went out",
+			"source": "Channel desk",
+			"region_id": "chn",
+			"stamp": "A viewer’s copy",
+			"text": [
+				{
+					"if": "choice/desk",
+					"value": "The room phone rang until a little boy answered. ‘I’m quite near,’ he said. ‘I can see the back of your head.’"
+				},
+				{
+					"if": "chronology",
+					"value": "The television announcement ended with the boy’s safe return. The next bulletin was about a bus that had failed to reach its terminus."
+				},
+				"The announcer read the messages in the order they reached the studio. Three different people went out to the stop to look for the boy."
+			]
+		},
+		"voice": {
+			"title": "A child on the desk line",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Transcribed from a landline",
+			"text": "‘I know where the bus is. I can tell you the name of everybody waiting to get on.’ He gives me the name of the woman with the string round her bag. Then my name. He asks if I’ll tell him where to get off."
+		},
+		"drawing": {
+			"title": "At journey’s end",
+			"source": "Auntie Zhou",
+			"region_id": "chn",
+			"stamp": "Slip left at the gate",
+			"text": "One more passenger than there is room for on the picture ticket. The boy has drawn a woman hanging on outside at the back. Her index finger touches the lower edge of the paper."
+		},
+		"read_speaker_sealed": {
+			"title": "A bird in a bag",
+			"source": "Chen, evening mechanic",
+			"region_id": "chn",
+			"stamp": "Second reading   /   At the gate",
+			"text": "She collected the little speaker with her copy of the message. I watched her walking up the lane. Every few steps the bag at her side gave a small enclosed chirp.",
+			"facts": [
+				"second/speaker"
+			]
+		},
+		"read_speaker_appeal": {
+			"title": "At the window",
+			"source": "Neighbourhood desk",
+			"region_id": "chn",
+			"stamp": "Second reading   /   At the gate",
+			"text": "Seven people have been to ask about that sound. Each thinks it’s the bell from the house where they used to live. We let them listen one at a time.",
+			"facts": [
+				"second/speaker"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "park",
+			"if": "bird+reply",
+			"cause": "reply"
+		},
+		{
+			"id": "toy",
+			"if": "spare+axle",
+			"cause": "axle"
+		}
+	],
+	"leads": {
+		"depot": {
+			"title": "Trace the bus to the depot",
+			"region_id": "chn",
+			"source": "Chen, evening mechanic",
+			"clue": "The last dispatch was recorded at a Wuhan depot. Ask for a copy of the gate log.",
+			"days": 5,
+			"window": 29,
+			"file": "log",
+			"dark": "tag",
+			"missed": "returned",
+			"via": "log",
+			"shield": "chronology"
+		},
+		"cards": {
+			"title": "Ask the card printer",
+			"region_id": "kor",
+			"source": "Yu, press operator",
+			"clue": "A run of picture tickets was printed in Seoul. Ask which design was sent back.",
+			"days": 14,
+			"window": 53,
+			"file": "run",
+			"dark": "proof",
+			"missed": "stock",
+			"via": "run",
+			"shield": "choice/route"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "He was here a moment ago",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Wuhan   /   Thursday, 14 March 2019",
+			"text": "At a neighbourhood help desk Qin Le takes three calls from a mother looking for her little boy. The room phone keeps each caller in a queue. The last call gets to television first. A bus has failed to come back to the depot.",
+			"act": "I    /    A DIFFERENT MARCH",
+			"window": 6,
+			"files": [
+				"dates",
+				"queue",
+				"paper"
+			],
+			"question": "Which desk gets the three messages?",
+			"desk": {
+				"mode": "timeline",
+				"name": "Message order",
+				"hint": "The slips show the time of delivery. Put the calls in order, from the first report to the safe return.",
+				"initial": [
+					2,
+					1,
+					0
+				],
+				"lines": [
+					{
+						"id": "lost",
+						"label": "Lost",
+						"text": "08:29   A   CAN’T FIND HIM"
+					},
+					{
+						"id": "wait",
+						"label": "Stop",
+						"text": "08:17   B   AT THE STOP"
+					},
+					{
+						"id": "found",
+						"label": "Found",
+						"text": "08:12   C   WITH ME NOW"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "tv",
+					"label": "Send the sequence to TV",
+					"detail": "Release a notice in your order. Keep every name off air.",
+					"next": "bus",
+					"delay": 35,
+					"leads": [
+						"depot"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "report"
+						}
+					],
+					"wire": {
+						"id": "bus",
+						"title": "Neighbourhood service interrupted",
+						"text": [
+							{
+								"if": "last_found",
+								"value": "The search for a young passenger has ended. The depot would still like to know where the bus is."
+							},
+							"Three reports about a young passenger are being checked. The bus is overdue at its depot."
+						],
+						"region_id": "chn",
+						"source": "Channel desk"
+					},
+					"objective": "Check the gate at the Wuhan depot. Listen for a chime."
+				},
+				{
+					"id": "desk",
+					"label": "Keep it at the help desk",
+					"detail": "Ask the neighbourhood to call back. Leave the studio out.",
+					"next": "bus",
+					"delay": 35,
+					"leads": [
+						"depot"
+					],
+					"post": [
+						{
+							"days": 8,
+							"file": "report"
+						}
+					],
+					"service": {
+						"title": "Room phone",
+						"text": "All three recordings held in the neighbourhood office."
+					},
+					"objective": "Ask the depot mechanic to identify the sound."
+				}
+			]
+		},
+		"bus": {
+			"title": "A list in pencil",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "On the return loop",
+			"text": "The boy came home in time for lunch. Since then he’s been telephoning the desk every Thursday. The same three messages are waiting for him on the line. He’s drawn a map of the way the calls go round.",
+			"act": "II    /    THE NIGHT SERVICE",
+			"files": [
+				"voice",
+				"report"
+			],
+			"question": "Put him through?",
+			"add": [
+				{
+					"if": "file/park",
+					"text": "The loop starts by the old stop outside the depot."
+				},
+				{
+					"if": "choice/tv+!last_found",
+					"text": "The station has agreed to take his description of the bus in place of a correction."
+				}
+			],
+			"desk": {
+				"mode": "switch",
+				"name": "The neighbourhood desk",
+				"hint": "Route one caller to each desk or let both hear the same reply.",
+				"initial": [
+					0,
+					1
+				],
+				"sources": [
+					"Mother",
+					"Boy"
+				],
+				"targets": [
+					"TV",
+					"Depot",
+					"Room"
+				]
+			},
+			"choices": [
+				{
+					"id": "route",
+					"label": "Read the stop list to him",
+					"detail": "The printer can make a copy of the paper bus while the office is closed.",
+					"next": "stairs",
+					"delay": 61,
+					"leads": [
+						"cards"
+					],
+					"service": {
+						"title": "After-hours telephone",
+						"text": "The Thursday call goes on the room account."
+					},
+					"objective": "Request the picture ticket from the print run in Seoul."
+				},
+				{
+					"id": "copy",
+					"label": "Show him the recordings",
+					"detail": "Keep his own call off the network. The desk will take down the words.",
+					"next": "stairs",
+					"delay": 61,
+					"leads": [
+						"cards"
+					],
+					"objective": "Find the missing wheel on the printer’s second ticket in Seoul."
+				}
+			]
+		},
+		"stairs": {
+			"title": "A queue going up the stairs",
+			"source": "Auntie Zhou",
+			"region_id": "chn",
+			"stamp": "Statement made to the desk",
+			"text": "The first person in the queue has one foot on the lowest step. The last person’s touching the roof of the building. My goodness, that little boy’s learned to draw. He’s given every one of us a shadow.",
+			"act": "III    /    ONE SPARE SEAT",
+			"files": [
+				"voice",
+				"paper"
+			],
+			"question": "Where should the bus stop?",
+			"add": [
+				{
+					"if": "crossed",
+					"text": "Two callers have traced the same route on opposite sides of a sheet of paper."
+				},
+				{
+					"if": "file/toy",
+					"text": "The other drawing of Auntie Zhou has put a hand through the paper to hold on."
+				}
+			],
+			"desk": {
+				"mode": "proof",
+				"name": "Request stops",
+				"hint": "Send the driver the names of the stops you want served on the last circuit.",
+				"initial": [
+					1,
+					0,
+					0
+				],
+				"lines": [
+					{
+						"id": "gate",
+						"label": "Gate",
+						"text": "OLD DEPOT GATE"
+					},
+					{
+						"id": "studio",
+						"label": "Studio",
+						"text": "TELEVISION CENTRE"
+					},
+					{
+						"id": "roof",
+						"label": "Roof",
+						"text": "OFFICE ROOF"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "street",
+					"label": "Wait outside the office",
+					"detail": "Keep a space on the kerb for the missing bus.",
+					"next": "outside",
+					"delay": 76,
+					"post": [
+						{
+							"days": 31,
+							"file": "drawing"
+						}
+					],
+					"objective": "Wait for the arrival board to move."
+				},
+				{
+					"id": "map",
+					"label": "Follow the map upstairs",
+					"detail": "Take the picture ticket to the roof.",
+					"next": "up",
+					"delay": 76,
+					"post": [
+						{
+							"days": 31,
+							"file": "drawing"
+						}
+					],
+					"objective": "The woman hanging on behind wants an earlier stop."
+				},
+				{
+					"id": "turn",
+					"label": "Call the old stop back",
+					"detail": "Replace the missing stop with the voice of the person who waited there.",
+					"requires": "checked/speaker+file/toy|file/park+axle",
+					"reason": "Compare the gate speaker and recover the passenger in the wheel, or trace the old stop and the fold.",
+					"next": "outside",
+					"delay": 52,
+					"service": {
+						"title": "Request stop reinstated",
+						"text": "The depot restores the stop at the side gate."
+					},
+					"objective": "Replace the missing stop with the voice of the person who waited there.",
+					"post": [
+						{
+							"days": 18,
+							"file": "drawing"
+						}
+					],
+					"wire": {
+						"id": "return_gate",
+						"title": "Depot gate back on timetable",
+						"text": "A request stop outside the gate returns to a neighbourhood route on Thursday.",
+						"region_id": "chn",
+						"source": "Dispatch office"
+					}
+				}
+			]
+		},
+		"outside": {
+			"title": "Next arrival",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "One minute   /   Due",
+			"text": "The bus is empty when it comes. There’s a picture of each passenger in place of a fare. At the back door, standing with one foot in the road, is Auntie Zhou’s drawing.",
+			"act": "IV    /    STREET LEVEL",
+			"files": [
+				"drawing"
+			],
+			"question": "Let her board?",
+			"add": [
+				{
+					"if": "gate",
+					"text": "The driver has chalked the old stop over the windscreen."
+				},
+				{
+					"if": "choice/turn",
+					"text": "The woman hanging on at the back has heard herself calling the name of the old stop."
+				}
+			],
+			"choices": [
+				{
+					"id": "ask",
+					"label": "Ask for her ticket",
+					"detail": "Let her ride on the unprinted side.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "join",
+					"label": "Offer her your place",
+					"detail": "Give Qin the long walk home.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"up": {
+			"title": "Last step",
+			"source": "Auntie Zhou",
+			"region_id": "chn",
+			"stamp": "At the top of the building",
+			"text": "I get up here and there it is, folded in two at the middle, all the upstairs windows lit. A voice inside asks who’s waiting at the next stop. I know what I’d say if the office wasn’t listening.",
+			"act": "IV    /    ROOF LEVEL",
+			"files": [
+				"drawing"
+			],
+			"question": "Leave the line open?",
+			"add": [
+				{
+					"if": "roof",
+					"text": "The destination sign is a map of the roof itself."
+				}
+			],
+			"choices": [
+				{
+					"id": "hear",
+					"label": "Take down the last name",
+					"detail": "Keep the room phone connected.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "dance",
+					"label": "Leave the phone downstairs",
+					"detail": "Let the passengers make their own way.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "A return ticket",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Neighbourhood desk   /   Last service",
+			"text": "The driver folds the ticket back the other way. On the blank side a woman in last year’s coat gets on with a bag of shopping. Her little blue shadow stays on the step of the office.",
+			"effect": "The depot lists one passenger on the last service.",
+			"afterword": "By Thursday the shadow has walked all the way back to the gate. There is a loop of blue string where it tied the shopping up.",
+			"service": {
+				"title": "A return ticket",
+				"text": "The depot lists one passenger on the last service."
+			},
+			"after_days": 111,
+			"add": [
+				{
+					"if": "choice/turn",
+					"text": "The driver leaves the old gate open in case the shadow wants a ride back."
+				}
+			]
+		},
+		"b": {
+			"title": "The long way home",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Neighbourhood desk   /   Last service",
+			"text": "Qin gives up her seat. Looking up at the lit windows as the bus goes by she can see a girl with her own face, taking down the names of the passengers in pencil and calling each one back.",
+			"effect": "The help desk closes an hour earlier on Thursdays.",
+			"afterword": "The first thing Qin notices about the drawing of herself is how much better her handwriting has got.",
+			"service": {
+				"title": "The long way home",
+				"text": "The help desk closes an hour earlier on Thursdays."
+			},
+			"after_days": 111,
+			"add": [
+				{
+					"if": "choice/turn",
+					"text": "The girl at the window has a mechanical bird on her shoulder."
+				}
+			]
+		},
+		"c": {
+			"title": "At the next stop",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Neighbourhood desk   /   Last service",
+			"text": "Auntie Zhou says the name of a woman who used to take her to school. A noise like a bell at the other end. Somebody answers. ‘I can see you. Go and stand where you stood last time.’",
+			"effect": "The telephone queue records one successful transfer after the office closed.",
+			"afterword": "Qin counts the seconds on the message slip. The last one arrived while the first one was still being written.",
+			"service": {
+				"title": "At the next stop",
+				"text": "The telephone queue records one successful transfer after the office closed."
+			},
+			"after_days": 111,
+			"add": [
+				{
+					"if": "studio",
+					"text": "The evening service includes a second stop at the television centre. A child is waiting there with a sharpened pencil."
+				}
+			]
+		},
+		"d": {
+			"title": "Fold along the dotted line",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"stamp": "Neighbourhood desk   /   Last service",
+			"text": "Auntie Zhou unhooks her finger from the edge of the paper. The roof folds into a long, low road in front of her. Far below the last phone in the queue rings itself out.",
+			"effect": "No voice was taken down. The desk retires the Thursday number.",
+			"afterword": "The boy has made a whole town out of used tickets. He puts the office next to a stop at the end of the line and goes to get his mother.",
+			"service": {
+				"title": "Fold along the dotted line",
+				"text": "No voice was taken down. The desk retires the Thursday number."
+			},
+			"after_days": 111
+		}
+	},
+	"checks": [
+		{
+			"id": "speaker",
+			"if": "file/log",
+			"tab": "At the gate",
+			"source": "Qin Le",
+			"region_id": "chn",
+			"title": "Who was on the bus?",
+			"text": "The television desk is about to run a story about a passenger ringing the help desk from the missing bus. Qin remembers the door chime but not the sound of the engine.",
+			"question": "Which two accounts put that call inside the depot instead?",
+			"hint": "Check the opening of the first message against the mechanic’s gate log.",
+			"items": [
+				{
+					"file": "paper",
+					"name": "The picture ticket",
+					"line": "The boy made a paper bus at the stop.",
+					"miss": "It gives a good likeness of the passengers. We need a place for the call."
+				},
+				{
+					"file": "log",
+					"name": "The gate speaker",
+					"line": "The chime was taken off the bus and mounted inside the depot.",
+					"miss": "",
+					"requires": "bird",
+					"hint": "Mark the speaker on the mechanic’s return."
+				},
+				{
+					"file": "queue",
+					"name": "Three notes",
+					"line": "The mother’s voice is almost lost under a mechanical bird.",
+					"miss": "",
+					"requires": "reply",
+					"hint": "Find the three notes on the first message."
+				},
+				{
+					"file": "report",
+					"name": "Viewer’s copy",
+					"line": "The studio received all three messages.",
+					"miss": "The time of delivery cannot tell the announcer where a call began."
+				}
+			],
+			"answer": [
+				1,
+				2
+			],
+			"resolved": "The mother was inside the depot, at the office window. The door chime came from a speaker on the gate. No passenger spoke from the bus.",
+			"sealed": {
+				"label": "Let the mother know",
+				"detail": "Pass her the recording. Leave the public story on hold.",
+				"days": 13,
+				"file": "read_speaker_sealed"
+			},
+			"appeal": {
+				"label": "Correct the notice",
+				"detail": "Issue a public correction about the call. Omit the passenger’s name.",
+				"days": 10,
+				"file": "read_speaker_appeal",
+				"wire": {
+					"id": "ask_speaker",
+					"title": "A call from the depot",
+					"text": "A telephone call attributed to a passenger in transit came from the depot. The desk has corrected the record.",
+					"region_id": "chn",
+					"source": "Neighbourhood desk"
+				}
+			}
+		}
+	]
+}
+

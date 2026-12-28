@@ -120,7 +120,13 @@
 					"if": "brother|printer",
 					"value": "At the end of the list there is a single E. HALL. Two families have asked for a copy."
 				},
-				"The last two lines are missing. The boy has run a black rule across the bottom."
+				"The boy has torn off the bottom of the page. Both lines are missing."
+			],
+			"add": [
+				{
+					"if": "rule+choice/set",
+					"text": "A black line sits under the entry, wide enough to make a platform for a pencil train."
+				}
 			]
 		},
 		"slip": {

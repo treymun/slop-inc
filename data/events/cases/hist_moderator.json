@@ -1,0 +1,702 @@
+{
+	"title": "Is that you at the end?",
+	"thread": "Dani Bahati",
+	"objective": "Trace a message that keeps coming back to the group. Decide who gets the correction and who gets a reply.",
+	"interruption": "Unsent",
+	"cut": "The last message in the group is a little row of dots where somebody has started a reply and put the phone down.",
+	"silence": "On the last screen to go dark in Bukavu, there were two people left in the group. One of them was the person who’d started it.",
+	"recovered": "The group has been open again for three weeks. The first thing to come through was a photograph of an ordinary chair with the price tag on it.",
+	"remaining": "There’s a phone in the lost property drawer with a message waiting on it. Every few days Dani charges it up at the wall by the door.",
+	"documents": {
+		"dates": {
+			"title": "Dates in this file",
+			"source": "Fictional account",
+			"region_id": "cod",
+			"stamp": "MPOX CLADE IB    /    2023 on",
+			"text": "A moderator reopens a conversation saved in 2023. The desk returns to that archive at the present-day start.\n\nThe dates on the scenario card are points of reference. The campaign follows a different course from 14 March 2026. The witnesses, their decisions and their private records are fictional."
+		},
+		"shared": {
+			"title": "Forwarded again",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Saved conversation   /   2023",
+			"text": "‘You don’t have to bring anything. I’ve made room. There’s one place left.’\n\nThe link underneath takes you to the door of a concert hall. The woman who interviewed the singer years ago would like to put the voice on a poster you can listen to.",
+			"marks": [
+				{
+					"id": "chair",
+					"title": "After the last word",
+					"text": "Three short squeaks, then a long one.",
+					"finding": "It sounds like a chair being drawn across a floor. There’s another voice very close to the phone."
+				}
+			]
+		},
+		"inbox": {
+			"title": "Please answer",
+			"source": "Chantal",
+			"region_id": "cod",
+			"stamp": "Received today, 06:41",
+			"text": "Morning. I’m the one who sent the first message. Would you mind letting me know if that’s you at the end? I can’t seem to get anybody to write back to me.",
+			"marks": [
+				{
+					"id": "hum",
+					"title": "Right at the bottom",
+					"text": "She has typed a line of very small letters.",
+					"finding": "‘It’s the part you always had to hum because it went too low.’"
+				}
+			]
+		},
+		"stage": {
+			"title": "Borrowed furniture",
+			"source": "Hall manager",
+			"region_id": "cod",
+			"stamp": "Bukavu   /   The stage book",
+			"text": "There were no chairs in here when the interview was done. It was the summer the roof came off. All the chairs were stacked in my sister’s house, except for two we let Chantal take home.",
+			"marks": [
+				{
+					"id": "noise",
+					"title": "A note on the loan",
+					"text": "One of the two chairs has a bent foot.",
+					"finding": "Every few inches the foot catches on the floor. It’s quiet going back the other way."
+				}
+			]
+		},
+		"empty": {
+			"title": "Out of office",
+			"source": "Hall manager",
+			"region_id": "cod",
+			"stamp": "Stuck to the shutter",
+			"text": "The box office is round the corner now. The room behind this shutter is full of chairs."
+		},
+		"gone": {
+			"title": "No collection",
+			"source": "Hall manager",
+			"region_id": "cod",
+			"stamp": "New management",
+			"text": "We only kept the accounts. We don’t have a stage book for that year. Try the people who did the roof."
+		},
+		"part": {
+			"title": "The lower part",
+			"source": "Choir secretary",
+			"region_id": "bdi",
+			"stamp": "Bujumbura   /   A page kept in a drawer",
+			"text": "The two of you put in for the same job. Chantal got it. There was room on the form to ask for a second singer. She did that too.",
+			"marks": [
+				{
+					"id": "note",
+					"title": "Where the line drops",
+					"text": "A pencil mark at the bottom of the page.",
+					"finding": "Beside the low part, which everyone had trouble with, Chantal wrote ‘Dani, if she’ll come.’"
+				}
+			]
+		},
+		"blank": {
+			"title": "Last page missing",
+			"source": "Choir secretary",
+			"region_id": "bdi",
+			"stamp": "Office duplicate",
+			"text": "The second page didn’t come through. On the first it’s possible to make out where somebody pressed very hard with a pencil."
+		},
+		"torn": {
+			"title": "At the end of the season",
+			"source": "Choir secretary",
+			"region_id": "bdi",
+			"stamp": "Office duplicate",
+			"text": "Those parts have all been handed out. We’ll have to wait for somebody to bring the right one back."
+		},
+		"seat": {
+			"title": "That happened at home",
+			"source": "Chantal",
+			"region_id": "cod",
+			"stamp": "Private correction",
+			"text": "It was a message I sent to one woman. I was moving the chairs so she’d know where she could sit. Somebody must have put the link to the hall on it later."
+		},
+		"duo": {
+			"title": "One more line",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Reply saved in drafts",
+			"text": "I thought you’d forgotten me the day you got the job. I was sitting in the next room the whole time you made that message. I remember warming up in there, as quietly as I could."
+		},
+		"wait": {
+			"title": "Activity since last night",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Group history",
+			"text": [
+				{
+					"if": "choice/remove",
+					"value": "The link has gone from the group. A dozen people are trying to send a copy back to me. One of them thinks I’ve lost it."
+				},
+				"The link is still there. Someone has taken a photograph of the hall door and drawn a red circle around the handle."
+			]
+		},
+		"invite": {
+			"title": "Two people typing",
+			"source": "Chantal",
+			"region_id": "cod",
+			"stamp": "New message",
+			"text": [
+				{
+					"if": "crossed",
+					"value": "I can hear you both. If the interviewer’s staying, I’d like her to ask the question I gave her the first time."
+				},
+				"The interviewer’s been trying to get me. Tell her I’ll take one question, provided I get to put one back."
+			]
+		},
+		"poster": {
+			"title": "The question on the poster",
+			"source": "Mado, interviewer",
+			"region_id": "cod",
+			"stamp": "For approval by the singer",
+			"text": "I’ve cut the sound off the poster. We can print a question in its place. Chantal’s given me this one.\n\nIs the other chair still free?"
+		},
+		"read_chair_leg_sealed": {
+			"title": "An apology",
+			"source": "Mado",
+			"region_id": "cod",
+			"stamp": "Second reading   /   The sound at home",
+			"text": "I thought the copy in my folder was the one I made. When I got to the end of it I waited for the sound of me asking the next question. It never came.",
+			"facts": [
+				"second/chair_leg"
+			]
+		},
+		"read_chair_leg_appeal": {
+			"title": "A new line on the index",
+			"source": "Sound archive",
+			"region_id": "cod",
+			"stamp": "Second reading   /   The sound at home",
+			"text": "After we moved the message there was a space in the index for the interview that belonged there. The first person to ask for it was the woman who’d made it.",
+			"facts": [
+				"second/chair_leg"
+			]
+		}
+	},
+	"secrets": [
+		{
+			"id": "seat",
+			"if": "chair+noise",
+			"cause": "noise"
+		},
+		{
+			"id": "duo",
+			"if": "hum+note",
+			"cause": "note"
+		}
+	],
+	"leads": {
+		"hall": {
+			"title": "Call the box office",
+			"region_id": "cod",
+			"source": "Hall manager",
+			"clue": "Check the old seating plan with the hall manager in Bukavu.",
+			"days": 6,
+			"window": 32,
+			"file": "stage",
+			"dark": "empty",
+			"missed": "gone",
+			"via": "stage",
+			"shield": "choice/remove"
+		},
+		"music": {
+			"title": "Ask for the other part",
+			"region_id": "bdi",
+			"source": "Choir secretary",
+			"clue": "A group in Bujumbura hired Chantal. Ask what was on the back of the form.",
+			"days": 14,
+			"window": 57,
+			"file": "part",
+			"dark": "blank",
+			"missed": "torn",
+			"via": "part",
+			"shield": "private_line"
+		}
+	},
+	"nodes": {
+		"start": {
+			"title": "One place left",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Bukavu    /    14 March 2026",
+			"text": "A link to a concert hall keeps appearing under an old voice message. People in Dani’s group have started asking for a ticket. Mado, the interviewer, wants to use the message in an advert. The woman who sent it wants an answer.",
+			"act": "I    /    FORWARDED",
+			"files": [
+				"shared",
+				"inbox",
+				"dates"
+			],
+			"window": 7,
+			"question": "What will the group see first?",
+			"choices": [
+				{
+					"id": "remove",
+					"label": "Take the link down",
+					"detail": "Keep the recording on file. Ask the hall about the last seat.",
+					"next": "phone",
+					"delay": 37,
+					"leads": [
+						"hall"
+					],
+					"objective": "Check the seating plan with the hall manager in Bukavu.",
+					"service": {
+						"title": "Address removed",
+						"text": "A disputed link has been removed from the local noticeboard."
+					},
+					"post": [
+						{
+							"days": 4,
+							"file": "wait"
+						}
+					]
+				},
+				{
+					"id": "attach",
+					"label": "Put a warning on the link",
+					"detail": "Leave the address in the group. Issue a notice about the booking.",
+					"next": "phone",
+					"delay": 37,
+					"leads": [
+						"hall"
+					],
+					"objective": "Find out whether there were seats in the hall that year.",
+					"wire": {
+						"id": "warn",
+						"title": "A seat without a ticket",
+						"text": "A message shared with a concert-hall address mentions one place left. The box office has no matching reservation.",
+						"region_id": "cod",
+						"source": "Local listings"
+					},
+					"post": [
+						{
+							"days": 4,
+							"file": "wait"
+						}
+					]
+				}
+			]
+		},
+		"phone": {
+			"title": "Two incoming calls",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Group members   /   Call waiting",
+			"text": "The voice belongs to Chantal. She and Dani used to sing together. At the very end of the clip there’s a lower voice, trying to follow her down. Mado rings at the same moment as Chantal.",
+			"add": [
+				{
+					"if": "file/seat",
+					"text": "The address was added later. It’s possible to correct the listing now."
+				}
+			],
+			"act": "II    /    CALL WAITING",
+			"files": [
+				"inbox",
+				"wait"
+			],
+			"question": "Where should the correction go?",
+			"desk": {
+				"mode": "switch",
+				"name": "Bring two callers in",
+				"hint": "Set the same destination to let the callers talk. Two separate conversations may get you further.",
+				"initial": [
+					0,
+					2
+				],
+				"sources": [
+					"Chantal",
+					"Mado"
+				],
+				"targets": [
+					"Dani",
+					"Office",
+					"Stage"
+				]
+			},
+			"choices": [
+				{
+					"id": "correct",
+					"label": "Issue a correction",
+					"detail": "Make it clear there was no offer of a ticket. Leave the singers out.",
+					"next": "questions",
+					"delay": 66,
+					"leads": [
+						"music"
+					],
+					"post": [
+						{
+							"days": 11,
+							"file": "invite"
+						}
+					],
+					"wire": {
+						"id": "repair",
+						"title": "Hall address added in error",
+						"text": "An old message circulating with a concert-hall address is unrelated to ticket sales. The offer of a place was private.",
+						"region_id": "cod",
+						"source": "Local listings",
+						"corrects": "warn"
+					},
+					"objective": "Follow the lower part to the choir office in Bujumbura."
+				},
+				{
+					"id": "direct",
+					"label": "Write to each enquirer",
+					"detail": "Send the correction to people who have asked about a seat. Make no public announcement.",
+					"next": "questions",
+					"delay": 66,
+					"leads": [
+						"music"
+					],
+					"post": [
+						{
+							"days": 11,
+							"file": "invite"
+						}
+					],
+					"service": {
+						"title": "Personal replies",
+						"text": "The office has answered enquiries about a seating plan individually."
+					},
+					"objective": "Ask the choir secretary about the two old friends."
+				}
+			]
+		},
+		"questions": {
+			"title": "Ask me again",
+			"source": "Chantal",
+			"region_id": "cod",
+			"stamp": "A direct message",
+			"text": "Dani, there was a job going with a choir the year I sent you that message. I wanted to ask you to come with me. Mado’s promised to give up the advert if she can ask me what happened after I sent it.",
+			"add": [
+				{
+					"if": "file/duo",
+					"text": "The reply Dani has saved is still sitting in her drafts."
+				},
+				{
+					"if": "line_2",
+					"text": "Last time you put me through to the stage. I got the longest echo I ever heard."
+				}
+			],
+			"act": "III    /    A QUESTION EACH",
+			"files": [
+				"invite",
+				"shared"
+			],
+			"question": "Who will get the first answer?",
+			"desk": {
+				"mode": "proof",
+				"name": "Dani’s draft",
+				"hint": "Choose the lines to send to Chantal. A blank message will leave her waiting.",
+				"initial": [
+					1,
+					0,
+					0
+				],
+				"lines": [
+					{
+						"id": "hear",
+						"label": "Heard",
+						"text": "I HEARD IT"
+					},
+					{
+						"id": "low",
+						"label": "Voice",
+						"text": "THAT WAS ME AT THE END"
+					},
+					{
+						"id": "seat_reply",
+						"label": "Ask",
+						"text": "IS THE PLACE STILL FREE?"
+					}
+				]
+			},
+			"choices": [
+				{
+					"id": "say",
+					"label": "Send the draft",
+					"detail": "Let Chantal read it first. Leave Mado waiting.",
+					"next": "hallway",
+					"delay": 75,
+					"post": [
+						{
+							"days": 29,
+							"file": "poster"
+						}
+					],
+					"objective": "Wait to hear where the second singer is needed."
+				},
+				{
+					"id": "show",
+					"label": "Let Mado ask the question",
+					"detail": "Save the draft for later. Hear the answer together in the hall.",
+					"next": "platform",
+					"delay": 75,
+					"post": [
+						{
+							"days": 29,
+							"file": "poster"
+						}
+					],
+					"objective": "Wait for the interviewer to clear the hall."
+				},
+				{
+					"id": "duet_plan",
+					"label": "Send the lower part instead",
+					"detail": "Invite Chantal to try the song in the doorway. Ask Mado to witness the first bar.",
+					"requires": "checked/chair_leg+file/duo|file/seat+note",
+					"reason": "Find where the chairs went, then trace the lower part back to Dani.",
+					"next": "hallway",
+					"delay": 51,
+					"service": {
+						"title": "Private rehearsal",
+						"text": "The two singers have agreed to meet for a single bar."
+					},
+					"objective": "Invite Chantal to try the song in the doorway. Ask Mado to witness the first bar.",
+					"post": [
+						{
+							"days": 20,
+							"file": "poster"
+						}
+					]
+				}
+			]
+		},
+		"hallway": {
+			"title": "Where the sound came from",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Outside Chantal’s door",
+			"text": [
+				{
+					"if": "choice/duet_plan",
+					"value": "Dani has sent the two lines of music to the house she used to know so well. Chantal has made a little stage on the front step and brought out the chairs."
+				},
+				{
+					"if": "seat_reply",
+					"value": "There are two chairs in the doorway. Chantal’s taken the one that squeaks. ‘I thought I’d better leave you the good one.’"
+				},
+				{
+					"if": "low",
+					"value": "Chantal says she knew it was Dani all along. ‘I just wanted you to admit it.’ They stand an arm’s length apart in the doorway, each waiting for the other to start."
+				},
+				{
+					"if": "hear",
+					"value": "Chantal has read the answer. ‘I was in the next room,’ says Dani. She finds herself saying it again to make sure Chantal has heard her."
+				},
+				"The phone lit up with an empty message. Chantal has come to the door to see if there’s anything on the other side of it."
+			],
+			"add": [
+				{
+					"if": "choice/direct",
+					"text": "Every enquirer has had an answer now except the woman standing at the door."
+				},
+				{
+					"if": "choice/duet_plan",
+					"text": "Mado has set her phone on the step, face down. She sings just far enough for them to find the first note."
+				}
+			],
+			"act": "IV    /    IN PERSON",
+			"files": [
+				"poster"
+			],
+			"question": "What will they do with a free evening?",
+			"choices": [
+				{
+					"id": "duet",
+					"label": "Try the lower part",
+					"detail": "Take the other chair. Leave both phones outside.",
+					"next": "a",
+					"delay": 0
+				},
+				{
+					"id": "meal",
+					"label": "Ask what’s for dinner",
+					"detail": "Sit in the kitchen. Keep the evening to themselves.",
+					"next": "b",
+					"delay": 0
+				}
+			]
+		},
+		"platform": {
+			"title": "Two chairs at the front",
+			"source": "Mado, interviewer",
+			"region_id": "cod",
+			"stamp": "Box office closed",
+			"text": "I ask her what happened when she sent her message. ‘Nothing,’ she says. ‘But it seems to have got us here.’ She holds out the phone to the only other woman in the room. I’m up in the box with the lights.",
+			"add": [
+				{
+					"if": "crossed",
+					"text": "They’re finishing each other’s sentences, the way they did that first evening on the line."
+				}
+			],
+			"act": "IV    /    REPLY IN FULL",
+			"files": [
+				"poster"
+			],
+			"question": "What can Mado put on the poster?",
+			"choices": [
+				{
+					"id": "question",
+					"label": "Use the question",
+					"detail": "Leave the link off. Invite the group over.",
+					"next": "c",
+					"delay": 0
+				},
+				{
+					"id": "blank",
+					"label": "Let the paper stay blank",
+					"detail": "Dani can write her answer on the back.",
+					"next": "d",
+					"delay": 0
+				}
+			]
+		},
+		"a": {
+			"title": "A low part for two",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Bukavu   /   Seen",
+			"text": "They sit in the doorway and work their way down until Dani can only hum. Just below that there’s a note she can reach if she takes a run at it. They spend the evening arriving at that note together.",
+			"effect": "The original sender receives an answer in person. Neither phone makes a copy.",
+			"afterword": "Some evenings you can tell from the other side of the street which of them has got the chair with the bad foot.",
+			"service": {
+				"title": "A low part for two",
+				"text": "The original sender receives an answer in person. Neither phone makes a copy."
+			},
+			"after_days": 103,
+			"add": [
+				{
+					"if": "choice/duet_plan",
+					"text": "For years Mado tells the story as if she’d sung the whole thing with them."
+				}
+			]
+		},
+		"b": {
+			"title": "Dinner for three",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Bukavu   /   Seen",
+			"text": "Mado gets a message just as she’s closing the box office. ‘You don’t have to bring anything. I’ve made room.’ She spends a long time checking that she’s the only person it’s been sent to.",
+			"effect": "The group closes the old conversation. A private invitation takes its place.",
+			"afterword": "Mado brings something anyway. On the back of the note with it she’s written down the question she still wants to ask.",
+			"service": {
+				"title": "Dinner for three",
+				"text": "The group closes the old conversation. A private invitation takes its place."
+			},
+			"after_days": 103,
+			"add": [
+				{
+					"if": "choice/duet_plan",
+					"text": "Mado has gone back to the hall to collect a third chair."
+				}
+			]
+		},
+		"c": {
+			"title": "Is the other chair still free?",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Bukavu   /   Seen",
+			"text": "The first visitor comes with a folding chair of his own. By the time Mado opens both doors there’s a queue down the block. Each person who comes out is carrying the empty chair for the next one in.",
+			"effect": "The hall opens its doors to the group. No interview is played.",
+			"afterword": "The poster is up in the old box office. A new line, almost too small to see from the road, says ‘Come in and find out.’",
+			"service": {
+				"title": "Is the other chair still free?",
+				"text": "The hall opens its doors to the group. No interview is played."
+			},
+			"after_days": 103,
+			"wire": {
+				"id": "doors",
+				"title": "Open evening at the hall",
+				"text": "The hall will open for a free evening. Visitors are asked to leave a seat for the next arrival.",
+				"source": "Box office",
+				"region_id": "cod"
+			}
+		},
+		"d": {
+			"title": "On the back of the poster",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"stamp": "Bukavu   /   Seen",
+			"text": "Dani writes an answer the whole length of the sheet. They turn it to the wall. Now and then Chantal gets up to look behind it, like somebody who can’t quite believe what the letter said.",
+			"effect": "The poster stays in the hall. The group is given no recording.",
+			"afterword": "On the morning Mado takes it down, there’s a smaller piece of paper tucked behind it. The reply to the reply.",
+			"service": {
+				"title": "On the back of the poster",
+				"text": "The poster stays in the hall. The group is given no recording."
+			},
+			"after_days": 103,
+			"add": [
+				{
+					"if": "low",
+					"text": "Dani has used the line about the second voice. She’s underlined the word ‘me’."
+				}
+			]
+		}
+	},
+	"checks": [
+		{
+			"id": "chair_leg",
+			"if": "file/stage",
+			"tab": "The sound at home",
+			"source": "Dani Bahati",
+			"region_id": "cod",
+			"title": "Was the interview in the hall?",
+			"text": "Mado’s old interview heading has made its way into the group with the recording. It says ‘live in the hall’. The hall manager still has a copy of that year’s stage book.",
+			"question": "Which two items let you challenge the heading?",
+			"hint": "Follow the noise on the floor. Find out who borrowed the one chair that made it.",
+			"items": [
+				{
+					"file": "shared",
+					"name": "A scrape at the end",
+					"line": "Three short catches and a long scrape behind the voice.",
+					"miss": "",
+					"requires": "chair",
+					"hint": "Mark the very last sound in the saved conversation."
+				},
+				{
+					"file": "inbox",
+					"name": "Message received",
+					"line": "Chantal recognises the second voice.",
+					"miss": "Knowing the singer’s name doesn’t give you the room."
+				},
+				{
+					"file": "stage",
+					"name": "A chair on loan",
+					"line": "The hall was empty. The sticking chair had gone home with Chantal.",
+					"miss": "",
+					"requires": "noise",
+					"hint": "Find the bent foot on the loan sheet."
+				},
+				{
+					"file": "wait",
+					"name": "Group activity",
+					"line": "There’s still interest in the address.",
+					"miss": "Today’s replies trace the path of the message. Where did it start?"
+				}
+			],
+			"answer": [
+				0,
+				2
+			],
+			"resolved": "The message includes a dragging chair from a room that had no chairs that year. The only chair that caught in that way had gone home with the singer. The interview heading was attached to the wrong recording.",
+			"sealed": {
+				"label": "Tell the interviewer",
+				"detail": "Send her a note to change the archive entry.",
+				"days": 13,
+				"file": "read_chair_leg_sealed"
+			},
+			"appeal": {
+				"label": "Correct the archive",
+				"detail": "Put an anonymous correction on the public index too.",
+				"days": 8,
+				"file": "read_chair_leg_appeal",
+				"wire": {
+					"id": "ask_chair_leg",
+					"title": "Interview heading removed",
+					"text": "An early voice message was wrongly listed as part of a public interview. The archive has withdrawn the listing.",
+					"region_id": "cod",
+					"source": "Sound archive"
+				}
+			}
+		}
+	]
+}
+
