@@ -96,6 +96,15 @@ def perform(m):
     import sound_modern8_home as flats
     if m.tid in flats.cues:
         return flats.cues[m.tid](m)
+    import sound_modern8_public as public
+    if m.tid in public.cues:
+        return public.cues[m.tid](m)
+    import sound_modern8_night as night
+    if m.tid in night.cues:
+        return night.cues[m.tid](m)
+    import sound_modern8_store as stores
+    if m.tid in stores.cues:
+        return stores.cues[m.tid](m)
     scenes[m.tid](m)
 
 
@@ -369,7 +378,8 @@ def sy_pulm_fibrosis(m):
     m.fx("sleeve",97,-14.,-.137,.37,1.113,1.234,.316,.24,341,4940)
     m.scuff(98.1,.161,-18.,-.128,145,1050,.023,.328)
     m.fx("twill",131,-13.,-.16,.021,1.02,.881,.41,.289)
-    m.fx("winded",153,-11.,-.23,.042,1.497,1.031,.358,.39,164,4487)
+    m.fx("wardbreaths",146,-10.,-.143,8.,8.882,.877,.366,.344,131,3899)
+    m.fx("winded",160,-14.,-.23,1.165,2.188,.804,.312,.286,189,2682)
     m.fx("check",167,-12.,.64,.069,.709,1.12,.231,.68)
     m.space(.73,.013,.629,2847)
 
