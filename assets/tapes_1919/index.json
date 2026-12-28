@@ -328,7 +328,48 @@
  "sy_pulm_fibrosis": {
   "no": 19,
   "date": "SEP 1919",
-  "music": "trench_dread"
+  "music": "trench_dread",
+  "scan8": {
+   "medium": "film",
+   "note": "The operator is watching the wet rail when a man breaks through the drifting haze. He can run as far as the rail.",
+   "dye": "gas",
+   "wear": 1.05,
+   "duration": 5.66667,
+   "rate": 18,
+   "seed": 32569,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.1,
+   "splice_strength": 1.25
+  },
+  "seconds": 5.666667,
+  "source8": "Wire gang, upper trench",
+  "receipt8": "We all set our watches by the one on his cuff. That is how the whole section came to be eleven minutes slow.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Water ticks on metal. A sharp breath.]"
+   },
+   {
+    "at": 1.277778,
+    "text": "[Boots thud on a loose plank.]"
+   },
+   {
+    "at": 2.555556,
+    "text": "[Wire twangs above running feet.]"
+   },
+   {
+    "at": 3.777778,
+    "text": "[A cuff slaps the rail. He wheezes.]"
+   },
+   {
+    "at": 5.0,
+    "text": "[A last gasp.]"
+   }
+  ]
  },
  "sy_pulm_oedema": {
   "no": 20,

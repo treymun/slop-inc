@@ -78,7 +78,58 @@
  "sy_pneumonia": {
   "no": 8,
   "date": "MAR 12 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Someone sitting behind the rail keeps the camera low, then risks leaning across it as three bouts of ragged breathing leave the lamp swinging.",
+   "strain": 72,
+   "grab": 131,
+   "pickup": 0.941,
+   "wear": 0.88,
+   "duration": 5.66667,
+   "rate": 30,
+   "seed": 20458,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 2.366667,
+   "counter": 336,
+   "clock_date": "MAR 12 1997",
+   "clock_start": "4:30:11 AM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ],
+   "kick_at": 4.333333
+  },
+  "seconds": 5.666667,
+  "source8": "Recovery bay, chair by the rail",
+  "receipt8": "The nurse let me stay if I sat on the chair and kept quiet. Every time she opened her eyes I moved it a little closer.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A lamp ticks. The bed creaks.]"
+   },
+   {
+    "at": 1.0,
+    "text": "[A cough and a sharp intake of breath.]"
+   },
+   {
+    "at": 2.233333,
+    "text": "[Two coughs. A wire taps the rail.]"
+   },
+   {
+    "at": 3.5,
+    "text": "[She gasps and coughs again.]"
+   },
+   {
+    "at": 4.933333,
+    "text": "[The bedsprings creak.]"
+   }
+  ]
  },
  "sy_sneezing": {
   "no": 9,
@@ -593,7 +644,54 @@
    "tr_blood_1",
    "tr_blood_2"
   ],
-  "label": "TRANSFUSION"
+  "label": "TRANSFUSION",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A unit label on a rattling tray sends the camera up the wrong line just before the patient's arm jerks it taut.",
+   "strain": 97,
+   "grab": 125,
+   "pickup": 0.85,
+   "wear": 0.96,
+   "duration": 5.66667,
+   "rate": 30,
+   "seed": 28489,
+   "revision": 8,
+   "origin": "bedside",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.2,
+   "counter": 1507,
+   "clock_date": "APR 20 1997",
+   "clock_start": "3:48:15 AM",
+   "thread_map": [
+    0.76,
+    -0.68,
+    0.049,
+    0.115
+   ],
+   "kick_at": 4.133333
+  },
+  "seconds": 5.666667,
+  "source8": "Bed 17, cross-check",
+  "receipt8": "Both labels read 82940. In the ledger the last two digits have been rubbed through the page and into the carbon underneath.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[An enamel tray rattles. Monitor beeps.]"
+   },
+   {
+    "at": 1.233333,
+    "text": "[Liquid shifts in the bag.]"
+   },
+   {
+    "at": 2.366667,
+    "text": "[A click. Shallow, uneven breathing.]"
+   },
+   {
+    "at": 3.5,
+    "text": "[A gasp. The stand rattles again.]"
+   }
+  ]
  },
  "ab_cold": {
   "no": 37,
@@ -741,7 +839,50 @@
   "date": "APR 29 '97",
   "music": "bulletin",
   "label": "THE NEWS",
-  "clock": "10:31:04 PM"
+  "clock": "10:31:04 PM",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A news flash breaks into the evening. A man on VNB confirms the alert. The woman on the sofa sits forward when she hears it and cups her hand over her mouth.",
+   "strain": 8,
+   "wear": 0.811,
+   "pickup": 0.829,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 63740,
+   "revision": 8,
+   "origin": "home",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 0.233333,
+   "counter": 2326,
+   "thread_map": [
+    0.066,
+    -0.37,
+    0.035,
+    0.121
+   ]
+  },
+  "seconds": 6.0,
+  "source8": "VNB, living room copy",
+  "receipt8": "First message on the answering machine, 12.39 a.m. “Leave the set on, Mum. I can still see you in the glass.”",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A click. A news alert.]"
+   },
+   {
+    "at": 1.033333,
+    "text": "TV — There's a confirmed update at the desk."
+   },
+   {
+    "at": 3.566667,
+    "text": "[The lamp buzzes and goes out.]"
+   },
+   {
+    "at": 4.833333,
+    "text": "[A breath muffled against a hand.]"
+   }
+  ]
  },
  "ev_lockdown": {
   "no": 46,
