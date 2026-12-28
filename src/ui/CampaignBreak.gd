@@ -1,0 +1,122 @@
+extends "res://src/ui/EditionSheet.gd"
+
+## The world is held by the same gate while settings or the manual are
+## in front of this page. Do not change a player's selected speed on exit.
+signal action(kind:String)
+const Civic:=preload("res://src/sim/CivicOffice.gd")
+const Story:=preload("res://src/sim/StoryCampaign.gd")
+var engine:SimEngine
+var observer:=false
+var field:=false
+var message:Label
+var save:Button
+var depart:Button
+var options:Button
+var guide:Button
+var book:VBoxContainer
+var pages:ScrollContainer
+var _resume:Button
+var _case:Button
+var _station:Button
+var _st:SimState
+
+
+func _ready() -> void:
+	_st=engine.state
+	edition=_st.era_id
+	extent=Vector2(1028,690)
+	super._ready()
+	exit_button.text="Resume    ·    Esc"
+	var column:=P.col(margin,14,true)
+	var frame:=P.row(column,24,true)
+	frame.size_flags_vertical=SIZE_EXPAND_FILL
+	var controls:=P.col(frame,8)
+	controls.custom_minimum_size.x=240
+	_resume=P.button(controls,"Return to map",close,"main",edition,17)
+	_resume.custom_minimum_size.y=46
+	if _st.flavor.has("story"):
+		_case=P.button(controls,"Case file     [J]",_go.bind("case"),"quiet",edition)
+	if Civic.enabled(_st):
+		_station=P.button(controls,"Districts     [C]",_go.bind("service"),"quiet",edition)
+	P.button(controls,"Bulletins     [B]",_go.bind("bulletin"),"quiet",edition)
+	P.rule(controls,P.color("line"))
+	guide=P.button(controls,"Field guide",_switch,"quiet",edition)
+	options=P.button(controls,"Settings",action.emit.bind("options"),"quiet",edition)
+	P.gap(controls)
+	save=P.button(controls,"Save",action.emit.bind("save"),"quiet",edition)
+	depart=P.button(controls,"Save and quit to menu",action.emit.bind("return"),"quiet",edition)
+	P.rule(frame,P.color("line"),1,true)
+	pages=scroll(frame)
+	book=P.col(pages,12,true)
+	message=P.text(column,"","strong",16,P.CALLOUT,edition,true)
+	message.hide()
+	_fill()
+	_resume.grab_focus()
+
+
+func _go(id:String) -> void:
+	close()
+	action.emit(id)
+
+
+func _switch() -> void:
+	field=not field
+	_fill()
+
+
+func _chapter(kicker:String,copy:String) -> void:
+	P.text(book,kicker,"strong",18,P.color("soft"),edition,true)
+	P.text(book,copy,"body",17,P.color("type"),edition,true)
+	P.rule(book,P.color("line"))
+
+
+func _fill() -> void:
+	var calendar:=_st.get_date_string(engine.data.balance)
+	var title:="Field guide" if field else ("Observer" if observer else _st.strain_name)
+	caption(title,"PAUSED    /    %s    /    DAY %d"%[calendar,_st.get_day()])
+	P.clear(book)
+	pages.scroll_vertical=0
+	guide.text="Campaign details" if field else "Field guide"
+	if field:
+		_chapter("Time    /    Space, 1–4, 5","Space holds or releases time. The number keys change speed. Press 5 to run to the next decision, arrival or major change. Shift + 5 limits the trip to one week. Press again to stop.")
+		if not observer:
+			_chapter("Evolution    /    Q","Use DNA to change your fictional strain. Move over tokens to collect their full value. X takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
+		_chapter("The map    /    G, L, F","G switches projection. Drag to move and turn the wheel to zoom. R resets the view. L changes the colours and overlays. F searches for a country, city or service. Select a country to inspect its street.")
+		_chapter("People    /    J","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
+		_chapter("Districts    /    C","A crew at home can reopen a local desk. Sending the crew across a border puts a witness there and leaves a service behind. Compare each proposal, including the cost, before signing. Two permits cover the entire field network.")
+		_chapter("The first of the month","A signed receipt can settle a district claim for 45 days. Calling someone back early can invalidate it. A guarantee lets another district ask for shared terms. The Record links each decision to what followed.")
+		_chapter("Bulletins    /    B, N","B opens public reports in the order they reached the desk. N recalls the last thirty personal notices. A public report can be corrected. A silent transmitter cannot send a new account.")
+		_chapter("Your record    /    Tab","Tab opens world statistics. H hides the interface, then F12 saves a picture. Your campaign has its own save slot. If an earlier choice has a bookmark you can branch from it in the archive after the ending.")
+		return
+	var format:=str(engine.data.get_difficulty(_st.difficulty_id).get("name",_st.difficulty_id)).capitalize()
+	var home:=str(engine.data.region_by_id.get(_st.starting_region_id,{}).get("name",""))
+	P.text(book,"%s     /     %s     /     %s"%[_st.archetype_id.capitalize(),format,home],"head",22,P.color("type"),edition,true)
+	if observer:_chapter("Observing this world","The local desks and witnesses make decisions. This run does not award career progress.")
+	var region:=P.row(book,15,true)
+	for item in [["Active",FormatUtil.format_exact_short(_st.global_active)],["Dead",FormatUtil.format_exact_short(_st.global_collapsed+_st.global_risen)],["Cure","%d%%"%int(_st.research_progress)]]:
+		var group:=P.col(region,4,true)
+		P.text(group,str(item[0]).to_upper(),"label",13,P.color("muted"),edition)
+		P.text(group,item[1],"number",25,P.color("type"),edition)
+	P.rule(book,P.color("line"))
+	var mail:=Story.brief(_st)
+	if not mail.is_empty():
+		var body:=str(mail.get("objective",""))
+		if body.is_empty():body="Return to the private file to read your correspondence."
+		_chapter(mail.title,body)
+	var duty:=Civic.brief(_st)
+	if not duty.is_empty():
+		_chapter(duty.title,"%s    /    %s    /    Reply by %s\n%s"%[duty.speaker,duty.city,duty.deadline,duty.text])
+	elif Civic.enabled(_st):
+		var roster:=Civic.roster(_st)
+		if not roster.is_empty():
+			_chapter("Civil service","%d of %d permits available. Open Districts to assign a crew or inspect a return journey."%[roster[0].available,roster[0].limit])
+	elif _st.is_tutorial:
+		_chapter("Guided campaign","This world has its own save. The full campaigns include a case file and district requests.")
+		P.button(book,"Show the guide again",_go.bind("tutorial"),"quiet",edition)
+	P.text(book,"SEED    "+str(_st.initial_seed),"mono",13,P.color("muted"),edition,true)
+
+
+func notify(text:String) -> void:
+	message.text=text
+	message.visible=not text.is_empty()
+

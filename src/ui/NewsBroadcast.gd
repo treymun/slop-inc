@@ -203,7 +203,7 @@ func _build_story() -> void:
 	_papers.append({"mast": "THE DAILY SLOP", "head": SimFlavor.broadcast_line(st, sd, "first", "head", bv, "MYSTERY ILLNESS IN %s" % origin_name.to_upper()),
 		"sub": pz if pz != "" else SimFlavor.broadcast_line(st, sd, "first", "sub", bv, "Doctors are puzzled by a cluster of strange cases. Officials say there is no cause for alarm."),
 		"day": first_day, "rot": -0.07, "off": Vector2(-292, 24), "photo": "ill",
-		"city": str(SimFlavor.place(sd, st.starting_region_id)[0]) if sd.region_by_id.has(st.starting_region_id) else ""})
+		"city": str(st.flavor.get("origin_city",SimFlavor.place(sd, st.starting_region_id)[0])) if sd.region_by_id.has(st.starting_region_id) else ""})
 	var mid: Dictionary = {}
 	for want in ["GLOBAL ANARCHY", "NATION COLLAPSED", "CURE MOBILIZED", "DISEASE DISCOVERED"]:
 		for ev in _reports:

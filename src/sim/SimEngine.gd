@@ -1461,7 +1461,7 @@ func _step_regions() -> void:
 
 func _append_region_hist(rs: Dictionary, val: float) -> void:
 	var h: Array = rs["history_active"]
-	h.append(snappedf(val, 0.0001))
+	h.append(snappedf(val, 0.00000000001))
 	if h.size() > 60:
 		h.remove_at(0)
 
@@ -2830,7 +2830,10 @@ func _conclude(outcome: String, reason: String) -> void:
 		state.final_rating = 0
 
 	SimFlavor.on_conclude(self, outcome)   # names the last human after an extinction
-	_add_news("outcome", "GAME OVER", reason, "")
+	if Civic.enabled(state):
+		Record.append(state,{"kind":"outcome","title":"GAME OVER","text":reason,"source_id":"Result","visibility":"private"})
+	else:
+		_add_news("outcome", "GAME OVER", reason, "")
 	Civic.conclude(self)
 	Record.close(state)
 	_emit({"type": "campaign_ended", "status": outcome, "reason": reason, "score": state.final_score, "rating": state.final_rating})
