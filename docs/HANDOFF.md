@@ -1,6 +1,6 @@
 # Slop Inc: handoff
 
-For **7.0** start with [the Windows remaster guide](REMASTER.md) and [the story guide](STORY_CAMPAIGNS.md). The project now uses Godot 4.8, per-world saves, a separate case journal, and a new Blender pipeline. The menu reads the version from project settings. Browser releases are separate.
+The current [Windows engineering guide](REMASTER.md) covers 8.0, including the studio, campaign records, save compatibility and test profiles. See [the story guide](STORY_CAMPAIGNS.md) for the playable introduction. The [7.0 build notes](REMASTER_7.md) and earlier records below preserve the project history.
 
 ## Previous 6.x engineering notes
 

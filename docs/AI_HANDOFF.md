@@ -1,4 +1,4 @@
-> Earlier development record. For the current Windows build see [Slop Inc 7.0](REMASTER.md).
+> Earlier development record. For the current Windows build see [Slop Inc 8.0](REMASTER.md).
 
 # Clade Zero — AI Continuation & Handoff Guide (Prepared for Claude)
 

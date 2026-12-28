@@ -6,6 +6,12 @@ The cast uses selected [MakeHuman core data](https://static.makehumancommunity.o
 
 Original audio effects for 8.0 include edited synthetic recordings made with OpenAI Sound. The isolated studio selections used for picture synchronisation live under `art_src/tapes/foley8`. Their performances, editing and processing are specific to the production. `field8.py` makes additional procedural sounds, places impacts and movement at the relevant frame, and mixes in room reflections. `transfer8_sound.py` adds transport noise and moving defects. The camera-roll textures in `art_src/tapes/modern8` are secondary Blender viewpoints of this production.
 
+The 8.0 score and sound design use original generated material from OpenAI Sound. The released mix includes seventeen score cues, nineteen location and equipment sounds, witness and presenter recordings, interviews, teasers and retrospective narration. The production used edits, level changes, spatial processing and environmental layers. Dialogue is performed by synthetic voices. Some reports are carried in text only. Older menu and campaign tracks remain available under Classic Music.
+
+The six animated studio performers use fitted MakeHuman assets as described above. The live sets, camera direction, lettering and screen graphics run in Godot. The additional case footage was staged in Blender with fictional characters. Each source has its own camera, soundtrack and recording treatment. The subject matter is fictional, including places where the story refers to a historical event.
+
+The map uses [Natural Earth I with Shaded Relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/) 1:50m for the new surface weights. Made with Natural Earth, [public domain](https://www.naturalearthdata.com/about/terms-of-use/). These weights are for visual variation. The street scenes are authored and procedural interpretations of districts. Their architecture, public works and weather do not document a particular address or date.
+
 ## Earlier production history
 
 Some older notes refer to the game's working title, Clade Zero. These credits preserve the origins of the artwork, recordings and tools used by earlier releases. Some of that material has been superseded. Service and licence statements here are the historical production record. Review the original agreements before commercial distribution.

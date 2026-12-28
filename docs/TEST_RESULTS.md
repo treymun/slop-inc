@@ -1,4 +1,4 @@
-> Earlier development record. For the current Windows build see [Slop Inc 7.0](REMASTER.md).
+> Earlier development record. For the current Windows build see [Slop Inc 8.0](REMASTER.md).
 
 # v6.2 Test Results (2026-12-03): seeded RNG, Mega-Brutal Cure
 

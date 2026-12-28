@@ -1,101 +1,69 @@
-# Story campaigns
+# Your first campaign
 
-Open **Scenarios → Original Stories**. Each of the eight starting stories has two decisions and four endings. The ending closes that chapter. Your campaign continues on the map.
+There are two clocks in the game. The map advances in four-hour steps. A recording has the time its operator put on it. In Night Shift, learning to doubt the second clock can change the ending.
 
-**Night Shift** plays both choices before dawn. Other stories give you time between chapters. Your journal shows the date of the next edition and the progress of any optional objectives. Each decision creates a checkpoint in the campaign archive. Branching from a checkpoint lets you try the other choice without changing the saved original.
+## Choose a desk
 
-While a story is open, use **Tab** or the arrow keys to move between choices and **Enter** to select. **Page Up**, **Page Down**, **Home** and **End** scroll long reports. With reduced motion or reduced flashing turned on, the story opens on a still. Use **Play Footage** to watch the clip or **Show Still** to stop it. A still also counts toward the Tape Archive when event tapes are enabled.
+![The nine original stories, with Ward B selected](screens8/prologue.jpg)
 
-Press **J** on the map or use **Journal** from the pause menu to read the dispatches again. You can follow or mute a correspondent on the news wire. Either way, their letters stay in the journal. A map clue points to a country on the map or globe. Select that country to collect the evidence. Use **Reveal & Collect** in the journal if you get stuck. Solve both clues for 4 DNA and a final message that changes with your ending.
+**Scenarios → Stories** opens the case folders. Choose a witness, try the spoken introduction where available and press **Play story**. Each opening sets the era, origin, strain and initial problem. **Alternate history** gives you a document to work on. The reference dates on the cards belong to the historical notes. The playable world begins on 14 March in its own era.
 
-Each era has its own correspondents, broadcaster and two interruptions. The second broadcast remembers your choice in the first. These reports also appear in regular campaigns, outside the tutorial.
+**New campaign** lets you choose the year, strain, genes, difficulty and seed. Use the same seed to compare two approaches. You can rotate the specimen or switch to a still slide. The ordinary campaign also has a local story. **Observe** lets the clock and local decisions run while you study the world.
 
-## Watch recovered footage
+![A specimen and the controls for starting a campaign](screens8/setup.jpg)
 
-Open **Tape Archive** from the main menu. Choose camcorder tapes or 1919 films. **Found Only** hides the static tiles. Select a thumbnail or press **Play** to begin with the first recovered clip. Use **Prev** and **Next** to step through the collection. You can switch filters without interrupting playback. Two of Mara’s endings reveal something extra, one in the archive and another in the original stories list.
+## One decision at a time
 
-## Make and share a challenge
+1. Choose the starting country if your scenario leaves that open. Pause with **Space**. You can always check the campaign details with **F1**.
+2. Point to a token for full credit. **X** collects the visible group for half credit. Auto-Collect Tokens in Options gives full credit. Open **Q** to compare a change with what you already have. Read the cost before committing. **I** swaps the diagram and the index. **Ctrl + F** searches the branch.
+3. **Tab** brings up the figures. Look at the countries and the economy as well as the global numbers. Pan by dragging, zoom with the wheel and use **F** to look for a country. **L** offers layers for weather, services and traffic. **G** changes the projection.
+4. Use **5** when you want to reach the next major event. Hold **Shift** with it to limit the wait to a week. Time stops while you work in a file. An unanswered request may have a deadline once you return to the map.
+5. Use **Esc** to return one level. The campaign has a save slot of its own. To go back to another world, open **Campaign library** at the main menu.
 
-Open **Scenarios → Create & Share** to set a starting country, era, seed, difficulty and character. Write an opening and two endings. The first choice pays 3 DNA immediately. The second pays 6 DNA if the player collects three tokens within 30 days.
+| An atlas at night | The Undeath branch |
+| --- | --- |
+| ![City lights and dawn across Europe](screens8/atlas.jpg) | ![The branch diagram beside a recording and the cost of a change](screens8/plate.jpg) |
 
-Two options work independently.
+## Night Shift
 
-- **Second choice** turns the original two endings into follow-up dispatches on day 24. Give each dispatch two choices and write the four possible endings. The first option in either branch pays 2 DNA now. The other pays 5 DNA in 12 days.
-- **Map clues** adds two locations after any ending. Pick two different countries on the selected era’s map. Give each a clue, an evidence title and a message for the discovery. Both locations must be found in order. The reward is 4 DNA.
+Open **J**. Read what Mara sent, then look at the outgoing copy. You can change that copy before deciding who receives it. Inspect the source with the tape controls or choose **Read & mark**. Every evidence mark is available in writing. You can work through the file with the sound off.
 
-Use **Play Your Story** to try the draft. **Save** keeps it on this computer. The menu remembers the 20 most recent saved or played challenges. **Copy Code** and **Copy JSON** put the start on the clipboard. Neither uploads anything.
+![The brass key on the first tape, with the transport stopped](screens8/inspection.jpg)
 
-You can switch between scenario tabs while writing. Save before closing the menu or loading another community story. The counters beside longer fields turn amber when the text is empty or exceeds its limit. Line breaks in the editor become spaces in the shared text.
+Try making two observations before you send a copy. When another account arrives, check the dates and the details they share. Open **Places** to see which requests are still possible. A response can arrive days later. Letting a deadline pass puts the decision in local hands. A later account follows the porter and the call on the other side of the exchange.
 
-To play someone else's challenge, paste a code or JSON into the box at the top, select **Load**, check the preview, then choose **Play Loaded**. Community stories also populate the editor. A shared code carries a starting position and story, so other players can make their own choices.
+The [case files](CASE_FILES.md) list all nineteen witnesses, the first assignment in each story and more help with Berlin. They leave the endings for you to find.
 
-### Example challenge
+## The district office
 
-```json
-{
-  "version": 1,
-  "story_id": "community",
-  "title": "The Last Train",
-  "thread": "Robin Bell",
-  "prompt": "The train has arrived with every seat empty. One suitcase is still warm.",
-  "left": "Open the case",
-  "first": "A tiny train circles the lining, right on time.",
-  "right": "Board the train",
-  "second": "Everyone you know is waiting in the next carriage.",
-  "era": "modern",
-  "starting_region_id": "gbr",
-  "archetype_id": "bacteria",
-  "difficulty_id": "standard",
-  "strain_name": "Night Express",
-  "seed": 140319,
-  "modifier_ids": []
-}
-```
+The first service request is due on day five in a new standard campaign. Read it with **C**. Look at what can leave, which route it takes, when it should arrive and when the office meets again. A promise and a signed receipt are different entries in the ledger. A line can go down in between.
 
-### Optional fields
+There are two shared authorisations for twelve district routes. For example, a crew can leave the pier kitchen in Montevideo for Buenos Aires. While it is away, someone elsewhere may need that authorisation. Check the crew's return terms, the state of the route and the effect on the people still at home. Hearings fall on the first of the month. A crew on its way back still occupies its place until it arrives.
 
-Add either or both fields below to the example object. With `branches`, the original `first` and `second` texts become the next dispatch on their respective routes. The two objects inside `branches` provide their choices and endings in A, B order.
+Select a country and expand its street. **Change view** shows the same district from the other camera. Weather, street traffic, emergency work, closed facilities and electricity can change over time. A site with its own power and a working transmitter can give you different answers.
 
-```json
-{
-  "branches": [
-    {
-      "left": "Lift the engine",
-      "first": "The passengers in the tiny windows point up at you.",
-      "right": "Check its clock",
-      "second": "It stops when the station clock starts."
-    },
-    {
-      "left": "Ask for a ticket",
-      "first": "Their tickets are for the day you were born.",
-      "right": "Pull the brake",
-      "second": "The train stops in front of your childhood home."
-    }
-  ],
-  "trail": [
-    {
-      "region_id": "fra",
-      "clue": "Find a station in Paris.",
-      "title": "The left luggage office",
-      "text": "A porter hands you the lost ticket. Its destination is Rome."
-    },
-    {
-      "region_id": "ita",
-      "clue": "Trace the ticket to Rome.",
-      "title": "Platform zero",
-      "text": "The same porter hands you your suitcase."
-    }
-  ]
-}
-```
+![Street traffic in Paris, March 1919](screens8/paris.jpg)
 
-The code is a `SLOP1-` prefix followed by Base64-encoded UTF-8 JSON. Both formats accept at most 8192 characters. The loader checks the era, country, starting options, route lengths and text fields before building a campaign. Rewards come from fixed templates. No scripts or asset paths are imported.
+## What went to air
 
-## Development
+**B** opens the public desk. A private letter can be in your file even when the paper has no story. Look for a correction or a second account and press **R** to follow it. **Backspace** returns to the earlier page. **L** goes to the location. Press **1–5** to change section, the arrows to browse and **End** to return to the latest report.
 
-- `data/events/story_campaigns.json` contains the authored decision trees, clues, optional goals, contacts and world broadcasts.
-- `src/sim/StoryCampaign.gd` owns the state under `SimState.flavor.story`. It uses no random draws. Choices and investigations are timestamped in the action log. Timed rewards settle on the daily clock and when using an ability.
-- `src/ui/StoryDirector.gd` presents choices, saves pre-choice checkpoints, runs the journal and displays the bonus reel. The original story ending unlocks are stored in the profile.
-- `src/sim/ChallengeCode.gd` validates challenges. `src/ui/ScenarioWorkshop.gd` handles editing and the clipboard.
-- `godot --headless --path . --script res://tests/test_stories.gd` exercises 36 original paths, a hidden opening, save and resume, map clues, both sharing formats, four custom paths and all three eras. It clears the live news queue before checking the saved letters, decisions, evidence and replay editions.
-- For the UI smoke test, point the test process's `APPDATA` at an isolated scratch folder named `story-test`, then run `godot --headless --path . --script res://tools/story_probe.gd -- isolated`. The probe writes a test profile, campaign slots and checkpoints. Running without `--headless` also captures images in the scratch folder.
+- **W** watches the selected report. **T** opens the schedule.
+- On air, **G** opens the guide. **[** and **]** move between editions. **Home** returns to the current programme.
+- **Space** holds the picture. **C** toggles speaker captions, **A** toggles automatic advance and **F** enlarges the picture. Some cues are carried only as text.
+- **Esc** takes you back to the same page. A second press returns to the map.
+
+A location model is an illustration of the place at filing time. A recording has its own source, time and transport controls. Replaying a programme leaves the world clock and the public record untouched.
+
+## What survives
+
+At the result, press **F** for the documentary or **P** for the campaign file. **Page Up** and **Page Down** change chapters. **Space** holds the film. Look for the last letter, the dates on the maps and the before and after views of a district. A world can finish while someone is still waiting for a reply.
+
+Open a saved chapter in the library to branch into a separate slot. Compare the two records to find the decision where they parted. **Career record** keeps discovered outcomes, distinctions, deliveries and unlocks across those worlds. **Tape archive** lets you return to recovered footage.
+
+## Make a challenge
+
+Choose **Scenarios → Scenario workshop**. Keep an unfinished draft locally. Choose a seed and opening, write two or four endings, set follow-up dates and optionally leave two stops on an evidence trail. Rehearse the paths to check what a reader will learn and when. Copy the resulting **SLOP1** code to share the challenge.
+
+You can check a code before loading it into the editor. The workshop also reads its JSON form and keeps up to twenty recent validated challenges. Material unlocked in the career record can give you a new starting draft. A shared challenge set in the porter’s world leaves the discovery of his original story to you.
+
