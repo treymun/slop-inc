@@ -32,6 +32,8 @@ func frontage(w:float,serial:int,detail:bool,hero:bool) -> void:
 		courtyard(w,serial,hero)
 	elif style in EAST:
 		eastern(w,serial,hero)
+	elif info.region=="png" and (serial%3!=1 or hero):
+		stilt_house(w,serial,hero)
 	elif style in PORCH:
 		veranda(w,serial,hero)
 	elif style=="east" and info.region=="kor" and not historic:
@@ -247,6 +249,9 @@ func courtyard(w:float,serial:int,hero:bool) -> void:
 		var bottom:=j*3.223
 		var h:=1.653 if j==0 else 1.278
 		var head:=bottom+h+.368
+		if info.region=="irq" and j>0:
+			oriel(w,bays,bottom,trim,serial+j)
+			continue
 		if j>0:block(.0,bottom,.063,w,.148,.184,trim if style=="balkan" else plaster.lightened(.256))
 		for i in bays:
 			var x:float=(i+.5-bays*.5)*step
@@ -273,7 +278,7 @@ func courtyard(w:float,serial:int,hero:bool) -> void:
 					block(x+step*.415*s,2.546,.253,.269,.16,.446,tile,CERAMIC)
 	if hero:
 		plaque(info.sign,.0,3.196,.328,minf(w*.897,7.239),tile,WHITE)
-		if not low:
+		if not low and info.region!="irq":
 			block(.0,3.751,.722,w-.241,.13,1.491,tile,CERAMIC)
 		for x in [-2.396,2.396]:
 			post(x,.531,1.867,2.281,.137,GOLD,GARAGE,6,.093)
@@ -771,4 +776,103 @@ func outside(lot_width:float,wall_width:float,height:float,depth:float,levels:in
 			var x:float=depth*edge*.287
 			bar(Vector3(x,2.036,.0),Vector3(x,2.617,.935),.088,PINE,WOOD)
 	basis=perspective
+
+
+
+func oriel(w:float,count:int,bottom:float,trim:Color,serial:int) -> void:
+	# Continuous projecting timber shanasheel on the Tigris. The side
+	# return and the triangular knee braces matter in this raking view.
+	var cedar:=trim.darkened(.12) if serial%3!=1 else Color("433c30")
+	var trim_lit:=cedar.lightened(.218)
+	var width:=w-.33
+	var pitch:=width/count
+	var depth:=1.082 if serial%2==1 else 1.273
+	var y:=bottom+.198
+	block(.0,y+1.483,.499*depth,width,2.828,depth,cedar,WOOD)
+	for edge in [0.,2.93]:
+		block(.0,y+edge,depth*.53,width+.21,.247,depth*1.183,cedar,WOOD)
+		block(.0,y+edge+.064,depth*.53,width+.238,.073,depth*1.218,trim_lit,WOOD)
+	for i in count:
+		var x:=(i+.5)*pitch-width*.5
+		for s in [-1.,1.]:
+			var a:float=x+pitch*.343*s
+			bar(Vector3(a,y-.762,.09),Vector3(a,y-.055,depth),.124,cedar)
+			block(a,y-.167,depth*.52,.102,.161,depth*1.196,trim_lit,WOOD)
+		block(x,y+.477,depth,pitch*.831,.473,.093,trim_lit,WOOD)
+		block(x,y+.487,depth+.049,pitch*.783,.381,.089,cedar,WOOD)
+		signal_glass(x,y+1.753,depth+.012,pitch*.861,1.992,false,real(.064,.536))
+		for bar_index in range(5 if fine else 3):
+			var dx:=(bar_index-2.)*.216 if fine else (bar_index-1.)*.433
+			block(x+dx*pitch,y+1.784,depth+.059,.069,2.081,.071,cedar,WOOD)
+		for j in ([.803,1.843,2.081,2.351,2.526,2.715] if fine else [.815,2.17,2.731]):
+			block(x,y+j,depth+.063,pitch,.067,.075,cedar,WOOD)
+	for s in [-1.,1.]:
+		var x:float=s*width*.5
+		block(x,y+1.713,depth*.518,.084,1.97,depth*.788,GLASSY,GLASS,.56)
+		for divider in [.165,.509,.873]:
+			block(x,y+1.715,depth*divider,.142,2.049,.084,cedar,WOOD)
+		for r in [.67,2.,2.319,2.562,2.771]:
+			block(x,y+r,depth*.5,.164,.059,depth*.984,cedar,WOOD)
+
+
+func stilt_house(w:float,serial:int,hero:bool) -> void:
+	# Lifted store houses. Deep shaded landing below the exposed rafters.
+	var width:=minf(w-.327,8.27)
+	var h:=1.392 if serial%2==0 else 2.037
+	var y:=h+3.171
+	var pitch:=.511 if historic else .383
+	var wall:=dye(Color("b3895f"),.18)
+	var gum:=Color("61412d")
+	var roof_tint:=Color("705537") if historic else (Color("944633") if serial%2==0 else Color("5e7273"))
+	var panel:=width/4.
+	for i in 5:
+		var x:=(i-2)*panel
+		for z in [-6.84,-.19,1.51]:
+			post(x,z,-.171,h+.396,.123,gum,WOOD,7)
+			if i%2==0 and z>.0:
+				post(x,z,h-.064,y+.361,.089,gum,WOOD,7)
+		if i==2:
+			continue
+		var next:=x+panel*(1. if i<2 else -1.)
+		bar(Vector3(x,.198,1.489),Vector3((next+x)*.5,h-.061,1.489),.124,gum)
+	block(.0,h-.086,-2.661,width+.214,.348,8.721,gum,WOOD)
+	block(.0,h+1.58,-3.876,width,3.16,7.727,wall,WOOD)
+	var landing:=Vector3.UP*h
+	basis.origin+=landing
+	entrance(.0,1.475,2.374,gum,LINEN,hero)
+	basis.origin-=landing
+	for sign in [-1.,1.]:
+		var x:float=width*.319*sign
+		block(x,h+1.871,.093,width*.214,1.426,.203,gum,WOOD)
+		signal_glass(x,h+1.871,.204,width*.184,1.174,hero,.427)
+		for j in range(6):
+			block(x,h+1.379+j*.211,.272,width*.197,.072,.2,gum,WOOD)
+		var run:=width*.463
+		if sign>.0:
+			block(.0,h+.872,1.494,run*2.,.103,.102,gum,WOOD)
+		for j in 7:
+			var rail_x:float=sign*(.082+run*j/6.)
+			if rail_x>-.433*width:
+				block(rail_x,h+.487,1.493,.071,.783,.074,gum,WOOD)
+		var rise:float=tan(pitch)*width*.5
+		for z in [-7.811,-.003]:
+			var a:=Vector3(.0,y-.034,z)
+			face(a,a+Vector3.RIGHT*width*.5*sign,a+Vector3.UP*rise,a,wall,WOOD)
+		var pivot:=Vector3(width*.287*sign,y+.43*rise,-2.961)
+		box(pivot,Vector3(width*.604/cos(pitch),.169,10.961),roof_tint,EAVE,.5,Basis(Vector3.BACK,-pitch*sign))
+		bar(Vector3(.0,y+rise,2.417),Vector3(width*.584*sign,y-rise*.168,2.417),.147,LINEN)
+		block(sign*width*.467,y-.139,-2.907,.172,.219,10.821,gum,WOOD)
+		bar(Vector3(sign*width*.463,y-.12,1.834),Vector3(.0,y+rise*.942,1.834),.093,gum)
+	block(.0,y+rise,-2.97,.214,.273,11.427,roof_tint)
+	block(.0,y-.168,2.183,width*.981,.179,.141,gum,WOOD)
+	for edge in [1.617,2.221]:
+		bar(Vector3(width*.44,-.141,edge),Vector3(-width*.441,h-.101,edge),.161,gum)
+	bar(Vector3(width*.44,.79,2.221),Vector3(-width*.441,h+.836,2.221),.092,gum)
+	for i in 8:
+		var step_x:=width*.439-(i+.5)*width*.11
+		var step_y:=(i+.5)*h/8.
+		block(step_x,step_y,1.921,width*.126,.167,.687,wall,WOOD)
+		if i%2==0:post(step_x,2.221,step_y-.093,step_y+.821,.049,gum,WOOD,6)
+	if hero:
+		plaque(info.sign,.0,y-.448,1.885,minf(width*.723,6.481),MOSS,LINEN)
 

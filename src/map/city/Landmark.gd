@@ -42,7 +42,7 @@ func make(profile:Dictionary,detail:bool) -> void:
 		block(.0,.096,-3.,45.091,.371,29.494,STONEWORK)
 		for j in 15:
 			block(21.-j*3.,-.904,11.87,.347,2.03,.561,SHALE)
-		if design not in ["shells","beacon","cranes","derrick","bastion","castle","salvo","cn","auckland","minato","shard"]:
+		if design not in ["dome","istanbul","shells","beacon","cranes","derrick","bastion","castle","salvo","cn","auckland","minato","shard"]:
 			for j in [-1.,1.]:
 				wing(j*13.62,6.,.27,14.,real(6.,11.),STONEWORK)
 	elif bridge:
@@ -574,6 +574,12 @@ func stone_hall() -> void:
 
 
 func court() -> void:
+	if design=="dome" and info.region=="irq":
+		shrine()
+		return
+	if design=="istanbul":
+		terraces()
+		return
 	var blue:=design=="bluedome"
 	var oxide:=design=="mosque"
 	var height:=11.741
@@ -582,11 +588,6 @@ func court() -> void:
 	post(.0,.0,height,height+3.545,6.992,stone,STONE,14)
 	var tint:=COPPER if not blue else Color("1c8ba1")
 	bell(.0,.0,height+3.493,7.923,tint,blue)
-	if design=="istanbul":
-		for s in [-1.,1.]:
-			bell(7.384*s,3.,height,4.691,SLATE)
-			wing(7.621*s,6.778,.0,6.98,11.781,stone)
-			spire("needle",s*9.721,-7.,21.336,3.971,stone)
 	if design=="dome":
 		for s in [-1.,1.]:bell(s*9.613,1.031,11.793,2.176,GILT,true)
 	else:
@@ -642,6 +643,25 @@ func cupola() -> void:
 
 
 func temple() -> void:
+	if design=="bastion" and info.region=="sur":
+		# Low brick rampart and the white-painted gables above it.
+		var rust:=Color("89412a")
+		for i in range(-2,3):
+			var x:=i*7.788
+			wing(x,7.617,.0,7.861,4.392,rust,false,16.971)
+			if i%2==0:
+				post(x,5.141,.0,4.896,5.074,rust,STONE,5,4.436)
+				post(x,5.141,4.537,5.152,4.647,CLAY,STONE,5)
+				front(x,3.883,9.32,1.115,.664,DARK)
+			else:
+				wing(x,4.722,4.26,7.461,6.832,IVORY)
+				for side in [-1.,1.]:
+					var eave:float=x+4.136*side
+					face(Vector3(eave,11.012,5.28),Vector3(x,14.136,5.28),Vector3(x,14.136,-4.11),Vector3(eave,11.012,-4.11),OXIDE,EAVE)
+				face(Vector3(x-3.651,10.914,4.91),Vector3(x+3.651,10.914,4.91),Vector3(x+.02,14.12,4.91),Vector3(x-.02,14.12,4.91),IVORY)
+				front(x,12.114,4.937,1.48,1.32,SHALE)
+		post(.0,3.021,4.114,16.471,.139,IVORY,METAL,6)
+		return
 	if historic and info.region=="grc":
 		# Cylindrical White Tower above Salonika's seaward path.
 		post(.0,.0,.0,2.34,10.26,ASH,STONE,23,9.32)
@@ -688,12 +708,12 @@ func temple() -> void:
 			var x:float=s*11.491
 			var torus:=design in ["bastion","ridgefort"]
 			if torus:
-				post(x,3.,6.,high,4.122,col,STONE,9,3.196)
+				post(x,3.,.02,high,4.641,col,STONE,9,3.196)
 				post(x,3.,high-.627,high,3.61,BRONZE,STONE,9)
 				for i in range(7):
 					block(x+2.731*cos(TAU*i/7.),high+.587,3.+2.731*sin(TAU*i/7.),.968,1.397,1.136,col)
 			else:
-				wing(x,6.39,8.,5.1,high-8.,col)
+				wing(x,6.39,.0,5.1,high,col)
 				post(x,3.211,high,high+6.147,4.31,roof,METAL,4,.412)
 				post(x,3.211,high+5.879,high+8.922,.121,GILT,METAL,6,.041)
 		return
@@ -1019,4 +1039,80 @@ func outcrop(y:float,r:float,tint:Color,dry:bool) -> void:
 				for j in [-1.,1.]:
 					box(home+Vector3(.971*j,.614,2.395),Vector3(.831,.93,.076),DARK_GLASS,GLASS,.18)
 		last=q
+
+
+
+func terraces() -> void:
+	# Descending hemidomes, lead roof and a wall of arcades on the strait.
+	var stone:=Color("c6b397")
+	var lead:=Color("566373")
+	wing(.0,5.326,.0,22.78,8.71,stone)
+	post(.0,.0,5.,18.962,8.13,stone,STONE,16,7.771)
+	post(.0,.0,18.749,19.087,8.332,stone.lightened(.18),STONE,16)
+	bell(.0,.0,19.061,8.127,lead)
+	for i in 19:
+		var d:=Vector3(cos(i*TAU/19.),0.,sin(i*TAU/19.))*7.79
+		box(d+Vector3.UP*17.391,Vector3(.643,1.901,.633),DARK,CITY)
+	for side in [-1.,1.]:
+		for j in 2:
+			var x:float=side*(11.337+2.691*j)
+			var z:float=6.21-13.628*j
+			var h:float=28.384+5.717*j
+			post(x,z,.0,h,1.071,stone,STONE,10,.667)
+			for y in [h-11.61,h-6.713,h-1.936]:
+				post(x,z,y-.794,y,.85,IVORY,STONE,10,1.306)
+				post(x,z,y,y+.289,1.303,IVORY,STONE,10)
+			post(x,z,h,h+5.941,.861,lead,METAL,10,.071)
+			post(x,z,h+5.894,h+6.574,.118,BRASS,METAL,6)
+		for level in 2:
+			var x:float=(7.542+level*4.614)*side
+			var h:=13.612-level*5.21
+			var z:=level*1.65
+			var radius:=5.711-level*1.828
+			post(x,z,.0,h,radius,stone,STONE,14)
+			post(x,z,h-.314,h,radius*1.05,IVORY,STONE,14)
+			bell(x,z,h,radius,lead)
+		for row in 4:
+			var y:=7.292-1.42*row
+			var x:float=side*(6.241+row*3.369)
+			wing(x,8.12,.0,3.667,y,stone,false)
+			bell(x,6.981,y,1.587,lead)
+	wing(.0,9.716,.0,19.27,5.382,stone,false)
+	for j in range(-3,4):
+		var x:=j*2.566
+		front(x,1.618,9.765,1.817,3.181,DARK)
+		arch(x,3.118,9.813,.935,1.307,IVORY,DARK,STONE,.23,.14)
+
+
+func shrine() -> void:
+	# Twin gilded drums and a recessed tiled iwan over the riverfront.
+	var glaze:=Color("0f6471")
+	var stone:=Color("d2a367")
+	var gold:=Color("e6a238")
+	wing(.0,5.766,.0,27.316,8.253,stone,false)
+	for sign in [-1.,1.]:
+		var x:float=5.576*sign
+		post(x,-1.351,8.,14.381,4.848,stone,STONE,16)
+		post(x,-1.351,10.622,11.773,4.987,glaze,STONE,16)
+		post(x,-1.351,13.051,14.426,5.158,glaze,STONE,16)
+		bell(x,-1.351,14.236,5.363,gold,true)
+		for j in 2:
+			var px:float=sign*(11.084+2.152*j)
+			var z:=4.279-j*9.721
+			var h:=21.916-j*2.531
+			post(px,z,.0,h,1.187,stone,STONE,12,.926)
+			post(px,z,h-5.,h-1.8,1.04,glaze,STONE,12)
+			post(px,z,h-3.621,h-2.737,1.13,gold,METAL,12,1.771)
+			post(px,z,h-2.734,h-2.267,1.771,glaze,STONE,12)
+			bell(px,z,h,1.472,gold,true)
+		for j in 4:
+			var pos:float=(5.421+j*3.913)*sign
+			wing(pos,7.53,.0,3.887,6.669,stone,false)
+			front(pos,1.912,7.573,2.57,3.929,DARK)
+			arch(pos,3.843,7.626,1.289,1.731,glaze,DARK,STONE,.27,.24)
+	block(.0,5.981,6.47,8.354,11.996,3.724,glaze,31)
+	front(.0,3.247,8.461,5.491,6.428,DARK)
+	arch(.0,6.43,8.49,2.746,3.941,IVORY,DARK,STONE,.28,.26)
+	for j in 11:
+		block((j-5.)*.709,11.326,8.411,.399,.391,.212,gold,METAL)
 

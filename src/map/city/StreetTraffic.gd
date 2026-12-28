@@ -57,7 +57,13 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 	material=mat
 	if seafront:
 		var local:=Vessels.new()
-		if city.info.architecture=="swahili" or city.info.architecture=="gulf" and historic:
+		var district:=str(city.info.region)
+		if district in ["dji","ago","jpn","can","nld","cmr","cod","nzl","nig","bel","deu","gbr"]:
+			local.tug(Color("c55033") if district in ["jpn","dji","nld","deu","can"] else Color("cd9a37"),historic)
+		elif district in ["vnm","tha","khm","idn","tto","sur","cub","irq","brn","mys","ind","moz","grc","tur","png","aze","swe","fin","gab","mdg","mli"]:
+			var tint:=Color("366958") if district in ["vnm","cub","ind","irq","aze","mdg"] else (Color("bb5c2f") if district in ["png","tur","swe","mli"] else Color("415c87"))
+			local.launch(tint,district not in ["aze","grc","sur","swe","mdg","fin"])
+		elif city.info.architecture in ["swahili","gulf"] or district in ["egy","ken","omn","yem"]:
 			local.dhow()
 		elif historic:
 			local.lighter()
@@ -65,7 +71,7 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 			local.cutter()
 		alongside=vehicle(local,1.,false)
 		berthing=Vector3(-7.647,-1.343,-14.872)
-		if city.info.layout=="quay" and city.section in ["slips","fingers","bulk","lighters"] and city.info.terrain not in ["ice","ridge","mountain"] and city.info.landmark not in ["lagos","bridge"]:
+		if city.info.layout=="quay" and city.section in ["slips","fingers","bulk","lighters"] and city.info.terrain not in ["ice","ridge","mountain"] and city.info.landmark not in ["lagos","bridge"] and city.info.region not in ["swe","jpn","dji"]:
 			var liner:=Vessels.new()
 			liner.packet(historic)
 			steamer=vehicle(liner,1.,false)
@@ -87,6 +93,12 @@ func build(city, mat: ShaderMaterial, level: int) -> void:
 			var idle:=i>7
 			if historic:
 				model.motor(PAINT[absi(city.info.seed+i)%6].darkened(.32),i%2==int(freighter),city.info.palms or (i%3==int(city.hillside)))
+			elif city.info.region=="cub" and i in [1,2,5]:
+				model.convertible([Color("b15656"),Color("36a59f"),Color("2a7f98")][i%3])
+			elif city.info.region=="ago" and i in [1,4]:
+				model.van(false,true)
+			elif city.info.region in ["irq","dji","png"] and i in [1,3]:
+				model.utility(Color("dacea8"),city.info.region!="irq")
 			elif i==3 and (office_van or hall):
 				model.van(false)
 			elif shuttles and i in [0,3]:

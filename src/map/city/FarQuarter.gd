@@ -66,7 +66,10 @@ func distant_bank() -> void:
 		if historic:h*=.631
 		if quarter in ["cart","cliff","cove","jungle","jetty"]:h*=.594
 		at(Vector3(x,.142,z),PI*.5)
-		lot(span*.977,h,i,false)
+		if info.region=="irq":
+			river_garden(span,h,i)
+		else:
+			lot(span*.977,h,i,false)
 		if i%3==0:
 			for j in 3:post(j*1.536,1.272,-1.823,.097,.119,INK,STONE,6)
 	if quarter not in ["tower","slab","gables"]:
@@ -180,4 +183,35 @@ func copse(w:float,h:float,cold:bool) -> void:
 			var tone:=MOSS if tree else Color("756b36")
 			post(x,-r,y-.941,h1,.176,BARK,TIMBER_ID,5,.098)
 			post(x,-r,h1-.324,h1+.874,w*.19,dye(tone,.283),LEAF,6,w*.063)
+
+
+
+func river_garden(w:float,h:float,j:int) -> void:
+	# Date palms punctuate the bank between low houses. The entire block
+	# sits behind the embankment, beyond the path of the working vessels.
+	var colour:=MORTAR if j%2==0 else OAT
+	h*=.77
+	if j%3!=1:
+		block(.0,h*.5,-5.51,w*.973,h,7.831,colour,33)
+		block(.0,h,-5.486,w,.318,8.124,colour.lightened(.164))
+		block(w*.137,h+.782,-6.627,w*.479,1.783,3.617,colour)
+		block(.0,h*.386,-1.432,w*.894,h*.512,.473,BARK,30)
+		for i in 4:
+			front((i-1.5)*w*.227,h*.421,-1.17,w*.171,h*.291,DARK,CITY,2.188)
+		block(.0,h*.677,-1.172,w*.932,.201,1.116,TERRA)
+	else:
+		block(.0,.634,-3.618,w*1.016,1.544,6.339,MOSS,LEAF)
+	block(.0,.626,.174,w*1.022,1.343,.379,colour)
+	if j%4==0:return
+	for k in (3 if j%3==1 else 1):
+		var root:=Vector3(real(-.403,.395)*w,.0,-.612-1.32*k)
+		var crown:=root+Vector3(real(-.887,.79),real(8.01,14.11),.717)
+		tube(root,crown,.219,BARK,30,6,.141)
+		for f in (14 if fine else 8):
+			var side:=Vector3(cos(f*2.418),.0,sin(f*2.418))
+			var spread:=side.cross(Vector3.UP)*.594
+			var tip:=crown+side*real(2.471,4.003)+Vector3.UP*real(-2.15,1.444)
+			var fold:=tip.lerp(crown,.566)+Vector3.UP*.882
+			var tint:=MOSS.lightened(real(.0,.15))
+			face(crown,fold+spread,tip,fold-spread,tint,LEAF)
 

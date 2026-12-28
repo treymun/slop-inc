@@ -352,6 +352,13 @@ func parterre() -> void:
 
 
 func waterfront() -> void:
+	# These ports have a recognisable opposing shoreline even in the
+	# reverse view, where the main street falls behind the camera.
+	if info.region=="swe": _islands()
+	if info.region=="cub": _harbour_mouth()
+	if info.region=="sur": _river_estates()
+	if info.region=="dji": _causeway()
+	at(Vector3.ZERO)
 	# A mooring for small craft is kept clear at x -7.6 by z -15.
 	# The civic pier nearest the lens belongs to the local office.
 	match section:
@@ -414,14 +421,16 @@ func waterfront() -> void:
 						for i in top:
 							crate(Vector3(-8.42-6.61*j,.0+i*2.38,-31.-r*3.19),r+2*j+i)
 		"slips":
-			for i in 2:
+			if info.region=="jpn":
+				_bonded_wharf()
+			for i in (0 if info.region=="jpn" else (1 if info.region=="swe" else 2)):
 				var z:float=-31.-14.38*i
 				var x:float=-13.462
 				jetty(-4.9,z,13.713,11.55)
 				at(Vector3(x,.0,z),PI*.5)
 				ferry_shelter(9.71,8.9,4.4)
 			at(Vector3.ZERO)
-			for s in [-1.,1.]:
+			for s in ([] if info.region=="jpn" else [-1.,1.]):
 				var high:=Vector3(-15.67,.42,-24.324+s*2.013)
 				var end:=Vector3(-25.4,-1.411,high.z)
 				bar(high,end,.294,PINE)
@@ -806,4 +815,130 @@ func municipal() -> void:
 			block(x-.56,.976,d,.39,1.626,.444,CHALK)
 			block(x-.631,1.164,d+.233,.27,.421,.077,DARK)
 			block(x-.631,1.331,d+.296,.197,.079,.034,GLINT,LAMP,.26)
+
+
+
+func _islands() -> void:
+	# A second quay across the sound. Narrow ochre gables cluster
+	# around a patinated spire with an open lantern.
+	var copper:=Color("436e68")
+	var stones:=[Color("d49755"),Color("b96033"),Color("b88360"),Color("dcab67"),Color("dcceaf")]
+	for i in 14:
+		var z:=20.-8.032*i
+		var x:= -92.+.13*z
+		at(Vector3(x,.24,z),1.429)
+		block(.0,-1.03,-8.,8.31,2.09,22.745,GREY)
+		block(.0,.02,2.719,8.38,.33,.43,CHALK)
+		var h:=float([9.,16.,13.,11.,13.,15.,16.,12.,16.,20.,17.,12.,13.,11.][i])*.91
+		var tint:Color=stones[(i+i/3)%stones.size()]
+		block(0.,h*.5,-5.43,8.12,h,10.58,tint,PLASTER)
+		block(0.,h,-5.43,8.457,.31,11.,CHALK)
+		var top:=copper if i%3!=1 else TERRACOTTA
+		roof(Vector3(.0,h+.17,-5.38),8.625,11.43,2.916,top)
+		face(Vector3(-4.01,h,.097),Vector3(4.01,h,.097),Vector3(.07,h+2.964,.097),Vector3(-.07,h+2.964,.097),tint)
+		if i%2==1: block(-1.88,h+1.186,-2.113,.627,3.34,.816,tint)
+		for j in range(3):
+			if fine or i%2==0:
+				for k in int(h/3.15):
+					front(-2.532+j*2.532,1.271+3.182*k,-.117,1.13,1.736,DARK,CITY,2.1)
+	at(Vector3(-108.,.0,-32.89))
+	block(.0,12.,.0,10.,24.,10.,Color("8c4333"))
+	for y in [22.35,24.]:block(.0,y,.0,10.791,.42,10.791,copper)
+	post(0.,.0,24.,30.,6.717,copper,STONE,8,2.75)
+	for i in 8:
+		var a:=TAU*i/8.
+		post(cos(a)*2.32,sin(a)*2.32,29.9,34.26,.256,IRON,METAL,6)
+	post(.0,.0,34.1,37.,3.232,copper,STONE,8,2.22)
+	post(.0,.0,36.947,51.,2.283,copper,STONE,8,.126)
+	post(.0,.0,50.1,52.41,.136,GOLD,METAL,6)
+	at(Vector3.ZERO)
+
+
+func _bonded_wharf() -> void:
+	# Red brick bonded warehouses. Stone ties, wood loading doors and
+	# timber hoist rails above the galleries survive the change of era.
+	jetty(-4.99,-39.,19.86,27.571)
+	at(Vector3(-15.,.0,-39.))
+	var wall:=Color("a3482c")
+	block(.0,4.118,.0,15.232,8.22,22.324,wall,STONE)
+	roof(Vector3(.0,8.232,.0),15.81,22.933,2.126,SHALE)
+	face(Vector3(-7.67,8.183,11.182),Vector3(7.67,8.183,11.182),Vector3(.028,10.243,11.182),Vector3(-.028,10.243,11.182),wall,STONE)
+	for f in range(2):
+		var y:=4.042*f
+		block(.0,y+.293,11.08,15.488,.282,.617,CHALK)
+		for j in range(-2,3):
+			var x:=j*2.954
+			front(x,y+2.08,11.181,1.634,2.74,PITCH)
+			front(x,y+1.832,11.212,1.472,2.158,OAK,TIMBER)
+			block(x,y+3.519,11.237,1.816,.246,.286,CHALK)
+			block(x-1.386,y+2.,11.24,.468,4.29,.468,wall.darkened(.061),STONE)
+		for s in [-1.,1.]:
+			for k in range(7):
+				block(7.7*s,y+2.,-9.+k*3.,.416,3.72,.592,wall)
+				block(7.648*s,y+2.,-7.5+k*3.,.18,2.361,1.179,PITCH)
+	block(.0,8.616,11.803,.287,.351,4.391,IRON)
+	wire(Vector3(.0,8.548,13.947),Vector3(.0,3.712,13.947),.114,.049,DARK)
+	for j in 2:
+		at(Vector3(-24.,.0,-31.-17.*j),-.673)
+		if historic:
+			harbour_arm()
+		else:
+			for s in [-1.,1.]:
+				post(s*1.6,-.72,-1.876,12.3,.337,LACQUER,METAL,8)
+			block(.0,11.89,.0,3.731,1.979,3.761,LACQUER)
+			block(.0,13.476,7.,.613,.877,23.11,LACQUER)
+			post(.0,-.72,12.,18.731,.338,CHALK,METAL)
+			for s in [-1.,1.]:
+				wire(Vector3(.0,18.62,-.72),Vector3(.0,13.571,7.+s*10.),.746,.109,DARK)
+			wire(Vector3(.0,13.381,17.73),Vector3(.0,6.287,17.73),.2,.058,DARK)
+	at(Vector3.ZERO)
+
+
+func _harbour_mouth() -> void:
+	# The fort on the rocky point opposite the seafront.
+	at(Vector3(-102.,-.27,-63.),.785)
+	var sandstone:=Color("b59562")
+	block(-22.,-1.,-2.,94.,3.78,33.028,sandstone.darkened(.278))
+	for j in 11:
+		post(19.-6.*j,14.+4.27*sin(1.721*j),-1.37,1.071+1.428*cos(.737*j),7.,GREY,STONE,7,3.721)
+	block(.0,4.07,.0,44.,7.16,22.,sandstone)
+	for k in range(-4,5):
+		front(k*4.789,5.726,11.024,1.533,.93,DARK)
+		block(k*4.789,8.183,10.31,3.452,1.227,1.56,sandstone)
+	for x in [-19.,19.]:
+		post(x,8.,.83,9.576,7.48,sandstone,STONE,7,5.291)
+		post(x,8.,9.534,10.232,5.66,CHALK,STONE,7)
+	post(6.48,4.16,7.432,25.9,3.144,CHALK,STONE,13,2.437)
+	post(6.48,4.16,25.39,26.61,3.167,IRON,METAL,13)
+	post(6.48,4.16,26.562,29.018,2.009,GOLD,BEACON,13,1.997)
+	post(6.48,4.16,28.976,31.03,2.563,RED,METAL,13,.273)
+	at(Vector3.ZERO)
+
+
+func _river_estates() -> void:
+	# Timber houses standing above the high water mark.
+	for i in 7:
+		var z:=.462-8.973*i
+		at(Vector3(-48.,.441,z),PI*.5)
+		var wall:=Color("dad8be") if i%2 else Color("c6b38a")
+		var h:=6.777+(i%3)*1.738
+		block(.0,h*.5,-6.,8.942,h,11.3,wall,TIMBER)
+		roof(Vector3(.0,h,-5.348),9.029,13.432,4.64,PITCH)
+		face(Vector3(-4.42,h,.733),Vector3(4.42,h,.733),Vector3(.036,h+4.49,.733),Vector3(-.036,h+4.49,.733),wall,TIMBER)
+		for j in [-1.,.0,1.]:
+			for y in [2.173,5.422]:front(j*2.863,y,-.326,1.483,2.234,VERDE)
+			block(j*3.812,3.281,1.427,.167,6.476,.203,CHALK)
+		block(.0,3.614,.472,8.521,.279,2.326,CHALK)
+		block(.0,6.421,.472,8.521,.277,2.326,PITCH)
+	at(Vector3.ZERO)
+
+
+func _causeway() -> void:
+	# A line of breakers and a second service wharf in the distance.
+	block(-56.,-1.08,-106.,92.,2.742,11.8,Color("a08b73"))
+	for j in 7:
+		var x:float= -47.-j*7.
+		post(x,-102.,-1.946,1.71+cos(j),5.526,GREY,STONE,6,2.147)
+		block(x,2.398,-106.,5.764,4.164,6.91,CHALK)
+		roof(Vector3(x,4.538,-106.),6.03,7.64,1.643,Color("847457"))
 

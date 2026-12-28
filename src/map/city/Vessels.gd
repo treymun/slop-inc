@@ -152,3 +152,51 @@ func lighter() -> void:
 		block(.0,1.296,z,1.569,.666,.796,Color("978262"),30)
 		for s in [-1.,1.]:block(s*.651,1.288,z,.054,.717,.817,TAR)
 
+
+
+func launch(colour:Color,canvas:bool=true) -> void:
+	# Shallow-draught passenger launch with a light shade above the seats.
+	hull(1.332,6.907,.864,.437,colour)
+	for i in 7:
+		block(.0,1.124,-3.688+1.291*i,2.216,.159,.471,SPRUCE)
+		block(.0,1.331,-3.944+1.291*i,2.141,.424,.129,TEAK)
+	if canvas:
+		for s in [-1.,1.]:
+			for z in [-4.228,-1.528,1.539,4.277]:
+				post(.984*s,z,.918,2.839,.048,TEAK,METAL,6)
+			box(Vector3(.619*s,2.844,.0),Vector3(1.261,.073,9.18),colour,SAIL,.51,Basis(Vector3.BACK,-.212*s))
+			for k in 7:
+				box(Vector3(.618*s,2.894,-4.18+k*1.352),Vector3(1.271,.041,.231),LINEN,SAIL,.51,Basis(Vector3.BACK,-.212*s))
+			block(1.186*s,2.634,.0,.095,.228,9.15,colour,SAIL)
+	post(.0,5.453,1.116,2.637,.06,TEAK)
+	post(.0,5.453,2.61,2.786,.132,SHIP_LIGHT,LAMP)
+	block(.0,.616,-6.674,.692,1.682,.716,TAR,METAL)
+	block(.0,1.236,-6.667,.744,.471,.779,colour,METAL)
+
+
+func tug(trim: Color, coal:bool=false) -> void:
+	hull(1.958,6.863,1.576,.439,TAR)
+	for side in [-1.,1.]:
+		block(side*1.878,1.428,.116,.141,.337,6.272,trim)
+		for j in 6:
+			var z:float=-4.148+j*1.613
+			tube(Vector3(1.462*side,1.311,z),Vector3(1.975*side,1.311,z),.435,TAR,METAL,9)
+			post(1.537*side,z,1.679,2.394,.047,TRIM,METAL,6)
+		block(1.533*side,2.391,-.081,.103,.064,8.228,TRIM,METAL)
+		block(side*.689,1.948,-4.132,.262,.545,1.783,SPRUCE)
+	block(.0,2.533,-.374,2.429,1.719,5.416,trim)
+	block(.0,3.392,.959,2.743,.181,3.279,TAR,METAL)
+	block(.0,3.964,.953,2.378,1.031,2.638,WINDOW,METAL)
+	for side in [-1.,1.]:
+		for z in [-.341,.926,2.231]:
+			post(1.202*side,z,3.353,4.469,.074,LINEN,METAL)
+		post(.472*side,2.217,3.411,4.479,.071,LINEN,METAL)
+	block(.0,4.467,.946,2.778,.142,2.876,TRIM,METAL)
+	post(.0,-1.922,3.141,6.929 if coal else 4.822,.478,TAR,METAL,9,.372)
+	post(.0,-1.922,5.766 if coal else 4.23,6.377 if coal else 4.523,.462,trim,METAL,9,.442)
+	post(.0,1.782,4.48,6.293,.084,TEAK)
+	block(.0,5.812,1.771,1.354,.088,.083,TEAK)
+	post(.0,1.782,6.284,6.471,.101,SHIP_LIGHT,LAMP,8)
+	post(.0,5.682,1.42,3.12,.079,TEAK)
+	wire(Vector3(.0,5.927,1.772),Vector3(.0,2.949,5.682),.221,.036,TEAK)
+

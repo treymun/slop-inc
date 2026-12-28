@@ -65,14 +65,12 @@ func _init() -> void:
 	_window.visible=false
 	_window.name="StreetWindow"
 	set_process(false)
-
-
-func _ready() -> void:
+	# Give every internally owned control a parent immediately. A host
+	# can discard an unopened archive card before it ever becomes ready.
 	add_child(_port)
 	_window.add_theme_stylebox_override("panel",ThemeFactory.make_panel_style(
 		ThemeFactory.COL_PANEL_SOLID,ThemeFactory.COL_BORDER_BRIGHT,2,1,13,10))
 	add_child(_window)
-	_window.add_to_group("country_panorama")
 	var body:=VBoxContainer.new()
 	body.add_theme_constant_override("separation",7)
 	_window.add_child(body)
@@ -116,6 +114,10 @@ func _ready() -> void:
 	_label(_report,ThemeFactory.font_body(),13,ThemeFactory.COL_TEXT_MUTED)
 	body.add_child(_details)
 	body.add_child(_report)
+
+
+func _ready() -> void:
+	_window.add_to_group("country_panorama")
 	visibility_changed.connect(_visibility)
 	thumbnail.visibility_changed.connect(_visibility)
 	_window.visibility_changed.connect(_visibility)
@@ -131,8 +133,14 @@ func _label(label:Label,font:Font,px:int,tint:Color) -> void:
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 
+func _notification(what:int) -> void:
+	# A host may parent the thumbnail separately from the panorama.
+	if what==NOTIFICATION_PREDELETE and is_instance_valid(thumbnail) and not thumbnail.get_parent():
+		thumbnail.free()
+
+
 func _visibility() -> void:
-	if not is_inside_tree():return
+	if not is_inside_tree() or not is_instance_valid(thumbnail):return
 	if not is_visible_in_tree():
 		_window.hide()
 	var wanted:=is_visible_in_tree() and (_window.visible or thumbnail.is_visible_in_tree())
@@ -176,13 +184,14 @@ func toggle_panorama() -> void:
 
 
 func _switch() -> void:
-	if not _scene or not _window.visible:return
+	if not _scene or _loaded!=_requested or not _window.visible:return
 	_angle=1-_angle
 	_street.camera=_camera_name()
 	_caption()
 	_scene.camera_view(_angle)
 	_dirty=true
 	if _transition:_transition.kill()
+	_image.self_modulate.a=1.
 	if not bool(GameState.settings.get("reduced_motion",false)):
 		_image.self_modulate.a=.69
 		_transition=create_tween()
@@ -216,6 +225,9 @@ func _address() -> void:
 	var previous:=_requested
 	_requested="%s/%s/%s/%d"%[_atlas.era,_street.region,city,_quality]
 	if previous!=_requested:
+		if _job==-1:_draft=null
+		if _transition:_transition.kill()
+		_image.self_modulate.a=1.
 		if _scene:_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		_angle=0
 		var ready_here:=_scene and _loaded==_requested
@@ -256,7 +268,9 @@ func _caption() -> void:
 func update_view(data:SimData,state:SimState,rid:String,_loss:float,_active:float,_cured:float,_risen:float) -> void:
 	var fields:=Conditions.sample(data,state,rid)
 	if fields.is_empty():return
-	var preset:=str(GameState.settings.get("graphics_quality","high"))
+	var preset:=str(GameState.settings.get("street_detail","auto"))
+	if preset not in ["low","medium","high"]:
+		preset=str(GameState.settings.get("graphics_quality","high"))
 	var level:=0 if preset=="low" else (1 if preset=="medium" else 2)
 	var options:=str([level,GameState.settings.get("high_contrast"),GameState.settings.get("reduced_motion"),
 		GameState.settings.get("reduce_flashing"),GameState.settings.get("bloom"),GameState.settings.get("bloom_strength")])
@@ -278,15 +292,24 @@ func update_view(data:SimData,state:SimState,rid:String,_loss:float,_active:floa
 
 
 func _exit_tree() -> void:
+	if _transition:
+		_transition.kill()
+		_transition=null
+	_image.self_modulate.a=1.
+	_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	if _job!=-1:
 		WorkerThreadPool.wait_for_task_completion(_job)
 		_job=-1
+	_job_address=""
+	_draft=null
+	_present=false
+	set_process(false)
 
 
 func _prepare() -> void:
 	if _scene:
 		_port.remove_child(_scene)
-		_scene.queue_free()
+		_scene.free()
 	_scene=Street.new()
 	_port.add_child(_scene)
 	_scene.build(_atlas,_quality,_street,_draft)
@@ -302,8 +325,10 @@ func _process(delta:float) -> void:
 		if WorkerThreadPool.is_task_completed(_job):
 			WorkerThreadPool.wait_for_task_completion(_job)
 			_job=-1
-			if _job_address!=_requested or not _present:_draft=null
 		elif _requested!=_loaded or not _present:return
+	# A result can also be waiting for the short thumbnail delay when
+	# another city is selected. Never attach the previous site's geometry.
+	if _job==-1 and (_job_address!=_requested or not _present):_draft=null
 	if not _present:
 		set_process(false)
 		return

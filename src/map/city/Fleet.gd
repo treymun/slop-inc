@@ -131,9 +131,9 @@ func car(tint: Color, compact: bool = false) -> void:
 	axle(-1.331,.326,.833)
 
 
-func van(medical: bool=true) -> void:
-	var stripe:=RESCUE if medical else Color("d1a333")
-	var paint:=Color("ddd9c4") if medical else Color("7e8b87")
+func van(medical: bool=true, shuttle:bool=false) -> void:
+	var stripe:=RESCUE if medical else (Color("285a9b") if shuttle else Color("d1a333"))
+	var paint:=Color("ddd9c4") if medical else (Color("e3e0c7") if shuttle else Color("7e8b87"))
 	block(0.,.501,0.,2.042,.423,5.251,TRIM,METAL)
 	block(0.,1.259,.026,2.097,1.436,5.318,paint,PAINT)
 	block(0.,2.17,-.752,2.142,.904,4.058,paint,PAINT)
@@ -160,6 +160,14 @@ func van(medical: bool=true) -> void:
 			block(x,1.89,-1.181,.081,.266,.792,stripe)
 		else:
 			block(x,1.832,-.883,.058,.659,1.794,INTERIOR,METAL)
+	if shuttle:
+		block(.0,1.072,-2.646,1.986,.27,.138,stripe,PAINT)
+		for x in [-.927,.927]:
+			block(x,2.827,-.49,.084,.072,3.518,TRIM,METAL)
+			for z in [-1.876,.967]:
+				block(x,2.723,z,.071,.214,.085,TRIM,METAL)
+		for j in 5:block(.0,2.817,-2.178+j*.841,1.964,.073,.072,TRIM,METAL)
+		block(.0,3.046,-1.73,1.512,.426,.718,Color("8c693e"))
 	axle(-1.654,.381,.99)
 	axle(1.801,.381,.99)
 
@@ -307,4 +315,33 @@ func tricycle(tint:Color) -> void:
 	block(.0,1.141,.364,.452,.644,.379,Color("774d3c"))
 	post(.0,.511,1.391,1.713,.176,Color("674331"),STONE,8)
 	axle(-.898,.278,.609)
+
+
+
+func convertible(tint:Color) -> void:
+	# A long wheelbase, bright chrome and a pair of raised tail fins.
+	block(.0,.54,.0,1.879,.349,5.191,TRIM,METAL)
+	block(.0,.741,.0,1.851,.407,5.306,tint,PAINT)
+	block(.0,.895,1.87,1.821,.189,1.372,tint,PAINT)
+	block(.0,.981,-.281,1.711,.153,2.998,INTERIOR,METAL)
+	for z in [-1.216,-.48,.241]:
+		block(.0,1.092,z,1.614,.381,.161,ENAMEL)
+	block(.0,.991,-2.078,1.626,.167,.799,tint,PAINT)
+	box(Vector3(.0,1.223,.919),Vector3(1.735,.557,.053),Color("465561"),METAL,.5,Basis(Vector3.RIGHT,-.41))
+	block(.0,1.476,.808,1.766,.045,.048,ENAMEL,METAL)
+	for s in [-1.,1.]:
+		block(s*.956,.768,.0,.042,.087,4.9,ENAMEL,METAL)
+		bar(Vector3(s*.849,.951,1.054),Vector3(s*.852,1.481,.804),.073,ENAMEL,METAL)
+		block(s*.871,.944,-.327,.194,.193,2.863,tint,PAINT)
+		var rear:=Vector3(s*.873,1.165,-2.514)
+		var nose:=Vector3(s*.877,.913,-.967)
+		bar(rear,nose,.227,tint,PAINT)
+		bar(rear+Vector3.UP*.107,nose+Vector3.UP*.084,.071,ENAMEL,METAL)
+		block(s*.852,.933,-2.586,.241,.634,.181,tint,PAINT)
+		block(s*.864,1.097,-2.694,.157,.267,.094,REAR,LIGHT)
+		block(s*.721,.769,2.631,.339,.221,.104,BEAM,LIGHT)
+		block(.0,.547,2.671*s,1.913,.133,.149,ENAMEL,METAL)
+	block(.0,.852,-2.683,.484,.126,.081,ENAMEL)
+	axle(1.682,.344,.891)
+	axle(-1.578,.344,.891)
 
