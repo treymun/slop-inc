@@ -39,6 +39,7 @@ uniform sampler2D spread_id_tex : filter_nearest;     // 1600 x 800 R8 country i
 uniform sampler2D rank_tex : filter_nearest;          // 1600 x 13600 RGB8 16-bit arrival ranks: 0-7 entry cities, 8 Cure, 9-16 entry along each land border
 uniform sampler2D detail_tex : filter_linear_mipmap;  // 16384 x 8192: R night lights (Black Marble 2016), G roads/rail, B urban footprint, A land
 #ifndef WEB_PACKED
+uniform sampler2D habitat_tex : filter_linear_mipmap;   // RG weights from Natural Earth I land cover (tools/build_habitat.gd)
 uniform sampler2D relief_hd_tex : filter_linear_mipmap; // 16384 x 8192 BC4: hillshade from NOAA ETOPO 2022 (~2 km), same scale as terrain_tex.r
 uniform sampler2D river_hd_tex : filter_linear_mipmap;  // 8192 x 4096 BC4: Natural Earth 10m rivers, brighter = larger
 uniform sampler2D bathy_tex : filter_linear_mipmap;     // 8192 x 4096 BC5: R sea depth (log, 0 coast .. 1 = 8 km), G sea-floor hillshade (flat 0.63)
@@ -76,10 +77,12 @@ uniform float reduced_motion = 0.0;
 uniform float reduce_flash = 0.0;
 uniform vec3 eye_local = vec3(0.0);  // globe camera in planet space; zero for the flat atlas
 uniform float zoom_level = 1.0;
+uniform float sodium = 0.; // 2019 amber sodium vapour street lamps
 uniform float map_brightness = 1.0; // Options > Graphics > Map Brightness
 uniform float screen_vignette = 1.0; // Options > Graphics > Screen Vignette
 uniform float map_detail = 1.0; // Options > Graphics > Close-up Detail: smooth country edges, crisp borders and rivers, 2 km relief
 uniform float globe_mode = 0.0;
+uniform float projection_roll = 1.0;
 uniform float sun_lon = 0.0;   // subsolar longitude (radians), driven by the game clock
 uniform float sun_dec = 0.0;   // solar declination (radians), follows the date
 uniform float daynight = 1.0;  // 0 = always night // 1 while rendering into the globe's offscreen texture (no screen vignette)
@@ -114,10 +117,7 @@ float hash21(vec2 p) {
 }
 
 // hash21 repeats every 10 cells for whole-number inputs; use this one for integer cell coordinates
-float hash_cell(vec2 c) {
-	return fract(sin(dot(c, vec2(12.9898, 78.233)) + dot(c, vec2(0.3183, 0.1789)) * 17.0) * 43758.5453);
-}
-
+#include "res://assets/shaders/world_front.gdshaderinc"
 vec2 hash22(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	p3 += dot(p3, p3.yzx + 33.33);
@@ -176,31 +176,6 @@ float gnoise(vec2 p) {
 	float n10 = dot(grad2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
 	float n01 = dot(grad2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
 	float n11 = dot(grad2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
-	return 0.5 + 0.7 * mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);
-}
-
-// Gradient noise whose lattice wraps every `per` cells in x. With p.x = uv.x * per (+ any y shear or offset) it
-// joins up across the date line, so the globe shows no seam. Used for the fields big enough to show one:
-// weather, swell, sea ice and the 1919 paper toning.
-// Gradients from hash_cell: hash21 has only 100 distinct values on whole-number cells, repeating every 10, so
-// neighbouring gradients lined up and big, slow fields (the weather) showed straight cell-edge cut-offs
-vec2 grad2w(vec2 i) {
-	// Unit gradients at a uniform random angle. (A trig-free random vector from hash22 was tried: no measurable
-	// saving, and its longer gradients folded the clouds' domain warp into combed, curtain-like streaks.)
-	float a = hash_cell(i) * 6.2831853;
-	return vec2(cos(a), sin(a));
-}
-
-float gnoise_w(vec2 p, float per) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	float x0 = mod(i.x, per);
-	float x1 = mod(i.x + 1.0, per);
-	float n00 = dot(grad2w(vec2(x0, i.y)), f);
-	float n10 = dot(grad2w(vec2(x1, i.y)), f - vec2(1.0, 0.0));
-	float n01 = dot(grad2w(vec2(x0, i.y + 1.0)), f - vec2(0.0, 1.0));
-	float n11 = dot(grad2w(vec2(x1, i.y + 1.0)), f - vec2(1.0, 1.0));
 	return 0.5 + 0.7 * mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);
 }
 
@@ -364,106 +339,87 @@ float day_factor(vec2 uv) {
 	return smoothstep(-0.10, 0.18, cz) * daynight;
 }
 
-float soft_box(float x, float x0, float x1, float y, float y0, float y1, float f) {
-	return smoothstep(x0 - f, x0 + f, x) * (1.0 - smoothstep(x1 - f, x1 + f, x))
-		* smoothstep(y0 - f, y0 + f, y) * (1.0 - smoothstep(y1 - f, y1 + f, y));
-}
+// Synoptic plate. Contours follow the same pressure troughs sampled in
+// the streets. The moving grain is a family of wind tracers aligned to
+// the field tangent. All spacing is measured in atlas coordinates.
+vec3 weather_chart(vec3 col, vec2 uv, float t, float px) {
+	if (observation != 1 || weather < .01) return col;
+	float p = front_field(uv);
+	float lat = radians(82.5-139.*uv.y);
+	float cold = smoothstep(28.,54.,abs(degrees(lat))-46.8*sin(lat)*sin(sun_dec));
+	float monsoon = cloud_climate(uv).y;
+	float rain = smoothstep(.41-.13*monsoon,.934,p);
+	vec2 tangent = vec2(-dFdy(p),dFdx(p));
+	float force = clamp(length(tangent)*135./max(.35,px),.0,1.);
+	tangent = normalize(tangent + vec2(.00072,.00013)) * (lat > .0 ? 1. : -1.);
 
-// Climatological cloud cover (x): the tropical rain belt follows the sun, storm tracks sit at mid latitudes,
-// subtropical deserts stay clear, and monsoons switch on in their season. y: how deep into its wet season a
-// monsoon region is (0..1): darker, rain-laden cloud there. Once per pixel (both fields are continental in scale,
-// so the cloud's shadow tap shares them); the regions are shared by the two.
-vec2 cloud_climate(vec2 uv) {
-	float lat = 82.5 - uv.y * 139.0;
-	float lon = uv.x * 360.0 - 180.0;
-	float dec = degrees(sun_dec);
-	float itcz = dec * 0.55 + 3.0;
-	float belt = exp(-pow((lat - itcz) / 7.5, 2.0));
-	float track_n = exp(-pow((lat - (54.0 + dec * 0.25)) / 11.0, 2.0));
-	float track_s = exp(-pow((lat + 52.0 - dec * 0.15) / 10.0, 2.0));
-	float desert = exp(-pow((abs(lat) - 24.0) / 7.0, 2.0));
-	float sum = clamp(dec / 23.4, 0.0, 1.0);
-	float win = clamp(-dec / 23.4, 0.0, 1.0);
-	float m_in = soft_box(lon, 68.0, 100.0, lat, 8.0, 28.0, 5.0);   // India
-	float m_ea = soft_box(lon, 100.0, 125.0, lat, 5.0, 25.0, 5.0);  // East Asia
-	float m_wa = soft_box(lon, -17.0, 20.0, lat, 4.0, 15.0, 4.0);   // West Africa
-	float m_mx = soft_box(lon, -110.0, -95.0, lat, 15.0, 30.0, 4.0); // Mexico
-	float w_am = soft_box(lon, -72.0, -40.0, lat, -22.0, 2.0, 5.0); // Amazon
-	float w_au = soft_box(lon, 112.0, 150.0, lat, -20.0, -8.0, 4.0); // northern Australia
-	float w_af = soft_box(lon, 18.0, 40.0, lat, -20.0, -2.0, 4.0);  // southern Africa
-	float monsoon = sum * (m_in + m_ea * 0.8 + m_wa * 0.7 + m_mx * 0.5);
-	float wet_s = win * (w_am + w_au * 0.8 + w_af * 0.7);
-	float cov = clamp(0.42 + 0.45 * belt + 0.38 * max(track_n, track_s) - 0.40 * desert + 0.42 * monsoon + 0.36 * wet_s, 0.0, 1.2);
-	float mw = clamp(sum * (m_in + m_ea * 0.8 + m_wa * 0.7) + win * (w_am * 0.7 + w_au * 0.8), 0.0, 1.0);
-	return vec2(cov, mw);
-}
-
-// Domain warp: bends the noise so clouds stream and swirl instead of sitting on a grid. Computed once per pixel
-// and shared by the cloud and its shadow tap (0.015 warp cells apart: the same warp to the eye).
-vec2 cloud_warp(vec2 uv) {
-	vec2 q = vec2(uv.x * 12.0, uv.y * 7.0);
-	// +-0.5 cells: at +-0.8 the warp's stretch passed 1 where the noise was steep, so it folded over and the fine
-	// octaves came out as combed, fingerprint-like streaks (worst over the tropical Atlantic)
-	return vec2(gnoise_w(q * 0.5 + vec2(0.0, 1.7), 6.0), gnoise_w(q * 0.5 + vec2(3.0, 8.3), 6.0)) * 1.0 - 0.5;
-}
-
-// cov: cloud_climate().x. fine 0: only the two broad octaves (the shadow tap, which only needs the cloud's body)
-float cloud_density(vec2 uv, float t, vec2 warp, float cov, float fine) {
-	// Every octave's lattice period across the map is a whole number (12, 24, 60, 132 cells; the y shear keeps
-	// it), so the weather joins up at the date line on the globe. Cells are a little wider than tall: weather
-	// streams along the latitudes.
-	vec2 q = vec2(uv.x * 12.0, uv.y * 7.0) + warp;
-	vec2 drift = vec2(t * 0.010, t * 0.002);
-	vec2 q2 = vec2(q.x * 2.0 + q.y * 0.55, q.y * 2.1);
-	vec2 q3 = vec2(q.x * 5.0 - q.y * 1.3, q.y * 4.9);
-	vec2 q4 = vec2(q.x * 11.0 + q.y * 2.3, q.y * 10.6);
-	float n = gnoise_w(q + drift, 12.0) * 0.55 + gnoise_w(q2 + drift * 1.6 + vec2(0.0, 4.1), 24.0) * 0.30;
-	n += (fine > 0.5 ? gnoise_w(q3 - drift * 0.7 + vec2(0.0, 9.3), 60.0) : 0.5) * 0.15;
-	// Fine detail eats into the edges: billows and ragged margins instead of soft-edged smudges
-	float det = fine > 0.5 ? gnoise_w(q4 + drift * 2.4 + vec2(0.0, 2.9), 132.0) : 0.5;
-	n += (det - 0.5) * 0.17;
-	float d;
-	if (weather > 0.5) {
-		// Capped, and textured inside by the detail octave: the wettest regions (a monsoon, the Congo in its wet
-		// season) went to one flat overcast sheet that read as a pale smudge over the land
-		float lo = 0.66 - min(cov, 0.95) * 0.26;
-		d = smoothstep(lo, lo + 0.12, n) * (0.78 + 0.22 * smoothstep(0.30, 0.70, det));
-		// Cyclones: banded spirals around a clear eye, turning the right way for their hemisphere
-		for (int i = 0; i < 4; i++) {
-			vec4 sm = storms[i];
-			if (sm.w <= 0.001) continue;
-			vec2 dv = vec2(fract(uv.x - sm.x + 0.5) - 0.5, uv.y - sm.y) * vec2(2.0, 1.0); // wraps at the date line
-			float r = length(dv) / max(sm.z, 0.001);
-			if (r > 2.2) continue;
-			float hemi = sm.y < 0.5935 ? 1.0 : -1.0; // equator at uv.y = 82.5 / 139
-			float ang = atan(dv.y, dv.x) * hemi;
-			// The cloud's own noise bends and breaks the arms: a pure sine spiral read as evenly combed stripes
-			float arms = 0.5 + 0.5 * sin(ang * 2.0 + log(r + 0.04) * 6.0 + (n - 0.5) * 4.5 + t * 0.6 * hemi);
-			arms = smoothstep(0.10, 0.90, arms) * (0.55 + 0.45 * smoothstep(0.25, 0.75, det));
-			float body = exp(-r * r * 1.7) * (0.50 + 0.50 * arms) * (0.62 + 0.38 * n);
-			float eye = smoothstep(0.06, 0.16, r);
-			d = max(d, clamp(body * 1.5 * sm.w, 0.0, 1.0) * eye);
-		}
-	} else {
-		float lat = abs(uv.y - 0.42) * 2.0;
-		float band = 0.80 + 0.20 * smoothstep(0.15, 0.55, lat);
-		d = smoothstep(0.52, 0.74, n * band);
+	// Cyclone ephemeris, including storms crossing the date line.
+	float vortex = .0;
+	for(int k=0; k<4; k++) {
+		vec4 storm = storms[k];
+		if (storm.w < .002) continue;
+		vec2 d = vec2((fract(uv.x-storm.x+.5)-.5)*2.,uv.y-storm.y);
+		float r = length(d)/max(storm.z,.001);
+		float w = storm.w*(1.-smoothstep(.71,2.15,r))*smoothstep(.03,.19,r);
+		vortex = max(vortex,w);
+		tangent = mix(tangent,normalize(vec2(d.y,-d.x)+vec2(.00001,0.))*(lat>.0 ? 1. : -1.),w);
 	}
-	return d;
+	vec3 air = mix(vec3(.043,.287,.459),vec3(.19,.79,.72),smoothstep(.13,.864,p));
+	air = mix(air,vec3(.966,.72,.29),smoothstep(.814,1.,rain));
+	air = mix(air,vec3(.671,.752,1.),cold);
+	air = mix(air,vec3(.991,.448,.241),vortex);
+	if (cb_mode != 0) air = mix(vec3(.15,.27,.56),vec3(1.,.86,.28),max(rain,vortex));
+	if (old_world > .0) air = mix(air,vec3(.75,.62,.38),.44);
+	float wash = max(.044+.349*rain,.51*vortex);
+	float minor = p*6.+.391;
+	float thin = clamp(fwidth(minor),.002,.15);
+	float contour = 1.-smoothstep(.21*thin,1.33*thin,abs(fract(minor)-.5));
+	contour *= smoothstep(.0,.088,p)*(1.-smoothstep(.977,1.,p));
+	vec3 ice = mix(vec3(.706,.854,.93),vec3(.849,.713,.551),old_world);
+	col *= .836;
+	col += air * wash * (.978-.37*high_contrast);
+	col += ice * contour * (.195+.123*force);
+
+	if (reduced_motion < .5 && map_detail > .5) {
+		// Wandering heads with asymmetric tails. Fade before leaving the
+		// cell and reserve a quiet band around the eye.
+		vec2 a = uv*vec2(116.,58.);
+		vec2 id = floor(a);
+		float seed = hash_cell(id+42.);
+		vec2 z = fract(a)-.5;
+		z += vec2(-tangent.y,tangent.x)*(seed-.5)*.34;
+		float phase = fract(seed*76.1-t*(.11+.29*force+.65*vortex));
+		float len = dot(z,tangent)+.63*(phase-.5);
+		float dist = abs(dot(z,vec2(tangent.y,-tangent.x)));
+		float width = .014+px*.012;
+		float thread = 1.-smoothstep(.003,width,dist);
+		thread *= smoothstep(-.24,-.029,len)*(1.-smoothstep(-.006,.052,len));
+		thread *= smoothstep(.0,.32,phase)*(1.-smoothstep(.816,1.,phase));
+		col += ice * thread * (.09+.44*force+.3*vortex)*smoothstep(.0,.133,.5-max(abs(z.x),abs(z.y)));
+	}
+	return col;
 }
 
 vec3 apply_clouds(vec3 col, vec2 uv, float t, float px) {
+	col = weather_chart(col,uv,t,px);
 	if (weather < 0.01) return col;
 	// Fade clouds out as you zoom in so country detail stays readable
 	// By zoom, not by texels per pixel (that made clouds vanish at world zoom on a 4K screen); gone by country zoom,
 	// where the weather has no detail left and only reads as fog. Full on the globe. Gone by zoom 2.9 (the
 	// continent view): past that it was a faint veil that still cost the whole cloud stack.
-	float vis = (globe_mode > 0.5 ? 0.82 : 1.0 - smoothstep(1.2, 3.2, zoom_level))
-		* weather * (map_mode == 0 ? 0.94 : 0.36) * (1.0 - 0.40 * high_contrast);
+	float roll = globe_mode > .5 ? projection_roll : .0;
+	float near_fade = 1.-.84*smoothstep(1.24,3.62,zoom_level)*(1.-roll);
+	float visibility = observation == 0 ? near_fade : (observation == 1 ? .817 : .08);
+	float vis = visibility * weather * (map_mode == 0 ? .928 : .31) * (1.-.62*high_contrast);
+	if (map_detail < .5 && zoom_level >= 3.2 && observation != 1 && globe_mode < .5) return col;
 	if (vis <= 0.001) return col;
 	vec2 cw = cloud_warp(uv);
 	vec2 clim = weather > 0.5 ? cloud_climate(uv) : vec2(0.0);
-	float c = cloud_density(uv, t, cw, clim.x, 1.0);
+	// When sampling the orbit texture the luminous body lives on the
+	// second sphere. Only its cast shadow belongs on the ground.
+	float lifted = dot(eye_local,eye_local)>1. ? smoothstep(.68,.994,roll) : .0;
+	bool shell = lifted >= .9999;
+	float c = shell ? .0 : cloud_density(uv, t, cw, clim.x, 1.0)*(1.-lifted);
 	// Project the sun onto the local east/north basis. Near dusk the same
 	// storm casts a longer shadow and the high cirrus stay lit a little longer.
 	float lat = radians(82.5 - uv.y * 139.0);
@@ -473,7 +429,8 @@ vec3 apply_clouds(vec3 col, vec2 uv, float t, float px) {
 	vec2 sun_offset = east_south * vec2(0.0035 / max(cos(lat), 0.55), 0.0075) / (1.0 + 4.0 * max(mu, 0.0));
 	float sh = cloud_density(uv + sun_offset, t, cw, clim.x, 0.0);
 	float dayc = day_factor(uv);
-	col *= 1.0 - sh * 0.19 * vis * dayc;
+	col *= 1.-sh*.274*vis*dayc;
+	if (shell) return col;
 	// Sunlit tops: brighter where the cloud thickens toward the light, greyer on the far side, so a cloud
 	// reads as a body with form, not a flat grey smear
 	float form = clamp((c - sh) * 2.2, -1.0, 1.0);
@@ -686,6 +643,16 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 	}
 	float dayo = day_factor(uv);
 	col = mix(col, col * 1.55 + vec3(0.004, 0.016, 0.030), dayo * 0.85);
+	// Pale coastal suspended sediment and reef lagoon colour, broken
+	// along the actual bathymetry rather than a constant coastline glow.
+	if (old_world < .5 && high_contrast < .5 && map_mode == 0) {
+		float tropics = 1.-smoothstep(25.,52.,abs(82.5-uv.y*139.));
+		float lagoon = shallow*(.51+.61*tropics)*(.154+.846*dayo);
+		vec3 shoal = mix(vec3(.035,.221,.271),vec3(.031,.419,.435),tropics);
+		float silk = gnoise_w(uv*vec2(93.,46.)+vec2(.0,t*.007),93.);
+		col += lagoon*shoal*(.06+.231*silk);
+		col *= 1.-.14*trench;
+	}
 	// Broken sunlight on water. The half-vector follows the real camera
 	// when the globe turns and the subsolar point on the flat map.
 	if (dayo > 0.01 && old_world < 0.5 && map_mode == 0 && high_contrast < 0.5) {
@@ -715,6 +682,15 @@ vec3 ocean_color(vec2 uv, float t, float px) {
 
 void fragment() {
 	vec2 uv = UV;
+	// Cull only the hemisphere hidden beyond the tangent point. There
+	// is a full horizon margin even at the farthest camera position.
+	// The plane needs all longitudes while wrapping around the viewer.
+	if (globe_mode > .5 && projection_roll >= 1. && dot(eye_local,eye_local)>1.) {
+		float phi = radians(82.5 - uv.y*139.);
+		float longitude = (uv.x-.5)*6.28318530718;
+		vec3 axis = vec3(sin(longitude)*cos(phi),sin(phi),cos(longitude)*cos(phi));
+		if (dot(eye_local,axis) < -.106) discard;
+	}
 	vec3 base = texture(base_tex, uv).rgb;
 	vec4 mask = texture(border_mask_tex, uv); // r=coast, g=border, b=relief, a=land
 	int rid = int(floor(REGION_AT(uv) * 255.0 + 0.5));
@@ -724,7 +700,7 @@ void fragment() {
 	// id texel is sea, take the neighbouring country so close-zoom coastlines are curves, not steps.
 	// Close zoom: the 16384-wide antialiased coastline (detail alpha) replaces the 4096 land mask
 	float land_a = mask.a;
-	float dzc = clamp((1.7 - px) / 1.3, 0.0, 1.0);
+	float dzc = clamp((1.7 - px) / 1.3, 0.0, 1.0) * map_detail;
 	if (dzc > 0.001) {
 		land_a = mix(mask.a, texture(detail_tex, uv).a, dzc);
 	}
@@ -757,7 +733,7 @@ void fragment() {
 	if (rid <= 0) {
 		vec3 col = ocean_color(uv, t, px);
 		col += terminator_glow(uv, 0.0);
-		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col = apply_clouds(col, uv, t, px);
 		col += polar_air(uv, t);
 		col *= 1.0 + 0.14 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;
@@ -794,7 +770,7 @@ void fragment() {
 		float lights_soft = clamp(textureLod(pop_tex, suv, 2.2).g * 1.5, 0.0, 1.0);
 
 		// --- Close zoom: real 3 km lights, the full road web, and city blocks ---
-		float dz = clamp((1.7 - px) / 1.3, 0.0, 1.0);
+		float dz = dzc;
 		float urban = 0.0;
 		float street = 0.0;
 		float bid = 0.5;
@@ -868,7 +844,9 @@ void fragment() {
 		vec3 land = vec3(0.140, 0.160, 0.178) * (0.70 + 0.55 * relief) + tint * 0.18;
 		land += vec3(0.05, 0.055, 0.06) * smoothstep(0.45, 0.85, elev); // high ground reads paler
 		land += vec3(0.05, 0.035, 0.02) * dens * 0.35; // populated basins read slightly warmer
-		// Seasonal snow: the line moves with the date and comes lower over high ground
+		// Seasonal snow moves with latitude and elevation. Preserve the
+		// coverage for the local material even when the base changes tone.
+		float snowfall = 0.0;
 		if (weather > 0.5) {
 			float latd = 82.5 - uv.y * 139.0;
 			float decd = degrees(sun_dec);
@@ -877,20 +855,93 @@ void fragment() {
 			float alt = smoothstep(0.35, 0.95, elev) * 32.0;
 			float sn = smoothstep(nh_line - 4.0, nh_line + 4.0, latd + alt) + (1.0 - smoothstep(sh_line - 4.0, sh_line + 4.0, latd - alt));
 			sn = clamp(sn, 0.0, 1.0) * (0.55 + 0.45 * gnoise(uv * vec2(380.0, 190.0)));
+			snowfall = sn;
 			land = mix(land, vec3(0.30, 0.33, 0.37) * (0.75 + 0.45 * relief), clamp(sn, 0.0, 1.0) * 0.62);
 		}
 		// Sunlit side: the same ground, lifted and slightly warmer
 		land = mix(land, land * 1.6 + vec3(0.020, 0.018, 0.012), dayf);
-		// Cooler shadows, ochre in the dry belts and deep teal on humid
-		// lowlands. Suppress the grade on paper, legends and data lenses.
-		if (old_world < 0.5 && map_mode == 0 && high_contrast < 0.5) {
-			float dry = smoothstep(0.02, 0.17, base.r - base.b);
-			float wet = smoothstep(-0.01, 0.06, base.g - base.r);
-			float lit = smoothstep(0.0, 0.86, sun_cz(uv)) * daynight;
-			vec3 hue = mix(vec3(0.90,1.04,1.09),vec3(1.22,1.02,0.79),dry);
-			hue = mix(hue,vec3(0.74,1.05,0.96),wet * (1.0 - dry));
-			land *= mix(vec3(0.76,0.88,1.01), hue, dayf) * (0.95 + lit * 0.20);
-			land += vec3(0.049, 0.047, 0.045) * (relief - 0.55) * dayf;
+		// Weight the seasonal palette using satellite-derived land cover.
+		// Neither country borders nor the spread textures participate.
+		vec2 field = vec2(0.44,0.56);
+#ifndef WEB_PACKED
+		field = texture(habitat_tex,uv).rg;
+#endif
+		float vegetation = field.x;
+		float substrate = field.y;
+		// A safe colour at small islands below the reference raster's
+		// resolution, and no coastal stripe over an unclassified pixel.
+		if (field.x < 0.0025) {
+			vegetation = 0.44;
+			substrate = 0.56;
+		}
+		float glacier = (1.-smoothstep(.055,.162,substrate))*smoothstep(33.,56.,abs(latd0)+elev*34.);
+		float sand = 1.-smoothstep(.106,.389,vegetation);
+		float trees = smoothstep(.481,.905,vegetation);
+		float grass = smoothstep(.303,.561,vegetation);
+		float stone = max(1.-smoothstep(.139,.429,substrate),smoothstep(.453,.913,elev));
+		stone *= 1.-.82*trees;
+		// Local illumination. Sample a short terrain profile towards the
+		// rising sun. Quantised slopes soften before the night lights
+		// come up. Relief and drainage stay anchored to the source data.
+		if (map_mode == 0 && high_contrast < .5) {
+			float meridian = sun_lon-(uv.x-.5)*6.28318530718;
+			float lat0 = radians(latd0);
+			float cz = sun_cz(uv);
+			float snowline = clamp((abs(latd0)-degrees(sun_dec)*sign(latd0)*.7-40.+elev*29.)/20.,.0,1.);
+			float sunset = (1.-smoothstep(.02,.42,abs(cz-.08)))*daynight;
+			if (old_world < .5) {
+				// Winter snowline, harvest, and the broad seasonal flush
+				// of colour over grassland have different spatial limits.
+				float summer = sign(latd0)*cos((campaign_days-101.)*.0172142);
+				float leaf = sign(latd0)*sin((campaign_days-101.)*.0172142);
+				float temperate = smoothstep(16.,39.,abs(latd0))*(1.-snowline*.69);
+				float autumn = smoothstep(.31,.96,leaf)*temperate;
+				float late_summer = smoothstep(.18,.813,leaf+.24*summer)*temperate;
+				float growing = smoothstep(-.74,.52,summer+.28*leaf)*temperate;
+				float verdure = 1.-.55*temperate+.55*growing;
+				float harvest = smoothstep(.529,.95,substrate)*late_summer;
+				vec3 sandsea = mix(vec3(.581,.433,.309),vec3(.512,.321,.19),smoothstep(.387,.844,substrate));
+				vec3 steppe = mix(vec3(.421,.363,.231),vec3(.354,.368,.217),verdure*.46);
+				vec3 meadow = mix(vec3(.364,.328,.222),vec3(.248,.365,.226),verdure);
+				meadow = mix(meadow,vec3(.454,.362,.177),harvest*.84);
+				vec3 canopy = mix(vec3(.166,.247,.194),vec3(.096,.245,.166),smoothstep(.62,.89,vegetation));
+				canopy = mix(canopy,vec3(.432,.266,.125),autumn*.69);
+				vec3 soil = mix(mix(steppe,sandsea,sand),meadow,grass);
+				soil = mix(soil,canopy,trees);
+				soil = mix(soil,vec3(.359,.319,.28)+.084*elev,stone*.86);
+				soil = mix(soil,vec3(.384,.363,.325),urban*.51);
+				soil = mix(soil,vec3(.684,.75,.798),max(.825*glacier,snowfall*.766));
+				float shade = .548+.828*relief+.074*summer*temperate;
+				float lit = smoothstep(-.09,.759,cz)*daynight;
+				vec3 exposed = soil*shade*(.86+.224*lit);
+				vec3 moonlit = vec3(.018,.049,.081)+soil*shade*vec3(.161,.225,.292);
+				land = mix(land,mix(moonlit,exposed,dayf),mix(.38,.834,dayf));
+				land = mix(land,land*vec3(1.136,1.064,.958),sodium*.69);
+				land += vec3(.114,.048,.014)*sunset*(.45+.55*relief);
+				land *= mix(vec3(.67,.815,.939),vec3(1.074,1.038,1.01),dayf);
+				if (map_detail > .5 && dayf > .021) {
+					vec2 light = vec2(cos(sun_dec)*sin(meridian),sin(lat0)*cos(sun_dec)*cos(meridian)-cos(lat0)*sin(sun_dec));
+					vec2 step_uv = light*vec2(.000329,.00067)*max(1.,px);
+					float ridge = texture(terrain_tex,uv+step_uv).g;
+					float foot = texture(terrain_tex,uv-step_uv).g;
+					float shadow = texture(terrain_tex,uv+step_uv*3.6).g;
+					float face = clamp((foot-ridge)*3.9,-.63,.74);
+					float valley = smoothstep(.013,.132,shadow-elev-max(.0,cz)*.172);
+					land *= 1.+dayf*(face*.42-.219*valley);
+					land += face*vec3(.121,.056,.023)*sunset;
+				}
+			} else {
+				// Engraved hachures migrate from fine strokes at country
+				// zoom to shallow layered wash at the scale of a continent.
+				float axis = uv.x*1508.-uv.y*345.+elev*1.371;
+				float width = max(.06,fwidth(axis));
+				float ink = (1.-smoothstep(.05,.071+width,abs(fract(axis)-.5)))*(1.-smoothstep(.11,.49,width));
+				float slope = smoothstep(.136,.61,elev)*(1.-smoothstep(.27,.82,relief));
+				float band = fract(elev*9.);
+				float layers = (1.-smoothstep(.016,.022+fwidth(band),abs(band-.5)))*smoothstep(.11,.4,elev);
+				land *= 1.-.476*ink*slope-.132*layers+.144*sand-.101*trees+.192*glacier;
+				land += vec3(.131,.089,.056)*relief*relief*.79;
+			}
 		}
 		// End-of-game broadcast and results replay: the night side is lifted part of the way too, so the whole
 		// world reads at a glance (1919 has no city lights, and its night land was nearly black)
@@ -1302,21 +1353,31 @@ void fragment() {
 		vec3 surge = mix(vec3(1.0, 0.70, 0.36), vec3(0.92, 0.98, 1.0), high_contrast);
 		vec3 rest_c = mix(mix(restored * 0.92, surge * 1.6, relit_glow), cyan * 1.15, relit_cool * 0.75);
 		// healthy and Cure-relit towns (soft-knee bloom below) / infected towns (full bloom)
-		vec3 lcol_h = light_tint * healthy_w * 0.62 * light_gain + rest_c * cure_w * cure_lit * 0.80;
+		// Neighbourhood circuits retain their own lamp stock. The transition
+		// to cool white is concentrated along the busiest modern arterials.
+		float sodium_lamp = mix(.41,.12,sodium)*(1.-old_world)*(1.-high_contrast);
+		float led = smoothstep(.36,.74,n1+.29*street)*sodium_lamp;
+		vec3 lamp_stock = mix(light_tint,vec3(.686,.914,.994),led);
+		lamp_stock *= mix(vec3(1.),vec3(1.062,.86,.68),sodium*(1.-high_contrast));
+		vec3 lcol_h = lamp_stock * healthy_w * .683 * light_gain + rest_c * cure_w * cure_lit * .80;
 		vec3 lcol = hot * inf_only * (0.55 + 0.65 * share_l) * tw * (0.45 + 0.55 * lights_c) * l_flk;
 		float lmul = (1.0 - (1.0 - light_alive) * 0.985) // a light that has gone out leaves no glow
 			* (1.0 - 0.82 * dayf); // city lights only really show at night
 		// Economic collapse takes whole districts off the grid, even beyond
 		// the ash. Adjacent generators share a slow rolling schedule. Recovery
 		// relights these districts along with the return of the economy.
-		if (s6.a > 0.001 && map_mode == 0) {
+		float power = 1.;
+		if (s6.a > 0.001 && (map_mode == 0 || observation == 2)) {
 			vec2 area = uv * vec2(380.0,190.0) + vec2(n0,n1) * 0.55;
 			float circuit = gnoise_w(area + float(idx), 380.0);
 			float phase = sin(t * 0.29 + circuit * 12.5 + n0 * 3.0) * (1.0 - reduce_flash);
 			float tier = clamp((circuit - 0.5) * 1.6 + 0.50 + phase * 0.085, 0.045, 0.955);
 			float outage = smoothstep(tier - 0.044, tier + 0.044, s6.a);
-			lmul *= 1.0 - outage * (0.95 - 0.66 * cure_w);
-			col *= 1.0 - 0.18 * outage * (1.0 - dayf) * (1.0 - dead_w);
+			power = 1.-outage;
+			if (map_mode == 0) {
+				lmul *= 1.-outage*(.975-.23*cure_w);
+				col *= 1.-.208*outage*(1.-dayf)*(1.-dead_w);
+			}
 		}
 		// City blocks at close zoom: lit streets, some blocks glowing, sparkle along avenues
 		float city = 0.0;
@@ -1556,6 +1617,26 @@ void fragment() {
 			col += vec3(1.12, 0.96, 0.72) * 0.060 * exp(-pl / 0.10) * old_world;
 		}
 
+		// Infrastructure instruments. Keep the outbreak fronts and country
+		// outline visible above the faded ground. City and road layers here
+		// come from the atlas, not a decorative grid of random dots.
+		if (observation >= 2) {
+			float roadwork = max(roads,max(street,urban*.48));
+			float shield = clamp(max(cure_rim,front_glow)+coast*.42+border*.36,.0,.85);
+			vec3 baseplate = col*(.78+.22*shield);
+			if (observation == 2) {
+				float feed = power * (1.-smoothstep(.79,1.,s0.g));
+				vec3 bronze = cb_mode == 0 ? vec3(1.,.45,.165) : vec3(.99,.786,.148);
+				vec3 cable = mix(bronze,vec3(.26,.857,.937),feed);
+				vec3 field = mix(vec3(.31,.129,.066),vec3(.047,.17,.225),feed);
+				float streetlamp = (.11*lights_soft+.248*roadwork+.21*lights)*(.46+.54*feed);
+				col = baseplate+field*(.29+.254*dens)+cable*streetlamp;
+			} else {
+				float held = max(step(.75,s7.r),s7.g);
+				vec3 way = mix(vec3(.434,.88,.785),vec3(.996,.623,.197),held);
+				col = baseplate + way*(.312*roadwork+.132*lights_soft)*(.34+.66*power);
+			}
+		}
 		// Hover & selection: outline only, so the infection state stays readable
 		float sel_hov = s1.g;
 		float edge = clamp(border + coast, 0.0, 1.0);
@@ -1574,7 +1655,7 @@ void fragment() {
 		if (land_a < 0.62) {
 			col = mix(ocean_color(uv, t, px), col, smoothstep(0.30, 0.62, land_a));
 		}
-		if (reduced_motion < 0.5) col = apply_clouds(col, uv, t, px);
+		col = apply_clouds(col, uv, t, px);
 		col += polar_air(uv, t) * (1.0 - 0.8 * max(inf_w, cure_w));
 		col *= 1.0 + 0.22 * replay_lift;
 		col = era_grade(col, uv) * vignette(SCREEN_UV) * map_brightness;

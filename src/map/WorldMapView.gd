@@ -10,6 +10,31 @@ signal region_hovered(region_id: String)
 signal collectible_clicked(collectible_id: int, screen_pos: Vector2)
 signal cinematic_changed(active: bool)
 signal token_arrived(is_cure: bool, index: int)
+signal lens_changed(name: String)
+
+const Conditions := preload("res://src/map/WorldConditions.gd")
+const Traffic := preload("res://src/map/TrafficSymbols.gd")
+var lens := "normal"
+var chart := preload("res://src/map/WorldLens.gd").new()
+const CHANNELS := ["normal","weather","services","traffic"]
+var observation := 0
+var campaign_days := 0.
+var weather_centres := PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
+
+
+func set_lens(layer: String) -> void:
+	if layer == lens or layer not in CHANNELS:
+		return
+	lens = layer
+	observation = CHANNELS.find(lens)
+	if _shader_mat:
+		_shader_mat.set_shader_parameter("observation", observation)
+	lens_changed.emit(lens)
+	queue_redraw()
+
+
+static func conditions(data: SimData, state: SimState, rid: String) -> Dictionary:
+	return Conditions.sample(data, state, rid)
 
 const MAP_ASPECT: float = 2.0
 const MIN_ZOOM: float = 1.0
@@ -39,6 +64,9 @@ var target_zoom: float = 1.05
 ## in as far as the inner edge of these, so countries under a side panel (Japan, Australia under the country
 ## picker) can always be dragged into the clear part of the screen; focus_region centres there too.
 var view_insets: Vector4 = Vector4.ZERO
+## Visible floating parts of the HUD in map coordinates. The outer frame
+## belongs in view_insets. Shared by the map, globe and report cards.
+var label_exclusions:Array[Rect2]=[]
 ## 0..1. Replays on the results screen set this: dead land is drawn as pale ash, the map sits lighter and the
 ## clouds thin out, so a won game (nearly every country dead) stays readable.
 var replay_lift: float = 0.0
@@ -46,6 +74,7 @@ var replay_lift: float = 0.0
 var _dragging: bool = false
 var _drag_moved: bool = false
 var _drag_start: Vector2 = Vector2.ZERO
+var _pressed_report := ""
 var _drag_last: Vector2 = Vector2.ZERO
 var _time_sec: float = 0.0
 var globe_active: bool = false # set by GlobeView: flat map stops drawing but keeps simulating visuals
@@ -78,6 +107,8 @@ var _map_rect: ColorRect
 var _wrap_clips: Array[Control] = []
 var _wrap_rects: Array[ColorRect] = []
 var _shader_mat: ShaderMaterial
+var _desktop_layers := false
+var _full_atlas := false
 var _state_img: Image
 var _state_tex: ImageTexture
 var _hit_img: Image
@@ -134,6 +165,7 @@ var _ambient_traffic: Array = [] # {from_uv, to_uv, mode, phase, speed, from_id,
 # sets world_speed every frame; the main menu leaves it at 1.
 var world_speed: float = 1.0
 var _veh_t: float = 0.0
+var _traffic_dirty := true
 var _ports: Dictionary = {}     # country id -> Vector2 uv of its dock (data/geo/sea_lanes.json)
 var _lanes_raw: Dictionary = {} # "a|b" -> Array of [u, v], a < b
 var _lane_cache: Dictionary = {}
@@ -163,17 +195,6 @@ var fly_target_cure: Vector2 = Vector2(-1, -1)
 var _shards: Array = []   # {pos, vel, rot, spin, col, age, dur, size}
 var _flyers: Array = []   # {p0, c, p2, col, age, dur, delay, is_cure, idx}
 
-# Tropical cyclone basins: season (day of year, may wrap), track as three lon/lat points
-const STORM_BASINS: Array = [
-	{"d0": 150, "d1": 320, "off": 0.0, "p": [Vector2(-38, 13), Vector2(-74, 20), Vector2(-62, 38)]},   # North Atlantic
-	{"d0": 120, "d1": 340, "off": 4.0, "p": [Vector2(152, 11), Vector2(124, 19), Vector2(138, 33)]},   # West Pacific
-	{"d0": 150, "d1": 300, "off": 7.0, "p": [Vector2(-98, 12), Vector2(-112, 16), Vector2(-124, 21)]}, # East Pacific
-	{"d0": 110, "d1": 330, "off": 2.0, "p": [Vector2(89, 9), Vector2(87, 16), Vector2(91, 22)]},      # Bay of Bengal
-	{"d0": 320, "d1": 110, "off": 5.0, "p": [Vector2(84, -11), Vector2(64, -17), Vector2(52, -25)]},  # South Indian
-	{"d0": 330, "d1": 100, "off": 9.0, "p": [Vector2(162, -13), Vector2(168, -19), Vector2(176, -28)]}, # South Pacific
-]
-
-
 func _ready() -> void:
 	sim_data = SimData.get_shared()
 	clip_contents = true
@@ -185,6 +206,24 @@ func _ready() -> void:
 	_load_sea_lanes()
 	_init_ambient_traffic()
 	set_process(true)
+
+
+func _atlas_detail(enabled: bool) -> void:
+	if not _desktop_layers or enabled == _full_atlas:
+		return
+	_full_atlas = enabled
+	# Desktop terrain and city detail alone consume several hundred
+	# megabytes. Never allocate these layers on a Low preset launch.
+	# Keep the bathymetry, ID masks, spread ranks and population intact.
+	var art := {
+		"relief_hd_tex":"res://assets/map/world_relief_hd.png",
+		"river_hd_tex":"res://assets/map/world_rivers_hd.png",
+		"detail_tex":"res://assets/map/world_detail.png",
+	}
+	for key in art:
+		var layer: Texture2D = load(art[key]) if enabled else null
+		_shader_mat.set_shader_parameter(key,layer)
+		if _pip_mat: _pip_mat.set_shader_parameter(key,layer)
 
 
 func _setup_gpu_map() -> void:
@@ -219,10 +258,10 @@ func _setup_gpu_map() -> void:
 	else:
 		_shader_mat.set_shader_parameter("region_id_tex", load(sim_data.atlas_path("res://assets/map/world_region_id.png")))
 		_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
-		_shader_mat.set_shader_parameter("relief_hd_tex", load("res://assets/map/world_relief_hd.png"))
-		_shader_mat.set_shader_parameter("river_hd_tex", load("res://assets/map/world_rivers_hd.png"))
 		_shader_mat.set_shader_parameter("bathy_tex", load("res://assets/map/world_bathy.png"))
-		_shader_mat.set_shader_parameter("detail_tex", load("res://assets/map/world_detail.png"))
+		_shader_mat.set_shader_parameter("habitat_tex", load("res://assets/map/world_habitat.res"))
+		_desktop_layers = true
+		_atlas_detail(bool(GameState.settings.get("map_detail",true)))
 	if rank_tex != null:
 		var rimg: Image = rank_tex.get_image()
 		if rimg != null:
@@ -254,12 +293,6 @@ func _load_hit_map() -> void:
 		if _hit_img != null:
 			_hit_w = _hit_img.get_width()
 			_hit_h = _hit_img.get_height()
-
-
-func _hash_cell_2d(ix: int, iy: int) -> float:
-	var n: int = (ix * 374761393 + iy * 668265263) ^ (ix * 1274126177)
-	n = (n ^ (n >> 13)) * 1274126177
-	return float((n ^ (n >> 16)) & 0x7fff) / 32767.0
 
 
 func _init_spatial_grid() -> void:
@@ -1083,7 +1116,7 @@ func _advance_pip(delta: float) -> void:
 	_pip_map.size = map_sz
 	_pip_map.position = r.size * 0.5 - c * map_sz
 	_pip_ev["screen_c"] = r.size * 0.5 + (Vector2(_pip_ev["uv"]) - c) * map_sz
-	for key in ["map_mode", "map_brightness", "map_detail", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "cb_mode", "reduced_motion", "reduce_flash", "emissive_gain", "old_world", "light_tint", "light_gain"]:
+	for key in ["map_mode", "observation", "campaign_days", "map_brightness", "map_detail", "sun_lon", "sun_dec", "weather", "storms", "daynight", "time_sec", "high_contrast", "cb_mode", "reduced_motion", "reduce_flash", "emissive_gain", "old_world", "sodium", "light_tint", "light_gain"]:
 		_pip_mat.set_shader_parameter(key, _shader_mat.get_shader_parameter(key))
 	_pip_mat.set_shader_parameter("zoom_level", map_w / maxf(1.0, _get_base_map_size().x))
 	_pip_mat.set_shader_parameter("map_px", map_sz)
@@ -1413,14 +1446,17 @@ func _process(delta: float) -> void:
 	var smooth: float = 1.0 if reduced else clampf(delta * (2.6 if not _cine.is_empty() else 10.5), 0.0, 1.0)
 	zoom = lerpf(zoom, target_zoom, smooth)
 	_clamp_camera()
-	cam_center = cam_center.lerp(target_cam_center, smooth)
+	var travel := target_cam_center-cam_center
+	travel.x = wrapf(travel.x,-.5,.5)
+	cam_center += travel*smooth
+	cam_center.x = fposmod(cam_center.x,1.)
 	if _map_rect != null:
 		_map_rect.visible = not globe_active
 	_layout_map_rect()
 
 	# Advance ambient planes & ships. Closures change what the carriers do: ships bound for a shut port
 	# wait at anchor offshore, planes bound for a shut airport turn back, and nothing leaves a shut hub.
-	var vdt: float = delta * maxf(world_speed, 0.0)
+	var vdt: float = .0 if reduced else delta * maxf(world_speed, 0.0)
 	_veh_t += vdt
 	# On-screen spacing: carriers crowded out by a closer neighbour (or over the screen's budget) fade out
 	# and back in gently, on real time, so panning while paused settles too
@@ -1429,7 +1465,8 @@ func _process(delta: float) -> void:
 		var ct: Array = tr["crowd_tgt"]
 		for i in range(cr.size()):
 			cr[i] = float(ct[i]) if reduced else move_toward(float(cr[i]), float(ct[i]), delta * (0.9 if float(ct[i]) > float(cr[i]) else 1.6))
-	if not reduced and vdt > 0.0:
+	if vdt > .0 or _traffic_dirty:
+		_traffic_dirty = false
 		for tr in _ambient_traffic:
 			var ph: Array = tr["phases"]
 			var dirs: Array = tr["dirs"]
@@ -1446,6 +1483,12 @@ func _process(delta: float) -> void:
 			tr["block_from"] = b_from
 			tr["block_to"] = b_to
 			var blocked: bool = b_from or b_to
+			if reduced:
+				# The miniature stays still, but a newly closed route
+				# must not keep flying just because motion is disabled.
+				tr["open"] = .0 if blocked else 1.
+				tr["closed_t"] = 48. if blocked else .0
+				continue
 			tr["closed_t"] = (float(tr["closed_t"]) + vdt) if blocked else 0.0
 			tr["open"] = move_toward(float(tr["open"]), 0.0 if blocked else 1.0, vdt * 0.6)
 			var spd: float = float(tr["speed"]) * vdt
@@ -1581,6 +1624,9 @@ func _process(delta: float) -> void:
 			game_days = (float(sim_state.tick) + tick_frac) / 6.0
 		else:
 			game_days = _time_sec / 4.0
+		campaign_days = game_days
+		_shader_mat.set_shader_parameter("campaign_days", campaign_days)
+		_shader_mat.set_shader_parameter("observation", observation)
 		var doy: float = fmod(72.0 + game_days, 365.0)
 		var dec: float = deg_to_rad(-23.44 * cos(TAU * (doy + 10.0) / 365.0))
 		_sun_dec = dec
@@ -1595,19 +1641,23 @@ func _process(delta: float) -> void:
 		_shader_mat.set_shader_parameter("weather", (1.0 - 0.6 * replay_lift) if wx_on else 0.0)
 		_shader_mat.set_shader_parameter("replay_lift", replay_lift)
 		if wx_on:
-			_shader_mat.set_shader_parameter("storms", _active_storms(game_days, doy))
+			weather_centres = Conditions.storms(game_days)
+			_shader_mat.set_shader_parameter("storms", weather_centres)
 		_shader_mat.set_shader_parameter("daynight", 1.0 if bool(GameState.settings.get("daynight", true)) else 0.0)
 		_shader_mat.set_shader_parameter("time_sec", _time_sec)
 		_shader_mat.set_shader_parameter("high_contrast", 1.0 if hc else 0.0)
 		_shader_mat.set_shader_parameter("reduced_motion", 1.0 if reduced else 0.0)
 		_shader_mat.set_shader_parameter("reduce_flash", 1.0 if reduced or bool(GameState.settings.get("reduce_flashing", false)) else 0.0)
 		_shader_mat.set_shader_parameter("zoom_level", zoom)
-		_shader_mat.set_shader_parameter("map_detail", 1.0 if bool(GameState.settings.get("map_detail", true)) else 0.0)
+		var detailed := bool(GameState.settings.get("map_detail",true))
+		_atlas_detail(detailed)
+		_shader_mat.set_shader_parameter("map_detail", 1.0 if detailed else 0.0)
 		_shader_mat.set_shader_parameter("map_brightness", clampf(float(GameState.settings.get("map_brightness", 1.0)), 0.7, 1.4))
 		_shader_mat.set_shader_parameter("screen_vignette", 1.0 if bool(GameState.settings.get("screen_vignette", true)) else 0.0)
 		_shader_mat.set_shader_parameter("map_px", _get_base_map_size() * zoom) # pins map-space patterns at a fixed on-screen size
 		_shader_mat.set_shader_parameter("emissive_gain", GameState.emissive_gain())
 		_shader_mat.set_shader_parameter("old_world", float(sim_data.era.get("old_world", 0.0)))
+		_shader_mat.set_shader_parameter("sodium", 1. if sim_data.era_id == "e2019" else .0)
 		var lt: Array = sim_data.era.get("light_tint", [1.0, 0.80, 0.52])
 		if hc:
 			lt = [0.96, 0.94, 0.86]   # colourblind colours: paper-white towns, so red infection never blends into them
@@ -1623,38 +1673,6 @@ func _process(delta: float) -> void:
 	if flash_dirty:
 		refresh_gpu_state()
 	queue_redraw()
-
-
-## Up to four cyclones for this moment: each basin spawns one every ~11 days in its season,
-## which lives 8 days, strengthens, then weakens as it curves away along the basin's track.
-func _active_storms(game_days: float, doy: float) -> PackedVector4Array:
-	var out := PackedVector4Array()
-	for b in STORM_BASINS:
-		if out.size() >= 4:
-			break
-		var d0: float = float(b["d0"])
-		var d1: float = float(b["d1"])
-		var in_season: bool = (doy >= d0 and doy <= d1) if d0 <= d1 else (doy >= d0 or doy <= d1)
-		if not in_season:
-			continue
-		var tt: float = game_days + float(b["off"])
-		var k: float = floor(tt / 11.0)
-		var age: float = tt - k * 11.0
-		if age > 8.0:
-			continue
-		var j: float = _hash_cell_2d(int(k), int(b["off"] * 7.0))
-		if j < 0.25:
-			continue # not every slot becomes a storm
-		var f: float = age / 8.0
-		var pts: Array = b["p"]
-		var a: Vector2 = (pts[0] as Vector2).lerp(pts[1], f)
-		var c: Vector2 = (pts[1] as Vector2).lerp(pts[2], f)
-		var ll: Vector2 = a.lerp(c, f) + Vector2((j - 0.5) * 9.0, (fposmod(j * 13.7, 1.0) - 0.5) * 5.0)
-		var strength: float = smoothstep(0.0, 0.18, f) * (1.0 - smoothstep(0.70, 1.0, f)) * (0.7 + 0.3 * j)
-		out.append(Vector4((ll.x + 180.0) / 360.0, (82.5 - ll.y) / 139.0, 0.020 + 0.010 * j, strength))
-	while out.size() < 4:
-		out.append(Vector4.ZERO)
-	return out
 
 
 # While _draw runs the camera cannot move, so the map rect is worked out once per draw instead of on every
@@ -1707,7 +1725,9 @@ func _layout_map_rect() -> void:
 func _clamp_camera() -> void:
 	var base: Vector2 = _get_base_map_size()
 	var scaled: Vector2 = base * target_zoom
-	target_cam_center.x = _clamp_axis(target_cam_center.x, size.x, scaled.x, view_insets.x, view_insets.z)
+	# The projection wraps horizontally. A Pacific or Alaskan focus
+	# survives the switch back from orbit, including over the date line.
+	target_cam_center.x = fposmod(target_cam_center.x,1.)
 	target_cam_center.y = _clamp_axis(target_cam_center.y, size.y, scaled.y, view_insets.y, view_insets.w)
 
 
@@ -1796,10 +1816,13 @@ func _gui_input(event: InputEvent) -> void:
 				_dragging = true
 				_drag_moved = false
 				_drag_start = mb.position
+				_pressed_report = chart.hit(mb.position,observation)
 				_drag_last = mb.position
 			else:
 				if _dragging and not _drag_moved:
-					var rid: String = pick_region_at_screen(mb.position)
+					var rid := _pressed_report
+					if rid.is_empty(): rid = chart.hit(mb.position,observation)
+					if rid.is_empty(): rid = pick_region_at_screen(mb.position)
 					selected_region_id = rid
 					refresh_gpu_state()
 					region_selected.emit(rid)
@@ -1827,7 +1850,8 @@ func _gui_input(event: InputEvent) -> void:
 				target_cam_center -= Vector2(delta_px.x / maxf(1.0, scaled.x), delta_px.y / maxf(1.0, scaled.y))
 				_clamp_camera()
 		else:
-			var hov: String = pick_region_at_screen(mm.position)
+			var hov := chart.hit(mm.position,observation)
+			if hov.is_empty(): hov = pick_region_at_screen(mm.position)
 			if hov != hovered_region_id:
 				hovered_region_id = hov
 				_hover_since = _time_sec
@@ -1917,12 +1941,11 @@ func _pick_collectible(screen_pt: Vector2) -> int:
 ## its lights on, while blackouts cascade across districts as services fail.
 ## No additional simulation state or random draws, including during scrubs.
 static func district_outage(output: float, loss: float, fallen: bool) -> float:
-	var stress: float = smoothstep(0.12, 0.90, 1.0 - output)
-	var lost: float = smoothstep(0.06, 0.92, loss)
-	return maxf(lost, maxf(stress * 0.91, 0.62 if fallen else 0.0))
+	return Conditions.outage(output, loss, fallen)
 
 
 func refresh_gpu_state() -> void:
+	_traffic_dirty = true
 	if _state_img == null or _state_tex == null:
 		return
 	var use_snap: bool = not playback_snapshot.is_empty()
@@ -2159,6 +2182,8 @@ func _draw() -> void:
 			shifts.append(r0.size.x)
 	var t: float = 0.0 if bool(GameState.settings.get("reduced_motion", false)) else _time_sec
 	var label_placed: Array[Rect2] = []
+	if not globe_active and sim_data != null:
+		chart.begin(self)
 	_city_grid.fill(0)
 	_marker_rects.clear()
 	_marker_rects.append_array(extra_marker_rects)
@@ -2185,15 +2210,16 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 
 	# 0. Era ambience under everything else: 1919 telegraph wires, modern satellites (2019's contrails live in
 	# the traffic below). Faint, gone by mid zoom, faded under overlays.
-	_draw_era_ambience(reduced)
+	if observation == 0: _draw_era_ambience(reduced)
+	chart.routes(self,self)
 
 	# 1. Subtle ambient global white airplanes & cargo ships (disabled when ports closed!)
-	if not use_snap and not origin_selection_mode and sim_state != null:
+	if not use_snap and not origin_selection_mode and sim_state != null and observation in [0,3]:
 		_draw_ambient_traffic()
 
 	# 2. High-detail pinpoint outbreak epicenters, live frontier case sparks, hub markers & border arcs
 	if sim_state != null and not use_snap and map_mode == 0:
-		if bool(GameState.settings.get("show_port_badges", true)):
+		if bool(GameState.settings.get("show_port_badges", true)) and observation in [0,3]:
 			_draw_hub_status_markers()
 		_draw_outbreak_epicenters(t)
 		if not origin_selection_mode and sim_state.regions_reached <= 12:
@@ -2266,8 +2292,10 @@ func _draw_map_overlays(t: float, label_placed: Array[Rect2]) -> void:
 
 	# 6. Zoom-LOD Country Labels
 	if _cine.is_empty() or float(_cine["t"]) > CINE_DUR - 0.6:
+		label_placed.append_array(label_exclusions)
+		chart.reports(self,self,label_placed)
 		_draw_country_labels(label_placed)
-		_draw_city_labels(label_placed)
+		if observation == 0: _draw_city_labels(label_placed)
 
 
 func _draw_screen_overlays(t: float) -> void:
@@ -2336,35 +2364,33 @@ func _draw_screen_overlays(t: float) -> void:
 	_draw_cinematic()
 
 
-## Dotted path from fraction a to b of a route: the leg already flown (brighter) or still ahead (faint dashes).
-func _draw_route_path(tr: Dictionary, a: float, b: float, p0: Vector2, mid: Vector2, p2: Vector2, col: Color, flown: bool) -> void:
-	if b - a <= 0.001:
-		return
-	var steps: int = 26
-	var prev: Vector2 = _route_at(tr, a, p0, mid, p2)[0]
-	var acc: float = 0.0
-	var spacing: float = 6.0 if flown else 9.0
-	for k in range(1, steps + 1):
-		var u: float = lerpf(a, b, float(k) / float(steps))
-		var cur: Vector2 = _route_at(tr, u, p0, mid, p2)[0]
-		if absf(cur.x - prev.x) > size.x * 0.5:
-			prev = cur
-			acc = 0.0
-			continue
-		var seg: float = prev.distance_to(cur)
-		var t: float = spacing - acc
-		while t <= seg:
-			var q: Vector2 = prev.lerp(cur, t / maxf(seg, 0.0001))
-			if flown:
-				# Fades toward the departure end so the trail reads as motion
-				var fade: float = clampf((u - a) / maxf(b - a, 0.0001), 0.15, 1.0)
-				_dot(q, 0.9, Color(col.r, col.g, col.b, col.a * fade))
-			else:
-				var dirv: Vector2 = (cur - prev).normalized()
-				draw_line(q - dirv * 1.6, q + dirv * 1.6, col, 1.0, true)
-			t += spacing
-		acc = seg - (t - spacing)
-		prev = cur
+var _trails := preload("res://src/map/RouteInk.gd").new()
+
+
+## A route already travelled, including a turn back from a closed port.
+## The lane's knots already describe its course. Slice to the vehicle's
+## own position and project the result in one pass.
+func _draw_route_path(lane: Dictionary, phase: float, turned: bool, col: Color) -> void:
+	if col.a < .004 or lane.is_empty(): return
+	var distance := phase*float(lane.total)
+	var knots: PackedFloat32Array = lane.cum
+	var path: PackedVector2Array = lane.pts
+	var k := knots.bsearch(distance)
+	if turned:
+		path = path.slice(k)
+		path.reverse()
+	else:
+		path = path.slice(0,k)
+	path.append(_lane_point(lane,distance))
+	if path.size()<2: return
+	var rect := _draw_rect_cache
+	var into_screen := Transform2D(.0,rect.size,.0,rect.position)
+	# Crossing the date line only affects a small number of routes.
+	if lane.get("wraps",false):
+		for part in _trails.sections(path):
+			_trails.stripe(into_screen*part,col,1.,true)
+	else:
+		_trails.stripe(into_screen*path,col,1.,true)
 
 
 const QUEUE_HEAD: float = 0.87     # route fraction of the first ship held off a closed port
@@ -2615,6 +2641,7 @@ func _draw_ambient_traffic() -> void:
 	# 2019's packed skies: longer, softer contrails that spread into a haze, drawn on the busy (major) lanes even
 	# zoomed out; they shorten again as you zoom in, so close views get no busier
 	var busy_sky: bool = float(sim_data.era.get("air_traffic", 1.0)) > 1.2
+	var stationary := bool(GameState.settings.get("reduced_motion",false))
 	var holds: Dictionary = {}
 	var booms: Dictionary = {}
 	# Spacing: no two carriers closer than `sep` on screen, none near the plague's own vehicles or the Cure's
@@ -2654,6 +2681,7 @@ func _draw_ambient_traffic() -> void:
 					var lp: PackedVector2Array = lane["pts"]
 					ub = Rect2(lp[0], Vector2.ZERO)
 					for q in lp:
+						if q.x < .0 or q.x >= 1.: lane["wraps"] = true
 						ub = ub.expand(Vector2(fposmod(q.x, 1.0), q.y))
 					tr["uv_box"] = ub
 				box = Rect2(uv_to_screen(ub.position), Vector2.ZERO).expand(uv_to_screen(ub.end)).grow(30.0)
@@ -2702,6 +2730,7 @@ func _draw_ambient_traffic() -> void:
 					var qs: Vector2 = (qh[1] as Vector2).orthogonal() * (1.0 if k % 2 == 0 else -1.0) * 2.2 * sz
 					var qb: Vector2 = Vector2(sin(_veh_t * 0.8 + float(k) * 2.3), cos(_veh_t * 0.6 + float(k))) * 0.7
 					_draw_ship_icon(qh[0] + qs + qb, qd, Color(1.0, 0.80, 0.60, 0.85 * qa), 4.6 * sz, false)
+			if stationary and blocked: continue
 			for car_i in range(mini(n_show, ph.size())):
 				var lv: float = float(live[car_i])
 				if lv <= 0.02:
@@ -2728,8 +2757,11 @@ func _draw_ambient_traffic() -> void:
 				if not anchored:
 					if not view.has_point(hp):
 						# off screen: it comes in as a newcomer, fading up at the edge if there is room for it
-						crowd[car_i] = 0.0
-						crowd_tgt[car_i] = 0.0
+						# At the date line, a carrier in the adjacent tile
+						# still owns its space on the screen.
+						if not view.has_point(hp+Vector2(map_w if hp.x<0. else -map_w,.0)):
+							crowd[car_i] = 0.0
+							crowd_tgt[car_i] = 0.0
 						continue
 					# A carrier already showing keeps flying unless it all but sits on another (a plane never
 					# vanishes mid-route just for crossing a busy patch); a newcomer needs the full spacing
@@ -2761,14 +2793,11 @@ func _draw_ambient_traffic() -> void:
 					continue
 				if anchored:
 					q_n += 1
-				if not far and not anchored and zoom >= 2.8:
-					# Plague Inc style: the path flown so far, as faint dots from the origin (fading in with zoom)
-					var pc: Color = Color(0.92, 0.94, 0.98) if is_air else Color(0.72, 0.86, 0.96)
-					var path_a: float = vis * smoothstep(2.8, 3.6, zoom)
-					if d >= 0.0:
-						_draw_route_path(tr, 0.0, ue, p0, mid, p2, Color(pc.r, pc.g, pc.b, 0.13 * path_a), true)
-					else:
-						_draw_route_path(tr, ue, 1.0, p0, mid, p2, Color(1.0, 0.78, 0.55, 0.22 * path_a), true)
+				if observation == 0 and not anchored and zoom >= 2.8:
+					var strength := vis * smoothstep(2.8,3.6,zoom)
+					var pc := Color(.92,.94,.98,.16*strength) if is_air else Color(.72,.86,.96,.16*strength)
+					if d < .0: pc = Color(1.,.78,.55,.25*strength)
+					_draw_route_path(lane,ue,d<.0,pc)
 				var hd: Vector2 = (head[1] as Vector2) * (1.0 if d >= 0.0 else -1.0)
 				var turned: bool = d < 0.0
 				# Planes climb after take-off and descend to land: a touch bigger and further from their shadow mid-flight
@@ -2858,6 +2887,9 @@ func _draw_ambient_traffic() -> void:
 					arc.append(c0 + Vector2(cos(a2), sin(a2) * 0.6) * rad)
 				draw_polyline(arc, Color(1.0, 0.78, 0.55, 0.22 * fade), 1.0, true)
 				_draw_airplane_icon(arc[0], (arc[0] - arc[1]).normalized(), Color(1.0, 0.80, 0.58, 0.9 * fade), 5.0 * sz, true)
+
+	_trails.flush(self)
+
 
 func _draw_hub_status_markers() -> void:
 	var f_s: float = clampf(0.62 + zoom * 0.09, 0.75, 1.2)
@@ -3751,16 +3783,16 @@ func _draw_airplane_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, shad
 		# A soft shadow on the ground below gives the plane height
 		var off := Vector2(sz * 0.55, sz * 0.75) * (0.35 + 0.9 * altitude)
 		draw_mesh(body, null, xf.translated(off), Color(0.0, 0.0, 0.0, 0.32 * col.a))
-	draw_mesh(body, null, xf, col)
-	var eng: Color = col.darkened(0.35)
-	_dot(pos + p * sz * 0.52 - dir * sz * 0.02, sz * 0.10, eng)
-	_dot(pos - p * sz * 0.52 - dir * sz * 0.02, sz * 0.10, eng)
-	if zoom >= 1.85 and sz >= 3.4 and col.a > 0.45:
-		var blink: float = 1.0 if fmod(_veh_t * 1.45 + pos.x * 0.013, 1.0) < 0.20 else 0.28
-		var ns: float = maxf(0.85, sz * 0.14)
-		_dot(pos - p * sz * 1.02 - dir * sz * 0.22, ns, Color(1.0, 0.24, 0.20, 0.92 * col.a))
-		_dot(pos + p * sz * 1.02 - dir * sz * 0.22, ns, Color(0.28, 1.0, 0.52, 0.92 * col.a))
-		_dot(pos - dir * sz * 1.12, ns * 1.15, Color(1.0, 1.0, 1.0, blink * col.a))
+	# A stationary airport badge only needs the silhouette. Airborne
+	# flights carry a canopy, engines, winglets and navigation lights.
+	if not shadow or sz < 3.75:
+		draw_mesh(body,null,xf,col)
+		return
+	draw_mesh(Traffic.get_model(&"jet"),null,xf,col)
+	if zoom >= 2.2 and sz >= 5.4 and col.a > .45 and not bool(GameState.settings.get("reduce_flashing",false)) and not bool(GameState.settings.get("reduced_motion",false)):
+		var lamp := pow(maxf(.0,cos(_veh_t*5.7+pos.y*.0048)),6.)
+		if lamp>.047: _dot(pos-dir*sz*1.196,sz*.14,Color(1.,1.,1.,lamp*col.a))
+
 
 # Prebuilt meshes for the small shapes drawn hundreds of times a frame (ships, planes, hub plates). draw_mesh
 # with a transform and a modulate colour gives the same pixels as draw_colored_polygon on the transformed points
@@ -3836,16 +3868,9 @@ static func _build_ship_shapes() -> void:
 	_ship_wake = PackedVector2Array([Vector2(-1.0, 0.26), Vector2(-1.0 - 2.8, 0.80), Vector2(-1.0 - 2.8, -0.80), Vector2(-1.0, -0.26)])
 	_ship_wake_long = PackedVector2Array([Vector2(-1.0, 0.26), Vector2(-1.0 - 4.2, 0.80), Vector2(-1.0 - 4.2, -0.80), Vector2(-1.0, -0.26)])
 	var fade := PackedFloat32Array([1.0, 0.0, 0.0, 1.0])
-	var bays: Array = []
-	for k in range(2):
-		var cx: float = 0.55 - 0.55 * float(k)
-		bays.append(PackedVector2Array([Vector2(cx + 0.22, 0.20), Vector2(cx - 0.22, 0.20), Vector2(cx - 0.22, -0.20), Vector2(cx + 0.22, -0.20)]))
 	_m_ship = {
 		"hull": _shape_mesh("ship_hull", [hull]), "rim": _shape_mesh("ship_rim", [rim]),
 		"wake": _shape_mesh("ship_wake", [_ship_wake], fade), "wake_long": _shape_mesh("ship_wake_long", [_ship_wake_long], fade),
-		"bays": _shape_mesh("ship_bays", bays),
-		"bridge": _shape_mesh("ship_bridge", [PackedVector2Array([Vector2(-0.70 + 0.16, 0.26), Vector2(-0.70 - 0.16, 0.26), Vector2(-0.70 - 0.16, -0.26), Vector2(-0.70 + 0.16, -0.26)])]),
-		"deck_1919": _shape_mesh("ship_deck_1919", [PackedVector2Array([Vector2(0.9, 0.22), Vector2(-0.85, 0.22), Vector2(-0.85, -0.22), Vector2(0.9, -0.22)])]),
 	}
 	_ship_hull = hull
 
@@ -3893,26 +3918,23 @@ func _draw_ship_icon(pos: Vector2, dir: Vector2, col: Color, sz: float, wake: bo
 			draw_line(bow, arm_l, Color(w_c.r, w_c.g, w_c.b, va), 1.0, true)
 			draw_line(bow, arm_r, Color(w_c.r, w_c.g, w_c.b, va), 1.0, true)
 			draw_line(pos - dir * sz * 1.0, pos - dir * sz * (3.6 if tinted else 2.6), Color(1.0, 1.0, 1.0, va * 0.72), 0.9, true)
-	# Dark rim so it reads on bright coasts, then the hull itself
-	draw_mesh(_m_ship["rim"], null, xf, Color(0.02, 0.03, 0.04, 0.55 * col.a))
-	draw_mesh(_m_ship["hull"], null, xf, col)
-	if float(sim_data.era.get("old_world", 0.0)) > 0.5:
-		# 1919 steamer: a plain deck, two funnels amidships and coal smoke drifting back over the wake
-		draw_mesh(_m_ship["deck_1919"], null, xf, Color(col.r * 0.55, col.g * 0.50, col.b * 0.45, col.a))
-		for k in range(2):
-			var fc: Vector2 = pos + dir * sz * (0.10 - 0.42 * float(k))
-			_dot(fc, sz * 0.18, Color(0.07, 0.06, 0.05, col.a))
-			_dot(fc, sz * 0.11, Color(col.r, col.g * 0.9, col.b * 0.8, col.a))
-		var ph: float = _time_sec * (0.0 if bool(GameState.settings.get("reduced_motion", false)) else 0.55) + (pos.x + pos.y) * 0.011
-		for puff in range(7):
-			var f: float = fposmod(ph + float(puff) / 7.0, 1.0)
-			var pp: Vector2 = pos - dir * sz * (0.25 + f * 3.8) + Vector2(0.0, -sz * (0.18 + f * 1.25))
-			_dot(pp, sz * (0.18 + f * 0.44), Color(0.64, 0.59, 0.52, 0.38 * col.a * (1.0 - f)))
+	if sz < 3.5:
+		draw_mesh(_m_ship["rim"],null,xf,Color(.02,.03,.04,.55*col.a))
+		draw_mesh(_m_ship["hull"],null,xf,col)
 		return
-	# Cargo deck: two muted bays forward, the bridge as a bright block aft
-	var bay: Color = Color(col.r * 0.55, col.g * 0.58, col.b * 0.62, col.a)
-	draw_mesh(_m_ship["bays"], null, xf, bay)
-	draw_mesh(_m_ship["bridge"], null, xf, Color(1.0, 1.0, 1.0, col.a))
+	var steam := sim_data.era_id=="e1919"
+	draw_mesh(Traffic.get_model(&"liner" if steam else &"container"),null,xf,col)
+	if steam and wake:
+		var air := .0 if bool(GameState.settings.get("reduced_motion",false)) else _time_sec
+		_draw_smoke(self,pos,dir,sz,air,col.a)
+
+
+static func _draw_smoke(canvas: Control, pos: Vector2, heading: Vector2, sz: float, t: float, opacity: float) -> void:
+	var wind := heading.rotated(.135*sin(t*1.34+heading.y*3.))
+	var north := wind.orthogonal() * (-1. if wind.x>.0 else 1.)
+	var plume := Transform2D(wind*sz*(1.15+.127*sin(t*1.64)),north*sz,pos-heading*sz*.337)
+	canvas.draw_mesh(Traffic.get_model(&"smoke"),null,plume,Color(.79,.746,.72,.87*opacity))
+
 
 func _draw_collectibles(t: float) -> void:
 	var f_bold: Font = ThemeFactory.font_caps()
@@ -4015,12 +4037,14 @@ func _draw_collectibles(t: float) -> void:
 				_token_seen.erase(k)
 
 
+var lettering := preload("res://src/map/CountryNames.gd").new()
 var _label_order: Array = []
 var _label_order_src: Array = []
 
 
 func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 	var f_lbl: Font = ThemeFactory.font_caps()
+	var strong := bool(GameState.settings.get("high_contrast",false))
 	var lbl_mode: String = str(GameState.settings.get("map_labels", "all"))
 	var lbl_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
 	# Within a tier, bigger countries claim their spot first (the data order is arbitrary, so a small
@@ -4040,6 +4064,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 				if not is_sel: continue
 			else:
 				if is_sel or is_hov or tier != pass_tier: continue
+				if observation > 0 and (tier > 1 or zoom < 1.95): continue
 				if lbl_mode == "off" or (lbl_mode == "major" and tier > 1): continue
 				if tier == 2 and zoom < 1.85: continue
 				if tier >= 3 and zoom < 2.85: continue
@@ -4049,14 +4074,18 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 			if pos.x < 16 or pos.x > size.x - 16 or pos.y < 56 or pos.y > size.y - 114:
 				continue
 
+			if observation==3 and chart.names_country(rid):continue
 			var label_txt: String = str(r_def["name"]).to_upper()
 			var fsize: int = int(round((15.0 if is_sel else (12.0 if tier == 1 else 11.0)) * lbl_scale))
-			var tsize: Vector2 = f_lbl.get_string_size(label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
-			var draw_pos: Vector2 = pos + Vector2(-tsize.x * 0.5, 4.0)
-			var bbox := Rect2(draw_pos - Vector2(4.0, tsize.y + 2.0), tsize + Vector2(8.0, 5.0))
+			var nameplate:=lettering.measure(f_lbl,label_txt,fsize)
+			var tsize:Vector2=nameplate.size
+			var draw_pos:Vector2=pos+Vector2(-tsize.x*.5,nameplate.baseline)
+			var bbox:=Rect2(draw_pos-Vector2(4.,tsize.y-1.),tsize+Vector2(8.,5.))
+			if bbox.position.y<maxf(48.,view_insets.y+3.) or bbox.end.y>size.y-maxf(105.,view_insets.w+3.):continue
 			if bbox.position.x < label_clip_left or bbox.end.x > size.x - label_clip_right:
 				continue   # under an overlay (menu column, side panel): a half-hidden name looks broken
 
+			if observation > 0 and _rect_hits(bbox,placed): continue
 			# A marker (lab, token, Patient Zero, closure plate) on the name: step the name just below it, or above
 			var mk: Rect2 = _marker_hit(bbox)
 			if mk.has_area():
@@ -4069,7 +4098,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 						obstacle = _marker_hit(cb)
 						if not obstacle.has_area():
 							break
-					if obstacle.has_area() or absf(cb.position.y - bbox.position.y) > 78.0 or cb.position.y < 50.0 or cb.end.y > size.y - 108.0 or (not is_sel and _rect_hits(cb, placed)):
+					if obstacle.has_area() or absf(cb.position.y - bbox.position.y) > 78.0 or cb.position.y < maxf(50.,view_insets.y+3.) or cb.end.y > size.y - maxf(108.,view_insets.w+3.) or (not is_sel and _rect_hits(cb, placed)):
 						continue
 					draw_pos.y += cb.position.y - bbox.position.y
 					bbox = cb
@@ -4079,13 +4108,13 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 					continue
 			elif not is_sel and _rect_hits(bbox, placed):
 				continue
+			if is_sel and _rect_hits(bbox,label_exclusions):continue
 			if bbox.position.y < 50.0 or bbox.end.y > size.y - 108.0:
 				continue
 			placed.append(bbox)
 
 			if is_sel:
-				draw_string_outline(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 5, Color(0.03, 0.03, 0.035, 0.85))
-				draw_string(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, ThemeFactory.COL_BONE)
+				nameplate.paint(self,f_lbl,draw_pos,Color.WHITE if strong else ThemeFactory.COL_BONE,5,.98 if strong else .89)
 				draw_rect(Rect2(draw_pos + Vector2(0.0, 3.0), Vector2(tsize.x, 2.0)), ThemeFactory.COL_CRIMSON, true)
 			else:
 				var a_lbl: float = 0.94 if tier == 1 else 0.82
@@ -4105,8 +4134,7 @@ func _draw_country_labels(placed: Array[Rect2] = []) -> void:
 					if bool(GameState.settings.get("reduce_flashing", false)):
 						fc = (1.0 - ft) * 0.55   # one steady fade, no flicker
 					lcol = lcol.lerp(Color(1.0, 0.36, 0.28, 1.0), clampf(fc * 1.2, 0.0, 1.0))
-				draw_string_outline(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, 4, Color(0.03, 0.03, 0.035, 0.70 * lcol.a / a_lbl))
-				draw_string(f_lbl, draw_pos, label_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, lcol)
+				nameplate.paint(self,f_lbl,draw_pos,Color.WHITE if strong else lcol,4,.96 if strong else .79*lcol.a/a_lbl)
 				if fc > 0.02:
 					# a red rule draws out under the name, then fades
 					var grow: float = clampf(float(_first_case[rid]) / 0.5, 0.0, 1.0)
@@ -4230,14 +4258,14 @@ func _draw_city_labels(placed: Array[Rect2]) -> void:
 				break   # sorted biggest first: nothing further down qualifies
 			continue
 		var pos: Vector2 = uv_to_screen(c[1])
-		if pos.x < label_clip_left + 6.0 or pos.x > size.x - label_clip_right - 6.0 or pos.y < 60.0 or pos.y > size.y - 112.0:
+		if pos.x < label_clip_left+6. or pos.x > size.x-label_clip_right-6. or pos.y < maxf(60.,view_insets.y+asc) or pos.y > size.y-maxf(112.,view_insets.w+asc):
 			continue
 		var tw: float = _city_w[i]
 		# Name to the right of its dot, or to the left when that side is taken
 		var box := Rect2(pos + Vector2(5.0, -asc * 0.5 - 1.0), Vector2(tw + 3.0, asc + 3.0))
-		if not _city_grid_mark(box, true):
+		if box.end.x>size.x-label_clip_right-3. or not _city_grid_mark(box, true):
 			box.position.x = pos.x - 5.0 - box.size.x
-			if not _city_grid_mark(box, true):
+			if box.position.x<label_clip_left+3. or not _city_grid_mark(box, true):
 				continue
 		var dot_r := Rect2(pos - Vector2(3.0, 3.0), Vector2(6.0, 6.0))
 		_city_grid_mark(box.merge(dot_r).grow(3.0), false)

@@ -21,6 +21,15 @@ var _vp3d: SubViewport
 var _cam: Camera3D
 var _globe: Node3D
 var _sphere_mat: ShaderMaterial
+var _surface: MeshInstance3D
+var _round_mesh: SphereMesh
+var _fold_mesh: PlaneMesh
+var _atmosphere: MeshInstance3D
+var _projection := 0.0
+var _folding := false
+var _last_camera_dist := 3.1
+var _lens_code := ""
+const TURN_SECONDS := 0.719
 var _clouds: MeshInstance3D
 var _cloud_mat: ShaderMaterial
 var _atmo_mat: ShaderMaterial
@@ -36,16 +45,24 @@ var _t_dist: float = 3.1
 var _dragging: bool = false
 var _drag_moved: bool = false
 var _drag_start: Vector2 = Vector2.ZERO
+var _pressed_report := ""
 var _last_input_t: float = 0.0
 var _time: float = 0.0
 var _texture_age: float = 1.0
+var _terrain_eye := Vector3.ZERO
 var _map_focus: String = ""
 var _map_hover: String = ""
 var _last_lens: int = -1
+var _last_observation := -1
+var _zoom_pin := Vector3.ZERO
+var _zoom_ray := Vector3.ZERO
+var _release_after := .0
 
 # Main-menu presentation (set_cinematic): a slow turn with the night side kept toward the camera, framed off
 # centre, no labels / bubbles / in-flight arcs, no input
 var cinematic: bool = false
+var _cinematic_paused := false
+var _cinematic_map_was_processing := false
 var show_labels: bool = true
 var screen_shift: float = 0.0   # fraction of the width the globe is moved right (the 3D view is offset, not cropped)
 const CINE_SPIN: float = 0.012  # rad/s: one turn in about nine minutes
@@ -69,6 +86,7 @@ func setup(mv: WorldMapView) -> void:
 	star_sh.code = """shader_type canvas_item;
 uniform float reduced = 0.0;
 uniform float globe_r = 0.45;
+uniform float sky_air = 1.0;
 uniform float aspect = 1.78;
 uniform vec3 sun_cam = vec3(0.5,0.2,-0.8);
 uniform float limb_z = 0.30;
@@ -107,7 +125,8 @@ void fragment(){
 	float d = length(c * vec2(aspect, 1.0));
 	float out_d = max(d - globe_r, 0.0) / max(globe_r, 0.01);
 	float halo = exp(-out_d / 0.055) * step(globe_r * 0.97, d);
-	s *= smoothstep(globe_r, globe_r * 1.08, d);
+	s *= mix(1.,smoothstep(globe_r,globe_r*1.08,d),sky_air);
+	vec3 space_base=bg;
 	vec3 hc = mix(vec3(0.16, 0.30, 0.55), vec3(0.40, 0.31, 0.18), old_world);
 	vec3 hc2 = mix(vec3(0.05, 0.09, 0.16), vec3(0.12, 0.09, 0.05), old_world);
 	// Match the 3D shell's grazing ray. The bright limb and its sunset
@@ -119,7 +138,7 @@ void fragment(){
 	bg += (hc * halo * 0.44 + hc2 * exp(-out_d / 0.19) * 0.36) * (0.19 + 1.15 * lit);
 	bg += vec3(0.63, 0.21, 0.08) * dusk * halo * 0.31;
 	bg += vec3(0.34,0.56,0.82) * lit * exp(-out_d / 0.013) * 0.58;
-	vec3 o = bg + s;
+	vec3 o = mix(space_base,bg,sky_air) + s;
 	// 1919: the sky is part of the same old sepia print as the map. Blue-black space, the galaxy band and the
 	// blue-white stars all toned warm and desaturated (done in gamma space, like the map's own grade, since this
 	// layer's output is read as linear light; the halo was already warm and keeps its tone)
@@ -139,7 +158,7 @@ void fragment(){
 
 	# Offscreen equirectangular map, sharing the live map material (state textures update automatically)
 	_map_vp = SubViewport.new()
-	_map_vp.size = Vector2i(MAP_W, MAP_H)
+	_map_vp.size = Vector2i(8,4)
 	_map_vp.disable_3d = true
 	_map_vp.transparent_bg = false
 	_map_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -151,14 +170,15 @@ void fragment(){
 
 	_container = SubViewportContainer.new()
 	_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_container.stretch = true
+	_container.stretch = false
 	_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_container.show_behind_parent = true
 	add_child(_container)
 	_vp3d = SubViewport.new()
 	_vp3d.own_world_3d = true
+	_vp3d.size = Vector2i(8,4)
 	_vp3d.transparent_bg = true
-	_vp3d.msaa_3d = Viewport.MSAA_4X
+	_vp3d.msaa_3d = Viewport.MSAA_2X
 	_vp3d.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_container.add_child(_vp3d)
 
@@ -170,15 +190,23 @@ void fragment(){
 	_globe = Node3D.new()
 	_vp3d.add_child(_globe)
 	var sphere := MeshInstance3D.new()
+	_surface=sphere
 	var sm := SphereMesh.new()
+	_round_mesh=sm
 	sm.radius = 1.0
 	sm.height = 2.0
-	sm.radial_segments = 160
-	sm.rings = 96
+	sm.radial_segments = 416
+	sm.rings = 208
 	sphere.mesh = sm
+	sphere.custom_aabb=AABB(Vector3(-31,-31,-5),Vector3(62,62,10))
+	_fold_mesh=PlaneMesh.new()
+	_fold_mesh.orientation=PlaneMesh.FACE_Z
+	_fold_mesh.subdivide_depth=103
+	_fold_mesh.subdivide_width=199
 	_sphere_mat = ShaderMaterial.new()
 	_sphere_mat.shader = load("res://assets/shaders/globe.gdshader")
 	_sphere_mat.set_shader_parameter("map_tex", _map_vp.get_texture())
+	_sphere_mat.set_shader_parameter("relief_tex", mv._shader_mat.get_shader_parameter("terrain_tex"))
 	sphere.material_override = _sphere_mat
 	_globe.add_child(sphere)
 
@@ -190,77 +218,14 @@ void fragment(){
 	cm.radial_segments = 96
 	cm.rings = 48
 	_clouds.mesh = cm
-	var cloud_sh := Shader.new()
-	cloud_sh.code = """shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_back;
-uniform vec3 sun_dir = vec3(0.4, 0.3, 0.85);
-uniform float old_world = 0.0;
-uniform float drift = 0.0;
-uniform float daylight = 1.0;
-varying vec3 v_loc;
-varying vec3 v_wnorm;
-varying vec3 v_wpos;
-
-// Hash of a whole-number lattice cell. (The first version scaled by 127.1 / 311.7 / 74.7, which on whole numbers
-// keeps only the tenths: values repeated every 10 cells and lined up, so the clouds tore along straight cell edges.)
-float h3(vec3 p) {
-	p = fract(p * 0.1031);
-	p += dot(p, p.zyx + 31.32);
-	return fract((p.x + p.y) * p.z);
-}
-float n3(vec3 p) {
-	vec3 i = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float n000 = h3(i + vec3(0,0,0)); float n100 = h3(i + vec3(1,0,0));
-	float n010 = h3(i + vec3(0,1,0)); float n110 = h3(i + vec3(1,1,0));
-	float n001 = h3(i + vec3(0,0,1)); float n101 = h3(i + vec3(1,0,1));
-	float n011 = h3(i + vec3(0,1,1)); float n111 = h3(i + vec3(1,1,1));
-	float nx00 = mix(n000, n100, f.x); float nx10 = mix(n010, n110, f.x);
-	float nx01 = mix(n001, n101, f.x); float nx11 = mix(n011, n111, f.x);
-	return mix(mix(nx00, nx10, f.y), mix(nx01, nx11, f.y), f.z);
-}
-float fbm(vec3 p) {
-	float v = 0.0; float a = 0.387;
-	for (int i = 0; i < 5; i++) { v += a * n3(p); p = p.zxy * 2.16 + vec3(3.1, -1.7, 2.4); a *= 0.66; }
-	return v;
-}
-void vertex() {
-	v_loc = normalize(VERTEX);
-	v_wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-void fragment() {
-	float ca = cos(drift); float sa = sin(drift);
-	vec3 q = vec3(v_loc.x * ca - v_loc.z * sa, v_loc.y, v_loc.x * sa + v_loc.z * ca);
-	// Jet streams at high latitudes shear the smaller cloudlets. The two
-	// scales of curl stay continuous across the date line and the poles.
-	float swirl = n3(q*3.8) + 0.32*n3(q*9.9);
-	float shear = 1.0 + 0.38*smoothstep(0.3,0.77,abs(q.y));
-	vec3 warped = q*vec3(6.8,9.9*shear,6.8) + vec3(swirl*2.3,-swirl*1.8,swirl*1.3);
-	float c_raw = fbm(warped + 0.30*n3(warped*3.8));
-	float crest = n3(warped*vec3(17.0,23.0,19.0));
-	float polar_fade = 1.0 - smoothstep(0.76, 0.96, abs(v_loc.y));
-	float wisp = smoothstep(0.53,0.80,c_raw+0.13*(crest-0.5)) * (0.45 + 0.55 * polar_fade);
-	float ndl = dot(normalize(v_wnorm), normalize(sun_dir));
-	float dayf = smoothstep(-0.18, 0.32, ndl) * daylight;
-	float term = exp(-pow(abs(ndl + 0.02) / 0.16, 2.0)) * daylight;
-	vec3 vdir = normalize(CAMERA_POSITION_WORLD - v_wpos);
-	float fres = pow(1.0 - clamp(dot(normalize(v_wnorm), vdir), 0.0, 1.0), 2.4);
-	vec3 day_c = mix(vec3(0.90, 0.94, 0.98), vec3(0.86, 0.79, 0.66), old_world);
-	vec3 night_c = mix(vec3(0.022, 0.039, 0.084), vec3(0.060, 0.045, 0.029), old_world);
-	vec3 rim_c = mix(vec3(0.95, 0.62, 0.42), vec3(0.84, 0.64, 0.38), old_world);
-	vec3 col = mix(night_c, day_c*(0.72+0.28*crest), dayf) + rim_c * term * 0.38 + vec3(0.45, 0.68, 0.95) * (1.0 - old_world) * fres * 0.20;
-	float alpha = wisp * mix(0.12, 0.28, dayf) * (1.0 + 0.32 * fres);
-	ALBEDO = col;
-	ALPHA = clamp(alpha, 0.0, 0.32);
-}"""
+	var cloud_sh := preload("res://assets/shaders/globe_clouds.gdshader")
 	_cloud_mat = ShaderMaterial.new()
 	_cloud_mat.shader = cloud_sh
 	_clouds.material_override = _cloud_mat
 	_globe.add_child(_clouds)
 
 	var atmo := MeshInstance3D.new()
+	_atmosphere=atmo
 	var am := SphereMesh.new()
 	am.radius = 1.055
 	am.height = 2.11
@@ -274,20 +239,191 @@ void fragment() {
 	_vp3d.add_child(atmo) # stays camera-facing; doesn't need to rotate with the globe
 
 
+# Solve yaw and pitch so the same point stays beneath the cursor
+# throughout a wheel movement. Use a centre zoom over empty space.
+func _align_ray(local: Vector3, ray: Vector3, distance: float) -> bool:
+	var o := Vector3(0.,0.,distance)
+	var b := o.dot(ray)
+	var disc := b*b - distance*distance + 1.
+	if disc < .00001:
+		return false
+	var hit := o + ray*(-b-sqrt(disc))
+	var horizontal := local.x*local.x + local.z*local.z
+	if horizontal < .00001 or horizontal < hit.x*hit.x:
+		return false
+	var azimuth := atan2(local.x,local.z)
+	var depth := sqrt(horizontal-hit.x*hit.x)
+	if (Basis(Vector3.UP,_yaw)*local).z < .0:
+		depth = -depth
+	var yaw := atan2(hit.x,depth)-azimuth
+	var pitch := wrapf(atan2(local.y,depth)-atan2(hit.y,hit.z),-PI,PI)
+	_t_yaw = _yaw+wrapf(yaw-_yaw,-PI,PI)
+	_t_pitch = clampf(pitch,-1.25,1.25)
+	return true
+
+
+func _pin_at_cursor(pos: Vector2, inward: bool) -> void:
+	var uv := screen_to_uv(pos)
+	var step := pow(1.20,clampf(float(GameState.settings.get("zoom_speed",1.)),.4,2.5))
+	_t_dist = clampf(1.+(_t_dist-1.)*(1./step if inward else step),1.35,4.5)
+	_zoom_pin = Vector3.ZERO
+	if uv.x < .0:
+		return
+	_zoom_pin = uv_to_local(uv)
+	_zoom_ray = _cam.project_ray_normal(pos-_off)
+
+
+func _frame_target(target: Vector2, immediate: bool) -> void:
+	face_uv(target,not immediate)
+	var offset := _clear_area_offset()
+	if offset.length_squared() < .01 or size.y < 1.:
+		return
+	var scale := 2.*tan(deg_to_rad(_cam.fov)*.5)/size.y
+	var aim := Vector3(offset.x*scale,-offset.y*scale,-1.).normalized()
+	# Orient the active point toward the clear portion of the display.
+	# A press over a polar region can make the exact solution impossible.
+	# Keep a centred camera in that case rather than crossing a pole.
+	var old := _yaw
+	_yaw = _t_yaw
+	_align_ray(uv_to_local(target),aim,_t_dist)
+	_yaw = old
+	if immediate:
+		_yaw = _t_yaw
+		_pitch = _t_pitch
+
+
+func transition_to(on: bool) -> void:
+	if active == on:
+		return
+	_zoom_pin = Vector3.ZERO
+	if not is_instance_valid(map_view) or cinematic:
+		set_active(on)
+		return
+	var reduced:=bool(GameState.settings.get("reduced_motion",false))
+	_last_input_t=_time
+	_dragging=false
+	map_view._dragging=false
+	map_view.hovered_region_id=""
+	map_view.refresh_gpu_state()
+	if not _folding:
+		if on:
+			var focus:=map_view.screen_to_uv(size*.5+_clear_area_offset())
+			focus.x=fposmod(focus.x,1.)
+			if map_view.sim_data and map_view.sim_data.region_by_id.has(map_view.selected_region_id):
+				var c:Array=map_view.sim_data.region_by_id[map_view.selected_region_id].uv_center
+				var selected:=Vector2(c[0],c[1])
+				if Rect2(Vector2.ZERO,size).has_point(map_view.uv_to_screen(selected)):
+					focus=selected
+			set_active(true)
+			_frame_target(focus,true)
+			_dist=_t_dist
+			_last_camera_dist=_t_dist
+			_cam.position=Vector3(.0,.0,_dist)
+			_globe.basis=_basis()
+			_projection=.0
+		else:
+			var focus:=screen_to_uv(size*.5+_clear_area_offset())
+			if focus.x<.0:
+				focus=local_to_uv(_basis().inverse()*Vector3.BACK)
+			var distance_ratio:=(_last_camera_dist-.843)/maxf(.422,_dist-.843)
+			var zoom_match:=map_view.zoom*distance_ratio
+			# At high latitudes ensure enough vertical extent remains
+			# above and below the new focus to keep it on screen.
+			var inset:=map_view.view_insets
+			var clear_height:=maxf(1.,size.y-inset.y-inset.w)
+			var edge:=maxf(.05,minf(focus.y,1.-focus.y))
+			var fit:=clear_height*.5/(map_view._get_base_map_size().y*edge)
+			map_view.target_zoom=clampf(maxf(zoom_match,minf(2.38*zoom_match,fit)),WorldMapView.MIN_ZOOM,WorldMapView.MAX_ZOOM)
+			map_view.zoom=map_view.target_zoom
+			map_view.target_cam_center=map_view.centre_for(focus,map_view.zoom)
+			map_view._clamp_camera()
+			map_view.cam_center=map_view.target_cam_center
+			map_view._layout_map_rect()
+			_projection=1.
+	active=on
+	_folding=true
+	if reduced or size.y<2.:
+		_finish_projection()
+	else:
+		_projection_frame()
+	queue_redraw()
+
+
+func _clear_area_offset() -> Vector2:
+	var i:=map_view.view_insets
+	return .5*Vector2(i.x-i.z,i.y-i.w)
+
+
+func _projection_frame() -> void:
+	var turn:=smoothstep(.0,1.,_projection)
+	# In plane coordinates one UV unit spans the complete map. Normalize
+	# with the perspective camera's actual FOV and current distance.
+	var s:=map_view._get_map_draw_rect().size*(2.*_dist*tan(deg_to_rad(_cam.fov)*.5)/maxf(size.y,1.))
+	_surface.mesh=_fold_mesh
+	_sphere_mat.set_shader_parameter("folding",true)
+	_sphere_mat.set_shader_parameter("fold",turn)
+	_sphere_mat.set_shader_parameter("map_span",s)
+	_sphere_mat.set_shader_parameter("map_center",map_view.cam_center)
+	map_view._shader_mat.set_shader_parameter("projection_roll",turn)
+	# Always re-expose the hidden hemisphere before flattening it.
+	if not active and turn>.95: _texture_age=1.
+	_cloud_mat.set_shader_parameter("opacity",smoothstep(.68,.994,turn))
+	_atmosphere.visible=turn>.928
+	_stars.modulate.a=smoothstep(.0,.432,turn)
+
+
+func _finish_projection() -> void:
+	_folding=false
+	_projection=1. if active else .0
+	_surface.mesh=_round_mesh
+	_sphere_mat.set_shader_parameter("folding",false)
+	_sphere_mat.set_shader_parameter("fold",1.)
+	_cloud_mat.set_shader_parameter("opacity",1.)
+	_atmosphere.visible=true
+	_stars.modulate.a=1.
+	if not active:set_active(false)
+	map_view._shader_mat.set_shader_parameter("projection_roll",1.)
+	_texture_age=1.
+	map_view.queue_redraw()
+	queue_redraw()
+
+
 func set_active(on: bool) -> void:
+	if _cinematic_paused:
+		set_cinematic_paused(false)
 	active = on
 	visible = on
 	if map_view == null:
 		return
+	if _folding:
+		_folding=false
+		_surface.mesh=_round_mesh
+		_sphere_mat.set_shader_parameter("folding",false)
+		_sphere_mat.set_shader_parameter("fold",1.)
+		_cloud_mat.set_shader_parameter("opacity",1.)
+		_atmosphere.visible=true
+		_stars.modulate.a=1.
+	_projection=1. if on else .0
+	if on:
+		_release_after = .0
+		_container.stretch = true
+	elif not cinematic:
+		_release_after = 4.
 	map_view.globe_active = on
+	map_view._map_rect.visible=not on
+	map_view._layout_map_rect()
 	map_view._shader_mat.set_shader_parameter("globe_mode", 1.0 if on else 0.0)
+	map_view._shader_mat.set_shader_parameter("projection_roll",1.)
 	map_view._shader_mat.set_shader_parameter("linear_out", 0.0 if on else 1.0) # the globe texture is not HDR
 	_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if on else SubViewport.UPDATE_DISABLED
 	_texture_age = 1.0
 	_vp3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if on:
 		face_uv(map_view.cam_center, false)
-		_t_dist = clampf(3.6 - map_view.zoom * 0.35, 1.6, 3.6)
+		# Preserve the local angular scale once the user has zoomed.
+		# At world extent, fit a complete globe inside the display.
+		_t_dist = clampf(1.+3.12/(map_view.zoom+.36),1.35,3.35)
+		_last_camera_dist=_t_dist
 	else:
 		map_view._shader_mat.set_shader_parameter("eye_local", Vector3.ZERO)
 		if cinematic:
@@ -311,7 +447,27 @@ func set_cinematic(shift: float, facing: Vector2, dist: float = 3.6, pitch: floa
 
 
 ## Rotate so the given map uv faces the camera.
+## Freeze the monitor in place while the menu is obscured. Keep both
+## textures and the complete camera pose. set_active is a fresh projection.
+func set_cinematic_paused(paused: bool) -> void:
+	if paused == _cinematic_paused or not cinematic or not active or not is_instance_valid(map_view):
+		return
+	_cinematic_paused = paused
+	if paused:
+		_cinematic_map_was_processing = map_view.is_processing()
+		map_view.set_process(false)
+		_map_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_vp3d.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	else:
+		_texture_age = 1.0
+		_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_vp3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		map_view.set_process(_cinematic_map_was_processing)
+	set_process(not paused)
+
+
 func face_uv(uv: Vector2, animate: bool = true) -> void:
+	_zoom_pin = Vector3.ZERO
 	var lon: float = (uv.x - 0.5) * TAU
 	var lat: float = deg_to_rad(LAT_MAX - uv.y * LAT_SPAN)
 	_t_yaw = -lon
@@ -328,11 +484,13 @@ func focus_region(region_id: String) -> void:
 	var r_def: Dictionary = map_view.sim_data.region_by_id.get(region_id, {})
 	if r_def.is_empty():
 		return
-	face_uv(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
+	_last_input_t = _time
 	_t_dist = minf(_t_dist, 2.2)
+	_frame_target(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])),false)
 
 
 func reset_camera() -> void:
+	_zoom_pin = Vector3.ZERO
 	_t_yaw = 0.0
 	_t_pitch = 0.3
 	_t_dist = 3.1
@@ -380,22 +538,37 @@ func screen_to_uv(pos: Vector2) -> Vector2:
 var keyboard_locked := false
 
 func _process(delta: float) -> void:
-	if not active:
+	if (not active and not _folding) or _cinematic_paused:
+		if _release_after > .0:
+			_release_after -= delta
+			if _release_after <= .0 and not active:
+				# Keep a quick round trip warm. Beyond that grace interval
+				# release opaque, MSAA and depth targets, not the pose.
+				_container.stretch = false
+				_vp3d.size = Vector2i(8,4)
+				_map_vp.size = Vector2i(8,4)
 		return
 	_time += delta
 	var reduced: bool = bool(GameState.settings.get("reduced_motion", false))
 	var k: float = 1.0 if reduced else 1.0 - exp(-9.0 * delta)
+	if _folding:
+		_projection=move_toward(_projection,1. if active else .0,delta/TURN_SECONDS)
+		if reduced or _projection<=.0 or _projection>=1.:
+			_finish_projection()
+			if not active:return
+		else:_projection_frame()
 	for i in range(_fx_pops.size() - 1, -1, -1):
 		_fx_pops[i]["age"] = float(_fx_pops[i]["age"]) + delta
 		if float(_fx_pops[i]["age"]) >= float(_fx_pops[i]["dur"]):
 			_fx_pops.remove_at(i)
-	if not cinematic and is_visible_in_tree() and not keyboard_locked and get_viewport().gui_get_focus_owner() == null:
+	if not cinematic and not _folding and is_visible_in_tree() and not keyboard_locked and get_viewport().gui_get_focus_owner() == null:
 		var rot_dir := Vector2.ZERO
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): rot_dir.x += 1.0
 		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): rot_dir.x -= 1.0
 		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): rot_dir.y += 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): rot_dir.y -= 1.0
 		if rot_dir != Vector2.ZERO:
+			_zoom_pin = Vector3.ZERO
 			_last_input_t = _time
 			var pan_mult: float = clampf(float(GameState.settings.get("camera_pan_speed", 1.0)), 0.4, 2.0)
 			var rot_spd: float = 1.45 * pan_mult * ((_dist - 0.8) / 2.3)
@@ -409,11 +582,17 @@ func _process(delta: float) -> void:
 		# crescent on the right limb (the map shader's subsolar longitude follows the turn)
 		map_view.sun_lon_override = wrapf(-_yaw + 2.40, -PI, PI)
 	# Slow idle drift so the globe feels alive
-	elif not _dragging and _time - _last_input_t > 6.0 and not reduced:
+	elif not _dragging and not _folding and map_view.selected_region_id.is_empty() and _time - _last_input_t > 6.0 and not reduced:
 		_t_yaw += delta * 0.03
 	_yaw = lerpf(_yaw, _t_yaw, k)
 	_pitch = lerpf(_pitch, _t_pitch, k)
 	_dist = lerpf(_dist, _t_dist, k)
+	if _zoom_pin != Vector3.ZERO:
+		if _align_ray(_zoom_pin,_zoom_ray,_dist):
+			_yaw = _t_yaw
+			_pitch = _t_pitch
+		if absf(_t_dist-_dist) < .0001:
+			_zoom_pin = Vector3.ZERO
 	_globe.basis = _basis()
 	_cam.position = Vector3(0, 0, _dist)
 	# The star layer draws the halo out in space (the 3D view's transparent background can't): it needs
@@ -422,6 +601,7 @@ func _process(delta: float) -> void:
 	var r_h: float = 0.5 * tan(ang) / tan(deg_to_rad(_cam.fov) * 0.5)
 	var sm: ShaderMaterial = _stars.material as ShaderMaterial
 	sm.set_shader_parameter("globe_r", r_h)
+	sm.set_shader_parameter("sky_air",smoothstep(.801,.986,_projection) if _folding else 1.)
 	sm.set_shader_parameter("reduced", 1.0 if reduced or bool(GameState.settings.get("reduce_flashing", false)) else 0.0)
 	# Era tint of the air (halo, limb haze, polar caps): only when the era changes
 	var ow: float = 0.0
@@ -454,9 +634,16 @@ func _process(delta: float) -> void:
 	sm.set_shader_parameter("sun_cam", sdir)
 	sm.set_shader_parameter("limb_z", 1.0 / _dist)
 	sm.set_shader_parameter("daylight", lit)
-	map_view._shader_mat.set_shader_parameter("eye_local", _globe.basis.inverse() * _cam.position)
+	var eye := _globe.basis.inverse() * _cam.position
+	map_view._shader_mat.set_shader_parameter("eye_local",eye)
+	# A long drag or an instant focus jump may reveal terrain before
+	# the usual texture refresh. Repaint well inside the horizon guard.
+	if _terrain_eye.dot(eye.normalized()) < .989: _texture_age=1.
 	_sphere_mat.set_shader_parameter("sun_dir", sdir)
 	_sphere_mat.set_shader_parameter("daylight", lit)
+	_sphere_mat.set_shader_parameter("season", dec/.4091)
+	_sphere_mat.set_shader_parameter("clock", .0 if reduced else _time)
+	_sphere_mat.set_shader_parameter("aurora", map_view.observation == 0 and map_view.map_mode == 0 and bool(GameState.settings.get("weather", true)) and not bool(GameState.settings.get("high_contrast", false)))
 	_atmo_mat.set_shader_parameter("sun_dir", sdir)
 	_atmo_mat.set_shader_parameter("daylight", lit)
 	# Close-up detail off saves over half the terrain shading on low-end GPUs.
@@ -464,36 +651,53 @@ func _process(delta: float) -> void:
 	# shells follow the display rate, even while turning the globe.
 	var detail := bool(GameState.settings.get("map_detail", true))
 	var resolution := Vector2i(MAP_W, MAP_H) if detail else Vector2i(2048, 1024)
+	if cinematic and size.y < 780.:
+		resolution = Vector2i(2048,1024) if detail and size.y > 410. else Vector2i(1440,720)
+	var aa := Viewport.MSAA_2X if detail and not cinematic else Viewport.MSAA_DISABLED
+	if _vp3d.msaa_3d != aa:
+		_vp3d.msaa_3d = aa
 	if _map_vp.size != resolution:
 		_map_vp.size = resolution
 		_map_rect.size = Vector2(resolution)
 		_texture_age = 1.0
 	_texture_age += delta
 	var budget: float = 1.0 / (12.0 if cinematic else (30.0 if detail else 20.0))
-	if _texture_age >= budget or _dragging or _map_hover != map_view.hovered_region_id or _map_focus != map_view.selected_region_id or _last_lens != map_view.map_mode:
+	# Dragging changes the mesh every frame. The surface material stays in
+	# planet coordinates, so use the same angular safeguard as auto-orbit.
+	if _texture_age >= budget or _map_hover != map_view.hovered_region_id or _map_focus != map_view.selected_region_id or _last_lens != map_view.map_mode or _last_observation != map_view.observation:
 		_map_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_texture_age = 0.0
+		_terrain_eye = eye.normalized()
 		_map_focus = map_view.selected_region_id
 		_map_hover = map_view.hovered_region_id
 		_last_lens = map_view.map_mode
+		_last_observation = map_view.observation
 	if _clouds != null and _cloud_mat != null:
 		_clouds.visible = bool(GameState.settings.get("weather", true))
 		_cloud_mat.set_shader_parameter("sun_dir", sdir)
 		_cloud_mat.set_shader_parameter("daylight", lit)
-		_cloud_mat.set_shader_parameter("drift", 0.0 if reduced else (_time * 0.006))
+		_cloud_mat.set_shader_parameter("time_sec", .0 if reduced else map_view._time_sec)
+		_cloud_mat.set_shader_parameter("campaign_days", map_view.campaign_days)
+		_cloud_mat.set_shader_parameter("sun_dec", dec)
+		_cloud_mat.set_shader_parameter("storms", map_view.weather_centres)
+		_cloud_mat.set_shader_parameter("detailed", detail and not cinematic)
+		_cloud_mat.set_shader_parameter("observation", map_view.observation)
+		_cloud_mat.set_shader_parameter("lightning", not reduced and not bool(GameState.settings.get("reduce_flashing", false)))
+		_cloud_mat.set_shader_parameter("contrast", 1. if bool(GameState.settings.get("high_contrast", false)) or map_view.map_mode != 0 else .0)
 	queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not active:
+	if not active or _folding:
 		return
 	_last_input_t = _time
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_t_dist = clampf(_t_dist * 0.9, 1.35, 4.5)
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_t_dist = clampf(_t_dist / 0.9, 1.35, 4.5)
+		if mb.pressed:
+			_zoom_pin = Vector3.ZERO
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and mb.pressed:
+			var inward := (mb.button_index == MOUSE_BUTTON_WHEEL_UP) != bool(GameState.settings.get("invert_zoom",false))
+			_pin_at_cursor(mb.position,inward)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				var cid: int = _pick_bubble(mb.position)
@@ -505,10 +709,13 @@ func _gui_input(event: InputEvent) -> void:
 				_dragging = true
 				_drag_moved = false
 				_drag_start = mb.position
+				_pressed_report = map_view.chart.hit(mb.position,map_view.observation)
 			else:
 				if _dragging and not _drag_moved:
 					var uv: Vector2 = screen_to_uv(mb.position)
-					var rid: String = map_view.pick_region_at_uv(uv) if uv.x >= 0.0 else ""
+					var rid := _pressed_report
+					if rid.is_empty(): rid = map_view.chart.hit(mb.position,map_view.observation)
+					if rid.is_empty() and uv.x >= 0.: rid = map_view.pick_region_at_uv(uv)
 					map_view.selected_region_id = rid
 					map_view.refresh_gpu_state()
 					map_view.region_selected.emit(rid)
@@ -533,7 +740,8 @@ func _gui_input(event: InputEvent) -> void:
 				_t_pitch = clampf(_t_pitch + mm.relative.y * s, -1.25, 1.25)
 		else:
 			var uv2: Vector2 = screen_to_uv(mm.position)
-			var hov: String = map_view.pick_region_at_uv(uv2) if uv2.x >= 0.0 else ""
+			var hov := map_view.chart.hit(mm.position,map_view.observation)
+			if hov.is_empty() and uv2.x >= 0.: hov = map_view.pick_region_at_uv(uv2)
 			if hov != map_view.hovered_region_id:
 				map_view.hovered_region_id = hov
 				map_view.refresh_gpu_state()
@@ -586,16 +794,19 @@ func _pick_bubble(pos: Vector2) -> int:
 
 
 func _draw() -> void:
-	if not active or map_view == null or map_view.sim_data == null:
+	if not active or _folding or map_view == null or map_view.sim_data == null:
 		return
 	var st: SimState = map_view.sim_state
 	var reduced := bool(GameState.settings.get("reduced_motion", false))
 	var steady := reduced or bool(GameState.settings.get("reduce_flashing", false))
 	var f_lbl: Font = ThemeFactory.font_caps()
-	if map_view.sim_data.era_id == "modern":
+	if map_view.sim_data.era_id == "modern" and map_view.observation == 0:
 		_draw_orbits()
-	# Sparse ambient air & sea traffic on the visible hemisphere (thins out naturally as hubs close)
 	if not cinematic:
+		map_view.chart.begin(map_view)
+		map_view.chart.routes(self,map_view)
+	# Sparse ambient air & sea traffic on the visible hemisphere (thins out naturally as hubs close)
+	if not cinematic and map_view.observation in [0,3]:
 		_draw_globe_ambient_traffic()
 	# In-flight infections as great-circle arcs (split across horizon segments so arcs never cut across the globe)
 	if st != null and not cinematic:
@@ -632,7 +843,7 @@ func _draw() -> void:
 				var is_last: bool = (f >= prog - 0.0001) or (k == steps)
 				var p: Vector3
 				if lane.is_empty():
-					p = a.slerp(b, f) * (1.0 + 0.065 * sin(f * PI))
+					p = a.slerp(b, f) * (1.0 + 0.016 * sin(f * PI))
 				else:
 					var luv: Vector2 = map_view._lane_at(lane, f)[0]
 					p = uv_to_local(Vector2(fposmod(luv.x, 1.0), luv.y)) * 1.004
@@ -680,7 +891,11 @@ func _draw() -> void:
 				placed.append(Rect2(token - Vector2(25,25), Vector2(50,50)))
 	# Labels in priority order: selected country first, then Tier 1, then Tier 2 when zoomed in
 	if show_labels:
+		if not cinematic:
+			placed.append_array(map_view.label_exclusions)
+			map_view.chart.reports(self,map_view,placed)
 		var name_mode: String = str(GameState.settings.get("map_labels", "all"))
+		var strong:=bool(GameState.settings.get("high_contrast",false))
 		var name_scale: float = clampf(float(GameState.settings.get("label_scale", 1.0)), 0.8, 1.5)
 		var pass_list: Array[int] = [0, 1]
 		if _dist < 2.2 and name_mode == "all":
@@ -694,15 +909,19 @@ func _draw() -> void:
 					if not is_sel: continue
 				else:
 					if is_sel or tier != pass_t or name_mode == "off": continue
+					if map_view.observation > 0 and (tier > 1 or _dist > 2.57): continue
 				var sp: Vector2 = uv_to_screen(Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1])))
 				if sp.x < 0.0:
 					continue
 				if not is_sel and (sp.y < 56.0 or sp.y > size.y - 114.0):
 					continue
+				if map_view.observation==3 and map_view.chart.names_country(rid):continue
 				var txt: String = str(r_def["name"]).to_upper()
 				var fs: int = roundi((15 if is_sel else (12 if tier == 1 else 11)) * name_scale)
-				var w: float = f_lbl.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-				var box := Rect2(sp + Vector2(-w * 0.5 - 3.0, 2.0 - fs), Vector2(w + 6.0, fs + 7.0))
+				var nameplate:=map_view.lettering.measure(f_lbl,txt,fs)
+				var block_size:Vector2=nameplate.size
+				var offset:=Vector2(-block_size.x*.5,nameplate.baseline)
+				var box:=Rect2(sp+offset-Vector2(4.,block_size.y-1.),block_size+Vector2(8.,5.))
 				if box.position.x < map_view.label_clip_left or box.end.x > size.x - map_view.label_clip_right:
 					continue   # under an overlay (menu column, side panel), as on the flat map
 				var hit: bool = false
@@ -716,13 +935,13 @@ func _draw() -> void:
 					if pr.intersects(box):
 						hit = true
 						break
-				if hit or box.position.y < 50.0 or box.end.y > size.y - 108.0:
+				if hit or box.position.y < maxf(50.,map_view.view_insets.y+3.) or box.end.y > size.y-maxf(108.,map_view.view_insets.w+3.):
 					continue
 				if is_sel and map_view._rect_hits(box, placed):
 					continue
 				placed.append(box)
-				draw_string_outline(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.03, 0.03, 0.035, 0.75))
-				draw_string(f_lbl, sp + Vector2(-w * 0.5, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ThemeFactory.COL_BONE if is_sel else Color(0.925, 0.900, 0.855, 0.85 if tier == 1 else 0.70))
+				var ink:=ThemeFactory.COL_BONE if is_sel else Color(.925,.90,.855,.928 if tier==1 else .827)
+				nameplate.paint(self,f_lbl,sp+offset,Color.WHITE if strong else ink,5 if is_sel else 4,.96 if strong else .808)
 	# DNA / Cure bubbles as hex tokens (plus edge compass pips for tokens on the far hemisphere)
 	if st != null and not cinematic:
 		var globe_c: Vector2 = size * 0.5 + _off
@@ -984,7 +1203,7 @@ func _draw_globe_plane(pos: Vector2, dir: Vector2, col: Color, sz: float) -> voi
 	var xf := Transform2D(dir * sz, p * sz, pos)
 	var mesh: ArrayMesh = WorldMapView._shape_mesh("plane", [WorldMapView.PLANE_BODY])
 	draw_mesh(mesh, null, xf.translated(Vector2(sz * 0.4, sz * 0.55)), Color(0.0, 0.0, 0.0, 0.35 * col.a))
-	draw_mesh(mesh, null, xf, col)
+	draw_mesh(WorldMapView.Traffic.get_model(&"jet") if sz >= 3.76 else mesh,null,xf,col)
 
 
 func _draw_globe_ship(pos: Vector2, dir: Vector2, col: Color, sz: float, wake_col: Color = Color(0.75, 0.88, 0.96, 0.24)) -> void:
@@ -994,8 +1213,47 @@ func _draw_globe_ship(pos: Vector2, dir: Vector2, col: Color, sz: float, wake_co
 	var xf := Transform2D(dir * sz, p * sz, pos)
 	if wake_col.a > 0.01:
 		draw_mesh(WorldMapView._m_ship["wake"], null, xf, Color(wake_col.r, wake_col.g, wake_col.b, wake_col.a * col.a))
-	draw_mesh(WorldMapView._m_ship["rim"], null, xf, Color(0.02, 0.03, 0.04, 0.55 * col.a))
-	draw_mesh(WorldMapView._m_ship["hull"], null, xf, col)
+	if sz >= 3.5:
+		var steam := map_view.sim_data.era_id=="e1919"
+		draw_mesh(WorldMapView.Traffic.get_model(&"liner" if steam else &"container"),null,xf,col)
+		if steam and wake_col.a>.01:
+			WorldMapView._draw_smoke(self,pos,dir,sz,.0 if bool(GameState.settings.get("reduced_motion",false)) else _time,col.a)
+	else:
+		draw_mesh(WorldMapView._m_ship["rim"], null, xf, Color(0.02, 0.03, 0.04, 0.55 * col.a))
+		draw_mesh(WorldMapView._m_ship["hull"], null, xf, col)
+
+
+## A closed harbour keeps a vessel on the chart. Project the same
+## hold and boom as the atlas rather than fading traffic to nothing.
+func _harbour_wait(tr: Dictionary, scale_px: float, placed: PackedVector2Array) -> void:
+	var lane: Dictionary = tr.lane
+	if lane.is_empty(): return
+	var gain := clampf(float(tr.closed_t)/6.,.0,1.)
+	if gain<.03: return
+	var gap := WorldMapView._queue_gap(tr)
+	var limit := WorldMapView.QUEUE_HEAD
+	var total := float(lane.total)
+	var p := uv_to_screen(map_view._lane_point(lane,WorldMapView._ease_route(limit+gap*.8,false)*total))
+	var tail := uv_to_screen(map_view._lane_point(lane,WorldMapView._ease_route(limit-gap,false)*total))
+	if p.x < .0 or tail.x < .0 or not Rect2(Vector2.ZERO,size).has_point(p): return
+	var v := (p-tail).normalized()
+	if v == Vector2.ZERO: return
+	for prev in placed:
+		if prev.distance_squared_to(p)<538.: return
+	placed.append(p)
+	var side := v.orthogonal()*8.*scale_px
+	draw_line(p+side,p-side,Color(.043,.018,.009,.8*gain),3.9,true)
+	for k in 5:
+		var ink := Color(1.,.346,.197,gain) if k%2==0 else Color(1.,.945,.828,gain*.88)
+		draw_line(p+side*(.4*k-1.),p+side*(.4*k-.6),ink,1.9,true)
+	var last := p
+	for k in WorldMapView.QUEUE_WAITING:
+		var phase := WorldMapView._ease_route(limit-gap*k,false)
+		var position_px := uv_to_screen(map_view._lane_point(lane,phase*total))
+		if position_px.x<0. or position_px.distance_squared_to(last)<61.: continue
+		_draw_globe_ship(position_px,(last-position_px).normalized(),Color(1.,.78,.52,.9*gain),4.36*scale_px,Color.TRANSPARENT)
+		last = position_px
+		placed.append(last)
 
 
 func _draw_globe_ambient_traffic() -> void:
@@ -1005,14 +1263,20 @@ func _draw_globe_ambient_traffic() -> void:
 	var cam_dir: Vector3 = _cam.position.normalized()
 	var horizon_dot: float = 1.0 / _dist - 0.02
 	var b: Basis = _basis()
-	var g_sc: float = clampf(2.4 / maxf(1.2, _dist), 0.68, 1.20)
+	var g_sc: float = clampf(2.72 / maxf(1.2, _dist), 0.77, 1.46)
 	var drawn: int = 0
 	# Same rules as the flat map: a modest number on the visible face, none bunched together
 	var max_v: int = 10 if traffic_mode == "light" else 18
 	var placed := PackedVector2Array()
 	var sep2: float = pow(40.0 * g_sc, 2.0)
+	if _dist < 2.31 or map_view.observation == 3:
+		var held := {}
+		for tr in map_view._ambient_traffic:
+			if tr.mode=="sea" and bool(tr.block_to) and not held.has(tr.to_id):
+				held[tr.to_id]=true
+				_harbour_wait(tr,g_sc,placed)
 	for tr in map_view._ambient_traffic:
-		if not bool(tr.get("major", false)):
+		if not bool(tr.get("major", false)) and (_dist > 2.15 or traffic_mode == "light"):
 			continue
 		var openness: float = float(tr["open"])
 		if openness <= 0.15:
@@ -1030,25 +1294,21 @@ func _draw_globe_ambient_traffic() -> void:
 		var vis: float = float(live[0]) * openness * edge_fade
 		if vis <= 0.08:
 			continue
-		var p_now: Vector3
-		var p_prev: Vector3
-		if is_air:
-			var a3: Vector3 = uv_to_local(tr["from_uv"] as Vector2)
-			var b3: Vector3 = uv_to_local(tr["to_uv"] as Vector2)
-			var u2: float = clampf(u - 0.035 * d, 0.0, 1.0)
-			p_now = a3.slerp(b3, u) * (1.0 + 0.048 * sin(u * PI))
-			p_prev = a3.slerp(b3, u2) * (1.0 + 0.048 * sin(u2 * PI))
-		else:
-			if lane.is_empty():
-				continue
-			var l1: Vector2 = map_view._lane_at(lane, u)[0]
-			var l0: Vector2 = map_view._lane_at(lane, clampf(u - 0.025 * d, 0.0, 1.0))[0]
-			p_now = uv_to_local(Vector2(fposmod(l1.x, 1.0), l1.y)) * 1.003
-			p_prev = uv_to_local(Vector2(fposmod(l0.x, 1.0), l0.y)) * 1.003
+		# Fly the same charted lane and eased phase as the flat atlas.
+		# Keep cruise altitude close to the surface at the terminator.
+		if lane.is_empty(): continue
+		var distance := float(lane.total)
+		var phase := map_view._ease_route(u,is_air)
+		var prior := map_view._ease_route(clampf(u-(.024 if is_air else .018)*d,.0,1.),is_air)
+		var p_now := uv_to_local(map_view._lane_point(lane,phase*distance))
+		var p_prev := uv_to_local(map_view._lane_point(lane,prior*distance))
+		p_now *= 1. + (.0054*sin(phase*PI) if is_air else .0007)
+		p_prev *= 1. + (.0054*sin(prior*PI) if is_air else .0007)
 		var wp_n: Vector3 = b * p_now
 		if wp_n.dot(cam_dir) < horizon_dot:
 			continue
 		var sp_n: Vector2 = _cam.unproject_position(wp_n) + _off
+		if sp_n.x < -12. or sp_n.y < -12. or sp_n.x > size.x+12. or sp_n.y > size.y+12.: continue
 		var wp_p: Vector3 = b * p_prev
 		var sp_p: Vector2 = _cam.unproject_position(wp_p) + _off
 		var hdir: Vector2 = (sp_n - sp_p).normalized() if sp_n.distance_squared_to(sp_p) > 0.25 else Vector2.RIGHT
@@ -1142,7 +1402,7 @@ func _draw_globe_cure_flights(st: SimState) -> void:
 				var luv: Vector2 = map_view._lane_at(lane, fu)[0]
 				p3 = uv_to_local(Vector2(fposmod(luv.x, 1.0), luv.y)) * 1.004
 			else:
-				p3 = a3.slerp(b3, fu) * (1.0 + 0.068 * sin(fu * PI))
+				p3 = a3.slerp(b3, fu) * (1.0 + 0.014 * sin(fu * PI))
 			var wp: Vector3 = b * p3
 			var vis: bool = wp.dot(cam_dir) >= horizon_dot
 			if vis:
@@ -1169,7 +1429,7 @@ func _draw_globe_cure_flights(st: SimState) -> void:
 				var luv2: Vector2 = map_view._lane_at(lane, fu2)[0]
 				p3_t = uv_to_local(Vector2(fposmod(luv2.x, 1.0), luv2.y)) * 1.004
 			else:
-				p3_t = a3.slerp(b3, fu2) * (1.0 + 0.068 * sin(fu2 * PI))
+				p3_t = a3.slerp(b3, fu2) * (1.0 + 0.014 * sin(fu2 * PI))
 			var wp_t: Vector3 = b * p3_t
 			var vis_t: bool = wp_t.dot(cam_dir) >= horizon_dot
 			if vis_t:

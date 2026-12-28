@@ -26,5 +26,12 @@ void fragment() {
 	float mu = dot(n, sun_dir);
 	float facing = daylight * smoothstep(-0.22, 0.54, mu);
 	float sunset = daylight * (1.0 - smoothstep(0.02, 0.17, abs(mu)));
-	ALBEDO = (glow_color * (0.16 + 0.64 * facing) + vec3(0.24,0.08,0.03) * sunset) * g * strength;
+	// Grazing light illuminates individual optical layers. The narrow
+	// top blue band stays lit past sunset as the lower haze goes amber.
+	float height = clamp((ndv-SIL)*9.804,.0,1.);
+	vec3 low = glow_color*(.116+.55*facing)+vec3(.198,.064,.021)*sunset;
+	vec3 top = glow_color*(.24+1.1*facing)+vec3(.104,.151,.246)*sunset;
+	float thread = exp(-abs(height-.173)*26.);
+	vec3 high = top*(.51+.56*thread);
+	ALBEDO = mix(high,low,smoothstep(.15,.72,height))*g*strength;
 }
