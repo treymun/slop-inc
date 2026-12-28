@@ -97,12 +97,54 @@ func campaign():
 	deck.show_tape("ab_bite","Bitten",1)
 	await wait_frames()
 	check(deck.intertitle_active() and not deck._sound_line.visible,"no caption over the intertitle")
+	check(deck.is_processing(),"film starts after a frame was held on the other tape")
 	deck.seek_transport(4.1)
 	await wait_frames()
 	check(deck._sound_line.text.contains("boot"),"35 mm after switching")
 	deck.hide_tape(true)
 	check(not deck._sound_line.visible,"caption hidden on power off")
 	deck.queue_free()
+	await wait_frames()
+
+
+func two_clocks():
+	# The 18 Hz side has to be able to show every frame even against
+	# a 30 Hz follower. Offsets can start part way through either frame.
+	var table=bench.new()
+	root.add_child(table)
+	await wait_frames()
+	for offsets in [[0.,0.],[.023,-.114],[-.041,.51]]:
+		var first={"id":"ab_bite","film":true,"offset":offsets[0]}
+		var second={"id":"sy_rash","film":false,"offset":offsets[1]}
+		check(table.load_sources(first,second,{"active":1,"paused":true,"muted":true}),"open A and B")
+		for side in [1,0]:
+			table.choose(side,true)
+			var hz:=30 if side==1 else 18
+			check(table.rate==hz,"timebase of the active picture")
+			var first_frame:=floori((table.start+offsets[side])*hz+.001)
+			var last_frame:=ceili((table.length+offsets[side])*hz-.001)-1
+			check(table.frame_count()==last_frame-first_frame+1,"last partial frame is available")
+			for k in table.frame_count():
+				var t:float=table.to_time(k)
+				check(t>=table.start and t<table.length,"reachable shared position")
+				check(floori((t+offsets[side])*hz+.001)==first_frame+k,"no missing or repeated source frames")
+				check(is_equal_approx(table.at_or_after(t),t),"a transcript entry holds its own frame")
+			table.seek(table.start)
+			for k in [1,2,3]:
+				table.step_frame(1)
+				check(table.frame_index()==k,"single step")
+				check(is_equal_approx(table.decks[side].transport_time(),float(first_frame+k)/hz),"selected decoder follows its frame")
+			table.step_frame(-1)
+			check(table.frame_index()==2,"previous frame")
+			var held:float=table.at
+			for k in 6:
+				table.choose(1-side,true)
+				table.choose(side,true)
+			check(table.at==held,"switching does not move the pictures")
+			table.seek(table.length)
+			check(table.frame_index()+1==table.frame_count(),"end lands on the final frame")
+	table.clear()
+	table.queue_free()
 	await wait_frames()
 
 
@@ -114,6 +156,7 @@ func run():
 	lib=load("res://src/ui/TapeMonitor.gd")
 	metadata()
 	await campaign()
+	await two_clocks()
 	var archive=load("res://src/ui/TapeArchive.gd").new()
 	root.add_child(archive)
 	await wait_frames()

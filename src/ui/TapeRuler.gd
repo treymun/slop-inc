@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func _seek_x(x: float) -> float:
 	var q := clampf((x-9.0)/maxf(1.0,size.x-18.0),0.0,1.0)
-	return bench.to_time(roundi((bench.last()-bench.start)*q*bench.rate))
+	return bench.to_time(roundi((bench.frame_count()-1)*q))
 
 
 func _process(_dt: float) -> void:
@@ -87,8 +87,8 @@ func _draw() -> void:
 	var per_sec := width/span
 	var stride := 1 if per_sec/bench.rate >= 3.5 else (3 if per_sec > 60.0 else int(bench.rate/2.0))
 	var fps := roundi(bench.rate)
-	for tick in range(0,roundi(span*bench.rate)+1,stride):
-		var px := roundf(left+float(tick)/bench.rate*per_sec)
+	for tick in range(0,bench.frame_count(),stride):
+		var px := roundf(left+(bench.to_time(tick)-bench.start)*per_sec)
 		var major := tick % fps == 0
 		var tick_h := 9.0 if major else 4.0
 		draw_line(Vector2(px,y-tick_h),Vector2(px,y),Color(UI.SUB,.80 if major else .40),1.0)

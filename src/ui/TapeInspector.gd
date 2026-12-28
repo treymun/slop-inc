@@ -242,7 +242,7 @@ func _refresh_marks() -> void:
 		_marks.append(point)
 	for stamp in Notes.marks(row):
 		var at := float(stamp)-float(row.offset)
-		if at < bench.start or at > bench.length or not _near(at,.01).is_empty():
+		if at < bench.start-.0001 or at >= bench.length-.0001 or not _near(at,.01).is_empty():
 			continue
 		_marks.append({"title":"Saved frame","at":at,"source":row.id,"saved":true})
 	_marks.sort_custom(func(a,b): return float(a.at)<float(b.at))
@@ -440,7 +440,7 @@ func _fill_sheet() -> void:
 			# reel may begin between frames on the master timeline.
 			if stop<=bench.start or at>bench.last()+.0001:
 				continue
-			var held := bench.to_time(ceili((at-bench.start)*bench.rate-.001))
+			var held := bench.at_or_after(at)
 			if held+.0001<stop:
 				var active:=bench.at>=held-.0001 and bench.at<stop-.0001
 				_sheet_item({"at":held,"text":str(line.get("text","")),"active":active},buttons)

@@ -1,7 +1,7 @@
 extends Control
-## Synchronized playback surface. The primary picture is the master clock,
-## and both pictures use the same compact or expanded transport. An offset
-## shifts a recording within the shared timeline in seconds.
+## Both pictures share a timeline in seconds. The selected deck supplies
+## the playback clock and the frame grid, including in a mixed 18/30 pair.
+## Its source time equals the common position plus its offset.
 
 signal changed
 signal ticked(at: float)
@@ -120,7 +120,7 @@ func load_sources(a: Dictionary, b := {}, options := {}) -> bool:
 			_make_deck(1)
 	start = 0.0
 	length = INF
-	rate = float(sources[0].rate)
+	rate = float(sources[active].rate)
 	for i in sources.size():
 		var source := sources[i]
 		var deck := decks[i]
@@ -229,12 +229,15 @@ func choose(slot: int, together: bool) -> void:
 	if sources.size() != 2:
 		return
 	active = clampi(slot, 0, 1)
+	rate = float(sources[active].rate)
 	split = together
 	for i in sources.size():
 		decks[i].set_transport_muted(muted or i != active)
 	_fit()
+	# Preserve the shared instant. Snapping on each A/B switch would
+	# walk the held pictures back one frame every other switch.
 	source_changed.emit(active)
-	changed.emit()
+	_refresh(true)
 
 
 func toggle_mute() -> void:
@@ -255,16 +258,39 @@ func duration() -> float:
 	return length - start
 
 
+func _offset() -> float:
+	return float(sources[active].offset) if not sources.is_empty() else 0.0
+
+
+func _first_frame() -> int:
+	return floori((start+_offset())*rate+.001)
+
+
+func frame_count() -> int:
+	# A frame partly inside the shared interval still has a picture.
+	return maxi(1,ceili((length+_offset())*rate-.001)-_first_frame())
+
+
 func last() -> float:
-	return maxf(start,length-1.0/rate)
+	return to_time(frame_count()-1)
+
+
+func _frame_at(seconds: float) -> int:
+	return clampi(floori((seconds+_offset())*rate+.001)-_first_frame(),0,frame_count()-1)
 
 
 func frame_index() -> int:
-	return maxi(0,floori((at-start)*rate+.001))
+	return _frame_at(at)
 
 
 func to_time(frame: int) -> float:
-	return clampf(start + float(frame)/rate, start, last())
+	var local := _first_frame()+clampi(frame,0,frame_count()-1)
+	return maxf(start,float(local)/rate-_offset())
+
+
+func at_or_after(seconds: float) -> float:
+	if seconds<=start: return start
+	return to_time(ceili((seconds+_offset())*rate-.001)-_first_frame())
 
 
 func _refresh(force := false) -> void:
@@ -282,7 +308,7 @@ func seek(target: float, hold := true) -> void:
 	_generation += 1
 	ended = false
 	paused = hold
-	at = to_time(floori((target-start)*rate+.001))
+	at = to_time(_frame_at(target))
 	for i in sources.size():
 		decks[i].seek_transport(at + float(sources[i].offset), paused)
 	_correction_after = Time.get_ticks_msec()+120
@@ -314,12 +340,12 @@ func toggle_play() -> void:
 func pause() -> void:
 	if paused or sources.is_empty():
 		return
-	if decks[0].intertitle_active():
-		decks[0].set_transport_paused(true)
+	if decks[active].intertitle_active():
+		decks[active].set_transport_paused(true)
 		paused = true
 		changed.emit()
 	else:
-		seek(decks[0].transport_time() - float(sources[0].offset), true)
+		seek(decks[active].transport_time() - _offset(), true)
 
 
 func _finish(slot: int) -> void:
@@ -341,17 +367,18 @@ func _complete(gen: int) -> void:
 
 
 func _process(_dt: float) -> void:
-	if paused or sources.is_empty() or decks[0].intertitle_active():
+	if paused or sources.is_empty() or decks[active].intertitle_active():
 		return
-	var primary := decks[0].transport_time() - float(sources[0].offset)
+	var primary := decks[active].transport_time() - _offset()
 	if primary >= length:
 		_complete(_generation)
 		return
 	at = clampf(primary,start,last())
 	if sources.size() == 2 and Time.get_ticks_msec() > _correction_after:
-		var follower := decks[1]
-		var aim := primary + float(sources[1].offset)
-		if absf(follower.transport_time()-aim) > 1.25 / minf(rate,float(sources[1].rate)):
+		var other := 1-active
+		var follower := decks[other]
+		var aim := primary + float(sources[other].offset)
+		if absf(follower.transport_time()-aim) > 1.25 / minf(rate,float(sources[other].rate)):
 			follower.seek_transport(aim,false)
 			_correction_after = Time.get_ticks_msec()+120
 	_refresh()

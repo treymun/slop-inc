@@ -593,6 +593,9 @@ func show_tape(trait_id: String, title: String, force_film: int = -1) -> void:
 	if key != _tape_id:
 		_tape_id = key
 		_begin_programme(key, info, film)
+		# Source changes also resume the intertitle clock after a held
+		# frame. A visible set bypasses the normal power-on path below.
+		set_process(true)
 		_apply_volume()
 		var ogv: String = (FILM_DIR if film else TAPE_DIR) + nid + ".ogv"
 		if OS.has_feature("web"):

@@ -101,7 +101,7 @@ func _tick(_at: float) -> void:
 	_clock.text = UI.stamp(bench.at,fps)
 	_extent.text = "/ " + UI.stamp(bench.length,fps)
 	var k := bench.frame_index()+1
-	var frames := maxi(1,roundi(bench.duration()*fps))
+	var frames := bench.frame_count()
 	_frame.text = ("F %03d  /  %d FPS" % [k,int(fps)]) if compact else ("FRAME %03d OF %03d    /    %d FPS" % [k,frames,int(fps)])
 	scale_bar.queue_redraw()
 
