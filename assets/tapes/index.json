@@ -382,7 +382,59 @@
  "sy_diarrhoea": {
   "no": 21,
   "date": "MAR 30 '97",
-  "music": "dread"
+  "music": "dread",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A witness breaks into a run, nearly slipping on the wet floor as the man hits a spring door at the far end.",
+   "wear": 0.91,
+   "grab": 172,
+   "strain": 86,
+   "duration": 6.0,
+   "rate": 30,
+   "seed": 23796,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "grab_at": 5.7,
+   "strain_at": 2.833333,
+   "counter": 1819,
+   "clock_date": "MAR 30 1997",
+   "clock_start": "9:17:58 AM",
+   "thread_map": [
+    0.062,
+    0.438,
+    0.091,
+    0.176
+   ],
+   "pickup": 0.87,
+   "unravel_at": 5.36
+  },
+  "seconds": 6.0,
+  "source8": "West Wing, visiting hours",
+  "receipt8": "They sent me to lock the washroom after visiting hours. Someone had put a chair under the handle on the inside.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A sole scuffs. Voices in the hall.]"
+   },
+   {
+    "at": 1.166667,
+    "text": "[Footsteps hurry down the corridor.]"
+   },
+   {
+    "at": 2.466667,
+    "text": "[Shoes slap through water.]"
+   },
+   {
+    "at": 3.666667,
+    "text": "[Panting close to the microphone.]"
+   },
+   {
+    "at": 5.033333,
+    "text": "[Shoes squeal. The door bangs open.]"
+   }
+  ]
  },
  "sy_immune_supp": {
   "no": 22,

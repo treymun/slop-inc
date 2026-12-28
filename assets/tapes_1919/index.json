@@ -363,7 +363,48 @@
  "sy_systemic_inf": {
   "no": 26,
   "date": "DEC 1919",
-  "music": "trench_dread"
+  "music": "trench_dread",
+  "scan8": {
+   "medium": "film",
+   "note": "The patrol's last clean frames. The man drives the signal gate towards the operator on his last stumbling stride.",
+   "dye": "rose",
+   "wear": 1.17,
+   "grab": 116,
+   "burn": 134,
+   "duration": 4.66667,
+   "rate": 18,
+   "seed": 39147,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "edge_flare": 1.55,
+   "splice_strength": 1.65,
+   "grab_at": 3.833333,
+   "burn_at": 4.433333
+  },
+  "seconds": 4.666667,
+  "source8": "South gate, signal party",
+  "receipt8": "We raised the red flag to make him turn back. The last man through closed the gate from outside. His initials are on the catch.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wire hums in the wind.]"
+   },
+   {
+    "at": 1.055556,
+    "text": "[Heavy boots slip on the boards.]"
+   },
+   {
+    "at": 2.555556,
+    "text": "[A catch rattles. The wire pulls tight.]"
+   },
+   {
+    "at": 3.611111,
+    "text": "[The gate hits. The crank skids.]"
+   }
+  ]
  },
  "sy_necrosis": {
   "no": 27,
