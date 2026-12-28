@@ -75,7 +75,7 @@ static func _proof(st: SimState, o: Dictionary, goal: String) -> Dictionary:
 	return {}
 
 
-static func _choices(st: SimState, o: Dictionary, order: Dictionary) -> Array:
+static func _choices(st: SimState, o: Dictionary, order: Dictionary, show_blocked := false) -> Array:
 	var goal: String = order.goal
 	var sheet: Dictionary = Routes.book()[o.id]
 	var destination: String = o[goal]
@@ -125,10 +125,32 @@ static func _choices(st: SimState, o: Dictionary, order: Dictionary) -> Array:
 		"Both custodians keep a copy if the signing office remains available.",guarantee,barred,Routes.next_month(st,st.tick))
 	for option in [crew,charter,joint]:
 		option.hearing_date = Routes.day(st, option.hearing_tick)
+	# An inaccessible crossing and no guarantor used to leave only the
+	# automatic concession. The workers can instead seal their own books.
+	# This never invents a journey or counts as a receipt from the far side.
+	if not crew.enabled and not joint.enabled and Routes.valid(st,o.home):
+		var notice: Array = sheet.custody
+		var locked := local.duplicate()
+		locked.cargo = "Local register"
+		locked.arrival_reason = "No travel required. " + barred
+		locked.days = 0
+		var until: String = charter.hearing_date
+		var closure := "The counter, route and station stay closed until %s. No new shifts." % until
+		var station := Record.station(st,st.civic.sites[o.home].station_id)
+		if not station.get("on_air",false):
+			closure = "No counter, route or new shifts until %s. The station is already silent." % until
+		var hold := Routes.alternative("custody",notice[0],
+			"Seal the register in %s. %s keep the keys. No crew or guarantee needed." % [o.home_city,o.workers],closure,
+			"If the desk survives, it reopens to everyone at the hearing. Travel bans and radio restrictions still apply.",
+			locked,"",charter.hearing_tick)
+		hold.hearing_date = until
+		# The desk has three bindings. Keep the unavailable guarantee queryable
+		# for existing saved orders and callers checking a proposed signature.
+		return [crew,charter,hold,joint] if show_blocked else [crew,charter,hold]
 	return [crew,charter,joint]
 
 
-static func brief(st: SimState, id: String = "") -> Dictionary:
+static func brief(st: SimState, id: String = "", show_blocked := false) -> Dictionary:
 	if not Routes.enabled(st) or st.civic.closed:
 		return {}
 	if id.begins_with("crew/"):
@@ -140,7 +162,7 @@ static func brief(st: SimState, id: String = "") -> Dictionary:
 	var out := order.duplicate(true)
 	for hidden in ["verified","private","goal","crew","charter","joint"]:
 		out.erase(hidden)
-	out["options"] = _choices(st,f.offices[order.chain],order)
+	out["options"] = _choices(st,f.offices[order.chain],order,show_blocked)
 	out["observer"] = st.civic.observer
 	out["remaining_ticks"] = maxi(0,int(order.deadline_tick)-st.tick)
 	return out
@@ -262,6 +284,14 @@ static func resolve(engine, order_id: String, option: String, destination: Strin
 		Routes.spend(st,partner)
 		task["sponsor"] = partner
 		o.favour = partner.name
+	elif option == "custody":
+		# The original hearing can come from abroad. The counter and its
+		# custodian live at home even if the far end subsequently goes dark.
+		task.rid = o.home
+		o.charter = "sealed"
+		o.guarantee = false
+		Network.line(st,o.line,{"charter":"sealed"},id)
+		Network.site(st,o.home,{"access":"sealed","institution":o.workers,"open":false,"on_air":false,"power":false},id)
 	else:
 		Network.site(st,o.home,{"access":"licensed","institution":o.authority},id)
 	f.resolutions.append(task)
@@ -293,6 +323,9 @@ static func _settle(engine, task: Dictionary, ending := false) -> void:
 		task.status = "licensed"
 		charter = "private"
 		text = task.private
+	elif task.choice == "custody":
+		task.status = "reopened"
+		text = Routes.book()[o.id].custody[1]
 	elif task.choice == "joint" and Routes.valid(st,task.sponsor.region_id) and Routes.valid(st,o.away):
 		task.status = "shared"
 		text = "%s signed the agreement with %s. Both offices retained a copy." % [task.sponsor.name,o.workers]
@@ -312,7 +345,7 @@ static func _settle(engine, task: Dictionary, ending := false) -> void:
 	st.civic.calendar.append({"tick":st.tick,"date":Routes.day(st,st.tick),"events":[id]})
 	if task.status == "interrupted":
 		return
-	o.standing = {"witnessed":"trusted","licensed":"exclusive","shared":"shared","unfulfilled":"withdrawn"}[task.status]
+	o.standing = {"witnessed":"trusted","licensed":"exclusive","shared":"shared","unfulfilled":"withdrawn","reopened":"recognised"}[task.status]
 	o.charter = charter
 	o.guarantee = task.status == "witnessed"
 	Network.line(st,o.line,{"charter":charter},id)

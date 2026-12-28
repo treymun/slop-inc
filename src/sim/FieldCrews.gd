@@ -23,6 +23,8 @@ static func authorise(st: SimState, office: Dictionary, target: String) -> Strin
 		return "No staffed home office."
 	if office.state != "ready":
 		return "The crew is already committed."
+	if office.charter == "sealed":
+		return "The workers sealed this desk until the hearing."
 	if Routes.available(st) < 1:
 		return "Both authorizations are in use. Wait for a return or release a crew."
 	if target == "away":
@@ -225,7 +227,7 @@ static func resolve(engine, order_id: String, choice_id: String, destination: St
 static func _home(st: SimState, o: Dictionary, event: int) -> void:
 	_assign(o, "ready", o.home, -1)
 	o.assignment = {}
-	Network.site(st, o.home, {"crew":"present","truck":"home","on_air":o.charter not in ["withdrawn","closed"]},event)
+	Network.site(st, o.home, {"crew":"present","truck":"home","on_air":o.charter not in ["withdrawn","closed","sealed"]},event)
 	Network.line(st, o.line, {"trip":"idle","cargo":"","reverse":false,"arrival_tick":-1,"depart_tick":-1},event)
 
 
@@ -266,6 +268,9 @@ static func _arrive(engine, o: Dictionary) -> void:
 		Network.site(st,o.away,{"crew":"visiting","open":true,"power":true,"guests":int(sheet.seats)},id)
 	else:
 		_assign(o,"working",o.home,o.assignment.return_by)
+		if o.charter == "sealed":
+			Network.site(st,o.home,{"crew":"on duty"},id)
+			return
 		o.charter = "public"
 		o.standing = "recognised"
 		Network.line(st,o.line,{"charter":"public"},id)

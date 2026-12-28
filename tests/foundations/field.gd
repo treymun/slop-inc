@@ -239,9 +239,49 @@ func hearings(era: String, policy: String):
 	return {"open":open,"decisions":decisions,"calendar":st.civic.calendar}
 
 
+func custody(era: String):
+	var e := start(era,4140,true)
+	var st := e.state
+	# Let the local authorities spend the first eight months without
+	# securing a guarantee, then close the crossing for the next job.
+	while not st.civic.field.activated and st.tick<1530:
+		advance(e,st.tick+1)
+	Civic.observe(st,false)
+	st.regions.ury.sea_open=false
+	advance(e,st.civic.field.next_offer)
+	var b := Civic.brief(st)
+	verify(b.id=="field/ferryman/0" and b.default=="charter","ordinary fallback")
+	verify(not Civic.preview(st,b.id,"crew").enabled and not Civic.preview(st,b.id,"joint").enabled,"no forged passage")
+	var protect := Civic.preview(st,b.id,"custody")
+	verify(protect.enabled and b.options.size()==3 and protect.cost.contains(protect.hearing_date),"dated closure")
+	var before := st.tick
+	var copy := SimState.from_dict(bytes_to_var(var_to_bytes(st.to_dict())))
+	verify(Civic.silence(st,"ury","Final service telegram",b.source_event),"locked transmitter")
+	verify(Civic.preview(st,b.id,"custody").cost.contains("already silent"),"silence reflected")
+	verify(e.resolve_civic(b.id,"custody").ok,"seal local books")
+	verify(not Civic.place(st,"ury").open and not Civic.place(st,"ury").power,"actual closure")
+	var crew: Dictionary=Civic.roster(st,"ury")[0]
+	verify(not e.resolve_civic(crew.id,"home").ok,"shift cannot evade the closure")
+	var due: int=protect.hearing_tick
+	resume(e)
+	st=e.state
+	advance(e,due-1)
+	verify(not Civic.place(st,"ury").open,"held through the night")
+	advance(e,due)
+	verify(Civic.place(st,"ury").access=="public" and Civic.place(st,"ury").open,"public again")
+	verify(not Civic.place(st,"ury",before).open and not Civic.place(st,"ury").on_air,"history and permanent silence")
+	verify(not st.civic.lines.field_ferryman.open and Civic.evidence(st,"ferryman").is_empty(),"no imaginary return or witness")
+	verify(st.civic.field.resolutions[0].status=="reopened" and not st.civic.field.offices.ferryman.guarantee,"custody outcome")
+	var automatic:=SimEngine.new(e.data)
+	automatic.load_state(copy)
+	advance(automatic,due)
+	verify(automatic.state.civic.field.resolutions[0].status=="licensed","unanswered stays private")
+
+
 func run():
 	var travel := []
 	for era in ["modern","e2019","e1919"]:
+		custody(era)
 		travel.append(journey(era))
 		var a = hearings(era,"crew")
 		var b = hearings(era,"observer")

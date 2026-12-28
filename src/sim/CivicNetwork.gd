@@ -86,6 +86,7 @@ static func reason(st: SimState, route: Dictionary) -> String:
 			return "%s has suspended %s traffic." % [local.city, "port" if route.mode == "sea" else "overland"]
 	match route.charter:
 		"private": return "The operator accepts only company bookings."
+		"sealed": return "The workers sealed the register until the hearing."
 		"withdrawn": return "The crew has withdrawn its labour."
 		"closed": return "The public service ended."
 	return ""

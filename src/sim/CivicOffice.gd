@@ -261,7 +261,7 @@ static func _choice(st: SimState, order: Dictionary, option: Dictionary) -> Dict
 
 static func preview(st: SimState, order_id: String, choice_id: String, destination: String = "") -> Dictionary:
 	if order_id.begins_with("field/") or order_id.begins_with("crew/"):
-		for choice in options(st,order_id):
+		for choice in Fields.brief(st,order_id,true).get("options",[]):
 			if choice.id == choice_id and destination in ["",choice.destination]:
 				return choice
 		return {}

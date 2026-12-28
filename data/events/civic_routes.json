@@ -27,6 +27,7 @@
     "seats": 20,
     "proof": "Tomás returned the tins nested in pairs. They all bear the stamp of the kitchen opposite.",
     "home_proof": "Laura opened the shutters on the quay side and marked a bowl for every occupied bench.",
+    "custody": ["Keep the kitchen public", "Laura turned the sign round. On the back someone had written the price of a bowl. She rubbed it off."],
     "stages": [
       {
         "title": "The blue enamel tins",
@@ -94,6 +95,7 @@
     "seats": 4,
     "proof": "Arturo sent the new shuttle back wrapped in a strip of cloth. The last inch carries a different pattern.",
     "home_proof": "Inés made a separate pattern book for the four women working the spare loom.",
+    "custody": ["Keep the patterns with the weavers", "Inés handed back the shuttles. A woman ran her nail down the pattern book and stopped at her own name."],
     "stages": [
       {
         "title": "Four sets of hands",
@@ -166,6 +168,7 @@
     "seats": 3,
     "proof": "Fara counted six panes through the salt on the lid. A seventh is wrapped separately for the keeper’s house.",
     "home_proof": "Dina opened the mould room and cut a spare pane to the pattern left by her predecessor.",
+    "custody": ["Keep the lamp keys ashore", "Dina unwrapped the glass. A list of boats waiting for a light had been written in the dust."],
     "stages": [
       {
         "title": "The unlisted lantern",
@@ -233,6 +236,7 @@
     "seats": 5,
     "proof": "Nabil laid the two lines of type side by side. The letters fit. The spaces between them do not.",
     "home_proof": "Amal set aside one tray of type for corrections and stamped its weight on the drawer.",
+    "custody": ["Keep the type in public hands", "Amal unlocked the type case. Three neighbours brought in the same notice to have it set for free."],
     "stages": [
       {
         "title": "Three missing dots",
@@ -305,6 +309,7 @@
     "seats": 8,
     "proof": "Bina sent back the list of children who collected a slate. The last one put down the name of his street.",
     "home_proof": "Anita copied the lesson in two scripts and marked which exercises could be answered aloud.",
+    "custody": ["Leave the slates with the school", "The chalk was still there when Anita opened the hall. She drew the first turn of the road on a clean slate."],
     "stages": [
       {
         "title": "The erased road",
@@ -372,6 +377,7 @@
     "seats": 5,
     "proof": "Arun returned the old gauge. The shallowest reading is marked by a loop of blue sewing thread.",
     "home_proof": "Malini put the family gauge beside the company standard and found the missing mark on the back.",
+    "custody": ["Keep the public sounding book", "Malini opened the gauge cupboard. The families had kept their own marks on the outside of the door."],
     "stages": [
       {
         "title": "The shortest mark",
@@ -439,6 +445,7 @@
     "seats": 4,
     "proof": "Rosa found a plug wrapped in a payslip. The night operator has written her extension on the fold.",
     "home_proof": "Mie read the number on each jack and found a second connection labelled with a woman’s first name.",
+    "custody": ["Keep the switchboard public", "Mie opened the booth and plugged in the first line. The man at the head of the queue asked for the time."],
     "stages": [
       {
         "title": "One free minute",
@@ -506,6 +513,7 @@
     "seats": 3,
     "proof": "Dewi packed the spring in an old sweet tin. A second hand is still turning under the lid.",
     "home_proof": "Mei set the arcade clocks against the first bell. The empty stall’s clock loses three minutes every hour.",
+    "custody": ["Keep the arcade keys", "Mei opened the shutters at the first bell. A whole week of repair tickets came out from under them."],
     "stages": [
       {
         "title": "The clock above stall nine",
@@ -574,6 +582,7 @@
     "seats": 7,
     "proof": "Tama sent a tracing back on brown paper. There is a boot print exactly where the first frame should go.",
     "home_proof": "Nell opened the loft with a carpenter present. The old keel template fits a second boat under the floor.",
+    "custody": ["Keep the loft with the yard", "Nell opened the loft. The first person through the door was a carpenter looking for the blue chalk."],
     "stages": [
       {
         "title": "A boat under the loft",
@@ -641,6 +650,7 @@
     "seats": 6,
     "proof": "Eli matched six tags to six trunks. Every owner had packed a clean shirt around a second pair of shoes.",
     "home_proof": "Luz put the unclaimed tags on the counter in pairs. Three have the same forwarding address.",
+    "custody": ["Keep the tags at the public desk", "Luz lifted the grille. A man who had queued since dawn wanted to leave a forwarding address for his sister."],
     "stages": [
       {
         "title": "A ticket for a suitcase",
@@ -708,6 +718,7 @@
     "seats": 4,
     "proof": "Piet found the matching half of a brass check sewn inside an old coat.",
     "home_proof": "Odette lined up the checks by the scratches on their edges and counted one more pair than the office had issued.",
+    "custody": ["Keep the checks with the porters", "Odette undid the cord across the counter. A visitor held out a brass check still warm from his hand."],
     "stages": [
       {
         "title": "The coat at the lock",
@@ -776,6 +787,7 @@
     "seats": 8,
     "proof": "João counted every letter twice. Two share a single length of thread, knotted through the paper before it was folded.",
     "home_proof": "Teresa found the matching thread in the seam of a sail. A second set of addresses was written on the hem.",
+    "custody": ["Keep the letters with the loft", "Teresa unpicked the linen seal. There were letters under the door, each folded to the width of the gap."],
     "stages": [
       {
         "title": "Letters in the sailcloth",
