@@ -230,6 +230,8 @@ def plan(meta, spec):
     # eyes. Print his cheek at zone VII, leave the lantern hotter.
     if medium == 'film' and tid == 'sy_paranoia':
         cfg.setdefault('printing_light', 'sentry')
+    if medium=='vhs' and tid=='sy_coma':
+        cfg.setdefault('printing_light','bedside')
     # Specific witnesses in the three pilot exposures.
     if medium == 'vhs' and tid == 'ab_risen' and meta['frames']==330:
         cfg.setdefault('strain_at', 46/30.)
@@ -291,6 +293,12 @@ class Transfer:
         if cfg.get('printing_light')=='sentry':
             self.curve=np.interp(np.arange(256), [0,12,28,49,75,114,157,191,218,255],
                 [6,16,29,55,88,123,152,181,201,231]).astype(np.uint8)
+        if cfg.get('printing_light')=='bedside':
+            # The white pillow fills much of the meter. Open the toe for
+            # facial detail in the two bedside visits before sunrise.
+            low=np.array([0,8,16,29,49,74,115,165,207,255])
+            self.room_curve=np.interp(self.curve,low,[1,10,21,37,59,84,121,167,207,255]).astype(np.uint8)
+            self.curve=np.interp(self.curve,low,[1,11,24,42,66,94,129,171,209,255]).astype(np.uint8)
         self.mid = float(np.median(samples))
         self.iris = {}
         if self.medium=='film' and cfg.get('press_at'):
@@ -328,7 +336,8 @@ class Transfer:
         img = cv.resize(src, (W,H), interpolation=cv.INTER_AREA if src.shape[1] > W else cv.INTER_LINEAR)
         if self.medium == 'film':
             return self._print(img, k, f)
-        image = cv.LUT(img, self.curve)
+        curve=self.room_curve if self.cfg.get('printing_light')=='bedside' and 45<=f<90 else self.curve
+        image = cv.LUT(img, curve)
         if self.medium == 'vhs':
             return self._tape(image, f, t)
         return self._digital(image, f, t)

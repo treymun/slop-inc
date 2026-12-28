@@ -389,6 +389,49 @@ def hi_luxor(m):
     m.track*=np.interp(f,[1,81.8,82.88,84.,84.42],[1.,1.,0.,0.,1.])[:,None]
 
 
+
+
+
+def hi_apophis(m):
+    # A phone on a cold hillside. The tires below move through the
+    # stereo field. One insect chorus outlasts the entire search.
+    t=m.clock
+    f=1.+30*t
+    g=np.interp(f,[1,12,25,41,67,83,92,97,103,112,178],
+                 [.31,.427,.286,.173,.141,.233,.471,1.,.638,.273,.212])
+    m.add(1,g*(m.noise(m.duration,48,344)+.144*m.noise(m.duration,512,1956)),-13.,.12,.185)
+    x=(t-1.36)*31.
+    d=np.sqrt(x*x+26.8**2)
+    a=t-(d-26.8)/343.
+    track=.321*np.cos(TAU*82.713*a)+.548*np.sin(TAU*165.426*a)+m.noise(m.duration,138,1531)
+    pan=.659*x/d
+    m.add(1,(track*(26.8/d)**1.58)[:,None]*np.sqrt(np.stack((1-pan,1+pan),axis=1)),-16.,0.,.617)
+    for i in range(6):
+        hz=m.rng.uniform(3481.,4535.)
+        pulse_train=np.maximum(.0,np.cos(TAU*m.rng.uniform(24.,33.)*t))**2
+        phrase=np.maximum(.0,np.cos(TAU*(t*m.rng.uniform(.8,1.634)+i*.46)))**2
+        wings=np.cos(TAU*hz*t+.622*np.sin(184*t))+.75*m.noise(m.duration,hz-360,hz+876)
+        m.add(1,wings*phrase*pulse_train,-35.-i*.64,(-1 if i%2 else 1)*.64,.328)
+    m.fx("dial",5,-14.,-.247,.05,.36,1.176,.134,.123)
+    m.fx("pen",9,-10.,-.19,.79,1.226,.81,.157,.218)
+    m.fx("twill",17,-14.,.35,.161,.998,1.054,.312,.186)
+    switch(m,22,-14.,.37,1.22,.12)
+    m.fx("intake",27,-13.,.429,.087,.786,.996,.272,.078,198,4308)
+    m.fx("strapfall",33,-14.,-.46,.152,.83,1.106,.202,.14)
+    m.modal(33.31,939.,.479,-14.,-.59,.12,(1.,1.21,2.717,4.16),.31)
+    m.fx("hill",56,-10.5,.244,.855,2.298,1.032,.242,.139,138,4696)
+    m.fx("soles",80,-14.,-.58,.196,1.051,.86,.397,.417)
+    m.scuff(79.,.314,-18.,-.66,733,2817,.036,.27)
+    m.fx("inhale",117,-15.,-.372,.099,1.313,.806,.317,.281,186,2741)
+    x=secs(.412)
+    signal=np.sin(TAU*336.*x)+.87*np.sin(TAU*408.*x)+.377*np.cos(TAU*672.*x)
+    m.add(133,edge(signal,.056,.194),-20.,.631,.741)
+    m.fx("hill",146,-11.,.354,4.133,5.231,1.053,.304,.184,164,3812)
+    m.fx("buckles",160,-17.,.544,.347,.892,1.282,.181,.294)
+    m.fx("overlook",166,-12.,-.457,.992,2.335,.968,.338,.26,161,4912)
+    m.space(.837,.053,.341,3102)
+
+
 cues={
     'hi_blackhole': hi_blackhole,
     'hi_mars': hi_mars,
@@ -400,4 +443,5 @@ cues={
     'hi_losangeles': hi_losangeles,
     'hi_eclipse': hi_eclipse,
     'hi_luxor': hi_luxor,
+    'hi_apophis': hi_apophis,
 }

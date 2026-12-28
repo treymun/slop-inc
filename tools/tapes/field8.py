@@ -99,8 +99,11 @@ class Stage:
         self.track[pos:pos+size]+=s*dry[None,:]
         self.send[pos:pos+size]+=mono(s)*send
 
-    def fx(self,name,at,db,pan=0.,begin=0.,end=0.,pitch=1.,peak=0.,send=.4,lo=0.,hi=0.):
+    def fx(self,name,at,db,pan=0.,begin=0.,end=0.,pitch=1.,peak=0.,send=.4,lo=0.,hi=0.,channel=None):
         buf=take(name)[round(begin*SR):round(end*SR) if end else None]
+        if channel is not None:
+            # Select a single mic on close effects with opposed polarity.
+            buf=buf[:,channel]
         if lo or hi:
             buf=band(buf,lo,hi)
         self.add(at,edge(speed(buf,pitch),.003,.028),db,pan,send,peak/pitch)

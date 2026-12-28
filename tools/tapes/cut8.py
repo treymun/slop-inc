@@ -137,6 +137,10 @@ def install(receipts):
         record=groups[path][tid]
         record["scan8"]=d["scan8"]
         record["seconds"]=d["seconds"]
+        # Two projection cues deliberately leave the pit empty. The unanswered
+        # signal and the last turn of the gramophone have their own endings.
+        if era=="film" and tid in ("ev_extinction","ev_collapse"):
+            record["music"]=""
         if not record.get("case8"):
             from recording_notes8 import fields
             record.update(fields(era,tid,d["scan8"]))
