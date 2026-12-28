@@ -57,7 +57,7 @@ static func face(family: String, weight: int = 0, space: int = 0) -> Font:
 		var f := FontVariation.new()
 		f.base_font = load("res://assets/fonts/%s.ttf" % family)
 		if weight != 0:
-			f.variation_opentype = {"wght": weight}
+			f.variation_opentype = {"weight": weight}
 		f.set_spacing(TextServer.SPACING_GLYPH, space)
 		_faces[key] = f
 	return _faces[key]

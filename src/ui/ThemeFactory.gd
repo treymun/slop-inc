@@ -169,7 +169,7 @@ static func _font(role: String) -> Font:
 		var fv := FontVariation.new()
 		fv.base_font = base
 		if int(spec[1]) > 0:
-			fv.variation_opentype = {"wght": int(spec[1])}
+			fv.variation_opentype = {"weight": int(spec[1])}
 		if int(spec[2]) != 0:
 			fv.set_spacing(TextServer.SPACING_GLYPH, int(spec[2]))
 		if word_gap != 0:
