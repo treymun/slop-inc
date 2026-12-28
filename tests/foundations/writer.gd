@@ -50,6 +50,8 @@ func check_all():
     interruptions()
     profiles()
     management()
+    two_copies()
+    legacy_branch()
     await awards()
     print("Commit and receipt checks ", passed, " failures ", failed)
     quit(1 if failed else 0)
@@ -140,6 +142,67 @@ func management():
     gs.record_campaign_result(st)
     check(gs.career.victories == wins and gs.archive_error != "", "failed archive awards no progress")
     gs.library = previous
+
+
+func two_copies():
+    var e := SimEngine.new(SimData.get_shared())
+    e.start_new_campaign({"story_id":"world", "seed":12345, "starting_region_id":"egy"})
+    assert(shelf.start_run(e.state, {}).ok)
+    var id = e.state.flavor.archive.id
+    var path = shelf._slot_path(id)
+    for title in ["Bay window", "End of the pier"]:
+        check(shelf.rename_run(id, title).ok, "rename without advancing")
+    for i in 2:
+        e.step_tick()
+        check(shelf.save_run(e.state).ok, "post-rename routine save")
+        check(e.state.flavor.archive.id == id and e.state.flavor.archive.label == "End of the pier", "rename stays on one slot")
+    var earlier = shelf.open_run(id).sim_state
+    var other = shelf.open_run(id).sim_state
+    e.step_tick()
+    check(shelf.save_run(e.state).ok, "newer session moves")
+    check(shelf.rename_run(id, "The pier").ok, "a rename cannot hide later play")
+    var prior := FileAccess.get_sha256(path)
+    check(shelf.save_run(earlier).ok, "older session can leave safely")
+    var recovered = earlier.flavor.archive.id
+    check(recovered != id and shelf.open_run(recovered).sim_state.tick == 2, "retain older session separately")
+    check(SaveManager.read_summary(shelf._slot_path(recovered)).label.begins_with("Recovered copy"), "visible copy in the library")
+    check(shelf.save_run(earlier).ok and earlier.flavor.archive.id == recovered, "stable copy id")
+    check(shelf.checkpoint(other,"On the quay").ok and other.flavor.archive.id != id, "separate stale checkpoint")
+    check(shelf.save_run(other).ok and shelf.chapters_for(other)[0].ok, "new chapter accessible")
+    check(prior == FileAccess.get_sha256(path) and shelf.open_run(id).sim_state.tick == 3, "no rollback of newer session")
+
+
+func legacy_branch():
+    # A sparse pre-receipt profile with an older single-slot campaign.
+    text(gs.PROFILE_PATH, '{"schema_version":1,"career":{"campaigns_completed":7}}')
+    gs.load_profile()
+    check(gs.career.campaigns_completed == 7 and gs.save_profile().ok, "older profile upgraded in place")
+    var path = shelf._slot_path("autosave")
+    text(path, JSON.stringify({"save_version":2,"sim_state":second.to_dict()}))
+    var parent = shelf.open_run("autosave").sim_state
+    check(shelf.checkpoint(parent,"Waiting room").ok, "checkpoint an older save")
+    check(shelf.save_run(parent).ok and parent.flavor.archive.id == "autosave", "upgrade original slot")
+    var mark = parent.flavor.archive.bookmarks[0]
+    var original := FileAccess.get_sha256(path)
+    var fork = shelf.branch(parent, mark).sim_state
+    var id = fork.flavor.archive.id
+    var target = shelf._slot_path(id)
+    check(id != "autosave" and fork.flavor.archive.parent == "autosave", "legacy checkpoint branch")
+    assert(shelf.save_run(fork).ok)
+    text(target, "{bad")
+    var backup = shelf.open_run(id)
+    check(backup.recovered and shelf.recover_run(id).ok, "repair a branch from the last verified generation")
+    fork = backup.sim_state
+    check(shelf.save_run(fork).ok and fork.flavor.archive.id == id, "repair is not a second session")
+    var duplicate = shelf.open_run(id).sim_state
+    for play in [fork, duplicate, fork]:
+        play.status = "victory"
+        play.end_tick = play.tick
+        gs.record_campaign_result(play)
+        check(play.flavor.archive.id == id and gs.career.campaigns_completed == 8, "same branch awards once")
+    gs.load_profile()
+    check(gs.career.campaigns_completed == 8 and gs.career.receipts.has(id), "one lasting receipt")
+    check(original == FileAccess.get_sha256(path), "older original still intact after branch")
 
 
 func awards():

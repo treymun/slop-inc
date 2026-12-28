@@ -731,6 +731,8 @@ func record_campaign_result(sim_state: SimState) -> Array[String]:
 	if sim_state.status == "ongoing" or viewing_archive:
 		return newly_unlocked_modifiers
 	library.ensure_run(sim_state)
+	if not sim_state.flavor.archive.has("completion_id"):
+		library.protect_session(sim_state)
 	var archive: Dictionary = sim_state.flavor.archive
 	if _finishing_slot != archive.id:
 		# Also protect archives created before receipts existed.

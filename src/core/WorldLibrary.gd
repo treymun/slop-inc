@@ -41,26 +41,23 @@ func _slot_ids() -> Array:
 	return ids.keys()
 
 
-func list_runs(completed: bool) -> Array:
-	var results := []
-	for id in _slot_ids():
-		var check := SaveManager.inspect_campaign(_slot_path(id))
-		if not check.ok or check.state == "staged" or (check.summary.status != "ongoing") != completed:
-			continue
-		var summary: Dictionary = check.summary
-		summary["id"] = id
-		summary["recovered"] = check.recovered
-		summary["state"] = check.state
-		results.append(summary)
-	results.sort_custom(func(a, b): return float(a.saved_at) > float(b.saved_at))
-	return results
-
-
-## Describe a troubled logical slot once, even when neither copy can be opened.
-func list_problems() -> Array:
+## The three tabs must agree on the same checked set of generations.
+## Read and verify a slot once, even if it belongs to two of those tabs.
+func catalogue() -> Dictionary:
+	var live := []
+	var finished := []
 	var problems := []
 	for id in _slot_ids():
 		var result := SaveManager.inspect_campaign(_slot_path(id))
+		if result.ok and result.state != "staged":
+			var summary: Dictionary = result.summary.duplicate()
+			summary["id"] = id
+			summary["recovered"] = result.recovered
+			summary["state"] = result.state
+			if summary.status == "ongoing":
+				live.append(summary)
+			else:
+				finished.append(summary)
 		if result.state in ["clean", "missing"]:
 			continue
 		var reason: String = result.error
@@ -70,7 +67,17 @@ func list_problems() -> Array:
 			actions.push_front("recover")
 		problems.append({"id": id, "state": result.state, "reason": reason, "actions": actions,
 			"summary": result.get("summary", {}), "saved_at": result.get("summary", {}).get("saved_at", 0)})
-	return problems
+	for group in [live,finished,problems]:
+		group.sort_custom(func(a, b): return float(a.saved_at) > float(b.saved_at))
+	return {"live":live, "finished":finished, "problems":problems}
+
+
+func list_runs(completed: bool) -> Array:
+	return catalogue()["finished" if completed else "live"]
+
+
+func list_problems() -> Array:
+	return catalogue().problems
 
 
 func recover_run(id: String) -> Dictionary:
@@ -130,7 +137,44 @@ func open_run(id: String) -> Dictionary:
 		archive["id"] = id
 		st.flavor["archive"] = archive
 		ensure_run(st)
+		_remember(st,res)
 	return res
+
+
+## Keep the generation on the loaded object only. A chapter, a new slot
+## and a restored backup each have their own unrelated history on disk.
+func _remember(st: SimState, result: Dictionary) -> void:
+	if st.status=="ongoing" and result.ok:
+		st.set_meta(&"loaded_slot",{"path":_slot_path(st.flavor.archive.id),"generation":int(result.get("generation",0))})
+	elif result.ok and st.has_meta(&"loaded_slot"):
+		st.remove_meta(&"loaded_slot")
+
+
+func protect_session(st: SimState) -> void:
+	if not st.has_meta(&"loaded_slot"):
+		return
+	var known: Dictionary = st.get_meta(&"loaded_slot")
+	var archive: Dictionary = st.flavor.archive
+	var path := _slot_path(archive.id)
+	if known.path != path:
+		return
+	var disk := SaveManager.inspect_campaign(path)
+	if not disk.ok or disk.state!="clean" or int(disk.generation)<=int(known.generation):
+		return
+	if st.status!="ongoing" and disk.summary.status!="ongoing":
+		return # An already archived ending cannot earn a second receipt.
+	if int(disk.summary.get("play_generation",disk.generation))<=int(known.generation):
+		archive["label"] = str(disk.summary.get("label",""))
+		known.generation = disk.generation
+		return
+	# Another open copy actually wrote progress. Keep both timelines
+	# without awarding a branch distinction or reusing its checkpoint names.
+	var label := str(archive.get("label",""))
+	if label.is_empty():
+		label = st.strain_name
+	archive["label"] = ("Recovered copy   /   " + label.trim_prefix("Recovered copy   /   ")).left(60)
+	archive["id"] = _new_id(st.is_tutorial)
+	st.remove_meta(&"loaded_slot")
 
 
 func latest_world() -> SimState:
@@ -180,7 +224,10 @@ func ensure_run(st: SimState) -> void:
 
 func save_run(st: SimState, ui: Dictionary = {}) -> Dictionary:
 	ensure_run(st)
+	if st.status=="ongoing":
+		protect_session(st)
 	var result := SaveManager.save_campaign(_slot_path(st.flavor.archive.id), st, ui)
+	_remember(st,result)
 	last_error = str(result.get("error", ""))
 	return result
 
@@ -211,6 +258,7 @@ func checkpoint(st: SimState, label: String = "") -> Dictionary:
 	if st.status != "ongoing" or st.is_tutorial:
 		return {"ok": true, "skipped": true}
 	ensure_run(st)
+	protect_session(st)
 	var archive: Dictionary = st.flavor.archive
 	var bookmarks: Array = archive.bookmarks
 	var story := label != ""

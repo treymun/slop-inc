@@ -52,6 +52,11 @@ static func save_campaign(path: String, sim_state: SimState, ui_state: Dictionar
 		return {"ok": false, "error": "Could not pack this campaign."}
 	var generation := int(current.get("generation", 0)) + 1
 	var summary := _summary(sim_state, saved_at)
+	# A rename or validated repair advances the file generation but does
+	# not create a second play session. Retain that distinction on disk.
+	summary["play_generation"] = generation
+	if preserve_time >= 0.0:
+		summary.play_generation = int(current.get("summary",{}).get("play_generation",generation-1))
 	var body := {
 		"save_version": SAVE_VERSION, "generation": generation, "saved_at_unix": int(saved_at),
 		"ui_state": ui_state, "size": data.size(), "world_zstd": Marshalls.raw_to_base64(packed),
