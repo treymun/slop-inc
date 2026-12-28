@@ -15,7 +15,9 @@ if __package__:
     from .transfer8_print import PrintWear
     from .transfer8_cues import editing
     from . import transfer8_sensor as sensor
+    from . import transfer8_signal as signal
 else:
+    import transfer8_signal as signal
     from transfer8_print import PrintWear
     from transfer8_cues import editing
     import transfer8_sensor as sensor
@@ -139,7 +141,7 @@ def _vhs_marks(image, v, source_frame, counter_start, night, count=0):
     cv.circle(image, (cx, cy), 12, (44, 36, red), -1, cv.LINE_AA)
 
 
-def _digital_marks(image, medium, t, frame, v, camera):
+def _digital_marks(image, medium, t, frame, v, camera, tid):
     if medium == 'phone':
         # Only the elapsed timer survived the witness's screen recording.
         # Draw an understated, rounded built-in handset counter.
@@ -159,9 +161,7 @@ def _digital_marks(image, medium, t, frame, v, camera):
                 cv.putText(image, letter, (x-8, 63), cv.FONT_HERSHEY_SIMPLEX,
                            .9, (242, 243, 248), 2, cv.LINE_AA)
     elif medium == 'stream':
-        cv.rectangle(image, (42, 34), (130, 68), (31, 24, 173), -1)
-        cv.putText(image, 'LIVE', (55, 60), cv.FONT_HERSHEY_DUPLEX,
-                   .79, (245, 244, 246), 1, cv.LINE_AA)
+        signal.place(image,tid,frame)
     elif medium == 'cctv':
         text = camera.upper()[:18]
         for width, value in [(4, 17), (1, 229)]:
@@ -415,7 +415,7 @@ class Transfer:
                 piece = self.past[y0:y0+16,x:x+16*n]
                 image[y0:y0+16,x:x+16*n] = (piece//16)*16
         self.past = image.copy() if self.medium=='cctv' else image
-        _digital_marks(image, self.medium, t, f, self.v, self.camera)
+        _digital_marks(image, self.medium, t, f, self.v, self.camera,self.meta['id'])
         if self.medium=='cctv':
             sensor.surveillance(image,self,f)
         return image
