@@ -77,7 +77,9 @@ static func _cut(item: Dictionary, era: String) -> Dictionary:
 	var split := maxi(1, int((item.cues.size() + 1) / 2))
 	returning.cues = returning.cues.slice(split)
 	var key := Clock.cue_id(era, "return") if not item.second else ""
-	returning.cues.push_front(_cue(_return_line(era), "return", key))
+	var lead := _cue(_return_line(era), "return", key)
+	lead.speaker = returning.host
+	returning.cues.push_front(lead)
 	returning.voice_cue = key
 	returning.returning = true
 	returning.strap = Desk.strap(era, returning)
@@ -155,16 +157,29 @@ static func _cue(text: String, role := "caption", voice := "") -> Dictionary:
 ## group key and speaker so the player can let the phrase finish.
 static func _captions(out: Array, text: String, role := "caption", voice := "", speaker := "") -> void:
 	var start := out.size()
-	var phrase := ""
-	for word in text.replace("\n", " ").split(" ", false):
-		if phrase.length() + word.length() > 71 and phrase != "":
-			out.append(_cue(phrase, role))
-			phrase = ""
-		phrase = (phrase + " " + word).strip_edges()
-		if phrase.length() >= 30 and word.right(1) in [".", "!", "?", "”", ",", ":"]:
-			out.append(_cue(phrase, role))
-			phrase = ""
-	if not phrase.is_empty(): out.append(_cue(phrase, role))
+	var beats: Array = Clock.cue(voice).get("beats", []) if voice != "" else []
+	var rest := text
+	for beat in beats:
+		var at := rest.find(" " + str(beat.phrase))
+		if at <= 0:
+			out.resize(start)
+			rest = text
+			break
+		out.append(_cue(rest.left(at), role))
+		rest = rest.substr(at + 1)
+	if out.size() > start:
+		out.append(_cue(rest, role))
+	else:
+		var phrase := ""
+		for word in text.replace("\n", " ").split(" ", false):
+			if phrase.length() + word.length() > 71 and phrase != "":
+				out.append(_cue(phrase, role))
+				phrase = ""
+			phrase = (phrase + " " + word).strip_edges()
+			if phrase.length() >= 30 and word.right(1) in [".", "!", "?", "”", ",", ":"]:
+				out.append(_cue(phrase, role))
+				phrase = ""
+		if not phrase.is_empty(): out.append(_cue(phrase, role))
 	if not voice.is_empty() and Clock.cue(voice).get("text") != text: voice = ""
 	for i in range(start, out.size()):
 		var card: Dictionary = out[i]

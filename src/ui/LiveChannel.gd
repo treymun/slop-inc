@@ -136,7 +136,7 @@ func dismiss() -> void:
 	if not visible:
 		return
 	set_process(false)
-	_presenter.stop()
+	_presenter.clear()
 	_monitor.hide_tape(true)
 	if _spare != null:
 		_spare.hide_tape(true)
@@ -189,23 +189,15 @@ func _show_story(index: int) -> void:
 	_elapsed = 0.0
 	_cue_time = 0.0
 	_tail_hold = 0.0
-	_duration = 0.0
 	_ended = false
-	for cue in item.cues:
-		_duration += float(cue.duration)
+	_duration = _presenter.time_item(_stage.era, item)
 	_stage.present(item, _index, _lineup)
 	if _strip.visible:
 		_strip.set_headline(_headlines())
 	if item.urgent and not item.archive and (_index == 0 or item.interrupt):
 		AudioManager.play_sfx("news_paper" if _stage.era == "e1919" else "news_sting")
 	_pause(false)
-	_presenter.start(_stage.era, item)
-	if _presenter.playing:
-		# Keep a spoken line on screen until the actor has finished reading it.
-		var lead: Dictionary = item.cues[0]
-		var length := maxf(lead.duration, _presenter.stream.get_length() + 0.12)
-		_duration += length - lead.duration
-		lead.duration = length
+	_presenter.enter(_stage.era, item)
 	if _monitor.visible and not item.get("cut", false):
 		# A short bulletin can accompany a longer eyewitness recording.
 		# Let the tape reach its last beat, including a held return after
@@ -325,6 +317,7 @@ func _process(delta: float) -> void:
 				_pause(true)
 			return
 		_cue += 1
+		_presenter.enter(_stage.era, item, _cue)
 	_stage.update_clock(_elapsed, _duration, false, false)
 	_overlay.queue_redraw()
 
@@ -333,7 +326,7 @@ func _draw_overlay() -> void:
 	if _lineup.is_empty():
 		return
 	var item: Dictionary = _lineup[_index]
-	_stage.paint_overlay(_overlay, _elapsed, _duration, item.cues[_cue].text if _cc else "")
+	_stage.paint_overlay(_overlay, _elapsed, _duration, item.cues[_cue].text if _presenter.show_line(item.cues[_cue], _cc) else "")
 
 
 func _input(event: InputEvent) -> void:

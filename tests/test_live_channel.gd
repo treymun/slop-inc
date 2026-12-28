@@ -95,7 +95,9 @@ func _run() -> void:
 		tv._process(tv._duration + 0.05)
 		_check(tv._index == 1 and not tv._paused, "Autoplay advances to the flash")
 		_check(tv._monitor._vp != first_player and first_player.paused, "Flash holds the first reel")
-		_check(not tv._presenter.playing, "Previous presenter stops for an interruption")
+		_check(presenter.cue_at(era, tv._lineup[1], 0) == "desk_%s_flash" % era, "A flash receives its own bulletin")
+		if has_audio:
+			_check(tv._presenter.current == "desk_%s_flash" % era and tv._presenter.playing, "Previous presenter hands over to the correct duty editor")
 		tv._toggle_auto()
 		tv._process(tv._duration + 0.05)
 		_check(tv._ended and tv._paused and tv._index == 1, "Auto off holds the end frame")
@@ -173,4 +175,8 @@ func _run() -> void:
 	await process_frame
 	if not _failed:
 		print("Live channel checks passed.")
+		# Exercise the same mixer drain as a player leaving during a flash.
+		if has_audio:
+			gs._exit.request()
+			return
 	quit(1 if _failed else 0)

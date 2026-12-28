@@ -6,6 +6,49 @@ const Interview := preload("res://src/sim/SignalInterview.gd")
 var Rundown
 var Presenter
 var heard := {}
+var sound := {}
+const PRINT_ONLY := [
+	"modern_correction", "modern_reading", "modern_close", "modern_recording", "modern_interview",
+	"modern_notice_drawer", "modern_notice_fare", "e2019_notice_wool", "e1919_notice_seal"
+]
+
+
+func audio(item: Dictionary, key: String) -> void:
+	var local := item.duplicate(true)
+	var first: int = local.cues.find_custom(func(c): return c.voice_cue == key)
+	verify(first >= 0, "clip has first caption " + key)
+	if first < 0: return
+	var cue := Clock.cue(key)
+	var n := int(local.cues[first].parts)
+	var desk = Presenter.new()
+	var total := float(desk.time_item(era, local))
+	var spoken := 0.0
+	for i in n:
+		var card: Dictionary = local.cues[first+i]
+		var lookup := str(Presenter.cue_at(era, local, first+i))
+		verify(lookup == (key if i == 0 else ""), "one start " + key)
+		verify(card.duration > 0.95 and card.duration <= 10.5, "legible duration " + key)
+		if i and cue.has("beats"):
+			verify(absf(float(cue.beats[i-1].at)-spoken)<.01 and card.text.begins_with(cue.beats[i-1].phrase),"breath mark " + key)
+		spoken += float(card.duration)
+		verify(desk.show_line(card, false), "muted or unrecorded text survives CC off")
+	verify(is_equal_approx(total, float(desk.time_item(era, local))), "replay time stable")
+	var clip = desk._take(key)
+	if key.trim_prefix("desk_") in PRINT_ONLY:
+		verify(clip == null,"unvoiced script only")
+	else:
+		verify(clip is AudioStream and clip.get_length() > 1 and clip.get_length() < spoken, "recorded duration " + key)
+		sound[key] = true
+	desk.free()
+	verify(Presenter.cue_at("unmapped",local,first) == "", "foreign recording refused")
+	local.cues[first+n-1].text += "?"
+	verify(Presenter.cue_at(era,local,first) == "", "changed last caption refused")
+	local.cues[first+n-1].text = item.cues[first+n-1].text
+	local.cues[first].speaker = "someone else"
+	verify(Presenter.cue_at(era,local,first) == "", "changed speaker refused")
+	local.cues[first].speaker = item.cues[first].speaker
+	local.cues[first].voice_cue = "../title"
+	verify(Presenter.cue_at(era,local,first) == "", "unknown asset refused")
 
 
 func matches_voice(item: Dictionary, cue: String) -> bool:
@@ -19,6 +62,7 @@ func matches_voice(item: Dictionary, cue: String) -> bool:
 			verify(fragment.voice_text == Clock.cue(cue).text, "full spoken line")
 		words.append(fragment.text)
 	if words.is_empty(): return false
+	if not heard.has(cue): audio(item,cue)
 	heard[cue] = true
 	return starts == 1 and " ".join(words) == Clock.cue(cue).text
 
@@ -300,6 +344,7 @@ func run():
 		legacy()
 	for id in Clock._catalogue():
 		verify(heard.has(id),"coverage "+id)
+	verify(sound.size()==60, "60 performances")
 	print("Station checks ",checks," failures ",failures," / ",heard.size()," spoken cue paths")
 	quit(1 if failures else 0)
 

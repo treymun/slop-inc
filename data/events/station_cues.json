@@ -157,7 +157,13 @@
       "open": true,
       "question": "May any traveller now book on the night train to Prague?",
       "text": "Yes. I have put the fare back in the little frame. A man may read it without asking leave.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.01,
+          "phrase": "A man"
+        }
+      ]
     },
     "desk_e1919_rail_held": {
       "era": "e1919",
@@ -169,7 +175,13 @@
       "open": false,
       "question": "May any traveller now book on the night train to Prague?",
       "text": "No. I keep the tickets in the drawer. A man sees one in the window and thinks he may go.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 2.51,
+          "phrase": "A man"
+        }
+      ]
     },
     "desk_e1919_packet_open": {
       "era": "e1919",
@@ -181,7 +193,13 @@
       "open": true,
       "question": "Can you issue a passage to Reykjavík?",
       "text": "Yes, to any caller. I have set out a bottle of ink on a string. We both have to sign.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 5.06,
+          "phrase": "We both"
+        }
+      ]
     },
     "desk_e1919_packet_held": {
       "era": "e1919",
@@ -193,7 +211,13 @@
       "open": false,
       "question": "Can you issue a passage to Reykjavík?",
       "text": "No. I can take down a name for the packet. I cannot put a man on board.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.05,
+          "phrase": "I cannot"
+        }
+      ]
     },
     "desk_e2019_intro": {
       "era": "e2019",
@@ -344,26 +368,46 @@
     "desk_e2019_rail_open": {
       "era": "e2019",
       "speaker_id": "tomas",
-      "name": "Tomas Fritz",
+      "name": "Toni Fritz",
       "role": "interview",
       "position": "Station attendant",
       "route": "rail",
       "open": true,
       "question": "Can the public book the night train to Prague?",
       "text": "Yes. It’s back on public sale. I had to say it twice just then. Nobody moved the first time.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 2.96,
+          "phrase": "I had"
+        },
+        {
+          "at": 4.87,
+          "phrase": "Nobody"
+        }
+      ]
     },
     "desk_e2019_rail_held": {
       "era": "e2019",
       "speaker_id": "tomas",
-      "name": "Tomas Fritz",
+      "name": "Toni Fritz",
       "role": "interview",
       "position": "Station attendant",
       "route": "rail",
       "open": false,
       "question": "Can the public book the night train to Prague?",
       "text": "No. People keep showing me the fare on their phones. I can show them the same fare. I can’t sell it.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.84,
+          "phrase": "I can show"
+        },
+        {
+          "at": 5.84,
+          "phrase": "I can’t sell"
+        }
+      ]
     },
     "desk_e2019_packet_open": {
       "era": "e2019",
@@ -375,7 +419,13 @@
       "open": true,
       "question": "What do you tell a passenger who wants a ticket to Reykjavík?",
       "text": "I say yes. I can take the booking. They’re so used to the rest of the speech they wait for it.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 2.45,
+          "phrase": "They’re"
+        }
+      ]
     },
     "desk_e2019_packet_held": {
       "era": "e2019",
@@ -387,7 +437,13 @@
       "open": false,
       "question": "What do you tell a passenger who wants a ticket to Reykjavík?",
       "text": "I can’t book you on this boat. I say that first now, before they get the bags off the roof.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 1.56,
+          "phrase": "I say"
+        }
+      ]
     },
     "desk_modern_intro": {
       "era": "modern",
@@ -545,7 +601,13 @@
       "open": true,
       "question": "Can anyone book a seat on the night train to Prague?",
       "text": "Yeah. You can buy it here. A woman just asked me to print hers twice in case one disappeared.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 2.52,
+          "phrase": "A woman"
+        }
+      ]
     },
     "desk_modern_rail_held": {
       "era": "modern",
@@ -556,8 +618,14 @@
       "route": "rail",
       "open": false,
       "question": "Can anyone book a seat on the night train to Prague?",
-      "text": "No. The fare still comes up, right down to the cents. Try to pay and it sends you back to me.",
-      "existing": false
+      "text": "No. The fare still comes up, right down to the cents. Try to pay, but it sends you back to me.",
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.88,
+          "phrase": "Try to"
+        }
+      ]
     },
     "desk_modern_packet_open": {
       "era": "modern",
@@ -569,7 +637,13 @@
       "open": true,
       "question": "Is the packet to Reykjavík taking public bookings?",
       "text": "Yes. I’ve just changed the sign by hand. That was quicker than getting the old one off everybody’s phone.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.29,
+          "phrase": "That was"
+        }
+      ]
     },
     "desk_modern_packet_held": {
       "era": "modern",
@@ -581,7 +655,13 @@
       "open": false,
       "question": "Is the packet to Reykjavík taking public bookings?",
       "text": "No. I can hear people arriving with those little wheels on their bags. I hate that sound now.",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 4.67,
+          "phrase": "I hate"
+        }
+      ]
     },
     "desk_modern_notice_drawer": {
       "era": "modern",
@@ -601,7 +681,17 @@
       "title": "One minute of credit",
       "text": "A donation to the exchange will cover a minute of domestic calls on Sunday. Ask for the basement line.",
       "event_key": "night_shift_alt/ask_sunday",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 1.81,
+          "phrase": "a minute"
+        },
+        {
+          "at": 4.05,
+          "phrase": "Ask for"
+        }
+      ]
     },
     "desk_modern_notice_fare": {
       "era": "modern",
@@ -621,7 +711,13 @@
       "title": "Bicycle by the ticket office",
       "text": "An unclaimed bicycle is being held at the old platform. The owner should be prepared to open the lock.",
       "event_key": "east_asian_drift/ask_seam",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 4.04,
+          "phrase": "The owner"
+        }
+      ]
     },
     "desk_modern_notice_interval": {
       "era": "modern",
@@ -631,7 +727,17 @@
       "title": "An extra berth requested",
       "text": "Dock staff ask that space be kept alongside the quay for a vessel named Violette. No arrival time was supplied.",
       "event_key": "madagascar_spores/ask_interval",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.76,
+          "phrase": "for a vessel"
+        },
+        {
+          "at": 5.6,
+          "phrase": "No arrival"
+        }
+      ]
     },
     "desk_modern_notice_blink": {
       "era": "modern",
@@ -641,7 +747,17 @@
       "title": "School pictures wanted",
       "text": "The arrivals desk is seeking class pictures from the year on an unclaimed bag. Please leave the originals at home.",
       "event_key": "silent_passengers/ask_blink",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 3.18,
+          "phrase": "on an unclaimed"
+        },
+        {
+          "at": 4.95,
+          "phrase": "Please leave"
+        }
+      ]
     },
     "desk_e2019_notice_wool": {
       "era": "e2019",
@@ -671,7 +787,17 @@
       "title": "A shared address",
       "text": "Directory correction. Both subscribers on 407 now live in the same place. Postal deliveries remain separate.",
       "event_key": "the_slow_fold/ask_partition",
-      "existing": false
+      "existing": false,
+      "beats": [
+        {
+          "at": 1.44,
+          "phrase": "Both subscribers"
+        },
+        {
+          "at": 5.53,
+          "phrase": "Postal deliveries"
+        }
+      ]
     }
   }
 }
