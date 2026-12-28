@@ -318,7 +318,57 @@
  "sy_tumours": {
   "no": 17,
   "date": "AUG 1919",
-  "music": "trench_dread"
+  "music": "trench_dread",
+  "scan8": {
+   "medium": "film",
+   "note": "Through a broken beam we can see a man trying to get his weight off one shoulder. A cut across the path reveals how badly his coat no longer fits.",
+   "cuts": [
+    88
+   ],
+   "dye": "sepia",
+   "wear": 1.019,
+   "splice_strength": 0.697,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 36888,
+   "revision": 8,
+   "origin": "corridor",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    52
+   ],
+   "edge_flare": 1.0
+  },
+  "seconds": 6.0,
+  "source8": "The iron rail",
+  "receipt8": "He could still manage his own buttons. It was getting the coat off that took three of us. He made us promise we wouldn’t cut the sleeve.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A boot thumps. Flies buzzing.]"
+   },
+   {
+    "at": 1.0,
+    "text": "[A short step. Fingers on iron.]"
+   },
+   {
+    "at": 2.055556,
+    "text": "[Leather creaks. A heavy step.]"
+   },
+   {
+    "at": 3.055556,
+    "text": "[Loose cloth flaps close by.]"
+   },
+   {
+    "at": 3.944444,
+    "text": "[A dragging foot. The rail squeaks.]"
+   },
+   {
+    "at": 5.0,
+    "text": "[A sharp breath. Another step.]"
+   }
+  ]
  },
  "sy_fever": {
   "no": 18,
@@ -389,7 +439,61 @@
  "sy_insanity": {
   "no": 23,
   "date": "NOV 1919",
-  "music": "trench_dread"
+  "music": "trench_dread",
+  "scan8": {
+   "medium": "film",
+   "note": "A signalman hears a noise on a dead line. As the receiver swings on its cord he catches sight of us. A palm over the lens, then a tilted image from the foot of the signal post.",
+   "cuts": [
+    69,
+    98
+   ],
+   "dye": "night",
+   "wear": 1.171,
+   "grab": 162,
+   "edge_flare": 0.573,
+   "duration": 6.0,
+   "rate": 18,
+   "seed": 41311,
+   "revision": 8,
+   "origin": "office",
+   "mode": "insanity",
+   "source_edits": 0,
+   "joins": [
+    41,
+    58
+   ],
+   "splice_strength": 1.65,
+   "grab_at": 5.366667
+  },
+  "seconds": 6.0,
+  "source8": "Half a conversation",
+  "receipt8": "We sent two men out to walk the cable. One came back at a run. The other was still at the far end, listening to his own voice.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A switch clicks. Wind in the lines.]"
+   },
+   {
+    "at": 1.055556,
+    "text": "[Crackle. A single high note, then hiss.]"
+   },
+   {
+    "at": 2.166667,
+    "text": "[The cord snaps taut. Wood knocks.]"
+   },
+   {
+    "at": 3.111111,
+    "text": "[A long cry breaks into gasps.]"
+   },
+   {
+    "at": 4.388889,
+    "text": "[Silence. A boot hits the boards.]"
+   },
+   {
+    "at": 5.222222,
+    "text": "[He cries out. The camera falls.]"
+   }
+  ]
  },
  "sy_paralysis": {
   "no": 24,

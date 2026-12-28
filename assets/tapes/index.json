@@ -58,7 +58,68 @@
  "sy_insomnia": {
   "no": 4,
   "date": "MAR 6 '97",
-  "music": "lullaby"
+  "music": "lullaby",
+  "scan8": {
+   "medium": "vhs",
+   "note": "Three fragments from the infrared camera. She tries both sides of the pillow and finally leans forward to see the minute change.",
+   "cuts": [
+    81,
+    151
+   ],
+   "wear": 1.066,
+   "pickup": 0.697,
+   "strain": 198,
+   "duration": 8.0,
+   "rate": 30,
+   "seed": 34669,
+   "revision": 8,
+   "origin": "bedside",
+   "mode": "nightshot",
+   "source_edits": 2,
+   "strain_at": 6.566667,
+   "counter": 1970,
+   "clock_date": "MAR 06 1997",
+   "clock_start": "3:12:40 AM",
+   "restarts": [
+    2.666667,
+    5.0
+   ],
+   "thread_map": [
+    0.76,
+    -0.68,
+    0.049,
+    0.115
+   ]
+  },
+  "seconds": 8.0,
+  "source8": "Bedside camera, 6 March",
+  "receipt8": "She swore she could hear the numbers changing. I took the batteries out on Tuesday and kept them in my pocket all week.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Room hum. A sleeve brushes fabric.]"
+   },
+   {
+    "at": 1.133333,
+    "text": "[She sighs. A radiator ticks.]"
+   },
+   {
+    "at": 2.666667,
+    "text": "[A cut in the tape. Bedclothes shift.]"
+   },
+   {
+    "at": 3.733333,
+    "text": "[Springs squeak. A fan catches on cloth.]"
+   },
+   {
+    "at": 5.0,
+    "text": "[Footsteps. A long, strained breath.]"
+   },
+   {
+    "at": 6.233333,
+    "text": "[A knock. The clock clicks. A hinge creaks.]"
+   }
+  ]
  },
  "sy_cysts": {
   "no": 5,
@@ -1825,7 +1886,57 @@
   "no": 63,
   "date": "DEC 31 '19",
   "music": "archive",
-  "label": "RED SKY"
+  "label": "RED SKY",
+  "scan8": {
+   "medium": "phone",
+   "note": "Ash drifts across two people sheltering beside their luggage. A gust, a hand on the sleeve and a signal across the inlet in the red morning.",
+   "flare": 83,
+   "handset": 62,
+   "wear": 0.633,
+   "pickup": 1.163,
+   "duration": 5.0,
+   "rate": 30,
+   "seed": 546,
+   "revision": 8,
+   "origin": "handset",
+   "mode": "normal",
+   "source_edits": 0,
+   "flare_at": 2.733333,
+   "handset_at": 2.033333,
+   "counter": 910,
+   "clock_date": "DEC 31 2019",
+   "clock_start": "9:41:07 AM",
+   "packet_at": 1.766667
+  },
+  "seconds": 5.0,
+  "source8": "On the inlet",
+  "receipt8": "We carried the files all the way down to the beach. You can see the little brown case. I wish we'd brought a change of clothes instead.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Waves. A zip closes against the wind.]"
+   },
+   {
+    "at": 0.633333,
+    "text": "[Someone coughs. A gust hits the mic.]"
+   },
+   {
+    "at": 1.466667,
+    "text": "WOMAN: Look. Look out there!"
+   },
+   {
+    "at": 2.666667,
+    "text": "[A chain rattles. A horn across the water.]"
+   },
+   {
+    "at": 3.666667,
+    "text": "[A radio squeals over the sound of surf.]"
+   },
+   {
+    "at": 4.366667,
+    "text": "[A distant crack. Wind rises.]"
+   }
+  ]
  },
  "hi_liftoff": {
   "no": 64,
