@@ -16,6 +16,29 @@ var _warm:=[]
 var _resources:=[]
 var _atlas:=""
 
+# Individual script groups fit between progress frames after the fade.
+# The workers decode textures only. Warming script graphs on other threads
+# can leave unfinished script tokens alive if a player closes the game.
+const PREPARE := [
+	["map/city/Approaches","Approaches and ports"],
+	["map/city/Streets","Streets and squares"],
+	["ui/CityWindow","Street cameras"],
+	["ui/CountryInspector","Local offices"],
+	["ui/FieldGauges","Instruments"],
+	["ui/FieldDisplay","Map controls"],
+	["ui/CivicDesk","Civic office"],
+	["ui/LiveChannel","Transmission room"],
+	["ui/BulletinDesk","Press desks"],
+	["ui/EvolutionScreen","Study plates"],
+	["ui/WorldStatsOverlay","Statistics"],
+	["ui/CampaignBreak","Campaign records"],
+	["ui/FieldEffects","Map effects"],
+	["scenes/GameSession","Campaign clock"],
+]
+var _modules := []
+var _covered := false
+var _steps := 1
+
 
 func _input(_event:InputEvent) -> void:
 	if visible:get_viewport().set_input_as_handled()
@@ -48,11 +71,16 @@ func play(path:String) -> void:
 		if _world:
 			action="Returning to the map" if st else "Opening the atlas"
 			if cfg.get("civic_observer",false):action="Observer"
-			_plan()
+			if not ResourceLoader.has_cached("res://src/scenes/GameSession.gd"):
+				for item in PREPARE:
+					var ref: String = "res://src/" + item[0] + ".gd"
+					if not ResourceLoader.has_cached(ref): _modules.append([ref, item[1]])
 		elif GameState.viewing_archive:action="Reading the archive"
+		_plan()
 		_card.brief(_edition,action,caption)
 	else:
 		_card.brief(_edition,"Opening the listening room" if _path.ends_with("MainMenu.tscn") else "Preparing a new campaign","")
+	_steps = _resources.size() + _modules.size()
 	var fade:=_cover()
 	await _stream()
 	if fade and fade.is_running():await fade.finished
@@ -62,16 +90,14 @@ func play(path:String) -> void:
 	_mask.modulate=Color.WHITE
 	if _world or _card.visible or _path.ends_with("CampaignResultScreen.tscn"):
 		_card.show()
-		_card.update_step(1.-1./float(_resources.size()),_resources.size()-1,_resources.size(),"Opening the map" if _world else "Opening the record")
+		_card.update_step(1.-1./float(_steps),_steps-1,_steps,"Opening the map" if _world else "Opening the record")
 		await RenderingServer.frame_post_draw
-	# Loading PackedScene/GDScript dependencies on a worker can leave
-	# script tokens alive after shutdown. Texture decode stays threaded.
 	var resource:=ResourceLoader.load(_path)
 	if not resource is PackedScene:
 		_fail("This screen could not be loaded.")
 		return
 	if _card.visible:
-		_card.update_step(1.,_resources.size(),_resources.size(),"Placing the map" if _world else "Opening the record")
+		_card.update_step(1.,_steps,_steps,"Placing the map" if _world else "Opening the record")
 		await RenderingServer.frame_post_draw
 	var error:=get_tree().change_scene_to_packed(resource)
 	if error!=OK:
@@ -96,8 +122,10 @@ func play(path:String) -> void:
 func _plan() -> void:
 	# The launch contract is the same as WorldMapView._setup_gpu_map.
 	if RenderingServer.get_current_rendering_method()=="gl_compatibility":return
-	for id in ["world_base","world_border_mask","world_region_id","spread_id","spread_ranks"]:
+	for id in ["world_base","world_border_mask"]:
 		_image(id+".png","Coasts and boundaries",true)
+	_image("atlas_grid.res","Mapping districts",true)
+	_image("boundaries.res","Tracing borders",true)
 	_image("world_terrain.png","Terrain")
 	_image("world_population.png","Settlement lights")
 	_image("world_habitat.res","Land cover")
@@ -122,7 +150,7 @@ func _stream() -> void:
 	var next:=1
 	var count:=0
 	var since:=Time.get_ticks_msec()
-	while next<_resources.size() or not pending.is_empty():
+	while next<_resources.size() or not pending.is_empty() or not _modules.is_empty():
 		# Limit the number of large decoding / VRAM staging buffers alive
 		# together, particularly on handhelds with shared video memory.
 		while pending.size()<2 and next<_resources.size():
@@ -147,17 +175,29 @@ func _stream() -> void:
 				if piece:_warm.append(piece)
 			pending.erase(file)
 			count+=1
-		if Time.get_ticks_msec()-since>352 and _mask.modulate.a>.98:
+		if _covered and not _modules.is_empty():
+			var before := Time.get_ticks_msec()
+			while not _modules.is_empty():
+				var module: Array = _modules.pop_front()
+				var script := ResourceLoader.load(module[0])
+				if script: _warm.append(script)
+				step = module[1]
+				count += 1
+				if Time.get_ticks_msec()-before >= 10: break
+		if _covered and Time.get_ticks_msec()-since>300:
 			_card.show()
-			_card.update_step((count+partial)/float(_resources.size()),count,_resources.size(),step)
-		if not pending.is_empty():await get_tree().process_frame
+			_card.update_step((count+partial)/float(_steps),count,_steps,step)
+		if not pending.is_empty() or not _modules.is_empty():await get_tree().process_frame
 
 
 func _cover() -> Tween:
-	if _quiet:return null
+	if _quiet:
+		_covered=true
+		return null
 	_prepare(true)
 	var fade:=create_tween()
 	fade.tween_method(_amount,.0,1.,.32 if _edition=="e1919" else .236)
+	fade.finished.connect(func(): _covered=true)
 	return fade
 
 

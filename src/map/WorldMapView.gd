@@ -41,7 +41,6 @@ const MIN_ZOOM: float = 1.0
 const MAX_ZOOM: float = 6.5
 const SPREAD_W: int = 1600
 const SPREAD_H: int = 800
-const SPREAD_TOTAL: int = 1280000
 
 var sim_data: SimData
 var sim_state: SimState = null
@@ -131,15 +130,9 @@ var _desktop_layers := false
 var _full_atlas := false
 var _state_img: Image
 var _state_tex: ImageTexture
-var _hit_img: Image
-var _hit_w: int = 0
-var _hit_h: int = 0
-var _spread_id_tex: Texture2D
-var _rank_bytes: PackedByteArray = PackedByteArray()
+var _grid := preload("res://src/map/AtlasGrid.gd").new()
 var _spark_rng := RandomNumberGenerator.new()
 
-# Static spread grid (precomputed offline by tools/build_spread_layers.py)
-var _country_cells: Array = []              # Array[PackedInt32Array] of grid cells per country
 const COV_STRIDE: int = 5                    # per country: outbreak 0, dead share, Cure, outbreak 1, outbreak 2
 var _cov_target: PackedFloat32Array          # n*5 coverage targets
 var _cov_disp: PackedFloat32Array            # n*5 smoothed coverage shown on the GPU
@@ -221,7 +214,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_setup_gpu_map()
 	_setup_pip()
-	_load_hit_map()
 	_init_spatial_grid()
 	_load_sea_lanes()
 	_init_ambient_traffic()
@@ -269,26 +261,15 @@ func _setup_gpu_map() -> void:
 
 	_shader_mat.set_shader_parameter("pop_tex", load("res://assets/map/world_population.png"))
 	_shader_mat.set_shader_parameter("terrain_tex", load("res://assets/map/world_terrain.png"))
-	_spread_id_tex = load(sim_data.atlas_path("res://assets/map/spread_id.png"))
-	var rank_tex: Texture2D = load(sim_data.atlas_path(map_dir + "spread_ranks.png"))
-	_shader_mat.set_shader_parameter("rank_tex", rank_tex)
+	_grid.bind(sim_data, _shader_mat, packed)
 	if packed:
 		_shader_mat.set_shader_parameter("hd_pack_tex", load("res://assets/map/web/world_hd_pack_8k.png"))
 		_shader_mat.set_shader_parameter("detail_tex", load("res://assets/map/web/world_detail_8k.png"))
 	else:
-		_shader_mat.set_shader_parameter("region_id_tex", load(sim_data.atlas_path("res://assets/map/world_region_id.png")))
-		_shader_mat.set_shader_parameter("spread_id_tex", _spread_id_tex)
 		_shader_mat.set_shader_parameter("bathy_tex", load("res://assets/map/world_bathy.png"))
 		_shader_mat.set_shader_parameter("habitat_tex", load("res://assets/map/world_habitat.res"))
 		_desktop_layers = true
 		_atlas_detail(bool(GameState.settings.get("map_detail",true)))
-	if rank_tex != null:
-		var rimg: Image = rank_tex.get_image()
-		if rimg != null:
-			if rimg.is_compressed():
-				rimg.decompress()
-			rimg.convert(Image.FORMAT_RGB8)
-			_rank_bytes = rimg.get_data()
 
 	_map_rect.material = _shader_mat
 	for _i in range(2):
@@ -306,18 +287,8 @@ func _setup_gpu_map() -> void:
 		_wrap_rects.append(wr)
 
 
-func _load_hit_map() -> void:
-	var tex: Texture2D = load(sim_data.atlas_path("res://assets/map/world_hit_id.png"))
-	if tex != null:
-		_hit_img = tex.get_image()
-		if _hit_img != null:
-			_hit_w = _hit_img.get_width()
-			_hit_h = _hit_img.get_height()
-
-
 func _init_spatial_grid() -> void:
 	var n_reg: int = sim_data.regions.size()
-	_country_cells.clear()
 	_cov_target = PackedFloat32Array()
 	_cov_target.resize(n_reg * COV_STRIDE)
 	_cov_disp = PackedFloat32Array()
@@ -342,24 +313,6 @@ func _init_spatial_grid() -> void:
 	_age_day = -1.0
 	_spark_rng.seed = 424242
 
-	var lists: Array = []
-	for _i in range(n_reg):
-		lists.append([])
-	if _spread_id_tex != null:
-		var img: Image = _spread_id_tex.get_image()
-		if img != null:
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_R8)
-			var data: PackedByteArray = img.get_data()
-			var total: int = mini(data.size(), SPREAD_TOTAL)
-			for cell in range(total):
-				var v: int = data[cell]
-				if v > 0 and v <= n_reg:
-					(lists[v - 1] as Array).append(cell)
-	for i in range(n_reg):
-		_country_cells.append(PackedInt32Array(lists[i]))
-
 
 func _reset_spatial_grid() -> void:
 	_case_sparks.clear()
@@ -372,15 +325,6 @@ func _reset_spatial_grid() -> void:
 	_age_lag.fill(0.0)
 	_age_layer.fill(-1)
 	_age_day = -1.0
-
-
-func _cell_rank(cell: int, layer: int) -> float:
-	var gx: int = cell % SPREAD_W
-	var gy: int = cell / SPREAD_W + layer * SPREAD_H
-	var bi: int = (gy * SPREAD_W + gx) * 3
-	if bi + 1 >= _rank_bytes.size():
-		return 1.0
-	return float(int(_rank_bytes[bi]) * 256 + int(_rank_bytes[bi + 1])) / 65535.0
 
 
 ## Eases each outbreak's lag toward its coverage in game time. A new outbreak (or one now drawn from a
@@ -429,7 +373,7 @@ func _check_city_flips(idx: int, cov: float) -> void:
 		for d in r_def.get("districts", []):
 			var duv := Vector2(float(d[0]), float(d[1]))
 			var cell: int = clampi(int(duv.y * SPREAD_H), 0, SPREAD_H - 1) * SPREAD_W + clampi(int(duv.x * SPREAD_W), 0, SPREAD_W - 1)
-			lst.append([_cell_rank(cell, layer), duv, float(d[2])])
+			lst.append([_grid.rank_at(cell, layer), duv, float(d[2])])
 		_city_ranks[key] = lst
 	# At most two pulses per country and six on screen at once, so a fast spread doesn't turn into ring soup
 	var in_country: int = 0
@@ -464,14 +408,14 @@ func _draw_city_pulses() -> void:
 
 # Pops a couple of tiny case sparks right on the advancing front of a country.
 func _spawn_front_sparks(idx: int, cov: float, layer: int, is_cure: bool) -> void:
-	var cells: PackedInt32Array = _country_cells[idx]
+	var cells: PackedInt32Array = _grid.countries[idx]
 	var n: int = cells.size()
 	if n == 0 or _case_sparks.size() >= 48:
 		return
 	var added: int = 0
 	for _try in range(28):
 		var cell: int = cells[_spark_rng.randi() % n]
-		var rk: float = _cell_rank(cell, layer)
+		var rk: float = _grid.rank_at(cell, layer)
 		if rk <= cov and rk >= cov - 0.06:
 			_case_sparks.append({
 				"uv": Vector2((float(cell % SPREAD_W) + _spark_rng.randf()) / float(SPREAD_W), (float(cell / SPREAD_W) + _spark_rng.randf()) / float(SPREAD_H)),
@@ -490,7 +434,7 @@ func _layer_origin_uv(idx: int, layer: int, src_id: String = "") -> Vector2:
 	var key: String = "%d:%d:%s" % [idx, layer, src_id]
 	if _layer_origin_cache.has(key):
 		return _layer_origin_cache[key]
-	var cells: PackedInt32Array = _country_cells[idx] if idx < _country_cells.size() else PackedInt32Array()
+	var cells: PackedInt32Array = _grid.countries[idx] if idx < _grid.countries.size() else PackedInt32Array()
 	var r_def: Dictionary = sim_data.region_by_index[idx]
 	var fallback := Vector2(float(r_def["uv_center"][0]), float(r_def["uv_center"][1]))
 	if cells.is_empty():
@@ -502,7 +446,7 @@ func _layer_origin_uv(idx: int, layer: int, src_id: String = "") -> Vector2:
 	var best: int = -1
 	var best_score: float = 1e9
 	for cell in cells:
-		var rk: float = _cell_rank(cell, layer)
+		var rk: float = _grid.rank_at(cell, layer)
 		if rk > 0.03:
 			continue
 		var uv := Vector2((float(cell % SPREAD_W) + 0.5) / float(SPREAD_W), (float(cell / SPREAD_W) + 0.5) / float(SPREAD_H))
@@ -1785,29 +1729,13 @@ func screen_to_uv(pos: Vector2) -> Vector2:
 
 
 func pick_region_at_uv(uv: Vector2) -> String:
-	if _hit_img == null or _hit_w <= 0 or uv.x < 0.0 or uv.x >= 1.0 or uv.y < 0.0 or uv.y >= 1.0:
-		return ""
-	var px: int = clampi(int(uv.x * float(_hit_w)), 0, _hit_w - 1)
-	var py: int = clampi(int(uv.y * float(_hit_h)), 0, _hit_h - 1)
-	var rid_int: int = int(round(_hit_img.get_pixel(px, py).r * 255.0))
-	if rid_int <= 0 or rid_int > sim_data.regions.size():
-		return ""
-	return str(sim_data.region_by_index[rid_int - 1]["id"])
+	return _grid.pick(uv, sim_data)
 
 
 func pick_region_at_screen(pos: Vector2) -> String:
-	if _hit_img == null or _hit_w <= 0:
-		return ""
-	var uv: Vector2 = screen_to_uv(pos)
-	uv.x = fposmod(uv.x, 1.0) # the strips past the edges show the map wrapped round
-	if uv.x < 0.0 or uv.x >= 1.0 or uv.y < 0.0 or uv.y >= 1.0:
-		return ""
-	var px: int = clampi(int(uv.x * float(_hit_w)), 0, _hit_w - 1)
-	var py: int = clampi(int(uv.y * float(_hit_h)), 0, _hit_h - 1)
-	var rid_int: int = int(round(_hit_img.get_pixel(px, py).r * 255.0))
-	if rid_int <= 0 or rid_int > sim_data.regions.size():
-		return ""
-	return str(sim_data.region_by_index[rid_int - 1]["id"])
+	var uv := screen_to_uv(pos)
+	uv.x = fposmod(uv.x, 1.0) # Continue across the 180th meridian.
+	return pick_region_at_uv(uv)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -58,6 +58,7 @@ var _job:=-1
 var _job_address:=""
 var _draft:Streets
 var _present:=false
+var _release_after:=.0
 
 
 static func locality(data: SimData, rid: String) -> Dictionary:
@@ -166,7 +167,11 @@ func _visibility() -> void:
 	var wanted:=is_visible_in_tree() and (_window.visible or thumbnail.is_visible_in_tree())
 	if not wanted:_port.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	_present=wanted and not _street.is_empty()
-	set_process(_present or _job!=-1)
+	# A glance at a full-size street must not tie up its multisampled
+	# colour and depth buffers for the rest of this campaign. Give a
+	# quick tab change a chance to reuse the same targets and pose.
+	_release_after=.48 if not _present and _port.size.x>16 else .0
+	set_process(_present or _job!=-1 or _release_after>.0)
 	_dirty=true
 
 
@@ -361,6 +366,13 @@ func _process(delta:float) -> void:
 	# another city is selected. Never attach the previous site's geometry.
 	if _job==-1 and (_job_address!=_requested or not _present):_draft=null
 	if not _present:
+		_release_after-=delta
+		if _release_after>.0:return
+		if _port.size.x>16:
+			_port.size=Vector2i(16,8)
+			_port.msaa_3d=Viewport.MSAA_DISABLED
+			thumbnail.texture=null
+			_image.texture=null
 		set_process(false)
 		return
 	if _window.visible:_position_window()

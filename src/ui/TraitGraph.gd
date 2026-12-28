@@ -147,7 +147,7 @@ func bind(sim:SimEngine,cat:String,shown:Array,count:int,chosen:String) -> void:
 		_lamp.set_shader_parameter("engraving",1+order.find(category))
 		_lamp.set_shader_parameter("wash",_foreground.lerp(_tone,.36 if _paper else .50))
 		if category=="transmission":
-			var chart:="res://assets/map/"+("era_1919/" if _paper else "")+"world_region_id.png"
+			var chart:="res://assets/map/"+("era_1919/" if _paper else "")+"boundaries.res"
 			_lamp.set_shader_parameter("coast",load(chart))
 			var uv:Array=sim.data.region_by_id.get(engine.state.starting_region_id,{}).get("uv_center",[.5,.424])
 			_lamp.set_shader_parameter("origin",Vector2(TAU*(uv[0]-.5),deg_to_rad(82.5-uv[1]*139.)*.74))
