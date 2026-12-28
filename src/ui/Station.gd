@@ -52,7 +52,7 @@ func register(key: String, title: String, detail: String, action: Callable, foot
 	b.focus_entered.connect(func():
 		if b.is_visible_in_tree():
 			_hot=b
-			hint.text=detail)
+			hint.text=b.accessibility_description)
 	if foot:
 		footer.append(b)
 	else:

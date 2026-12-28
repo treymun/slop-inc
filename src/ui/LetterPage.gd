@@ -86,6 +86,9 @@ func present(letter:Dictionary,available:bool,solved:bool,clues:bool) -> void:
 	else:
 		_question.text="Waiting for the other copy" if _photos[0].texture or _photos[1].texture else "Two recordings are missing"
 		_body.text="The mailbag arrived with seven letters trapped inside. Each envelope names two items in the archive. Recover them in play, then return here to compare the copies."
+		if clues:
+			_question.text="Where to look"
+			_body.text=Post.delivery_slip(letter)
 	_body.add_theme_font_override("font",UI.TYPE if solved else UI.BODY)
 	_fit()
 

@@ -100,6 +100,12 @@ func _draw() -> void:
 		draw_string(P.face("IBMPlexMono-Medium"),Vector2(x,y+fs*.339+13.),note,HORIZONTAL_ALIGNMENT_LEFT,size.x-x-27.,roundi(12.7*scale),Color("fff0d6"))
 	if not primary and number!="":
 		var end_ink:=Color(.92,.93,.88, .77 if featured else (.51+hot*.41))
+		if control_id=="Archive":
+			end_ink=Color("eeba72").lerp(Color("ffe6c7"),hot)
+			var a:=Vector2(roundf(size.x-54.),roundf(y-6.))
+			var seal:=a+Vector2(9.5,7.)
+			draw_rect(Rect2(a,Vector2(19.,12.)),end_ink,false,1.3,true)
+			draw_polyline(PackedVector2Array([a,seal,a+Vector2(19.,0.)]),end_ink,1.3,true)
 		draw_string(P.face("IBMPlexMono-Medium"),Vector2(size.x-64.,y+fs*.197),number,HORIZONTAL_ALIGNMENT_RIGHT,48.,roundi(12.4*scale),end_ink)
 	if has_focus() and primary:
 		draw_rect(Rect2(0.,1.,size.x,size.y-2.),Color(1.,.85,.65,.687),false,1.6)

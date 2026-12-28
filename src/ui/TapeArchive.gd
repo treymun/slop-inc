@@ -218,7 +218,7 @@ func _fit_width() -> void:
 		right-=5.
 	_stamp_x=mx
 	_stamp_y=top*.5
-	_title.text="Recordings" if right-mx-55.<215. else "Recording archive"
+	_title.text="Film archive" if _film else ("Recordings" if right-mx-55.<215. else "Recording archive")
 	UI.position(_title,mx+50.,6.,right-mx-55.,34.)
 	UI.position(_count,mx+50.,top-29.,right-mx-55.,20.)
 	var x:=roundf(w*clampf(.47+.11*(w-1000.)/1400.,.445,.585))
@@ -367,8 +367,18 @@ func _read_mail() -> void:
 	_continue_preview=not _candidate.is_empty() and not _bench.paused
 	_bench.pause()
 	_bag=Mail.new()
+	_bag.can_browse=not browse.get_connections().is_empty()
+	_bag.browse.connect(_follow_letter)
 	add_child(_bag)
 	_bag.closed.connect(_return_from_mail)
+
+
+func _follow_letter(request:String) -> void:
+	if browse.get_connections().is_empty() or not is_instance_valid(_bag):return
+	_continue_preview=false
+	_bag.dismiss()
+	close()
+	browse.emit(request)
 
 
 func _postmark() -> void:

@@ -65,6 +65,44 @@ const LETTERS := [
 ]
 
 
+
+# Facts about the sleeve and the route to it. These can be printed while
+# sealed. Never consult the tape title, transcript, thumbnails or field note.
+const ROUTES := {
+	"tape:sy_sweating":"After 1919, look through Symptoms in Evolve. Think of heat.",
+	"tape:tx_water":"After 1919, check the water icons in Transmission.",
+	"film:sy_sweating":"Open Symptoms in a 1919 campaign. Look for a damp collar.",
+	"film:sy_sneezing":"In 1919, look for a handkerchief in Symptoms.",
+	"tape:sy_paranoia":"After 1919, look for a fearful mind in Symptoms.",
+	"film:sy_paranoia":"In 1919, find its counterpart in Symptoms. Think of fear.",
+	"film:ab_hive":"Choose Parasite in 1919 and inspect its own Abilities.",
+	"tape:ab_hive":"Visit those Abilities as Parasite after 1919.",
+	"tape:ev_discovered":"Check the first public warning in a later campaign.",
+	"film:hi_wireless":"Open the newspaper in a 1919 game on 2 November 1920.",
+	"tape:ab_risen":"Choose Revenant after 1919. Preview a card in Undeath.",
+	"film:ev_all_infected":"Check the report when every nation has cases in 1919.",
+	"tape:ns_relay":"Open the copy from Vienna in the Night Shift case file.",
+	"tape:ns_berlin":"Open the inventory in Night Shift's case file."
+}
+
+
+static func delivery_slip(letter:Dictionary) -> String:
+	var lines:=PackedStringArray()
+	for index in 2:
+		var source:Array=letter.a if index==0 else letter.b
+		var found:=Notes.seen(_source(source))
+		var route:=str(ROUTES.get(source[0],"Look in the archive."))
+		lines.append(("A     " if index==0 else "B     ")+("Already in your archive." if found else route))
+	return "\n".join(lines)
+
+
+static func archive_hint() -> String:
+	var n:=count_waiting()
+	if n==0:return "Inspect recordings side by side or look for Dead Letters."
+	if n==1:return "One letter is ready. Choose Letters in the archive."
+	return "%d letters are ready. Choose Letters in the archive."%n
+
+
 static func _source(entry: Array) -> Dictionary:
 	var parts:=str(entry[0]).split(":")
 	return {"id":parts[1],"film":parts[0]=="film"}

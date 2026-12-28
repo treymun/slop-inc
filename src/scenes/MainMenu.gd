@@ -3,6 +3,7 @@ extends Control
 const P := preload("res://src/ui/Print.gd")
 const Sheet := preload("res://src/ui/EditionSheet.gd")
 const Cases := preload("res://src/sim/CaseCatalogue.gd")
+const Post := preload("res://src/ui/DeadLetters.gd")
 const Station := preload("res://src/ui/Station.gd")
 const Room := preload("res://src/ui/ControlRoom.gd")
 const Library := preload("res://src/ui/SaveShelf.gd")
@@ -64,7 +65,8 @@ func _build_ui() -> void:
 	_station.register("New","New campaign","Choose a starting year and write a different history.",_new)
 	_station.register("Stories","Scenarios","Open a story, change history or build your own scenario.",_show_scenarios_modal,false,"")
 	_station.register("Library","Campaign library","Load a save or revisit a finished world.",_show_library,false,str(items.size()) if not items.is_empty() else "")
-	_station.register("Archive","Tape archive","Inspect recovered recordings side by side.",_show_tape_archive)
+	_station.register("Archive","Tape archive",Post.archive_hint(),_show_tape_archive)
+	_refresh_post()
 	_station.register("Career","Career record","See the people you helped, distinctions and case endings.",_show_stats_modal)
 	_station.register("Genes","Genes","Check your unlocked starting modifiers.",_show_unlocks_modal)
 	_station.register("Guide","Tutorial","Learn the controls in a separate, guided campaign.",_on_tutorial_pressed)
@@ -72,6 +74,15 @@ func _build_ui() -> void:
 	_station.register("Credits","Credits","People, tools and sources.",_show_credits_modal,true)
 	_station.register("Exit","Quit","Exit to Windows.",_quit,true)
 	_station.begin()
+
+
+func _refresh_post() -> void:
+	var item:Button=_station.nav["Archive"]
+	var waiting:=Post.count_waiting()
+	item.set("number",str(waiting) if waiting>0 else "")
+	item.accessibility_description=Post.archive_hint()
+	item.tooltip_text=item.accessibility_description
+	item.queue_redraw()
 
 
 func _new() -> void:
@@ -99,6 +110,7 @@ func _release() -> void:
 	_modal_layer=null
 	if not is_inside_tree():
 		return
+	_refresh_post()
 	_station.lock(false)
 	_room.monitor(true)
 	_room.configure()

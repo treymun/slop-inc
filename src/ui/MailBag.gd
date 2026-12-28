@@ -2,6 +2,8 @@ extends Control
 ## A locked bag of mail. Nothing the operator does here can uncover a recording
 ## or report a mark to a campaign. The two selected sources must both be known.
 signal closed
+signal browse(request:String)
+var can_browse:=false
 const Post := preload("res://src/ui/DeadLetters.gd")
 const Stock := preload("res://src/ui/ArchiveFinish.gd")
 const Switch := preload("res://src/ui/ArchiveKey.gd")
@@ -19,6 +21,7 @@ var _title:Label
 var _count:Label
 var _note:Label
 var _close:Button
+var _route:Button
 var _compare:Button
 var _hint:Button
 var _enclosure:Button
@@ -45,6 +48,7 @@ func _ready() -> void:
 	_note=UI.label(self,"",16,UI.BODY,UI.SUB)
 	_close=Switch.build(self,"Close",dismiss,"Return to the archive    Esc")
 	_hint=Switch.build(self,"Hint",_clue,"Reveal a clue for each source")
+	_route=Switch.build(self,"Campaign setup",_offer,"Open the campaign choices")
 	_compare=Switch.build(self,"Play both",_play,"Look for a moment in both recordings    Space",17)
 	_enclosure=Switch.build(self,"",_watch,"Watch the enclosure after opening three letters")
 	for i in Post.LETTERS.size():
@@ -101,24 +105,37 @@ func _pick(index:int) -> void:
 	_complete=Post.filed(current)
 	_available=Post.ready(current)
 	_page.present(current,_available,_complete,_clues)
+	_route.visible=not _available and can_browse
+	_route.text="Find Night Shift" if current.id=="face" else "Campaign setup"
+	_route.tooltip_text="Find the scenario without starting a game" if current.id=="face" else "Choose a year and campaign. Nothing starts until you confirm."
+	_route.face(true)
+	_compare.visible=not _route.visible
 	_compare.disabled=not _available
 	_compare.text="Replay pair" if _complete else "Play both"
 	_compare.face(true,_available)
-	_hint.visible=_available and not _complete
-	_hint.text="Hide hint" if _clues else "Hint"
+	_hint.visible=not _complete
+	_hint.text="Hide hint" if _clues else ("Hint" if _available else "Where to look")
+	_hint.tooltip_text="Reveal the clues" if _available else "Show recovery instructions for both copies"
 	_hint.face(true,_clues)
-	_note.text="Recover both items on the archive shelves first."
+	_note.text="Find both recordings in play. They can come from different campaigns."
+	if not _available and _clues and not bool(GameState.settings.get("symptom_tapes",true)) and current.id not in ["wire","face"]:
+		_note.text="To preview a trait, turn on Trait Tapes in Gameplay options."
 	if _complete:
 		_note.text="Replay starts with both copies held at your mark."
 	elif _available:
 		_note.text="Choose Mark or press B at the same moment. Use Notes to follow the sounds."
 	_fit()
-	UI.tab_cycle(_keys+[_compare,_hint,_enclosure,_close])
+	UI.tab_cycle(_keys+[_compare,_route,_hint,_enclosure,_close])
 	queue_redraw()
 
 
+func _offer() -> void:
+	if _available or not can_browse:return
+	browse.emit("night_shift" if Post.LETTERS[_current].id=="face" else "setup")
+
+
 func _clue() -> void:
-	if not _available or _complete:return
+	if _complete:return
 	_clues=not _clues
 	_pick(_current)
 
@@ -208,6 +225,7 @@ func _fit() -> void:
 		UI.position(_states[i],58.,kh*.5+3.,kw-66.,18.)
 	var y:=(_bottom+h)*.5-19.
 	UI.position(_compare,mx+w-163.,y,163.,39.)
+	UI.position(_route,mx+w-163.,y,163.,39.)
 	UI.position(_hint,mx+w-305.,y,131.,39.)
 	UI.position(_note,mx,y,w-325.,39.)
 	_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

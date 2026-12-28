@@ -35,6 +35,7 @@ var _cc:=true
 var _mute:=false
 var _failed:=false
 var _end:=false
+var _last_second:=-1
 var _ducked:=false
 var _prior:Control
 
@@ -155,6 +156,13 @@ func _fit() -> void:
 
 
 func _process(_dt:float) -> void:
+	# The timestamp on a still belongs to that photo. The playback clock
+	# above it keeps time even if the player also has captions muted.
+	var sec:=15 if _end else clampi(floori(_player.stream_position),0,15)
+	if _last_second!=sec:
+		_last_second=sec
+		var mode:="STILL" if _only_sound else "PRIVATE COPY"
+		_slate.text="BELL STREET    /    %s    /    00:%02d    OF    00:15"%[mode,sec]
 	if _mat.shader!=null and not _end:
 		_mat.set_shader_parameter("cue_time",_player.stream_position)
 	var say:="End of enclosure" if _end else ""
