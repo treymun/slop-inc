@@ -1,0 +1,19 @@
+{
+  "fps": 30,
+  "res": [
+    1440,
+    1080
+  ],
+  "tapes": {
+    "enclosure": {
+      "frames": 456,
+      "night": false,
+      "vhs": {
+        "date": "MAY 17 1997",
+        "time": "11:59:49 PM",
+        "violence": 0.09,
+        "mode": "quiet"
+      }
+    }
+  }
+}

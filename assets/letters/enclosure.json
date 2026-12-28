@@ -1,0 +1,22 @@
+{
+  "medium": "vhs",
+  "counter": 2647,
+  "wear": 0.82,
+  "poster_frame": 300,
+  "handset": 248,
+  "strain": 229,
+  "pickup": 0.881,
+  "flare": 219,
+  "duration": 15.2,
+  "rate": 30,
+  "seed": 46927,
+  "revision": 8,
+  "origin": "field",
+  "mode": "quiet",
+  "source_edits": 0,
+  "strain_at": 7.6,
+  "flare_at": 7.266667,
+  "handset_at": 8.233333,
+  "clock_date": "MAY 17 1997",
+  "clock_start": "11:59:49 PM"
+}

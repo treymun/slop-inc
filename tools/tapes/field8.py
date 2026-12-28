@@ -290,6 +290,9 @@ def develop(plate,out=None):
     elif name in ("ns_phone","gr_berth","ea_window","md_hold","br_claim","ly_gate","sf_proof","hb_bag"):
         import case8_sound
         case8_sound.perform(mix)
+    elif name=="enclosure":
+        import sound_bell8
+        sound_bell8.perform(mix)
     elif name=="hi_versailles" and film:
         newsreel(mix)
     elif name=="hi_notredame" and not film:

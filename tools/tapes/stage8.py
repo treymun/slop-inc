@@ -99,11 +99,16 @@ def shoot(tid, spec):
     camera = "period8" if FILM else ("hatch8" if tid == "ab_risen" else "modern8")
     if Path(T.SPEC_PATH).stem.startswith("tapes_cases"):
         camera="evidence8"
+    if tid=="enclosure":
+        camera="bell_street8"
     stock_test = os.getenv("PLATE_BASELINE") == "1"
     director = None if stock_test else module(camera, False)
     if director:
         director.prepare(tid, spec)
-    n, energy, events, head = T.build_tape(tid, spec)
+    if director and hasattr(director,"practicals_only"):
+        n, energy, events, head = director.practicals_only(tid,spec)
+    else:
+        n, energy, events, head = T.build_tape(tid, spec)
     scene = bpy.context.scene
     stock(scene)
     if director:
