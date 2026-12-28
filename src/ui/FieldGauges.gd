@@ -262,13 +262,15 @@ func _resources(engine:SimEngine) -> void:
 	elif st.dormancy_ticks>0:remain/=180.
 	else:remain/=120.
 	var cost:=int(state.get("cost",arch.get("active_ability_cost",0)))
-	var label:="%s   ·   %d DNA"%[arch.active_ability_name,cost]
-	if ticks>0:label="%s   /   %d d"%[arch.active_ability_name,ceili(ticks/6.)]
-	elif st.ability_cooldown_ticks>0:label="Ready in %d days"%ceili(st.ability_cooldown_ticks/6.)
-	if _compact:
-		label=label.replace("   ·   "," · ").replace("   /   "," / ")
-		if P.font("strong",_era).get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>ability.custom_minimum_size.x-24.:
-			label=label.replace("Resonance Surge","Surge").replace(" · ","  ")
+	var label:="%s · %d DNA"%[arch.active_ability_name,cost]
+	if ticks>0:label="%s / %d d"%[arch.active_ability_name,ceili(ticks/6.)]
+	elif st.ability_cooldown_ticks>0:
+		var days:=ceili(st.ability_cooldown_ticks/6.)
+		label="Ready in 1 day" if days==1 else "Ready in %d days"%days
+	var face:=P.font("strong",_era)
+	if face.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>ability.custom_minimum_size.x-25.:
+		for pair in [["Resonance Surge","Surge"],["Drift Harvest","Harvest"],["Puppet Hosts","Puppet"],["Spore Burst","Burst"]]:
+			label=label.replace(pair[0],pair[1])
 	ability.copy(label)
 	ability.tooltip_text="%s   /   %d DNA\n%s"%[arch.active_ability_name,cost,arch.active_ability_desc]
 	ability.disabled=not state.ok

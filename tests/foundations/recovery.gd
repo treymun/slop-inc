@@ -85,5 +85,17 @@ func run() -> void:
 	gs.career=now
 	main.queue_free()
 	await settle()
+	var guide = load("res://src/ui/FirstSteps.gd").new()
+	root.add_child(guide)
+	for step in guide.STEPS.size():
+		await settle()
+		var box: Rect2 = guide.get_global_rect()
+		check(guide.visible and box.position.y>=72. and box.end.y<=root.get_visible_rect().end.y-100.,"Prompt clear of clock and bottom bar")
+		check(box.encloses(guide._copy.get_global_rect()) and box.encloses(guide._next.get_global_rect()),"Prompt copy and next action visible")
+		check(guide._title.text==guide.STEPS[step][0],"Tutorial step")
+		await click(guide._next)
+	check(guide.stowed and not guide.visible,"Stow tutorial after step six")
+	guide.queue_free()
+	await settle()
 	print("Recovery   ",count," checks   failures ",failed)
 	quit(1 if failed else 0)

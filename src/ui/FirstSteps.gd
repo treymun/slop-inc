@@ -35,7 +35,23 @@ func _ready() -> void:
 	_next=P.button(nav,"Next",advance.bind(1),"quiet","",14)
 	set_anchors_preset(PRESET_BOTTOM_LEFT)
 	grow_vertical=GROW_DIRECTION_BEGIN
+	offset_left=14
+	offset_right=376
+	offset_bottom=-114
+	offset_top=-312
+	# The first layout has no wrapped line widths yet. A measurement
+	# taken there can put the entire first prompt above the window.
+	minimum_size_changed.connect(_fit_prompt, CONNECT_DEFERRED)
 	refresh()
+
+
+func _fit_prompt() -> void:
+	if not is_visible_in_tree(): return
+	var height:=ceilf(get_combined_minimum_size().y)
+	if height<=0.:return
+	offset_bottom=-114
+	offset_top=-114-height
+	pivot_offset=size*.5
 
 
 func advance(amount:=1) -> void:
@@ -58,9 +74,7 @@ func refresh() -> void:
 	_copy.text=GameState.map_hints(STEPS[position_index][1])
 	_next.text="Finish" if position_index==STEPS.size()-1 else "Next"
 	_back.disabled=position_index==0
-	offset_left=14
-	offset_right=376
-	offset_bottom=-114
-	offset_top=-114-get_combined_minimum_size().y
-	if visible:ThemeFactory.pop_in(self,.14)
+	if visible:
+		_fit_prompt.call_deferred()
+		ThemeFactory.pop_in(self,.14)
 
