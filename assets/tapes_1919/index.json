@@ -24,7 +24,27 @@
    "joins": [],
    "splice_strength": 1.32
   },
-  "seconds": 5.0
+  "seconds": 5.0,
+  "source8": "Signal bay entrance",
+  "receipt8": "The operator had one foot outside the shelter. A note wrapped around the spool says to test the alarm before sending anyone back.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind in the wire. A breath.]"
+   },
+   {
+    "at": 1.333333,
+    "text": "[A cough. A double catch in the throat.]"
+   },
+   {
+    "at": 2.888889,
+    "text": "[A wire tightens.]"
+   },
+   {
+    "at": 3.888889,
+    "text": "[A cough. The alarm rings once.]"
+   }
+  ]
  },
  "sy_rash": {
   "no": 3,
@@ -94,7 +114,51 @@
  "sy_haemophilia": {
   "no": 16,
   "date": "AUG 1919",
-  "music": "trench_dread"
+  "music": "trench_dread",
+  "scan8": {
+   "medium": "film",
+   "note": "A photographer under wet netting turns a field lens on a scrap of linen. At first the man thinks it is rain.",
+   "dye": "sepia",
+   "wear": 1.0,
+   "cuts": [
+    81,
+    123
+   ],
+   "splice_strength": 0.78,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 53230,
+   "revision": 8,
+   "origin": "mirror",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [
+    48,
+    73
+   ],
+   "edge_flare": 0.83
+  },
+  "seconds": 5.0,
+  "source8": "Wet weather unit",
+  "receipt8": "A length of linen was returned with the negative. The darker fold in the close view is the part the laundry could never clear.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Rain patters on netting.]"
+   },
+   {
+    "at": 1.055556,
+    "text": "[A sleeve brushes linen.]"
+   },
+   {
+    "at": 2.555556,
+    "text": "[Damp cloth pulls away.]"
+   },
+   {
+    "at": 3.833333,
+    "text": "[One drop. A held breath.]"
+   }
+  ]
  },
  "sy_tumours": {
   "no": 17,
@@ -319,7 +383,27 @@
    "joins": [],
    "splice_strength": 0.94
   },
-  "seconds": 6.666667
+  "seconds": 6.666667,
+  "source8": "Range survey, fixed lens",
+  "receipt8": "The surveyor marked the three positions separately. He drew a single arrow for the direction they turned.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind in the wires. A buckle rattles.]"
+   },
+   {
+    "at": 1.5,
+    "text": "[Three straps pull tight together.]"
+   },
+   {
+    "at": 2.777778,
+    "text": "[Heels strike hollow boards.]"
+   },
+   {
+    "at": 4.611111,
+    "text": "[The steps grow louder, in unison.]"
+   }
+  ]
  },
  "ab_prion": {
   "no": 43,
@@ -465,7 +549,31 @@
    "edge_flare": 1.15,
    "grab_at": 5.633333
   },
-  "seconds": 7.0
+  "seconds": 7.0,
+  "source8": "Dispatch camera, Slop Alley",
+  "receipt8": "The man who brought in the reel asked for a print of the second soldier. The clerk sent him two prints of the first.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Wind in a line. Cloth strains.]"
+   },
+   {
+    "at": 1.666667,
+    "text": "[A cord snaps. A buckle strikes.]"
+   },
+   {
+    "at": 3.055556,
+    "text": "[A boot scuffs behind him.]"
+   },
+   {
+    "at": 4.444444,
+    "text": "[Steps around the corner.]"
+   },
+   {
+    "at": 5.555556,
+    "text": "[A stumble. Another pair of boots.]"
+   }
+  ]
  },
  "ab_horde": {
   "no": 60,
@@ -509,7 +617,27 @@
    ],
    "print_date": "1919-06-28"
   },
-  "seconds": 6.0
+  "seconds": 6.0,
+  "source8": "Versailles, press rail",
+  "receipt8": "The camera assistant put the close view of the pen in an envelope marked with the number of the second copy.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A camera cranks.]"
+   },
+   {
+    "at": 1.111111,
+    "text": "[A pen scratches across paper.]"
+   },
+   {
+    "at": 3.555556,
+    "text": "[A quick stroke. A shutter trips.]"
+   },
+   {
+    "at": 4.666667,
+    "text": "[Seal, shutter, a whisper.]"
+   }
+  ]
  },
  "hi_peace_day": {
   "no": 63,
