@@ -35,6 +35,7 @@ func wait_frames():
 func metadata():
 	var observed: Dictionary={}
 	var notes: Dictionary={}
+	var pickups: Dictionary={}
 	for film in [true,false]:
 		var index=lib.index_entries(film)
 		for tid in index:
@@ -47,6 +48,13 @@ func metadata():
 			check(locked.receipt=="" and locked.captions.is_empty() and locked.source=="","sealed "+key)
 			if not meta.has("scan8"):continue
 			published+=1
+			if meta.scan8.medium=="vhs":
+				var lock: Array=meta.scan8.get("thread_map",[])
+				check(lock.size()==4,"head alignment "+key)
+				if lock.size()==4:
+					check(lock[0]>0. and lock[0]<.83 and absf(lock[1])<1.,"field and slew "+key)
+					check(lock[2]>=.01 and lock[2]<.16 and lock[3]>=.03 and lock[3]<.4,"width and lock "+key)
+					pickups[str(lock)]=true
 			var row: Dictionary=bench.describe(item,true)
 			check(not row.source.is_empty() and row.receipt.length()>=20 and row.captions.size()>=2,"source, note and cues "+key)
 			check(not notes.has(row.receipt),"new field note "+key)
@@ -63,6 +71,7 @@ func metadata():
 			if key in ["tape:sy_rash","tape:ab_risen","tape:sy_paranoia","film:ab_bite","film:sy_haemophilia"]:
 				observed[key]=true
 	check(original==139 and observed.size()==5,"both source catalogues")
+	check(pickups.size()>=6,"distinct head alignment by source")
 	check(bench.caption_at({"captions":[{"at":1.,"until":2.,"text":"tap"}],"offset":.4,"seconds":3.},.7)=="tap","offset into recording")
 	check(bench.caption_at({"captions":[{"at":1.,"until":2.,"text":"tap"}],"offset":.4,"seconds":3.},1.6)=="","half-open end")
 	gs.career.tapes_seen=observed

@@ -123,6 +123,32 @@ def stock_tint(spec):
     return 'sepia'
 
 
+# Direction of travel on the first intact field. The same terminal
+# machine loses hold low down, while recordings from the service desk
+# often exhibit upper skew. Keep the date burn and item marks legible.
+# Each profile describes centre, rows/s, half-width and locking time.
+THREAD = {
+    "mirror": (.04,.473,.064,.125), "home": (.767,-.225,.041,.175),
+    "office": (.111,-.38,.085,.241), "hall": (.591,.62,.039,.137),
+    "kitchen": (.088,.13,.049,.114), "loft": (.657,-.48,.061,.189),
+    "corridor": (.062,.438,.091,.176), "bedside": (.76,-.68,.049,.115),
+    "terminal": (.695,.542,.059,.147), "cold": (.104,.32,.107,.184),
+    "ward": (.165,-.717,.033,.184), "street": (.563,.706,.083,.228),
+    "sy_seizures": (.672,-.412,.057,.177),
+    "sy_paranoia": (.122,.25,.11,.181),
+    "sy_tumours": (.75,-.42,.025,.137),
+    "ev_discovered": (.066,-.37,.035,.121),
+    "ev_lockdown": (.786,-.33,.031,.217),
+    "ab_horde": (.124,-.454,.107,.245),
+    "ab_spore": (.069,.522,.043,.12),
+}
+
+
+def thread_map(tid):
+    place=NOTES[tid][0]
+    return list(THREAD.get(tid,THREAD.get(place,(.104,.32,.107,.184))))
+
+
 def editing(cfg, meta, spec):
     """Resolve each transfer independently. Both editions can share the same ID."""
     tid, medium = meta['id'], cfg['medium']
@@ -191,6 +217,8 @@ def editing(cfg, meta, spec):
     if cuts:
         cfg.setdefault('restarts',[at(i) for i in cuts])
     if medium=='vhs':
+        if tid in NOTES:
+            cfg.setdefault('thread_map',thread_map(tid))
         cfg.setdefault('pickup',round(min(1.20,.15+.54*tape_grade**2+.20*damage),2))
         if hit and (damage>=.30 or place in ('loft','street') or mode=='flash'):
             choose('strain',hit)

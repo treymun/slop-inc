@@ -382,6 +382,11 @@ func _configure_deck(info: Dictionary, nid: String, film: bool, old: bool) -> vo
 	_mat.set_shader_parameter("medium", MEDIA.find(_medium))
 	_mat.set_shader_parameter("revision", float(_scan.get("revision", 0)))
 	_mat.set_shader_parameter("print_seed", float(_scan.get("seed", 0)) / 512.0)
+	var head := Vector4(0.104, 0.32, 0.107, 0.184)
+	var run_in: Array = _scan.get("thread_map", [])
+	if run_in.size() == 4:
+		head = Vector4(float(run_in[0]), float(run_in[1]), maxf(0.01, run_in[2]), maxf(0.03, run_in[3]))
+	_mat.set_shader_parameter("thread_map", head)
 	_mat.set_shader_parameter("frame_rate", float(_scan.get("rate", 18 if film else 30)))
 	_mat.set_shader_parameter("duration", float(_scan.get("duration", 0)))
 	_mat.set_shader_parameter("handling", maxi(0, ["normal", "heat", "nausea", "insanity", "flash"].find(_scan.get("mode", "normal"))))

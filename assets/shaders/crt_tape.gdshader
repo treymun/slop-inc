@@ -20,6 +20,7 @@ uniform vec2 extra_joins = vec2(-12.0);
 uniform int handling = 0;
 uniform float kick_at = -12.0;
 uniform float pickup = 0.0;
+uniform vec4 thread_map = vec4(0.104, 0.32, 0.107, 0.184);
 uniform float wear = 1.0;
 uniform float edge_flare = 0.85;
 uniform float power = 1.0;
@@ -98,16 +99,17 @@ void fragment() {
 		// A tracking band moves through the field at the head switch. Keep
 		// the larger loss of vertical sync for a specifically authored tail.
 		uv += pc * dot(pc, pc) * 0.034;
-		opening = bell((t - 0.086) / 0.184) * pickup * gate;
+		opening = bell((t - 0.086) / thread_map.w) * pickup * gate;
 		float strain = bell((t - strain_at) / 0.10) * gate;
 		float nudge = bell((t - kick_at) / 0.093) * gate;
 		if (grab_at >= 0.0) grab = clamp((t - grab_at) / 0.31, 0.0, 1.0) * gate;
 		if (unravel_at >= 0.0) unwind = clamp((t - unravel_at) / 0.47, 0.0, 1.0) * gate;
 		if (loss_at >= 0.0) loss = clamp((t - loss_at + 0.03333) / 0.16, 0.0, 1.0) * gate;
-		// Protect the inventory tag and clock. The initial noise expends
-		// itself in the top third. A later pinch passes through the handle.
-		float pickup_band = bell((UV.y - 0.104 - 0.32 * t) / 0.107) * opening;
-		contact = 1.37 * pickup_band * clamp((0.344 - UV.y) / 0.071, 0.0, 1.0);
+		// Different mechanisms lose sync in different parts of the field.
+		// Protect the camera burn at the foot of the playback window.
+		float pickup_band = bell((UV.y - thread_map.x - thread_map.y * t) / thread_map.z) * opening;
+		float guard = thread_map.x < 0.5 ? (0.344 - UV.y) / 0.071 : (0.831 - UV.y) / 0.052;
+		contact = 1.37 * pickup_band * clamp(guard, 0.0, 1.0);
 		contact += 0.57 * strain * bell((UV.y - 0.66 + 0.56 * (t - strain_at)) / 0.052);
 		contact += 0.41 * nudge * bell((UV.y - 0.34 - 0.63 * (t - kick_at)) / 0.069);
 		contact += 0.43 * unwind * bell((UV.y - 1.0 + 0.218 * unwind) / 0.043) * (1.0 - grab);

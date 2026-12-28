@@ -512,7 +512,8 @@ class Projector:
         rng = self.rng
         wear = self.cfg.get('wear',1.)
         pickup = self.cfg.get('pickup',0.)
-        opening = _bell((t-.086)/.184)*pickup
+        row,slew,width,lock = self.cfg.get('thread_map',(.104,.32,.107,.184))
+        opening = _bell((t-.086)/lock)*pickup
         pinch = _bell((t-self.cfg.get('strain_at',-10))/.10)
         kick = _bell((t-self.cfg.get('kick_at',-10))/.093)
         exit_time = self.cfg.get('grab_at',self.cfg['duration']+.28)
@@ -520,10 +521,12 @@ class Projector:
         phase = self.phase/H
         unwind = _unit((t-self.cfg.get('unravel_at',1e4))/.47)
         loss = _unit((t-self.cfg.get('loss_at',1e4)+1/30.)/.16)
-        # A noisy upper field struggles to lock, then clears. Later a
-        # second, narrower error rides down to the foot of the picture.
-        pickup_band = np.exp(-((phase-.104-.32*t)/.107)**2)*opening
-        pickup_band *= np.clip((.344-phase)/.071,0.,1.)
+        # Match the projector, including protection for the camera burn.
+        pickup_band = np.exp(-((phase-row-slew*t)/width)**2)*opening
+        if row < .5:
+            pickup_band *= np.clip((.344-phase)/.071,0.,1.)
+        else:
+            pickup_band *= np.clip((.831-phase)/.052,0.,1.)
         band = 1.37*pickup_band
         band += np.exp(-((phase-.66+.56*(t-self.cfg.get('strain_at',0)))/.052)**2)*.57*pinch
         if kick>.001:
