@@ -126,7 +126,9 @@ def stock_tint(spec):
 def editing(cfg, meta, spec):
     """Resolve each transfer independently. Both editions can share the same ID."""
     tid, medium = meta['id'], cfg['medium']
-    if (medium,tid) in [('film','hi_versailles'),('vhs','ab_risen'),('phone','hi_notredame')]:
+    if (medium,tid) in [('film','hi_versailles'),('vhs','ns_berlin'),('phone','hi_notredame')]:
+        return cfg
+    if medium=='vhs' and tid=='ab_risen' and meta['frames']==330:
         return cfg
     film = medium=='film'
     physical = spec.get('film' if film else 'vhs',{})

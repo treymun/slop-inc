@@ -96,7 +96,7 @@ def shoot(tid, spec):
         sys.modules["hist_people"]._MASKS.clear()
     # Negative directories are immutable between revisions. Use another PLATES
     # for changes to script, geometry, settings, casting or framing.
-    camera = "period8" if FILM else ("morgue8" if tid == "ab_risen" else "modern8")
+    camera = "period8" if FILM else ("hatch8" if tid == "ab_risen" else "modern8")
     if Path(T.SPEC_PATH).stem.startswith("tapes_cases"):
         camera="evidence8"
     stock_test = os.getenv("PLATE_BASELINE") == "1"

@@ -21,7 +21,12 @@ def time_of_day(v,frame,count=0):
         # One short visit per shot. Keep the tape counter running across
         # visits while the date skips days as it did in the original.
         visit=min(3,frame*4//count)
-        return stamp+dt.timedelta(days=(0,7,19,41)[visit],seconds=visit*1260+(frame-visit*count//4)//30)
+        # The family arrives before dawn, in daylight rain, after
+        # closing time and at the beginning of the last morning round.
+        visit_clock=((stamp.hour,stamp.minute,stamp.second),(11,43,52),(21,56,14),(5,37,19))
+        h,m,s=visit_clock[visit]
+        return stamp.replace(hour=h,minute=m,second=s)+dt.timedelta(
+            days=(0,7,19,41)[visit],seconds=(frame-visit*count//4)//30)
     cuts=sum(int(jump) for f,jump in v.get('cuts',[]) if frame>=int(f))
     return stamp+dt.timedelta(seconds=frame//30+cuts)
 

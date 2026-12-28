@@ -282,7 +282,7 @@ def develop(plate,out=None):
     mix=Stage(sl)
     name=sl["id"]
     film="1919" in sl["source"]
-    if name in ("ab_risen","ns_relay") and not film:
+    if (name in ("ns_berlin","ns_relay") or (name=="ab_risen" and sl["frames"]==330)) and not film:
         morgue(mix)
     elif name in ("ns_phone","gr_berth","ea_window","md_hold","br_claim","ly_gate","sf_proof","hb_bag"):
         import case8_sound

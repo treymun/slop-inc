@@ -2,6 +2,7 @@
 import importlib
 
 DIRECTORS = {
+    "ns_berlin": "morgue8",
     "ns_kitchen": "kitchen8",
     "ns_ward": "ward8",
     "ns_prague": "prague8",

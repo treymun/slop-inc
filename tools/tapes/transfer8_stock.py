@@ -213,6 +213,9 @@ def plan(meta, spec):
     cfg = dict(meta.get('scan8', {}))
     period = '1919' in meta['source']
     tid = meta['id']
+    if tid=='ns_berlin':
+        # The first Ward B negative kept its original cassette seed.
+        tid='ab_risen'
     medium = cfg.get('medium') or ('film' if period else 'phone' if tid == 'hi_notredame' else 'vhs')
     if period != (medium == 'film') or medium not in {'vhs','film','phone','stream','cctv'}:
         raise ValueError(f'{tid} has incompatible medium {medium}')
@@ -226,7 +229,7 @@ def plan(meta, spec):
     if medium == 'film' and tid == 'sy_paranoia':
         cfg.setdefault('printing_light', 'sentry')
     # Specific witnesses in the three pilot exposures.
-    if medium == 'vhs' and tid == 'ab_risen':
+    if medium == 'vhs' and tid == 'ab_risen' and meta['frames']==330:
         cfg.setdefault('strain_at', 46/30.)
         grab_frame = int(spec.get('vhs',{}).get('grab',316))
         if grab_frame > meta['frames']:
