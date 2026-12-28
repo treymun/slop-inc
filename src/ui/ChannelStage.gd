@@ -33,6 +33,11 @@ var _speaker := ""
 var _role := ""
 var _signal := 1.
 var _armed := false
+var _locator := preload("res://src/broadcast/LocationInset.gd").new()
+
+
+func _init() -> void:
+	add_child(_locator)
 
 
 func setup(id:String, buttons:Dictionary) -> void:
@@ -44,6 +49,7 @@ func setup(id:String, buttons:Dictionary) -> void:
 
 func present(item:Dictionary, index:int, stories:Array, history:Dictionary) -> void:
 	story = item
+	_locator.prepare(era,item)
 	guide = history
 	_next = str(stories[index+1].strap) if stories.size()>index+1 else ""
 	if item.get("cut",false): _next = "Awaiting the wire" if old else "Programme in progress"
@@ -102,6 +108,7 @@ func cue(card:Dictionary, location:String, recorded:bool) -> void:
 
 
 func _draw() -> void:
+	_locator.hide()
 	draw_rect(Rect2(Vector2.ZERO,size),ground)
 	if story.is_empty(): return
 	if focus_picture:
@@ -231,7 +238,8 @@ func _copy() -> void:
 	if copy.is_empty() or copy.to_lower()==str(story.headline).to_lower():
 		copy = _context()
 	if foot>cy+34:
-		multi(self,copy,Rect2(left,cy,col,foot-cy-5),"body",27 if old else 25,20,text_tone)
+		var used := multi(self,copy,Rect2(left,cy,col,foot-cy-5),"body",27 if old else 25,20,text_tone)
+		_locator.slot(Rect2(left,cy+used+19.,col,foot-cy-used-24.))
 
 
 func _relay(left:float,top:float,w:float,fg:Color) -> void:
@@ -265,6 +273,10 @@ func _chat(top:float) -> void:
 		var mark_y := top + _responses*line+15.
 		for i in 3:
 			draw_circle(Vector2(left+4.+i*13.,mark_y),3.4,Color(faint,.54))
+	# While the first reply is alone, the newsroom's locator holds the
+	# empty part of the feed. It leaves the full width to later replies.
+	if _responses==1 and not calm:
+		_locator.slot(Rect2(left,top+line+32.,w,line*2.-36.))
 	for n in _responses:
 		var pair: Array = story.chat[n]
 		var y := top+n*line
@@ -301,10 +313,6 @@ func _nameplate(layer:Control,seconds:float) -> void:
 		label = field
 		title = "City model   /   "+str(story.stamp)
 		header = "ILLUSTRATION"
-	elif _role=="answer" and not story.interview.is_empty():
-		label = story.interview.speaker
-		title = story.interview.position
-		header = "RECORDED"
 	elif _role not in INTRO and _role!="question":
 		label = story.source
 		header = story.strap.to_upper()
@@ -371,6 +379,14 @@ func _caption_bar(layer:Control,caption:String) -> void:
 		var note := str(story.strap)+"    /    "+str(story.headline)
 		single(layer,note,bar.grow_individual(-56.,0,-56.,0),"strong",24,type,CENTER)
 		return
+	# The nameplate already identifies the speaker. Keep the whole line
+	# centred beneath them. The rail carries the name when the witness
+	# is out of shot, the source is a recording or the sound is absent.
+	var on_camera: bool = (not tape or not focus_picture) and story.role not in ["standby","signoff"] and field==""
+	var named: bool = who!="" and (who==story.host and _role in INTRO or (_role=="answer" and not story.interview.is_empty()))
+	if on_camera and named and _armed and (not tape or who==story.host):
+		multi(layer,caption,bar.grow_individual(-58.,-4.,-58.,-4.),"strong",32 if big else 29,20,type,true)
+		return
 	var x := bar.position.x+22.
 	var y := bar.get_center().y
 	single(layer,heading,Rect2(x,y-32.,247.,28.),"label",17,soft)
@@ -381,6 +397,7 @@ func _caption_bar(layer:Control,caption:String) -> void:
 
 
 func paint_overlay(layer:Control,elapsed:float,total:float,caption:String) -> void:
+	if not focus_picture: _locator.draw_caption(self,layer)
 	_nameplate(layer,elapsed)
 	if story.interrupt and elapsed<2.08 and not tape:
 		var text := "URGENT TELEGRAM" if old else ("BREAKING NEWS" if cable else "JUST IN")

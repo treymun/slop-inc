@@ -69,6 +69,7 @@ func _run() -> void:
 		tv.open_channel(st, LEAD)
 		await process_frame
 		_check(tv.visible and tv._monitor.visible and tv._monitor._vp.stream != null, "Play a real %s clip" % era)
+		_check(tv._stage._locator._placed and not tv._stage._locator._caption.is_empty(), "Locate a public dispatch")
 		_check(tv._lineup.size() == 4 and tv._lineup[0].title == LEAD.title, "Open selected item and suppress duplicate and future news")
 		_check(tv._lineup[1].interrupt and tv._lineup[2].returning, "Alert breaks into the programme then resumes")
 		_check(tv._lineup[1].title == FLASH.title and tv._lineup[2].title == LEAD.title, "Actual campaign headlines")
@@ -122,6 +123,7 @@ func _run() -> void:
 		var first_player: VideoStreamPlayer = tv._monitor._vp
 		tv._process(tv._duration + 0.05)
 		_check(tv._index == 1 and not tv._paused, "Autoplay advances to the flash")
+		_check(not tv._stage._locator._placed and tv._stage._locator._caption.is_empty(), "An unlocated report clears the previous chart")
 		_check(tv._monitor._vp != first_player and first_player.paused, "Flash holds the first reel")
 		_check(presenter.cue_at(era, tv._lineup[1], 0) == "desk_%s_flash" % era, "A flash receives its own bulletin")
 		if has_audio:

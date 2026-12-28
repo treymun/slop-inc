@@ -10,6 +10,7 @@ var price:Label
 var heading:Label
 var body:Label
 var detail:Label
+var _effects:Array[String]=[]
 var branches:Label
 var impact:Label
 var notice:Label
@@ -50,6 +51,7 @@ func assemble(small:bool,action:Callable) -> void:
 	var notes:=P.col(space,6 if narrow else 9)
 	body=P.text(notes,"","body",16 if narrow else 18,P.color("type"),"",true)
 	detail=P.text(notes,"","strong",14 if narrow else 16,P.color("soft"),"",true)
+	detail.resized.connect(_wrap_effects)
 	branches=P.text(notes,"","body",14 if narrow else 16,P.color("muted"),"",true)
 	P.rule(page,P.color("line"))
 	var bottom:=P.col(page,4)
@@ -85,7 +87,8 @@ func set_entry(sim:SimEngine,id:String) -> void:
 	heading.text=n.name
 	heading.tooltip_text=n.name
 	body.text=Copy.caption(n,sim.state.era_id)
-	detail.text="    /    ".join(Copy.effects(sim,n,held))
+	_effects=Copy.effects(sim,n,held)
+	_wrap_effects()
 	detail.visible=not detail.text.is_empty()
 	branches.text=_link_note(sim,n)
 	branches.visible=not branches.text.is_empty()
@@ -109,6 +112,28 @@ func set_entry(sim:SimEngine,id:String) -> void:
 		notice.text=reason
 		notice.add_theme_color_override("font_color",P.CALLOUT)
 	_measure(sim,id,held)
+
+
+# Break at the edge of an effect, never between a signed number and
+# its measure. A long sentence can still wrap within a single row.
+func _wrap_effects() -> void:
+	var font:=detail.get_theme_font("font")
+	var px:=detail.get_theme_font_size("font_size")
+	var width:=maxf(1.,detail.size.x-3.)
+	var rows:=PackedStringArray()
+	var line:=""
+	for effect in _effects:
+		var more:=line+"   /   "+effect
+		if line=="":
+			line=effect
+		elif font.get_string_size(more,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x<=width:
+			line=more
+		else:
+			rows.append(line)
+			line=effect
+	if line!="":rows.append(line)
+	var result:="\n".join(rows)
+	if result!=detail.text:detail.text=result
 
 
 func _link_note(sim:SimEngine,n:Dictionary) -> String:

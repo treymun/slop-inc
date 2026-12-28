@@ -344,10 +344,18 @@ func _wire(left:String,right:String,path:PackedVector2Array) -> void:
 	var live:bool=source.get("owned",false)
 	var hot:=_direct(left) or _direct(right)
 	var hidden:bool=not live and (source.get("hidden",false) or target.get("hidden",false))
-	var col:=Color(_tone,1. if hot else .61) if live else Color(_foreground,.67 if hot else .32)
+	# Completed boards have very little negative space. The chosen
+	# connection must survive crossings in the monochrome edition too.
+	var dense:=visible_nodes.size()>16
+	var focus:=hot and (left==selected_id or right==selected_id)
+	var quiet:=.47 if dense and _high else (.4 if dense else .61)
+	var col:=Color(_tone,1. if hot else quiet) if live else Color(_foreground,.8 if hot else .32)
 	var width:=2.3 if live else 1.16
 	if _high:width+=.65
-	if hot:width+=.51
+	if focus and dense:
+		col=_foreground
+		width+=1.28
+	elif hot:width+=.63
 	if not hidden:
 		_view.draw_polyline(path,Color(_stock,.9),width+4.,true)
 		_view.draw_polyline(path,col,width,true)
@@ -357,7 +365,15 @@ func _wire(left:String,right:String,path:PackedVector2Array) -> void:
 	if b.distance_to(a)>2.39*_unit and (hot or live):
 		var side:=Vector2(-dir.y,dir.x)
 		var mid:=b-dir*minf(maxf(_unit*1.69,27.),a.distance_to(b)*.51)
-		_view.draw_polyline(PackedVector2Array([mid-dir*6.-side*4.,mid,mid-dir*6.+side*4.]),col,width,true)
+		if focus and dense:
+			var tip:=mid+dir*6.
+			var base:=mid-dir*7.
+			var arrow:=PackedVector2Array([base-side*7.,tip,base+side*7.])
+			_view.draw_colored_polygon(arrow,_stock)
+			_view.draw_polyline(PackedVector2Array([arrow[0],arrow[1],arrow[2],arrow[0]]),_stock,2.6,true)
+			_view.draw_colored_polygon(arrow,_tone if live else col)
+		else:
+			_view.draw_polyline(PackedVector2Array([mid-dir*6.-side*4.,mid,mid-dir*6.+side*4.]),col,width,true)
 	if _burst==left or _burst==right:
 		var t:=clampf((_travel-.12)/.435,.0,1.)
 		var through:=(t if _burst==left else 1.-t)*(path.size()-1)
