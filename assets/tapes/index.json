@@ -1478,7 +1478,62 @@
    "ab_pri_fold_1",
    "ab_pri_fold_2"
   ],
-  "label": "NEURO OBS"
+  "label": "NEURO OBS",
+  "scan8": {
+   "medium": "vhs",
+   "note": "A therapist follows three attempts at the yellow line. The subject brushes an empty folding chair aside and buckles before the operator can get around it.",
+   "grab": 173,
+   "strain": 93,
+   "wear": 0.97,
+   "duration": 6.66667,
+   "rate": 30,
+   "seed": 57956,
+   "revision": 8,
+   "origin": "ward",
+   "mode": "normal",
+   "source_edits": 0,
+   "strain_at": 3.066667,
+   "counter": 2801,
+   "clock_date": "MAY 12 1997",
+   "clock_start": "10:20:47 AM",
+   "thread_map": [
+    0.165,
+    -0.717,
+    0.033,
+    0.184
+   ],
+   "pickup": 0.8,
+   "kick_at": 5.733333
+  },
+  "seconds": 6.666667,
+  "source8": "Three lengths",
+  "receipt8": "I put the chair there so she could sit between lengths. When I watched this back I saw her reach for it three times. At the time I thought she was waving me away.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[A clock ticks. A shoe scuffs the floor.]"
+   },
+   {
+    "at": 1.1,
+    "text": "[A startled breath.]"
+   },
+   {
+    "at": 2.333333,
+    "text": "[Another sliding step.]"
+   },
+   {
+    "at": 3.4,
+    "text": "[Chair legs scrape. She gasps.]"
+   },
+   {
+    "at": 4.366667,
+    "text": "[Metal rattles against the wall.]"
+   },
+   {
+    "at": 5.633333,
+    "text": "[Two heavy impacts. A breath trails off.]"
+   }
+  ]
  },
  "ev_spread": {
   "no": 44,
@@ -1995,14 +2050,14 @@
    "counter": 2195,
    "clock_date": "MAY 18 1997",
    "clock_start": "3:33:51 AM",
-   "pickup": 1.11,
-   "unravel_at": 5.96,
    "thread_map": [
     0.124,
     -0.454,
     0.107,
     0.245
-   ]
+   ],
+   "pickup": 1.11,
+   "unravel_at": 5.96
   },
   "seconds": 6.666667,
   "source8": "Night porter, Radiology",

@@ -154,7 +154,50 @@
  "sy_vomiting": {
   "no": 7,
   "date": "MAY 1919",
-  "music": "trench_lament"
+  "music": "trench_lament",
+  "scan8": {
+   "medium": "film",
+   "note": "A ration camera looks over the ledge as steam clears from a cook's face. It shies from the heave, coming to rest on the tinwork.",
+   "dye": "amber",
+   "wear": 1.094,
+   "edge_flare": 0.43,
+   "grab": 50,
+   "duration": 5.0,
+   "rate": 18,
+   "seed": 53509,
+   "revision": 8,
+   "origin": "hall",
+   "mode": "normal",
+   "source_edits": 0,
+   "joins": [],
+   "splice_strength": 1.49,
+   "grab_at": 1.633333
+  },
+  "seconds": 5.0,
+  "source8": "The second serving",
+  "receipt8": "I went back after supper to wash the bowls. Someone had laid a clean towel over his and left it by itself at the end of the bench.",
+  "captions": [
+   {
+    "at": 0.0,
+    "text": "[Rain on canvas. A pot hisses.]"
+   },
+   {
+    "at": 1.055556,
+    "text": "[A breath catches. Tin scrapes.]"
+   },
+   {
+    "at": 1.666667,
+    "text": "[He retches. A small splash.]"
+   },
+   {
+    "at": 3.055556,
+    "text": "[A bowl hits the bench. Cups rattle.]"
+   },
+   {
+    "at": 4.277778,
+    "text": "[A distant shout over the rain.]"
+   }
+  ]
  },
  "sy_pneumonia": {
   "no": 8,
