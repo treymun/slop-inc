@@ -16,7 +16,7 @@ There are two clocks in the game. The map advances in four-hour steps. A recordi
 
 1. Choose the starting country if your scenario leaves that open. Pause with **Space**. You can always check the campaign details with **F1**.
 2. Point to a token for full credit. **X** collects the visible group for half credit. Auto-Collect Tokens in Options gives full credit. Open **Q** to compare a change with what you already have. Read the cost before committing. **I** swaps the diagram and the index. **Ctrl + F** searches the branch.
-3. **Tab** brings up the figures. Look at the countries and the economy as well as the global numbers. Pan by dragging, zoom with the wheel and use **F** to look for a country. **L** offers layers for weather and traffic. Scenarios with a district office also show service lines. **G** changes the projection.
+3. **Tab** brings up the figures. Look at the countries and the economy as well as the global numbers. Pan by dragging, zoom with the wheel and use **F** to look for a country. **L** shows weather and traffic. In a regular campaign, choose **Signals** or **Wires** to follow local newsrooms as they lose power or come back on air. Select a country and open **Reports** for dates. Scenarios with a district office also show service lines. **G** changes the projection.
 4. Use **5** when you want to reach the next major event. Hold **Shift** with it to limit the wait to a week. In story scenarios, time stops while you read a file. An unanswered request may have a deadline once you return to the map.
 5. Use **Esc** to return one level. The campaign has a save slot of its own. To go back to another world, open **Campaign library** at the main menu.
 

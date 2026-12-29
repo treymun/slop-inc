@@ -85,7 +85,7 @@ func _fill() -> void:
 		_chapter("Time    /    Space, 1–4, 5","Space pauses or resumes play. Keys 1–4 set speed. "+next+" Shift + 5 limits the trip to one week. Press again to stop.")
 		if not observer:
 			_chapter("Evolution    /    {Q}","Use DNA to change your fictional strain. Move over tokens to collect their full value. {X} takes the whole group for half credit. You can automate collection in Gameplay. Each campaign also has a special ability.")
-		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} changes the colours and overlays. {F} searches for a country or city. Select a country to inspect its street.")
+		_chapter("The map    /    {G}, {L}, {F}","{G} switches projection. Drag to move and turn the wheel to zoom. {R} resets the view. {L} shows weather, traffic and local signals. {F} searches for a country or city. Select a country to inspect its street.")
 		if _st.has_live_story():
 			_chapter("People    /    {J}","Read private mail, compare two copies or follow a lead. The date stops while you read. Returning to the map without answering leaves the matter open until its deadline. A witness may act in your place.")
 		if Civic.enabled(_st):

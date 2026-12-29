@@ -800,8 +800,9 @@ static func _step_letters(e: SimEngine) -> void:
 			continue
 		# Don't receive new post from a location that has been cut off.
 		var site: Dictionary = st.civic.get("sites", {}).get(rid, {})
-		if not site.is_empty():
-			var station := e.Record.station(st, site.station_id)
+		var id := str(st.flavor.get("airwaves",{}).get("desks",{}).get(rid,{}).get("id",site.get("station_id","")))
+		if not id.is_empty():
+			var station := e.Record.station(st, id)
 			if not station.get("on_air", false) or not station.get("outside_live", true): continue
 		var w: float = sqrt(maxf(1.0, float(rs["pop"])))
 		cands.append(rid)

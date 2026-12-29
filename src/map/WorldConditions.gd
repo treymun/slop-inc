@@ -37,10 +37,12 @@ static func sample(data: SimData, state: SimState, rid: String) -> Dictionary:
 	var people := (1.-loss)*(1.-active*.36)
 	var connected := bool(rs.get("land_open",true)) or bool(rs.get("sea_open",false)) or bool(rs.get("air_open",false))
 	var activity := people*(.31+.69*output)*(1.-.62*emergency)*(1. if connected else .42)
+	# A newsroom can keep sending on batteries while the street is dark.
+	var building := {} if site.get("press",false) else site
 	var response := {"city":locality, "uv":uv, "tick":state.tick,
 		"grid":grid, "activity":clampf(activity if not dead else 0.,0.,1.), "emergency":emergency, "loss":loss,
-		"station":site, "service":str(site.get("service","")), "powered":not dead and bool(site.get("power",grid>.3)),
-		"open":not dead and bool(site.get("open",connected and not fallen)), "closed":not connected, "fallen":fallen,
+		"station":site, "service":str(building.get("service","")), "powered":not dead and bool(building.get("power",grid>.3)),
+		"open":not dead and bool(building.get("open",connected and not fallen)), "closed":not connected, "fallen":fallen,
 		"recovery":clampf(recovered,0.,1.), "risen":float(rs.get("risen",0))/pop, "vacant":dead,
 		"air":bool(rs.get("air_open",false)), "land":bool(rs.get("land_open",false)),
 		"sea":bool(rs.get("sea_open",false)), "era":data.era_id, "region":rid}
@@ -49,9 +51,7 @@ static func sample(data: SimData, state: SimState, rid: String) -> Dictionary:
 
 
 static func outage(output: float, loss: float, fallen: bool) -> float:
-	var stress := smoothstep(.12,.9,1.-output)
-	var empty := smoothstep(.06,.92,loss)
-	return maxf(empty,maxf(stress*.91,.62 if fallen else 0.))
+	return SimState.grid_outage(output,loss,fallen)
 
 
 static func sky(uv: Vector2, days: float, climate: String) -> Dictionary:

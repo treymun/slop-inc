@@ -1,0 +1,95 @@
+{
+  "e1919": {
+    "open": [
+      ["THE FIRST WIRE FROM {city}", "The clerk at {city} sends the alphabet twice to test the line. On the second pass, a different hand takes over."],
+      ["{city} CALLING", "The sounder at {city} has been moved up to the front counter. The first telegram of the morning arrives between two orders for stamps."],
+      ["{city} ON THE CIRCUIT", "At the {city} office, a boy on a delivery bicycle gets back just as the first slip comes off the machine. He leaves again without taking off his cap."]
+    ],
+    "weak": [
+      ["A FAINT KEY IN {city}", "Power at {city} has begun to fail. Every word from the provincial office is being repeated by hand."],
+      ["SPARE CELLS IN USE", "The {city} office has borrowed cells from the railway. Only the short instrument beside the window will work."],
+      ["SHORT MESSAGES ONLY", "A lamp flickers with each stroke of the key at {city}. The clerk asks correspondents to omit greetings."]
+    ],
+    "desk": [
+      ["{city} RECALLS ITS MESSENGERS", "The main line still answers at {city}. Nobody is carrying reports in from the outlying streets."],
+      ["LAST DISPATCH ROUND", "In {city} the delivery bags have been hung up for the day. The clerk is copying only what arrives at the counter."],
+      ["ONE INSTRUMENT LEFT", "The {city} bureau can still reach the exchange. The branch keys have all fallen quiet."]
+    ],
+    "down": [
+      ["NO REPLY FROM {city}", "The receiving office has called {city} three times. Its circuit is down. A space has been left in the register."],
+      ["{city} WIRE OUT", "The current on the {city} line has failed. At the far end the night clerk has left the switch open for a reply."],
+      ["THE UNFINISHED LINE", "A message from {city} broke off midway through the date. The exchange is holding the strip for retransmission."]
+    ],
+    "lost": [
+      ["{city} STRUCK FROM THE ROLL", "The final return lists no working office in {city}. Its letters have been lifted from the switchboard."],
+      ["CIRCUIT CLOSED", "The {city} wire has been taken out of the daily round. Mail for the office is being returned unopened."],
+      ["THE LAST ENTRY FOR {city}", "The exchange has closed the account for {city}. There is no address left for the final bill."]
+    ],
+    "return": [
+      ["{city} ANSWERS", "A clerk at {city} has tapped out the date. The receiving office is asking for a second copy."],
+      ["CONTACT AT {city}", "A signal is coming through again from {city}. At the exchange an operator has drawn a line beneath the gap in the register."]
+    ]
+  },
+  "e2019": {
+    "open": [
+      ["{city} JOINS THE BROADCAST", "The first live shot from {city} runs seven seconds long. A technician crosses the frame to take away a spare chair."],
+      ["ON LOCATION IN {city}", "The {city} van is parked outside the morning market. Its first sound check picks up the price of oranges."],
+      ["PICTURES FROM {city}", "The first pictures from {city} come from a camera over the station entrance. The crew can hear the announcements through the glass."]
+    ],
+    "weak": [
+      ["{city} ON BACKUP POWER", "The studio in {city} has switched to reserve power. The presenter is reading from paper while the monitors restart."],
+      ["PICTURE BREAKUP", "The {city} link is dropping frames during power cuts. The sound is still coming through."],
+      ["ONE CAMERA IN {city}", "The power supply at the {city} bureau will run one camera and a single light. The wide shot has been dropped."]
+    ],
+    "desk": [
+      ["{city} BACK IN STUDIO", "The field links in {city} have gone down. The presenter now reads street reports from the studio phone."],
+      ["RECORDED PICTURES ONLY", "There are no live pictures from the streets of {city}. The station is putting the original dates on its footage."],
+      ["{city} LOSES THE OUTSIDE LINE", "The {city} studio is still on air. Its last outside camera has been replaced by a street map."]
+    ],
+    "down": [
+      ["{city} OFF AIR", "Network control has lost both picture and sound from {city} after a power failure. The last frame stayed on the wall for a minute."],
+      ["NO CARRIER FROM {city}", "The return monitor for {city} is blue. Network control has kept the circuit open."],
+      ["{city} LINK INTERRUPTED", "The last frames from {city} are repeating. The control room has cut to the presenter until the link returns."]
+    ],
+    "lost": [
+      ["{city} BUREAU CLOSED", "Network control has removed {city} from the running order. Its camera number now points to an empty input."],
+      ["NO FURTHER TRANSMISSIONS", "The {city} bureau has closed permanently. A compilation of its last pictures will fill the morning slot."],
+      ["{city} SIGNS OFF", "The network has confirmed the loss of its {city} station. The last item in the schedule was a weather forecast."]
+    ],
+    "return": [
+      ["{city} IS BACK", "The first words through from {city} are a count from ten to one. Control has put the bureau back in the running order."],
+      ["{city} REJOINS THE NETWORK", "Network control has restored a line to the {city} studio. Its clock is running a little behind the rest of the screen."]
+    ]
+  },
+  "modern": {
+    "open": [
+      ["{city} FEED CONNECTED", "The first clip from {city} is a sound check. A bus pulls away and the microphone keeps the rattle of the loose window."],
+      ["ONLINE IN {city}", "A camera above the ticket machines in {city} has joined the feed. The first viewer to comment is standing just below it."],
+      ["{city} IS LIVE", "The {city} desk opens a feed from the street outside. A courier waits for the camera to turn away before crossing."]
+    ],
+    "weak": [
+      ["{city} RUNNING ON BATTERIES", "Power cuts are breaking up the feed from {city}. The desk has lowered the picture quality to keep the sound."],
+      ["{city} CUTS RESOLUTION", "A warning from the {city} desk says the street cameras are dropping out whenever the building changes over to its generator."],
+      ["A DELAY IN {city}", "Pictures from {city} are falling behind their timestamps. The desk has pinned the time of the last complete frame."]
+    ],
+    "desk": [
+      ["TEXT ONLY IN {city}", "The desk in {city} can still file short updates. Every street camera on its page is showing a still image."],
+      ["{city} STREAMS SUSPENDED", "The {city} desk is sending one line at a time. The space where the live video ran now shows the time of the last update."],
+      ["NO NEW PICTURES", "Video uploads have stopped in {city}. A short message from the desk asks people to stop refreshing the page."]
+    ],
+    "down": [
+      ["{city} OFFLINE", "The feed from {city} went down during a power cut. The network has stopped replaying the last few seconds."],
+      ["CONNECTION LOST", "The {city} desk is unreachable. Its last update is still pinned, with the word LIVE removed."],
+      ["{city} HAS STOPPED UPDATING", "The network can no longer reach the {city} feed. The picture still being shared is an earlier recording."]
+    ],
+    "lost": [
+      ["{city} FEED CLOSED", "The network has retired the {city} address. Saved links lead to an archive of the last day."],
+      ["NO ONE AT THE DESK", "The {city} channel has been closed permanently. Its final automatic reply still gives tomorrow’s opening hours."],
+      ["{city} LEAVES THE NETWORK", "No working desk remains in {city}. The network has removed its live badge from every saved copy."]
+    ],
+    "return": [
+      ["{city} CHECKS IN", "A new timestamp has appeared on the {city} page. The desk has confirmed it can reach the network again."],
+      ["{city} BACK ONLINE", "The {city} desk has sent a fresh update. Its first line gives the date and asks who can see it."]
+    ]
+  }
+}

@@ -397,6 +397,8 @@ func _layout() -> void:
 	_place("history","Back",Rect2(x-2*unit-8,y,unit,hh),"quiet",size1)
 	_buttons.history.disabled=_history.is_empty()
 	_frame.sign="ARCHIVE" if _guide.closed else "AT THE WIRE" if _frame.old else "ON AIR" if _frame.cable else "STREAMING"
+	if not _guide.closed and _state.flavor.has("airwaves"):
+		_frame.sign="AT THE GAZETTE" if _frame.old else "SNN ON AIR" if _frame.cable else "SNN LIVE"
 	_street.position=_frame.image_area.position
 	_street.size=_frame.image_area.size
 	_monitor.position=_frame.image_area.position

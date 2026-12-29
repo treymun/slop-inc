@@ -18,7 +18,7 @@ static var _defaults: Dictionary = {}
 
 
 static func _summary(st: Variant, saved_at: float) -> Dictionary:
-	var story: Dictionary = st.flavor.get("story", {})
+	var story: Dictionary = {} if st.flavor.get("desks_archived",false) else st.flavor.get("story", {})
 	var world: Dictionary = st.flavor.get("archive", {})
 	return {
 		"strain_name": st.strain_name, "archetype_id": st.archetype_id,
@@ -305,9 +305,11 @@ static func _validate(raw: Dictionary, defaults: Dictionary = {}) -> Dictionary:
 		if not raw.get(key, {}) is Dictionary:
 			return {"ok": false, "error": "Invalid campaign data."}
 	var flavor: Dictionary = raw.get("flavor", {})
-	for key in ["archive", "story", "footage", "ev_tapes", "history_seen"]:
+	for key in ["archive", "story", "footage", "ev_tapes", "history_seen", "airwaves"]:
 		if not flavor.get(key, {}) is Dictionary:
 			return {"ok": false, "error": "Invalid campaign archive."}
+	if flavor.has("airwaves") and not SimEngine.RegionalPress.valid(flavor.airwaves):
+		return {"ok": false, "error": "Invalid regional broadcast log."}
 	var archive: Dictionary = flavor.get("archive", {})
 	var story: Dictionary = flavor.get("story", {})
 	for rows in [raw.get("event_log", []), raw.get("snapshots", []), raw.get("action_log", []),

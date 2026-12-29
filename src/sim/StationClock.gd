@@ -86,7 +86,9 @@ static func station(st: SimState, id: String, through_tick := -1) -> Dictionary:
 	var mode := _mode(st, tick)
 	var final := mode in ["closed", "silent"]
 	var lost := bool(row.get("lost", false)) or bool(site.get("lost", false)) or int(row.get("offline_until", 0)) < 0
-	var power := bool(site.get("power", true))
+	var press := bool(site.get("press",false)) and row.has("reception")
+	var power := bool(site.get("power",true))
+	if press:power = not lost and int(row.reception) < 3
 	var ready := not lost and bool(row.get("on_air", false)) and not final
 	var field := ready and bool(row.get("outside_live", true))
 	var status := "clear"
@@ -100,11 +102,16 @@ static func station(st: SimState, id: String, through_tick := -1) -> Dictionary:
 		reason = "End of coverage"
 	elif not ready:
 		status = "offline"
-		reason = "Off air" if power else "No power"
+		reason = "Off air" if power or row.get("silenced",false) else "No power"
 	elif not field:
 		status = "desk"
 		reason = "Desk only"
 		quality = 0.39
+	elif press:
+		if int(row.reception)>0:
+			quality = .67
+			status = "weak"
+			reason = "Weak line" if _era(st)=="e1919" else "Weak signal"
 	else:
 		# On the exchange relay the waiting hall loses power while its
 		# separate transmitter remains on air. The station log governs.

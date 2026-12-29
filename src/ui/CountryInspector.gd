@@ -51,6 +51,7 @@ var _ratios:=[]
 var _plate_id:=""
 var _short:=false
 var _event_count:=-1
+var _reception:=-1
 var _part:=0
 var _route_count:Label
 var _sheet:=""
@@ -348,13 +349,22 @@ func _access(site:Dictionary,r:Dictionary) -> void:
 
 func _reports() -> void:
 	var count:int=_state.record.get("events",_state.event_log).size()
-	if _sheet==current_region_id and _event_count==count:return
+	var desk:Dictionary=_state.flavor.get("airwaves",{}).get("desks",{}).get(current_region_id,{})
+	var level:=int(desk.get("level",-1))
+	if _sheet==current_region_id and _event_count==count and _reception==level:return
+	_reception=level
 	_sheet=current_region_id
 	_event_count=count
 	var placed:=_scroll.scroll_vertical
 	var reports:=Record.reports(_state,{"region_id":current_region_id,"through_tick":_state.tick})
 	reports.reverse()
 	P.clear(_copy)
+	if level>=0:
+		var place:=str(desk.city).to_upper()
+		var stamp:=_state.get_date_string(sim_data.balance,int(desk.since)/6)
+		P.text(_copy,place+"   /   "+SimEngine.RegionalPress.caption(_edition,level),"label",14,P.color("soft"),_edition,true)
+		P.text(_copy,"Since "+stamp,"body",15,P.color("muted"),_edition,true)
+		P.rule(_copy,P.color("line"))
 	var limit:=0
 	for row in reports:
 		if row.get("region_id","")!=current_region_id:continue

@@ -63,6 +63,7 @@ static func _put(out: Array, st: SimState, site: Dictionary, published: Dictiona
 
 
 static func compose(st: SimState, text: Dictionary, draw: int) -> Dictionary:
+	if st.flavor.get("desks_archived",false):return {}
 	var sites: Dictionary = st.civic.get("sites", {})
 	var book: Dictionary = st.flavor.get("circular", {})
 	if sites.is_empty() or st.tick < int(book.get("last", -GAP)) + GAP: return {}

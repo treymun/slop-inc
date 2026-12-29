@@ -82,6 +82,7 @@ func _ready() -> void:
 	if resume:
 		engine.load_state(GameState.pending_loaded_state)
 		GameState.resume_run(engine.state)
+		SimEngine.RegionalPress.connect_world(engine.state,sim_data)
 		GameState.pending_loaded_state=null
 		_enter_live_campaign(true)
 	elif cfg.get("skip_origin_picker",false):
@@ -157,6 +158,7 @@ func _launch_campaign_with_origin(region_id:String) -> void:
 	GameState.pending_campaign_config=cfg
 	GameState.pending_loaded_ui_state={}
 	engine.start_new_campaign(cfg)
+	SimEngine.RegionalPress.connect_world(engine.state,sim_data)
 	_check_save(GameState.start_run(engine.state,cfg))
 	if not observing and not teaching:
 		GameState.career.campaigns_started=int(GameState.career.get("campaigns_started",0))+1

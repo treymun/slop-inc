@@ -30,6 +30,7 @@ var minimized:=false
 var _era: String
 var _mode:=0
 var _view:="normal"
+var _coverage:=""
 var _watching:=false
 var _data:SimData
 var _last_seen:=[]
@@ -100,8 +101,17 @@ func _build_layers() -> void:
 	layers.size.x=306.
 
 
-func set_services(available:bool) -> void:
-	_details["services"].visible=available
+func has_services() -> bool:
+	return _details["services"].visible
+
+
+func set_services(st:SimState) -> void:
+	var available:=Civic.enabled(st) or st.flavor.has("airwaves")
+	var key:Button=_details["services"]
+	key.visible=available
+	if st.flavor.has("airwaves"):
+		key.text="Wires" if _era=="e1919" else "Signals"
+		key.tooltip_text="Telegraph links and local power" if _era=="e1919" else "News coverage and local power"
 	_details["normal"].size_flags_horizontal=SIZE_SHRINK_BEGIN if available else SIZE_EXPAND_FILL
 
 
@@ -118,11 +128,14 @@ func refresh_map(m:int,view:String,globe:bool) -> void:
 	for i in _base:P.action(_base[i],"chosen" if _mode==i else "quiet",_era)
 	for key in _details:P.action(_details[key],"chosen" if _view==key else "quiet",_era)
 	tab.select(layers.visible or _mode!=0 or _view!="normal")
-	tab.copy("Layers" if _mode==0 and _view=="normal" else (str(BASES[_mode]) if _view=="normal" else _view.capitalize()),"",GameState.map_key("L"))
+	var label:String=str(BASES[_mode]) if _mode!=0 else "Layers"
+	if _view!="normal":label=_details[_view].text
+	tab.copy(label,"",GameState.map_key("L"))
 	_legend.set_mode(_mode)
 	_legend.visible=not layers.visible and _mode!=0
 	guide.visible=not layers.visible and _view!="normal"
-	guide_note.text=NOTES[DETAILS.find(_view)]
+	guide_note.text=_details[_view].tooltip_text if _view!="normal" else ""
+	if _view=="services" and _coverage!="":guide_note.text=_coverage
 	guide.position=Vector2(14.,185. if _mode>0 else 124.)
 	guide.size=Vector2(306,0)
 	_fit()
@@ -191,6 +204,14 @@ func select_view(st:SimState,rid:String,observer:bool,force:=false) -> void:
 	if not force and _last_seen==key:return
 	_last_seen=key
 	_watching=observer
+	if st.flavor.has("airwaves"):
+		var desks:Dictionary=st.flavor.airwaves.desks
+		var live:=0
+		for desk in desks.values():
+			if desk.level<SimEngine.RegionalPress.DOWN:live+=1
+		var unit:="wires open" if _era=="e1919" else ("stations on air" if _era=="e2019" else "feeds online")
+		_coverage="%d / %d %s    ·    Local power"%[live,desks.size(),unit]
+		if _view=="services":guide_note.text=_coverage
 	var file:=Story.brief(st)
 	case_link.visible=not file.is_empty() and not st.is_tutorial
 	if case_link.visible:

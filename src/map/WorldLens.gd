@@ -105,18 +105,21 @@ func begin(view) -> void:
 	_rows.clear()
 	_sorted.clear()
 	_links.clear()
-	var nodes: Dictionary = st.civic.get("sites",{})
+	var office := Civic.enabled(st)
+	var nodes: Dictionary = st.civic.get("sites",{}) if office else st.flavor.get("airwaves",{}).get("desks",{})
+	if not office and _layer!=2:nodes={}
 	if _layer in [0,1]:
 		# The normal view only tracks real assigned vehicles. The weather
 		# view has its own geography and no synthetic journeys.
 		var busy := false
 		if _layer == 0:
+			if not office:return
 			for line in st.civic.get("lines",{}).values():
 				if str(line.get("trip","")) == "in_transit":
 					busy = true
 					break
 			if not busy: return
-	if _layer != 1:
+	if _layer != 1 and office:
 		_links = Civic.routes(st,st.tick)
 	for region in view.sim_data.regions:
 		var rid: String = region.id
@@ -133,6 +136,8 @@ func begin(view) -> void:
 			if _layer == 1:
 				data.merge(Conditions.sky(pos,float(_tick)/6.,str(region.climate)))
 		data["priority"] = int(region.label_tier)*2+int(not local)
+		if _layer==2 and local and not office:
+			data.priority=-10 if rid==st.starting_region_id else -int(data.station.get("reception",0))-1
 		data["local"] = local
 		_rows[rid] = data
 		_sorted.append(rid)
@@ -380,7 +385,12 @@ func _reports(canvas: Control, view, data: Dictionary, selected: bool) -> Array:
 			lit = bool(data.powered)
 			if not signal_on or not working: tint = _broken
 			caption = "ON AIR" if signal_on else "SILENT"
-			if bool(site.get("lost",false)):
+			if site.has("reception"):
+				var level:=int(site.reception)
+				caption=SimEngine.RegionalPress.caption(_state.era_id,level)
+				tint=_broken if level>=3 else (WHEAT if level>0 else _report)
+				lit=level<3
+			elif bool(site.get("lost",false)):
 				caption = "SIGNAL LOST"
 			elif not working:
 				caption += "  ·  CLOSED"
@@ -582,6 +592,7 @@ func reports(canvas: Control, view, placed: Array[Rect2]) -> void:
 		var local := bool(data.local) and _layer == 2
 		if not priority and not local:
 			if _layer == 2 and zoom < 1.76: continue
+			if _layer==2 and _state.flavor.has("airwaves") and zoom<3.1 and float(data.get("grid",1.))>.75:continue
 			var tier: int = view.sim_data.region_by_id[rid].label_tier
 			if tier > 1 and (zoom < 1.63 or labels != "all"): continue
 			if tier > 2 and zoom < 2.44: continue
@@ -604,7 +615,7 @@ func reports(canvas: Control, view, placed: Array[Rect2]) -> void:
 				var key := rid+"*" if selected_here else rid
 				if not _details.has(key):
 					_details[key]=_reports(canvas,view,data,selected_here)
-				if _card(canvas,view,at,data,placed,priority,_details[key]):
+				if _card(canvas,view,at,data,placed,priority or local,_details[key]):
 					stops.append(at)
 					continue
 		if local and not _collision(view,globe,Rect2(at-Vector2(4.,4.),Vector2(8.,8.)),placed):

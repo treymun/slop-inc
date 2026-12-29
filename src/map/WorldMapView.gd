@@ -3020,7 +3020,7 @@ func _draw_origin_zero_marker(t: float) -> void:
 	# Crisp cardinal reticle ticks
 	for dir_t in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		draw_line(pos + dir_t * (r_ret - 3.0), pos + dir_t * (r_ret + 4.0), Color(cr.r, cr.g, cr.b, 0.85 * fade), 1.3, true)
-	if zoom >= 1.45:
+	if zoom >= 1.45 and not (observation==2 and sim_state.flavor.has("airwaves")):
 		var f_caps: Font = ThemeFactory.font_caps()
 		var lbl_s: String = "INDEX CASE" if EraStyle.is_1919() else "PATIENT ZERO"
 		var lw: float = f_caps.get_string_size(lbl_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12.0

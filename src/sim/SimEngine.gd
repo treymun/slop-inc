@@ -6,6 +6,7 @@ extends RefCounted
 
 const Record := preload("res://src/sim/CampaignRecord.gd")
 const Civic := preload("res://src/sim/CivicOffice.gd")
+const RegionalPress := preload("res://src/sim/RegionalPress.gd")
 
 var data: SimData
 var dna_stats: Dictionary = {} # debug-only DNA income by source (not saved); used by the tuning harness
@@ -776,6 +777,8 @@ func step_tick() -> Array:
 	# 8. Victory / Defeat evaluation
 	_evaluate_outcome()
 	if state.status == "ongoing":
+		if state.tick % 6 == 0 and state.flavor.has("airwaves"):
+			RegionalPress.day(self)
 		if Civic.enabled(state):
 			Civic.step(self)
 		for dispatch in Record.release_due(state):

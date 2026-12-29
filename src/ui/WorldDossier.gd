@@ -93,7 +93,7 @@ func _ready() -> void:
 	_label(title, meta, 12, EraStyle.accent(), true)
 	var heading := state.strain_name
 	var series := str(state.flavor.get("story", {}).get("title", ""))
-	if series != "" and series != "World service":
+	if series != "" and series != "World service" and not state.flavor.get("desks_archived",false):
 		heading = series + "   /   " + heading
 	var name_tag := _label(title, heading, 28, ThemeFactory.COL_BONE, true)
 	name_tag.mouse_filter = Control.MOUSE_FILTER_PASS

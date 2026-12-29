@@ -283,7 +283,10 @@ func _caption() -> void:
 	var traffic:="Streets empty" if c.vacant else ("Little movement" if c.activity<.19 else ("Light traffic" if c.activity<.52 else "Busy streets"))
 	var sky:=str(c.weather).capitalize()
 	_details.text="%s   ·   %s   ·   %s   ·   %s"%[str(c.light).capitalize(),sky,grid,traffic]
-	if c.station.is_empty():
+	if c.station.get("press",false):
+		var link:=SimEngine.RegionalPress.caption(c.era,int(c.station.reception))
+		_report.text="%s   /   %s   /   %s"%[_data.region_by_id[c.region].name,str(c.season).capitalize(),link]
+	elif c.station.is_empty():
 		var message:="Access suspended" if c.closed else ("Emergency response" if c.emergency>.366 else "Local conditions")
 		_report.text="%s   /   %s   /   %s"%[_data.region_by_id[c.region].name,str(c.season).capitalize(),message]
 	else:

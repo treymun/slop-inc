@@ -85,7 +85,7 @@ func bind(view:WorldMapView,globe:GlobeView,sim:SimEngine,clock:Timebook,press:W
 		tutor.stowed=bool(restore.get("tutorial_hidden",false))
 		tutor.position_index=clampi(int(restore.get("tutorial_step",1))-1,0,Guide.STEPS.size()-1)
 		add_child(tutor)
-	tray.set_services(Tray.Civic.enabled(sim.state))
+	tray.set_services(sim.state)
 	tray.minimized=bool(restore.get("folded",false))
 	restore_view(restore)
 	_fit()
@@ -133,7 +133,7 @@ func invalidate() -> void:
 
 func layers(id:int,detail:String) -> void:
 	map_view.set_map_mode(clampi(id,0,3))
-	map_view.set_lens("normal" if detail=="services" and not Tray.Civic.enabled(engine.state) else detail)
+	map_view.set_lens("normal" if detail=="services" and not tray.has_services() else detail)
 	tray.refresh_map(map_view.map_mode,map_view.lens,globe_view.active)
 
 

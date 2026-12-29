@@ -160,6 +160,13 @@ func has_live_story() -> bool:
 	return flavor.has("story") and not flavor.get("desks_archived", false)
 
 
+## Shared by the atlas, street reconstruction and regional news links.
+static func grid_outage(output: float, loss: float, fallen: bool) -> float:
+	var stress := smoothstep(.12,.9,1.-output)
+	var empty := smoothstep(.06,.92,loss)
+	return maxf(empty,maxf(stress*.91,.62 if fallen else 0.))
+
+
 func get_day() -> int:
 	return int(tick / 6)
 

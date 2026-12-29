@@ -217,7 +217,7 @@ func _show_credits_modal() -> void:
 	var sheet:=Sheet.new()
 	sheet.extent=Vector2(1050,685)
 	_mount(sheet)
-	sheet.caption("Slop Inc","CREDITS     /     8.0     /     WINDOWS")
+	sheet.caption("Slop Inc","CREDITS     /     8.1     /     WINDOWS")
 	var v:=P.col(sheet.scroll(sheet.margin),13,true)
 	var runtime:=Engine.get_version_info()
 	for line in [

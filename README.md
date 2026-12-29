@@ -1,6 +1,6 @@
-# Slop Inc 8.0
+# Slop Inc 8.1
 
-**Windows x64** · [Download SlopInc.exe](https://github.com/treymun/slop-inc/releases/download/v8.0.0/SlopInc.exe) · [Release notes and checksum](https://github.com/treymun/slop-inc/releases/tag/v8.0.0) · [Player guide](docs/STORY_CAMPAIGNS.md)
+**Windows x64** · [Download SlopInc.exe](https://github.com/treymun/slop-inc/releases/download/v8.1.0/SlopInc.exe) · [Release notes and checksum](https://github.com/treymun/slop-inc/releases/tag/v8.1.0) · [Player guide](docs/STORY_CAMPAIGNS.md)
 
 ![The control room, a globe on a CRT, a desk phone and a lit ON AIR sign](docs/screens8/signal.jpg)
 
@@ -15,7 +15,7 @@ The recording was made four years before she was born.
 Download the standalone **SlopInc.exe** above and run it on 64-bit Windows 10 or 11 with a Vulkan or DirectX 12 capable graphics card. All game data is embedded. The EXE is unsigned. The release page lists its SHA-256.
 
 - For the mystery, choose **Scenarios → Stories → Night Shift → Play story**. Inspect the tape, try an edit and decide who gets a copy. Press **J** during play to reopen the account. The [case guide](docs/CASE_FILES.md) has a few pointers for the first night.
-- For the strategy game, choose **Tutorial** or **New campaign**. Choose a year, turn the specimen and pick a starting country. Regular campaigns play without story or district choices. Each of the six strains has its own way of spending DNA.
+- For the strategy game, choose **Tutorial** or **New campaign**. Choose a year, turn the specimen and pick a starting country. Regular campaigns play without story or district choices. Press **L** and choose **Signals** (**Wires** in 1919) to see which newsrooms can still report. Each of the six strains has its own way of spending DNA.
 - For a seat in the newsroom, choose **Observe**. Open the desk with **B** and tune in with **W**. In a story, witnesses make their own calls when time runs out. Observation earns no career credit.
 
 | Night Shift · The inventory | Berlin · Waiting hall |
@@ -34,7 +34,7 @@ Move between an atlas and a globe. Follow the day into the night, watch routes c
 
 - **Twelve districts** can call on you for help in story scenarios. Send a crew or leave the decision to someone there. Routes, local services and earlier promises affect what arrives. Keep the receipt.
 - **Nineteen cases** have four principal outcomes apiece. Work on a telephone exchange, fold a directory or match the reply inside a container. Nine original stories include an unlockable second account of Night Shift. Ten alternate histories revisit an event through the eyes of a witness.
-- **152 recordings** include thirteen new pieces of evidence. Step through the pictures, mark a detail or use the written account. The 139 existing recordings, soundtracks and posters remain as they appeared in 7.0.
+- **The recording archive** includes 69 remastered originals, 70 originals carried over from 8.0 and the 13 story recordings introduced in 8.0. The seven optional **Dead letters** in the archive lead to a separate Bell Street recording. Press **U** for **Lost & found** to look for missed recordings in completed campaigns.
 - **Six presenters** work across three eras. A bulletin can be interrupted, corrected or lost. Some reports are carried in print and captions only. The score responds to your campaign, from the first bulletin to the final silence.
 - **A finished world** leaves a documentary, a private record and a map of what changed. Branch at a saved chapter and compare two outcomes. Make a challenge in the scenario workshop and share its code.
 
