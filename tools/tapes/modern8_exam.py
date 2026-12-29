@@ -37,7 +37,7 @@ def prepare(tid,s):
         s["scan8"].update(grab=38,strain=55,pickup=.963)
         act(s,6,"pain",[(1,.23),(29,.55),(42,.89),(54,.65),(72,.47),(91,.71),(116,.67),(133,.91),(148,.518)],
             [(1,.23,-.74),(27,.31,-.91),(39,.89,-.57),(48,.61,-.47),(68,.16,-.26),(101,-.16,-.62),(133,.57,-.76),(148,.44,-.63)],
-            outfit="ward",cut="afro01",standing=True,footfall=True,tight_collar=True,
+            outfit="ward",cut="afro01",standing=True,footfall=True,tight_collar=False,
             blink=[11,38,42,57,73,104,129,139],
             gripR=[(1,.624),(20,.65),(31,.563),(36,.079),(49,.13),(65,.61),(94,.36),(119,.53),(138,.24)],
             gripL=[(1,.21),(25,.16),(39,.11),(69,.21),(84,.37),(99,.16),(113,.48),(128,.31),(146,.56)])
@@ -297,8 +297,16 @@ def postcast(tid,s,scene,actors,n):
               (.307,-.051,1.069,.019),(.319,-.027,1.001,.021),(.271,.036,1.101,.017)]],
               (.184,.019,.013,1.),1.13)
     elif tid=="sy_abscesses":
+        from modern8_observations import turn_under,understitch
         package(a,n)
         print_gown(a,"pearl","dots")
+        turn_under(a)
+        understitch(a)
+        # Keep the patterned cotton between the binding strips where the
+        # inner collar folds over itself as she bends to examine her hand.
+        for part in a["arm"].children:
+            if part.name.startswith("V ") and "underside" in part.name:
+                part.hide_render=True
         skin_detail(a,"Forearm",[(.311,-.038,1.021,.029,.014),(.363,.021,.968,.026,.014),(.301,.048,1.047,.027,.012),
               (.287,-.029,1.073,.017,.009)],(.218,.036,.019,1.),.757,[(1,.04),(33,.47),(52,.86),(87,.27),(115,.614),(130,.39)])
         skin_detail(a,"Fingers",[(.381,-.044,.852,.021,.009),(.365,-.017,.812,.018,.007),
@@ -310,4 +318,23 @@ def postcast(tid,s,scene,actors,n):
                 (.196,.034,.031,1.),.63)
     else:
         print_gown(a,"marsh","cross")
+        # Preserve the previous lead foot through the nine-frame blend
+        # into the spasm. The stock transition discards the accumulated
+        # stride at its first frame, then gradually puts it back.
+        root=a["root"]
+        for i,(x,y) in enumerate([(0.,0.),(.066,.403),(.052,.356),
+                (.039,.309),(.030,.263),(.022,.216),(.019,.162),
+                (.016,.104),(.011,.052),(.005,.012),(0.,0.)],86):
+            root.delta_location.x=x
+            root.delta_location.y=y
+            for k in (0,1):root.keyframe_insert("delta_location",index=k,frame=i)
+        # The hand skims above the cushion, then catches its corner.
+        target=scene.objects["reach_0"]
+        for f,h in [(86,0.),(88,.072),(90,.184),(92,.231),(94,.258),(96,.196),
+                    (98,.117),(100,.072),(101,.065),(102,.046),(104,0.),
+                    (111,0.),(114,.0025),(116,.001),(119,0.),
+                    (125,0.),(128,.023),(129,.060),(130,.094),(131,.124),
+                    (132,.117),(133,.069),(135,0.)]:
+            target.delta_location.z=h
+            target.keyframe_insert("delta_location",index=2,frame=f)
 

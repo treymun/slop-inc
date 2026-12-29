@@ -324,6 +324,26 @@ import period8_entry
 ROLL.update(period8_entry.ROLL)
 import period8_receipt
 ROLL.update(period8_receipt.ROLL)
+import period8_roll
+ROLL.update(period8_roll.ROLL)
+import period8_opening
+ROLL.update(period8_opening.ROLL)
+import period8_borrowed
+ROLL.update(period8_borrowed.ROLL)
+import period8_chapel
+ROLL.update(period8_chapel.ROLL)
+import period8_crossing
+ROLL.update(period8_crossing.ROLL)
+import period8_quay
+ROLL.update(period8_quay.ROLL)
+import period8_barracks
+ROLL.update(period8_barracks.ROLL)
+import period8_office
+ROLL.update(period8_office.ROLL)
+import period8_cemetery
+ROLL.update(period8_cemetery.ROLL)
+import period8_market
+ROLL.update(period8_market.ROLL)
 import period8_manifest
 import period8_parade
 ROLL.update(period8_manifest.ROLL)

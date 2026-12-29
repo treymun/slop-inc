@@ -240,7 +240,7 @@ def inlet(o,n):
         # the phone stops filming. Two people with their backs to the
         # water brace when the crack comes from the tree line.
         if abs(x-1.783)<.01 and abs(y-5.076)<.01:
-            member.update(yaw=149.,tilt=.051,evac="read")
+            member.update(yaw=213.,tilt=.051,evac="read")
         elif abs(x-3.393)<.01 and abs(y-7.87)<.01:
             member.update(yaw=233.,h=1.044,evac="point")
         elif abs(x-3.82)<.01 and abs(y-7.106)<.01:

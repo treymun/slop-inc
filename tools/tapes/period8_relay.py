@@ -282,6 +282,12 @@ def seizure(a,n,scene,phone):
 def direct(s,scene,actors,n):
     a=actors["patient"]
     kit.dress(a,False,False,brace=True,collar=.301)
+    # With the receiver against his cheek the wool bunches downward
+    # under his chin. It springs free as he wrenches the receiver away.
+    short=next(ob for ob in scene.objects if ob.name.startswith("Turned down"))
+    for f,ease in ((1,.696),(34,.696),(43,.761),(52,.687),(64,.329),(74,.301)):
+        key(short,f,(.0,-.011*ease,-.012*ease),
+            scale=(1.-.106*ease,1.-.147*ease,1.-.416*ease))
     brass=layered("Post",(.111,.063,.014),(.521,.337,.136),14,.014,.314,.721)
     black=layered("Ebony",(.003,.002,.002),(.047,.033,.014),7,.029,.217,.386)
     track=ring(a,n,brass,black)

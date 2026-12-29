@@ -277,7 +277,7 @@ def ensemble(spots,n,seed=1,stride=3,dress=TOP,masked=False,lit=1.,limit=112,ind
             wrist=mix(wrist,point,lifting*handout*(sign==fav))
             if shore:
                 wrist=mix(wrist,chest+X*(sign*.143)+Y*.351-Z*.089,read)
-                wrist=mix(wrist,arm+Y*.466+.156*Z+.027*X,points_out*(sign==fav)*ramp((f-126)/18.))
+                wrist=mix(wrist,arm+Y*.474-.109*Z+.036*X,points_out*(sign==fav)*ramp((f-126)/18.))
                 wrist=mix(wrist,top+X*(sign*.113)+Y*.146+.131*Z,cover)
                 if sign==-1:
                     wrist=mix(wrist,top+X*.021+Y*.236+.072*Z,stoop)

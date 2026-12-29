@@ -122,8 +122,10 @@ def ev_collapse(m):
     p.air(m,-25.,-.31,[(1,-2),(45,0),(84,-3),(112,-7),(131,-5),(144,-9),
           (158,-17),(181,-15)],top=225,wash=914)
     line_bell(m,6,52,-19.,-.48)
-    p.cloth(m,25,.47,-19.,.39,"wool")
-    p.pick(m,"passingsteps",42,-16.,.38,6.61,.171,.234,.891,.55,97,1946)
+    p.draught(m,23,.819,-19.,.37,263,542,drag=.41,send=.31)
+    p.hit(m,29,"frame",-16.,.48,.854,damp=.78,sharp=.41,send=.55)
+    p.pick(m,"railpane",29.21,-20.,.44,8.473,.122,.471,.977,.47,103,2135)
+    p.paper(m,32,-16.,-.09,1.03,fold=1)
     taps=[(52,58),(60,62),(64,70),(72,74),(82,88),(90,96),(98,100),(102,108),
           (122,128),(130,132),(134,140),(142,144)]
     for f,up in taps:
@@ -134,38 +136,65 @@ def ev_collapse(m):
         p.hit(m,f+.19,"brass",depth-1.5,az,.941,damp=.52,sharp=.47,send=.31)
         p.pick(m,"dial",up,depth,az,.205,.035,.073,1.107,.24,180,4618)
         p.hit(m,up+.18,"click",depth-1.,az,1.071,damp=.67,sharp=.41,send=.32)
-    p.pick(m,"writing",75,-23.,-.05,2.775,.194,.384,.596,.14,147,1942)
-    p.hit(m,111,"plank",-16.,-.19,1.038,damp=.52,sharp=.28)
-    p.cloth(m,114,.527,-17.,-.35,"wool")
+    # The feed is free of the armature. The drum turns through the gap
+    # between the two calls. The only other movement is the guttering wick.
+    p.hall(m,50,3.183,-24.,.14,1.613,pickup="writing",tone=.761,send=.09,
+           bounds=(224,2743),focus=[(50,-5),(67,0),(107,0),(136,-4),(144,-11)])
+    p.hit(m,111,"click",-22.,-.07,.961,damp=.46,sharp=.42)
+    p.arc(m,147,.216,-21.,-.24,437,3149,121,send=.19)
+    p.arc(m,149,.246,-24.,-.24,1843,4767,268,send=.14)
     p.hit(m,166,"frame",-16.,.11,1.134,damp=.32,sharp=.67,send=.54)
     p.hit(m,166.12,"brass",-19.,.11,.941,damp=.32,sharp=.64,send=.63)
     p.hit(m,166.17,"click",-15.,.12,1.071,damp=.42,sharp=.67,send=.67)
-    m.space(.736,.019,.48,3207)
+    p.hit(m,49,"click",-20.,.15,1.161,damp=.73,sharp=.36,send=.41)
+    p.pick(m,"dial",49.31,-21.,.12,.205,.056,.061,.937,.33,121,2452)
+    p.cloth(m,1,.561,-22.,-.44,"linen",fold=.53,send=.41)
+    p.hall(m,147,.847,-42.,.15,3.733,pickup="writing",tone=.681,send=.08,
+           bounds=(293,2442),focus=[(147,0),(165,-3),(173,-10)],fall=.11)
+    m.space(.563,.019,.31,3486)
 
 
 def ev_first_death(m):
-    # A moving sheet and the sound of a narrow room full of people doing
-    # their best to stand very still. Leave the unclaimed pair of boots quiet.
-    p.booth(m,-20.,.803,.29,width=1530,
-            focus=[(1,-4),(29,-1),(56,-6),(90,-2),(114,-1),(159,-2),(178,0)])
-    p.air(m,-26.,-.39,[(1,-2),(31,-4),(44,0),(85,-4),(107,-7),(147,-3),(180,-8)],top=196,wash=869)
-    p.arc(m,1,5.79,-32.,.36,240,2133,14,send=.36,shade=.37)
-    p.pick(m,"chair",16,-19.,.42,.83,.138,.352,.667,.31,63,1652)
-    p.cloth(m,32,.39,-18.,.23,"wool",send=.34,fold=.44)
-    p.pick(m,"twill",37,-18.,.09,.185,.163,.642,.787,.24,117,3037)
-    p.hit(m,40,"frame",-17.,-.18,.759,damp=.71,sharp=.23)
-    p.creak(m,41,.527,-21.,-.16,169,257,send=.32,colour=1414)
-    p.cloth(m,49,1.09,-18.5,-.14,"linen",send=.36,fold=.61)
-    p.pick(m,"coat",62,-16.,-.16,2.54,.416,.323,.63,.29,111,2146)
-    p.pick(m,"twill",73,-17.,-.31,.76,.19,.296,.899,.24)
-    p.cloth(m,84,.536,-19.,-.24,"linen",fold=.31)
-    p.pick(m,"wearyworker",98,-20.,.45,3.94,.28,.23,1.052,.15,156,1810)
-    p.pick(m,"sleeve",108,-19.,.12,1.79,.212,.293,.941,.29,117,2618)
-    p.pick(m,"leather",119,-17.,.13,.345,.192,.292,.792,.32,117,2922)
-    p.hit(m,119.16,"brass",-22.,.13,.76,damp=.37,sharp=.13)
-    p.cloth(m,132,.913,-20.,.1,"wool",fold=.43)
-    p.pick(m,"coat",148,-22.,.17,.34,.212,.328,.783,.26)
-    m.space(.79,.017,.48,2372)
+    # The Borrowed Boots. One buckle settling near the floor. Do not
+    # break the quiet over the cot after the blanket settles.
+    cuts=m.sl.get("scan8",{}).get("cuts",[24,81,133])
+    p.booth(m,-29.,.803,.29,[(f,-31.) for f in cuts],width=1290,
+            focus=[(1,-4),(29,-1),(56,-6),(90,-8),(114,-2),(159,-2),(178,0)])
+    p.air(m,-24.,-.39,[(1,-2),(31,-5),(44,-3),(85,-6),(107,-12),(147,-3),(180,-8)],top=196,wash=754)
+    p.hall(m,1,m.duration,-23.,-.173,.416,pickup="brazier",tone=.666,send=.43,bounds=(116,2883),
+           focus=[(1,-2),(13,0),(29,-2),(58,-6),(82,-5),(96,-11),(119,-6),(159,-3),(172,-1)],rise=.031)
+    p.arc(m,1,5.926,-25.,.078,341,2721,64,send=.32,shade=.33)
+    p.pick(m,"leather",10,-21.,.04,.545,.157,.114,.836,.23,127,1990)
+    p.pick(m,"buckles",13,-15.,.051,.38,.08,.165,.729,.33,124,2311)
+    p.hit(m,13.42,"brass",-19.,.063,.91,damp=.437,sharp=.42,send=.39)
+    p.hit(m,14.57,"hide",-20.,.057,.911,damp=.37,sharp=.26,send=.26)
+    p.hit(m,26,"frame",-18.,-.15,1.104,damp=.713,sharp=.34,send=.28)
+    p.hit(m,26.18,"brass",-22.,-.145,.827,damp=.368,sharp=.451)
+    p.pick(m,"sleeve",29,-19.,.194,2.115,.207,.275,.713,.23,110,1491)
+    p.cloth(m,34,.302,-20.,.23,"wool",send=.34,fold=.341)
+    p.pick(m,"twill",37,-22.,.127,.185,.146,.612,.681,.24,162,2237)
+    p.creak(m,41,.527,-23.,-.16,169,257,send=.32,colour=1414)
+    p.cloth(m,45,.903,-20.,-.07,"wool",send=.34,fold=.72)
+    p.pick(m,"coat",62,-19.,-.16,2.54,.388,.321,.674,.24,126,1663)
+    p.pick(m,"twill",71,-21.,-.31,.76,.163,.234,.776,.24,146,2491)
+    p.hit(m,74,"hide",-18.,-.24,1.114,damp=.54,sharp=.316)
+    p.hit(m,74.15,"frame",-21.,-.234,.77,damp=.331,sharp=.167)
+    p.pick(m,"oldporter",85,-21.5,-.027,14.941,.169,.56,1.112,.18,211,2258)
+    p.pick(m,"sleeve",106,-20.,.12,1.79,.212,.26,.837,.29,117,2218)
+    p.hit(m,110,"hide",-20.,-.156,1.289,damp=.279,sharp=.251)
+    p.pick(m,"leather",118,-17.,-.151,.345,.192,.17,.792,.32,117,2492)
+    p.hit(m,118.16,"brass",-24.,-.15,.76,damp=.37,sharp=.13)
+    p.cloth(m,133,.415,-24.,.1,"wool",fold=.43)
+    p.hit(m,148,"hide",-17.,.08,.819,damp=.896,sharp=.24,send=.32)
+    p.pick(m,"coat",148,-20.,.083,.34,.212,.328,.783,.26)
+    # One hollow coal cracks open in the grate.
+    p.arc(m,159,.476,-24.,.438,392,3488,49,send=.37,shade=.31)
+    u=secs(.103)
+    crack=m.noise(.103,317,3392)*np.exp(-119.*u)+m.noise(.103,99,381)*np.exp(-69.*u)
+    m.add(164,edge(crack,.001,.022),-18.,.431,.387)
+    p.spill(m,164.15,.261,21,-22.,.421,366,2264,width=.061)
+    p.arc(m,164.431,.118,-19.,.427,1297,3981,133,send=.28)
+    m.space(.641,.021,.479,2164)
 
 
 def toll(m,f,db,pan,tone,life,send):
@@ -204,28 +233,36 @@ def mantle(m,db,pan):
 def ev_half_dead(m):
     # Wind turns the street notice over before the operator can finish
     # reading it. The only answer from the empty street is the echo.
-    p.booth(m,-25.,.986,.49,width=2020,focus=[(1,0),(42,-1),(87,-3),(111,-2),(155,0)])
+    p.booth(m,-25.,.986,.49,[(93,-24.),(138,-27.)],width=2020,focus=[(1,0),(42,-1),(87,-3),(111,-2),(155,0)])
     p.air(m,-19.,-.34,[(1,-7),(22,-4),(47,0),(64,-3),(73,-6),(111,-2),(148,-3),(166,-5)],
           top=334,wash=1765,send=.27)
     toll(m,4,-16.5,.37,291.,4.52,.52)
     p.arc(m,1,3.16,-27.,-.46,317,2855,118,send=.19,shade=.45)
     p.draught(m,8,1.87,-30.,-.48,2119,1760,drag=.64,send=.27)
-    p.pick(m,"envelope",29,-18.,-.27,1.455,.35,.33,1.083,.18)
-    p.paper(m,37,-14.,-.21,1.048,fold=1)
-    p.cloth(m,49,.287,-16.,-.13,"linen")
-    p.arc(m,51,.46,-17.,-.11,686,4512,291,send=.23,shade=.31)
-    p.cloth(m,55,.463,-16.,-.05,"linen",send=.14)
-    for f,pos,d,k in [(67,.19,-16.5,.939),(76,.24,-18.5,1.248),
-                      (92,.35,-19.,1.217),(118,.13,-21.,1.074),(139,-.08,-23.,.79)]:
+    p.pick(m,"envelope",14,-20.,-.27,1.455,.35,.33,1.083,.18)
+    p.paper(m,24,-14.,-.21,1.048,fold=1)
+    p.arc(m,24,.193,-19.,-.24,616,4751,231,send=.21,shade=.41)
+    p.cloth(m,39,.287,-17.,-.13,"linen")
+    p.cloth(m,53,.463,-18.,-.05,"canvas",send=.34)
+    p.pick(m,"hinge",58,-18.,-.37,.705,.247,.243,.541,.57,126,2183)
+    p.hit(m,59,"rail",-18.,-.35,.817,damp=.27,sharp=.52,send=.67)
+    p.hit(m,61.3,"frame",-20.,-.35,.846,damp=.74,sharp=.41,send=.7)
+    p.hit(m,71,"glaze",-23.,.51,1.073,damp=.25,sharp=.43,send=.67)
+    p.hit(m,71.32,"frame",-18.,.51,.851,sharp=.31,send=.71)
+    # A second notice tumbles out from the cart. Leave the street empty.
+    p.creak(m,92.3,.346,-15.,.43,182,111,send=.55)
+    for f,pos,d,k in [(78,-.23,-22.,.939),(89,-.29,-21.,1.248),
+                      (104,-.25,-19.,1.217),(119,-.09,-16.,1.074),(139,-.36,-15.,.79),
+                      (154,-.43,-22.,.93)]:
         p.cloth(m,f,.247/k,d,pos,"linen",fold=.43,send=.29)
         p.arc(m,f-.19,.134/k,d-1.,pos,711,4641,173,send=.28,shade=.71)
         p.hit(m,f+.63,"hide",d-3.,pos,k,damp=.54,sharp=.28,send=.29)
-    p.pick(m,"passingsteps",81,-17.,-.51,8.915,.187,.31,.873,.52,71,2452)
-    p.pick(m,"passingsteps",105,-19.,.43,10.525,.193,.252,.96,.63,94,2248)
-    p.spill(m,114,.863,56,-20.,.34,241,1765,material="grit",width=.49,send=.52)
-    p.pick(m,"hinge",142,-21.,-.57,.705,.417,.281,.539,.69,93,1523)
-    p.hit(m,151,"panel",-20.,-.62,.762,damp=1.56,sharp=.28,send=.86)
-    mantle(m,-24.,-.19)
+    p.paper(m,112,-15.,-.18,.821,fold=0,send=.34)
+    p.spill(m,112,.238,28,-18.,-.19,447,1546,material="water",width=.13,send=.27)
+    p.draught(m,124,.564,-17.,.11,183,581,drag=.59,send=.186)
+    p.paper(m,134,-12.,.09,1.087,fold=1,send=.11)
+    p.arc(m,134,.151,-15.,-.05,640,4654,312,send=.11,shade=.29)
+    mantle(m,-22.,.39)
     m.space(1.367,.051,.57,2228)
 
 

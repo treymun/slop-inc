@@ -16,7 +16,7 @@ def prepare(tid,s):
         s["set_opts"]["win_emit"]=.87
         act(s,11,"pain",[(1,.14),(29,.31),(48,.79),(66,.88),(88,.68),(112,.95),(143,.62)],
             [(1,.57,-.22),(28,.38,-.08),(39,.24,-.73),(62,.13,-.83),(91,.61,-.19),(111,-.12,-.76),(144,.39,-.59)],
-            outfit="ward",cut="ponytail01",standing=True,tight_collar=True,blink=[14,34,47,68,103,116,134],
+            outfit="ward",cut="ponytail01",standing=True,tight_collar=False,blink=[14,34,47,68,103,116,134],
             gripL=[(1,.11),(29,.23),(53,.41),(65,.78),(103,.86),(121,.55),(136,.21),(148,.57)],
             gripR=[(1,.21),(28,.12),(53,.44),(81,.39),(116,.69),(143,.44)])
         pose(s,"Head","x",[(1,-1),(33,-9),(49,7),(70,13),(96,-11),(108,14),(121,7),(148,-4)])
@@ -45,7 +45,7 @@ def prepare(tid,s):
         s["set_opts"].update(tube_e=7.,win_emit=.713)
         act(s,8,"fear",[(1,.39),(17,.64),(38,.42),(63,.47),(76,.89),(94,.69),(113,.92),(144,.83)],
             [(1,.33,-.72),(27,-.49,-.57),(63,-.32,-.67),(76,-.68,.014),(97,-.43,-.66),(118,-.24,.33),(148,-.21,-.11)],
-            outfit="ward",cut="braid01",standing=True,tight_collar=True,blink=[8,32,49,62,81,91,108,123,138],
+            outfit="ward",cut="braid01",standing=True,tight_collar=False,blink=[8,32,49,62,81,91,108,123,138],
             gripL=[(1,.41),(27,.21),(54,.36),(81,.58),(106,.36),(143,.62)],
             gripR=[(1,.53),(38,.31),(76,.74),(106,.41),(139,.69)])
         pose(s,"Head","x",[(1,-11),(17,-24),(33,-8),(55,-22),(67,-18),(74,-39),(99,-26),(112,-48),(141,-29)])
@@ -93,6 +93,15 @@ def direct(tid,s,scene,actors,n):
     if tid=="sy_cysts":
         bed_frame(s["set_opts"],(.156,.124,.083),offset=.122,
                   deflection=[(1,.14),(29,.05),(48,.19),(54,.93),(66,.74),(104,.57),(111,.97),(129,.44),(147,.72)])
+        # At the top of the pan the clock must clear the reading light.
+        for name in ("dm_rlight","dm_rlight_face"):
+            scene.objects[name].hide_render=True
+        scene.objects["clock"].location=(-.32,2.194,1.876)
+        shade=M("8 Reading shade",(.343,.353,.306),rough=.454)
+        box("8 Folded housing",(.361,.14,.071),(-.75,1.88,1.802),shade,.009)
+        box("8 Thumb switch",(.018,.027,.022),(-.57,1.842,1.804),rubber(),.005)
+        for j in range(9):
+            box("8 Perforation",(.009,.003,.016),(-.674+.0095*j,1.81,1.816),rubber(),.001)
         # Actual hinged side chart. The cot has its guard up on the far side
         # only. Chart rides on a nickel spring attached to the lower rail.
         rod("8 Chart hook",(.639,.84,.192),(.639,.837,.502),.011,steel())
@@ -197,8 +206,11 @@ def postcast(tid,s,scene,actors,n):
                    (.248,.044,.027,1.),.86,[(1,.1),(26,.62),(52,.1),(76,.85),(108,.16),(133,.72),(149,.47)])
         skin_detail(a,"Portrait",[(.069,-.079,1.55,.03,.018),(.057,-.068,1.53,.018,.009),
                                    (.044,-.064,1.478,.024,.016)],(.236,.034,.023,1.),.843)
+        turn_under(a)
+        temple(a,scene)
     elif tid=="sy_pulm_oedema":
         print_gown(a,"marsh","dots")
+        turn_under(a)
         understitch(a)
         for part in scene.objects:
             if part.parent!=a["arm"]:continue
@@ -208,8 +220,15 @@ def postcast(tid,s,scene,actors,n):
                 for j in range(0,len(part.data.vertices),36):
                     ring=[part.data.vertices[i] for i in range(j,j+36)]
                     centre=sum((v.co.copy() for v in ring),V((0,0,0)))/36.
-                    factor=1.-.18*min(1.,max(0.,(1.332-centre.z*a["scale"])/.067))
+                    high=min(1.,max(0.,(centre.z*a["scale"]-1.295)/.04))
+                    factor=1.-.18*min(1.,max(0.,(1.332-centre.z*a["scale"])/.067))-.117*high
                     for v in ring:v.co=centre+(v.co-centre)*factor
+                part.data.update()
+            if part.name.startswith(("Patient band","Ward B")):
+                for j in range(0,len(part.data.vertices),32):
+                    ring=part.data.vertices[j:j+32]
+                    centre=sum((v.co.copy() for v in ring),V((0,0,0)))/32.
+                    for v in ring:v.co=centre+(v.co-centre)*.918
                 part.data.update()
     else:
         print_gown(a,"pearl","dots")
@@ -224,4 +243,62 @@ def understitch(a):
         return (w*sin(t),.009-d*cos(t),h-.019*max(0.,cos(t))),b
     W.loft(a,"8 Inner collar",mat,["Spine","neck"],[(1.432,.092,.086,.12),(1.457,.082,.081,.31),
         (1.469,.078,.078,.47),(1.474,.068,.064,.62),(1.467,.055,.049,.68),(1.448,.051,.046,.41)],roll,48,1,False)
+
+
+def turn_under(a):
+    """Continue the exposed edge under the band even when the head tips back."""
+    from collections import Counter
+    skin=portrait(a)
+    seam=Counter(tuple(sorted(edge)) for f in skin.data.polygons for edge in f.edge_keys)
+    boundary=set(j for edge,k in seam.items() if k==1 for j in edge)
+    for shape in skin.data.shape_keys.key_blocks:
+        for j in boundary:
+            p=shape.data[j].co
+            z=p.z*a["scale"]
+            if z>1.51 or z<1.432:continue
+            t=min(1.,(z-1.432)/.032)
+            p.x*=1.-.21*t
+            p.y*=1.-.18*t
+            p.z=(z-.036*t)/a["scale"]
+    skin.data.update()
+
+
+def temple(a,scene):
+    """Comb a few light and dark hairs from the hairline back toward the tie."""
+    import random
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    hair=scene.objects["Hair"]
+    fringe=scene.objects["Loose strands"]
+    fringe.data.materials[0]=W.solid("8 Flax",(.293,.179,.101),.68)
+    # Sweep fine ribbons across the surface without lifting off the scalp.
+    points=[p.co*a["scale"] for p in hair.data.vertices]
+    tree=BVHTree.FromPolygons(points,[tuple(poly.vertices)for poly in hair.data.polygons])
+    rng=random.Random(1994)
+    centre=V((0.,-.012,1.634))
+    for hue,count in [((.144,.081,.044),164),((.27,.16,.083),95),((.364,.25,.152),74)]:
+        vs=[];fs=[]
+        for strand in range(count):
+            angle=rng.uniform(-1.89,1.89)
+            theta=.85+.835*abs(sin(angle))**2
+            root=V((.081*sin(angle),-.064-.037*cos(angle),1.63+.069*cos(angle)))-centre
+            tip=V((.025*sin(angle),.077,1.665+.007*cos(angle)))-centre
+            middle=V((.112*sin(angle),.0,1.658+.115*cos(angle)))-centre
+            side=V((cos(angle),0.,-sin(angle)))
+            fine=rng.uniform(.00011,.00036)
+            prev=None
+            for i in range(18):
+                u=(i+rng.random()*.33)/18.
+                ray=(root*(1.-u)**2+2.*middle*u*(1.-u)+tip*u*u).normalized()
+                hit=tree.ray_cast(centre+.131*ray,-ray,.084)[0]
+                if not hit or hit.z<1.611:
+                    prev=None
+                    continue
+                j=len(vs)
+                pos=hit+ray*(.0004+.00037*sin(u*5.+theta))
+                offset=side*fine*(.17+.83*sin(u*pi)**.5)
+                if prev is not None and (pos-prev).length<.021:fs.append((j-2,j-1,j+1,j))
+                vs.extend([pos-offset,pos+offset])
+                prev=pos
+        W.C.form(a,"Head","8 Comb",np.array(vs),fs,np.zeros((4*len(fs),2)),W.solid("8 Root",hue,.625))
 

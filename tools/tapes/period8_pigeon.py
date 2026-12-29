@@ -282,6 +282,19 @@ def dolly(a,n,scene):
     panel((.821,.519,.84),(.18,.27,.046),21.,.471,(1.,.814,.583),True,.169)
     key_power(panel((.918,-.239,.514),(.861,.11,.014),7.6,.28,(.63,.79,1.),True,.07),
                [(1,.1),(117,.43),(121,7.61),(137,4.7),(145,3.1)])
+    # On the reverse the pale unclaimed letter, just out of frame, is a
+    # broad low reflection in the actor’s face. Let its return die away
+    # as he releases the strap. Keep a darker plane on his far cheek.
+    # Aim the soft edge above the forearm so there is still detail in
+    # the gauze after making the positive print.
+    key_power(panel((-.126,-.314,1.411),(-.361,.123,1.403),12.,.241,
+                    (1.,.896,.766),False,.213,"Reply paid"),
+              [(1,0.),(32,0.),(33,4.9),(38,6.7),(42,4.7),(46,1.3),(47,0.)])
+    crease=L.light("Creased letter","SPOT",(-.133,-.276,1.392),(1.,.914,.766),
+                   16.,size=.127,spot=53,shadow=False)
+    crease.rotation_euler=(V((-.357,.121,1.361))-crease.location).to_track_quat("-Z","Y").to_euler()
+    crease.data.spot_blend=.947
+    key_power(crease,[(1,0.),(32,0.),(33,14.7),(38,19.1),(42,14.1),(46,4.1),(47,0.)])
     scene.view_settings.exposure=-.937
     def view(f):
         p=a["bp"]["Head"][f-1]+V((.0,-.021,.073))

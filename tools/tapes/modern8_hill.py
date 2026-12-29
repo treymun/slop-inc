@@ -39,17 +39,21 @@ def prepare(tid,s):
          (117,.0,.419),(173,.213,.471)],cut="short02",shirt="canvas",tuck=True,
          lived=True,pocket=False,gripR=[(1,.724),(9,.753),(19,.749),(24,.086),(26,.106),
            (33,.119),(57,.276),(116,.357),(153,.143),(180,.347)],gripL=[(1,.517),(55,.283)])
-    pose(s,"Head","x",[(1,14),(13,12),(20,9),(29,-6),(42,-19),(55,-13),(112,-19),(180,-23)])
-    pose(s,"Head","y",[(1,-4),(24,-7),(33,-19),(46,-38),(93,-33),(169,-27)])
+    pose(s,"Head","x",[(1,-7),(13,-11),(20,-9),(29,-7),(42,-21),(55,-39),
+        (112,-24),(154,-21),(168,-27),(180,-37)])
+    pose(s,"Head","y",[(1,-18),(24,-19),(33,-16),(46,19),(62,23),(93,14),
+        (136,49),(164,31),(177,42)])
     pose(s,"Spine02","x",[(1,14),(19,16),(34,2),(51,-6),(89,-3),(171,-6)])
     pose(s,"Spine","y",[(1,-1),(28,-3),(46,-11),(93,-7),(153,-5)])
     act(b,9,"shock",[(1,.086),(17,.117),(27,.541),(43,.693),(69,.463),(108,.352),(150,.659),(168,.581)],
-        [(1,-.147,-.541),(17,-.537,.06),(26,.234,.361),(51,.019,.194),(164,.244,.31)],
+        [(1,-.147,-.541),(17,-.537,.06),(26,.234,.361),(51,.019,.194),(164,-.48,.51)],
         blink=[11,25,64,148],cut="ponytail01",outfit="zipper",dye=1,
         gripL=[(1,.697),(16,.784),(22,.671),(26,.72),(42,.76),(88,.61),(161,.74)],
         gripR=[(1,.537),(21,.464),(44,.086),(66,.156),(111,.486),(167,.617)])
-    pose(b,"Head","x",[(1,16),(14,7),(20,-4),(31,-14),(87,-16),(145,-24),(178,-22)])
-    pose(b,"Head","y",[(1,3),(12,-8),(29,25),(67,32),(112,41),(178,52)])
+    pose(b,"Head","x",[(1,-4),(14,-17),(20,-27),(31,-53),(41,-47),
+        (55,-31),(87,-16),(145,-43),(158,-20),(169,-32),(180,-43)])
+    pose(b,"Head","y",[(1,3),(12,-8),(22,16),(37,-28),(54,-27),
+        (112,-16),(145,-31),(159,8),(174,-13),(180,-23)])
     pose(b,"Spine02","x",[(1,5),(26,-3),(37,-9),(93,-5),(141,-8)])
     pose(b,"Spine","y",[(1,7),(22,11),(34,17),(151,28)])
     def sky(f,x,y,z,a,b):
@@ -195,25 +199,24 @@ def roadside(n):
     amber=M("8 Sodium",(.16,.08,.04),emit=(1.,.416,.097),emit_strength=3.117)
     shrub=M("8 Oak",(.012,.018,.021),rough=.94)
     for sign in (-1,1):
-        edge=[]
         for j in range(28):
             x=(.46*j+1.94)*sign
             y=8.+.113*j+sin(1.41*j)
-            height=.41+.016*j+r.uniform(.12,.96)
+            height=.49+.024*j+r.uniform(.09,.97)
             rod("8 Bough",(x,y,-.67),(x,y,height),r.uniform(.029,.069),black,7)
             for k in range(3):
                 sphere("8 Scrub",(x+r.uniform(-.31,.31),y+r.uniform(-.22,.22),height+.11*k),
                        r.uniform(.18,.46),shrub,(1.1,1.1,.86))
-        for j in range(102):
-            x=sign*j*.357
+        for j in range(264):
+            x=sign*j*.399
             y=78.+.41*j+3.*sin(.131*j)
-            z=-2.831+.108*j+1.06*sin(.061*j)
+            z=-2.771+.052*j+1.73*sin(.047*j+1.29*sign)+.42*cos(.14*j)
             p=V((x,y,z))
             if j%2==0:
-                q=p+V((.079,r.uniform(.4,1.31),r.uniform(-.43,1.91)))
-                box("8 Hill",(.871,4.,14.),q-U*7.,shrub)
-            for k in range(r.randint(1,3)):
-                dot=p+V((r.uniform(-.34,.34),-.737*k-1.71,r.uniform(-1.17,.31)))
+                q=p+V((.079,r.uniform(.4,1.31),r.uniform(-.43,.79)))
+                box("8 Hill",(1.31,4.,24.),q-U*12.,shrub)
+            for k in range(r.choice([0,0,0,1,1,1,2,3])):
+                dot=p+V((r.uniform(-.34,.34),-.737*k-1.71,r.uniform(-3.17,.31)))
                 L.ball("8 Hillside",r.uniform(.029,.107),dot,r.choice([cold,amber,amber,white]),1)
     # A winding road in the deep valley, painted with pairs of headlamps.
     def road(t):
@@ -234,7 +237,7 @@ def roadside(n):
             sphere("8 Beam",(.06,.73*sig,.744),.162,white if speed<0 else tail,(.671,1.,.683),q)
     group=[spectator((x,y,-.067),yaw,mode,at,False,False,.113+.057*sin(x))
         for x,y,yaw,mode,at in ((-2.137,.724,191,"point",41),(-2.791,.626,146,"watch",37),
-             (2.157,.317,231,"camera",47),(3.011,1.391,186,"phone",66),(-3.301,1.631,176,"phone",28),
+             (3.011,1.391,186,"phone",66),(-3.301,1.631,176,"phone",28),
              (3.511,.167,207,"point",69),(4.209,.918,216,"watch",93))]
     ensemble(group,n,183,4)
 
@@ -246,20 +249,28 @@ def finder(a,n):
                  (.01175,-.04498,.99892))).to_quaternion()
     def axis(f):
         released=H.keyed([(1,.0),(26,.0),(36,.417),(52,1.)],f)
-        return (Quaternion((1.,.0,.0),H.keyed(DIAL,f)-released*.11)@seat
+        q=(Quaternion((1.,.0,.0),H.keyed(DIAL,f)-released*.11)@seat
                @Quaternion(U,1.291-.34*released)
                @Quaternion((.0,1.,.0),.031+.774*released))
+        # Let the fingertips trail a relaxing forearm without folding
+        # through the wrist when the shoulder swings away from the knob.
+        if f>24:
+            along=(a["bp"]["RightHand"][f-1]-a["bp"]["RightForeArm"][f-1]).normalized()
+            relax=(q@V((1.,.0,.0))).rotation_difference(along)
+            weight=H.keyed([(24,.0),(32,.87),(44,1.)],f)
+            q=q.slerp(relax@q,weight*max(0.,1.-.39/max(.001,relax.angle)))
+        return q
     # The finger tips rest over the scalloped rim, palm facing the ground.
     path=[]
     for f in range(1,n+1):
         slip=V(H.keyed([(1,(.0,.0,.0)),(20,(.0,.0,.0)),
-                (24,(-.003,.0,.018)),(29,(-.069,-.017,.079)),(33,(-.106,-.013,.079)),(37,(-.11,.009,.057)),
-                (51,(-.113,-.104,-.227)),(72,(-.181,-.149,-.387))],f))
+                (24,(-.003,.0,.018)),(29,(-.014,-.021,.083)),(33,(-.014,-.069,.069)),(37,(-.024,-.103,.024)),
+                (46,(-.057,-.118,-.186)),(53,(-.066,-.118,-.299)),(72,(-.181,-.149,-.387))],f))
         w=H.keyed([(1,1.),(54,1.),(72,.437),(87,.051),(115,.0)],f)
         centre=Quaternion((1.,.0,.0),H.keyed(DIAL,f))@V((-.018582,-.090454,.046836))
         path.append((f,FOCUS+slip+centre,w))
     plant(a,"Right",path,[(1,(-.318,-1.273,1.19)),(26,(-.337,-1.256,1.171)),
-       (45,(-.46,-1.261,1.107)),(98,(-.513,-1.267,1.09))])
+       (35,(-.424,-1.327,1.134)),(45,(-.514,-1.348,1.107)),(98,(-.513,-1.267,1.09))])
     align(a,"Right",axis,[(1,1.),(47,1.),(68,.23),(83,.0)])
     plant(a,"Left",[(1,(-.803,-.686,.974),.47),(42,(-.94,-.814,1.131),.519),
         (132,(-.943,-.857,.968),.371)],[(1,(-1.04,-1.161,1.14)),(83,(-1.098,-1.081,1.131))])
@@ -326,7 +337,7 @@ def direct(tid,s,scene,actors,n):
        [(1,7.317),(25,6.21),(44,2.317),(97,2.17),(164,6.976)],.619)
     # Headlamps wash across the hill behind the recorder.
     bounce((2.649,-4.961,.471),(.011,-.699,1.333),(1.,.734,.511),
-       [(1,13.17),(19,47.66),(26,139.419),(33,210.371),(39,109.137),(43,67.311),
+       [(1,13.17),(19,47.66),(26,101.419),(33,143.371),(39,83.137),(43,57.311),
           (47,24.719),(56,.0)],1.583,True)
     focus(scene,[(1,1.527),(12,1.611),(19,1.314),(27,1.378),(34,1.947),
        (41,3.371),(47,37.14),(73,317.),(86,1871.),(92,42.),(97,4.061),
@@ -335,10 +346,34 @@ def direct(tid,s,scene,actors,n):
        (61,.178),(89,.023),(98,.427),(106,.211),(129,-.029),(152,.307),(177,.421)])
 
 
+def crossing(a,delay):
+    """Sight along the moving point. The two observers still look down
+    at the knob, then at one another, before following it across the sky."""
+    aim=empty("8 Tracking")
+    aim.rotation_mode="QUATERNION"
+    turn=a["arm"].pose.bones["Head"].constraints.new("COPY_ROTATION")
+    turn.target=aim
+    turn.target_space=turn.owner_space="WORLD"
+    for i,m in enumerate(skin_frames(a,"Head")):
+        f=i+1
+        natural=a["mats"]["Head"][i].to_quaternion()
+        front=m.to_quaternion()@V((0.,-1.,0.))
+        target=line(-13.75+21.06*f/180.,12.51+9.63*f/180.)
+        track=front.rotation_difference(target)
+        grip=H.keyed([(1,.0),(24+delay,.0),(45+delay,.67),(88,.637),
+           (137,.594),(154,.36 if not delay else .57),(174,.74),(180,.81)],f)
+        q=natural.slerp(track@natural,min(grip,.586/max(.001,abs(track.angle))))
+        if aim.rotation_quaternion.dot(q)<0.:q.negate()
+        aim.rotation_quaternion=q
+        aim.keyframe_insert("rotation_quaternion",frame=f)
+
+
 def postcast(tid,s,scene,actors,n):
     a,b=actors["patient"],actors["extra0"]
     collar_fit(a,-.005)
     collar_fit(b,.102)
     finder(a,n)
     torch(b,n)
+    crossing(a,9)
+    crossing(b,0)
 

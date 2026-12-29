@@ -64,7 +64,7 @@ def prepare(s):
           (53,.557,-.691),(71,.337,-.47),(83,.013,.216),(91,-.114,.123),
           (101,.147,.069),(109,.171,.146),(111,-.761,.139),(122,-.449,-.587),
           (147,-.111,-.761),(158,-.441,-.63),(172,.04,-.793),(186,-.614,-.71),(201,.21,.07)],
-        [27,43,74,102,113,126,151,191],hat=False,cut="receding",tight_collar=False,
+        [27,43,74,102,113,126,151,191],hat=False,cut="short04",tight_collar=False,
         lids=[(1,.179),(35,.17),(61,.19),(76,.271),(91,.396),(107,.06),
              (126,.217),(143,.361),(164,.119),(182,.141),(191,.314)],
         gripR=[(1,2./3.),(205,2./3.)],
@@ -304,7 +304,7 @@ def canvas(n,iron):
     oak,stain,dark=W.wood(),W.brown(),W.rivet()
     cloth=layered("Soaked drill",(.043,.037,.029),(.347,.274,.167),11,.013,.864,.0,.17)
     ropey=layered("Guy rope",(.071,.043,.024),(.393,.329,.19),11,.034,.697)
-    shade=L.mat("Sky",(.246,.379,.521),emit=(.433,.536,1.),emit_strength=.83)
+    shade=L.mat("Sky",(.246,.379,.521),emit=(.433,.536,1.),emit_strength=.431)
     rng=random.Random(3914)
     W.floor(91,oak,stain,iron)
     # Shelter top sags under the rain between the ropes.
@@ -346,15 +346,35 @@ def canvas(n,iron):
     for side in (-1.,1.):
         skin("Fly",[[(2.793*side+.081*cos(t*19.71+z),t,z) for t in
               (i*.091-2.49 for i in range(61))] for z in (-.3,.18,1.,1.7,2.16,3.1)],cloth)
-    for i in range(53):
-        x,y=rng.uniform(-1.721,-.731),rng.uniform(2.797,3.11)
+    # Beyond the slit in the fly, the silhouettes of winter hedges
+    # shiver in the gusts. Let rain read only against these.
+    thicket=L.mat("Thicket",(.027,.033,.047),emit=(.417,.503,.781),emit_strength=.147)
+    for j,x0 in enumerate((-1.79,-1.173,-.179,.61,1.219)):
+        ash=pivot("Bare bough",(x0,3.126,.0))
+        dx=rng.uniform(-.26,.26)
+        prop(rod("Ash",(.0,.0,-.07),(dx,.0,2.43),.041,thicket),ash)
+        for k in range(21):
+            sign=rng.choice((-1,1))
+            z=rng.uniform(.37,2.341)
+            s=z/2.43*dx
+            start=V((s,.0,z))
+            end=start+V((sign*rng.uniform(.09,.47),-.049,rng.uniform(.117,.67)))
+            prop(rod("Limb",tuple(start),tuple(end),rng.uniform(.003,.016),thicket),ash)
+            for i in range(4):
+                p=start.lerp(end,.317+i*.211)
+                prop(rod("Twig",p,p+V((rng.uniform(-.114,.116),.0,.113)),.004,thicket),ash)
+        for f in range(1,206,4):
+            delta=damp(f,37.,11.,17.)+.73*damp(f,109.,21.,11.)+1.13*damp(f,191.,13.,11.)
+            ash.rotation_euler.y=.039*sin(f*.19+.317*j)+.067*delta
+            ash.keyframe_insert("rotation_euler",frame=f)
+    for i in range(63):
+        x,y=rng.uniform(-1.721,-.731) if i%2 else rng.uniform(.6,1.127),rng.uniform(2.797,3.11)
         h=rng.uniform(.014,.141)
         rain=rod("Rain",(.0,.0,.0),(.011,.0,h),.00141,shade)
         phase=rng.random()
-        for f in range(1,50):
+        for f in range(1,119,2):
             key(rain,f,(x+.081*sin(f*.13),y,2.661*((phase-f*.126)%1.)))
-    dust(19,(-.17,.23,1.383),(-.713,.741,-.34),33,21,.361,171)
-    dust(89,(.317,.16,1.16),(-.216,-.113,-.27),21,79,.731,88)
+    dust(19,(-.17,.81,1.383),(-.713,.741,-.34),21,21,.137,171)
     for k,(x,y) in enumerate(((-1.76,2.071),(-2.391,1.783),(.767,1.819),(1.149,1.561))):
         crate=pivot("Trunk",(x,y,.0),-14+17*k)
         box("Army chest",(.601,.416,.39),(.0,.0,.196),stain,crate)

@@ -5,6 +5,35 @@ Shoulder remains attached to the animated clavicle throughout.
 from modern8_practical import *
 
 
+def ease_stride(a,scene,windows):
+    """Join unmatched gait phases at rotation level, keeping the travelled
+    distance, IK targets and the performer's original timing on either side.
+    Windows include the untouched poses just before and after each join."""
+    bones=[p for p in a["arm"].pose.bones if p.rotation_mode=="QUATERNION"]
+    hips=a["arm"].pose.bones["Hips"]
+    root=a["root"]
+    for start,end in windows:
+        samples=[]
+        for f in range(start,end+1):
+            scene.frame_set(f)
+            samples.append(([p.rotation_quaternion.copy() for p in bones],
+                (a["arm"].matrix_world@hips.head).z,root.delta_location.z))
+        for f,z in ((start,samples[0][2]),(end,samples[-1][2])):
+            root.delta_location.z=z
+            root.keyframe_insert("delta_location",index=2,frame=f)
+        for f in range(start+1,end):
+            t=(f-start)/(end-start)
+            w=min(1.,sin(pi*t)**2*1.24)
+            angles,h,z=samples[f-start]
+            for bone,q,lo,hi in zip(bones,angles,samples[0][0],samples[-1][0]):
+                if abs(q.dot(lo))>.999999 and abs(q.dot(hi))>.999999:continue
+                bone.rotation_quaternion=q.slerp(lo.slerp(hi,t),w)
+                bone.keyframe_insert("rotation_quaternion",frame=f)
+            goal=samples[0][1]*(1.-t)+samples[-1][1]*t
+            root.delta_location.z=z+w*(goal-h)
+            root.keyframe_insert("delta_location",index=2,frame=f)
+
+
 def plant(a,side,keys,guides,start=1):
     controls=[]
     for bone in ("Arm","ForeArm","Hand"):

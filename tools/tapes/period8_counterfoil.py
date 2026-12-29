@@ -83,7 +83,7 @@ def stance(a,c,n):
           (129,1.,(.096,-.714,-.631),(.976,.011,.059)),
           (173,1.,(.079,-.619,-.763),(.913,.037,.013))])
     palm(a,"Left",FOLD)
-    shirt(a,(.367,.351,.27),True,True)
+    shirt(a,(.367,.351,.27),False,True)
     pea(c,(.097,.069,.041),False,True)
 
 
@@ -102,6 +102,51 @@ def basis(f):
     return Matrix((u,w.cross(u),w)).transposed()
 
 
+def ease(a,tall=False):
+    """At full turn the neckband can leave a hard edge either side
+    of the jaw. Smooth the last short rows after skinning, leaving the
+    lips, ears, scalp and all of the actor's expressions alone."""
+    ob=next((o for o in a["arm"].children if o.name.startswith("Portrait")),None)
+    if ob is None:
+        return
+    if tall:
+        mesh=ob.data
+        channels=[mesh.vertices]
+        if mesh.shape_keys:
+            channels.extend(k.data for k in mesh.shape_keys.key_blocks)
+        for i,v in enumerate(mesh.vertices):
+            x,y,z=v.co*a["scale"]
+            # Taper the knot at the neck bone under a rigid starched shirt.
+            delta=.167*exp(-((z-1.447)/.029)**2)
+            if z>1.494 or y<-.103:
+                continue
+            step=V((x+.004,y+.013,.0))*(-delta/a["scale"])
+            for arr in channels:
+                arr[i].co+=step
+    group=ob.vertex_groups.new(name="Lower nape")
+    for v in ob.data.vertices:
+        x,y,z=v.co*a["scale"]
+        w=min(1.,(1.513-z)/.031,(y+.115)/.041)
+        if w>0.:
+            group.add([v.index],w,"REPLACE")
+    cloth=ob.modifiers.new("Nape","SMOOTH")
+    cloth.vertex_group=group.name
+    cloth.factor=.743
+    cloth.iterations=7
+
+
+def shoulder(a,arch=False):
+    """Shape the seam of the flannel to the low shoulder of the seated body."""
+    donor=next(o for o in a["root"].children if o.name.startswith("Flannel"))
+    for v in donor.data.vertices:
+        t=max(.0,min(1.,(v.co.z-1.219)/.161))
+        width=max(.0,abs(v.co.x+.004)-.051)
+        v.co.z-=.37*width*t*t*(3.-2.*t)
+        if arch:
+            v.co.x+=(v.co.x+.004)*t*t*.054
+            v.co.z+=t*t*.049*width
+
+
 def direct(s,scene,actors,n):
     a,c=actors["patient"],actors["extra0"]
     from period8_action import turn
@@ -109,14 +154,12 @@ def direct(s,scene,actors,n):
     turn(c,n,[26,51,76,101,126,151])
     stance(a,c,n)
     # A turned-down collar, clear of both sides of the jaw as
-    # the porter passes. Tuck the high point of each strap into the seam.
+    # the porter passes.
     for ob in a["root"].children:
         if ob.name.startswith("Neckband"):
             for v in ob.data.vertices:
-                v.co.z-=max(.0,v.co.z-1.36)*.611
-        if ob.name.startswith("Braces"):
-            for v in ob.data.vertices:
-                v.co.z-=max(.0,v.co.z-1.369)*.571
+                v.co.z-=max(.0,v.co.z-1.36)*.391
+    shoulder(a,True)
     seated(a,n)
     W.wipe()
     o=warrant(a,n)

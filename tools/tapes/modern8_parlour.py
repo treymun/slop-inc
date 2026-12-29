@@ -53,7 +53,9 @@ def prepare(tid,s):
              gripL=[(1,.08),(32,.14),(66,.34),(105,.26),(124,.17),(155,.13),(171,.31)])
         # Lower the wrists for the opening and first expression of relief.
         # The forceful second movement interrupts it before she looks up.
-        s["clips"]=[dict(clip="Head_Hold_in_Pain",speed=.756,loops=2,**{"from":0,"to":88})]
+        # Use two takes of the gesture so that the wrists descend with the
+        # sigh instead of resetting to the first pose on frame 118.
+        s["clips"]=[dict(clip="Head_Hold_in_Pain",speed=.756,blend=k,**{"from":0,"to":88}) for k in (0,17)]
         s["reach"]=[]
         for side,dx in (("Left",.222),("Right",-.211)):
             off=6 if dx<0 else 0

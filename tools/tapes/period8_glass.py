@@ -340,12 +340,19 @@ def exposure(a,n,scene):
             return x,PLANE+sign*(y-PLANE),z
         panel(reflect((.381,-.238,1.726)),reflect((-.186,.09,1.47)),17.3*k,.261,(1.,.69,.361))
         panel(reflect((-.861,.371,1.379)),reflect((-.226,.0,1.396)),17.7*k,.348,(.684,.757,.937))
-        panel(reflect((-.398,-.29,1.666)),reflect((-.166,.093,1.476)),3.3*k,.311,(1.,.83,.72),False)
+        fill=panel(reflect((-.398,-.29,1.666)),reflect((-.166,.093,1.476)),3.3*k,.311,(1.,.83,.72),False)
+        # The shaving bounce sits between the lamp and the glass.
+        # Let it fall away with the lamp when the blind covers the
+        # aperture. Otherwise its emitting plane bisects three pleats.
+        key_power(fill,[(1,3.3*k),(152,3.3*k),(155,1.2*k),(157,.0)])
     panel((.284,.096,1.159),(-.181,-.196,.981),5.6,.417,(1.,.763,.41),False)
     door=panel((.391,-1.901,1.689),(-.17,-.939,1.561),1.,.118,(.74,.836,1.),True,1.571,"Latch light")
     key_power(door,[(1,.47),(108,.471),(113,34.),(124,46.),(134,3.71),(144,1.18),(155,.47)])
     panel((-.581,.213,1.947),(-.29,-.344,1.561),5.8,.717,(.971,.831,.691),False)
-    panel((-.117,-.374,1.261),(-.223,-.217,.934),2.7,.191,(.681,.836,.981),False,.034)
+    key_power(panel((-.117,-.374,1.261),(-.223,-.217,.934),2.7,.191,(.681,.836,.981),False,.034),
+              [(1,2.7),(152,2.7),(157,.0)])
+    key_power(panel((-.717,.374,1.747),(-.276,-.317,1.507),.0,.447,(1.,.813,.703),False,.761),
+              [(1,.0),(152,.0),(157,2.94),(163,3.17)])
     scene.view_settings.exposure=-.821
     def through(f):
         h=V(a["bp"]["Head"][f-1])

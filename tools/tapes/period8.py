@@ -499,14 +499,23 @@ def direct(tid, spec, scene, actors, n):
 
 
 def postcast(tid, spec, scene, actors, n):
+    if tid in ("tx_barn","ev_first_death"):
+        from period8_billet import band
+        band(actors["patient"])
+    if tid=="ev_cure":
+        from period8_billet import band
+        from period8_counterfoil import ease
+        for name in ("patient","extra0","extra3"):
+            band(actors[name])
+            ease(actors[name])
     if tid=="ab_lab":
         from period8_vigil import squeeze
         squeeze(actors["patient"])
-    if tid=="ev_discovered":
+    if tid in ("ev_discovered","ev_cure_half"):
         from period8_vigil import close_hand
         close_hand(actors["patient"],"Right",[
-             [(0,0,0),(0,0,0),(1,2,0)],[(0,-1,0),(-1,-4,-1),(-4,-9,-2)],
-             [(0,1,0),(1,3,0),(2,5,-1)],[(0,3,0),(-2,7,-2),(-4,13,-4)],
+             [(1,0,0),(2,-3,2),(5,.39,12)],[(0,-1,0),(-1,-4,-1),(-4,-9.27,-2)],
+             [(0,1,0),(0,3,-1),(-2,4.7,-7)],[(0,3,0),(-2,7,-2),(-4,13,-4)],
              [(0,5,0),(-1,10,-1),(-6,19,-4)]],[(1,1.),(n,1.)])
     if tid=="sy_pneumonia":
         from period8_gutter import comb
@@ -517,13 +526,16 @@ def postcast(tid, spec, scene, actors, n):
         for a in actors.values():
             band(a)
         cold(actors['patient'])
-    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema","ab_drug","sy_immune_supp","ab_lab","ev_discovered","ev_research"):
+    if tid in ("sy_coma","sy_pneumonia","sy_abscesses","tx_blood","ab_spore","sy_pulm_oedema","ab_drug","sy_immune_supp","ab_lab","ev_discovered","ev_research","ev_cure_half","ev_spread"):
         from period8_billet import band
         for a in actors.values():
             band(a)
             if a.get("tippet"):
                 from period8_ward import throat
                 throat(a)
+    if tid in ("ab_lab","sy_immune_supp","ev_cure_half"):
+        from period8_counterfoil import ease
+        ease(actors["patient"],tid=="ab_lab")
     if tid in ("ab_horde","ab_heat"):
         from period8_stave import nape
         from period8_runner import underchin

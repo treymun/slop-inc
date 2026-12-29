@@ -315,7 +315,24 @@ def postcast(tid,s,scene,actors,n):
             elbow=V(H.keyed(guides,f))
             preferred=shoulder+m.to_quaternion()@V((sign*.171,-.179,-.071))
             weight=gain+(1.-gain)*amt
-            contact.append((f,tuple(base.lerp(p,amt/max(weight,.0001))),weight))
+            target=base.lerp(p,amt/max(weight,.0001))
+            if side=="Left" and (89<f<100 or 117<f<126):
+                # The two ends of this movement are on opposite sides of
+                # his cheek. Pass outside the ear and round the brow on both
+                # journeys, without moving the downward strike or the switch.
+                travel=H.keyed([(90,(.139,-.087,.064)),
+                    (91,(.172,-.108,.067)),(92,(.203,-.146,.079)),
+                    (93,(.202,-.201,.096)),(94,(.168,-.251,.114)),
+                    (95,(.124,-.289,.128)),(96,(.092,-.319,.134)),
+                    (97,(.077,-.367,.137)),(98,(.076,-.419,.144)),
+                    (99,(.08,-.465,.15)),(117,(.069,-.373,.078)),
+                    (118,(.105,-.301,.083)),(119,(.151,-.234,.086)),
+                    (120,(.19,-.184,.086)),(121,(.202,-.149,.084)),
+                    (122,(.189,-.129,.078)),(123,(.168,-.109,.072)),
+                    (124,(.147,-.092,.067)),(125,(.131,-.086,.062))],f)
+                target=m@(origin+V(travel))
+                weight=1.
+            contact.append((f,tuple(target),weight))
             guide.append((f,tuple(elbow.lerp(preferred,amt))))
             drive.append((f,max(amt,H.keyed(grip,f))))
             prop=Quaternion(U,pi-.08)@Quaternion(V((1.,0.,0.)),pi if side=="Left" else .0)

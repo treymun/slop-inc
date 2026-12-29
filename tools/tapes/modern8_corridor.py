@@ -73,6 +73,8 @@ def postcast(tid,s,scene,actors,n):
         uniforms(actors,[None,"ice"])
         bracelet(actors["patient"])
     elif tid=="ab_horde":
+        from modern8_contact import ease_stride
+        ease_stride(actors["patient"],scene,[(142,156)])
         uniforms(actors,["iron","clay"])
 
 
@@ -93,6 +95,17 @@ def hive(s):
         c["yaw"]=[0,5,-4][j]
         c["pose_add"]=[]
         c["clips"][0].update(speed=.031)
+        # The held lead-in has no stride. Match the planted left shoe
+        # instead, blending the second pass through the end of the first.
+        walk=c["clips"][1]
+        walk.update(loops=1,accumulate=False,keep=False)
+        walk_again=dict(walk,blend=7)
+        c["clips"].append(walk_again)
+        yaw=radians(c["yaw"])
+        step=V((.039*cos(yaw)+.557*sin(yaw),.039*sin(yaw)-.557*cos(yaw),0.))
+        start=1.+2./.031+68.
+        c["path_linear"]=True
+        c["path"]=[[f,list(step*max(0.,min(1.,(f-start)/7.)))] for f in range(133,143)]
         pose(c,"Head","x",[(1,[21,14,28][j]),(40,[22,16,27][j]),(47,-5),(54,1),(110,1),(119,-2),(148,1),(199,4)])
         pose(c,"Head","z",[(1,[6,-8,10][j]),(42,0),(52,36),(57,33),(110,33),(118,-37),(124,-34),(171,-34),(191,0)])
         pose(c,"Head","y",[(1,[3,7,-5][j]),(46,0),(55,6),(113,4),(124,-5),(188,1)])

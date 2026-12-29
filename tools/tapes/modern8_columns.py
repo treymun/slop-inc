@@ -29,7 +29,7 @@ def prepare(tid,s):
          (146,.73,.411),(158,.19,.12),(167,-.27,.187),(175,.33,.81)],
         cut="ponytail01",outfit="cardigan",dye=4,
         blink=[7,22,43,69,88,113,123,146,162,171,179],
-        gripL=[(1,.554),(33,.581),(51,.596),(89,.558),(159,.513),(176,.578)])
+        gripL=[(1,.596),(33,.614),(51,.596),(89,.591),(159,.562),(176,.593)])
     act(lead,6,"calm",[(1,.137),(37,.234),(45,.491),(128,.637),(159,.39)],
         [(1,.29,.13),(39,.27,.81),(71,.279,.61),(123,-.431,.611),(176,.714,.447)],
         cut="short04",shirt="oxford",pocket=False,tie=False,lived=True,tuck=True,
@@ -268,10 +268,18 @@ def direct(tid,s,scene,actors,n):
     for i,spot in enumerate(s["set_opts"]["_spots"]):
         x,y,z=spot["pos"]
         if y<9.91 or (y<11.4 and 1.6<x<4.2):continue
-        places.append(spectator((x,y,z),spot["yaw"],r.choice(("watch","clap","cheer","phone","point")),
-                r.randint(64,102),tilt=.681))
+        action=r.choice(("watch","clap","cheer","phone","point"))
+        moment=r.randint(64,102)
+        if y<23.:
+            # Some people have the camera up before she raises the fan.
+            # A few are still picking out the right patch of sky.
+            if i%5<2:action,moment=("camera" if i%2 else "phone"),i%41-33
+            elif action=="point":moment=4+i%23
+        places.append(spectator((x,y,z),spot["yaw"],action,moment,tilt=.681,
+                        h=.951+.047*sin(i*3.117)))
     ensemble(places,n,235,dress=[(.617,.609,.479),(.091,.216,.194),(.637,.297,.16),
-        (.13,.164,.137),(.286,.141,.063),(.139,.078,.047),(.233,.129,.286)])
+        (.13,.164,.137),(.286,.141,.063),(.139,.078,.047),(.233,.129,.286)],
+        individual=True)
     bounce((4.917,4.366,3.014),(5.361,5.563,1.141),(1.,.814,.627),
              [(1,8.17),(83,9.36),(84,.13),(138,1.79),(174,1.671)],1.14)
     bounce((6.136,5.093,2.814),(4.316,5.631,1.431),(.381,.679,.987),

@@ -100,6 +100,12 @@ def direct(s,scene,actors,n):
     stool(-.216,.622,.489)
     desk(-.23,.032,.721,1.191,.609)
     taper((-.421,-.007,.721),n,73,4.71,129)
+    # At this exact angle the wick passes between camera and hand.
+    # A small silk screen softens its moving shadow at the cuff.
+    wick=next(obj.data for obj in scene.objects if obj.type=="LIGHT" and obj.name.startswith("Candle"))
+    for f,k in ((1,True),(43,False),(98,True)):
+        wick.use_shadow=k
+        wick.keyframe_insert("use_shadow",frame=f)
     letter(a)
     wristband()
     dress_table()
@@ -128,6 +134,16 @@ def grip(a):
         for j,k in ((1,.113),(2,.559),(3,1.13)):
             for i,w in G.WEIGHTS[f"finger{digit+1}-{j}.R"]:
                 press[i]+=w*k*np.array(vector)
+    flex=[
+        [(1.,-.4,.0),(2.,1.,3.),(5.,3.,12.)],
+        [(0.,0.,0.),(0.,0.,0.),(0.,0.,0.)],
+        [(0.,0.,0.),(-1.,0.,-1.),(-4.,1.,-7.)],
+        [(.0,1.,.0),(-2.,5.,-1.),(-7.,13.,-6.)],
+        [(.0,3.,.0),(-3.,9.,-4.),(-11.,19.,-11.)]]
+    for digit,delta in enumerate(flex):
+        for j,offset in enumerate(delta):
+            for i,w in G.WEIGHTS[f"finger{digit+1}-{j+1}.R"]:
+                press[i]+=w*.001*np.array(offset)
     wrist=C.rest(a,"RightHand")
     basis=G.basis(wrist-C.rest(a,"RightForeArm"),np.array((0.,-1.,.13)))
     base,_,_,_=G.glove(1,False,"Right")
@@ -140,8 +156,16 @@ def grip(a):
     swell=np.exp(-d**2.3)
     C.keys(ob,base@basis.T+wrist,(swell[:,None]*np.array((.0,-.009,.019)))@basis.T,a["scale"],"Welt",
         [(1,.636),(26,.736),(49,.974),(75,1.),(95,1.)])
+    # The camera catches the back of his hand only for a second and
+    # the projector is small. Carry the rise out of the rolled cuff,
+    # with a darker lower edge and the crest catching the wick.
+    surface=np.exp(-np.linalg.norm((base-np.array((.043,-.009,.014)))/
+                np.array((.029,.021,.018)),axis=1)**2.63)
+    push=surface[:,None]*np.array((.001,-.004,.034))
+    C.keys(ob,base@basis.T+wrist,push@basis.T,a["scale"],"Knuckle",
+         [(1,.0),(34,.0),(43,.894),(52,.98),(61,1.),(94,1.),(101,.0)])
     patch=ob.data.attributes.new("Warmth","FLOAT","POINT")
-    patch.data.foreach_set("value",np.asarray(swell,dtype=np.float32))
+    patch.data.foreach_set("value",np.asarray(np.maximum(.81*swell,np.minimum(1.,1.41*surface)),dtype=np.float32))
     paint=ob.active_material=ob.active_material.copy()
     tree=paint.node_tree
     dest=tree.nodes.get("Principled BSDF").inputs["Base Color"]
@@ -150,10 +174,20 @@ def grip(a):
     attr.attribute_name="Warmth"
     tint=tree.nodes.new("ShaderNodeMixRGB")
     tint.blend_type="MULTIPLY"
-    tint.inputs[2].default_value=(.896,.441,.293,1.)
+    tint.inputs[2].default_value=(.659,.251,.147,1.)
     tree.links.new(attr.outputs["Fac"],tint.inputs[0])
     tree.links.new(src,tint.inputs[1])
     tree.links.new(tint.outputs[0],dest)
+    # One more level only for this insert. In side profile the raised
+    # tissue must maintain a rounded contour at cabinet scale.
+    smooth=ob.modifiers.new("Hand insert","SUBSURF")
+    smooth.render_levels=1
+    smooth.levels=1
+    for f,k in ((1,False),(43,True),(98,False)):
+        smooth.show_render=k
+        smooth.show_viewport=k
+        smooth.keyframe_insert("show_render",frame=f)
+        smooth.keyframe_insert("show_viewport",frame=f)
 
 
 def letter(a):
@@ -278,6 +312,9 @@ def expose(a,scene,n):
     panel((-.761,.486,1.361),(-.349,.217,.921),9.7,.431,(.817,.923,1.))
     panel((.049,-.531,1.117),(-.169,.412,1.019),6.3,1.073,(.939,.763,.531),False)
     panel((.041,1.011,1.136),(.147,1.793,.9),8.1,.91,(1.,.684,.461))
+    rim=panel((-.697,.51,1.357),(-.36,.317,1.114),.0,.117,(1.,.739,.471))
+    key_power(rim,[(1,.0),(42,.0),(43,6.79),(53,8.161),(58,5.917),
+                     (63,3.331),(67,.0),(99,.0)])
     scene.view_settings.exposure=-.563
     def dolly(f):
         if f<43:
@@ -287,12 +324,12 @@ def expose(a,scene,n):
             pt=point(f)+V((-.023,.009,.026))
             return eye,aim,57,1.03-.42*damp(f,36,9.,11.),pt
         if f<98:
-            eye=value([(43,(-.931,-.436,1.186)),(62,(-.789,-.314,1.147)),
+            eye=value([(43,(-.617,-.149,1.169)),(49,(-.664,-.157,1.119)),(62,(-.789,-.314,1.147)),
                  (75,(-.647,-.279,1.086)),(88,(-.543,-.326,1.05)),(97,(-.48,-.393,1.041))],f)
             face=V(a["bp"]["Head"][f-1])+V((-.063,-.109,.101))
-            wrist=V(a["bp"]["RightHand"][f-1])+V((-.031,-.011,-.041))
-            aim=focus(wrist,face,value([(43,.57),(61,.46),(73,.34),(91,.64),(97,.69)],f))
-            sharp=focus(wrist,face,value([(43,.982),(53,.928),(62,.117),(77,.013),(91,.981)],f))
+            wrist=V(a["bp"]["RightHand"][f-1])+V((.014,-.019,.029))
+            aim=focus(wrist,face,value([(43,.041),(49,.034),(53,.071),(61,.391),(73,.34),(91,.64),(97,.69)],f))
+            sharp=focus(wrist,face,value([(43,.0),(53,.071),(62,.149),(77,.013),(91,.981)],f))
             return eye,aim,52,-.416+1.417*damp(f,54,16.,19.),sharp
         eye=value([(98,(.038,.394,1.216)),(117,(.071,.394,1.149)),(138,(.037,.316,1.104)),
               (150,(-.043,.276,1.053))],f)

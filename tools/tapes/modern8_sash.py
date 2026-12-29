@@ -31,7 +31,7 @@ def prepare(tid,s):
         (118,.373),(130,.224),(141,.749),(158,.513)],
         [(1,-.677,.0),(71,.297,-.473),(112,.376,-.227),(141,.649,-.213)],
         cut="short04",shirt="midnight",tuck=True,dart=True,tie=False,lived=True,
-        gripR=[(1,.78),(75,.786),(99,.813),(112,.814),(114,.017),(128,.197),(148,.316)],
+        gripR=[(1,.78),(75,.786),(99,.813),(112,.814),(113,.72),(114,.337),(115,.017),(128,.197),(148,.316)],
         blink=[19,49,83,103,117,129,134,145,151])
     pose(s,"Head","y",[(1,-9),(47,28),(73,-28),(106,19),(111,3),(129,18),(138,-23),(149,-41)])
     pose(s,"Head","x",[(1,-11),(84,3),(105,-12),(119,63),(130,28),(144,19),(166,-4)])
@@ -308,11 +308,17 @@ def postcast(tid,s,scene,actors,n):
     collar_fit(a,-.005)
     collar_fit(actors["extra0"],.102)
     collar_fit(actors["extra1"],-.005)
-    from modern8_contact import plant
+    from modern8_contact import plant,ease_stride
+    # Offset steps on opposite pavements. Neither action finishes on its
+    # starting support leg, so the return swing must be carried across.
+    for name,marks in [("extra0",range(21,162,20)),("extra1",(28,54,80,106,133,159))]:
+        ease_stride(actors[name],scene,[(f-4,f+4) for f in marks])
     path=[(1,(2.706,3.716,1.091),.41),(83,(2.57,3.663,1.043),.84),
-        (92,(2.451,3.729,1.257),1.),(102,(2.124,4.17,1.911),1.),
-        (106,(2.217,4.221,1.933),1.),(111,(2.481,3.814,1.976),1.),
-        (114,(2.893,3.272,1.657),1.),(119,(2.871,3.296,1.117),1.),
+        (92,(2.174,3.444,1.257),1.),(97,(1.916,3.78,1.592),1.),
+        (102,(2.124,4.17,1.911),1.),
+        (106,(2.217,4.221,1.933),1.),(110,(2.427,3.915,1.902),1.),
+        (112,(2.511,3.819,1.854),1.),(113,(2.576,3.662,1.827),1.),
+        (114,(2.608,3.465,1.811),1.),(119,(2.871,3.296,1.117),1.),
         (127,(2.503,3.459,.97),.769),(151,(2.31,3.7,1.013),.224)]
     plant(a,"Right",path,[(1,(2.169,3.687,1.139)),(85,(2.246,3.834,1.118)),
        (105,(1.933,3.871,1.518)),(112,(2.211,3.381,1.741)),(117,(2.574,3.211,1.417)),
@@ -320,22 +326,53 @@ def postcast(tid,s,scene,actors,n):
     glass=M("8 Bottle",(.19,.263,.117),rough=.131,metal=.201)
     paper=M("8 Label",(.739,.64,.487),emit=(.487,.421,.216),emit_strength=.337)
     ob=empty("8 Bottle")
-    rod("8 Neck",(.0,.0,.056),(.0,.0,.158),.034,glass,12,.023,ob)
-    rod("8 Bottle",(.0,.0,-.117),(.0,.0,.061),.049,glass,16,parent=ob)
-    rod("8 Label",(.0,.0,-.091),(.0,.0,-.02),.051,paper,16,parent=ob)
-    grip=glove_space(a)
+    # Broad base, tapered shoulders and a narrow glass collar. The thumb
+    # and two fingers hold the neck. The heavy base stays outside the fist.
+    rod("8 Neck",(.0,.0,.051),(.0,.0,.155),.016,glass,18,.013,ob)
+    rod("8 Shoulder",(.0,.0,.025),(.0,.0,.052),.043,glass,18,.016,ob)
+    rod("8 Bottle",(.0,.0,-.117),(.0,.0,.026),.043,glass,18,parent=ob)
+    rod("8 Label",(.0,.0,-.091),(.0,.0,-.02),.045,paper,18,parent=ob)
+    # The elbow passes the throwing plane. Keep the grip rolling forward
+    # through that instant instead of inheriting a pole-vector reversal.
+    from modern8_watch import align
+    free=glove_space(a)
+    def orient(x,y):
+        x=V(x).normalized()
+        z=x.cross(V(y)).normalized()
+        return Matrix((x,z.cross(x),z)).transposed().to_quaternion()
+    sweep=[(79,free[78].to_quaternion()),
+           (91,orient((.01,-.96,-.073),(-.53,-.04,.89))),
+           (95,orient((-.27,-.74,.67),(-.88,.09,.18))),
+           (98,orient((-.208,-.14,.94),(-.9,-.454,-.177))),
+           (104,orient((.02,.544,.86),(-.86,-.614,.17))),
+           (109,orient((.238,.533,.811),(-.31,-.93,.163))),
+           (112,orient((.72,.211,.597),(.01,-.961,.216))),
+           (114,orient((.822,-.497,.21),(.06,-.92,-.31))),
+           (118,orient((.52,-.489,-.711),(.63,.77,-.33))),
+           (124,free[123].to_quaternion())]
+    def carry(f):
+        for (lo,start),(hi,end) in zip(sweep,sweep[1:]):
+            if lo<=f<=hi:return start.slerp(end,(f-lo)/(hi-lo))
+        return free[f-1].to_quaternion()
+    grip=align(a,"Right",carry)
+    axis=V((.04,1.,-.05)).normalized()
+    seat=V((.100,0.,-.044))+axis*.117
+    neck=U.rotation_difference(-axis)
+    ob.rotation_mode="QUATERNION"
     for i,g in enumerate(grip[:114]):
-        ob.location=g@V((.074,.019,-.041))
-        ob.rotation_euler=(g.to_quaternion()@Quaternion((1.,0.,0.),1.41)).to_euler()
+        ob.location=g@(seat+(V((.018,0.,-.019)) if i==113 else V()))
+        q=g.to_quaternion()@neck
+        if q.dot(ob.rotation_quaternion)<0.:q.negate()
+        ob.rotation_quaternion=q
         ob.keyframe_insert("location",frame=i+1)
-        ob.keyframe_insert("rotation_euler",frame=i+1)
+        ob.keyframe_insert("rotation_quaternion",frame=i+1)
     origin=ob.location.copy()
-    r=ob.rotation_euler.copy()
+    r=ob.rotation_quaternion.copy()
     for f in range(115,132):
         t=(f-114)/17.
-        ob.location=origin.lerp(V((3.963,.487,.09)),t)+U*(3.641*t*(1.-t))
-        ob.rotation_euler=(r.x-6.24*t,r.y+.339*t,r.z+1.46*t)
+        ob.location=origin.lerp(V((3.963,.487,.09)),t)+U*(4.905*(17./30.)**2*t*(1.-t))
+        ob.rotation_quaternion=Quaternion((-.947,.13,.297),6.24*t)@r
         ob.keyframe_insert("location",frame=f)
-        ob.keyframe_insert("rotation_euler",frame=f)
+        ob.keyframe_insert("rotation_quaternion",frame=f)
     key(ob,"scale",[(130,(1.,1.,1.)),(131,(.001,.001,.001))])
 
